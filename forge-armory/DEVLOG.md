@@ -1,5 +1,21 @@
 # DEVLOG — Forge Armory
 
+## 30/11/2026 — Intégration du pack d'assets v19 et branchement des 6 boutons restants (branche `draft-boutons-manquants`, PR #51)
+
+**Livraison** : `forge-armory-app-assets-v19/` poussé sur `main` (commit `be0390d`) — 105 fichiers identiques à l'archive précédente, **6 nouveaux** (les boutons du canva `boutons-restants/CANVA-BOUTONS.md`) : `actions.connexion-bungie`, `actions.enregistrer-le-build`, `actions.lancer-optimisation`, `actions.calculer-combinaisons` (1024 de haut) et `selecteur.tiroir-loadouts` / `selecteur.tiroir-solo` (plaques verticales 1024 × 4316, `orientation: "verticale"`).
+
+**Intégration** : `ressources-installateur/forge-armory/app-assets/` remplacé par le contenu v19 (référence pour `reproductibilite-visuels.test.ts`), les 6 SVG copiés dans `public/assets/`, `src/data/forge/forgeAssets.ts` repris tel quel du pack (nouveau champ `orientation?: 'verticale'` sur `ForgeAsset`). `retoucher --verifier` : 0 manquante ; `visuels.test.ts` 20/20 ; `reproductibilite-visuels.test.ts` 7/7.
+
+**Branchement du code** (les repères « ⚠️ À BRANCHER » sont remplacés) :
+- bloc Connexion : « Connexion Bungie.net » → `BoutonAction actions.connexion-bungie` (DashboardPage) ;
+- bloc Sauvegarde : « Enregistrer le build… » → `actions.enregistrer-le-build` (`data-enregistrer-build` conservé) ;
+- page Optimiseur v2 : « Lancer l'optimisation » → `actions.lancer-optimisation` (`data-bouton-lancer` conservé) et « ← Retour » → `actions.retour-build-analyzer` ;
+- optimiseur d'armures (Forge) : « Calculer les meilleures combinaisons » → `actions.calculer-combinaisons` (`data-calculer` conservé) ;
+- onglets verticaux des tiroirs Loadouts / Solo → nouveau composant `BoutonTiroir` (`SelecteurVues.tsx`, hauteur 160 px = hauteurMinPx, largeur auto) ; le compteur (N) / (x/11) reste en texte HTML à côté de la plaque ;
+- `IdBoutonAction` (BoutonAction.tsx) : + 4 ids v19.
+
+**Tests** : `tsc -b` 0 erreur ; `npm run test:logique` 68/68 suites, 1354/1354 contrôles (`optimiseur-ui.test.ts` accepte désormais `BoutonAction` pour le bouton retour) ; `npm run build` OK.
+
 > **Historique complet du développement.** Depuis la v0.5.1, le `CHANGELOG.md` est réservé aux utilisateurs (changements visibles) ; ce fichier conserve l'historique détaillé de chaque livraison, décision et correctif.
 
 ## 30/11/2026 — LOT 1 du chantier `draft-stats-arme` (spec `SPEC-ARMES-PERKS-STATS-CLARITY-2026-11-29`) : les VRAIES statistiques des armes affichées telles que le jeu les donne

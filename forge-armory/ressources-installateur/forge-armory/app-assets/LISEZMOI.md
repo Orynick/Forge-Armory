@@ -1,15 +1,16 @@
 # Forge Armory — visuels à intégrer dans l'appli (Destiny 2 Build Analyzer)
 
-105 fichiers (103 SVG + 2 images PNG du logo), SVG au fond transparent, aucune police à charger. Détails, dimensions et catalogue : `docs/charte-graphique.html`.
+111 fichiers (109 SVG + 2 images PNG du logo), SVG au fond transparent, aucune police à charger. Détails, dimensions et catalogue : `docs/charte-graphique.html`.
 
 ## Structure
 ```
 assets/
-  selecteur/         18  Build Analyzer, Legendarium, Load-outs, Collection, Carrière, Accomplissements, Armes, Armures, Optimisation × repos / sélectionné
+  selecteur/         20  Build Analyzer, Legendarium, Load-outs, Collection, Carrière, Accomplissements, Armes, Armures, Optimisation × repos / sélectionné
+                         + 2 onglets verticaux des tiroirs (Load-outs à droite, Solo à gauche) — viewBox 1024 × 4316
                          (viewBox 4316 × 1024 ; Accomplissements : 4897 × 1024, plaque élargie au titre)
   profils/            8  Neutre, PvE Roaming, PvE DPS, PVP × repos / sélectionné            viewBox 3781 × 1024
   blocs-repliables/  14  7 blocs × replié / déplié (losange + / −)                          viewBox 7805 × 1024
-  actions/           12  boutons d'action (menus, pop-up et version Web) dont « Appliquer en jeu » et « Télécharger » × repos / sélectionné — hauteur 1024 (comme le sélecteur), largeur variable selon le texte
+  actions/           16  boutons d'action (menus, pop-up et version Web) dont « Appliquer en jeu » et « Télécharger » × repos / sélectionné, + Connexion Bungie.net, Enregistrer le build…, Lancer l'optimisation, Calculer les meilleures combinaisons — hauteur 1024 (comme le sélecteur), largeur variable selon le texte
   titres/             8  contexte (0. + ligne), cartes 1 à 5, score global — repos          viewBox 7505 × 1024
   icones/            37  cercle + symbole seuls (barres réduites, onglets, export infographique)  viewBox 1024 × 1024
   symboles/           4  symboles des profils vectorisés, sans cercle
@@ -90,3 +91,35 @@ Adapter le chemin (`/${a.fichier}`) à la façon dont l'appli sert ses fichiers 
 - La jambe gauche du Λ était trop fine (lisibilité faible en petit). Elle est épaissie (largeur horizontale constante ≈ 78 % de celle de la jambe droite, la jambe gauche reste parallèle à son bord extérieur ; bord extérieur et jambe droite inchangés) dans tous les visuels contenant un « A » : titres, boutons du sélecteur / de profil / d'action, titres des blocs repliables, etc. (37 fichiers SVG).
 - Aucun identifiant, aucune dimension ni aucun nom de fichier ne change : remplacement direct des fichiers.
 - `marque/logo-forge-armory.png` et `forge-armory-declinaisons.png` (images) : retouchées au pixel pour le même « A » d'ARMORY (jambe gauche épaissie, reste du lettrage intact). Même nom, même taille. Ce ne sont pas des vectoriels ; le « A » de l'écran de chargement, minuscule, est quasi inchangé.
+
+## Version 15 — nouveaux boutons
+**Boutons d'action** (cadre 1024 de haut, même taille que les autres ; afficher à 2,5 rem / 40 px de haut, largeur auto) :
+- `actions.connexion-bungie` — « Connexion Bungie.net » (logo `icones.connexion`) — 4484 × 1024
+- `actions.enregistrer-le-build` — « Enregistrer le build… » (logo `icones.sauvegarde`) — 4408 × 1024. Le libellé affiché dans l'image porte les trois points (« … »).
+- `actions.lancer-optimisation` — « Lancer l’optimisation » (logo `icones.optimisation`) — 4372 × 1024
+- `actions.calculer-combinaisons` — « Calculer les meilleures combinaisons » (même logo) — 6713 × 1024
+Textes en tracés (casse mixte, capitales de 200) : mettre `alt` / `aria-label` = `label`.
+
+**Onglets verticaux des tiroirs** (cadre 1024 de large × 4316 de haut ; afficher à 40 px de large, soit ≈ 169 px de long) :
+- `selecteur.tiroir-loadouts` — « LOAD-OUTS », bord **droit** (texte qui se lit de haut en bas, logo en haut).
+- `selecteur.tiroir-solo` — « SOLO », bord **gauche** (texte qui se lit de bas en haut, logo en bas).
+- C'est le bouton du sélecteur tourné d'un quart de tour. Le **texte et la plaque** tournent ; le **logo reste droit** (il ne se lit pas couché) ; les deux cristaux se retrouvent de chaque côté du cercle.
+- Le compteur « (N) » / « (x/11) » reste en texte HTML à côté de l'onglet. Pas d'état « sélectionné » : l'onglet est masqué quand le tiroir est ouvert, le survol se fait en CSS (`filter: brightness(1.15)`).
+- Le catalogue les marque `"orientation": "verticale"` ; leur `ratio` est largeur / hauteur (≈ 0,237) et `hauteurMinPx` vaut 160.
+- Le logo de SOLO a été remplacé en v16 (voir ci-dessous).
+
+## Version 16 — logo de l'onglet SOLO
+- `selecteur.tiroir-solo` : nouveau logo, un **crâne argenté dont les dents sont des pointes de herse**, yeux et petit cristal au front en cyan. Crâne et dents agrandis (×1,3) par rapport à la première proposition ; création originale, sans écu.
+- Même fichier, même id, mêmes dimensions (1024 × 4316) : remplacement direct.
+
+## Version 17 — onglet SOLO : 6 dents
+- Le crâne-herse de `selecteur.tiroir-solo` a maintenant **6 dents** (3 paires), toutes nées de la barre de mâchoire à la base du crâne (la barre ne s'affichait pas avant : correction). Les deux dents extérieures (canines) sont 10 % plus longues que les quatre autres.
+- Même fichier, même id, mêmes dimensions (1024 × 4316) : remplacement direct.
+
+## Version 18 — onglet SOLO : crâne agrandi
+- Crâne et dents agrandis (×1,4 au lieu de ×1,3) pour mieux remplir le cercle ; canines à +10 % conservées. Au-delà, le crâne touche l'anneau en haut et les cristaux sur les côtés.
+- Même fichier, même id, mêmes dimensions (1024 × 4316) : remplacement direct.
+
+## Version 19 — onglet SOLO : dents rallongées
+- Les 6 dents du crâne-herse sont rallongées de 25 % pour mieux remplir le bas du cercle ; les canines restent 10 % plus longues que les quatre autres.
+- Même fichier, même id, mêmes dimensions (1024 × 4316) : remplacement direct.
