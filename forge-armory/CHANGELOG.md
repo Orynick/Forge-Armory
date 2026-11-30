@@ -3,6 +3,13 @@
 > **Ce fichier est désormais un changelog orienté utilisateur.**
 > L'historique complet et détaillé du développement (DEVLOG) se trouve dans [`DEVLOG.md`](DEVLOG.md).
 
+## v0.8.0 — à paraître (chantier `draft-stats-arme`, lot 1/4 : les vraies statistiques des armes)
+
+- **Statistiques des armes affichées telles que le jeu les donne** : dans la fenêtre « Détails » d'une arme possédée (Mon Inventaire, Coffre, Mon Build) et dans la fenêtre Forge de l'appli, un bloc « Statistiques » affiche les vraies valeurs du jeu (Impact, Portée, Stabilité, Maniement, Rechargement…), lues chez Bungie avec l'inventaire (composant 304, aucune requête de plus). Barres + chiffres, comme les statistiques du personnage ; les statistiques que le jeu affiche en chiffre seul (cadence de tir, taille du chargeur…) n'ont pas de barre ; les statistiques cachées (Aide à la visée, Zoom, Efficacité en l'air, Direction du recul) sont regroupées sous « Statistiques cachées ». Une arme sans données affiche « Statistiques non disponibles pour cet exemplaire » (jamais de zéros inventés). Aucun effet sur le score, rien dans les exports ni dans les builds enregistrés.
+- Lots suivants du même chantier (à paraître) : statistiques selon les perks simulés, recherche d'armes par plusieurs perks, descriptions détaillées de Clarity.
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
 ## v0.7.1 — 19/11/2026 — correctifs de sécurité
 
 - **Mise à jour de sécurité du moteur embarqué** : Chromium/V8/Skia mis à jour via Electron 45.0.0 → 45.3.4 (correctifs d'octobre-novembre, dont une faille critique CVE-2026-76024 et le correctif « Brotli » de Node2Shell/CVE-2026-111497). Aucun changement visible — pas d'auto-update : **installez cette version par-dessus l'ancienne** (même dossier d'installation, remplacement automatique). Seul cas où une désinstallation manuelle d'abord est utile : si vous aviez changé le dossier d'installation lors d'une précédente installation (sinon deux copies cohabiteraient).

@@ -13,6 +13,7 @@ import IconesArme from "./IconesArme";
 import IconeSlotArmure from "./icones/IconeSlotArmure";
 import ColonnesPerks, { ColonneAffichee } from "./ColonnesPerks";
 import SimulationModsArmure from "./SimulationModsArmure";
+import StatsArme from "./StatsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : bloc « Statistiques » des vraies stats du jeu (composant 304), branche arme
 import { surlignerVerbesConnus } from "./RenduTextePerk";
 import { obtenirBonusSet, obtenirOptionsToutesColonnes, obtenirSource, obtenirIconesPerksArme } from "../lib/manifest/doctrine";
 import type { OptionSocket } from "../lib/manifest/doctrine";
@@ -174,6 +175,8 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
         {/* (6) et (7) corps */}
         {estArme ? (
           <>
+            {/* ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : le bloc « Statistiques » des vraies stats du jeu de l'arme (composant 304), avant la simulation des perks. */}
+            <StatsArme db={db} piece={ouverte} />
             <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.4rem" }}>Simulation locale : rien n'est modifié dans le jeu. Cliquez une perk pour la simuler (une seule par colonne) ; cliquez le roll réel, ou de nouveau la perk simulée, pour revenir au roll réel de la colonne.</p>
             <div data-legende-niveaux="" style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem 0.9rem", alignItems: "center", fontSize: "0.72rem", color: "#9a968a", margin: "0 0 0.6rem" }}>
               <span><span style={{ color: "#7aa2f7" }}>✓</span> roll réel (équipé en jeu)</span>

@@ -2,6 +2,27 @@
 
 > **Historique complet du développement.** Depuis la v0.5.1, le `CHANGELOG.md` est réservé aux utilisateurs (changements visibles) ; ce fichier conserve l'historique détaillé de chaque livraison, décision et correctif.
 
+## 30/11/2026 — LOT 1 du chantier `draft-stats-arme` (spec `SPEC-ARMES-PERKS-STATS-CLARITY-2026-11-29`) : les VRAIES statistiques des armes affichées telles que le jeu les donne
+
+**Contexte** : spec du 29/11/2026 (lots renumérotés le 30/11 dans l'ordre de réalisation : 1 affichage des vraies stats, 2 simulation, 3 recherche par perks, 4 Clarity). L'utilisateur ouvre le chantier le 30/11/2026 sous le nom de branche **`draft-stats-arme`** (à la place de `draft-armes-perks-stats` prévu dans la spec). Lot 1 seul dans ce commit ; aucun calcul de l'appli, aucune requête réseau de plus (le composant 304 est déjà demandé), aucun effet sur le score, rien dans les exports ni les builds enregistrés (Article X).
+
+**Réalisé (branche `draft-stats-arme`)** :
+- `src/lib/bungie/plugsDisponibles.ts` : `extraireStatsJeuArme` (NOUVEAU, fonction PURE) — lit le composant 304 (`ItemStats`) d'une ARME : clé = `statHash`, TOUTES les stats retenues (aucun filtrage par nom, contrairement à l'armure), valeur 0 comprise, `statHash` pris dans l'entrée ou dans la clé numérique ; absent/mal formé → `undefined` (jamais de zéros inventés).
+- `src/lib/bungie/inventaire.ts` : les vraies stats du jeu sont gardées aussi pour les ARMES dans le champ dédié `statsJeuArme` (composant 304 déjà demandé : aucune requête de plus) ; `stats` de l'arme inchangé ; les armures gardent `statsJeu` (jamais `statsJeuArme`).
+- `src/types/build.ts` : champ `statsJeuArme?: Record<number, number>` documenté (composant 304, clé = statHash, retiré des exports comme `statsJeu` — Article X, aucun effet sur le score).
+- `src/types/manifest.ts` : `stats` de `DestinyItemDefinition` (`statGroupHash`, `stats`, `hasDisplayableStats`, `primaryBaseStatHash`) + nouveaux types `DestinyStatGroupDefinition` / `DestinyStatDisplayDefinition` (`scaledStats` : ordre du jeu, `displayAsNumeric`, `maximumValue`).
+- `src/lib/loadouts/pieceExportable.ts` : `statsJeuArme` retiré des exports, de la fiche, du JSON d'échange, de la sauvegarde complète et des builds enregistrés (même règle que `statsJeu`).
+- `src/components/StatsArme.tsx` (NOUVEAU) : bloc « Statistiques » + fonction pure `listerStatsArme` (ordre = `scaledStats` du groupe de stats de l'arme, puis hash croissant ; noms FR du Manifest, repli `Statistique <hash>` ; `displayAsNumeric` → chiffre seul sans barre ; `estStatArmeCachee` classe PAR LE NOM — Aide à la visée / aim assistance, Zoom, Efficacité en l'air / airborne, Direction du recul / recoil — sous le séparateur « Statistiques cachées »). Forme identique aux statistiques du personnage dans « Mon Build » : nom à gauche `#b7b3a8`, valeur à droite, barre fine `#7aa2f7` sur piste `#2a2e38` (borne `maximumValue`, 100 pour les armes). Sans données : « Statistiques non disponibles pour cet exemplaire ».
+- `src/components/FenetreDetailsPiece.tsx` : le bloc est inséré dans la branche ARME de la fenêtre de détails UNIQUE — donc visible dans Mon Inventaire, le Coffre, Mon Build ET la fenêtre Forge d'une arme possédée (un seul composant, un seul endroit).
+- Tests : `tests/logique/inventaire-stats-jeu.test.ts` complété (armes : `statsJeuArme` posées sur l'arme, toutes les stats gardées y compris hors des six ; aucune clé sans composant ; jamais sur l'armure ; extracteur pur ; `listerStatsArme` : ordre du groupe, noms, `displayAsNumeric`, borne, cachées, repli sans db) 19/19 ; `tests/logique/export-perks-selectionnes.test.ts` complété (`statsJeuArme` absent de la pièce exportable, de la copie simulée, du build enregistré, de la fiche/texte/HTML, du JSON d'échange et de la sauvegarde complète ; présent dans le stockage local, nettoyage à la sortie uniquement) 18/18.
+- Documentation : cette entrée, `CHANGELOG.md` (section « v0.8.0 — à paraître »), la spec copiée dans `documentation/specs/SPEC-ARMES-PERKS-STATS-CLARITY-2026-11-29.md` (branche réelle `draft-stats-arme` notée) + ligne dans `documentation/specs/INDEX.md`, note dans `TODO.md`. `A-TESTER-<version>` à créer à la livraison (version fixée à ce moment-là, 0.8.0 proposée).
+
+**Vérifié** : `npx tsc -b` 0 erreur ; `npm run test:logique` **68/68 suites, 1370/1370 contrôles** ; `npm run build` OK. Diff limité au périmètre 3.1 lot 1 de la spec (Article V). Critères d'acceptation lot 1 : le contrôle « 5 armes, valeurs identiques au jeu » se fait en réel par l'utilisateur (A-TESTER à la livraison) ; les critères 2 (pas de zéros) et 3 (score/exports identiques — tests de non-régression) sont couverts par la batterie.
+
+**Version inchangée (0.7.1)** : bump à la livraison (0.8.0 proposée pour le lot 1).
+
+---
+
 ## 23/11/2026 — Aperçu de lien (Open Graph) statique : image fixe + méta, zéro crédit Netlify
 
 **Contexte** : question de l'utilisateur du 23/11/2026 — au lieu du prerendering Netlify (extension facturée en invocations de fonctions à chaque visite de crawler), avoir un aperçu de lien fixe (titre + logo) qui ne consomme aucun crédit.
