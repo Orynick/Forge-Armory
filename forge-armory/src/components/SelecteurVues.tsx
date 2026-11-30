@@ -7,6 +7,10 @@
 // both states are stacked and cross-faded (no flicker).
 
 import type { CSSProperties } from "react";
+// FR : ⚠️ AJOUT (pack v19) - le catalogue déclare désormais les onglets verticaux des tiroirs
+// (`selecteur.tiroir-loadouts` / `selecteur.tiroir-solo`, cadre transposé 1024 × 4316, `orientation: "verticale"`).
+// EN: the v19 catalogue declares the vertical drawer tabs (transposed 1024 × 4316 frame).
+import { forgeAsset } from "../data/forge/forgeAssets";
 
 // FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - la vue « optimiseur » (page dédiée de
 // l'optimiseur de build v2, ouverte par le bouton « ⚙️ Optimiser » de « Mon Build ») est un membre
@@ -91,5 +95,29 @@ export default function SelecteurVues({ vue, onChanger }: { vue: VueApp; onChang
         <BoutonVue key={opt.valeur} vue={opt.valeur} libelle={opt.libelle} actif={vue === opt.valeur} roleOnglet onClick={() => onChanger(opt.valeur)} />
       ))}
     </div>
+  );
+}
+
+/**
+ * FR : ⚠️ AJOUT (pack v19) - ONGLET VERTICAL d'un tiroir latéral : la plaque verticale de la charte
+ * (famille `selecteur`, cadre transposé 1024 × 4316) affichée en HAUTEUR fixe (`hauteurMinPx` du
+ * catalogue, 160 px), largeur auto (règle TAILLE-DES-BOUTONS : jamais largeur + hauteur en CSS).
+ * Le compteur dynamique (nombre de load-outs, score Solo) reste en texte HTML à côté : le texte de
+ * l'image est en tracés, donc fixe. / EN: vertical tab of a side drawer; the dynamic counter stays HTML text.
+ */
+export function BoutonTiroir({ id, libelle, infobulle, compteur, cote, onClick }: { id: "selecteur.tiroir-loadouts" | "selecteur.tiroir-solo"; libelle: string; infobulle: string; compteur?: string; cote: "left" | "right"; onClick: () => void }) {
+  const a = forgeAsset(id);
+  const hauteur = a?.hauteurMinPx ?? 160;
+  return (
+    <button
+      type="button"
+      aria-label={libelle}
+      title={infobulle}
+      onClick={onClick}
+      style={{ position: "fixed", top: "40%", zIndex: 900, display: "flex", flexDirection: "column", alignItems: "center", gap: "0.25rem", padding: "0.3rem 0.2rem", border: 0, background: "transparent", cursor: "pointer", borderRadius: cote === "right" ? "6px 0 0 6px" : "0 6px 6px 0", ...(cote === "right" ? { right: 0 } : { left: 0 }) } as CSSProperties}
+    >
+      <img src={urlVisuel(id)} alt="" draggable={false} style={{ display: "block", height: hauteur, width: "auto" }} />
+      {compteur && <span style={{ fontSize: "0.72rem", color: "#b7b3a8" }}>{compteur}</span>}
+    </button>
   );
 }
