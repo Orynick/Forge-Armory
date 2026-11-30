@@ -30,6 +30,7 @@ import BarrePartage from "./BarrePartage";
 import EnregistrerBuild from "./EnregistrerBuild";
 import { BoutonVue } from "./SelecteurVues";
 import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026) - encart à équerres du pack v14 (TitreRepliable n’est plus utilisé PAR CE BLOC).
+import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT (pack v19) : bouton charte « Enregistrer le build… » (`actions.enregistrer-le-build`)
 
 interface Props {
   build: BuildDraft;
@@ -78,17 +79,18 @@ export default function BlocPartage({ build, db, auteur = null, onVoirLoadouts, 
       </p>
 
       <div data-sauvegarde="" style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", marginBottom: "0.4rem" }}>
-        <button
-          type="button"
-          data-enregistrer-build=""
+        {/* FR : ⚠️ CHANGÉ (pack v19) - bouton charte « Enregistrer le build… » (`actions.enregistrer-le-build`) ;
+        `data-enregistrer-build` est conservé (tests et câblage). / EN: charter "Save build" button (v19 pack). */}
+        <BoutonAction
+          id="actions.enregistrer-le-build"
+          libelle="Enregistrer le build…"
+          hauteur="2.5rem"
           onClick={() => {
             setDernierEnregistre(null);
             setSaisieOuverte(true);
           }}
-          style={{ fontSize: "0.82rem" }}
-        >
-          💾 Enregistrer le build…
-        </button>
+          donnees={{ "enregistrer-build": true }}
+        />
         <span style={{ fontSize: "0.72rem", color: "#7d7a70" }}>Pour le retrouver, le charger ou l'équiper plus tard (onglet Load-outs).</span>
       </div>
       {dernierEnregistre && (

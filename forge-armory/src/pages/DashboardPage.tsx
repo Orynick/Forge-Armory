@@ -51,6 +51,7 @@ import PanneauLoadouts from "../components/PanneauLoadouts";
 import SelecteurArtefact from "../components/SelecteurArtefact";
 import BlocPartage from "../components/BlocPartage";
 import EnTeteApp from "../components/EnTeteApp";
+import BoutonAction from "../components/BoutonAction";   // ⚠️ AJOUT (pack v19) : bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`)
 import BadgeVersionJeu from "../components/BadgeVersionJeu";
 import ControleAntiChampionExotiques from "../components/ControleAntiChampionExotiques";
 import ControleIconesPerksArtefact from "../components/ControleIconesPerksArtefact";
@@ -517,7 +518,12 @@ export default function DashboardPage() {
           threw, the button did nothing visible, with no message - hence the
           errors surfaced now. */}
           {!connecte && (
-            <button
+            // FR : ⚠️ CHANGÉ (pack v19) - bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`).
+            // EN: charter "Connect to Bungie.net" button (v19 pack).
+            <BoutonAction
+              id="actions.connexion-bungie"
+              libelle="Connexion Bungie.net"
+              hauteur="2.5rem"
               onClick={async () => {
                 setErreurTest(null);
                 setSessionExpiree(false);
@@ -541,9 +547,7 @@ export default function DashboardPage() {
                   setErreurTest(`Impossible de lancer la connexion Bungie : ${(e as Error).message}`);
                 }
               }}
-            >
-              Connexion Bungie.net
-            </button>
+            />
           )}
           {connecte && (
             <>
