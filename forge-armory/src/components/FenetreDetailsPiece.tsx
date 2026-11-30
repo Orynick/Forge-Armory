@@ -14,6 +14,8 @@ import IconeSlotArmure from "./icones/IconeSlotArmure";
 import ColonnesPerks, { ColonneAffichee } from "./ColonnesPerks";
 import SimulationModsArmure from "./SimulationModsArmure";
 import StatsArme from "./StatsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : bloc « Statistiques » des vraies stats du jeu (composant 304), branche arme
+import { SectionClarity, type PerkAffichee } from "./DescriptionClarity";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : encarts « Community Research — Clarity » des perks de l'arme
+import { texteClarityPourHash } from "../lib/clarity/clarity";   // ⚠️ AJOUT (lot 4) : description Clarity dans l'infobulle des puces
 import { surlignerVerbesConnus } from "./RenduTextePerk";
 import { obtenirBonusSet, obtenirOptionsToutesColonnes, obtenirSource, obtenirIconesPerksArme } from "../lib/manifest/doctrine";
 import type { OptionSocket } from "../lib/manifest/doctrine";
@@ -83,6 +85,21 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
   }, [db, ouverte, voirInutiles, faconnee, estArme]);
   const armeAmelioree = armeEstAmelioree(colonnesAffichees.filter((c) => !c.col.masquee).map((c) => c.items));
   const simulesArme = instance ? simulations.armes[instance] : undefined;
+  // FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) - les perks affichées (base + version améliorée, dédoublonnées par hash) pour la section « Community Research — Clarity ».
+  const perksPourClarity = useMemo<PerkAffichee[]>(() => {
+    const vus = new Set<number>();
+    const liste: PerkAffichee[] = [];
+    for (const c of colonnesAffichees) {
+      for (const item of c.items) {
+        for (const opt of [item.option, item.ameliore]) {
+          if (!opt || vus.has(opt.hash)) continue;
+          vus.add(opt.hash);
+          liste.push({ hash: opt.hash, nom: opt.nom });
+        }
+      }
+    }
+    return liste;
+  }, [colonnesAffichees]);
   function choisirPerk(socketIndex: number, item: OptionJumelee<OptionSocket>) {
     if (!instance) return;
     if (estLeRollReel(item) || simulesArme?.[socketIndex]?.choisi === item.option.hash) appliquer((s) => retirerColonne(s, instance, socketIndex));
@@ -214,7 +231,9 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
               </div>
             )}
             {colonnesAffichees.length === 0 && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
-            <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} onApercu={apercuDelta} perksSurlignees={perksSurlignees} />
+            <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} onApercu={apercuDelta} perksSurlignees={perksSurlignees} texteClarity={texteClarityPourHash} />
+            {/* ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : sous les colonnes, un encart repliable « Community Research — Clarity » par perk connue (crédit + liens visibles dans chaque encart). */}
+            <SectionClarity perks={perksPourClarity} />
           </>
         ) : (
           <>

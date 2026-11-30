@@ -67,8 +67,8 @@ Quatre améliorations des armes, inspirées de godroll.tv (site de fan sans API 
 3. Mise à jour : l'appli lit `versions.json` de la base Clarity au démarrage et ne retélécharge la base (~2 Mo) que si elle a changé ; copie gardée en cache local ; hors ligne : la dernière copie sert.
 4. **Pas d'usage dans le score** pour ce lot : affichage seulement.
 
-- `[À CLARIFIER: les conditions de Clarity imposent un PARTENARIAT (gratuit pour un projet amateur) au-delà de 150 utilisateurs potentiels. Le site public forge-armory.orynick.fr dépasse ce cadre. Proposition : tu les contactes sur leur Discord avant la mise en ligne du lot 4 ; en attendant, le lot 4 n'est activé que dans l'appli installée (usage entre amis).]`
-- `[À CLARIFIER: Clarity n'existe qu'en anglais, et leurs conditions interdisent de modifier le contenu sans le signaler. On affiche donc le texte anglais tel quel (proposé). Une traduction FR automatique serait une modification à négocier avec eux.]`
+- `[À CLARIFIER: les conditions de Clarity imposent un PARTENARIAT (gratuit pour un projet amateur) au-delà de 150 utilisateurs potentiels. Le site public forge-armory.orynick.fr dépasse ce cadre. Proposition : tu les contactes sur leur Discord avant la mise en ligne du lot 4 ; en attendant, le lot 4 n'est activé que dans l'appli installée (usage entre amis).]` → **TRANCHÉ le 30/11/2026 (décision utilisateur) : le lot 4 est livré dans l'appli web dès le premier jet, en créditant correctement** (crédit « Clarity » visible + liens d2clarity.com et Discord + contenu non modifié). Règle vérifiée le 30/11 sur https://d2clarity.com/partnerships : sans partenariat, usage libre tant que ≤ 150 utilisateurs potentiels ; au-delà, contacter leur Discord (partenariat gratuit, hobbyiste).
+- `[À CLARIFIER: Clarity n'existe qu'en anglais, et leurs conditions interdisent de modifier le contenu sans le signaler. On affiche donc le texte anglais tel quel (proposé). Une traduction FR automatique serait une modification à négocier avec eux.]` → **TRANCHÉ le 30/11/2026 : texte anglais affiché tel quel** (seule langue de `descriptions/clarity.json`) ; une traduction FR reste à négocier avec Clarity, hors lot.
 - `[À CLARIFIER: plus tard (hors de ce lot), utiliser les chiffres de Clarity (ex. Rampage 10 %/21 %/33,1 %) pour le moteur de multiplicateurs de dégâts ? Les textes anglais pourraient aussi enrichir le Pilier 2 (les verbes ont déjà des mots-clés anglais), mais avec un risque de faux positifs déjà vécu.]`
 
 ## 3. Périmètre
@@ -159,7 +159,7 @@ Quatre améliorations des armes, inspirées de godroll.tv (site de fan sans API 
 
 - **Lot 2, exactitude** : l'interpolation est la partie délicate ; le contrôle contre les vraies stats du lot 1 est le garde-fou. Sans exemplaire possédé (Collection), aucun contrôle n'est possible.
 - **Lot 3, performances** : ~2 200 armes à indexer ; sur téléphone, risque de lenteur (cf. « indexation qui tourne dans le vide », DEVLOG du 14/11). Index construit par morceaux, seulement à la demande.
-- **Lot 4, dépendance externe** : si Clarity change son format ou ses conditions, l'encart disparaît sans casser le reste (lecture tolérante). Le lot 4 attend la réponse de Clarity pour la version Web.
+- **Lot 4, dépendance externe** : si Clarity change son format ou ses conditions, l'encart disparaît sans casser le reste (lecture tolérante). ~~Le lot 4 attend la réponse de Clarity pour la version Web.~~ → tranché le 30/11/2026 : livré dans le web dès le premier jet avec crédit conforme (voir §8) ; partenariat à demander au-delà de 150 utilisateurs potentiels.
 - **Ordre de réalisation (décision du 30/11/2026)** : lots 1 → 2 → 3 → 4.
 
 ## 8. Décisions de l'utilisateur (consignées)
@@ -172,3 +172,5 @@ Quatre améliorations des armes, inspirées de godroll.tv (site de fan sans API 
 | 30/11/2026 | Lot 1 : statistiques cachées affichées |
 | 30/11/2026 | Lot 1 : barres ET chiffres, comme les statistiques du personnage |
 | 30/11/2026 | Lot 2 : l'évolution des stats reprend les couleurs de l'évolution des statistiques du personnage |
+| 30/11/2026 | Lot 4 : livré dans l'appli web dès le premier jet, crédit Clarity conforme (crédit + liens + source externe, contenu non modifié) ; partenariat gratuit à demander sur leur Discord au-delà de 150 utilisateurs potentiels (règle vérifiée sur d2clarity.com/partnerships) |
+| 30/11/2026 | Lot 4 : texte Clarity affiché en anglais tel quel (base en anglais uniquement) ; traduction FR à négocier avec Clarity, hors lot |

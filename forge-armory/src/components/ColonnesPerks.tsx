@@ -23,9 +23,11 @@ interface Props {
   onApercu?: (socketIndex: number, item: OptionJumelee<OptionSocket>) => string | null;
   /** FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3, point 6 de la spec) - perks recherchées (clés = noms normalisés) : surlignées dans les colonnes de l'arme ouverte depuis un résultat. / EN: searched perks (normalized keys): highlighted in the columns of a weapon opened from a result. */
   perksSurlignees?: string[];
+  /** FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) - infobulle de la puce : texte brut de la description Clarity de la perk, ajouté SOUS le texte du jeu dans le `title`. / EN: chip tooltip: plain text of the perk's Clarity description, appended under the game text in `title`. */
+  texteClarity?: (hash: number) => string | null;
 }
 
-export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisir, onApercu, perksSurlignees }: Props) {
+export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisir, onApercu, perksSurlignees, texteClarity }: Props) {
   const nbAmeliores = colonnes.reduce((n, c) => n + c.items.filter((i) => i.ameliore).length, 0);
   return (
     <>
@@ -51,10 +53,18 @@ export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisi
                 // ⚠️ AJOUT (lot 3) : la perk recherchée est surlignée (contour doré) dans la fenêtre ouverte depuis un résultat.
                 const surligne = !!perksSurlignees?.includes(normaliser(opt.nom));
                 const titreBase = ameliore ? `${opt.description ?? ""}\n\nVersion améliorée${incertain ? " (probable : le Manifest ne la nomme pas « améliorée », elle est reconnue par sa position)" : ""}\n${ameliore.description ?? ""}` : opt.description;
+                // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : sous le texte du jeu, la description Clarity (si connue), dans l'infobulle.
+                const titreClarity = texteClarity
+                  ? [
+                      texteClarity(opt.hash) ? `Community Research — Clarity :\n${texteClarity(opt.hash)}` : null,
+                      ameliore && texteClarity(ameliore.hash) ? `Version améliorée — Community Research (Clarity) :\n${texteClarity(ameliore.hash)}` : null,
+                    ].filter(Boolean).join("\n\n")
+                  : "";
+                const titre = [titreBase, titreClarity].filter((t) => t !== "").join("\n\n");
                 const attributs = {
                   "data-perk": opt.hash, "data-surligne": surligne ? "1" : "", "data-ameliore": ameliore ? ameliore.hash : "", "data-incertain": incertain ? "1" : "",
                   "data-reel": reel ? "1" : "", "data-simule": simule ? "1" : "", "data-niveau": niveau, "data-effectif": simule ? choixSimule!.effectif : "",
-                  title: apercu ? `${titreBase ?? ""}\n\n${apercu}` : titreBase,
+                  title: apercu ? `${titre}\n\n${apercu}` : titre,
                   style: {
                     fontSize: "0.75rem", padding: "0.15rem 0.5rem", borderRadius: 999, color: simule ? "#f3e7b0" : niveau === "possible" ? "#6b6860" : "#c9c5b8", display: "inline-flex", alignItems: "center", gap: "0.3rem",
                     // FR : contour : doré (simulé), bleu (roll réel), GRIS CLAIR (disponible sur l'exemplaire), sinon discret ; nom GRISÉ pour « possible sur le modèle ». / EN: border and text colour per level.

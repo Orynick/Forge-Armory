@@ -24,6 +24,8 @@ import { obtenirDiagnosticPerksArme } from "../lib/manifest/diagnosticPerksArme"
 import IconesArme from "./IconesArme";
 import ColonnesPerks from "./ColonnesPerks";   // ⚠️ AJOUT (13/10/2026, v0.4.4) : les quatre icônes de la carte
 import { apparierPerksAmeliores, typeEstAmeliore, OptionJumelee } from "../lib/manifest/perksAmeliores";   // ⚠️ AJOUT (13/10/2026, v0.4.4) : perks améliorés
+import { SectionClarity, type PerkAffichee } from "./DescriptionClarity";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : encarts « Community Research — Clarity » dans la fenêtre de l'arme
+import { texteClarityPourHash } from "../lib/clarity/clarity";   // ⚠️ AJOUT (lot 4) : description Clarity dans l'infobulle des puces
 
 const TAILLE_PAGE = 60;
 const LIBELLES_SLOT = { cinetique: "Cinétique", energie: "Énergétique", lourde: "Lourde" } as const;
@@ -95,6 +97,21 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
   const colonnes = useMemo(() => (db && ouverte ? ordonnerColonnesPourAffichage(obtenirOptionsToutesColonnes(db, ouverte.hash, [], { inclureMasquees: voirInutiles })) : []), [db, ouverte, voirInutiles]);
   // FR : ⚠️ AJOUT (13/10/2026, v0.4.4) - chaque perk avec sa VERSION AMÉLIORÉE incluse (spécification du 12/10/2026 : « les perks possibles s'affichent avec leur version améliorée incluse »). Appariement fait par `lib/manifest/perksAmeliores.ts` d'après les diagnostics de l'utilisateur ; les colonnes masquées (cosmétiques, ornements) ne sont jamais appariées. / EN: ⚠️ ADDED - each perk with its enhanced twin.
   const colonnesAffichees = useMemo(() => colonnes.map((col) => ({ col, items: (!db || col.masquee ? col.options.map((option): OptionJumelee<typeof option> => ({ option })) : apparierPerksAmeliores(col.options, (o) => typeEstAmeliore(db, o.hash))) })), [colonnes, db]);
+  // FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) - perks affichées (base + améliorée, dédoublonnées) pour la section Clarity de la fenêtre.
+  const perksPourClarity = useMemo<PerkAffichee[]>(() => {
+    const vus = new Set<number>();
+    const liste: PerkAffichee[] = [];
+    for (const c of colonnesAffichees) {
+      for (const item of c.items) {
+        for (const opt of [item.option, item.ameliore]) {
+          if (!opt || vus.has(opt.hash)) continue;
+          vus.add(opt.hash);
+          liste.push({ hash: opt.hash, nom: opt.nom });
+        }
+      }
+    }
+    return liste;
+  }, [colonnesAffichees]);
 
   if (!db) return <p style={{ fontSize: "0.9rem", color: "#e0c080" }}>⚠️ Manifest pas encore chargé. Chargez-le depuis Build Analyzer, dans le bloc « Recherche dans le Manifest ».</p>;
   if (erreur) return <p style={{ fontSize: "0.9rem", color: "#e08080" }}>⚠️ Impossible de lire les armes dans le Manifest : {erreur}</p>;
@@ -214,7 +231,9 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
             {colonnes.length === 0 && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
             {/* FR : ⚠️ CHANGÉ (13/10/2026, v0.4.6) - la légende et les colonnes sont maintenant dessinées par le composant PARTAGÉ `ColonnesPerks` (même code que l'Inventaire de la Forge), sans changement d'affichage en consultation. / EN: ⚠️ CHANGED - columns now drawn by the shared component. */}
             {/* ⚠️ lot 3, point 6 : les perks recherchées sont surlignées dans la fenêtre de l'arme ouverte depuis un résultat. */}
-            <ColonnesPerks colonnes={colonnesAffichees} perksSurlignees={filtres.perks} />
+            <ColonnesPerks colonnes={colonnesAffichees} perksSurlignees={filtres.perks} texteClarity={texteClarityPourHash} />
+            {/* ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : encarts « Community Research — Clarity » des perks connues de cette arme. */}
+            <SectionClarity perks={perksPourClarity} />
           </div>
         </div>
       )}

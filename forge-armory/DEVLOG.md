@@ -1,5 +1,29 @@
 # DEVLOG — Forge Armory
 
+## 30/11/2026 — LOT 4 du chantier `draft-stats-arme` (spec `SPEC-ARMES-PERKS-STATS-CLARITY-2026-11-29`) : descriptions détaillées des perks — base Clarity (Live-Clarity-Database)
+
+**Décision utilisateur (30/11/2026)** : le lot 4 est livré **dans l'appli web dès le premier jet**, en créditant Clarity conformément à leurs conditions (crédit « Clarity » visible + liens vers d2clarity.com et leur Discord + contenu affiché tel quel, en anglais). Règle Clarity vérifiée sur https://d2clarity.com/partnerships le 30/11 : sans partenariat, l'usage est libre tant que la base d'utilisateurs potentiels ne dépasse pas **150** ; au-delà, contacter leur Discord (partenariat gratuit pour un projet amateur). À surveiller à la mise en ligne publique.
+
+**Source** : dépôt `Database-Clarity/Live-Clarity-Database` (branche `live`) — `descriptions/clarity.json` (~2 Mo, ~1 719 entrées keyed par **hash de perk**, anglais uniquement), versionnée par `versions.json` (`{"descriptions": 2.0646}` au 30/11). Format vérifié sur le dépôt le 30/11 : entrée = `{hash, name, type, descriptions: {en: [blocs]}}` ; bloc = `{linesContent: [{text, classNames?, link?}]}` ou `{classNames: ["spacer"]}` ; marqueurs `pve` / `pvp` / `enhancedArrow` (la flèche 👅 est dans le texte). Consommée notamment par DIM (« Community Insights »), D2ArmorPicker, d2theorycraft.
+
+**Réalisé (branche `draft-stats-arme`)** :
+- `src/lib/clarity/baseClarity.ts` (NOUVEAU, PURE) : parsing tolérant (`extraireDescription`, `normaliserBaseClarity` — si Clarity change de format, l'encart disparaît SANS rien casser), `deciderTelechargement` (une version distante illisible ne déclenche JAMAIS de retéléchargement : le cache n'est pas sacrifié), `resoudreBaseClarity` (orchestration à dépendances injectées : cache → `versions.json` → retéléchargement de la base (~2 Mo) seulement si la version a changé → écriture du cache ; hors ligne, la dernière copie sert ; RIEN ne lève), `texteClarityPourInfobulle`.
+- `src/lib/clarity/clarity.ts` (NOUVEAU) : câblage navigateur — cache IndexedDB (nouveau magasin « clarity », `db.ts` DB_VERSION 2→3), copie mémoire + abonnement, `demarrerClarity()` appelé UNE fois au démarrage (`main.tsx`, sans attendre).
+- `src/components/DescriptionClarity.tsx` (NOUVEAU) : encart repliable `<details>` (replié par défaut, comme le bloc « Statistiques ») « Community Research — Clarity » par perk — lignes PvE/PvP marquées, liens internes rendus ; **crédit visible dans chaque encart** : « Données : Clarity » + liens https://d2clarity.com et https://d2clarity.com/discord (signalement). Perk inconnue de Clarity = **rien** (pas d'encart vide). `SectionClarity` = la section d'une fenêtre d'arme.
+- `ColonnesPerks.tsx` : prop `texteClarity` — dans l'infobulle (`title`) de chaque puce, SOUS le texte du jeu, la description Clarity (base + version améliorée).
+- `FenetreDetailsPiece.tsx` + `CollectionArmes.tsx` : `texteClarity` sur les colonnes + `<SectionClarity>` sous les colonnes → fenêtres Forge, Détails ET Collection.
+- CSP / réseau : `vite.config.ts` `connect-src` += `https://raw.githubusercontent.com` ; `electron/main.cjs` `HOTES_AUTORISES` += idem (+ commentaires) ; tests de câblage `cablage-csp-wasm.test.ts` / `cablage-durcissement-sec.test.ts` mis à jour (4 hôtes).
+- `NOTICE.md` : section « Crédits et données externes » ; `knowledge-base/23_RESSOURCES_EXTERNES.md` : fiche Clarity (source, format, conditions, fiabilité).
+- Tests : `tests/logique/clarity.test.tsx` (NOUVEAU) **34/34** : parsing du format réel (lignes jointes, séparateurs, 👅/enhancedArrow, pve/pvp, lien), tolérance (formes cassées → null), décision de version, orchestration avec dépendances factices (cache à jour → pas de retéléchargement ; version changée → retéléchargement + cache réécrit ; hors ligne → dernière copie ; format cassé → cache conservé ; démarrage suivant détecte la nouvelle version), texte d'infobulle, rendu (encart replié par défaut, crédit + liens visibles, perk inconnue = rien, section filtrée). Critères d'acceptation 13–15 couverts côté logique.
+
+**Aucun effet sur le score** (affichage seul), **aucune donnée enregistrée dans les builds** (le cache Clarity vit hors des loadouts — Article X respecté).
+
+**Vérifié** : `npx tsc -b` 0 erreur ; `npm run test:logique` **71/71 suites, 1435/1435 contrôles** ; `npm run build` OK. Critères 13–14 couverts par la batterie ; 15 couvert côté logique (versions.json incrémenté → retéléchargement au démarrage suivant) et à confirmer en réel. Validation utilisateur en attente (A-TESTER à la livraison).
+
+**Version inchangée (0.7.1)** : bump à la livraison (0.8.0).
+
+---
+
 ## 30/11/2026 — Intégration du pack d'assets v19 et branchement des 6 boutons restants (branche `draft-boutons-manquants`, PR #51)
 
 **Livraison** : `forge-armory-app-assets-v19/` poussé sur `main` (commit `be0390d`) — 105 fichiers identiques à l'archive précédente, **6 nouveaux** (les boutons du canva `boutons-restants/CANVA-BOUTONS.md`) : `actions.connexion-bungie`, `actions.enregistrer-le-build`, `actions.lancer-optimisation`, `actions.calculer-combinaisons` (1024 de haut) et `selecteur.tiroir-loadouts` / `selecteur.tiroir-solo` (plaques verticales 1024 × 4316, `orientation: "verticale"`).
