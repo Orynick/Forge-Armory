@@ -827,6 +827,20 @@ mot, français).
 
 **Pré-requis** : spec courte validée avant tout code (Article VI).
 
+### 31. Stats des armes — affichage réel + simulation par perks (mise en chantier le 23/11/2026, branche `draft-stats-arme`)
+
+**Demande de l'utilisateur (23/11/2026, consignes INCOMPLÈTES — « reste des consignes à venir »)** :
+- afficher les **VRAIES stats des armes** ;
+- **simuler les stats** en fonction des **modifications de perks** (perks simulées dans
+  la Forge → impact sur les statistiques).
+
+**État** : branche créée depuis `main` ; **AUCUN code** tant que la spec n'est pas
+rédigée et validée (Article VI). Pistes à instruire quand les consignes seront
+complètes (sources Manifest : `stats` des items, hash de perks ; impact perks :
+buffs de stats — à cadrer précisément avec l'utilisateur ; réutilisation probable
+du moteur de simulation existant `appliquerSimulations` et de l'infrastructure
+d'ajustements de stats du scoring).
+
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 
 - **Renommage `main` → `prod` + branche de transition (`dev`)** — écarté (14/11/2026,

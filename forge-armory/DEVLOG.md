@@ -2,6 +2,12 @@
 
 > **Historique complet du développement.** Depuis la v0.5.1, le `CHANGELOG.md` est réservé aux utilisateurs (changements visibles) ; ce fichier conserve l'historique détaillé de chaque livraison, décision et correctif.
 
+## 23/11/2026 (suite) — MISE EN CHANTIER : stats des armes (branche `draft-stats-arme`, TODO §31)
+
+**Demande de l'utilisateur** (23/11/2026) : afficher les **vraies stats des armes** et **simuler les stats en fonction des modifications de perks**. **Consignes incomplètes** (« reste des consignes à venir ») : branche créée depuis `main`, item TODO §31 créé (numérotation alignée : §30 est pris par le chantier encarts-équerres, en attente d'aperçu sur sa branche). **Aucun code** tant que la spec n'est pas rédigée et validée (Article VI). Pistes notées : stats réelles du Manifest, impact des perks sur les statistiques, réutilisation probable du moteur `appliquerSimulations` et des ajustements de stats du scoring.
+
+---
+
 ## 23/11/2026 — Aperçu de lien (Open Graph) statique : image fixe + méta, zéro crédit Netlify
 
 **Contexte** : question de l'utilisateur du 23/11/2026 — au lieu du prerendering Netlify (extension facturée en invocations de fonctions à chaque visite de crawler), avoir un aperçu de lien fixe (titre + logo) qui ne consomme aucun crédit.
