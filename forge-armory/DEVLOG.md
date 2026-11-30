@@ -1,6 +1,38 @@
 # DEVLOG — Forge Armory
 
+## 30/11/2026 — Intégration du pack d'assets v19 et branchement des 6 boutons restants (branche `draft-boutons-manquants`, PR #51)
+
+**Livraison** : `forge-armory-app-assets-v19/` poussé sur `main` (commit `be0390d`) — 105 fichiers identiques à l'archive précédente, **6 nouveaux** (les boutons du canva `boutons-restants/CANVA-BOUTONS.md`) : `actions.connexion-bungie`, `actions.enregistrer-le-build`, `actions.lancer-optimisation`, `actions.calculer-combinaisons` (1024 de haut) et `selecteur.tiroir-loadouts` / `selecteur.tiroir-solo` (plaques verticales 1024 × 4316, `orientation: "verticale"`).
+
+**Intégration** : `ressources-installateur/forge-armory/app-assets/` remplacé par le contenu v19 (référence pour `reproductibilite-visuels.test.ts`), les 6 SVG copiés dans `public/assets/`, `src/data/forge/forgeAssets.ts` repris tel quel du pack (nouveau champ `orientation?: 'verticale'` sur `ForgeAsset`). `retoucher --verifier` : 0 manquante ; `visuels.test.ts` 20/20 ; `reproductibilite-visuels.test.ts` 7/7.
+
+**Branchement du code** (les repères « ⚠️ À BRANCHER » sont remplacés) :
+- bloc Connexion : « Connexion Bungie.net » → `BoutonAction actions.connexion-bungie` (DashboardPage) ;
+- bloc Sauvegarde : « Enregistrer le build… » → `actions.enregistrer-le-build` (`data-enregistrer-build` conservé) ;
+- page Optimiseur v2 : « Lancer l'optimisation » → `actions.lancer-optimisation` (`data-bouton-lancer` conservé) et « ← Retour » → `actions.retour-build-analyzer` ;
+- optimiseur d'armures (Forge) : « Calculer les meilleures combinaisons » → `actions.calculer-combinaisons` (`data-calculer` conservé) ;
+- onglets verticaux des tiroirs Loadouts / Solo → nouveau composant `BoutonTiroir` (`SelecteurVues.tsx`, hauteur 160 px = hauteurMinPx, largeur auto) ; le compteur (N) / (x/11) reste en texte HTML à côté de la plaque ;
+- `IdBoutonAction` (BoutonAction.tsx) : + 4 ids v19.
+
+**Tests** : `tsc -b` 0 erreur ; `npm run test:logique` 68/68 suites, 1354/1354 contrôles (`optimiseur-ui.test.ts` accepte désormais `BoutonAction` pour le bouton retour) ; `npm run build` OK.
+
 > **Historique complet du développement.** Depuis la v0.5.1, le `CHANGELOG.md` est réservé aux utilisateurs (changements visibles) ; ce fichier conserve l'historique détaillé de chaque livraison, décision et correctif.
+
+## 23/11/2026 — Aperçu de lien (Open Graph) statique : image fixe + méta, zéro crédit Netlify
+
+**Contexte** : question de l'utilisateur du 23/11/2026 — au lieu du prerendering Netlify (extension facturée en invocations de fonctions à chaque visite de crawler), avoir un aperçu de lien fixe (titre + logo) qui ne consomme aucun crédit.
+
+**Réalisé (branche `draft-apercu-lien-og`, aucun code applicatif)** :
+- `public/og-image.png` (NOUVEAU, 1200×630, ~122 Ko) : logo complet `public/assets/marque/logo-forge-armory.png` (1092×1092) redimensionné à 600×600 et centré sur fond noir uni (couleur de fond du logo lui-même, aucun raccord visible) — composé avec Pillow, reproductible.
+- `index.html` : méta `description` + `og:type/site_name/locale/title/description/url/image/width/height/alt` + `twitter:card=summary_large_image`. `og:image` et `og:url` en URL **absolue** hardcodée (`https://forge-armory.orynick.fr/...`) car les scrapers (Discord, Slack, Facebook, agents IA) ignorent une URL relative ; le build Electron hérite des balises sans effet. Chemin `%BASE_URL%` volontairement NON utilisé ici (il donnerait `/og-image.png` sur Netlify, insuffisant pour les scrapers) — à l'inverse des favicons.
+- `documentation/GUIDE-MISE-EN-LIGNE.md` §3 : étape ajoutée — en cas de changement de domaine, mettre à jour `og:url`/`og:image` dans `index.html`.
+- Alternative écartée : le prerendering (extension Netlify) — utile seulement si le contenu rendu en JS devait être lisible par les crawlers ; ici tout le contenu utile est derrière l'OAuth Bungie, la page d'accueil statique + l'image OG suffisent. Aucun prerendering activé.
+
+**Coût** : zéro crédit Netlify — l'image et les méta sont servis tels quels par le CDN (aucune fonction, aucun build supplémentaire).
+
+**Vérifié** : `og-image.png` 1200×630 RGB valide (Pillow) ; `tsc -b` 0 erreur ; `npm run build` OK (les balises et l'image passent dans `dist/`) ; batterie logique OK. CI attendue verte. À contrôler visuellement après déploiement : partager le lien sur Discord/Slack et vérifier la carte d'aperçu.
+
+---
 
 ## 22/11/2026 — Intégration du pack v14 de l'archive (lettre « A » épaissie + encarts à équerres)
 
@@ -109,6 +141,12 @@
 - `documentation/tests/LISTE-TESTS-armure-score.md` — checklist manuelle de 9 contrôles de la boucle Forge → score → badge → avertissement → retour au réel.
 
 **Vérifié** : tsc 0, batterie 64/64 suites (1304/1304 contrôles, +1 suite/+11 contrôles), build OK.
+
+---
+
+## 18/11/2026 (suite) — NOUVEL ITEM TODO §29 : onglet « liste de souhaits » d'armes dans la Forge
+
+**Demande de l'utilisateur** (18/11/2026) : onglet de la Forge similaire à « Collection » listant les armes qu'on souhaite obtenir (perks visées + type de pièce maîtresse), avec indication de la possession actuelle (personnage / Coffre / jamais obtenue). Options de nom proposées (« Grailles » recommandé, « Souhaits », « Recherche », « Traquer ») — **[À TRANCHER]** au moment de la spec. Item TODO §29 créé (pistes de conception consignées, entrée JSON/loadouts et bandeau cache navigateur réutilisables) ; **aucun code** tant que la spec n'est pas validée (Article VI).
 
 ---
 
