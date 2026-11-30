@@ -827,6 +827,15 @@ mot, français).
 
 **Pré-requis** : spec courte validée avant tout code (Article VI).
 
+### 31. Stats des armes — affichage réel + simulation par perks (mise en chantier le 23/11/2026, branche `draft-stats-arme`)
+
+**Demande de l'utilisateur (23/11/2026, consignes INCOMPLÈTES — « reste des consignes à venir »)** :
+- afficher les **VRAIES stats des armes** ;
+- **simuler les stats** en fonction des **modifications de perks** (perks simulées dans
+  la Forge → impact sur les statistiques).
+
+**État** : spec reçue le 29/11/2026 et complétée le 30/11/2026 (`documentation/specs/SPEC-ARMES-PERKS-STATS-CLARITY-2026-11-29.md`, 4 lots renumérotés dans l'ordre de réalisation) ; chantier ouvert sur `draft-stats-arme` le 30/11/2026. **Lot 1 livré sur la branche** (30/11) : affichage des VRAIES stats des armes (composant 304, bloc « Statistiques » des fenêtres Détails/Forge). Restent : **lot 2** simulation des stats selon les perks (la piste « recalcul des statistiques de l'arme selon les perks simulés » notée plus haut, section Forge, est ce lot 2), **lot 3** recherche par perks, **lot 4** descriptions Clarity.
+
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 
 - **Renommage `main` → `prod` + branche de transition (`dev`)** — écarté (14/11/2026,
