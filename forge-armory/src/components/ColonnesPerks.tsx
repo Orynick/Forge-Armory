@@ -18,9 +18,11 @@ interface Props {
   disponibles?: Record<number, number[]>;
   /** FR : présent seulement dans l'Inventaire : rend les puces sélectionnables. / EN: only in Inventory: makes chips selectable. */
   onChoisir?: (socketIndex: number, item: OptionJumelee<OptionSocket>) => void;
+  /** FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 2) - aperçu au survol : texte de l'écart de stats apporté par la perk (ex. « Si choisi : Portée +10, Stabilité −5 »), ajouté au `title` de la puce. / EN: hover preview text appended to the chip's tooltip. */
+  onApercu?: (socketIndex: number, item: OptionJumelee<OptionSocket>) => string | null;
 }
 
-export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisir }: Props) {
+export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisir, onApercu }: Props) {
   const nbAmeliores = colonnes.reduce((n, c) => n + c.items.filter((i) => i.ameliore).length, 0);
   return (
     <>
@@ -41,10 +43,13 @@ export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisi
                 const reelRemplace = reel && !!choixSimule && !simule;   // le roll réel, mis de côté par un choix simulé dans cette colonne
                 // FR : ⚠️ AJOUT (13/10/2026, v0.4.7) - le niveau du perk (réel, simulé, disponible sur l'exemplaire, possible sur le modèle) : seulement dans l'Inventaire. / EN: the perk level, Inventory only.
                 const niveau: NiveauPerk | "" = onChoisir && !col.masquee ? niveauDePerk(item, col.socketIndex, disponibles, choixSimule) : "";
+                // ⚠️ AJOUT (30/11/2026, lot 2) : l'aperçu de l'écart de stats au survol, seulement quand la puce est sélectionnable.
+                const apercu = selectionnable && onApercu ? onApercu(col.socketIndex, item) : null;
+                const titreBase = ameliore ? `${opt.description ?? ""}\n\nVersion améliorée${incertain ? " (probable : le Manifest ne la nomme pas « améliorée », elle est reconnue par sa position)" : ""}\n${ameliore.description ?? ""}` : opt.description;
                 const attributs = {
                   "data-perk": opt.hash, "data-ameliore": ameliore ? ameliore.hash : "", "data-incertain": incertain ? "1" : "",
                   "data-reel": reel ? "1" : "", "data-simule": simule ? "1" : "", "data-niveau": niveau, "data-effectif": simule ? choixSimule!.effectif : "",
-                  title: ameliore ? `${opt.description ?? ""}\n\nVersion améliorée${incertain ? " (probable : le Manifest ne la nomme pas « améliorée », elle est reconnue par sa position)" : ""} :\n${ameliore.description ?? ""}` : opt.description,
+                  title: apercu ? `${titreBase ?? ""}\n\n${apercu}` : titreBase,
                   style: {
                     fontSize: "0.75rem", padding: "0.15rem 0.5rem", borderRadius: 999, color: simule ? "#f3e7b0" : niveau === "possible" ? "#6b6860" : "#c9c5b8", display: "inline-flex", alignItems: "center", gap: "0.3rem",
                     // FR : contour : doré (simulé), bleu (roll réel), GRIS CLAIR (disponible sur l'exemplaire), sinon discret ; nom GRISÉ pour « possible sur le modèle ». / EN: border and text colour per level.

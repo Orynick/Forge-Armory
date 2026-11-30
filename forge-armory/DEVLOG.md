@@ -33,6 +33,20 @@
 
 ---
 
+## 30/11/2026 (suite 2) — LOT 2 du chantier `draft-stats-arme` : statistiques SIMULÉES selon les perks (Forge et fenêtres Détails)
+
+**Réalisé (même branche)** :
+- `src/lib/forge/statsArme.ts` (NOUVEAU, logique PURE) : calcul des stats d'une arme, méthode éprouvée par DIM — somme des `investmentStats` de la définition de l'arme (base) + des plugs actifs, **hors bonus conditionnels** (`isConditionallyActive`, ex. Frénésie), puis conversion en valeur affichée par l'interpolation du groupe de stats de l'arme (`DestinyStatGroupDefinition.scaledStats[].displayInterpolation`, linéaire par morceaux, arrondi entier comme Bungie). `comparerStatsArme` = **contrôle de vérité** : calcul du roll réel comparé aux vraies stats du jeu (composant 304, `statsJeuArme`) → repère « ≈ » par stat en cas d'écart ; `apercuDeltaPlug` = aperçu au survol ; `plugsEffectifsArme` = colonnes simulées remplacées par leur `effectif`.
+- `src/types/manifest.ts` : `isConditionallyActive` sur les entrées `investmentStats`.
+- `src/components/StatsArme.tsx` : avec une simulation active, le bloc affiche **réel → simulé (±écart)** — barre sur la valeur simulée, hausse `#7fd88f`, baisse `#e0a080`, valeur réelle en gris `#7d7a70`, écart « +N »/« −N » (mêmes couleurs que l'évolution des stats du personnage) ; mention sous le bloc : bonus conditionnels non comptés. Sans simulation : inchangé (lot 1).
+- `src/components/FenetreDetailsPiece.tsx` + `ColonnesPerks.tsx` : aperçu au **survol** d'une perk (« Si choisi : Portée +9, Stabilité +5, Impact +2 » dans l'infobulle), calculé sur le roll actuel + la simulation en cours. `colonnesArme.ts` / `obtenirOptionsToutesColonnes` réutilisés, NON modifiés.
+- `tests/logique/stats-arme.test.ts` (NOUVEAU) 11/11 : interpolation (saturation, arrondi), calcul du roll réel, exclusion du bonus conditionnel, contrôle de vérité conforme puis avec écart « ≈ », plugs effectifs, delta de simulation (canon 7001 → 7002 : Portée +9, Impact +2, Stabilité +5, et SEULEMENT ces barres), aperçu au survol, non-régression Article X (aucun nouveau champ exporté ; `statsJeuArme` toujours retiré ; score inchangé — le moteur ne lit pas les stats d'arme).
+- TODO : la piste « recalcul des statistiques de l'arme selon les perks simulés » est RETIRÉE (faite par ce lot 2 ; le score n'utilise toujours pas les stats des armes).
+
+**Vérifié** : `npx tsc -b` 0 erreur ; `npm run test:logique` **69/69 suites, 1383/1383 contrôles** ; `npm run build` OK. Critères lot 2 : 4 (vérité sur 5 armes réelles) à contrôler en réel par l'utilisateur avec le A-TESTER à la livraison ; 5, 6, 7 couverts par les tests. `[À CLARIFIER]` Collection (stats calculées sans exemplaire) laissé en l'état.
+
+---
+
 ## 23/11/2026 (suite) — MISE EN CHANTIER : stats des armes (branche `draft-stats-arme`, TODO §31)
 
 **Demande de l'utilisateur** (23/11/2026) : afficher les **vraies stats des armes** et **simuler les stats en fonction des modifications de perks**. **Consignes incomplètes** (« reste des consignes à venir ») : branche créée depuis `main`, item TODO §31 créé (numérotation alignée : §30 est pris par le chantier encarts-équerres, en attente d'aperçu sur sa branche). **Aucun code** tant que la spec n'est pas rédigée et validée (Article VI). Pistes notées : stats réelles du Manifest, impact des perks sur les statistiques, réutilisation probable du moteur `appliquerSimulations` et des ajustements de stats du scoring.

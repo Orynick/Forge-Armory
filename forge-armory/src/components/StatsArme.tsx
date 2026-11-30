@@ -5,6 +5,8 @@ import type { GearPiece } from "../types/build";
 import type { DestinyItemDefinition, DestinyStatDefinition, DestinyStatGroupDefinition, DestinyStatDisplayDefinition } from "../types/manifest";
 import { obtenirDefinition } from "../lib/manifest/download";
 import { normaliser } from "../lib/manifest/search";
+import { comparerStatsArme } from "../lib/forge/statsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 2) : calcul réel → simulé
+import type { SimulationArme } from "../lib/forge/simulation";
 
 /** FR : une statistique d'arme prête à l'affichage. / EN: a weapon stat ready for display. */
 export interface StatArmeAffichee {
@@ -69,26 +71,63 @@ interface Props {
   db: Database | null;
   /** FR : l'arme ouverte (ses `statsJeuArme` servent ; absentes = « non disponibles »). / EN: the opened weapon. */
   piece: GearPiece;
+  /** FR : ⚠️ AJOUT (lot 2, draft-stats-arme) - la simulation active sur cet exemplaire (Forge) : le bloc affiche alors réel → simulé (±écart). / EN: the active simulation on this instance. */
+  simulation?: SimulationArme;
 }
 
-export default function StatsArme({ db, piece }: Props) {
-  const stats = listerStatsArme(db, piece.itemHash, piece.statsJeuArme);
-  const indisponibles = !piece.statsJeuArme || stats.length === 0;
+export default function StatsArme({ db, piece, simulation }: Props) {
+  // FR : ⚠️ LOT 2 - quand une simulation est active, on calcule les stats du roll réel et du roll simulé (logique pure `lib/forge/statsArme.ts`) et on compare le calcul du roll réel aux vraies stats du jeu (repère « ≈ » si écart). Sans donnée du jeu mais simulation active : on s'appuie sur le calcul.
+  const simActive = !!simulation && Object.keys(simulation).length > 0;
+  const comp = db ? comparerStatsArme(db, piece, simActive ? simulation : undefined) : null;
+  const valeursBase = piece.statsJeuArme ?? (simActive && comp ? comp.calculeReel : undefined);
+  let stats = listerStatsArme(db, piece.itemHash, valeursBase);
+  if (comp) {
+    // FR : une stat calculée mais absente des valeurs de base (ex. apportée par un perk simulé) a aussi sa ligne.
+    const vus = new Set(stats.map((s) => s.statHash));
+    for (const h of new Set([...Object.keys(comp.calculeReel), ...Object.keys(comp.delta ?? {})].map(Number))) {
+      if (vus.has(h)) continue;
+      const extra = listerStatsArme(db, piece.itemHash, { [h]: comp.calculeReel[h] ?? 0 });
+      if (extra.length > 0) { stats = [...stats, extra[0]]; vus.add(h); }
+    }
+  }
+  const indisponibles = !valeursBase || stats.length === 0;
   const visibles = stats.filter((s) => !s.cachee);
   const cachees = stats.filter((s) => s.cachee);
-  const ligne = (s: StatArmeAffichee) => (
-    <div key={s.statHash} data-stat-arme={s.statHash} style={{ marginBottom: "3px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.4rem", fontSize: "0.72rem" }}>
-        <span style={{ color: "#b7b3a8" }}>{s.nom}</span>
-        <span data-valeur-stat-arme={s.statHash}>{s.valeur}</span>
-      </div>
-      {!s.numerique && (
-        <div style={{ height: 4, background: "#2a2e38", borderRadius: 2, overflow: "hidden" }} title={`${s.valeur} / ${s.maximum}`}>
-          <div style={{ width: `${Math.max(0, Math.min(100, Math.round((s.valeur / s.maximum) * 100)))}%`, height: "100%", background: "#7aa2f7" }} />
+  const ligne = (s: StatArmeAffichee) => {
+    // FR : lot 2 - réel → simulé : la barre suit la valeur SIMULÉE ; hausse #7fd88f, baisse #e0a080 (mêmes couleurs que l'évolution des stats du personnage), valeur réelle en gris #7d7a70, écart « +N »/« −N ».
+    const reel = piece.statsJeuArme?.[s.statHash] ?? comp?.calculeReel[s.statHash];
+    const delta = comp?.delta?.[s.statHash] ?? 0;
+    const simule = comp?.delta !== undefined && reel !== undefined ? reel + delta : undefined;
+    const affichee = simule ?? s.valeur;
+    const approximatif = !!comp?.approximatifs[s.statHash];
+    return (
+      <div key={s.statHash} data-stat-arme={s.statHash} data-approximatif={approximatif ? "1" : ""} style={{ marginBottom: "3px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.4rem", fontSize: "0.72rem" }}>
+          <span style={{ color: "#b7b3a8" }}>{s.nom}</span>
+          <span data-valeur-stat-arme={s.statHash}>
+            {simule !== undefined && delta !== 0 ? (
+              <>
+                <span data-valeur-reelle={s.statHash} style={{ color: "#7d7a70" }}>{reel}</span>
+                <span style={{ margin: "0 0.2rem", color: "#7d7a70" }}>→</span>
+                <span data-valeur-simulee={s.statHash}>{simule}</span>
+                <span data-delta-stat-arme={s.statHash} title="Écart apporté par la simulation (bonus conditionnels non comptés)" style={{ marginLeft: 4, color: delta > 0 ? "#7fd88f" : "#e0a080" }}>
+                  {delta > 0 ? "+" : "−"}{Math.abs(delta)}
+                </span>
+              </>
+            ) : (
+              reel ?? s.valeur
+            )}
+            {approximatif && <span data-approxime="" title="Le calcul de l'appli pour le roll réel diffère de la valeur du jeu sur cette stat : les vraies valeurs sont affichées et l'écart simulé est calculé à partir d'elles" style={{ marginLeft: 4, color: "#e8c547" }}>≈</span>}
+          </span>
         </div>
-      )}
-    </div>
-  );
+        {!s.numerique && (
+          <div style={{ height: 4, background: "#2a2e38", borderRadius: 2, overflow: "hidden" }} title={`${affichee} / ${s.maximum}`}>
+            <div style={{ width: `${Math.max(0, Math.min(100, Math.round((affichee / s.maximum) * 100)))}%`, height: "100%", background: "#7aa2f7" }} />
+          </div>
+        )}
+      </div>
+    );
+  };
   // FR : ⚠️ CHANGÉ (30/11/2026, retour de test du draft : « les stats soient repliables, repliées par défaut ») - le bloc devient un <details>/<summary> NATIF, REPLIÉ PAR DÉFAUT (pas d'attribut `open`) : même mécanisme et même triangle ▸/▾ que les autres blocs repliables de l'appli (index.css). Aucun état React à synchroniser.
   // EN: CHANGED - the block is a native collapsible <details>/<summary>, COLLAPSED by default.
   return (
@@ -104,6 +143,12 @@ export default function StatsArme({ db, piece }: Props) {
               <div data-separateur-cachees="" style={{ fontSize: "0.62rem", color: "#7d7a70", margin: "0.35rem 0 0.25rem" }}>Statistiques cachées</div>
               {cachees.map(ligne)}
             </>
+          )}
+          {/* ⚠️ LOT 2 : la mention sous le bloc quand une simulation est active — seuls comptent l'arme de base, le canon/viseur, le chargeur, les perks à bonus permanent, la pièce maîtresse et le mod ; les bonus CONDITIONNELS (ex. Frénésie) ne modifient aucune barre. */}
+          {simActive && (
+            <p data-note-conditionnels="" style={{ fontSize: "0.62rem", color: "#7d7a70", margin: "0.35rem 0 0" }}>
+              Simulation : canon, viseur, chargeur, perks à bonus permanent, pièce maîtresse et mod comptés ; les bonus conditionnels (ex. Frénésie) ne le sont pas. « ≈ » = le calcul de l'appli diffère du jeu sur cette stat : les vraies valeurs sont affichées.
+            </p>
           )}
         </>
       )}

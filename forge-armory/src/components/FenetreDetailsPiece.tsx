@@ -22,6 +22,7 @@ import { apparierPerksAmeliores, typeEstAmeliore, OptionJumelee } from "../lib/m
 import { colonnesArmure, diagnosticArmure, statsSimulees, regrouperColonnesArmure } from "../lib/forge/armure";
 import type { ColonneArmure, PlugArmure, GroupeColonneArmure } from "../lib/forge/armure";
 import { choisir, retirerColonne, reinitialiserArme, nbColonnesSimulees, estLeRollReel, armeEstAmelioree, choixEffectif, Simulations } from "../lib/forge/simulation";
+import { apercuDeltaPlug, nomStatArme, plugsEffectifsArme } from "../lib/forge/statsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 2) : aperçu au survol de l'écart apporté par une perk
 import { useSimulations, mettreAJourSimulations } from "../lib/forge/storeSimulations";
 import { appliquerChangements, estGereeParSimulation } from "../lib/forge/energieMods";
 import { estFaconnee } from "../lib/forge/faconnee";
@@ -85,6 +86,16 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
     if (estLeRollReel(item) || simulesArme?.[socketIndex]?.choisi === item.option.hash) appliquer((s) => retirerColonne(s, instance, socketIndex));
     else appliquer((s) => choisir(s, instance, socketIndex, { choisi: item.option.hash, effectif: choixEffectif(item, armeAmelioree) }));
   }
+  // FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 2, point 3 de la spec) - aperçu au SURVOL d'une perk (avant de la choisir) : l'écart sur les stats qu'elle apporterait, ex. « Portée +10, Stabilité −5 » (calcul pur `apercuDeltaPlug`, sur le roll actuel + la simulation en cours). / EN: hover preview of the stat delta a perk would bring.
+  const apercuDelta = (socketIndex: number, item: OptionJumelee<OptionSocket>): string | null => {
+    if (!db) return null;
+    const actuel = ouverte.perksParColonne?.find((p) => p.socketIndex === socketIndex)?.hash;
+    const effectif = choixEffectif(item, armeAmelioree);
+    if (actuel === effectif) return null;
+    const delta = apercuDeltaPlug(db, ouverte.itemHash, plugsEffectifsArme(ouverte, simulesArme), actuel, effectif);
+    const textes = Object.entries(delta).filter(([, d]) => d !== 0).map(([h, d]) => `${nomStatArme(db, Number(h))} ${d > 0 ? "+" : "−"}${Math.abs(d)}`);
+    return textes.length > 0 ? `Si choisi : ${textes.join(", ")}` : null;
+  };
 
   // ---------- ARMURE ----------
   const choixOuverte = instance ? simulations.armures?.[instance] : undefined;
@@ -175,8 +186,8 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
         {/* (6) et (7) corps */}
         {estArme ? (
           <>
-            {/* ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : le bloc « Statistiques » des vraies stats du jeu de l'arme (composant 304), avant la simulation des perks. */}
-            <StatsArme db={db} piece={ouverte} />
+            {/* ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : le bloc « Statistiques » des vraies stats du jeu de l'arme (composant 304), avant la simulation des perks ; ⚠️ lot 2 : avec une simulation active, il affiche réel → simulé (±écart). */}
+            <StatsArme db={db} piece={ouverte} simulation={simulesArme} />
             <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.4rem" }}>Simulation locale : rien n'est modifié dans le jeu. Cliquez une perk pour la simuler (une seule par colonne) ; cliquez le roll réel, ou de nouveau la perk simulée, pour revenir au roll réel de la colonne.</p>
             <div data-legende-niveaux="" style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem 0.9rem", alignItems: "center", fontSize: "0.72rem", color: "#9a968a", margin: "0 0 0.6rem" }}>
               <span><span style={{ color: "#7aa2f7" }}>✓</span> roll réel (équipé en jeu)</span>
@@ -200,7 +211,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
               </div>
             )}
             {colonnesAffichees.length === 0 && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
-            <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} />
+            <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} onApercu={apercuDelta} />
           </>
         ) : (
           <>

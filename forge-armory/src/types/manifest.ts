@@ -53,7 +53,10 @@ export interface DestinyItemDefinition {
   // Présent sur les perks/mods/aspects/fragments : effets en texte (à parser
   // pour les verbes d'élément : Scorched, Jolt, Devour, Sever, Volatile, etc.)
   perks?: Array<{ perkHash: DefinitionHash; requirementDisplayString: string }>;
-  investmentStats?: Array<{ statTypeHash: DefinitionHash; value: number }>;
+  /**
+   * FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 2) - `isConditionallyActive` : un bonus CONDITIONNEL (ex. Frénésie : +100 Maniement seulement en combat) ne compte PAS dans les stats permanentes de l'arme. / EN: ADDED - conditional bonus flag (not counted in permanent weapon stats).
+   */
+  investmentStats?: Array<{ statTypeHash: DefinitionHash; value: number; isConditionallyActive?: boolean }>;
   inventory?: { tierTypeHash: DefinitionHash; bucketTypeHash: DefinitionHash; tierType?: number };
   /**
    * FR : type de champion contré par cette arme - c'est le champ OFFICIEL du
