@@ -23,6 +23,16 @@
 
 ---
 
+## 30/11/2026 (suite) — Retour de test du draft : le bloc « Statistiques » des armes devient REPLIABLE, replié par défaut
+
+**Demande de l'utilisateur** (30/11/2026, après test du ZIP du draft : « ok ça fonctionne. Fais en sorte que les stats soient repliables (repliées par défaut) »).
+
+**Réalisé** : `src/components/StatsArme.tsx` — le bloc passe en `<details>/<summary>` natif, **sans attribut `open`** (replié par défaut), même mécanisme et même triangle ▸/▾ que les autres blocs repliables de l'appli (`index.css`) ; aucun état React à synchroniser. S'applique aussi au cas « Statistiques non disponibles pour cet exemplaire » (message à l'intérieur du bloc replié). Aucun changement de données ni de logique.
+
+**Vérifié** : `npx tsc -b` 0 erreur ; `npm run test:logique` **68/68 suites, 1372/1372 contrôles** (2 nouveaux contrôles de rendu : `<details>` sans `open` avec le `<summary>` « Statistiques », lignes présentes dans le DOM ; cas sans données) ; `npm run build` OK.
+
+---
+
 ## 23/11/2026 (suite) — MISE EN CHANTIER : stats des armes (branche `draft-stats-arme`, TODO §31)
 
 **Demande de l'utilisateur** (23/11/2026) : afficher les **vraies stats des armes** et **simuler les stats en fonction des modifications de perks**. **Consignes incomplètes** (« reste des consignes à venir ») : branche créée depuis `main`, item TODO §31 créé (numérotation alignée : §30 est pris par le chantier encarts-équerres, en attente d'aperçu sur sa branche). **Aucun code** tant que la spec n'est pas rédigée et validée (Article VI). Pistes notées : stats réelles du Manifest, impact des perks sur les statistiques, réutilisation probable du moteur `appliquerSimulations` et des ajustements de stats du scoring.

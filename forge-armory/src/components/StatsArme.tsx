@@ -1,4 +1,4 @@
-// FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme, lot 1 de la spec « armes : statistiques, recherche par perks, Clarity ») - le bloc « Statistiques » d'une ARME POSSÉDÉE : les VRAIES statistiques du jeu (composant 304, champ `statsJeuArme` de la pièce, lu avec l'inventaire - AUCUN calcul de l'appli dans ce lot), dans l'ordre du jeu (ordre `scaledStats` du groupe de stats de l'arme dans le Manifest), nom résolu dans le Manifest (français). Forme identique aux statistiques du personnage dans « Mon Build » : nom à gauche (`#b7b3a8`), valeur chiffrée à droite, barre fine dessous (barre `#7aa2f7` sur piste `#2a2e38`), sur 100. Les stats que le jeu affiche en chiffre seul (drapeau `displayAsNumeric` du groupe de stats) n'ont pas de barre. Celles que le jeu ne montre pas dans sa fiche (au minimum Aide à la visée, Zoom, Efficacité en l'air, Direction du recul) passent sous un séparateur « Statistiques cachées », même forme. Sans données (arme d'un build enregistré hors inventaire) : « Statistiques non disponibles pour cet exemplaire », JAMAIS de zéros inventés. Aucun effet sur le score.
+// FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme, lot 1 de la spec « armes : statistiques, recherche par perks, Clarity ») - le bloc « Statistiques » d'une ARME POSSÉDÉE, REPLIABLE ET REPLIÉ PAR DÉFAUT (retour de test du draft, 30/11/2026) : les VRAIES statistiques du jeu (composant 304, champ `statsJeuArme` de la pièce, lu avec l'inventaire - AUCUN calcul de l'appli dans ce lot), dans l'ordre du jeu (ordre `scaledStats` du groupe de stats de l'arme dans le Manifest), nom résolu dans le Manifest (français). Forme identique aux statistiques du personnage dans « Mon Build » : nom à gauche (`#b7b3a8`), valeur chiffrée à droite, barre fine dessous (barre `#7aa2f7` sur piste `#2a2e38`), sur 100. Les stats que le jeu affiche en chiffre seul (drapeau `displayAsNumeric` du groupe de stats) n'ont pas de barre. Celles que le jeu ne montre pas dans sa fiche (au minimum Aide à la visée, Zoom, Efficacité en l'air, Direction du recul) passent sous un séparateur « Statistiques cachées », même forme. Sans données (arme d'un build enregistré hors inventaire) : « Statistiques non disponibles pour cet exemplaire », JAMAIS de zéros inventés. Aucun effet sur le score.
 // EN: ADDED - the "Stats" block of an OWNED weapon: the REAL in-game stats (component 304, `statsJeuArme`), in the game's order, same bar+number form as the character stats; hidden stats under their own separator; no invented zeros.
 import type { Database } from "sql.js";
 import type { GearPiece } from "../types/build";
@@ -73,14 +73,7 @@ interface Props {
 
 export default function StatsArme({ db, piece }: Props) {
   const stats = listerStatsArme(db, piece.itemHash, piece.statsJeuArme);
-  if (!piece.statsJeuArme || stats.length === 0) {
-    return (
-      <div data-bloc-stats-arme="" data-indisponibles="1" style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem 0.6rem", marginBottom: "0.6rem" }}>
-        <div style={{ fontSize: "0.7rem", color: "#7d7a70", marginBottom: "0.25rem" }}>Statistiques</div>
-        <p data-stats-arme-indisponibles="" style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Statistiques non disponibles pour cet exemplaire.</p>
-      </div>
-    );
-  }
+  const indisponibles = !piece.statsJeuArme || stats.length === 0;
   const visibles = stats.filter((s) => !s.cachee);
   const cachees = stats.filter((s) => s.cachee);
   const ligne = (s: StatArmeAffichee) => (
@@ -96,16 +89,24 @@ export default function StatsArme({ db, piece }: Props) {
       )}
     </div>
   );
+  // FR : ⚠️ CHANGÉ (30/11/2026, retour de test du draft : « les stats soient repliables, repliées par défaut ») - le bloc devient un <details>/<summary> NATIF, REPLIÉ PAR DÉFAUT (pas d'attribut `open`) : même mécanisme et même triangle ▸/▾ que les autres blocs repliables de l'appli (index.css). Aucun état React à synchroniser.
+  // EN: CHANGED - the block is a native collapsible <details>/<summary>, COLLAPSED by default.
   return (
-    <div data-bloc-stats-arme="" style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem 0.6rem", marginBottom: "0.6rem" }}>
-      <div style={{ fontSize: "0.7rem", color: "#7d7a70", marginBottom: "0.25rem" }}>Statistiques</div>
-      {visibles.map(ligne)}
-      {cachees.length > 0 && (
+    <details data-bloc-stats-arme="" {...(indisponibles ? { "data-indisponibles": "1" as const } : {})} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem 0.6rem", marginBottom: "0.6rem" }}>
+      <summary data-titre-stats-arme="" style={{ cursor: "pointer", fontSize: "0.7rem", color: "#7d7a70", margin: "0 0 0.25rem" }}>Statistiques</summary>
+      {indisponibles ? (
+        <p data-stats-arme-indisponibles="" style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Statistiques non disponibles pour cet exemplaire.</p>
+      ) : (
         <>
-          <div data-separateur-cachees="" style={{ fontSize: "0.62rem", color: "#7d7a70", margin: "0.35rem 0 0.25rem" }}>Statistiques cachées</div>
-          {cachees.map(ligne)}
+          {visibles.map(ligne)}
+          {cachees.length > 0 && (
+            <>
+              <div data-separateur-cachees="" style={{ fontSize: "0.62rem", color: "#7d7a70", margin: "0.35rem 0 0.25rem" }}>Statistiques cachées</div>
+              {cachees.map(ligne)}
+            </>
+          )}
         </>
       )}
-    </div>
+    </details>
   );
 }

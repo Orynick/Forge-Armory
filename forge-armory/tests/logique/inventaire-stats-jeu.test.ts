@@ -1,9 +1,12 @@
 // FR : ⚠️ CHANGÉ (28/10/2026, « la version installable devra aussi afficher les vraies stats ») : les statistiques du JEU sont maintenant LES `stats` de l'armure quand les SIX sont là (la reconstruction d'après le Manifest est gardée dans `statsReconstruites`, avec repli sur elle si le jeu est incomplet) et le composant 304 est demandé EN PRODUCTION aussi.
 // FR : ⚠️ AJOUT (28/10/2026, branche draft-mod-armures), « diag d'abord » après le diagnostic des statistiques de base (la plupart des armures du nouveau système avaient des statistiques « illisibles » : l'appli les RECONSTRUIT d'après les plugs du Manifest) : TEST du CHARGEMENT de l'inventaire : les statistiques RÉELLES du jeu (composant `ItemStats`) présentes dans la réponse sont posées sur les ARMURES (`statsJeu`), la valeur 0 comprise ; jamais sur les armes ; aucune clé si le composant est absent ; les statistiques reconstruites (`stats`) restent inchangées ; et, hors mode développement, le composant 304 n'est PAS demandé (requête identique à avant). Le profil Bungie est FAUSSÉ (fetch bouchonné), le Manifest aussi : jamais d'appel réel à Bungie.
 // EN: ⚠️ ADDED - test of the inventory loading: real in-game stats (API `ItemStats`) are put on ARMOR pieces as `statsJeu` (zero included), never on weapons; reconstructed `stats` unchanged; the 304 component is NOT requested outside dev mode.
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { listerObjetsPossedes } from "../../src/lib/bungie/inventaire";
 import { extraireStatsJeuArme } from "../../src/lib/bungie/plugsDisponibles";
-import { listerStatsArme, estStatArmeCachee } from "../../src/components/StatsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : fonction pure d'ordonnancement des stats d'arme
+import StatsArme, { listerStatsArme, estStatArmeCachee } from "../../src/components/StatsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : fonction pure d'ordonnancement + rendu du bloc
+import type { GearPiece } from "../../src/types/build";
 import { creerFausseDb, T_OBJET, T_RARETE } from "./fixtures/fauxManifest";
 
 const res: boolean[] = [];
@@ -79,6 +82,13 @@ ok("DRAPEAU `displayAsNumeric` du groupe : chiffre seul (sans barre) pour Cadenc
 ok("STATS CACHÉES repérées PAR LE NOM : Aide à la visée et Zoom (même en chiffre seul) ; visibles : Impact, Portée, Rechargement, Cadence, Chargeur et la stat inconnue 9999", JSON.stringify(statsGroupe.map((s) => s.cachee)) === "[false,false,false,true,true,false,false,false]", statsGroupe.map((s) => s.cachee));
 ok("SANS GROUPE (db null) : ordre par hash croissant, noms en repli, barre sur 100 ; sans données → liste vide", JSON.stringify(listerStatsArme(null, 112, { 9002: 62, 9001: 34 }).map((s) => [s.statHash, s.nom, s.maximum])) === '[[9001,"Statistique 9001",100],[9002,"Statistique 9002",100]]' && listerStatsArme(db as never, 112, undefined).length === 0, listerStatsArme(null, 112, { 9002: 62, 9001: 34 }));
 ok("CLASSIFICATION PAR NOM (FR + EN) : aide à la visée / aim assistance, zoom, efficacité en l'air / airborne, direction du recul / recoil sont cachées ; impact, portée, stabilité, maniement, rechargement, cadence ne le sont pas", ["Aide à la visée", "Aim Assistance", "Zoom", "Efficacité en l'air", "Airborne Effectiveness", "Direction du recul", "Recoil Direction"].every(estStatArmeCachee) && !["Impact", "Portée", "Stabilité", "Maniement", "Vitesse de rechargement", "Cadence de tir"].some(estStatArmeCachee));
+
+// ---------- ⚠️ repliable, REPLIÉ PAR DÉFAUT (retour de test du draft, 30/11/2026) ----------
+const htmlStats = renderToStaticMarkup(createElement(StatsArme, { db: null, piece: { itemHash: 112, slot: "energie", stats: {}, isExotic: false, perkHashes: [], statsJeuArme: { 9001: 34, 9006: 75 } } as unknown as GearPiece }));
+const baliseDetails = /<details\b[^>]*>/.exec(htmlStats)?.[0] ?? "";
+ok("BLOC REPLIABLE ET REPLIÉ PAR DÉFAUT : <details> SANS attribut `open`, <summary> « Statistiques » ; les lignes restent dans le DOM (le navigateur les masque tant que `open` est absent)", baliseDetails.startsWith("<details") && !/\bopen\b/.test(baliseDetails) && htmlStats.includes("<summary") && htmlStats.includes("Statistiques") && htmlStats.includes("Statistique 9001") && htmlStats.includes("Statistique 9006"), [baliseDetails, htmlStats.slice(0, 300)]);
+const htmlIndispo = renderToStaticMarkup(createElement(StatsArme, { db: null, piece: { itemHash: 112, slot: "energie", stats: {}, isExotic: false, perkHashes: [] } as unknown as GearPiece }));
+ok("SANS DONNÉES : même bloc replié par défaut, message « Statistiques non disponibles pour cet exemplaire » à l'intérieur, AUCUNE valeur inventée", !/<details\b[^>]*\bopen\b/.test(htmlIndispo) && htmlIndispo.includes("Statistiques non disponibles pour cet exemplaire") && !htmlIndispo.includes("data-valeur-stat-arme"), htmlIndispo.slice(0, 300));
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
