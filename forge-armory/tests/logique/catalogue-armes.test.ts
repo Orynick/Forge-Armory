@@ -1,5 +1,7 @@
 // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - test du CATALOGUE DES ARMES (lecture ciblée du Manifest, exclusions, libellés résolus comme l'inventaire, construction par morceaux, cache), des FILTRES purs et de la LECTURE DES COLLECTIONS (fusion compte et personnages, état d'obtention, erreurs). Faux Manifest et fausse API : aucune donnée réelle. EN: ⚠️ ADDED - weapon catalogue, filters and collections tests.
 import { construireCatalogueArmes, filtrerArmes, valeursDistinctes, FILTRES_ARMES_PAR_DEFAUT, ArmeCatalogue } from "../../src/lib/manifest/catalogueArmes";
+import { construireIndexPerksArmes } from "../../src/lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, lot 3) : filtre par perks
+import type { IndexPerksArmes } from "../../src/lib/manifest/indexPerksArmes";
 import { fusionnerCollections, classerObtention, lireCollections } from "../../src/lib/bungie/collections";
 import { SessionExpiree } from "../../src/lib/bungie/oauth";
 import { creerFausseDb, manifestArmesDeTest, T_OBJET } from "./fixtures/fauxManifest";
@@ -43,6 +45,15 @@ ok("recherche par nom, SANS accents ni majuscules ni ordre des mots : « ESSAI f
 ok("filtres par type, emplacement, rareté, élément et armature (combinables)", F({ type: "Lance-roquettes" }) === "5002" && F({ slot: "energie" }) === "5001" && F({ rarete: "Exotique" }) === "5002" && F({ element: "abyssal" }) === "5002" && F({ armature: "Armature adaptative", source: "tout" }) === "5003,5001" && F({ slot: "lourde", rarete: "Légendaire" }) === "", F({ armature: "Armature adaptative", source: "tout" }));
 ok("filtre d'obtention : « obtenues » = 5001, « jamais obtenues » = 5002 ; l'arme à état inconnu n'est dans aucun des deux", F({ obtention: "obtenues", source: "tout" }) === "5001" && F({ obtention: "jamais", source: "tout" }) === "5002");
 ok("valeurs des menus : types, raretés et armatures distincts et triés", valeursDistinctes(armes, "type").join() === "Arc,Fusil à impulsion,Lance-roquettes" && valeursDistinctes(armes, "rarete").join() === "Exotique,Légendaire" && valeursDistinctes(armes, "armature").join() === "Armature adaptative,Œil d'essai", [valeursDistinctes(armes, "type"), valeursDistinctes(armes, "armature")]);
+// ---------- ⚠️ LOT 3 (30/11/2026, draft-stats-arme) : filtre par perks ----------
+const indexPerks = await construireIndexPerksArmes(db as never, armes.map((a) => a.hash), { pause: sansPause });
+const FP = (o: Partial<typeof FILTRES_ARMES_PAR_DEFAUT>, idx: IndexPerksArmes | null) => filtrerArmes(armes, { ...FILTRES_ARMES_PAR_DEFAUT, ...o }, etats, idx).map((a) => a.hash).join();
+ok("LOT 3 - perks, colonnes différentes (défaut cochée) : « Canon A » + « Trait 1a » → seule 5001 sort (prises 1 et 3 distinctes)", FP({ perks: ["canon a", "trait 1a"], source: "tout" }, indexPerks) === "5001", FP({ perks: ["canon a", "trait 1a"], source: "tout" }, indexPerks));
+ok("LOT 3 - perks, colonnes différentes : « Canon A » + « Canon B » (même prise 1) → rien ; case décochée → 5001", FP({ perks: ["canon a", "canon b"], source: "tout" }, indexPerks) === "" && FP({ perks: ["canon a", "canon b"], perksColonnesDifferentes: false, source: "tout" }, indexPerks) === "5001");
+ok("LOT 3 - perks seules + index ABSENT (préparation en cours) : aucun résultat ; et « ET » strict : une perk inconnue ne renvoie rien (pas un XNOR)", FP({ perks: ["canon a"], source: "tout" }, null) === "" && FP({ perks: ["perk inexistante"], source: "tout" }, indexPerks) === "");
+ok("LOT 3 - le filtre perks se COMBINE aux filtres existants (texte…) : « canon a » + « arc » → 5003 (l'Arc d'essai porte aussi Canon A) ; « canon a » + « fusil » → 5001 seule", FP({ perks: ["canon a"], texte: "arc", source: "tout" }, indexPerks) === "5003" && FP({ perks: ["canon a"], texte: "fusil", source: "tout" }, indexPerks) === "5001");
+ok("LOT 3 - sans perks choisies, l'index n'est pas requis : le filtre par défaut ne change pas (les 3 armes, triées par nom)", FP({ source: "tout" }, null) === "5003,5001,5002");
+
 // ---------- les collections ----------
 const rep = { profileCollectibles: { data: { collectibles: { "9001": { state: 0 }, "9002": { state: 1 }, "9003": { state: 64 }, "9005": { state: 0 } } } }, characterCollectibles: { data: { "id-a": { collectibles: { "9002": { state: 0 }, "9004": { state: 1 }, "9005": { state: 1 } } }, "id-b": { collectibles: { "9004": { state: 1 }, "9005": { state: 1 } } } } } };
 const m = fusionnerCollections(rep)!;

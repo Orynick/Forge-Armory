@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import type { ColonneOptionsArme, OptionSocket } from "../lib/manifest/doctrine";
 import type { OptionJumelee } from "../lib/manifest/perksAmeliores";
 import { libelleColonne } from "../lib/manifest/colonnesArme";
+import { normaliser } from "../lib/manifest/search";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : surlignage des perks recherchées
 import { niveauDePerk, NiveauPerk, SimulationArme } from "../lib/forge/simulation";
 
 export interface ColonneAffichee { col: ColonneOptionsArme; items: OptionJumelee<OptionSocket>[] }
@@ -20,9 +21,11 @@ interface Props {
   onChoisir?: (socketIndex: number, item: OptionJumelee<OptionSocket>) => void;
   /** FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 2) - aperçu au survol : texte de l'écart de stats apporté par la perk (ex. « Si choisi : Portée +10, Stabilité −5 »), ajouté au `title` de la puce. / EN: hover preview text appended to the chip's tooltip. */
   onApercu?: (socketIndex: number, item: OptionJumelee<OptionSocket>) => string | null;
+  /** FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3, point 6 de la spec) - perks recherchées (clés = noms normalisés) : surlignées dans les colonnes de l'arme ouverte depuis un résultat. / EN: searched perks (normalized keys): highlighted in the columns of a weapon opened from a result. */
+  perksSurlignees?: string[];
 }
 
-export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisir, onApercu }: Props) {
+export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisir, onApercu, perksSurlignees }: Props) {
   const nbAmeliores = colonnes.reduce((n, c) => n + c.items.filter((i) => i.ameliore).length, 0);
   return (
     <>
@@ -45,9 +48,11 @@ export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisi
                 const niveau: NiveauPerk | "" = onChoisir && !col.masquee ? niveauDePerk(item, col.socketIndex, disponibles, choixSimule) : "";
                 // ⚠️ AJOUT (30/11/2026, lot 2) : l'aperçu de l'écart de stats au survol, seulement quand la puce est sélectionnable.
                 const apercu = selectionnable && onApercu ? onApercu(col.socketIndex, item) : null;
+                // ⚠️ AJOUT (lot 3) : la perk recherchée est surlignée (contour doré) dans la fenêtre ouverte depuis un résultat.
+                const surligne = !!perksSurlignees?.includes(normaliser(opt.nom));
                 const titreBase = ameliore ? `${opt.description ?? ""}\n\nVersion améliorée${incertain ? " (probable : le Manifest ne la nomme pas « améliorée », elle est reconnue par sa position)" : ""}\n${ameliore.description ?? ""}` : opt.description;
                 const attributs = {
-                  "data-perk": opt.hash, "data-ameliore": ameliore ? ameliore.hash : "", "data-incertain": incertain ? "1" : "",
+                  "data-perk": opt.hash, "data-surligne": surligne ? "1" : "", "data-ameliore": ameliore ? ameliore.hash : "", "data-incertain": incertain ? "1" : "",
                   "data-reel": reel ? "1" : "", "data-simule": simule ? "1" : "", "data-niveau": niveau, "data-effectif": simule ? choixSimule!.effectif : "",
                   title: apercu ? `${titreBase ?? ""}\n\n${apercu}` : titreBase,
                   style: {
@@ -56,6 +61,7 @@ export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisi
                     border: simule ? "1px solid #e8c547" : reel && onChoisir ? `1px ${reelRemplace ? "dashed" : "solid"} #7aa2f7` : niveau === "disponible" ? "1px solid #b9bcc6" : `1px ${col.masquee ? "dashed" : "solid"} #2a2e38`,
                     background: simule ? "#2a2412" : reel && onChoisir && !reelRemplace ? "#1a2436" : "transparent",
                     cursor: selectionnable ? "pointer" : "default",
+                    outline: surligne ? "2px solid #e8c547" : "none",
                   } as CSSProperties,
                 };
                 const contenu = (

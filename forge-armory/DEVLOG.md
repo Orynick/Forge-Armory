@@ -47,6 +47,20 @@
 
 ---
 
+## 30/11/2026 (suite 3) — LOT 3 du chantier `draft-stats-arme` : recherche d'armes par perks (Forge, Collection ET Inventaire)
+
+**Réalisé (même branche)** :
+- `src/lib/manifest/indexPerksArmes.ts` (NOUVEAU, logique pure) : index « arme → perks possibles par colonne », construit PAR MORCEAUX avec progression à partir de `obtenirOptionsToutesColonnes` (MÊME fonction que la popup Détails, NON modifiée), sans `inclureMasquees` (colonnes cosmétiques jamais indexées), mis en cache par Manifest. Clé = nom normalisé : une perk et sa version améliorée = UNE perk (pas de doublon dans les suggestions, trouvée par son nom). `correspondPerks` = « ET » (pas un XNOR), avec backtracking pour « colonnes différentes » (chaque perk dans une colonne distincte → peuvent sortir ensemble). `suggestionsPerks` à partir de 2 lettres. `hashesVersClesPerks` pour les perks réellement tirées.
+- `src/lib/manifest/catalogueArmes.ts` : `perks` + `perksColonnesDifferentes` dans `FiltresArmes`, appliqués dans `filtrerArmes` (4e paramètre optionnel = l'index ; perks choisies + index absent → aucun résultat pendant la préparation, la progression s'affiche). Le filtre se combine aux filtres existants.
+- `src/components/CollectionArmes.tsx` : champ « Perks » sous la barre de recherche (suggestions, étiquettes supprimables ✕, max 4), case « Dans des colonnes différentes » cochée par défaut, message de progression pendant l'indexation, surlignage des perks recherchées dans la fenêtre de l'arme ouverte depuis un résultat.
+- `src/components/InventaireArmes.tsx` : même champ, avec case « perks tirées » cochée par défaut (perks réellement sur l'exemplaire ; les armes façonnées passent en « possibles » via l'index) — proposition de la spec retenue. Surlignage transmis à `FenetreDetailsPiece`.
+- `src/components/ColonnesPerks.tsx` + `FenetreDetailsPiece.tsx` : prop optionnelle `perksSurlignees` (contour doré `data-surligne`), aucun changement sinon. `colonnesArme.ts` NON modifié.
+- Tests : `tests/logique/index-perks-armes.test.ts` (NOUVEAU) 13/13 (colonnes cosmétiques exclues, perk améliorée dédoublonnée, ET + colonnes différentes/décochée, pas un XNOR, suggestions, progression, cache) ; `catalogue-armes.test.ts` complété 28/28 (filtre perks + combinaison avec les filtres existants, index absent → aucun résultat). `[À CLARIFIER]` SAUF/OU : non faits (proposition de la spec).
+
+**Vérifié** : `npx tsc -b` 0 erreur ; `npm run test:logique` **70/70 suites, 1401/1401 contrôles** ; `npm run build` OK. Critère 8 (contrôle sur 3 armes connues de l'utilisateur) à faire en réel au A-TESTER de livraison ; 9, 10, 11, 12 couverts par les tests.
+
+---
+
 ## 23/11/2026 (suite) — MISE EN CHANTIER : stats des armes (branche `draft-stats-arme`, TODO §31)
 
 **Demande de l'utilisateur** (23/11/2026) : afficher les **vraies stats des armes** et **simuler les stats en fonction des modifications de perks**. **Consignes incomplètes** (« reste des consignes à venir ») : branche créée depuis `main`, item TODO §31 créé (numérotation alignée : §30 est pris par le chantier encarts-équerres, en attente d'aperçu sur sa branche). **Aucun code** tant que la spec n'est pas rédigée et validée (Article VI). Pistes notées : stats réelles du Manifest, impact des perks sur les statistiques, réutilisation probable du moteur `appliquerSimulations` et des ajustements de stats du scoring.

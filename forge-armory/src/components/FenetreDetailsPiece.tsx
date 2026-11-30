@@ -54,9 +54,11 @@ export interface PropsFenetreDetails {
   membership?: DestinyMembership | null;
   /** FR : ⚠️ AJOUT (03/11/2026, mods-phase-2) - re-lecture après un succès complet (la Forge y recharge son inventaire ; absent ailleurs : le message invite à recharger). / EN: reload after full success. */
   onAppliqueEnJeu?: () => void;
+  /** FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) - perks recherchées (clés normalisées) : surlignées dans les colonnes quand la fenêtre est ouverte depuis un résultat de recherche. / EN: searched perks: highlighted in the columns. */
+  perksSurlignees?: string[];
 }
 
-export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLireLore, onOuvrirForge, onRetour, libelleRetour = "la vue d'origine", onAjouterAuBuild, dejaDansBuild = false, membership = null, onAppliqueEnJeu }: PropsFenetreDetails) {
+export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLireLore, onOuvrirForge, onRetour, libelleRetour = "la vue d'origine", onAjouterAuBuild, dejaDansBuild = false, membership = null, onAppliqueEnJeu, perksSurlignees }: PropsFenetreDetails) {
   const estArme = SLOTS_ARME.includes(ouverte.slot as string);
   const simulations = useSimulations();
   const appliquer = (transformation: (s: Simulations) => Simulations) => mettreAJourSimulations(transformation);
@@ -211,7 +213,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
               </div>
             )}
             {colonnesAffichees.length === 0 && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
-            <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} onApercu={apercuDelta} />
+            <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} onApercu={apercuDelta} perksSurlignees={perksSurlignees} />
           </>
         ) : (
           <>
