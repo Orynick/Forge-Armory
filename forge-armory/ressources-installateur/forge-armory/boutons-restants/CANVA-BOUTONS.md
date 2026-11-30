@@ -1,5 +1,7 @@
 # Canva — boutons charte qu'il reste à fabriquer
 
+> ✅ **LIVRÉ : pack `forge-armory-app-assets-v19` (30/11/2026)** — les 6 boutons existent avec exactement les ids de ce canva et sont branchés sur `draft-boutons-manquants` (PR #51). Document conservé comme trace de la demande.
+
 Document à donner tel quel à l'auteur des visuels (Claude). Il décrit chaque bouton restant :
 **id de catalogue, fichier, texte tracé, cadre, états, logo, fonction et emplacement dans l'appli.**
 

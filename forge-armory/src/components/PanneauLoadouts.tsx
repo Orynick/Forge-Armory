@@ -28,7 +28,8 @@ import { obtenirIconeElementDoctrine, obtenirIconePerkDoctrine, obtenirNomPerkDo
 import BarreRechercheLoadouts from "./BarreRechercheLoadouts";
 import BadgeSimule from "./BadgeSimule";   // ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) : badge « simulé » d'un loadout issu d'une simulation
 import ZoneEnregistrement from "./ZoneEnregistrement";
-import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : boutons charte réutilisés — « Fermer » (✕ du tiroir), « Modifier » (carte), icône « Appliquer en jeu » (carte)
+import BoutonAction from "./BoutonAction";
+import { BoutonTiroir } from "./SelecteurVues";   // ⚠️ AJOUT (pack v19) : onglet vertical du tiroir en bouton charte (`selecteur.tiroir-loadouts`)   // ⚠️ AJOUT : boutons charte réutilisés — « Fermer » (✕ du tiroir), « Modifier » (carte), icône « Appliquer en jeu » (carte)
 import { urlVisuel } from "../lib/visuelsForge";
 import { CRITERES_VIDES, CriteresLoadouts, construireIndexRecherche, criteresActifs, filtrerLoadouts, valeursDisponibles } from "../lib/loadouts/recherche";
 import { DamageElement } from "../types/build";
@@ -342,28 +343,17 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
 
   if (mode === "tiroir" && !ouvert) {
     return (
-      // FR : ⚠️ À BRANCHER - l'onglet vertical recevra un BOUTON SPÉCIFIQUE de la charte (nouvel
-      // asset, id réservé `selecteur.tiroir-loadouts.repos|selectionne`, plaque verticale) dès que
-      // l'auteur des visuels le livre ; en attendant, onglet texte vertical inchangé.
-      // EN: the vertical tab will get its own charter button (reserved id) once the asset pack lands.
-      <button
+      // FR : ⚠️ CHANGÉ (pack v19) - l'onglet vertical est le bouton charte `selecteur.tiroir-loadouts`
+      // (plaque verticale 1024 × 4316) ; le compteur (N) reste en texte HTML à côté (le texte de
+      // l'image est en tracés, donc fixe). / EN: the vertical tab is the charter button; the counter stays HTML text.
+      <BoutonTiroir
+        id="selecteur.tiroir-loadouts"
+        libelle={`Loadouts (${loadouts.length})`}
+        infobulle="Ouvrir le panneau des loadouts"
+        compteur={`(${loadouts.length})`}
+        cote="right"
         onClick={() => setOuvert(true)}
-        style={{
-          position: "fixed",
-          right: 0,
-          top: "40%",
-          zIndex: 900,
-          writingMode: "vertical-rl",
-          // FR : ⚠️ AGRANDI de 50% (04/08/2026, demande utilisateur) :
-          // 0.8rem -> 1.2rem, et rembourrage proportionnel.
-          padding: "1.15rem 0.55rem",
-          borderRadius: "6px 0 0 6px",
-          fontSize: "1.2rem",
-        }}
-        title="Ouvrir le panneau des loadouts"
-      >
-        🗂️ Loadouts ({loadouts.length})
-      </button>
+      />
     );
   }
 

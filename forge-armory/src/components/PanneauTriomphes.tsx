@@ -30,7 +30,8 @@ import { Database } from "sql.js";
 import { lireTriomphesSoloFlawless } from "../lib/bungie/triomphes";
 import IconeCrane from "./IconeCrane";
 import VitrineSoloFlawless from "./VitrineSoloFlawless";
-import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : la croix du tiroir devient le bouton charte « Fermer » (`actions.fermer`)
+import BoutonAction from "./BoutonAction";
+import { BoutonTiroir } from "./SelecteurVues";   // ⚠️ AJOUT (pack v19) : onglet vertical du tiroir en bouton charte (`selecteur.tiroir-solo`)   // ⚠️ AJOUT : la croix du tiroir devient le bouton charte « Fermer » (`actions.fermer`)
 
 interface Props {
   /** FR : profil complet renvoyé par l'API (composant 900 inclus). null tant qu'il n'est pas chargé. / EN: full profile from the API (component 900 included). */
@@ -46,27 +47,17 @@ export default function PanneauTriomphes({ profil, db }: Props) {
 
   if (!ouvert) {
     return (
-      // FR : ⚠️ À BRANCHER - l'onglet vertical recevra un BOUTON SPÉCIFIQUE de la charte (nouvel
-      // asset, id réservé `selecteur.tiroir-solo.repos|selectionne`, plaque verticale) dès que
-      // l'auteur des visuels le livre ; en attendant, onglet texte vertical inchangé.
-      // EN: the vertical tab will get its own charter button (reserved id) once the asset pack lands.
-      <button
+      // FR : ⚠️ CHANGÉ (pack v19) - l'onglet vertical est le bouton charte `selecteur.tiroir-solo`
+      // (plaque verticale 1024 × 4316) ; le compteur (x/11) reste en texte HTML à côté.
+      // EN: the vertical tab is the charter button; the counter stays HTML text.
+      <BoutonTiroir
+        id="selecteur.tiroir-solo"
+        libelle={`Solo sans mourir (${accomplis}/${profil ? lireTriomphesSoloFlawless(profil).length : 11})`}
+        infobulle="Ouvrir la vitrine « Solo sans mourir »"
+        compteur={`(${accomplis}/${profil ? lireTriomphesSoloFlawless(profil).length : 11})`}
+        cote="left"
         onClick={() => setOuvert(true)}
-        style={{
-          position: "fixed",
-          left: 0,
-          top: "40%",
-          zIndex: 900,
-          writingMode: "vertical-rl",
-          padding: "1.15rem 0.55rem",
-          // FR : arrondi inversé par rapport aux loadouts (qui sont à droite).
-          borderRadius: "0 6px 6px 0",
-          fontSize: "1.2rem",
-        }}
-        title="Ouvrir la vitrine « Solo sans mourir »"
-      >
-        💀 Solo ({accomplis}/{profil ? lireTriomphesSoloFlawless(profil).length : 11})
-      </button>
+      />
     );
   }
 
