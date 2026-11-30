@@ -71,6 +71,7 @@ ok("INFOGRAPHIE : le badge a les MÊMES couleurs que celui de l'appli (#e8c547)"
 ok("CÂBLAGE : « Mon Build » ouvre la page v2 par SON bouton dédié (« ⚙️ Optimiser le build », prop `onOuvrirOptimiseurBuild` → vue « optimiseur »), distinct du bouton « Optimiseur » → Forge (`onOuvrirOptimiseur`)", /data-bouton-optimiseur-build/.test(resume) && /onOuvrirOptimiseurBuild\?: \(\) => void/.test(resume) && /<ResumeBuild[\s\S]{0,1200}onOuvrirOptimiseurBuild=\{\(\) => setVue\("optimiseur"\)\}/.test(P) && /onOuvrirOptimiseur=\{ouvrirOptimiseur\}/.test(P));
 ok("CÂBLAGE : la page est une VUE (`VueApp` contient « optimiseur »)", /export type VueApp = [^;]*"optimiseur"/.test(selecteur));
 ok("CÂBLAGE : la page N'EST PAS un onglet du sélecteur (pas dans `VUES`, pas de doublon)", !/valeur: "optimiseur"/.test(selecteur) && (selecteur.match(/\{ valeur: "/g) ?? []).length === 4);
-ok("CÂBLAGE : la page a un bouton « Retour » vers la vue d'origine", /onRetour/.test(O) && /<button[\s\S]{0,120}onClick=\{onRetour\}/.test(O));
+// ⚠️ CHANGÉ (pack v19) : le retour est désormais le bouton charte « Retour à Build Analyzer » (BoutonAction) ; on accepte les deux formes.
+ok("CÂBLAGE : la page a un bouton « Retour » vers la vue d'origine", /onRetour/.test(O) && /<(button|BoutonAction)[\s\S]{0,160}onClick=\{onRetour\}/.test(O));
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`); process.exit(res.every(Boolean) ? 0 : 1);

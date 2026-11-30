@@ -42,6 +42,7 @@ import { poserPieceDansBuild } from "../types/build";
 import { enregistrerLoadout } from "../lib/loadouts/stockage";
 import { doctrineManquante, messageDoctrineIncomplete } from "../lib/loadouts/doctrineIncomplete";
 import BadgeSimule from "./BadgeSimule";
+import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT (pack v19) : « Retour à Build Analyzer » et « Lancer l'optimisation » en boutons charte
 
 // FR : les 5 emplacements d'armure, dans l'ordre d'affichage. / EN: the 5 armor slots, display order.
 const SLOTS: SlotArmure[] = ["casque", "gants", "torse", "jambes", "marque"];
@@ -188,7 +189,8 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
     <div className="pilier-carte" data-page-optimiseur="">
       <h3>
         <span>⚙️ Optimiseur de build</span>
-        <button type="button" onClick={onRetour} style={{ fontSize: "0.75rem", fontWeight: "normal" }}>← Retour</button>
+        {/* FR : ⚠️ CHANGÉ (pack v19) - retour vers la vue d'origine (Build Analyzer) en bouton charte. / EN: charter back button. */}
+        <BoutonAction id="actions.retour-build-analyzer" libelle="Retour à Build Analyzer" onClick={onRetour} hauteur="2.5rem" />
       </h3>
       <p style={{ fontSize: "0.8rem", color: "#b7b3a8" }}>
         Propose les meilleurs ensembles d'armures de votre compte (coffre + tous les personnages) pour des
@@ -309,14 +311,15 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
           </fieldset>
 
           <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap", marginBottom: "0.75rem" }}>
-            <button
-              type="button"
-              data-bouton-lancer=""
+            {/* FR : ⚠️ CHANGÉ (pack v19) - « Lancer l'optimisation » en bouton charte (`actions.lancer-optimisation`) ; `data-bouton-lancer` conservé. / EN: charter "Run optimization" button. */}
+            <BoutonAction
+              id="actions.lancer-optimisation"
+              libelle={calculEnCours ? "Calcul en cours…" : "Lancer l’optimisation"}
+              hauteur="2.5rem"
               onClick={lancerCalcul}
               disabled={calculEnCours || (modeExotique === "fixe" && !exotiqueFixe)}
-            >
-              {calculEnCours ? "Calcul en cours…" : "Lancer l'optimisation"}
-            </button>
+              donnees={{ "bouton-lancer": true }}
+            />
             {calculEnCours && progression && <span style={{ fontSize: "0.72rem", color: "#e8c547" }} data-progression="">Calcul long… (inventaire important)</span>}
           </div>
 

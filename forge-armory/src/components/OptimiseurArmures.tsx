@@ -12,6 +12,7 @@ import { simulerSolution, annulerSolution, solutionSimulee, solutionAUneSimulati
 import { listeAChasser } from "../lib/forge/optimiseurChasse";   // ⚠️ AJOUT (29/10/2026)
 import { construirePlan, planEnTexte } from "../lib/forge/optimiseurPlan";   // ⚠️ AJOUT (29/10/2026)
 import { stockageNavigateur } from "../lib/forge/simulation";
+import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT (pack v19) : « Calculer les meilleures combinaisons » en bouton charte (`actions.calculer-combinaisons`)
 import { useSimulations, mettreAJourSimulations } from "../lib/forge/storeSimulations";
 
 const COULEURS: Record<StatKey, string> = { sante: "#e08a6f", melee: "#e0b36f", grenade: "#8fc77a", super: "#b59be0", classe: "#6fb8e0", arme: "#e0d66f" };
@@ -156,7 +157,15 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
         })}
       </div>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-        <button type="button" data-calculer="" disabled={!db || !aDesCibles || enCours || classesPresentes.length === 0} onClick={calculer} style={{ ...boutonPrincipal, fontSize: "0.88rem", padding: "0.55rem 1.1rem", opacity: !db || !aDesCibles || enCours ? 0.55 : 1 }}>{enCours ? "Calcul en cours…" : "Calculer les meilleures combinaisons"}</button>
+        {/* FR : ⚠️ CHANGÉ (pack v19) - « Calculer les meilleures combinaisons » en bouton charte (`actions.calculer-combinaisons`) ; `data-calculer` conservé. / EN: charter "Calculate best combinations" button. */}
+        <BoutonAction
+          id="actions.calculer-combinaisons"
+          libelle={enCours ? "Calcul en cours…" : "Calculer les meilleures combinaisons"}
+          hauteur="2.5rem"
+          onClick={calculer}
+          disabled={!db || !aDesCibles || enCours || classesPresentes.length === 0}
+          donnees={{ "calculer": true }}
+        />
         {!aDesCibles && <span data-aide-cibles="" style={{ fontSize: "0.78rem", color: "#e0c080" }}>Fixez au moins un objectif (bouton « + » d'une statistique).</span>}
         {aDesCibles && equipees.length > 0 && <span data-manque-actuel={actuel.manque} style={{ fontSize: "0.78rem", color: "#b7b3a8" }}>Équipement actuel : <strong style={{ color: actuel.manque === 0 ? "#7fd88f" : "#e0a080" }}>manque {actuel.manque} point{actuel.manque > 1 ? "s" : ""}</strong></span>}
       </div>

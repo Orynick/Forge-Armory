@@ -1,7 +1,7 @@
 // Généré — catalogue des visuels Forge Armory (voir manifest.json). Les chemins sont relatifs à ce fichier.
 export type ForgeEtat = 'repos' | 'selectionne' | 'replie' | 'deplie' | null;
 export type ForgeFamille = 'selecteur' | 'profils' | 'blocs-repliables' | 'titres' | 'icones' | 'symboles' | 'marque' | 'actions' | 'marques';
-export interface ForgeAsset { id: string; famille: ForgeFamille; label: string; etat: ForgeEtat; fichier: string; largeur: number; hauteur: number; ratio: number; hauteurMinPx: number; format: 'svg' | 'png'; couleur?: string; }
+export interface ForgeAsset { id: string; famille: ForgeFamille; label: string; etat: ForgeEtat; fichier: string; largeur: number; hauteur: number; ratio: number; hauteurMinPx: number; format: 'svg' | 'png'; couleur?: string; orientation?: 'verticale'; }
 export const FORGE_ASSETS: readonly ForgeAsset[] = [
  {
   "id": "selecteur.build-analyzer.repos",
@@ -220,6 +220,32 @@ export const FORGE_ASSETS: readonly ForgeAsset[] = [
   "format": "svg"
  },
  {
+  "id": "selecteur.tiroir-loadouts",
+  "famille": "selecteur",
+  "label": "Load-outs (onglet vertical, bord droit)",
+  "etat": null,
+  "fichier": "assets/selecteur/bouton-tiroir-loadouts.svg",
+  "largeur": 1024,
+  "hauteur": 4316,
+  "ratio": 0.2373,
+  "hauteurMinPx": 160,
+  "format": "svg",
+  "orientation": "verticale"
+ },
+ {
+  "id": "selecteur.tiroir-solo",
+  "famille": "selecteur",
+  "label": "Solo sans mourir (onglet vertical, bord gauche)",
+  "etat": null,
+  "fichier": "assets/selecteur/bouton-tiroir-solo.svg",
+  "largeur": 1024,
+  "hauteur": 4316,
+  "ratio": 0.2373,
+  "hauteurMinPx": 160,
+  "format": "svg",
+  "orientation": "verticale"
+ },
+ {
   "id": "actions.retour-build-analyzer",
   "famille": "actions",
   "label": "Retour à Build Analyzer",
@@ -362,6 +388,54 @@ export const FORGE_ASSETS: readonly ForgeAsset[] = [
   "hauteur": 1024,
   "ratio": 6.3438,
   "hauteurMinPx": 40
+ },
+ {
+  "id": "actions.connexion-bungie",
+  "famille": "actions",
+  "label": "Connexion Bungie.net",
+  "etat": null,
+  "fichier": "assets/actions/bouton-connexion-bungie.svg",
+  "largeur": 4484,
+  "hauteur": 1024,
+  "ratio": 4.3789,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "actions.enregistrer-le-build",
+  "famille": "actions",
+  "label": "Enregistrer le build…",
+  "etat": null,
+  "fichier": "assets/actions/bouton-enregistrer-le-build.svg",
+  "largeur": 4408,
+  "hauteur": 1024,
+  "ratio": 4.3047,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "actions.lancer-optimisation",
+  "famille": "actions",
+  "label": "Lancer l’optimisation",
+  "etat": null,
+  "fichier": "assets/actions/bouton-lancer-optimisation.svg",
+  "largeur": 4372,
+  "hauteur": 1024,
+  "ratio": 4.2695,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "actions.calculer-combinaisons",
+  "famille": "actions",
+  "label": "Calculer les meilleures combinaisons",
+  "etat": null,
+  "fichier": "assets/actions/bouton-calculer-combinaisons.svg",
+  "largeur": 6713,
+  "hauteur": 1024,
+  "ratio": 6.5557,
+  "hauteurMinPx": 40,
+  "format": "svg"
  },
  {
   "id": "icones.carriere",
