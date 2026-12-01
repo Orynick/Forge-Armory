@@ -889,6 +889,15 @@ concerné** (ligne de possession liste les exemplaires, ★ sur le complet).
 + 27 tests. **Nouvelle décision (02/12, spec §3.7)** : case à cocher dans les vues
 Inventaire/Coffre pour n'afficher que les armes de la liste de Souhaits (point sur
 les exemplaires et les alternatives).
+ 
+✅ **LOT 3 (partie 1) LIVRÉ le 02/12** : bascule « ★ Souhaits » dans les deux
+rangées de filtres (Mon Inventaire + Coffre, mêmes règles visuelles que
+« Doublons », réinitialisation incluse, armes uniquement — spec §3.7) +
+**bandeau cache web ÉTENDU** (« builds ET liste de Souhaits », décision du 02/12,
+test 12/12). tsc 0, batterie 70/70 (1393/1393), build OK.
+**Reste (lot 3, partie 2)** : flux d'ajout (fiche Détails → « ★ Ajouter aux
+Souhaits ») + réglage des perks visées dans l'onglet (colonnes de perks
+existantes).
 
 🛰️ **Piste À LONG TERME (idée utilisateur du 02/12/2026 — QUAND j'aurai un
 serveur)** — à ne pas reproposer sans raison (infra serveur requise) :
