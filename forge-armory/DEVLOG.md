@@ -4,6 +4,14 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
+## 02/12/2026 (suite 3) — SOUHAITS : SPEC VALIDÉE (5 points tranchés)
+
+**Décisions de l'utilisateur (02/12/2026)** : (1) bouton « Souhaits » en **placeholder texte** en attendant l'asset ; (2) colonnes 2/3 **à l'aperçu** ; (3) flux d'ajout **fiche Détails → « ★ Ajouter aux Souhaits »** validé ; (4) badge « exemplaire complet » = **perks seules** (la pièce maîtresse souhaitée reste une info affichée, hors badge) ; (5) **bandeau cache web au texte étendu** (builds ET souhaits) ; et **le badge complet s'affiche SUR l'exemplaire concerné** : la ligne de possession de la carte liste les exemplaires (« sur <personnage> », « au Coffre ») et porte le ★ sur l'exemplaire complet — on sait immédiatement où est le graal.
+
+**Spéc** `SPEC-SOUHAITS-2026-12-02.md` : statut **VALIDÉE** — le câblage peut commencer (branche `draft-souhaits`).
+
+---
+
 ## 02/12/2026 (suite 2) — SOUHAITS : badges de correspondance avec l'inventaire (spécification)
 
 **Décision de l'utilisateur (02/12/2026)** : l'onglet Souhaits rapproche les souhaits avec les exemplaires possédés — **(1)** badge sur chaque perk visée qui se trouve sur au moins un exemplaire possédé (inventaire ou Coffre) ; **(2)** badge sur la carte de l'arme quand un exemplaire possédé coche TOUTES les cases souhaitées (« le graal est déjà en possession »). Spécifié dans `SPEC-SOUHAITS-2026-12-02.md` §3.6 : badge par perk = « cette perk, je l'ai quelque part » (tous exemplaires) ; badge complet = **un seul et même exemplaire** avec toutes les perks (deux demi-exemplaires ≠ un complet) ; recalcul au chargement de l'inventaire, aucun badge hors inventaire chargé (prudence « jamais obtenue » de la Collection) ; nouveau [À TRANCHER] n°4 : la pièce maîtresse compte-t-elle dans le badge complet (proposition : non, perks seules) ? TODO §29 complété. **Aucun code** avant validation de la spec.

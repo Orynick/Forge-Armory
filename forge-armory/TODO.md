@@ -878,7 +878,13 @@ ET dans l'onglet de l'appli.
 conception, périmètre, critères d'acceptation ; **[À TRANCHER]** : visuel du bouton
 en attendant l'asset (repli texte proposé), flux d'ajout (proposition : fiche
 Détails → « ★ Ajouter aux Souhaits »), texte du bandeau cache web.
-**Aucun code** tant que la spec n'est pas validée (Article VI).
+✅ **SPEC VALIDÉE le 02/12/2026** : les 5 points tranchés — bouton en
+**placeholder texte** en attendant l'asset ; colonnes **à l'aperçu** ; flux
+d'ajout **fiche Détails → « ★ Ajouter aux Souhaits »** ; badge complet =
+**perks seules** (pièce maîtresse hors badge) ; **bandeau cache web au texte
+étendu** (builds + souhaits) ; badge complet affiché **sur l'exemplaire
+concerné** (ligne de possession liste les exemplaires, ★ sur le complet).
+**Le câblage peut commencer.**
 
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 
