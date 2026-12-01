@@ -6,6 +6,16 @@ Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`
 
 <<<<<<< HEAD
 =======
+## 02/12/2026 (suite 7) — SOUHAITS, LOT 3 (partie 1) : bascule « ★ Souhaits » dans Inventaire/Coffre + bandeau cache web étendu
+
+**Réalise la décision du 02/12 (spec §3.7)** : dans les rangées de filtres de **Mon Inventaire** et du **Coffre**, une bascule « ★ Souhaits » (mêmes règles visuelles que « Doublons » : bouton à bascule, état explicite, réinitialisation incluse) n'affiche que les **armes** présentes dans la liste de Souhaits — pour faire le point sur les exemplaires et les **alternatives**. Les souhaits sont relus via l'événement `EVENEMENT_SOUHAITS_MODIFIES` (même mécanisme que la vue Souhaits).
+
+**Bandeau cache web étendu** (décision du 02/12) : le texte couvre désormais « builds **ET liste de Souhaits** » (`lib/avertissementCacheWeb.ts`) ; contrôle ajouté (suite 12/12).
+
+**Vérifié** : tsc 0 ; batterie **70/70 suites (1393/1393)** ; build OK. **Reste du lot 3 (partie 2)** : flux d'ajout (fiche Détails → « ★ Ajouter aux Souhaits ») + réglage des perks visées dans l'onglet.
+
+---
+
 ## 02/12/2026 (suite 6) — LIVRAISON : filtre « Ensemble d'armure » (TODO §32, branche `draft-filtre-ensemble`)
 
 **Demande de l'utilisateur** (02/12) : « c'est un filtre, on peut le faire maintenant (mais ça proprement) ». **Réalisé** :
