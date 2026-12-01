@@ -1,0 +1,22 @@
+/* Forge Armory — contenu du bloc Connexion : pastille d'état + texte.
+   À mettre dans <div className="bloc__contenu-int"> :
+   <span class="pastille [on|exp]"><span class="pastille__in"> <svg losange/> <span>Non connecté</span></span></span>
+   <p class="txt">…</p>  puis le bouton (img SVG, height: 40px). */
+.pastille { display: inline-block; padding: 1.5px; margin-bottom: 12px;
+  background: linear-gradient(135deg, #fff, #d9dde2 55%, #fff);
+  clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%); }
+.pastille__in { display: flex; align-items: center; gap: 10px; padding: 5px 24px 5px 11px;
+  background: linear-gradient(#131923, #080b11);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  font: 500 15px 'Noto Serif', 'Noto Serif CJK SC', serif; letter-spacing: .2em; text-transform: uppercase; color: #e9edf2; }
+.pastille.on  { background: linear-gradient(135deg, #8ff3ff, #1cc6ff 55%, #8ff3ff); }
+.pastille.on .pastille__in { color: #fff; text-shadow: 0 0 8px rgb(63 220 255 / .6); }
+.pastille.exp { background: linear-gradient(135deg, #f4c58a, #e8a55c 55%, #f4c58a); }
+.pastille.exp .pastille__in { color: #f6d3a6; }
+.txt { margin: 0 0 20px; font-size: 14px; line-height: 1.55; color: #aeb7c4; max-width: 330px; }
+.txt b { color: #e9edf2; font-weight: 500; }
+.txt em { font-style: normal; color: #8ff3ff; }
+/* Losanges (SVG 14×26, à mettre dans la pastille)
+   non connecté : contour #9aa3b0, sans remplissage, stroke 1.6
+   connecté     : remplissage dégradé #8ff3ff→#1cc6ff + filter: drop-shadow(0 0 5px #3fdcff)
+   expiré       : contour + moitié basse remplie #e8a55c */

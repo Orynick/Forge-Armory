@@ -1,6 +1,6 @@
 # Forge Armory — visuels à intégrer dans l'appli (Destiny 2 Build Analyzer)
 
-111 fichiers (109 SVG + 2 images PNG du logo), SVG au fond transparent, aucune police à charger. Détails, dimensions et catalogue : `docs/charte-graphique.html`.
+123 fichiers (119 SVG + 2 images PNG du logo), SVG au fond transparent, aucune police à charger. Détails, dimensions et catalogue : `docs/charte-graphique.html`.
 
 ## Structure
 ```
@@ -123,3 +123,15 @@ Textes en tracés (casse mixte, capitales de 200) : mettre `alt` / `aria-label` 
 ## Version 19 — onglet SOLO : dents rallongées
 - Les 6 dents du crâne-herse sont rallongées de 25 % pour mieux remplir le bas du cercle ; les canines restent 10 % plus longues que les quatre autres.
 - Même fichier, même id, mêmes dimensions (1024 × 4316) : remplacement direct.
+
+## Version 20 — boutons de la carte Load-out
+Quatre actions manquantes sur la carte d'un Load-out, en **deux formes** chacune :
+- **Icône seule** (`icones.charger`, `icones.voir`, `icones.supprimer`, `icones.exporter`, 1024 × 1024) : pour la carte repliable, à ~40 px de haut, à côté de « Modifier » et de l'icône « Appliquer en jeu ».
+- **Icône + nom** (`actions.charger`, `actions.voir`, `actions.supprimer`, `actions.exporter`, hauteur 1024, largeur variable) : pour le panneau « Détails » ou « Partager le Build », même hauteur CSS minimale (40 px) que les autres boutons d'action.
+- Pictogrammes : Charger = flèche cyan qui entre dans un bac ; Voir = œil à iris cyan ; Supprimer = corbeille à barres cyan ; Exporter = flèche cyan qui sort d'un bac.
+- Le texte est en tracés : `alt` / `aria-label` obligatoire (« Exporter… » avec les points de suspension dans le libellé, dessiné avec trois points).
+
+## Version 21 — bloc Connexion habillé Forge
+- Nouveaux : `icones.deconnexion` (1024 × 1024) et `actions.deconnexion` (bouton icône + nom, hauteur 1024, largeur 3157, 40 px mini).
+- `composants/BlocConnexion.css` : pastille d'état (non connecté = argent, connecté = cyan lumineux, session expirée = ambre) et style du texte. Les équerres du bloc passent en cyan quand il est actif (déjà géré par `BlocRepliable`).
+- Aperçu : `docs/bloc-connexion-forge.png`. L'ambre (#e8a55c) est la seule couleur hors argent/cyan, réservée à l'état « session expirée ».

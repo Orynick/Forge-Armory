@@ -1345,6 +1345,126 @@
    "hauteur": 456,
    "ratio": 1.4649,
    "hauteurMinPx": 16
+  },
+  {
+   "id": "icones.charger",
+   "famille": "icones",
+   "label": "Charger",
+   "etat": null,
+   "fichier": "assets/icones/icone-charger.svg",
+   "largeur": 1024,
+   "hauteur": 1024,
+   "ratio": 1.0,
+   "hauteurMinPx": 24,
+   "format": "svg"
+  },
+  {
+   "id": "icones.voir",
+   "famille": "icones",
+   "label": "Voir",
+   "etat": null,
+   "fichier": "assets/icones/icone-voir.svg",
+   "largeur": 1024,
+   "hauteur": 1024,
+   "ratio": 1.0,
+   "hauteurMinPx": 24,
+   "format": "svg"
+  },
+  {
+   "id": "icones.supprimer",
+   "famille": "icones",
+   "label": "Supprimer",
+   "etat": null,
+   "fichier": "assets/icones/icone-supprimer.svg",
+   "largeur": 1024,
+   "hauteur": 1024,
+   "ratio": 1.0,
+   "hauteurMinPx": 24,
+   "format": "svg"
+  },
+  {
+   "id": "icones.exporter",
+   "famille": "icones",
+   "label": "Exporter…",
+   "etat": null,
+   "fichier": "assets/icones/icone-exporter.svg",
+   "largeur": 1024,
+   "hauteur": 1024,
+   "ratio": 1.0,
+   "hauteurMinPx": 24,
+   "format": "svg"
+  },
+  {
+   "id": "actions.charger",
+   "famille": "actions",
+   "label": "Charger",
+   "etat": null,
+   "fichier": "assets/actions/bouton-charger.svg",
+   "largeur": 2414,
+   "hauteur": 1024,
+   "ratio": 2.3574,
+   "hauteurMinPx": 40,
+   "format": "svg"
+  },
+  {
+   "id": "actions.voir",
+   "famille": "actions",
+   "label": "Voir",
+   "etat": null,
+   "fichier": "assets/actions/bouton-voir.svg",
+   "largeur": 1868,
+   "hauteur": 1024,
+   "ratio": 1.8242,
+   "hauteurMinPx": 40,
+   "format": "svg"
+  },
+  {
+   "id": "actions.supprimer",
+   "famille": "actions",
+   "label": "Supprimer",
+   "etat": null,
+   "fichier": "assets/actions/bouton-supprimer.svg",
+   "largeur": 2806,
+   "hauteur": 1024,
+   "ratio": 2.7402,
+   "hauteurMinPx": 40,
+   "format": "svg"
+  },
+  {
+   "id": "actions.exporter",
+   "famille": "actions",
+   "label": "Exporter…",
+   "etat": null,
+   "fichier": "assets/actions/bouton-exporter.svg",
+   "largeur": 2826,
+   "hauteur": 1024,
+   "ratio": 2.7598,
+   "hauteurMinPx": 40,
+   "format": "svg"
+  },
+  {
+   "id": "icones.deconnexion",
+   "famille": "icones",
+   "label": "Déconnexion",
+   "etat": null,
+   "fichier": "assets/icones/icone-deconnexion.svg",
+   "largeur": 1024,
+   "hauteur": 1024,
+   "ratio": 1.0,
+   "hauteurMinPx": 24,
+   "format": "svg"
+  },
+  {
+   "id": "actions.deconnexion",
+   "famille": "actions",
+   "label": "Déconnexion",
+   "etat": null,
+   "fichier": "assets/actions/bouton-deconnexion.svg",
+   "largeur": 3157,
+   "hauteur": 1024,
+   "ratio": 3.083,
+   "hauteurMinPx": 40,
+   "format": "svg"
   }
  ]
 }

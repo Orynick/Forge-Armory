@@ -52,6 +52,7 @@ import SelecteurArtefact from "../components/SelecteurArtefact";
 import BlocPartage from "../components/BlocPartage";
 import EnTeteApp from "../components/EnTeteApp";
 import BoutonAction from "../components/BoutonAction";   // ⚠️ AJOUT (pack v19) : bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`)
+import PastilleConnexion from "../components/PastilleConnexion";   // ⚠️ AJOUT (01/12/2026, pack v21) : pastille d'état du bloc Connexion (non connecté / connecté / session expirée)
 import BadgeVersionJeu from "../components/BadgeVersionJeu";
 import ControleAntiChampionExotiques from "../components/ControleAntiChampionExotiques";
 import ControleIconesPerksArtefact from "../components/ControleIconesPerksArtefact";
@@ -476,7 +477,10 @@ export default function DashboardPage() {
       {/* FR : ⚠️ CHANGÉ (07/10/2026, v0.3.17) - le bloc « Connexion à Bungie » n'est PAS repliable (retour de l'utilisateur sur la 0.3.16) : retour à un bloc fixe (<div> + <h3>) avec la version SANS losange + / − du titre. L'essai de la 0.3.16 (bloc repliable) est abandonné. / EN: ⚠️ CHANGED - this block is NOT collapsible (user feedback): back to a fixed block with the no-diamond title. */}
       {/* FR : ⚠️ CHANGÉ (21/10/2026, demande de l'utilisateur, capture annotée) - une fois CONNECTÉ, la carte passe en grille (classe `pilier-carte--connexion`, voir index.css) pour que les boutons « Carrière » et « Accomplissements » se placent entre le titre et le statut ; hors connexion, mise en page inchangée. / EN: ⚠️ CHANGED - once connected the card becomes a grid so the two buttons sit between the title and the status. */}
       <div className={`pilier-carte${connecte ? " pilier-carte--connexion" : ""}`}>
-        <h3><TitreCategorie categorie="connexion" /><span>{connecte ? "✅ connecté" : "◯ non connecté"}</span></h3>
+        {/* ⚠️ CHANGÉ (01/12/2026, pack v21) : le statut texte (✅/◯) est remplacé par la PASTILLE d'état de la charte
+            (`composants/BlocConnexion.css` du pack, copié dans src/components/) : argent = non connecté, cyan = connecté,
+            ambre = session expirée. Nom accessible conservé via aria-label + role="status". */}
+        <h3><TitreCategorie categorie="connexion" /><PastilleConnexion etat={sessionExpiree ? "exp" : connecte ? "on" : "repos"} /></h3>
         {!connecte && (
           <p style={{ margin: "0 0 0.5rem" }}>Cliquez pour vous connecter — vous serez redirigé vers bungie.net.</p>
         )}
@@ -547,7 +551,8 @@ export default function DashboardPage() {
           )}
           {connecte && (
             <>
-              <button onClick={gererDeconnexion}>Se déconnecter</button>
+              {/* ⚠️ CHANGÉ (01/12/2026, pack v21) : « Se déconnecter » en bouton charte `actions.deconnexion` (2.5rem comme les autres actions). */}
+              <BoutonAction id="actions.deconnexion" libelle="Se déconnecter" hauteur="2.5rem" onClick={gererDeconnexion} donnees={{ "deconnexion": true }} />
               {/* FR : ⚠️ AJOUT (24/09/2026) - outil de test : vérifier la
               bannière d'expiration sans attendre ~1 h. Mode dev seulement.
               EN: ⚠️ ADDED - test tool: check the expiry banner without

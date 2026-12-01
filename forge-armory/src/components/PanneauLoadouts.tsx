@@ -31,6 +31,19 @@ import ZoneEnregistrement from "./ZoneEnregistrement";
 import BoutonAction from "./BoutonAction";
 import { BoutonTiroir } from "./SelecteurVues";   // ⚠️ AJOUT (pack v19) : onglet vertical du tiroir en bouton charte (`selecteur.tiroir-loadouts`)   // ⚠️ AJOUT : boutons charte réutilisés — « Fermer » (✕ du tiroir), « Modifier » (carte), icône « Appliquer en jeu » (carte)
 import { urlVisuel } from "../lib/visuelsForge";
+// FR : ⚠️ AJOUT (01/12/2026, pack v20) - boutons-ICÔNES des CARTES de load-out (décision utilisateur : « icône seule »,
+// pas de plaque) : `icones.charger` / `icones.voir` / `icones.supprimer` / `icones.exporter`, affichées à 2,5 rem (40 px)
+// comme le bouton « Modifier » de la même carte (le LISEZMOI du pack v20 recommande ~40 px sur la carte). Les plaques
+// `actions.charger/voir/supprimer/exporter` du même pack sont prévues pour les panneaux « Détails » / « Partager ».
+// EN: ADDED - icon-only buttons on loadout cards (user decision: icon only), 40 px like the "Edit" button on the card.
+const styleIconeCarte = { display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: "pointer", lineHeight: 0, borderRadius: 6, opacity: 1 } as const;
+function BoutonIconeCarte({ icone, label, title, onClick, disabled }: { icone: string; label: string; title?: string; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={title ?? label} style={{ ...styleIconeCarte, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.45 : 1 }}>
+      <img src={urlVisuel(icone)} alt="" draggable={false} style={{ display: "block", height: "2.5rem", width: "auto", pointerEvents: "none" }} />
+    </button>
+  );
+}
 import { CRITERES_VIDES, CriteresLoadouts, construireIndexRecherche, criteresActifs, filtrerLoadouts, valeursDisponibles } from "../lib/loadouts/recherche";
 import { DamageElement } from "../types/build";
 import { equiperPlusieursObjets } from "../lib/bungie/equiper";
@@ -759,22 +772,22 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
               computed at save time. After the masterwork fix, loading an old
               loadout re-injected the OLD wrong values into "Mon Build" while
               Pillar 5 recomputed correctly - hence the reported mismatch. */}
-              <button
+              {/* ⚠️ CHANGÉ (01/12/2026, pack v20) : « Charger » en icône charte seule (`icones.charger`). */}
+              <BoutonIconeCarte
+                icone="icones.charger"
+                label="Charger"
+                title="Charger ce loadout dans Mon Build"
                 onClick={() => {
                   onChargerLoadout(rafraichirStats(structuredClone(l.build)));
                   onApresCharger?.();
                 }}
-                style={{ fontSize: "0.7rem" }}
-              >
-                Charger
-              </button>
+              />
               {/* FR : ⚠️ AJOUT (27/09/2026, v0.2.3) - fiche complète du build en
               lecture seule, demande de l'utilisateur. Placé juste après
               « Charger » pour être repéré tout de suite.
               EN: ⚠️ ADDED - read-only full build sheet, right after "Load". */}
-              <button onClick={() => setFicheOuverte(l)} style={{ fontSize: "0.7rem" }} title="Voir tout le contenu de ce build en une fois">
-                👁 Voir
-              </button>
+              {/* ⚠️ CHANGÉ (01/12/2026, pack v20) : « Voir » en icône charte seule (`icones.voir`). */}
+              <BoutonIconeCarte icone="icones.voir" label="Voir" title="Voir tout le contenu de ce build en une fois" onClick={() => setFicheOuverte(l)} />
               {membership && (
                 // FR : ⚠️ CHANGÉ - « Équiper en jeu » sur la carte devient l'ICÔNE charte seule
                 // (`icones.appliquer-en-jeu`, même repère que les cartes d'inventaire, la rangée
@@ -812,29 +825,30 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
               widest font tried, and Windows' real font can't be tested here. */}
               {/* FR : ⚠️ CHANGÉ - « Modifier... » sur la carte devient le bouton charte « Modifier » (`actions.modifier`, même visuel que la fenêtre Détails) ; libellé accessible conservé. / EN: charter "Edit" button; accessible label kept. */}
               <BoutonAction id="actions.modifier" libelle="Modifier..." title="Modifier le nom, la description et l'icône de ce build" onClick={() => setModif(l)} hauteur="2.5rem" donnees={{ "modifier-loadout": l.id }} />
-              <button
+              {/* ⚠️ CHANGÉ (01/12/2026, pack v20) : « Supprimer » en icône charte seule (`icones.supprimer`). */}
+              <BoutonIconeCarte
+                icone="icones.supprimer"
+                label="Supprimer"
+                title={`Supprimer le loadout « ${l.nom} » (définitif)`}
                 onClick={() => {
                   if (window.confirm(`Supprimer le loadout "${l.nom}" ? Cette action est définitive.`)) {
                     rafraichir(supprimerLoadout(l.id), "Supprimé.");
                   }
                 }}
-                style={{ fontSize: "0.7rem" }}
-              >
-                Supprimer
-              </button>
+              />
               {/* FR : ⚠️ AJOUT (26/09/2026, v0.2.2) puis ⚠️ CHANGÉ (01/10/2026, v0.3.0) - exporter UN
               build pour l'échanger entre amis. Le bouton devient « Exporter... » et ouvre une fenêtre
               pour choisir la façon : copie texte, image JPEG ou PNG, PDF ou fichier JSON, SANS avoir à
               ouvrir « Voir » (demande de l'utilisateur).
               EN: ⚠️ CHANGED - the button becomes "Export..." and opens a window to pick the format,
               without opening "View". */}
-              <button
-                onClick={() => setExportEn(l)}
-                style={{ fontSize: "0.7rem" }}
+              {/* ⚠️ CHANGÉ (01/12/2026, pack v20) : « Exporter... » en icône charte seule (`icones.exporter`). */}
+              <BoutonIconeCarte
+                icone="icones.exporter"
+                label="Exporter..."
                 title="Exporter ce build pour le partager : copie texte, image JPEG ou PNG, PDF ou fichier JSON"
-              >
-                ⬇ Exporter...
-              </button>
+                onClick={() => setExportEn(l)}
+              />
             </div>
           </div>
         );
