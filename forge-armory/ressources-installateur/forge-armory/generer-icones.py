@@ -1,6 +1,6 @@
 """
 FR : régénère TOUS les fichiers dérivés de l'IDENTITÉ VISUELLE Forge Armory à
-partir du logo du kit de visuels `app-assets/assets/marque/logo-forge-armory.png` — ou `app-assets/forge-armory-app-assets-v12/assets/marque/logo-forge-armory.png` selon le pack présent (aussi dans `public/assets/marque/`), fourni par
+partir du logo du kit de visuels `app-assets/forge-armory-app-assets/assets/marque/logo-forge-armory.png` — ou `app-assets/forge-armory-app-assets-v12/assets/marque/logo-forge-armory.png` selon le pack présent (aussi dans `public/assets/marque/`), fourni par
 l'utilisateur le 19/10/2026 (1092 x 1092 : le logo AVEC les cristaux cyan dans
 les DEUX « O » de « FORGE ARMORY »), et de la planche de déclinaisons du même
 jour (icône d'application, monochromes, favicons, tailles).
