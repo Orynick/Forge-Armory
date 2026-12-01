@@ -31,16 +31,21 @@ import ZoneEnregistrement from "./ZoneEnregistrement";
 import BoutonAction from "./BoutonAction";
 import { BoutonTiroir } from "./SelecteurVues";   // ⚠️ AJOUT (pack v19) : onglet vertical du tiroir en bouton charte (`selecteur.tiroir-loadouts`)   // ⚠️ AJOUT : boutons charte réutilisés — « Fermer » (✕ du tiroir), « Modifier » (carte), icône « Appliquer en jeu » (carte)
 import { urlVisuel } from "../lib/visuelsForge";
-// FR : ⚠️ AJOUT (01/12/2026, pack v20) - boutons-ICÔNES des CARTES de load-out (décision utilisateur : « icône seule »,
-// pas de plaque) : `icones.charger` / `icones.voir` / `icones.supprimer` / `icones.exporter`, affichées à 2,5 rem (40 px)
-// comme le bouton « Modifier » de la même carte (le LISEZMOI du pack v20 recommande ~40 px sur la carte). Les plaques
-// `actions.charger/voir/supprimer/exporter` du même pack sont prévues pour les panneaux « Détails » / « Partager ».
-// EN: ADDED - icon-only buttons on loadout cards (user decision: icon only), 40 px like the "Edit" button on the card.
+// FR : ⚠️ AJOUT (01/12/2026, pack v20) puis CHANGÉ (01/12/2026, demande utilisateur + capture) - boutons-ICÔNES des CARTES
+// de load-out (décision : « icône seule », pas de plaque) : `icones.charger` / `icones.voir` / `icones.modifier` /
+// `icones.supprimer` / `icones.exporter`. ⚠️ TAILLE HARMONISÉE : toutes les icônes de la carte font 24 px, comme
+// l'icône « Appliquer en jeu » (`icones.appliquer-en-jeu`) — la plaque « Modifier » (40 px) disparaît au profit de
+// `icones.modifier` à 24 px. Les plaques `actions.charger/voir/supprimer/exporter` du pack v20 restent prévues pour les
+// panneaux « Détails » / « Partager ».
+// EN: icon-only buttons on loadout cards (user decision: icon only), ALL at 24 px like the "Apply in game" icon.
+const TAILLE_ICONE_CARTE = 24;
 const styleIconeCarte = { display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: "pointer", lineHeight: 0, borderRadius: 6, opacity: 1 } as const;
-function BoutonIconeCarte({ icone, label, title, onClick, disabled }: { icone: string; label: string; title?: string; onClick: () => void; disabled?: boolean }) {
+function BoutonIconeCarte({ icone, label, title, onClick, disabled, donnees = {} }: { icone: string; label: string; title?: string; onClick: () => void; disabled?: boolean; donnees?: Record<string, string> }) {
+  const attributs: Record<string, string> = {};
+  for (const [k, v] of Object.entries(donnees)) attributs[`data-${k}`] = v;
   return (
-    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={title ?? label} style={{ ...styleIconeCarte, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.45 : 1 }}>
-      <img src={urlVisuel(icone)} alt="" draggable={false} style={{ display: "block", height: "2.5rem", width: "auto", pointerEvents: "none" }} />
+    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={title ?? label} {...attributs} style={{ ...styleIconeCarte, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.45 : 1 }}>
+      <img src={urlVisuel(icone)} alt="" width={TAILLE_ICONE_CARTE} height={TAILLE_ICONE_CARTE} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
     </button>
   );
 }
@@ -823,8 +828,10 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
               to be safe on the "2 lines max" rule: measured in the real page (302 px row), "Edit..." fits
               2 lines with every font tried; the long label fits with Arial but takes 3 lines with the
               widest font tried, and Windows' real font can't be tested here. */}
-              {/* FR : ⚠️ CHANGÉ - « Modifier... » sur la carte devient le bouton charte « Modifier » (`actions.modifier`, même visuel que la fenêtre Détails) ; libellé accessible conservé. / EN: charter "Edit" button; accessible label kept. */}
-              <BoutonAction id="actions.modifier" libelle="Modifier..." title="Modifier le nom, la description et l'icône de ce build" onClick={() => setModif(l)} hauteur="2.5rem" donnees={{ "modifier-loadout": l.id }} />
+              {/* FR : ⚠️ CHANGÉ (01/12/2026, pack v20 + demande utilisateur) : « Modifier... » sur la carte passe en ICÔNE seule
+              `icones.modifier` à 24 px (taille harmonisée avec toutes les icônes de la carte) ; `data-modifier-loadout` et le
+              libellé accessible sont conservés. La plaque `actions.modifier` reste utilisée dans la fenêtre Détails des mods. */}
+              <BoutonIconeCarte icone="icones.modifier" label="Modifier..." title="Modifier le nom, la description et l'icône de ce build" onClick={() => setModif(l)} donnees={{ "modifier-loadout": l.id }} />
               {/* ⚠️ CHANGÉ (01/12/2026, pack v20) : « Supprimer » en icône charte seule (`icones.supprimer`). */}
               <BoutonIconeCarte
                 icone="icones.supprimer"
