@@ -4,6 +4,22 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
+## 02/12/2026 — REVUE ANTI-RÉGRESSION de la PR #52 (draft-stats-arme, par l'assistant)
+
+**Contexte** : les 4 lots du chantier (vraies stats, simulation par perks, recherche par perks, descriptions Clarity) étant livrés sur la branche, revue complète avant merge demandée par l'utilisateur (Article XII appliqué en amont).
+
+**Vérifié** :
+- CI de la PR : SUCCESS (×2), MERGEABLE, 10 commits ;
+- local sur la branche : `npx tsc -b` 0 erreur ; batterie **71/71 suites, 1435/1354+81 contrôles** ; `npm run build` OK ;
+- diff : 35 fichiers (+1803/−63), cohérent avec `SPEC-ARMES-PERKS-STATS-CLARITY-2026-11-29` ;
+- **sécurité** : `https://raw.githubusercontent.com` (base Clarity, ~2 Mo, cache versionné, repli hors ligne, jamais d'exception) ajouté **de façon cohérente aux 4 endroits** — CSP de `vite.config.ts`, liste blanche `electron/main.cjs`, serveur dev, et le test de câblage CSP **mis à jour en conséquence** (pas contourné) ;
+- **format d'export des loadouts** : `pieceExportable.ts` retire `statsJeuArme` des exports (règle Article X, même traitement que `statsJeu`/`statsReconstruites`) — les exports existants restent compatibles, aucun perk simulé ne peut fuir (`pieceReelle` conservée) ;
+- `inventaire.ts` : lecture additive des stats réelles (+9 lignes), aucun chemin existant touché.
+
+**Verdict** : aucune régression identifiée — **prête à merger**, après validation utilisateur en réel (vraies stats d'une arme possédée, encarts Clarity avec premier téléchargement de la base). Revue consignée aussi au TODO §31 et au corps de la PR.
+
+---
+
 ## 01/12/2026 (suite 2) — Proportions affinées après aperçu (branche `draft-encarts-equerres`, retour utilisateur : « très grand par rapport au texte », « réduire l'épaisseur des traits des équerres »)
 
 Ajustements dans le SEUL bloc d'intégration de `src/components/BlocRepliable.css` (la copie du pack v14 au-dessus reste octet pour octet identique à l'archive, vérifié par diff ; la surcharge arrive après dans le bundle, donc elle gagne la cascade) :

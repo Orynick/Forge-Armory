@@ -859,7 +859,24 @@ mot, français).
 - **simuler les stats** en fonction des **modifications de perks** (perks simulées dans
   la Forge → impact sur les statistiques).
 
-**État** : spec reçue le 29/11/2026 et complétée le 30/11/2026 (`documentation/specs/SPEC-ARMES-PERKS-STATS-CLARITY-2026-11-29.md`, 4 lots renumérotés dans l'ordre de réalisation) ; chantier ouvert sur `draft-stats-arme` le 30/11/2026. **Lots 1 et 2 livrés sur la branche** (30/11) : affichage des VRAIES stats des armes (composant 304, bloc « Statistiques » repliable des fenêtres Détails/Forge) puis **simulation des stats selon les perks** (réel → simulé ±écart, aperçu au survol, bonus conditionnels exclus, contrôle de vérité « ≈ » ; la piste « recalcul des statistiques de l'arme » de la section Forge est retirée — faite par le lot 2, le score n'utilise toujours pas les stats des armes). **Lot 3 livré** (30/11) : recherche par perks (Collection + Inventaire, « ET », colonnes différentes, perks tirées/possibles, surlignage, index par morceaux). **Lot 4 livré** (30/11) : descriptions détaillées des perks via la base Clarity (encarts « Community Research — Clarity » repliables dans les fenêtres d'armes Forge/Détails/Collection + infobulles des perks, crédit + liens visibles, texte anglais tel quel, cache versionné local, hors ligne = dernière copie ; décision utilisateur : livré dans l'appli web dès le premier jet, crédit conforme — partenariat Clarity à demander au-delà de 150 utilisateurs potentiels). **Les 4 lots sont livrés sur la branche** ; restent la validation utilisateur en réel et la livraison (version 0.8.0, `A-TESTER-<version>`).
+**État** : spec reçue le 29/11/2026 et complétée le 30/11/2026 (`documentation/specs/SPEC-ARMES-PERKS-STATS-CLARITY-2026-11-29.md`, 4 lots renumérotés dans l'ordre de réalisation) ; chantier ouvert sur `draft-stats-arme` le 30/11/2026. **Lots 1 et 2 livrés sur la branche** (30/11) : affichage des VRAIES stats des armes (composant 304, bloc « Statistiques » repliable des fenêtres Détails/Forge) puis **simulation des stats selon les perks** (réel → simulé ±écart, aperçu au survol, bonus conditionnels exclus, contrôle de vérité « ≈ » ; la piste « recalcul des statistiques de l'arme » de la section Forge est retirée — faite par le lot 2, le score n'utilise toujours pas les stats des armes). **Lot 3 livré** (30/11) : recherche par perks (Collection + Inventaire, « ET », colonnes différentes, perks tirées/possibles, surlignage, index par morceaux). **Lot 4 livré** (30/11) : descriptions détaillées des perks via la base Clarity (encarts « Community Research — Clarity » repliables dans les fenêtres d'armes Forge/Détails/Collection + infobulles des perks, crédit + liens visibles, texte anglais tel quel, cache versionné local, hors ligne = dernière copie ; décision utilisateur : livré dans l'appli web dès le premier jet, crédit conforme — partenariat Clarity à demander au-delà de 150 utilisateurs potentiels). **Les 4 lots sont livrés sur la branche**.
+
+✅ **REVUE ANTI-RÉGRESSION faite le 02/12/2026** (assistant, Article XII en
+amont du merge) : CI SUCCESS ×2 + MERGEABLE ; `tsc 0` ; batterie **71/71 suites
+(1435/1435)** sur la branche (+3 suites/+81 contrôles) ; `npm run build` OK ;
+diff revu (35 fichiers, +1803/−63, cohérent avec la spec). Points chauds
+vérifiés : (1) sécurité — `https://raw.githubusercontent.com` ajouté de façon
+**cohérente aux 4 endroits** (CSP `vite.config.ts`, liste blanche
+`electron/main.cjs`, serveur dev, test CSP mis à jour en conséquence — repli
+hors ligne, jamais d'exception) ; (2) format d'export des loadouts —
+`statsJeuArme` retiré des exports selon la règle Article X (comme `statsJeu`),
+exports existants compatibles, aucun perk simulé ne peut fuir ; (3)
+`inventaire.ts` additif (+9 lignes, aucun chemin existant touché). **Verdict :
+prête à merger** après validation utilisateur en réel (vraies stats d'une arme
+possédée + encarts Clarity, premier téléchargement ~2 Mo).
+
+**Restent** : la validation utilisateur en réel et la livraison (version 0.8.0,
+`A-TESTER-<version>`).
 
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 
