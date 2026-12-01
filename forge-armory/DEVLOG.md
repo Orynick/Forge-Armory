@@ -4,6 +4,16 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
+## 02/12/2026 — SOUHAITS (TODO §29) : décisions consignées (nom + export infographique)
+
+**Conservation de décisions prises en conversation le 18/11/2026** mais jamais consignées (la TODO §29 affichait encore le nom « [À TRANCHER] ») :
+- **Nom de l'onglet : « Souhaits »** (décision utilisateur, après comparatif Grailles/Souhaits/Recherche/Traquer) ; icône + titre illustré à concevoir ultérieurement par l'utilisateur ;
+- **Export infographique de la liste** en **JPEG/PNG/PDF** : arme + icônes (type d'arme, élément, munitions, anti-champion) + perks + **source de loot** ; **filigrane logo Forge Armory** (comme l'export des builds) ; classement par catégorie **cinétiques → énergétiques → lourdes**, armes sur **2-3 colonnes (à tester)** — dans l'export ET l'onglet.
+
+**Aucun code** : le chantier reste en attente de spec validée (Article VI). Documentation seule.
+
+---
+
 ## 01/12/2026 (suite 2) — Proportions affinées après aperçu (branche `draft-encarts-equerres`, retour utilisateur : « très grand par rapport au texte », « réduire l'épaisseur des traits des équerres »)
 
 Ajustements dans le SEUL bloc d'intégration de `src/components/BlocRepliable.css` (la copie du pack v14 au-dessus reste octet pour octet identique à l'archive, vérifié par diff ; la surcharge arrive après dans le bundle, donc elle gagne la cascade) :

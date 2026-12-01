@@ -830,10 +830,20 @@ pour chacune : les perks visées et le type de pièce maîtresse (masterwork).
 actuellement sur un personnage ou dans le Coffre (l'app sait déjà le lire :
 vue Inventaire + instances possédées).
 
-**Nom de l'onglet — [À TRANCHER à la spec]** (propositions de l'assistant du
-18/11, recommandation en tête) : « Grailles » ⭐ / « Souhaits » / « Recherche » /
-« Traquer ». Les onglets existants sont « Collection » et « Inventaire » (un
-mot, français).
+✅ **NOM TRANCHÉ le 18/11/2026 (décision utilisateur) : « Souhaits »** — après
+comparatif (propositions : « Grailles » ⭐ / « Souhaits » / « Recherche » /
+« Traquer »). L'icône et le titre illustré de l'onglet seront **conçus
+ultérieurement** par l'utilisateur (comme les autres visuels, pack d'assets).
+
+✅ **EXPORT INFOGRAPHIQUE (décision utilisateur du 18/11/2026, « ça serait
+rigolo »)** : export de la liste en **JPEG, PNG ou PDF** pour l'avoir sous la
+main hors de Forge Armory. Contenu de l'export : arme, icônes du **type d'arme,
+de l'élément, des munitions, de l'anti-champion** et des **perks**, ainsi que la
+**source de loot**. Arrière-plan : **logo Forge Armory en filigrane**, comme
+l'export infographique des builds. **Classement** : par catégorie d'arme dans
+l'ordre **Armes cinétiques → Armes énergétiques → Armes lourdes** ; dans chaque
+catégorie, armes sur **2 voire 3 colonnes (à tester)** — valable dans l'export
+ET dans l'onglet de l'appli.
 
 **Pistes de conception (à affiner en spec, Article VI)** :
 - structure d'une entrée : référence d'arme (comme la Collection), liste de
