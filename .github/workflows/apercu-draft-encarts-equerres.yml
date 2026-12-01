@@ -1,0 +1,58 @@
+# FR : Aperçu téléchargeable de la branche `draft-encarts-equerres` (chantier
+# encarts à équerres, TODO §30). Les previews Netlify sont neutralisées dans ce
+# dépôt (économie de crédits, voir netlify.toml) : ce workflow fabrique à la
+# place un build web prêt à l'emploi et le publie comme ARTEFACT de run, à
+# télécharger depuis l'onglet Actions de la branche :
+#   https://github.com/Orynick/Forge-Armory/actions/workflows/apercu-draft-encarts-equerres.yml
+# (run de `draft-encarts-equerres` → section « Artifacts »).
+#
+# ⚠️ Les clés Bungie embarquées sont des VALEURS FICTIVES publiques (le build
+# sans clés afficherait l'écran « Configuration incomplète » et la page ne
+# rendrait jamais les équerres) : ce build sert à l'aperçu visuel UNIQUEMENT,
+# la connexion Bungie n'y fonctionnera pas.
+#
+# Lancement : push sur `draft-encarts-equerres`, ou manuel (workflow_dispatch).
+# EN: downloadable preview of the draft branch: build the web app and upload it
+# as a run artifact (Netlify previews are disabled in this repo).
+name: Aperçu draft-encarts-equerres (artefact dist)
+
+on:
+  push:
+    branches: [draft-encarts-equerres]
+  workflow_dispatch:
+
+jobs:
+  dist:
+    name: Build web + artefact dist/
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: forge-armory
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+          cache-dependency-path: forge-armory/package-lock.json
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Build (clés fictives publiques, version « chantier »)
+        env:
+          FORGE_BRANCHE: draft-encarts-equerres
+          VITE_BUNGIE_API_KEY: APERCU-FICTIF
+          VITE_BUNGIE_CLIENT_ID: "0"
+          VITE_BUNGIE_REDIRECT_URI: https://127.0.0.1:5173/auth/callback
+        run: npm run build
+
+      - name: Artefact dist/ (zip)
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-armory-dist-draft-encarts-equerres
+          path: forge-armory/dist
+          retention-days: 30
