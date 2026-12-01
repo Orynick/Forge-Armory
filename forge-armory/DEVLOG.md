@@ -4,8 +4,6 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
-<<<<<<< HEAD
-=======
 ## 02/12/2026 (suite 5) — NOUVEL ITEM TODO §32 : filtre « Ensemble d'armure » (Inventaire + Coffre)
 
 **Demande de l'utilisateur (02/12/2026)** : filtrer les armures par nom d'ensemble (set Armor 3.0) via un menu déroulant — « toutes les armures d'un ensemble précis, sans taper dans la barre de recherche ». **Constat vérifié** : le filtre existe DÉJÀ en Collection (armures) et en Forge des armures ; le manque réel est l'**Inventaire du Build Analyzer et le Coffre**. Conception consignée au TODO §32 : nom d'ensemble lu depuis le Manifest (`obtenirBonusSet`, mécanisme du catalogue des armures), déroulant à côté des filtres existants, armures uniquement, chantier léger. **Aucun code** (spec courte à la livraison, Article VI) — le chantier Souhaits (§29) reste prioritaire, lot 3 en cours.
@@ -40,7 +38,6 @@ Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`
 
 ---
 
->>>>>>> 86e173c (TODO §32 (demande du 02/12) : filtre « Ensemble d'armure » dans l'Inventaire et le Coffre — déroulant par set Armor 3.0 (le filtre existe déjà en Collection armures et Forge des armures ; manque réel : Inventaire Build Analyzer + Coffre). Conception consignée (obtenirBonusSet du Manifest, mécanisme du catalogue armures), chantier léger, spec à la livraison. Boucle DEVLOG. Documentation seule.)
 ## 02/12/2026 — SOUHAITS (TODO §29) : décisions consignées (nom + export infographique)
 
 **Conservation de décisions prises en conversation le 18/11/2026** mais jamais consignées (la TODO §29 affichait encore le nom « [À TRANCHER] ») :
