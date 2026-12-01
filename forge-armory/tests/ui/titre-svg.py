@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 racine = os.getcwd()
 SVG = f"{racine}/ressources-installateur/forge-armory/logo-titre/forge-armory-titre.svg"
 PNG = f"{racine}/public/logo-forge-armory-texte.png"
-SOURCE = f"{racine}/ressources-installateur/forge-armory/app-assets/assets/marque/logo-forge-armory.png"
+SOURCE = f"{racine}/ressources-installateur/forge-armory/app-assets/forge-armory-app-assets/assets/marque/logo-forge-armory.png"
 res = []
 def ok(nom, cond, detail=""):
     res.append(bool(cond)); print(("✅" if cond else "❌"), nom, ("— " + str(detail)[:420]) if (detail and not cond) else "")

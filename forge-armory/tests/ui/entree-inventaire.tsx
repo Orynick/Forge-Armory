@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import SelecteurInventaire, { CibleInventaire } from "../../src/components/SelecteurInventaire";
+import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";   // ⚠️ TODO §30 : SelecteurInventaire consomme `useBlocRepliable` — sans provider au-dessus, la page de test plante au rendu.
 import { hashVersIdSqlite } from "../../src/lib/manifest/download";
 import { installerFauxBungie } from "./faux/bungie";
 import { creerCasqueChatoyant } from "../logique/fixtures/casqueChatoyant";
@@ -38,5 +39,5 @@ function Hote() {
   );
 }
 installerFauxBungie();   // ⚠️ v0.4.2 : fausse API Bungie à état (profil et transferts)
-createRoot(document.getElementById("racine")!).render(<Hote />);
+createRoot(document.getElementById("racine")!).render(<BlocsRepliablesProvider><Hote /></BlocsRepliablesProvider>);
 (window as unknown as { __pret: boolean }).__pret = true;
