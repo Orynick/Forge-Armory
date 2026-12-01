@@ -4,6 +4,12 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
+## 02/12/2026 (suite 4) — SOUHAITS : piste À LONG TERME consignée (serveur + bot Discord + notification de graal)
+
+**Idée de l'utilisateur (02/12/2026, « quand j'aurai un serveur »)** : (1) héberger les builds des utilisateurs (persistance serveur) ; (2) bot Discord (cf. spec brouillon de la PR #47) ; (3) le bot **prévient en temps réel** quand une arme tout juste lootée coche toutes les perks recherchées (précisant l'arme, etc.) — le badge « ★ exemplaire complet » du §3.6, poussé côté serveur au moment du loot. Consigné au TODO §29 (« à ne pas reproposer sans raison » : infra serveur requise) ; les décisions actuelles (localStorage, badges locaux) restent valables en attendant. Aucun code.
+
+---
+
 ## 02/12/2026 (suite 3) — SOUHAITS : SPEC VALIDÉE (5 points tranchés)
 
 **Décisions de l'utilisateur (02/12/2026)** : (1) bouton « Souhaits » en **placeholder texte** en attendant l'asset ; (2) colonnes 2/3 **à l'aperçu** ; (3) flux d'ajout **fiche Détails → « ★ Ajouter aux Souhaits »** validé ; (4) badge « exemplaire complet » = **perks seules** (la pièce maîtresse souhaitée reste une info affichée, hors badge) ; (5) **bandeau cache web au texte étendu** (builds ET souhaits) ; et **le badge complet s'affiche SUR l'exemplaire concerné** : la ligne de possession de la carte liste les exemplaires (« sur <personnage> », « au Coffre ») et porte le ★ sur l'exemplaire complet — on sait immédiatement où est le graal.

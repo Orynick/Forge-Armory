@@ -886,6 +886,23 @@ d'ajout **fiche Détails → « ★ Ajouter aux Souhaits »** ; badge complet =
 concerné** (ligne de possession liste les exemplaires, ★ sur le complet).
 **Le câblage peut commencer.**
 
+🛰️ **Piste À LONG TERME (idée utilisateur du 02/12/2026 — QUAND j'aurai un
+serveur)** — à ne pas reproposer sans raison (infra serveur requise) :
+1. **héberger les builds des utilisateurs** (persistance serveur —
+   aujourd'hui : localStorage + exports JSON) ;
+2. **bot Discord** (cf. spec brouillon PR #47 `draft-bot-discord` : compagnon
+   de Forge Armory) ;
+3. **notification de graal** : le bot envoie un message quand une arme que
+   l'utilisateur vient de looter dispose de **toutes les perks qu'il
+   cherchait** (précisant l'arme, les perks, etc.) — c'est le badge
+   « ★ exemplaire complet » du §3.6 de la spec, poussé **en temps réel côté
+   serveur** : le rapprochement souhaits ↔ butin ne se fait plus seulement
+   à l'ouverture de l'onglet, mais au moment du loot.
+**Prérequis** : serveur (hébergement builds, liaison compte Discord ↔ compte
+Bungie, écoute de l'inventaire ou vérification périodique). Les décisions
+actuelles de la spec Souhaits (localStorage, badges locaux) restent valables
+en attendant.
+
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 
 - **Renommage `main` → `prod` + branche de transition (`dev`)** — écarté (14/11/2026,
