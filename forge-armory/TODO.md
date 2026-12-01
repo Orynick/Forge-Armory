@@ -905,8 +905,17 @@ déroulant PAR COLONNE du modèle (options du Manifest, obtenirOptionsToutesColo
 — même source que la fenêtre Détails), « — sans souhait — » retire la colonne ;
 ✕ rapide par perk. Placeholder texte en attendant les visuels de la charte.
 tsc 0, batterie 70/70 (1393/1393), build OK.
-**Reste (lot 4)** : export infographique JPEG/PNG/PDF (architecture existante,
-mise en page liste) → PR + aperçu utilisateur (décision colonnes 2/3).
+✅ **LOT 4 LIVRÉ le 02/12** : export infographique — `lib/souhaits/export.ts`
+(page HTML AUTONOME, même architecture que la fiche des builds : CSP images
+bungie.net uniquement, tout texte échappé, filigrane logo, mention « mise en
+image » créditée Bungie/Destiny 2) ; sections cinétiques→énergétiques→lourdes,
+2/3 colonnes (la valeur de l'onglet), par arme : icône du modèle, élément,
+anti-champion (SVG de la charte), perks visées avec badge ✔, pièce maîtresse,
+source, possession avec ★ sur l'emplacement complet. Boutons JPEG/PNG/PDF dans
+la barre d'outils (pont `exporterFiche` du logiciel installé, masqués sans le
+pont — même règle que les builds). Suite export-souhaits.test.ts 21/21.
+tsc 0, batterie 71/71 (1414/1414), build OK.
+**CHANTIER COMPLET** → PR + aperçu utilisateur (décision colonnes 2/3 à l'aperçu).
 
 🛰️ **Piste À LONG TERME (idée utilisateur du 02/12/2026 — QUAND j'aurai un
 serveur)** — à ne pas reproposer sans raison (infra serveur requise) :

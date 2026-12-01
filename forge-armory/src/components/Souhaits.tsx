@@ -5,7 +5,11 @@ import { Database } from "sql.js";
 import { DestinyMembership } from "../lib/bungie/api";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
 import { obtenirDefinition } from "../lib/manifest/download";
-import { obtenirOptionsToutesColonnes } from "../lib/manifest/doctrine";   // FR : AJOUT (02/12/2026, lot 3 partie 2) - options de perks PAR COLONNE du modele (meme source que la fenetre Details).
+import { obtenirAntiChampion, obtenirElementArme, obtenirSource } from "../lib/manifest/doctrine";   // FR : AJOUT (02/12/2026, lot 4) - icônes/élément/champion/source de l'export infographique.
+import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";
+import { souhaitsVersHtml, type EntreeSouhaitExport, type SectionSouhaitsExport } from "../lib/souhaits/export";   // FR : AJOUT (02/12/2026, lot 4, spec §3.5) - export infographique (JPEG/PNG/PDF via le pont du logiciel installé).
+import { obtenirOptionsToutesColonnes } from "../lib/manifest/doctrine";
+import { urlIcone } from "../lib/manifest/search";   // FR : AJOUT (02/12/2026, lot 4) - URL de l’icône du modèle (https://www.bungie.net/...).   // FR : AJOUT (02/12/2026, lot 3 partie 2) - options de perks PAR COLONNE du modele (meme source que la fenetre Details).
 import { GearPiece } from "../types/build";
 import { classerSouhaits, emplacementsPossedes, EVENEMENT_SOUHAITS_MODIFIES, exporterSouhaits, importerSouhaits, listerSouhaits, modifierSouhait, rapprocherInventaire, supprimerSouhait, type ExemplairePossede, type Souhait } from "../lib/souhaits/stockage";
 
@@ -100,6 +104,45 @@ export default function Souhaits({ membership, db }: Props) {
     setMessage("Souhaits exportés (forge-armory-souhaits.json).");
   }
 
+  // FR : AJOUT (02/12/2026, lot 4, spec §3.5) - export INFOGRAPHIQUE de la liste : page HTML autonome (souhaitsVersHtml, même architecture que la fiche des builds) capturée/imprimée par le logiciel installé (pont exporterFiche, comme BarrePartage — les boutons sont MASQUÉS sans le pont). / EN: the wishlist's infographic export via the desktop bridge.
+  const pontExport = typeof window !== 'undefined' && (window as unknown as { appBureau?: { exporterFiche?: unknown } }).appBureau?.exporterFiche;
+  async function exporterInfographie(format: 'jpeg' | 'png' | 'pdf') {
+    const pont = (window as unknown as { appBureau?: { exporterFiche: (html: string, format: 'jpeg' | 'png' | 'pdf', nom: string) => Promise<{ chemin?: string; annule?: boolean }> } }).appBureau;
+    if (!pont?.exporterFiche) return;
+    const sections: SectionSouhaitsExport[] = groupes.map((groupe) => ({
+      libelle: groupe.libelle,
+      entrees: groupe.souhaits.map((souhait) => {
+        const exemplaires = exemplairesDe.get(souhait.hashArme) ?? [];
+        const rapprochement = rapprocherInventaire(souhait, exemplaires);
+        let icone: string | undefined;
+        let element: string | undefined;
+        let champion: EntreeSouhaitExport['champion'];
+        let source: string | undefined;
+        if (db) {
+          try {
+            icone = urlIcone(obtenirDefinition<{ displayProperties?: { icon?: string } }>(db, 'DestinyInventoryItemDefinition', souhait.hashArme)?.displayProperties?.icon) || undefined;
+          } catch { /* FR : Manifest illisible pour ce modèle : pas d’icône. */ }
+          try { const e = obtenirElementArme(db, souhait.hashArme); element = e ? LIBELLES_ELEMENT_FR[e] : undefined; } catch { /* pas d’élément */ }
+          try { champion = obtenirAntiChampion(db, souhait.hashArme) ?? undefined; } catch { /* pas d’anti-champion */ }
+          try { source = obtenirSource(db, souhait.hashArme); } catch { /* pas de source */ }
+        }
+        return {
+          souhait,
+          perksNommées: Object.fromEntries(Object.entries(souhait.perksVisées).map(([c, h]) => [Number(c), nomPerk(db, h)])),
+          icone,
+          element,
+          champion,
+          source,
+          emplacements: emplacementsPossedes(exemplaires),
+          emplacementComplet: rapprochement.exemplaireComplet,
+          perksTrouvées: rapprochement.perksTrouvées,
+        };
+      }),
+    }));
+    const html = souhaitsVersHtml({ version: __VERSION_APP__, nbColonnes: nbColonnes as 2 | 3, sections });
+    const resultat = await pont.exporterFiche(html, format, 'forge-armory-souhaits');
+    setMessage(resultat.annule ? 'Export annulé.' : '✅ Export infographique envoyé vers vos téléchargements.');
+  }
   async function importerFichier(evenement: React.ChangeEvent<HTMLInputElement>) {
     const fichier = evenement.target.files?.[0];
     evenement.target.value = "";
@@ -119,6 +162,20 @@ export default function Souhaits({ membership, db }: Props) {
             {n}
           </button>
         ))}
+        {pontExport ? (
+          <>
+            {/* FR : AJOUT (02/12/2026, lot 4, spec 3.5) - export INFOGRAPHIQUE (JPEG/PNG/PDF) : visible uniquement dans le logiciel install (mme regle que l export des builds, pont exporterFiche). / EN: the infographic export, desktop only. */}
+            {(["jpeg", "png", "pdf"] as const).map((f) => (
+              <button key={f} type="button" data-exporter-infographie={f} onClick={() => exporterInfographie(f)}
+                      title={`Exporter la liste de Souhaits en image (${f.toUpperCase()})  mise en page infographique avec filigrane`}
+                      style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
+                ⬇ Infographie {f.toUpperCase()}
+              </button>
+            ))}
+          </>
+        ) : (
+          <span style={{ fontSize: "0.72rem", color: "#7d7a70" }}>L'export infographique (JPEG/PNG/PDF) est disponible dans le logiciel installé.</span>
+        )}
         <button type="button" data-exporter-souhaits="" onClick={telechargerJson} style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
           ⬇ Exporter (JSON)
         </button>

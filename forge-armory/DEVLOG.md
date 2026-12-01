@@ -6,6 +6,18 @@ Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`
 
 <<<<<<< HEAD
 =======
+## 02/12/2026 (suite 9) — SOUHAITS, LOT 4 : export infographique — CHANTIER COMPLET
+
+**Export infographique** (spec §3.5, décision du 02/12 : « on garde l'architecture, on adapte la mise en page ») :
+- `src/lib/souhaits/export.ts` (NOUVEAU) : `souhaitsVersHtml` — page HTML **autonome**, même architecture que `lib/loadouts/exportFiche.ts` (une SEULE source de rendu : le logiciel installé la capture en JPEG/PNG et l'imprime en PDF via le pont `exporterFiche`). Sécurité identique : tout texte **échappé** (`echapper`), images **bungie.net uniquement** (refusées sinon + CSP de la page), **aucun script** ;
+- mise en page ADAPTÉE : sections par catégorie (ordre donné par `classerSouhaits` : cinétiques → énergétiques → lourdes), **2/3 colonnes** (la valeur réglée dans l'onglet), par arme : icône du modèle, élément (libellé), anti-champion (SVG inline de la charte), perks visées avec **badge ✔**, pièce maîtresse, **source de loot**, possession avec le **★ sur l'emplacement complet** ; filigrane `emblemeSvg`/`OPACITE_FILIGRANE` + mention « mise en image… Bungie / Destiny 2, projet de fan non affilié » ;
+- boutons « ⬇ Infographie JPEG/PNG/PDF » dans la barre d'outils de l'onglet — **masqués sans le pont** (version Web : message explicite, même règle que l'export des builds) ;
+- suite `tests/logique/export-souhaits.test.ts` : **21 contrôles** (CSP, aucun script, ordre des sections, section vide absente, 2/3 colonnes, échappement, icône hors-origine refusée, badges ✔/★, jamais obtenue, filigrane, crédit).
+
+**Vérifié** : tsc 0 ; batterie **71/71 suites (1414/1414)** ; build OK. **LES 4 LOTS SONT LIVRÉS** (socle, vue, flux d'ajout + filtres, export) → PR ouverte, **aperçu utilisateur** attendu (décision colonnes 2/3 incluse).
+
+---
+
 ## 02/12/2026 (suite 8) — SOUHAITS, LOT 3 (partie 2) : flux d'ajout + éditeur des perks visées
 
 **Flux d'ajout** (spec §6.3 validée) : bouton « ★ Ajouter aux Souhaits » dans `FenetreDetailsPiece` (la fenêtre Détails UNIQUE, donc disponible partout où elle s'ouvre — Collection, Inventaire, Coffre, Mon Build, Forges) — ARMES uniquement, possédée **ou simple modèle de la Collection**. Préremplissage intelligent : les perks visées démarrent sur le **ROLL ÉQUIPÉ de l'exemplaire inspecté** (`perksEquipéesParColonne`, nouveau helper du socle) ; modèle non possédé → souhait vide. Modèle déjà souhaité → le bouton devient « ★ Mettre à jour le souhait (ce roll) » (`modifierSouhait`). Message de retour dans la fenêtre. Placeholder texte en attendant le visuel de la charte (`BoutonAction` n'a pas de repli texte — noté).
