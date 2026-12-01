@@ -1,6 +1,6 @@
 # SPEC — Onglet « Souhaits » de la Forge — 2026-12-02
 
-**Statut :** BROUILLON — présentée à l'utilisateur pour validation (Article VI). **Aucun code** tant qu'elle n'est pas validée.
+**Statut :** VALIDÉE par l'utilisateur le 02/12/2026 (les points [À TRANCHER] tranchés, cf. §6) ; colonnes 2/3 décidées **à l'aperçu**. Le câblage peut commencer.
 **Branche :** `draft-souhaits`
 **Historique des décisions** : TODO §29 (demande du 18/11/2026, consignée) + décisions du 02/12/2026 (emplacement, export) consignées avec cette spec.
 
@@ -26,19 +26,19 @@ Dans la Forge, un onglet **« Souhaits »** — similaire à « Collection » (m
 
 - Nouveau bouton **« Souhaits »** **à droite** des boutons Collection / Inventaire / Armes et Armures (`PageForge.tsx`, barre stylée par `SelecteurVues`/`BoutonSousMenu` — composants existants) ;
 - **Uniformité stricte** (décision 02/12) : même hauteur que les boutons existants (**`--hauteur-logo-titre`**, variable unique de l'appli), même espacement (`gap` existant de la barre), même alignement — aucun style ad hoc ;
-- **Visuel du bouton** : l'icône/titre illustré n'existe pas encore → **[À TRANCHER §6.1]** repli texte stylé dans l'attente de l'asset (comme le repli `<span>` des piliers sans titre illustré), ou attente de l'asset avant câblage du bouton.
+- **Visuel du bouton** : l'icône/titre illustré n'existe pas encore → **placeholder texte** (décision 02/12) dans l'attente de l'asset (repli stylé comme les piliers sans titre illustré) ; l'icône de l'utilisateur remplacera le texte dès livraison.
 
 ### 3.2 La vue « Souhaits »
 
 - **Même mécanique que la Collection** : grille de cartes d'armes, montée à la première ouverture puis conservée (comme les parties Armures) ;
-- **Classement** : trois sections — **Armes cinétiques, Armes énergétiques, Armes lourdes** (cet ordre) ; dans chaque section, armes sur **2 colonnes par défaut, 3 à tester** (`[À TRANCHER à l'aperçu] §6.2` — le nombre de colonnes sera une valeur réglable, l'aperçu décidera) ;
+- **Classement** : trois sections — **Armes cinétiques, Armes énergétiques, Armes lourdes** (cet ordre) ; dans chaque section, armes sur **2 colonnes par défaut, 3 à tester** (décision **à l'aperçu** (§6.2) — le nombre de colonnes sera une valeur réglable, l'aperçu décidera) ;
 - **Chaque entrée** affiche : nom de l'arme, icônes **type d'arme / élément / munitions / anti-champion** (les mêmes sources d'icônes que la Collection), **perks visées** (une par colonne de socket, comme la simulation de la Forge), **type de pièce maîtresse**, **source de loot** (depuis le Manifest, comme la fiche Détails) ;
 - **Possession** : pour chaque arme, indication réutilisant l'agrégat d'inventaire existant — « sur <nom du personnage> » / « dans le Coffre » / « jamais obtenue » (détection « grisée si jamais obtenue » de la Collection réutilisée) ;
 - **Actions par entrée** (boutons réutilisables existants) : « Ajouter au build » (arme non possédée → build simulé, chemin existant), ouverture de la **fiche Détails** du modèle d'arme, **retirer des Souhaits**.
 
 ### 3.3 Ajouter / gérer des souhaits
 
-- **[PROPOSITION — À VALIDER §6.3]** : ajout depuis la **fiche Détails du modèle d'arme** (Collection) — bouton « ★ Ajouter aux Souhaits » ; les perks visées se règlent dans l'onglet Souhaits même, via les **colonnes de perks existantes** (`ColonnesPerks`) en mode « souhait » (les perks proposées = celles possibles sur le modèle, comme dans la Forge) ;
+- **[VALIDÉ §6.3]** : ajout depuis la **fiche Détails du modèle d'arme** (Collection) — bouton « ★ Ajouter aux Souhaits » ; les perks visées se règlent dans l'onglet Souhaits même, via les **colonnes de perks existantes** (`ColonnesPerks`) en mode « souhait » (les perks proposées = celles possibles sur le modèle, comme dans la Forge) ;
 - Retrait d'un souhait : bouton sur la carte de l'onglet ;
 - Pas de duplication : une arme ne peut apparaître qu'une fois (remplacer l'entrée existante ou refuser — réglé à la spec courte de câblage).
 
@@ -63,9 +63,9 @@ Dans la Forge, un onglet **« Souhaits »** — similaire à « Collection » (m
 Pour chaque arme souhaitée, l'onglet rapproche les souhaits avec les **exemplaires possédés** (personnages + Coffre, via l'agrégat d'inventaire existant) :
 
 1. **Badge par perk** : sur la carte de l'arme X, chaque perk **visée** (A, B, C, D) qui se trouve sur **au moins un exemplaire possédé** (en inventaire ou au Coffre) porte un **petit badge** « ✔ obtenue » (style discret de la charte, ex. pastille) ;
-2. **Badge de carte — correspondance COMPLÈTE** : quand **au moins un exemplaire possédé coche TOUTES les cases souhaitées** (toutes les perks visées d'un coup sur le même exemplaire), la carte de l'arme porte un **badge supplémentaire** « ★ exemplaire complet » — c'est le graal : l'arme tant cherchée est déjà en possession ;
+2. **Badge de carte — correspondance COMPLÈTE** : quand **au moins un exemplaire possédé coche TOUTES les cases souhaitées** (toutes les perks visées d'un coup sur le même exemplaire), la carte de l'arme porte un **badge supplémentaire** « ★ exemplaire complet » — c'est le graal : l'arme tant cherchée est déjà en possession. **Le badge s'affiche SUR l'exemplaire concerné (décision utilisateur du 02/12)** : la ligne de possession de la carte LISTE les exemplaires (« sur <nom du personnage> », « au Coffre »…) et l'exemplaire complet porte le ★ — on sait ainsi immédiatement OÙ est le graal ;
 3. **Plusieurs exemplaires** : le badge par perk regarde l'ensemble des exemplaires (« cette perk, je l'ai quelque part ») ; le badge complet exige **un seul et même exemplaire** avec toutes les perks visées (deux demi-exemplaires ≠ un complet) ;
-4. **Pièce maîtresse** : [À TRANCHER §6.5] — le badge complet exige-t-il AUSSI la pièce maîtresse souhaitée, ou les perks suffisent ? (proposition : les perks suffisent, la pièce maîtresse reste une info affichée) ;
+4. **Pièce maîtresse** : DÉCISION (02/12) — le badge complet n'exige PAS la pièce maîtresse : **les perks seules suffisent** ; la pièce maîtresse souhaitée reste une info affichée (cf. §6.4) (proposition : les perks suffisent, la pièce maîtresse reste une info affichée) ;
 5. Les badges se recalculent au chargement/rafraîchissement de l'inventaire (logique pure testable) ; hors connexion/inventaire non chargé : aucun badge (pas de faux « jamais obtenue », même prudence que la Collection).
 
 ## 4. Périmètre (fichiers prévus)
@@ -88,10 +88,12 @@ Pour chaque arme souhaitée, l'onglet rapproche les souhaits avec les **exemplai
 8. Diff limité au périmètre (Article V) ;
 9. **Badges** : perk présente sur un exemplaire possédé → badge perk ; un seul exemplaire avec TOUTES les perks visées → badge carte (tests logiques du rapprochement : cas 0 exemplaire, exemplaire partiel, deux demi-exemplaires, exemplaire complet).
 
-## 6. [À TRANCHER]
+## 6. Décisions tranchées (02/12/2026)
 
-1. **Visuel du bouton en attendant l'asset** : repli texte stylé (proposition de l'assistant) ou attente de ton asset avant tout câblage du bouton ?
-2. **Colonnes : 2 ou 3** — décidé à l'aperçu (valeur réglable, test des deux) ;
-3. **Flux d'ajout** : proposition « fiche Détails → ★ Ajouter aux Souhaits, perks réglées dans l'onglet » — validé ? Ou autre flux (presse-papiers DIM, import d'une liste, …) ?
-4. **Badge complet et pièce maîtresse** : les perks visées suffisent-elles pour le badge « exemplaire complet » (proposition), ou la pièce maîtresse souhaitée doit-elle aussi cocher ?
-5. Le **bandeau cache web** existant : texte étendu pour couvrir aussi les Souhaits, ou laissé tel quel (la NOTICE mentionnerait les deux) ? — sans importance fonctionnelle, à trancher en une phrase.
+1. **Visuel du bouton en attendant l'asset** : ✅ **placeholder texte** (repli stylé comme les piliers sans titre illustré), remplacé par l'icône de l'utilisateur dès livraison ;
+2. **Colonnes : 2 ou 3** : ✅ décidé **à l'aperçu** (valeur réglable, test des deux) ;
+3. **Flux d'ajout** : ✅ **fiche Détails → « ★ Ajouter aux Souhaits »**, perks visées réglées dans l'onglet (colonnes de perks existantes) — validé ;
+4. **Badge complet et pièce maîtresse** : ✅ **les perks seules suffisent** (« Ok ») ; la pièce maîtresse souhaitée reste une info affichée, elle n'entre pas dans le badge ;
+5. **Bandeau cache web** : ✅ **texte étendu** pour couvrir aussi les Souhaits (builds ET souhaits « dans le cache de ce navigateur ») ;
+6. **Badge complet** : ✅ s'affiche **sur l'exemplaire concerné** (§3.6.2) — la ligne de possession liste les exemplaires et porte le ★ sur le complet.
+
