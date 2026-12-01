@@ -891,6 +891,15 @@ précis, sans taper le nom dans la barre de recherche ».
 **Chantier léger** — spec courte à la livraison (Article VI). Test logique :
 ensembles distincts, filtrage exact (pas de recherche texte approximative).
 
+✅ **LIVRÉ le 02/12/2026** (branche `draft-filtre-ensemble`, spec courte
+`SPEC-FILTRE-ENSEMBLE-2026-12-02.md`) : `lib/manifest/ensembles.ts` (résolveur
+memoïsé par hash, jamais d'exception ; ensembles distincts ; filtre exact),
+`SelecteurInventaire.tsx` (états + conditions Coffre ET Mon Inventaire, deux
+déroulants aux options RÉELLES — masqués si aucune —, réinitialisation incluse).
+Suite `ensembles.test.ts` 11/11 ; tsc 0 ; batterie 69/69 (1365/1365) ; build OK.
+**Reste** : revue/merge de la PR + vérification visuelle en `npm run dev`
+(déroulants dans les deux rangées de filtres, options du Manifest réel).
+
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 
 - **Renommage `main` → `prod` + branche de transition (`dev`)** — écarté (14/11/2026,
