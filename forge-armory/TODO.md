@@ -795,6 +795,31 @@ navigateur (état OAuth introuvable = refus).
 - Phase 4 (Manifest allégé) remonte AVANT la phase 2 si l'onglet ne tient pas
   la charge même en français seul (spec §7).
 
+### 30. Encarts à équerres des blocs repliables — câblage (demande du 22/11/2026)
+
+Le composant est LIVRÉ dans le pack v14 (`app-assets/composants/BlocRepliable.tsx/.css` + spec
+design `ENCARTS-BLOCS.md` + maquettes) mais **aucun câblage** dans l'appli (DEVLOG 22/11).
+Chantier : remplacer le cadre « rectangle gris arrondi » des blocs repliables par l'encart
+à équerres. Spec d'intégration : `documentation/specs/SPEC-ENCARTS-EQUERRES-2026-11-22.md`
+(branche `draft-encarts-equerres`) — option B validée (hauteur de titre fluide, aucun
+débordement mobile ; largeur fixée par le titre, le contenu s'y conforme).
+
+✅ **CÂBLÉ le 22/11/2026** (les 7 blocs du pack — connexion, mon-build, inventaire,
+manifest, doctrine, artefact, sauvegarde ; les 5 piliers + Contexte + Score global
+restent hors périmètre, pas d'assets : « on généralisera après l'aperçu + test »).
+tsc 0, batterie 68/68 (1354/1354), build OK.
+- ⚠️ **CORRIGÉ le 01/12/2026** (retour : « les équerres ne sont toujours pas affichées ») : plantage au rendu — `DashboardPage` consommait `useBlocRepliable("connexion")` alors que le `BlocsRepliablesProvider` était rendu PAR lui (un provider ne couvre pas le composant qui le rend) → `Error: aucun BlocsRepliablesProvider au-dessus`, page vide. Le provider est remonté dans `App.tsx` (au-dessus de la route `/`) ; les 3 pages de test UI concernées (`entree-resumebuild`, `entree-inventaire`, `entree-manifest-demarrage`) sont enveloppées aussi.
+
+**✅ APERÇU VALIDÉ le 01/12/2026** (branche `draft-encarts-equerres`, PR #53, artefacts du
+workflow d'aperçu) : équerres affichées sur les 7 blocs, 4 états OK, un seul actif (cyan),
+proportions affinées (titre 56 px, traits 24u) puis **encart en pleine largeur de colonne**
+(`width:100%`, `right:0`), non-débordement ~375 px OK, ancre « Aller à » OK.
+
+**✅ NETTOYÉ le 01/12/2026** (après validation) : `TitreRepliable.tsx` supprimé (inutilisé),
+règles mortes `.bloc-repliable*` / `.titre-repliable*` / `summary:has(.titre-repliable)*`
+retirées d'`index.css`, sélecteur du test UI `inventaire.py` mis à jour
+(`section[data-bloc-repliable="inventaire"]`).
+
 ### 29. Forge : onglet « liste de souhaits » d'armes (demande du 18/11/2026)
 
 **Demande** : dans la Forge, ajouter un onglet SIMILAIRE à « Collection » (même

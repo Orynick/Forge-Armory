@@ -2,10 +2,10 @@
 // maintenant dans « Mon Build » ; son visuel reste livré dans `public/assets/titres/` mais l'appli ne l'utilise plus).
 // FR : ⚠️ RÉÉCRIT (07/10/2026, v0.3.16) - TITRES FIXES illustrés (logo + plaque + titre + ligne, un seul dessin) : les HUIT titres de la famille `titres` de l'archive « forge-armory-app-assets » : « 0. Contexte du Build », la ligne « Contexte du Build » au-dessus
 // de Mon Build, les cinq cartes de résultat (1 à 5) et le Score global. Ce ne sont PAS des blocs repliables et pas des boutons : un seul état, aucun clic. Les SEPT titres de blocs repliables (Connexion, Manifest, Mon Inventaire, Doctrine, Mon Build,
-// Artefact, Sauvegarde) sont dans `TitreRepliable.tsx` : ils ont deux états (replié « + », déplié « − »). Règles de l'archive respectées : même cadre (7505 × 1024) donc même hauteur pour toute la famille, la largeur suit ; logo + plaque + titre = un seul
+// Artefact, Sauvegarde) sont rendus par `BlocRepliable.tsx` (deux états replié/déplié). Règles de l'archive respectées : même cadre (7505 × 1024) donc même hauteur pour toute la famille, la largeur suit ; logo + plaque + titre = un seul
 // élément ; titres en tracés (aucune police). Le texte du titre étant DANS l'image, il est repris en `alt` : les libellés ci-dessous sont ceux de l'utilisateur, avec un « B » majuscule à « Build » dans tous les titres qui le contiennent (choix du 07/10/2026,
 // déduit de sa remarque sur « Sauvegarde et partage du Build » ; le catalogue écrit « Contexte du build » en minuscule : question posée). Fichiers : par le catalogue (`urlVisuel`, `titres.<clé>.repos`), jamais par un chemin écrit ici.
-// EN: ⚠️ REWRITTEN - the EIGHT static illustrated titles (context ×2, result cards 1-5, global score); the seven collapsible-block titles live in TitreRepliable.tsx.
+// EN: ⚠️ REWRITTEN - the EIGHT static illustrated titles (context ×2, result cards 1-5, global score); the seven collapsible-block titles are rendered by BlocRepliable.tsx.
 
 import { urlVisuel } from "../lib/visuelsForge";
 
