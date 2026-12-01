@@ -68,6 +68,10 @@ Pour chaque arme souhaitée, l'onglet rapproche les souhaits avec les **exemplai
 4. **Pièce maîtresse** : DÉCISION (02/12) — le badge complet n'exige PAS la pièce maîtresse : **les perks seules suffisent** ; la pièce maîtresse souhaitée reste une info affichée (cf. §6.4) (proposition : les perks suffisent, la pièce maîtresse reste une info affichée) ;
 5. Les badges se recalculent au chargement/rafraîchissement de l'inventaire (logique pure testable) ; hors connexion/inventaire non chargé : aucun badge (pas de faux « jamais obtenue », même prudence que la Collection).
 
+### 3.7 Filtre « Souhaits » dans les recherches (décision utilisateur du 02/12/2026)
+
+Dans les vues **Inventaire** (personnages) et **Coffre**, une **case à cocher** permet de **n'afficher que les armes présentes dans la liste de Souhaits** — pour faire le point sur les exemplaires et d'**éventuelles alternatives** (exemplaires qui portent une partie des perks visées). Complément naturel du §3.6 : le rapprochement vu depuis l'inventaire, dans l'autre sens. Le filtre ne concerne que les **armes** (les Souhaits ne visent que des armes) ; décoché par défaut ; combinable avec la recherche existante (champ texte, filtres d'élément).
+
 ## 4. Périmètre (fichiers prévus)
 
 - `src/components/PageForge.tsx` — bouton « Souhaits » dans la barre de vues + la vue ;

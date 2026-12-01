@@ -1,0 +1,177 @@
+// FR : ⚠️f AJOUT (02/12/2026, chantier draft-souhaits, TODO §29, spec SPEC-SOUHAITS-2026-12-02 VALIDÉE) - VUE « Souhaits » de la Forge (lot 2) : la liste d'armes recherchées, CLASSÉE par catégorie cinétiques → énergétiques → lourdes (spéc §3.2), armes sur 2 ou 3 colonnes (RÉGLABLE, décision à l'aperçu, spéc §6.2). Chaque carte : nom, perks visées (noms via Manifest, badge « ✔ » quand la perk se trouve sur un exemplaire possédé), pièce maîtresse (info affichée, hors badge), source de loot, ligne de possession LISTANT les exemplaires (« sur Titan », « au Coffre »…) avec le « ★ exemplaire complet » SUR l'emplacement de l'exemplaire qui coche toutes les perks (décision utilisateur du 02/12) — moteur `lib/souhaits/stockage.ts` (§3.6, testé). Persistance localStorage + export/import JSON. Le BOUTON de la barre de vues est un PLACEHOLDER TEXTE en attendant l'icône de l'utilisateur (décision §6.1).
+// EN: the Forge's "Souhaits" (wishlist) view: slot-ordered weapon wish list with per-perk and complete-instance badges (§3.6), 2/3 columns (preview decision), localStorage + JSON export/import.
+import { useEffect, useMemo, useState } from "react";
+import { Database } from "sql.js";
+import { DestinyMembership } from "../lib/bungie/api";
+import { listerObjetsPossedes } from "../lib/bungie/inventaire";
+import { obtenirDefinition } from "../lib/manifest/download";
+import { GearPiece } from "../types/build";
+import { classerSouhaits, emplacementsPossedes, EVENEMENT_SOUHAITS_MODIFIES, exporterSouhaits, importerSouhaits, listerSouhaits, rapprocherInventaire, supprimerSouhait, type ExemplairePossede, type Souhait } from "../lib/souhaits/stockage";
+
+interface Props {
+  membership: DestinyMembership | null;
+  db: Database | null;
+}
+
+/** FR : libellé d'emplacement d'un exemplaire, mêmes termes que l'Inventaire. / EN: instance location label. */
+function libelleEmplacement(piece: GearPiece): string {
+  switch (piece.origine) {
+    case "titan": return "sur Titan";
+    case "chasseur": return "sur Chasseur";
+    case "arcaniste": return "sur Arcaniste";
+    case "coffre": return "au Coffre";
+    case "courrier": return "au Courrier";
+    default: return "emplacement inconnu";
+  }
+}
+
+/** FR : nom d'un perk via le Manifest (repli : « perk <hash> »). / EN: perk name from the Manifest (fallback: hash). */
+function nomPerk(db: Database | null, hash: number): string {
+  if (!db) return `perk ${hash}`;
+  try {
+    const def = obtenirDefinition<{ displayProperties?: { name?: string } }>(db, "DestinySandboxPerkDefinition", hash);
+    return def?.displayProperties?.name ?? `perk ${hash}`;
+  } catch {
+    return `perk ${hash}`;
+  }
+}
+
+export default function Souhaits({ membership, db }: Props) {
+  const [souhaits, setSouhaits] = useState<Souhait[]>(() => listerSouhaits());
+  const [objets, setObjets] = useState<GearPiece[] | null>(null);
+  const [nbColonnes, setNbColonnes] = useState(2);   // FR : 2 par défaut, 3 à tester (décision à l'aperçu, spéc §6.2). / EN: 2 by default, 3 to test.
+  const [message, setMessage] = useState<string | null>(null);
+
+  // FR : recharge la liste à chaque modification (même mécanisme que le panneau Load-outs). / EN: reload on change, like the Loadouts panel.
+  useEffect(() => {
+    const recharger = () => setSouhaits(listerSouhaits());
+    window.addEventListener(EVENEMENT_SOUHAITS_MODIFIES, recharger);
+    return () => window.removeEventListener(EVENEMENT_SOUHAITS_MODIFIES, recharger);
+  }, []);
+
+  // FR : inventaire possédé (personnages + Coffre), comme la vue Inventaire — les BADGES exigent les perks par exemplaire. / EN: owned inventory (the badges need per-instance perks).
+  useEffect(() => {
+    let annule = false;
+    if (!membership || !db) return;
+    listerObjetsPossedes(membership, db)
+      .then((res) => { if (!annule) setObjets(res.pieces); })
+      .catch(() => { if (!annule) setObjets([]); });
+    return () => { annule = true; };
+  }, [membership, db]);
+
+  /** FR : exemplaires possédés d'UN modèle d'arme, vus par le moteur de rapprochement. / EN: owned instances of one weapon model, as seen by the matcher. */
+  const exemplairesDe = useMemo(() => {
+    const parHash = new Map<number, ExemplairePossede[]>();
+    for (const piece of objets ?? []) {
+      const liste = parHash.get(piece.itemHash) ?? [];
+      liste.push({
+        perksParColonne: Object.fromEntries((piece.perksParColonne ?? []).map((p) => [p.socketIndex, p.hash])),
+        emplacement: libelleEmplacement(piece),
+      });
+      parHash.set(piece.itemHash, liste);
+    }
+    return parHash;
+  }, [objets]);
+
+  const groupes = useMemo(() => classerSouhaits(souhaits), [souhaits]);
+
+  function telechargerJson() {
+    const contenu = exporterSouhaits(listerSouhaits());
+    const blob = new Blob([contenu], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const lien = document.createElement("a");
+    lien.href = url;
+    lien.download = "forge-armory-souhaits.json";
+    document.body.appendChild(lien);
+    lien.click();
+    document.body.removeChild(lien);
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    setMessage("Souhaits exportés (forge-armory-souhaits.json).");
+  }
+
+  async function importerFichier(evenement: React.ChangeEvent<HTMLInputElement>) {
+    const fichier = evenement.target.files?.[0];
+    evenement.target.value = "";
+    if (!fichier) return;
+    const resultat = importerSouhaits(await fichier.text());
+    setMessage(resultat.ok ? `✅ ${resultat.imports} souhait(s) importé(s).` : `⚠️ ${resultat.erreur}`);
+  }
+
+  return (
+    <div data-vue-souhaits="">
+      {/* FR : barre d'outils de l'onglet : colonnes (2/3, décision à l'aperçu), export, import. / EN: toolbar: columns (2/3), export, import. */}
+      <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", marginBottom: "0.8rem" }}>
+        <span style={{ fontSize: "0.78rem", color: "#9a968a" }}>Colonnes :</span>
+        {[2, 3].map((n) => (
+          <button key={n} type="button" data-colonnes-souhaits={n} onClick={() => setNbColonnes(n)}
+                  style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: nbColonnes === n ? "#2a2e38" : "transparent", color: nbColonnes === n ? "#e8ebef" : "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
+            {n}
+          </button>
+        ))}
+        <button type="button" data-exporter-souhaits="" onClick={telechargerJson} style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
+          ⬇ Exporter (JSON)
+        </button>
+        <label style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
+          ⬆ Importer
+          <input type="file" accept="application/json" onChange={importerFichier} style={{ display: "none" }} />
+        </label>
+        {message && <span style={{ fontSize: "0.78rem", color: "#b7b3a8" }}>{message}</span>}
+      </div>
+
+      {souhaits.length === 0 && (
+        <p style={{ fontSize: "0.85rem", color: "#b7b3a8" }}>
+          Aucun souhait pour l'instant. Ouvrez la fiche Détails d'un modèle d'arme dans la Collection et utilisez « ★ Ajouter aux Souhaits ».
+        </p>
+      )}
+
+      {groupes.map((groupe) => (
+        <section key={groupe.categorie} data-categorie-souhaits={groupe.categorie} style={{ marginBottom: "1rem" }}>
+          <h4 style={{ fontSize: "0.9rem", color: "#e0c080", margin: "0 0 0.5rem" }}>{groupe.libelle} ({groupe.souhaits.length})</h4>
+          <div style={{ display: "grid", gridTemplateColumns: `repeat(${nbColonnes}, minmax(0, 1fr))`, gap: "0.6rem" }}>
+            {groupe.souhaits.map((souhait) => {
+              const exemplaires = exemplairesDe.get(souhait.hashArme) ?? [];
+              const rapprochement = rapprocherInventaire(souhait, exemplaires);
+              const emplacements = emplacementsPossedes(exemplaires);
+              return (
+                <article key={souhait.id} data-carte-souhait="" style={{ border: "1px solid #2a2e38", borderRadius: 8, padding: "0.6rem 0.7rem", background: "#161922" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "0.5rem" }}>
+                    <strong style={{ fontSize: "0.9rem", color: "#e8ebef" }}>{souhait.nomArme}</strong>
+                    <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits"
+                            onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }}
+                            style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "0.8rem" }}>
+                      ✕
+                    </button>
+                  </div>
+
+                  {/* FR : perks visées + badge ✔ quand la perk se trouve sur un exemplaire possédé (§3.6.1). / EN: wished perks with the found badge. */}
+                  <ul style={{ listStyle: "none", padding: 0, margin: "0.4rem 0", display: "flex", flexWrap: "wrap", gap: "0.3rem 0.7rem" }}>
+                    {Object.entries(souhait.perksVisées).map(([colonne, hash]) => (
+                      <li key={colonne} style={{ fontSize: "0.78rem", color: rapprochement.perksTrouvées[Number(colonne)] ? "#8ff3ff" : "#b7b3a8" }}>
+                        {rapprochement.perksTrouvées[Number(colonne)] ? "✔ " : "◯ "}{nomPerk(db, hash as number)}
+                      </li>
+                    ))}
+                  </ul>
+
+                  {souhait.pièceMaîtresse && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.3rem" }}>Pièce maîtresse souhaitée : {souhait.pièceMaîtresse}</p>}
+
+                  {/* FR : ligne de possession (§3.6.2) : LISTE les emplacements ; le « ★ exemplaire complet » est SUR l'emplacement de l'exemplaire qui coche toutes les perks. / EN: possession line: locations listed; the ★ sits on the complete instance. */}
+                  <p data-possession-souhait="" style={{ fontSize: "0.78rem", margin: 0 }}>
+                    {emplacements.length === 0
+                      ? <span style={{ color: "#7d7a70" }}>jamais obtenue</span>
+                      : <span style={{ color: "#b7b3a8" }}>
+                          possédée : {emplacements.map((emp) => (
+                            <span key={emp} style={{ color: rapprochement.exemplaireComplet === emp ? "#e0c080" : "#b7b3a8", fontWeight: rapprochement.exemplaireComplet === emp ? 700 : 400 }}>
+                              {rapprochement.exemplaireComplet === emp && "★ "}{emp}
+                            </span>
+                          )).reduce<React.ReactNode[]>((acc, n, i) => (i === 0 ? [n] : [...acc, ", ", n]), [])}
+                        </span>}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}

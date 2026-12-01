@@ -884,7 +884,11 @@ d'ajout **fiche Détails → « ★ Ajouter aux Souhaits »** ; badge complet =
 **perks seules** (pièce maîtresse hors badge) ; **bandeau cache web au texte
 étendu** (builds + souhaits) ; badge complet affiché **sur l'exemplaire
 concerné** (ligne de possession liste les exemplaires, ★ sur le complet).
-**Le câblage peut commencer.**
+**Le câblage peut commencer.** — **LOT 1 (socle) LIVRÉ le 02/12** : `lib/souhaits/stockage.ts`
+(CRUD localStorage, classement, moteur de rapprochement §3.6, export/import JSON)
++ 27 tests. **Nouvelle décision (02/12, spec §3.7)** : case à cocher dans les vues
+Inventaire/Coffre pour n'afficher que les armes de la liste de Souhaits (point sur
+les exemplaires et les alternatives).
 
 🛰️ **Piste À LONG TERME (idée utilisateur du 02/12/2026 — QUAND j'aurai un
 serveur)** — à ne pas reproposer sans raison (infra serveur requise) :
