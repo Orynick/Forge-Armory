@@ -1,5 +1,50 @@
 # DEVLOG — Forge Armory
 
+## 01/12/2026 (suite) — Aperçu téléchargeable de `draft-encarts-equerres` (demande utilisateur : « pouvoir télécharger sur la branche »)
+
+Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
+
+## 01/12/2026 (suite 2) — Proportions affinées après aperçu (branche `draft-encarts-equerres`, retour utilisateur : « très grand par rapport au texte », « réduire l'épaisseur des traits des équerres »)
+
+Ajustements dans le SEUL bloc d'intégration de `src/components/BlocRepliable.css` (la copie du pack v14 au-dessus reste octet pour octet identique à l'archive, vérifié par diff ; la surcharge arrive après dans le bundle, donc elle gagne la cascade) :
+- `--titre-h: var(--hauteur-logo-titre)` — la hauteur de titre reprend la variable de l'appli (max 3,5 rem = 56 px, comme les onglets et les anciens titres) au lieu du gabarit du pack (105 px ≈ 800 px de large) ; tout l'encart suit (largeur 7805u ≈ 427 px à 56 px, bras, paddings, filet bas — tout est en `--u`) ;
+- `--trait: calc(24 * var(--u))` au lieu de `35u` — traits d'équerres affinés (≈ 1,3 px à 56 px de titre).
+
+Vérifié : `tsc -b` 0 ; batterie 68/68 (1354/1354) ; `npm run build` OK ; dans le CSS buildé, la règle d'intégration `.bloc{--titre-h:var(--hauteur-logo-titre);--trait:calc(24*var(--u));…}` apparaît bien APRÈS la règle du pack `.bloc{…--trait:calc(35*var(--u))…}`. Nouvel artefact publié par le workflow d'aperçu après push.
+
+## 01/12/2026 (suite 3) — L'encart suit la largeur de la fenêtre (branche `draft-encarts-equerres`, retour aperçu : « la largeur de l'encart ne suit pas la taille de la fenêtre — le reste est bon »)
+
+Toujours dans le seul bloc d'intégration de `src/components/BlocRepliable.css` (copie du pack intacte, vérifié par diff) :
+- `.bloc { width: 100% }` au lieu de `calc(7805 * var(--u))` : l'encart remplit la colonne (comme les anciens `.pilier-carte`), donc sa largeur suit la fenêtre jusqu'au plafond de `.app-shell` (1032 px) ; le titre garde sa largeur naturelle (7805u ≈ 427 px à 56 px), aligné à gauche ;
+- `.bloc__cadre { right: 0 }` au lieu de `calc(-598 * var(--u))` : le cadre épouse le bloc en pleine largeur (le débordement à droite du titre n'a plus de sens, et dépasserait la marge de `.app-shell`).
+
+Décision du 22/11 (« largeur fixée par le titre ») supersédée. Vérifié : `tsc -b` 0 ; 68/68 (1354/1354) ; build OK ; cascade vérifiée dans le CSS buildé (règles d'intégration après celles du pack). Non-régression mobile : `max-width: 100%` + plancher 2,6 rem conservés, aucun débordement à ~375 px. Nouvel artefact publié par le workflow d'aperçu après push.
+
+## 01/12/2026 (suite 4) — Aperçu VALIDÉ + nettoyage post-aperçu (branche `draft-encarts-equerres`, PR #53)
+
+Retour utilisateur : « Super, ça a l'air bon ! » après les affinements (titre 56 px, traits 24u, encart pleine largeur). Le TODO §30 prévoyait le nettoyage après validation, fait ce jour :
+- `src/components/TitreRepliable.tsx` supprimé (aucun import restant) ;
+- `index.css` : règles mortes retirées (`.bloc-repliable > summary`, `.bloc-repliable-ligne`, `.titre-repliable*`, `details[open] > summary .titre-repliable__*`, `summary:has(.titre-repliable)*`) — les `<details>` restants (diagnostics, masques, grimoire…) utilisent toujours le triangle générique `summary::before`, conservé ;
+- `tests/ui/inventaire.py` : sélecteur `details.bloc-repliable` → `section[data-bloc-repliable="inventaire"]` ;
+- commentaires périmés mis à jour (`TitreCategorie.tsx`, `SelecteurInventaire.tsx`).
+
+Vérifié : `tsc -b` 0 ; batterie 68/68 (1354/1354) ; `npm run build` OK ; aucune référence restante à `titre-repliable`/`bloc-repliable` hors `data-bloc-repliable`. TODO §30 et spec à jour (statut : aperçu validé).
+
+## 01/12/2026 (suite 5) — Retrait du workflow d'aperçu avant merge sur `main` (branche `draft-encarts-equerres`, PR #53)
+
+`.github/workflows/apercu-draft-encarts-equerres.yml` supprimé : il ne se déclenchait que sur `draft-encarts-equerres` (push) et en manuel ; inutile sur `main` (les previews Netlify restent neutralisées, seule la production `main` est déployée). Les artefacts publiés restent téléchargeables 30 jours depuis les anciens runs de la branche. Chantier TODO §30 terminé (aperçu validé), merge sur `main` demandé par l'utilisateur.
+
+## 01/12/2026 — Correctif du plantage « encarts à équerres » (branche `draft-encarts-equerres`, retour utilisateur : « les équerres ne sont toujours pas affichées »)
+
+**Cause racine** : `DashboardPage` consomme lui-même `useBlocRepliable("connexion")` pour son bloc Connexion, mais le `BlocsRepliablesProvider` était rendu PAR `DashboardPage` — un provider ne couvre que ses ENFANTS, pas le composant qui le rend. Le `useContext` de `DashboardPage` retombait donc sur `null` → `Error: useBlocRepliable : aucun BlocsRepliablesProvider au-dessus` au premier rendu → **page vide, aucune équerre** (les tests logiques ne rendent pas la page : le plantage n'était pas détecté). Reproduit hors navigateur par un `renderToString` de la page complète.
+
+**Correctif** :
+- `src/App.tsx` : la route `/` est enveloppée par `<BlocsRepliablesProvider>` (AU-DESSUS de `DashboardPage`) ;
+- `src/pages/DashboardPage.tsx` : retrait du provider local (le `<div>` racine reste) ;
+- `tests/ui/entree-resumebuild.tsx`, `entree-inventaire.tsx`, `entree-manifest-demarrage.tsx` : provider ajouté autour du composant testé (même plantage sinon en test UI manuel).
+
+**Vérifié** : rendu SSR de la page complète → 7 `section.bloc.bloc--ouvert` (connexion, manifest, inventaire, doctrine, mon-build, artefact, sauvegarde), 7 `.bloc__cadre`, 84 bras d'équerres ; `tsc -b` 0 erreur ; batterie 68/68 suites (1354/1354) ; `npm run build` OK.
+
 ## 30/11/2026 — Intégration du pack d'assets v19 et branchement des 6 boutons restants (branche `draft-boutons-manquants`, PR #51)
 
 **Livraison** : `forge-armory-app-assets-v19/` poussé sur `main` (commit `be0390d`) — 105 fichiers identiques à l'archive précédente, **6 nouveaux** (les boutons du canva `boutons-restants/CANVA-BOUTONS.md`) : `actions.connexion-bungie`, `actions.enregistrer-le-build`, `actions.lancer-optimisation`, `actions.calculer-combinaisons` (1024 de haut) et `selecteur.tiroir-loadouts` / `selecteur.tiroir-solo` (plaques verticales 1024 × 4316, `orientation: "verticale"`).
@@ -31,6 +76,76 @@
 **Coût** : zéro crédit Netlify — l'image et les méta sont servis tels quels par le CDN (aucune fonction, aucun build supplémentaire).
 
 **Vérifié** : `og-image.png` 1200×630 RGB valide (Pillow) ; `tsc -b` 0 erreur ; `npm run build` OK (les balises et l'image passent dans `dist/`) ; batterie logique OK. CI attendue verte. À contrôler visuellement après déploiement : partager le lien sur Discord/Slack et vérifier la carte d'aperçu.
+## 22/11/2026 (suite 2) — CÂBLAGE des encarts à équerres : les 7 blocs (branche `draft-encarts-equerres`)
+
+**Décisions de l'utilisateur** (22/11/2026, tranchant les [À CLARIFIER]) : **« On applique à tous les blocs repliables »** et **« à tous les blocs fixes »** → les **7 blocs du composant du pack** (connexion, mon-build, inventaire, manifest, doctrine, artefact, sauvegarde) ; les 5 piliers + Contexte + Score global **hors périmètre** (aucun asset dans le pack v14 — « on généralisera après l'aperçu + test ») ; **aperçu en `npm run dev` AVANT merge**.
+
+**Réalisé** :
+- `src/components/BlocRepliable.tsx` + `.css` : **copie adaptée du pack v14** (archives intouchées) — `urlVisuel` (catalogue appli), `ref` transmise (ancre « Aller à » Inventaire), hauteur de titre **fluide par défaut** (option B : `--titre-h: clamp(2,6rem, min(9,6vw, 6,56rem), 6,56rem)` — gabarit du pack 105 px en grand écran, plancher 2,6rem de l'appli en étroit, `max-width: 100%` : aucun débordement) ; le CSS du pack est copié **intact** puis étendu d'un bloc d'intégration documenté ;
+- **contexte de page** `BlocsRepliablesProvider` (DashboardPage) : tous ouverts au départ (parité avec l'existant), **aucun actif** — le cyan n'apparaît qu'à l'interaction (règle « un seul bloc actif », ENCARTS-BLOCS.md) ; `useBlocRepliable(id)` consommé par chaque bloc ;
+- **7 câblages** : GrilleDoctrine (doctrine), SelecteurArtefact (artefact — boutons DEV + compteur passés en tête de corps), SelecteurInventaire (inventaire — ancre `refBloc` transmise, sous-titre « personnages + coffre + courrier » en tête de corps), BlocPartage (sauvegarde), ResumeBuild (mon-build), RechercheManifest (**manifest : le bloc FIXE devient repliable** — SVG fournis par le pack, boutons DEV + statut en tête de corps), carte Connexion du Dashboard (**devient repliable** — les SVG repliables du pack existaient) ;
+- **statuts et actions migrés** : chaque statut (« ✅ N objets », « ◯ non chargé », « ✅ connecté »…) et les boutons de diagnostic qui vivaient dans les `<summary>` deviennent la **première ligne du corps** (contenu inchangé) ;
+- `TitreRepliable` et les règles `details[open]…`/`.bloc-repliable-ligne` de `index.css` deviennent **inutilisés** — conservés jusqu'à l'aperçu (retour arrière facile), suppression prévue après validation ;
+- **historique supersédé** : Connexion et Manifest « pas repliables » v0.3.17 — remplacés par la décision du jour (SVG dédiés livrés par l'utilisateur dans le pack).
+
+**Vérifié** : `npx tsc -b` 0 erreur ; batterie **68/68 suites, 1354/1354** ; `npm run build` OK.
+
+**Reste** : **APERÇU utilisateur en `npm run dev`** (4 états, activation cyan unique, non-débordement ~375 px, comparaison aux maquettes `encart-*.png`) → validation AVANT merge, puis nettoyage (`TitreRepliable`…).
+
+---
+
+## 22/11/2026 (suite) — MISE EN CHANTIER : encarts à équerres (branche `draft-encarts-equerres`, TODO §30)
+
+**Contexte** (signalé par l'utilisateur : « les encarts n'ont pas changé » après un run dev) : le composant d'encart à équerres du pack v14 est livré dans l'archive **sans câblage** (voulu à l'intégration du pack, cf. entrée précédente). Le chantier de câblage est lancé sur `draft-encarts-equerres`.
+
+**Décisions de l'utilisateur (22/11/2026)** :
+- **largeur fixée par le gabarit du titre** (encart figé sur le titre, le contenu s'y conforme) — confirmé ;
+- **Option B : hauteur de titre fluide** (« aujourd'hui les encarts s'adaptent à la taille de l'écran, y compris smartphone — évitons une régression ») — l'encart suit la variable responsive existante (`--hauteur-logo-titre`), aucun débordement sur téléphone, critère de non-régression inscrit à la spec §5.3 ;
+
+**Spec d'intégration rédigée** : `SPEC-ENCARTS-EQUERRES-2026-11-22.md` — la spec design `ENCARTS-BLOCS.md` fait FOI (4 états, activation cyan « un seul bloc actif à la fois », accessibilité, `prefers-reduced-motion`) ; le CSS du pack n'est pas modifié. **[À CLARIFIER]** : liste exacte des blocs à câbler, statut de la carte Connexion (hors périmètre proposé), validation de l'aperçu en `npm run dev` avant merge. Aucun code tant que la spec n'est pas validée (Article VI).
+
+---
+
+## 23/11/2026 (suite) — Re-publication de l'exe v0.7.1 (tag replacé)
+
+Le tag `v0.7.1` est déplacé du commit de livraison (19/11) au commit de correctif, puis re-poussé (poussoir sécurisé) : l'événement push de tag relance le workflow « Release Windows », qui lit le `release.yml` à jour (variables du dépôt) au nouveau commit, fabrique l'exe AVEC les réglages Bungie incrustés et le ré-uploade sur la release v0.7.1 (remplacement du même nom de fichier). Notes et statut `latest` de la release inchangés.
+
+---
+
+## 23/11/2026 — Correctif release : l'exe v0.7.1 fabriqué par la CI affichait « Configuration incomplète »
+
+**Signalement utilisateur** : l'installateur téléchargé depuis la release v0.7.1 ouvrait sur l'écran
+« Configuration incomplète … `.env.local` absent … `npm run dev` » — un message de DÉVELOPPEMENT,
+absurde dans un logiciel installé.
+
+**Cause racine** : `src/lib/bungie/config.ts` lit `import.meta.env.VITE_BUNGIE_API_KEY / _CLIENT_ID / _REDIRECT_URI`,
+incrustées par Vite **au moment du build**. Le site Netlify a ses variables d'environnement ; le build
+local a `.env.local` ; mais le workflow `release.yml` (runner `windows-latest`) n'avait AUCUNE de ces
+valeurs → bundle avec des réglages vides → `verifierConfig()` lève → écran de garde. La v0.7.0
+fonctionnait parce que son exe avait été fabriqué en local (`.env.local` présent).
+
+**Correctif** :
+- `.github/workflows/release.yml` : étape de contrôle qui **échoue la release avant tout build** si les
+  variables du dépôt `VITE_BUNGIE_API_KEY` / `VITE_BUNGIE_CLIENT_ID` sont absentes (plus d'exe cassé
+  publiable) ; les trois `VITE_BUNGIE_*` passées en `env:` des étapes de build
+  (`VITE_BUNGIE_REDIRECT_URI` = constante `https://127.0.0.1:5173/auth/callback`, interceptée par
+  Electron et jamais chargée — `electron/main.cjs`). Variables du dépôt, pas secrets : client OAuth
+  Public, la clé n'ouvre aucun compte (déjà lisible dans le JS du site publié — voir GUIDE §5).
+- `src/App.tsx` : l'écran de garde distingue désormais le **logiciel installé** (`__WEB__` faux +
+  build prod) : plus d'instructions `.env.local` / `npm run dev`, mais un message propre renvoyant à
+  la page Releases (le détail technique reste affiché en petit). Le message dev est inchangé pour
+  `npm run dev` et le build web.
+- `documentation/GUIDE-MISE-EN-LIGNE.md` : nouvelle §5 « Publier une release Windows » (les deux
+  variables du dépôt à régler une fois, tableau des valeurs, procédure tag / re-run manuel).
+
+**Vérifié** : YAML du workflow valide ; build local avec `VITE_BUNGIE_API_KEY=…test…` → la valeur
+apparaît bien dans le bundle `dist/` (incrustation confirmée) ; `tsc -b` 0 erreur ; batterie logique
+68/68 suites ; build OK.
+
+**Reste côté utilisateur** : régler les 2 variables du dépôt (Settings > Secrets and variables >
+Actions > Variables, valeurs de l'application Bungie « bureau »), puis relancer le workflow
+« Release Windows » sur le tag `v0.7.1` (Actions > Run workflow) : l'exe corrigé est ré-uploadé
+(`--clobber`) sur la release v0.7.1.
 
 ---
 

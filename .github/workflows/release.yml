@@ -9,11 +9,26 @@
 #      main), seules les pièces jointes sont uploadées. Plus d'upload manuel.
 #      Test manuel possible depuis l'onglet Actions (workflow_dispatch sur
 #      un tag v*).
+#
+#      ⚠️ RÉGLAGES BUNGIE REQUIS : Vite incruste les variables VITE_* dans le
+#      bundle AU MOMENT DU BUILD. Sans elles, l'exe fabriqué ici afficherait
+#      l'écran « Configuration incomplète » (constaté sur v0.7.1). Deux
+#      variables du dépôt sont donc exigées (Settings > Secrets and variables >
+#      Actions > onglet Variables — ce ne sont PAS des secrets : client OAuth
+#      PUBLIC, la clé identifie seulement l'appli et ne donne accès à aucun
+#      compte ; elle est déjà lisible dans le JS du site publié) :
+#        VITE_BUNGIE_API_KEY   = clé API de l'application Bungie « bureau »
+#        VITE_BUNGIE_CLIENT_ID = OAuth client_id de l'application « bureau »
+#      La troisième valeur est une CONSTANTE, interceptée par Electron et
+#      jamais chargée : VITE_BUNGIE_REDIRECT_URI=https://127.0.0.1:5173/auth/callback
 # EN: on every pushed v*.*.* tag, build the Windows NSIS installer on a
 #     windows-latest runner and attach it to the tag's GitHub release.
 #     The release is created if missing (notes from the tag's CHANGELOG
 #     section); if it already exists (hand-written notes), only assets are
-#     uploaded. No more manual upload.
+#     uploaded. No more manual upload. The Bungie VITE_* values are baked
+#     into the bundle AT BUILD TIME and must be provided as repository
+#     variables (see warning above), or the exe shows the "Configuration
+#     incomplète" screen.
 # ============================================================
 
 name: Release Windows
@@ -47,10 +62,31 @@ jobs:
       - name: npm ci (reproductible, depuis le lockfile)
         run: npm ci
 
-      - name: Build web strict (tsc -b && vite build)
+      - name: Réglages Bungie requis (variables du dépôt) — échec clair si absents
+        shell: bash
+        env:
+          VITE_BUNGIE_API_KEY: ${{ vars.VITE_BUNGIE_API_KEY }}
+          VITE_BUNGIE_CLIENT_ID: ${{ vars.VITE_BUNGIE_CLIENT_ID }}
+        run: |
+          if [ -z "$VITE_BUNGIE_API_KEY" ] || [ -z "$VITE_BUNGIE_CLIENT_ID" ]; then
+            echo "::error::Variables du dépôt manquantes : VITE_BUNGIE_API_KEY et/ou VITE_BUNGIE_CLIENT_ID (Settings > Secrets and variables > Actions > Variables). Valeurs = application Bungie « bureau » (adresse de retour https://127.0.0.1:5173/auth/callback). Sans elles, l'exe afficherait l'écran « Configuration incomplète » — release annulée."
+            exit 1
+          fi
+          echo "Réglages Bungie présents (clé API + client_id de l'application « bureau »)."
+
+      - name: Build web strict (tsc -b && vite build) — VITE_* incrustées ici
+        env:
+          VITE_BUNGIE_API_KEY: ${{ vars.VITE_BUNGIE_API_KEY }}
+          VITE_BUNGIE_CLIENT_ID: ${{ vars.VITE_BUNGIE_CLIENT_ID }}
+          # Constante : interceptée par Electron (electron/main.cjs), jamais chargée.
+          VITE_BUNGIE_REDIRECT_URI: https://127.0.0.1:5173/auth/callback
         run: npm run build
 
       - name: Build installateur NSIS (win x64, non signé)
+        env:
+          VITE_BUNGIE_API_KEY: ${{ vars.VITE_BUNGIE_API_KEY }}
+          VITE_BUNGIE_CLIENT_ID: ${{ vars.VITE_BUNGIE_CLIENT_ID }}
+          VITE_BUNGIE_REDIRECT_URI: https://127.0.0.1:5173/auth/callback
         run: npx electron-builder --win --publish never
 
       - name: Archive de secours (artifact téléchargeable depuis le run)

@@ -1,6 +1,7 @@
 // FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - page de test du VRAI composant `ResumeBuild` (Mon Build) avec un build où UNE arme possédée porte des perks SIMULÉS (copie produite par `appliquerSimulationPiece`, comme le fait la page principale), une autre arme possédée sans simulation, une arme NON possédée et une armure. Les clics sur « Forge » sont notés dans `window.__forge`. / EN: ⚠️ ADDED - test page of the real Mon Build component with one simulated owned weapon.
 import { createRoot } from "react-dom/client";
 import ResumeBuild from "../../src/components/ResumeBuild";
+import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";   // ⚠️ TODO §30 : ResumeBuild consomme `useBlocRepliable` — sans provider au-dessus, la page de test plante au rendu.
 import { useMemo } from "react";
 import { appliquerSimulationPiece, appliquerSimulations } from "../../src/lib/forge/appliquerSimulation";
 import { useSimulations } from "../../src/lib/forge/storeSimulations";
@@ -38,10 +39,10 @@ function Hote() {
   );
 }
 createRoot(document.getElementById("racine")!).render(
-  <div className="app-shell">
+  <BlocsRepliablesProvider><div className="app-shell">
     {casqueChat ? <Hote /> : null}
     {casqueChat ? null : <ResumeBuild build={build} membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} personnages={[{ characterId: "p1", classe: "Titan", lumiere: 2000 }]} db={db}
       onOuvrirForge={(p) => (window as unknown as { __forge: GearPiece[] }).__forge.push(p)} />}
-  </div>
+  </div></BlocsRepliablesProvider>
 );
 (window as unknown as { __pret: boolean }).__pret = true;

@@ -38,37 +38,6 @@ body {
   gap: 0.25rem 0.5rem;
 }
 
-/* FR : ⚠️ AJOUT (27/09/2026, v0.2.3) - blocs principaux repliables, demande
-de l'utilisateur : « pareil que réduire/agrandir le Coffre ». Même mécanisme
-natif (<details>/<summary>) : triangle ▶/▼ devant le titre, toute la ligne
-cliquable. Le titre garde l'aspect des anciens <h3> (taille, gras, statut
-aligné à droite). Concerne Inventaire, Doctrine, Mon Build et Artefact ;
-PAS la connexion Bungie, la recherche Manifest ni la partie scoring.
-EN: ⚠️ ADDED - collapsible main blocks, same native mechanism as the Vault. */
-.bloc-repliable > summary {
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: bold;
-  margin: 0 0 0.5rem;
-}
-.bloc-repliable:not([open]) > summary {
-  margin-bottom: 0;
-}
-/* FR : le contenu du titre reste sur la même ligne que le triangle, avec le
-statut poussé à droite (comme l'ancien h3 en flex). Un <summary> lui-même en
-flex perdrait son triangle, d'où ce conteneur intérieur.
-EN: inner container keeps the triangle (a flex <summary> would lose it). */
-.bloc-repliable-ligne {
-  display: inline-flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-  width: calc(100% - 1.4em);
-  vertical-align: middle;
-  /* ⚠️ AJOUT (07/10/2026, v0.3.13) - même raison que pour `.pilier-carte h3` : le statut passe sous le titre sur une fenêtre étroite. */
-  flex-wrap: wrap;
-}
-
 .pilier-carte ul {
   margin: 0.5rem 0 0;
   padding-left: 1.1rem;
@@ -339,17 +308,6 @@ summary > span {
   user-select: none;
   pointer-events: none;
 }
-
-/* ⚠️ AJOUT (07/10/2026, v0.3.16) - TITRES DE BLOCS REPLIABLES à deux états (components/TitreRepliable.tsx). Le cadre est un peu plus large (7805 × 1024) que celui des titres fixes (7505 × 1024) à cause du losange + / −. Le CSS montre l'image « repliée »
-   ou « dépliée » selon l'attribut `open` du <details> parent : aucun état à synchroniser. ATTENTION : l'appli dessine DÉJÀ son propre triangle ▶ / ▼ (règle `summary::before`, qui remplace le triangle natif déjà masqué) : sans la règle ci-dessous, ces blocs auraient affiché un
-   triangle ET le losange. Pour eux le losange remplace le triangle, et la ligne d'en-tête reprend toute la largeur (elle en retirait 1,4 em pour le triangle). */
-.titre-repliable { display: inline-flex; line-height: 0; flex-shrink: 0; }
-.titre-repliable .titre-categorie { aspect-ratio: 7805 / 1024; }
-.titre-repliable .titre-repliable__deplie { display: none; }
-details[open] > summary .titre-repliable__replie { display: none; }
-details[open] > summary .titre-repliable__deplie { display: block; }
-summary:has(.titre-repliable)::before { content: none; display: none; }
-summary:has(.titre-repliable) .bloc-repliable-ligne { width: 100%; }
 
 /* ⚠️ AJOUT (07/10/2026, v0.3.17) - UNE SEULE hauteur pour tous les « logo + titre » (boutons du sélecteur de vues, titres de blocs, boutons de profil à l'échelle 1) : 3,5 rem (56 px) sur écran large,
    jamais sous 2,6 rem (41,6 px) sur écran étroit. Un seul réglage : changer cette variable change tout. */
