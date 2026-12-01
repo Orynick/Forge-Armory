@@ -34,6 +34,43 @@
 
 ---
 
+## 23/11/2026 — Correctif release : l'exe v0.7.1 fabriqué par la CI affichait « Configuration incomplète »
+
+**Signalement utilisateur** : l'installateur téléchargé depuis la release v0.7.1 ouvrait sur l'écran
+« Configuration incomplète … `.env.local` absent … `npm run dev` » — un message de DÉVELOPPEMENT,
+absurde dans un logiciel installé.
+
+**Cause racine** : `src/lib/bungie/config.ts` lit `import.meta.env.VITE_BUNGIE_API_KEY / _CLIENT_ID / _REDIRECT_URI`,
+incrustées par Vite **au moment du build**. Le site Netlify a ses variables d'environnement ; le build
+local a `.env.local` ; mais le workflow `release.yml` (runner `windows-latest`) n'avait AUCUNE de ces
+valeurs → bundle avec des réglages vides → `verifierConfig()` lève → écran de garde. La v0.7.0
+fonctionnait parce que son exe avait été fabriqué en local (`.env.local` présent).
+
+**Correctif** :
+- `.github/workflows/release.yml` : étape de contrôle qui **échoue la release avant tout build** si les
+  variables du dépôt `VITE_BUNGIE_API_KEY` / `VITE_BUNGIE_CLIENT_ID` sont absentes (plus d'exe cassé
+  publiable) ; les trois `VITE_BUNGIE_*` passées en `env:` des étapes de build
+  (`VITE_BUNGIE_REDIRECT_URI` = constante `https://127.0.0.1:5173/auth/callback`, interceptée par
+  Electron et jamais chargée — `electron/main.cjs`). Variables du dépôt, pas secrets : client OAuth
+  Public, la clé n'ouvre aucun compte (déjà lisible dans le JS du site publié — voir GUIDE §5).
+- `src/App.tsx` : l'écran de garde distingue désormais le **logiciel installé** (`__WEB__` faux +
+  build prod) : plus d'instructions `.env.local` / `npm run dev`, mais un message propre renvoyant à
+  la page Releases (le détail technique reste affiché en petit). Le message dev est inchangé pour
+  `npm run dev` et le build web.
+- `documentation/GUIDE-MISE-EN-LIGNE.md` : nouvelle §5 « Publier une release Windows » (les deux
+  variables du dépôt à régler une fois, tableau des valeurs, procédure tag / re-run manuel).
+
+**Vérifié** : YAML du workflow valide ; build local avec `VITE_BUNGIE_API_KEY=…test…` → la valeur
+apparaît bien dans le bundle `dist/` (incrustation confirmée) ; `tsc -b` 0 erreur ; batterie logique
+68/68 suites ; build OK.
+
+**Reste côté utilisateur** : régler les 2 variables du dépôt (Settings > Secrets and variables >
+Actions > Variables, valeurs de l'application Bungie « bureau »), puis relancer le workflow
+« Release Windows » sur le tag `v0.7.1` (Actions > Run workflow) : l'exe corrigé est ré-uploadé
+(`--clobber`) sur la release v0.7.1.
+
+---
+
 ## 22/11/2026 — Intégration du pack v14 de l'archive (lettre « A » épaissie + encarts à équerres)
 
 **Contexte** : commit `405729f` (« MàJ assets visuels ») livrait le pack v14 UNIQUEMENT dans l'archive de référence `ressources-installateur/forge-armory/app-assets/` (37 visuels au « A » stylisé (Λ) épaissi : titres, sélecteur, profils, actions, blocs repliables, logo et planche PNG ; nouveau composant d'encart `composants/BlocRepliable.tsx/.css` + `ENCARTS-BLOCS.md` + maquettes `docs/encart-*.png` ; retrait des 3 fichiers « concept 3 » `telecharger-application`). La CI rouge (66/68 suites) venait de ce que `public/assets/`, le catalogue applicatif et les visuels dérivés n'avaient pas suivi.

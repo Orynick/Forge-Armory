@@ -12,6 +12,13 @@ import { verifierConfig } from "./lib/bungie/config";
 import FondLogo from "./components/FondLogo";
 
 export default function App() {
+  // FR : ⚠️ AJOUT (23/11/2026) - dans le LOGICIEL INSTALLÉ (__WEB__ faux, build de
+  // production), le message « créez un .env.local » n'a aucun sens : les réglages
+  // sont incrustés à la fabrication. Un exe sans réglages = exe fabriqué sans les
+  // variables du dépôt -> message propre + renvoi vers la release officielle.
+  // EN: in the INSTALLED app the ".env.local" hint makes no sense (settings are
+  // baked at build time); show a proper message pointing at the official release.
+  const estInstalle = typeof __WEB__ !== "undefined" && __WEB__ === false && !import.meta.env.DEV;
   try {
     verifierConfig();
   } catch (e) {
@@ -31,10 +38,22 @@ export default function App() {
         <FondLogo />
       <div className="app-shell">
         <h1>Configuration incomplète</h1>
+        {estInstalle ? (
+        <p>
+          Cette copie de l'application installée n'a pas été fabriquée avec ses réglages Bungie
+          (clé API / client OAuth absents à la compilation).{" "}
+          <strong>Retéléchargez la dernière version</strong> depuis la page{" "}
+          <a href="https://github.com/Orynick/Forge-Armory/releases/latest" target="_blank" rel="noopener noreferrer">
+            Releases du dépôt GitHub
+          </a>
+          {" "}— si le problème persiste avec la dernière release, ouvrez un ticket sur le dépôt.
+        </p>
+        ) : (
         <p>
           L'appli n'a pas trouvé ses réglages Bungie : le fichier <code>.env.local</code> est absent ou
           incomplet. C'est normal au tout premier lancement.
-        </p>
+        </p>)}
+        {!estInstalle && (
         <ol>
           <li>
             Suivez la section <strong>« Créer votre propre application Bungie »</strong> du fichier{" "}
@@ -49,6 +68,7 @@ export default function App() {
             <code>npm run dev</code>.
           </li>
         </ol>
+        )}
         <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>Détail technique : {(e as Error).message}</p>
       </div>
       </>
