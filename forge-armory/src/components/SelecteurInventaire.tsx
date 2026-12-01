@@ -791,7 +791,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
     <BlocRepliable ref={refBloc} id="inventaire" {...useBlocRepliable("inventaire")}>
       {/* FR : ⚠️ CHANGÉ (27/09/2026, v0.2.3) - bloc repliable, comme le Coffre
       (demande de l'utilisateur). Ouvert par défaut : rien ne change au
-      lancement, on replie ce qu'on veut. Style dans index.css (.bloc-repliable).
+      lancement, on replie ce qu'on veut. Remplacé par le composant BlocRepliable (TODO §30).
       EN: ⚠️ CHANGED - collapsible block like the Vault, open by default. */}
 
       {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - le <details>/cadre pilier-carte est remplacé par le composant BlocRepliable du pack v14 (encart à équerres, 4 états, un seul bloc actif ; design : ENCARTS-BLOCS.md fait foi) ; ouvert par défaut comme avant ; la REF d’ancre (défilement « Aller à ») est transmise au composant ; le SOUS-TITRE « personnages + coffre + courrier » passe DU sommaire au corps, EN PREMIÈRE LIGNE (le titre est rendu PAR le composant).

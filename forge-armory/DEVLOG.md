@@ -20,6 +20,16 @@ Toujours dans le seul bloc d'intégration de `src/components/BlocRepliable.css` 
 
 Décision du 22/11 (« largeur fixée par le titre ») supersédée. Vérifié : `tsc -b` 0 ; 68/68 (1354/1354) ; build OK ; cascade vérifiée dans le CSS buildé (règles d'intégration après celles du pack). Non-régression mobile : `max-width: 100%` + plancher 2,6 rem conservés, aucun débordement à ~375 px. Nouvel artefact publié par le workflow d'aperçu après push.
 
+## 01/12/2026 (suite 4) — Aperçu VALIDÉ + nettoyage post-aperçu (branche `draft-encarts-equerres`, PR #53)
+
+Retour utilisateur : « Super, ça a l'air bon ! » après les affinements (titre 56 px, traits 24u, encart pleine largeur). Le TODO §30 prévoyait le nettoyage après validation, fait ce jour :
+- `src/components/TitreRepliable.tsx` supprimé (aucun import restant) ;
+- `index.css` : règles mortes retirées (`.bloc-repliable > summary`, `.bloc-repliable-ligne`, `.titre-repliable*`, `details[open] > summary .titre-repliable__*`, `summary:has(.titre-repliable)*`) — les `<details>` restants (diagnostics, masques, grimoire…) utilisent toujours le triangle générique `summary::before`, conservé ;
+- `tests/ui/inventaire.py` : sélecteur `details.bloc-repliable` → `section[data-bloc-repliable="inventaire"]` ;
+- commentaires périmés mis à jour (`TitreCategorie.tsx`, `SelecteurInventaire.tsx`).
+
+Vérifié : `tsc -b` 0 ; batterie 68/68 (1354/1354) ; `npm run build` OK ; aucune référence restante à `titre-repliable`/`bloc-repliable` hors `data-bloc-repliable`. TODO §30 et spec à jour (statut : aperçu validé).
+
 ## 01/12/2026 — Correctif du plantage « encarts à équerres » (branche `draft-encarts-equerres`, retour utilisateur : « les équerres ne sont toujours pas affichées »)
 
 **Cause racine** : `DashboardPage` consomme lui-même `useBlocRepliable("connexion")` pour son bloc Connexion, mais le `BlocsRepliablesProvider` était rendu PAR `DashboardPage` — un provider ne couvre que ses ENFANTS, pas le composant qui le rend. Le `useContext` de `DashboardPage` retombait donc sur `null` → `Error: useBlocRepliable : aucun BlocsRepliablesProvider au-dessus` au premier rendu → **page vide, aucune équerre** (les tests logiques ne rendent pas la page : le plantage n'était pas détecté). Reproduit hors navigateur par un `renderToString` de la page complète.

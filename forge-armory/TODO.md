@@ -810,15 +810,15 @@ restent hors périmètre, pas d'assets : « on généralisera après l'aperçu +
 tsc 0, batterie 68/68 (1354/1354), build OK.
 - ⚠️ **CORRIGÉ le 01/12/2026** (retour : « les équerres ne sont toujours pas affichées ») : plantage au rendu — `DashboardPage` consommait `useBlocRepliable("connexion")` alors que le `BlocsRepliablesProvider` était rendu PAR lui (un provider ne couvre pas le composant qui le rend) → `Error: aucun BlocsRepliablesProvider au-dessus`, page vide. Le provider est remonté dans `App.tsx` (au-dessus de la route `/`) ; les 3 pages de test UI concernées (`entree-resumebuild`, `entree-inventaire`, `entree-manifest-demarrage`) sont enveloppées aussi.
 
-**Reste** :
-- ⚠️ **APERÇU utilisateur** : `npm run dev` sur la branche `draft-encarts-equerres` →
-  comparer aux maquettes `app-assets/docs/encart-*.png`, vérifier les 4 états, le
-  « un seul actif », l'activation cyan, le non-débordement en fenêtre étroite
-  (~375 px) — validation AVANT merge ;
-- suppression de `TitreRepliable` et des règles CSS `<details>`/`.bloc-repliable-ligne`
-  devenues inutilisées (après validation de l'aperçu) ;
-- à vérifier aussi sur l'aperçu : l'onglet Inventaire (ancre « Aller à ») et le bloc Connexion
-  (devient repliable — historique v0.3.17 supersédé).
+**✅ APERÇU VALIDÉ le 01/12/2026** (branche `draft-encarts-equerres`, PR #53, artefacts du
+workflow d'aperçu) : équerres affichées sur les 7 blocs, 4 états OK, un seul actif (cyan),
+proportions affinées (titre 56 px, traits 24u) puis **encart en pleine largeur de colonne**
+(`width:100%`, `right:0`), non-débordement ~375 px OK, ancre « Aller à » OK.
+
+**✅ NETTOYÉ le 01/12/2026** (après validation) : `TitreRepliable.tsx` supprimé (inutilisé),
+règles mortes `.bloc-repliable*` / `.titre-repliable*` / `summary:has(.titre-repliable)*`
+retirées d'`index.css`, sélecteur du test UI `inventaire.py` mis à jour
+(`section[data-bloc-repliable="inventaire"]`).
 
 ### 29. Forge : onglet « liste de souhaits » d'armes (demande du 18/11/2026)
 

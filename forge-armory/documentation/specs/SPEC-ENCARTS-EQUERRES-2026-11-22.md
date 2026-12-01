@@ -1,6 +1,6 @@
 # SPEC — Intégration des encarts à équerres des blocs repliables — 2026-11-22
 
-**Statut :** validée puis CÂBLÉE le 22/11/2026 — **en attente de l'APERÇU utilisateur** (`npm run dev` sur la branche, validation avant merge, cf. §6.3).
+**Statut :** validée, CÂBLÉE le 22/11/2026, **APERÇU UTILISATEUR VALIDÉ le 01/12/2026** (branche `draft-encarts-equerres`, PR #53) — nettoyage post-aperçu effectué (TitreRepliable + CSS morts supprimés).
 **Branche :** `draft-encarts-equerres`
 **Spec de design de référence — FAIT FOI (aucune invention)** : `ressources-installateur/forge-armory/app-assets/ENCARTS-BLOCS.md` + `composants/BlocRepliable.tsx` + `composants/BlocRepliable.css` + maquettes `docs/encart-*.png` (livrés par l'utilisateur dans le pack v14).
 
