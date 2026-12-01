@@ -4,6 +4,23 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
+<<<<<<< HEAD
+=======
+## 02/12/2026 (suite 6) — LIVRAISON : filtre « Ensemble d'armure » (TODO §32, branche `draft-filtre-ensemble`)
+
+**Demande de l'utilisateur** (02/12) : « c'est un filtre, on peut le faire maintenant (mais ça proprement) ». **Réalisé** :
+- `src/lib/manifest/ensembles.ts` (NOUVEAU) : résolveur du nom d'ensemble **memoïsé par hash** (index `obtenirBonusSet` du Manifest, jamais d'exception, sans Manifest → rien ne résout), `ensemblesDistincts` (options = ce qui est RÉELLEMENT présent, triées, sans doublon) et `passeFiltreEnsemble` (armures uniquement, correspondance EXACTE) — logique PURE, résolveur injectable ;
+- `SelecteurInventaire.tsx` : états `filtreEnsemble` (Coffre) et `filtreEnsembleInv` (Mon Inventaire), conditions dans les deux fonctions de filtrage, deux déroulants natifs aux options réelles — **masqués s'il n'y a aucune option** (Manifest non chargé ou pas d'armure à ensemble) —, et le « ✕ Réinitialiser les filtres » du Coffre les remet à « tous » ;
+- Suite `tests/logique/ensembles.test.ts` : **11 contrôles** (distincts, tri, doublon d'option, menu masqué, correspondance exacte, armes exclues) ;
+- spec courte `SPEC-FILTRE-ENSEMBLE-2026-12-02.md` + INDEX + TODO §32 (livré).
+
+**Incidents de chantier (consignés)** : deux insertions de déroulants mal ciblées (ancre `/>` tombée à l'intérieur des options d'un `MenuDerouantIcone`), réparées par reprise du fichier propre + ancres à indentation exacte ; un cherry-pick de la consignation §32 avec marqueurs de conflit brièvement poussés (corrigés dans 0930516).
+
+**Vérifié** : `npx tsc -b` 0 erreur ; batterie **69/69 suites (1365/1365)** ; `npm run build` OK. Périmètre respecté (Article V) : 2 fichiers de code + 1 test.
+
+---
+
+>>>>>>> origin/main
 ## 02/12/2026 (suite 5) — NOUVEL ITEM TODO §32 : filtre « Ensemble d'armure » (Inventaire + Coffre)
 
 **Demande de l'utilisateur (02/12/2026)** : filtrer les armures par nom d'ensemble (set Armor 3.0) via un menu déroulant — « toutes les armures d'un ensemble précis, sans taper dans la barre de recherche ». **Constat vérifié** : le filtre existe DÉJÀ en Collection (armures) et en Forge des armures ; le manque réel est l'**Inventaire du Build Analyzer et le Coffre**. Conception consignée au TODO §32 : nom d'ensemble lu depuis le Manifest (`obtenirBonusSet`, mécanisme du catalogue des armures), déroulant à côté des filtres existants, armures uniquement, chantier léger. **Aucun code** (spec courte à la livraison, Article VI) — le chantier Souhaits (§29) reste prioritaire, lot 3 en cours.
