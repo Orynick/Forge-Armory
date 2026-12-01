@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// FR : ⚠️ AJOUT (12/10/2026) - GÉNÉRATEUR des PROPOSITIONS vectorielles « Solo sans mourir » et « Forge », conformes à la charte graphique (ressources-installateur/forge-armory/app-assets/docs/charte-graphique.html), à partir des ÉBAUCHES de l'utilisateur.
+// FR : ⚠️ AJOUT (12/10/2026) - GÉNÉRATEUR des PROPOSITIONS vectorielles « Solo sans mourir » et « Forge », conformes à la charte graphique (ressources-installateur/forge-armory/app-assets/forge-armory-app-assets/docs/charte-graphique.html), à partir des ÉBAUCHES de l'utilisateur.
 //     node scripts/generer-propositions-solo-forge.mjs --sortie <dossier>
 // Produit : selecteur/bouton-forge(.svg|-selectionne.svg) · selecteur/bouton-inventaire(.svg|-selectionne.svg) · panneaux/titre-solo-sans-mourir.svg · icones/icone-forge.svg · icones/icone-solo-sans-mourir.svg.
 // ⚠️ AJOUT (13/10/2026, v0.4.3) : le bouton INVENTAIRE (option 2 choisie par l'utilisateur : un vrai bouton au format du sélecteur plutôt que le titre repliable « Mon Inventaire », trop large et sans lueur à l'état sélectionné) : même méthode que le bouton Forge, avec le COFFRE de l'icône « Mon Inventaire » de l'utilisateur (tracés et masques repris tels quels) et le mot « INVENTAIRE » composé avec ses propres lettres.
@@ -15,7 +15,7 @@ import { TEXTES, lettresEtiquetees, mesurerBords, trouverTexte, trouverSoulignag
 const args = process.argv.slice(2);
 const racine = process.cwd();
 const sortie = path.resolve(args.includes("--sortie") ? args[args.indexOf("--sortie") + 1] : "propositions");
-const ARCHIVE = path.join(racine, "ressources-installateur/forge-armory/app-assets/assets/");
+const ARCHIVE = path.join(racine, "ressources-installateur/forge-armory/app-assets/forge-armory-app-assets/assets/");
 const LIVRES = path.join(racine, "public/assets/");
 const lire = (base, f) => fs.readFileSync(base + f, "utf-8");
 // FR : ⚠️ AJOUT (13/10/2026, v0.4.4) - SOURCE DE REPLI des lettres : le bouton « Bibliothèque » de l'utilisateur a été remplacé par « Legendarium » dans l'archive v5, mais le MODÈLE D'ESPACEMENT ci-dessous en mesure encore les lettres ; une copie est conservée dans `sources-lettres/` (voir son LISEZMOI) pour que les fichiers fabriqués restent identiques. / EN: ⚠️ ADDED - fallback letter source (the old Library button, kept verbatim).
