@@ -12,6 +12,14 @@ Ajustements dans le SEUL bloc d'intégration de `src/components/BlocRepliable.cs
 
 Vérifié : `tsc -b` 0 ; batterie 68/68 (1354/1354) ; `npm run build` OK ; dans le CSS buildé, la règle d'intégration `.bloc{--titre-h:var(--hauteur-logo-titre);--trait:calc(24*var(--u));…}` apparaît bien APRÈS la règle du pack `.bloc{…--trait:calc(35*var(--u))…}`. Nouvel artefact publié par le workflow d'aperçu après push.
 
+## 01/12/2026 (suite 3) — L'encart suit la largeur de la fenêtre (branche `draft-encarts-equerres`, retour aperçu : « la largeur de l'encart ne suit pas la taille de la fenêtre — le reste est bon »)
+
+Toujours dans le seul bloc d'intégration de `src/components/BlocRepliable.css` (copie du pack intacte, vérifié par diff) :
+- `.bloc { width: 100% }` au lieu de `calc(7805 * var(--u))` : l'encart remplit la colonne (comme les anciens `.pilier-carte`), donc sa largeur suit la fenêtre jusqu'au plafond de `.app-shell` (1032 px) ; le titre garde sa largeur naturelle (7805u ≈ 427 px à 56 px), aligné à gauche ;
+- `.bloc__cadre { right: 0 }` au lieu de `calc(-598 * var(--u))` : le cadre épouse le bloc en pleine largeur (le débordement à droite du titre n'a plus de sens, et dépasserait la marge de `.app-shell`).
+
+Décision du 22/11 (« largeur fixée par le titre ») supersédée. Vérifié : `tsc -b` 0 ; 68/68 (1354/1354) ; build OK ; cascade vérifiée dans le CSS buildé (règles d'intégration après celles du pack). Non-régression mobile : `max-width: 100%` + plancher 2,6 rem conservés, aucun débordement à ~375 px. Nouvel artefact publié par le workflow d'aperçu après push.
+
 ## 01/12/2026 — Correctif du plantage « encarts à équerres » (branche `draft-encarts-equerres`, retour utilisateur : « les équerres ne sont toujours pas affichées »)
 
 **Cause racine** : `DashboardPage` consomme lui-même `useBlocRepliable("connexion")` pour son bloc Connexion, mais le `BlocsRepliablesProvider` était rendu PAR `DashboardPage` — un provider ne couvre que ses ENFANTS, pas le composant qui le rend. Le `useContext` de `DashboardPage` retombait donc sur `null` → `Error: useBlocRepliable : aucun BlocsRepliablesProvider au-dessus` au premier rendu → **page vide, aucune équerre** (les tests logiques ne rendent pas la page : le plantage n'était pas détecté). Reproduit hors navigateur par un `renderToString` de la page complète.

@@ -62,4 +62,6 @@ Le pack v14 a livré le composant d'encart à équerres **prêt à l'emploi** da
 |---|---|
 | 22/11/2026 | Le CSS du pack (encart figé sur le gabarit du titre) est confirmé : la largeur suit le titre |
 | 22/11/2026 | **Option B** : hauteur de titre fluide (comme les titres actuels) — « évitons une régression » : les encarts doivent continuer de s'adapter à la taille de l'écran, y compris smartphone |
+
+| 01/12/2026 | Après aperçu : **l'encart remplit la colonne** (`width: 100%`, `.bloc__cadre{right:0}`) — « la largeur de l'encart ne suit pas la taille de la fenêtre » ; le titre garde sa largeur naturelle à gauche. Décision du 22/11 (« largeur fixée par le titre ») supersédée |
 | 01/12/2026 | Après aperçu : hauteur de titre = `--hauteur-logo-titre` (max 3,5 rem, comme tous les titres/boutons de l'appli) au lieu du gabarit pack 105 px — « très grand par rapport au texte » ; épaisseur des équerres 35u → 24u — « réduire les traits ». Surcharge dans le bloc d'intégration de `src/components/BlocRepliable.css` uniquement (copie du pack intacte) |

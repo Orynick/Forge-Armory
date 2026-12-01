@@ -133,10 +133,18 @@
      (105 px ≈ 800 px de large) ; l'épaisseur du trait passe de 35u à 24u.
      Tout l'encart suit (largeur 7805u, bras 624u, paddings, filet bas : tout est
      proportionnel à --u).
+   - ⚠️ AJUSTÉ (01/12/2026, retour aperçu : « la largeur de l'encart ne suit pas
+     la taille de la fenêtre ») : le bloc passe en `width: 100%` (l'encart remplit la
+     colonne, comme les anciens blocs `.pilier-carte`) et le cadre ne déborde plus à
+     droite du titre (`right: 0` au lieu de `-598u`) ; le TITRE garde sa largeur
+     naturelle (7805u), aligné à gauche. Décision du 22/11 (« largeur fixée par le
+     titre ») supersédée.
    ========================================================================== */
 .bloc {
   --titre-h: var(--hauteur-logo-titre);   /* 3,5 rem (56 px) max sur écran large — même hauteur que les onglets et les anciens titres ; 2,6 rem min en étroit */
   --trait: calc(24 * var(--u));            /* équerres affinées : 35u → 24u (≈ 1,3 px à 56 px de titre) */
+  width: 100%;                             /* l'encart suit la largeur de la colonne (fenêtre) ; le titre garde sa largeur naturelle 7805u */
   max-width: 100%;
 }
+.bloc__cadre { right: 0; }                 /* le cadre épouse le bloc en pleine largeur (plus de débordement à droite du titre, -598u dans le pack) */
 .bloc__titre img { max-width: 100%; }
