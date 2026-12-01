@@ -6,6 +6,16 @@ Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`
 
 <<<<<<< HEAD
 =======
+## 02/12/2026 (suite 8) — SOUHAITS, LOT 3 (partie 2) : flux d'ajout + éditeur des perks visées
+
+**Flux d'ajout** (spec §6.3 validée) : bouton « ★ Ajouter aux Souhaits » dans `FenetreDetailsPiece` (la fenêtre Détails UNIQUE, donc disponible partout où elle s'ouvre — Collection, Inventaire, Coffre, Mon Build, Forges) — ARMES uniquement, possédée **ou simple modèle de la Collection**. Préremplissage intelligent : les perks visées démarrent sur le **ROLL ÉQUIPÉ de l'exemplaire inspecté** (`perksEquipéesParColonne`, nouveau helper du socle) ; modèle non possédé → souhait vide. Modèle déjà souhaité → le bouton devient « ★ Mettre à jour le souhait (ce roll) » (`modifierSouhait`). Message de retour dans la fenêtre. Placeholder texte en attendant le visuel de la charte (`BoutonAction` n'a pas de repli texte — noté).
+
+**Éditeur dans l'onglet Souhaits** : « ▸ Régler les perks visées » déplie un déroulant PAR COLONNE du modèle — options lues du Manifest par `obtenirOptionsToutesColonnes` (même source que la fenêtre Détails, y compris perks façonnées) ; « — sans souhait — » retire la colonne ; ✕ rapide par perk sur la carte. Sans Manifest : message explicite. Adaptation assumée de la spec (« colonnes de perks existantes ») : l'éditeur est une ligne de déroulants par prise plutôt que le composant d'affichage `ColonnesPerks` — même données, même source, réponse à la même décision ; consigné ici.
+
+**Vérifié** : tsc 0 ; batterie **70/70 suites (1393/1393)** ; build OK. Lot 3 COMPLET (filtre Inventaire/Coffre §3.7 + bandeau étendu + flux d'ajout + éditeur). Reste le lot 4 : export infographique.
+
+---
+
 ## 02/12/2026 (suite 7) — SOUHAITS, LOT 3 (partie 1) : bascule « ★ Souhaits » dans Inventaire/Coffre + bandeau cache web étendu
 
 **Réalise la décision du 02/12 (spec §3.7)** : dans les rangées de filtres de **Mon Inventaire** et du **Coffre**, une bascule « ★ Souhaits » (mêmes règles visuelles que « Doublons » : bouton à bascule, état explicite, réinitialisation incluse) n'affiche que les **armes** présentes dans la liste de Souhaits — pour faire le point sur les exemplaires et les **alternatives**. Les souhaits sont relus via l'événement `EVENEMENT_SOUHAITS_MODIFIES` (même mécanisme que la vue Souhaits).

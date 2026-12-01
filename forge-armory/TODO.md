@@ -895,9 +895,18 @@ rangées de filtres (Mon Inventaire + Coffre, mêmes règles visuelles que
 « Doublons », réinitialisation incluse, armes uniquement — spec §3.7) +
 **bandeau cache web ÉTENDU** (« builds ET liste de Souhaits », décision du 02/12,
 test 12/12). tsc 0, batterie 70/70 (1393/1393), build OK.
-**Reste (lot 3, partie 2)** : flux d'ajout (fiche Détails → « ★ Ajouter aux
-Souhaits ») + réglage des perks visées dans l'onglet (colonnes de perks
-existantes).
+✅ **LOT 3 (partie 2) LIVRÉ le 02/12** : flux d'ajout — bouton « ★ Ajouter aux
+Souhaits » dans la fenêtre Détails (ARMES uniquement, possédée ou simple modèle
+de la Collection) : préremplit les perks visées avec le ROLL ÉQUIPÉ de
+l'exemplaire inspecté, ou part vide pour un modèle non possédé ; modèle déjà
+souhaité → le bouton devient « ★ Mettre à jour le souhait (ce roll) ». Éditeur
+des perks visées dans l'onglet Souhaits : « ▸ Régler les perks visées » → un
+déroulant PAR COLONNE du modèle (options du Manifest, obtenirOptionsToutesColonnes
+— même source que la fenêtre Détails), « — sans souhait — » retire la colonne ;
+✕ rapide par perk. Placeholder texte en attendant les visuels de la charte.
+tsc 0, batterie 70/70 (1393/1393), build OK.
+**Reste (lot 4)** : export infographique JPEG/PNG/PDF (architecture existante,
+mise en page liste) → PR + aperçu utilisateur (décision colonnes 2/3).
 
 🛰️ **Piste À LONG TERME (idée utilisateur du 02/12/2026 — QUAND j'aurai un
 serveur)** — à ne pas reproposer sans raison (infra serveur requise) :

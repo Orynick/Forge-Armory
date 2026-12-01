@@ -166,6 +166,11 @@ export function emplacementsPossedes(exemplaires: ExemplairePossede[]): string[]
   return vus;
 }
 
+/** FR : ⚠️f AJOUT (02/12/2026, lot 3 partie 2) - perks ÉQUIPÉES d'un exemplaire, en socketIndex → hash : sert à PRÉREMPLIR les perks visées d'un souhait depuis le roll inspecté (fiche Détails d'une arme possédée). Un modèle non possédé (pas d'exemplaire) donne {} : le souhait part vide, ses perks se règlent ensuite dans l'onglet. / EN: an instance's equipped perks, to prefill a wish's target roll. */
+export function perksEquipéesParColonne(piece: { perksParColonne?: Array<{ socketIndex: number; hash: number }> }): Record<number, number> {
+  return Object.fromEntries((piece.perksParColonne ?? []).map((p) => [p.socketIndex, p.hash]));
+}
+
 // ---------------------------------------------------------------------------
 // Export / import JSON (même esprit que les loadouts : conservation d'une copie)
 // ---------------------------------------------------------------------------

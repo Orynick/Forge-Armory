@@ -5,8 +5,9 @@ import { Database } from "sql.js";
 import { DestinyMembership } from "../lib/bungie/api";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
 import { obtenirDefinition } from "../lib/manifest/download";
+import { obtenirOptionsToutesColonnes } from "../lib/manifest/doctrine";   // FR : AJOUT (02/12/2026, lot 3 partie 2) - options de perks PAR COLONNE du modele (meme source que la fenetre Details).
 import { GearPiece } from "../types/build";
-import { classerSouhaits, emplacementsPossedes, EVENEMENT_SOUHAITS_MODIFIES, exporterSouhaits, importerSouhaits, listerSouhaits, rapprocherInventaire, supprimerSouhait, type ExemplairePossede, type Souhait } from "../lib/souhaits/stockage";
+import { classerSouhaits, emplacementsPossedes, EVENEMENT_SOUHAITS_MODIFIES, exporterSouhaits, importerSouhaits, listerSouhaits, modifierSouhait, rapprocherInventaire, supprimerSouhait, type ExemplairePossede, type Souhait } from "../lib/souhaits/stockage";
 
 interface Props {
   membership: DestinyMembership | null;
@@ -41,6 +42,16 @@ export default function Souhaits({ membership, db }: Props) {
   const [objets, setObjets] = useState<GearPiece[] | null>(null);
   const [nbColonnes, setNbColonnes] = useState(2);   // FR : 2 par défaut, 3 à tester (décision à l'aperçu, spéc §6.2). / EN: 2 by default, 3 to test.
   const [message, setMessage] = useState<string | null>(null);
+  // FR : AJOUT (02/12/2026, lot 3 partie 2, spec 6.3) - editeur des perks visees d'un souhait (un seul ouvert a la fois). / EN: one wish's perk editor open at a time.
+  const [editionOuverte, setEditionOuverte] = useState<string | null>(null);
+  /** FR : change une perk visee (colonne vers hash) ; hash absent : la colonne redevient sans souhait. / EN: set or clear one wished perk. */
+  function changerPerkVisee(souhait: Souhait, colonne: number, hash: string) {
+    const perks = { ...souhait.perksVisées };
+    if (hash) perks[colonne] = Number(hash);
+    else delete perks[colonne];
+    modifierSouhait(souhait.id, { perksVisées: perks });
+    setSouhaits(listerSouhaits());
+  }
 
   // FR : recharge la liste à chaque modification (même mécanisme que le panneau Load-outs). / EN: reload on change, like the Loadouts panel.
   useEffect(() => {
@@ -146,8 +157,10 @@ export default function Souhaits({ membership, db }: Props) {
                   {/* FR : perks visées + badge ✔ quand la perk se trouve sur un exemplaire possédé (§3.6.1). / EN: wished perks with the found badge. */}
                   <ul style={{ listStyle: "none", padding: 0, margin: "0.4rem 0", display: "flex", flexWrap: "wrap", gap: "0.3rem 0.7rem" }}>
                     {Object.entries(souhait.perksVisées).map(([colonne, hash]) => (
-                      <li key={colonne} style={{ fontSize: "0.78rem", color: rapprochement.perksTrouvées[Number(colonne)] ? "#8ff3ff" : "#b7b3a8" }}>
+                      <li key={colonne} style={{ fontSize: "0.78rem", color: rapprochement.perksTrouvées[Number(colonne)] ? "#8ff3ff" : "#b7b3a8", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
                         {rapprochement.perksTrouvées[Number(colonne)] ? "✔ " : "◯ "}{nomPerk(db, hash as number)}
+                        {/* FR : AJOUT (02/12/2026, lot 3 partie 2) - retrait rapide d’une perk visee. / EN: quick removal. */}
+                        <button data-retirer-perk={souhait.id} onClick={() => changerPerkVisee(souhait, Number(colonne), "")} title="Ne plus viser cette perk" style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "0.7rem", padding: 0 }}>✕</button>
                       </li>
                     ))}
                   </ul>
@@ -166,6 +179,30 @@ export default function Souhaits({ membership, db }: Props) {
                           )).reduce<React.ReactNode[]>((acc, n, i) => (i === 0 ? [n] : [...acc, ", ", n]), [])}
                         </span>}
                   </p>
+
+                  {/* FR : AJOUT (02/12/2026, lot 3 partie 2, spec 6.3) - editeur des perks visees : options de CHAQUE colonne du modele depuis le Manifest (obtenirOptionsToutesColonnes, meme source que la fenetre Details). / EN: per-column target-perk editor from the Manifest. */}
+                  <div style={{ marginTop: '0.4rem' }}>
+                    <button data-editer-souhait={souhait.id} onClick={() => setEditionOuverte(editionOuverte === souhait.id ? null : souhait.id)} style={{ background: 'none', border: 'none', color: '#7aa2f7', cursor: 'pointer', fontSize: '0.75rem', padding: 0 }}>
+                      {editionOuverte === souhait.id ? '▾ Masquer les perks visées' : '▸ Régler les perks visées'}
+                    </button>
+                    {editionOuverte === souhait.id && (db ? (
+                      <div data-editeur-perks='' style={{ display: 'grid', gap: '0.35rem', marginTop: '0.4rem' }}>
+                        {obtenirOptionsToutesColonnes(db, souhait.hashArme).map((colonne) => (
+                          <label key={colonne.socketIndex} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: '#b7b3a8' }}>
+                            <span style={{ minWidth: '4.5rem', color: '#7d7a70' }}>Prise {colonne.socketIndex}</span>
+                            <select value={souhait.perksVisées[colonne.socketIndex] ?? ''} onChange={(e) => changerPerkVisee(souhait, colonne.socketIndex, e.target.value)} style={{ flex: 1, fontSize: '0.75rem', background: '#0d0f14', color: '#e8e6df', border: '1px solid #3a3f4b', borderRadius: 6, padding: '0.25rem 0.4rem' }}>
+                              <option value=''>— sans souhait —</option>
+                              {colonne.options.map((o) => (
+                                <option key={o.hash} value={o.hash}>{o.nom}</option>
+                              ))}
+                            </select>
+                          </label>
+                        ))}
+                      </div>
+                    ) : (
+                      <p style={{ fontSize: '0.75rem', color: '#7d7a70', margin: '0.3rem 0 0' }}>Chargez le Manifest (onglet Manifest) pour régler les perks visées.</p>
+                    ))}
+                  </div>
                 </article>
               );
             })}
