@@ -64,8 +64,8 @@ Pour chaque arme souhaitée, l'onglet rapproche les souhaits avec les **exemplai
 
 1. **Badge par perk** : sur la carte de l'arme X, chaque perk **visée** (A, B, C, D) qui se trouve sur **au moins un exemplaire possédé** (en inventaire ou au Coffre) porte un **petit badge** « ✔ obtenue » (style discret de la charte, ex. pastille) ;
 2. **Badge de carte — correspondance COMPLÈTE** : quand **au moins un exemplaire possédé coche TOUTES les cases souhaitées** (toutes les perks visées d'un coup sur le même exemplaire), la carte de l'arme porte un **badge supplémentaire** « ★ exemplaire complet » — c'est le graal : l'arme tant cherchée est déjà en possession ;
-3. **Cas多位 exemplaires** : le badge par perk regarde l'ensemble des exemplaires (« cette perk, je l'ai quelque part ») ; le badge complet exige **un seul et même exemplaire** avec toutes les perks visées (deux demi-exemplaires ≠ un complet) ;
-4. **Pièce maîtresse** : [À TRANCHER §6.5] — le badge complet exige-t-il AUSSI la pièce maîtresse souhaitée, ou les perks suffisent ? (proposition : les perks suffisent, la pièce maîtreste reste une info affichée) ;
+3. **Plusieurs exemplaires** : le badge par perk regarde l'ensemble des exemplaires (« cette perk, je l'ai quelque part ») ; le badge complet exige **un seul et même exemplaire** avec toutes les perks visées (deux demi-exemplaires ≠ un complet) ;
+4. **Pièce maîtresse** : [À TRANCHER §6.5] — le badge complet exige-t-il AUSSI la pièce maîtresse souhaitée, ou les perks suffisent ? (proposition : les perks suffisent, la pièce maîtresse reste une info affichée) ;
 5. Les badges se recalculent au chargement/rafraîchissement de l'inventaire (logique pure testable) ; hors connexion/inventaire non chargé : aucun badge (pas de faux « jamais obtenue », même prudence que la Collection).
 
 ## 4. Périmètre (fichiers prévus)
@@ -93,5 +93,5 @@ Pour chaque arme souhaitée, l'onglet rapproche les souhaits avec les **exemplai
 1. **Visuel du bouton en attendant l'asset** : repli texte stylé (proposition de l'assistant) ou attente de ton asset avant tout câblage du bouton ?
 2. **Colonnes : 2 ou 3** — décidé à l'aperçu (valeur réglable, test des deux) ;
 3. **Flux d'ajout** : proposition « fiche Détails → ★ Ajouter aux Souhaits, perks réglées dans l'onglet » — validé ? Ou autre flux (presse-papiers DIM, import d'une liste, …) ?
-5. **Badge complet et pièce maîtresse** : les perks visées suffisent-elles pour le badge « exemplaire complet » (proposition), ou la pièce maîtresse souhaitée doit-elle aussi cocher ?
-4. Le **bandeau cache web** existant : texte étendu pour couvrir aussi les Souhaits, ou laissé tel quel (la NOTICE mentionnerait les deux) ? — sans importance fonctionnelle, à trancher en une phrase.
+4. **Badge complet et pièce maîtresse** : les perks visées suffisent-elles pour le badge « exemplaire complet » (proposition), ou la pièce maîtresse souhaitée doit-elle aussi cocher ?
+5. Le **bandeau cache web** existant : texte étendu pour couvrir aussi les Souhaits, ou laissé tel quel (la NOTICE mentionnerait les deux) ? — sans importance fonctionnelle, à trancher en une phrase.
