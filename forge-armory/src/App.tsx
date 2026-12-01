@@ -10,6 +10,8 @@ import DashboardPage from "./pages/DashboardPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import { verifierConfig } from "./lib/bungie/config";
 import FondLogo from "./components/FondLogo";
+// FR : ⚠️ AJOUT (chantier draft-encarts-equerres, TODO §30) - le provider des blocs repliables DOIT englober la page entière : DashboardPage consomme lui-même `useBlocRepliable("connexion")` pour son bloc Connexion, et un provider rendu PAR DashboardPage ne couvre pas DashboardPage lui-même (plantage au rendu). / EN: the collapsible-blocks provider must wrap the whole page (DashboardPage itself consumes useBlocRepliable for its Connection block).
+import { BlocsRepliablesProvider } from "./components/BlocRepliable";
 
 export default function App() {
   try {
@@ -61,7 +63,7 @@ export default function App() {
       <FondLogo />
       <div className="app-shell">
         <Routes>
-          <Route path="/" element={<DashboardPage />} />
+          <Route path="/" element={<BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider>} />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
         </Routes>
       </div>

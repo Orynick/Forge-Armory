@@ -808,6 +808,7 @@ débordement mobile ; largeur fixée par le titre, le contenu s'y conforme).
 manifest, doctrine, artefact, sauvegarde ; les 5 piliers + Contexte + Score global
 restent hors périmètre, pas d'assets : « on généralisera après l'aperçu + test »).
 tsc 0, batterie 68/68 (1354/1354), build OK.
+- ⚠️ **CORRIGÉ le 01/12/2026** (retour : « les équerres ne sont toujours pas affichées ») : plantage au rendu — `DashboardPage` consommait `useBlocRepliable("connexion")` alors que le `BlocsRepliablesProvider` était rendu PAR lui (un provider ne couvre pas le composant qui le rend) → `Error: aucun BlocsRepliablesProvider au-dessus`, page vide. Le provider est remonté dans `App.tsx` (au-dessus de la route `/`) ; les 3 pages de test UI concernées (`entree-resumebuild`, `entree-inventaire`, `entree-manifest-demarrage`) sont enveloppées aussi.
 
 **Reste** :
 - ⚠️ **APERÇU utilisateur** : `npm run dev` sur la branche `draft-encarts-equerres` →

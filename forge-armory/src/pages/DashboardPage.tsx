@@ -62,7 +62,7 @@ import { defilerVers } from "../lib/defilerVers";
 import TitreCategorie from "../components/TitreCategorie";
 import BoutonsVuesCompte from "../components/BoutonsVuesCompte";
 import RappelAppliPC from "../components/RappelAppliPC";
-import { BlocRepliable, BlocsRepliablesProvider, useBlocRepliable } from "../components/BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encarts à équerres du pack v14.   // FR : ⚠️f AJOUT (14/11/2026) - rappel « Télécharger l'application » en bas de la carte Connexion (site web seulement, conditions dans lib/rappelAppliPC.ts).   // ⚠️ CHANGÉ (21/10/2026) : les deux boutons du bloc Connexion (remplace l'import direct de la fonction des visuels)
+import { BlocRepliable, useBlocRepliable } from "../components/BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encarts à équerres du pack v14. ⚠️ CHANGÉ (correctif plantage) : le `BlocsRepliablesProvider` ne peut PAS être rendu ici — ce composant consomme lui-même `useBlocRepliable("connexion")` et un provider rendu PAR lui ne le couvre pas ; il est monté dans App.tsx, au-dessus de la route.   // FR : ⚠️f AJOUT (14/11/2026) - rappel « Télécharger l'application » en bas de la carte Connexion (site web seulement, conditions dans lib/rappelAppliPC.ts).   // ⚠️ CHANGÉ (21/10/2026) : les deux boutons du bloc Connexion (remplace l'import direct de la fonction des visuels)
 import InterrupteurModeDiagnostic from "../components/InterrupteurModeDiagnostic";
 import Bibliotheque from "../components/Bibliotheque";
 import type { ProvenanceObjet } from "../lib/legendarium/types";   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : provenance transitoire (fiche Détails → page de Lore)
@@ -442,8 +442,8 @@ export default function DashboardPage() {
     }
   }
 
+  // FR : ⚠️ le `BlocsRepliablesProvider` est monté dans App.tsx (au-dessus de cette page) : appelé ici, `useBlocRepliable("connexion")` ci-dessous lirait le contexte AU-DESSUS de ce composant et planterait au rendu.
   return (
-    <BlocsRepliablesProvider>
     <div>
       {/* FR : ⚠️ CHANGÉ (01/10/2026, v0.3.0) - en-tête Forge Armory à l'essai
       (titre + sous-titre, logo aligné par mesure) : voir EnTeteApp.tsx. Ancien
@@ -951,6 +951,5 @@ export default function DashboardPage() {
       {/* FR : ⚠️ AJOUT (06/10/2026) - réglage du MODE DIAGNOSTIC (aussi dans l'appli installée), discret, en pied de page : voir components/InterrupteurModeDiagnostic.tsx. EN: ⚠️ ADDED - diagnostic mode switch. */}
       <InterrupteurModeDiagnostic />
     </div>
-    </BlocsRepliablesProvider>
   );
 }

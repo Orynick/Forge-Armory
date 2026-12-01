@@ -1,5 +1,16 @@
 # DEVLOG — Forge Armory
 
+## 01/12/2026 — Correctif du plantage « encarts à équerres » (branche `draft-encarts-equerres`, retour utilisateur : « les équerres ne sont toujours pas affichées »)
+
+**Cause racine** : `DashboardPage` consomme lui-même `useBlocRepliable("connexion")` pour son bloc Connexion, mais le `BlocsRepliablesProvider` était rendu PAR `DashboardPage` — un provider ne couvre que ses ENFANTS, pas le composant qui le rend. Le `useContext` de `DashboardPage` retombait donc sur `null` → `Error: useBlocRepliable : aucun BlocsRepliablesProvider au-dessus` au premier rendu → **page vide, aucune équerre** (les tests logiques ne rendent pas la page : le plantage n'était pas détecté). Reproduit hors navigateur par un `renderToString` de la page complète.
+
+**Correctif** :
+- `src/App.tsx` : la route `/` est enveloppée par `<BlocsRepliablesProvider>` (AU-DESSUS de `DashboardPage`) ;
+- `src/pages/DashboardPage.tsx` : retrait du provider local (le `<div>` racine reste) ;
+- `tests/ui/entree-resumebuild.tsx`, `entree-inventaire.tsx`, `entree-manifest-demarrage.tsx` : provider ajouté autour du composant testé (même plantage sinon en test UI manuel).
+
+**Vérifié** : rendu SSR de la page complète → 7 `section.bloc.bloc--ouvert` (connexion, manifest, inventaire, doctrine, mon-build, artefact, sauvegarde), 7 `.bloc__cadre`, 84 bras d'équerres ; `tsc -b` 0 erreur ; batterie 68/68 suites (1354/1354) ; `npm run build` OK.
+
 ## 30/11/2026 — Intégration du pack d'assets v19 et branchement des 6 boutons restants (branche `draft-boutons-manquants`, PR #51)
 
 **Livraison** : `forge-armory-app-assets-v19/` poussé sur `main` (commit `be0390d`) — 105 fichiers identiques à l'archive précédente, **6 nouveaux** (les boutons du canva `boutons-restants/CANVA-BOUTONS.md`) : `actions.connexion-bungie`, `actions.enregistrer-le-build`, `actions.lancer-optimisation`, `actions.calculer-combinaisons` (1024 de haut) et `selecteur.tiroir-loadouts` / `selecteur.tiroir-solo` (plaques verticales 1024 × 4316, `orientation: "verticale"`).
