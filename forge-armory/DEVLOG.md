@@ -34,6 +34,12 @@
 
 ---
 
+## 23/11/2026 (suite) — Re-publication de l'exe v0.7.1 (tag replacé)
+
+Le tag `v0.7.1` est déplacé du commit de livraison (19/11) au commit de correctif, puis re-poussé (poussoir sécurisé) : l'événement push de tag relance le workflow « Release Windows », qui lit le `release.yml` à jour (variables du dépôt) au nouveau commit, fabrique l'exe AVEC les réglages Bungie incrustés et le ré-uploade sur la release v0.7.1 (remplacement du même nom de fichier). Notes et statut `latest` de la release inchangés.
+
+---
+
 ## 23/11/2026 — Correctif release : l'exe v0.7.1 fabriqué par la CI affichait « Configuration incomplète »
 
 **Signalement utilisateur** : l'installateur téléchargé depuis la release v0.7.1 ouvrait sur l'écran
