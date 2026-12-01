@@ -830,10 +830,20 @@ pour chacune : les perks visées et le type de pièce maîtresse (masterwork).
 actuellement sur un personnage ou dans le Coffre (l'app sait déjà le lire :
 vue Inventaire + instances possédées).
 
-**Nom de l'onglet — [À TRANCHER à la spec]** (propositions de l'assistant du
-18/11, recommandation en tête) : « Grailles » ⭐ / « Souhaits » / « Recherche » /
-« Traquer ». Les onglets existants sont « Collection » et « Inventaire » (un
-mot, français).
+✅ **NOM TRANCHÉ le 18/11/2026 (décision utilisateur) : « Souhaits »** — après
+comparatif (propositions : « Grailles » ⭐ / « Souhaits » / « Recherche » /
+« Traquer »). L'icône et le titre illustré de l'onglet seront **conçus
+ultérieurement** par l'utilisateur (comme les autres visuels, pack d'assets).
+
+✅ **EXPORT INFOGRAPHIQUE (décision utilisateur du 18/11/2026, « ça serait
+rigolo »)** : export de la liste en **JPEG, PNG ou PDF** pour l'avoir sous la
+main hors de Forge Armory. Contenu de l'export : arme, icônes du **type d'arme,
+de l'élément, des munitions, de l'anti-champion** et des **perks**, ainsi que la
+**source de loot**. Arrière-plan : **logo Forge Armory en filigrane**, comme
+l'export infographique des builds. **Classement** : par catégorie d'arme dans
+l'ordre **Armes cinétiques → Armes énergétiques → Armes lourdes** ; dans chaque
+catégorie, armes sur **2 voire 3 colonnes (à tester)** — valable dans l'export
+ET dans l'onglet de l'appli.
 
 **Pistes de conception (à affiner en spec, Article VI)** :
 - structure d'une entrée : référence d'arme (comme la Collection), liste de
@@ -851,6 +861,44 @@ mot, français).
   d'une copie).
 
 **Pré-requis** : spec courte validée avant tout code (Article VI).
+
+### 32. Filtre « Ensemble d'armure » dans l'Inventaire et le Coffre (demande du 02/12/2026)
+
+**Demande** : rechercher les armures par **nom de l'ensemble** (set Armor 3.0) via un
+FILTRE DÉROULANT — « rechercher très rapidement toutes les armures d'un ensemble
+précis, sans taper le nom dans la barre de recherche ».
+
+**État des lieux (vérifié le 02/12)** :
+- ✅ **Collection (armures)** : filtre « Ensemble d'armure » DÉJÀ présent
+  (`CollectionArmures.tsx`) + recherche texte qui matche l'ensemble + nom
+  d'ensemble affiché sur les cartes ;
+- ✅ **Forge des armures** (`InventaireArmures.tsx`) : filtre ensemble DÉJÀ câblé
+  (ajout du 19/10) ;
+- ❌ **Inventaire du Build Analyzer (personnages)** et **Coffre** : PAS de filtre
+  ensemble — c'est le manque réel (« où sont mes pièces du set X, qui est sur
+  quel perso, qu'est-ce qui traîne au Coffre »).
+
+**Conception** :
+- le nom d'ensemble n'est PAS porté par les objets possédés (`GearPiece`) : le lire
+  depuis le Manifest via l'index des ensembles (`obtenirBonusSet`, mécanisme déjà
+  éprouvé par `catalogueArmures.ts`) ;
+- menu déroulant « Ensemble » à côté des filtres existants (élément, rareté…),
+  valeurs = ensembles distincts des armures VISIBLES dans la vue, « Tous » par
+  défaut ; armures uniquement ;
+- nécessite le Manifest chargé (comme les autres filtres dérivés) ; repli sans
+  Manifest : filtre masqué ou vide.
+
+**Chantier léger** — spec courte à la livraison (Article VI). Test logique :
+ensembles distincts, filtrage exact (pas de recherche texte approximative).
+
+✅ **LIVRÉ le 02/12/2026** (branche `draft-filtre-ensemble`, spec courte
+`SPEC-FILTRE-ENSEMBLE-2026-12-02.md`) : `lib/manifest/ensembles.ts` (résolveur
+memoïsé par hash, jamais d'exception ; ensembles distincts ; filtre exact),
+`SelecteurInventaire.tsx` (états + conditions Coffre ET Mon Inventaire, deux
+déroulants aux options RÉELLES — masqués si aucune —, réinitialisation incluse).
+Suite `ensembles.test.ts` 11/11 ; tsc 0 ; batterie 69/69 (1365/1365) ; build OK.
+**Reste** : revue/merge de la PR + vérification visuelle en `npm run dev`
+(déroulants dans les deux rangées de filtres, options du Manifest réel).
 
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 
