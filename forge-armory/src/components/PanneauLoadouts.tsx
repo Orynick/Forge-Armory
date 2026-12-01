@@ -33,12 +33,12 @@ import { BoutonTiroir } from "./SelecteurVues";   // ⚠️ AJOUT (pack v19) : o
 import { urlVisuel } from "../lib/visuelsForge";
 // FR : ⚠️ AJOUT (01/12/2026, pack v20) puis CHANGÉ (01/12/2026, demande utilisateur + capture) - boutons-ICÔNES des CARTES
 // de load-out (décision : « icône seule », pas de plaque) : `icones.charger` / `icones.voir` / `icones.modifier` /
-// `icones.supprimer` / `icones.exporter`. ⚠️ TAILLE HARMONISÉE : toutes les icônes de la carte font 24 px, comme
-// l'icône « Appliquer en jeu » (`icones.appliquer-en-jeu`) — la plaque « Modifier » (40 px) disparaît au profit de
-// `icones.modifier` à 24 px. Les plaques `actions.charger/voir/supprimer/exporter` du pack v20 restent prévues pour les
+// `icones.supprimer` / `icones.exporter`. ⚠️ TAILLE HARMONISÉE : toutes les icônes de la carte font 30 px
+// (demande utilisateur du 01/12/2026, au lieu de 24 px) — la plaque « Modifier » (40 px) disparaît au profit de
+// `icones.modifier` à 30 px. Les plaques `actions.charger/voir/supprimer/exporter` du pack v20 restent prévues pour les
 // panneaux « Détails » / « Partager ».
-// EN: icon-only buttons on loadout cards (user decision: icon only), ALL at 24 px like the "Apply in game" icon.
-const TAILLE_ICONE_CARTE = 24;
+// EN: icon-only buttons on loadout cards (user decision: icon only), ALL at 30 px.
+const TAILLE_ICONE_CARTE = 30;
 const styleIconeCarte = { display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: "pointer", lineHeight: 0, borderRadius: 6, opacity: 1 } as const;
 function BoutonIconeCarte({ icone, label, title, onClick, disabled, donnees = {} }: { icone: string; label: string; title?: string; onClick: () => void; disabled?: boolean; donnees?: Record<string, string> }) {
   const attributs: Record<string, string> = {};
@@ -811,7 +811,8 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                   }
                   style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: equipementEnCours !== null ? "default" : "pointer", lineHeight: 0, borderRadius: 6, opacity: equipementEnCours !== null ? 0.45 : 1 }}
                 >
-                  <img src={urlVisuel("icones.appliquer-en-jeu")} alt="" width={24} height={24} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
+                  {/* ⚠️ CHANGÉ (01/12/2026) : 30 px comme toutes les icônes de la carte (TAILLE_ICONE_CARTE). */}
+                  <img src={urlVisuel("icones.appliquer-en-jeu")} alt="" width={TAILLE_ICONE_CARTE} height={TAILLE_ICONE_CARTE} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
                 </button>
               )}
               {/* FR : ⚠️ CHANGÉ (01/10/2026, v0.3.0) - « Icône », « Décrire » et « Renommer » sont
