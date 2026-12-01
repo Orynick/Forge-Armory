@@ -14,16 +14,6 @@ Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`
 
 ---
 
-## 02/12/2026 — SOUHAITS (TODO §29) : décisions consignées (nom + export infographique)
-
-**Conservation de décisions prises en conversation le 18/11/2026** mais jamais consignées (la TODO §29 affichait encore le nom « [À TRANCHER] ») :
-- **Nom de l'onglet : « Souhaits »** (décision utilisateur, après comparatif Grailles/Souhaits/Recherche/Traquer) ; icône + titre illustré à concevoir ultérieurement par l'utilisateur ;
-- **Export infographique de la liste** en **JPEG/PNG/PDF** : arme + icônes (type d'arme, élément, munitions, anti-champion) + perks + **source de loot** ; **filigrane logo Forge Armory** (comme l'export des builds) ; classement par catégorie **cinétiques → énergétiques → lourdes**, armes sur **2-3 colonnes (à tester)** — dans l'export ET l'onglet.
-
-**Aucun code** : le chantier reste en attente de spec validée (Article VI). Documentation seule.
-
----
-
 ## 01/12/2026 (suite 2) — Proportions affinées après aperçu (branche `draft-encarts-equerres`, retour utilisateur : « très grand par rapport au texte », « réduire l'épaisseur des traits des équerres »)
 
 Ajustements dans le SEUL bloc d'intégration de `src/components/BlocRepliable.css` (la copie du pack v14 au-dessus reste octet pour octet identique à l'archive, vérifié par diff ; la surcharge arrive après dans le bundle, donc elle gagne la cascade) :
@@ -244,7 +234,6 @@ Actions > Variables, valeurs de l'application Bungie « bureau »), puis relance
 **Reste** : déploiement Netlify DIFFÉRÉ (plus de crédits de build, recharge mensuelle — TODO §26) ; validation utilisateur des critères d'acceptation (§5) à consigner ici après déploiement et tests sur Android.
 
 ---
-
 
 ---
 
