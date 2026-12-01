@@ -135,3 +135,6 @@ Quatre actions manquantes sur la carte d'un Load-out, en **deux formes** chacune
 - Nouveaux : `icones.deconnexion` (1024 × 1024) et `actions.deconnexion` (bouton icône + nom, hauteur 1024, largeur 3157, 40 px mini).
 - `composants/BlocConnexion.css` : pastille d'état (non connecté = argent, connecté = cyan lumineux, session expirée = ambre) et style du texte. Les équerres du bloc passent en cyan quand il est actif (déjà géré par `BlocRepliable`).
 - Aperçu : `docs/bloc-connexion-forge.png`. L'ambre (#e8a55c) est la seule couleur hors argent/cyan, réservée à l'état « session expirée ».
+
+## Version 22 — icône Exporter = « partager »
+- `icones.exporter` et `actions.exporter` : la flèche vers le haut est remplacée par l'icône de partage (3 billes cyan reliées, anneau argent). Même fichiers, mêmes ids, mêmes dimensions (1024 × 1024 et 2826 × 1024) : remplacement direct.
