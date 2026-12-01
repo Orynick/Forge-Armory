@@ -30,6 +30,10 @@ Retour utilisateur : « Super, ça a l'air bon ! » après les affinements (titr
 
 Vérifié : `tsc -b` 0 ; batterie 68/68 (1354/1354) ; `npm run build` OK ; aucune référence restante à `titre-repliable`/`bloc-repliable` hors `data-bloc-repliable`. TODO §30 et spec à jour (statut : aperçu validé).
 
+## 01/12/2026 (suite 5) — Retrait du workflow d'aperçu avant merge sur `main` (branche `draft-encarts-equerres`, PR #53)
+
+`.github/workflows/apercu-draft-encarts-equerres.yml` supprimé : il ne se déclenchait que sur `draft-encarts-equerres` (push) et en manuel ; inutile sur `main` (les previews Netlify restent neutralisées, seule la production `main` est déployée). Les artefacts publiés restent téléchargeables 30 jours depuis les anciens runs de la branche. Chantier TODO §30 terminé (aperçu validé), merge sur `main` demandé par l'utilisateur.
+
 ## 01/12/2026 — Correctif du plantage « encarts à équerres » (branche `draft-encarts-equerres`, retour utilisateur : « les équerres ne sont toujours pas affichées »)
 
 **Cause racine** : `DashboardPage` consomme lui-même `useBlocRepliable("connexion")` pour son bloc Connexion, mais le `BlocsRepliablesProvider` était rendu PAR `DashboardPage` — un provider ne couvre que ses ENFANTS, pas le composant qui le rend. Le `useContext` de `DashboardPage` retombait donc sur `null` → `Error: useBlocRepliable : aucun BlocsRepliablesProvider au-dessus` au premier rendu → **page vide, aucune équerre** (les tests logiques ne rendent pas la page : le plantage n'était pas détecté). Reproduit hors navigateur par un `renderToString` de la page complète.
