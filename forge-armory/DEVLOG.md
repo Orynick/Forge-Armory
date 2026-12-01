@@ -4,6 +4,43 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
+<<<<<<< HEAD
+=======
+## 02/12/2026 (suite 5) — NOUVEL ITEM TODO §32 : filtre « Ensemble d'armure » (Inventaire + Coffre)
+
+**Demande de l'utilisateur (02/12/2026)** : filtrer les armures par nom d'ensemble (set Armor 3.0) via un menu déroulant — « toutes les armures d'un ensemble précis, sans taper dans la barre de recherche ». **Constat vérifié** : le filtre existe DÉJÀ en Collection (armures) et en Forge des armures ; le manque réel est l'**Inventaire du Build Analyzer et le Coffre**. Conception consignée au TODO §32 : nom d'ensemble lu depuis le Manifest (`obtenirBonusSet`, mécanisme du catalogue des armures), déroulant à côté des filtres existants, armures uniquement, chantier léger. **Aucun code** (spec courte à la livraison, Article VI) — le chantier Souhaits (§29) reste prioritaire, lot 3 en cours.
+
+---
+
+## 02/12/2026 (suite 4) — SOUHAITS : piste À LONG TERME consignée (serveur + bot Discord + notification de graal)
+
+**Idée de l'utilisateur (02/12/2026, « quand j'aurai un serveur »)** : (1) héberger les builds des utilisateurs (persistance serveur) ; (2) bot Discord (cf. spec brouillon de la PR #47) ; (3) le bot **prévient en temps réel** quand une arme tout juste lootée coche toutes les perks recherchées (précisant l'arme, etc.) — le badge « ★ exemplaire complet » du §3.6, poussé côté serveur au moment du loot. Consigné au TODO §29 (« à ne pas reproposer sans raison » : infra serveur requise) ; les décisions actuelles (localStorage, badges locaux) restent valables en attendant. Aucun code.
+
+---
+
+## 02/12/2026 (suite 3) — SOUHAITS : SPEC VALIDÉE (5 points tranchés)
+
+**Décisions de l'utilisateur (02/12/2026)** : (1) bouton « Souhaits » en **placeholder texte** en attendant l'asset ; (2) colonnes 2/3 **à l'aperçu** ; (3) flux d'ajout **fiche Détails → « ★ Ajouter aux Souhaits »** validé ; (4) badge « exemplaire complet » = **perks seules** (la pièce maîtresse souhaitée reste une info affichée, hors badge) ; (5) **bandeau cache web au texte étendu** (builds ET souhaits) ; et **le badge complet s'affiche SUR l'exemplaire concerné** : la ligne de possession de la carte liste les exemplaires (« sur <personnage> », « au Coffre ») et porte le ★ sur l'exemplaire complet — on sait immédiatement où est le graal.
+
+**Spéc** `SPEC-SOUHAITS-2026-12-02.md` : statut **VALIDÉE** — le câblage peut commencer (branche `draft-souhaits`).
+
+---
+
+## 02/12/2026 (suite 2) — SOUHAITS : badges de correspondance avec l'inventaire (spécification)
+
+**Décision de l'utilisateur (02/12/2026)** : l'onglet Souhaits rapproche les souhaits avec les exemplaires possédés — **(1)** badge sur chaque perk visée qui se trouve sur au moins un exemplaire possédé (inventaire ou Coffre) ; **(2)** badge sur la carte de l'arme quand un exemplaire possédé coche TOUTES les cases souhaitées (« le graal est déjà en possession »). Spécifié dans `SPEC-SOUHAITS-2026-12-02.md` §3.6 : badge par perk = « cette perk, je l'ai quelque part » (tous exemplaires) ; badge complet = **un seul et même exemplaire** avec toutes les perks (deux demi-exemplaires ≠ un complet) ; recalcul au chargement de l'inventaire, aucun badge hors inventaire chargé (prudence « jamais obtenue » de la Collection) ; nouveau [À TRANCHER] n°4 : la pièce maîtresse compte-t-elle dans le badge complet (proposition : non, perks seules) ? TODO §29 complété. **Aucun code** avant validation de la spec.
+
+---
+
+## 02/12/2026 (suite) — SOUHAITS (TODO §29) : décisions d'emplacement et d'export + SPEC COMPLÈTE rédigée (branche `draft-souhaits`)
+
+**Décisions de l'utilisateur (02/12/2026)** : (1) **emplacement du bouton** — barre de vues de la Forge, **« Souhaits » à droite** de Collection / Inventaire / Armes et Armures, avec tailles/alignement/espacement **uniformes** ; (2) **export** — l'**architecture existante est conservée** (moteur export fiche JPEG/PNG/PDF + filigrane), seule la **mise en page est adaptée** au contexte liste ; (3) colonnes 2/3 : **à tester** (aperçu).
+
+**Réalisé** : branche `draft-souhaits` recréée depuis `main` (l'ancienne branche locale, datée du 18/11, était périmée et jamais poussée — supprimée) ; **SPEC complète** `SPEC-SOUHAITS-2026-12-02.md` (conception : bouton/barre, vue par catégories cinétiques→énergétiques→lourdes, entrées avec perks visées/pièce maîtresse/source de loot, possession, actions, persistance localStorage + JSON, export infographique adapté, critères d'acceptation, périmètre) ; INDEX + TODO §29 à jour. **[À TRANCHER]** : visuel du bouton en attendant l'asset (repli texte proposé), flux d'ajout (proposition : fiche Détails → « ★ Ajouter aux Souhaits »), texte du bandeau cache web. **Aucun code** avant validation (Article VI).
+
+---
+
+>>>>>>> 86e173c (TODO §32 (demande du 02/12) : filtre « Ensemble d'armure » dans l'Inventaire et le Coffre — déroulant par set Armor 3.0 (le filtre existe déjà en Collection armures et Forge des armures ; manque réel : Inventaire Build Analyzer + Coffre). Conception consignée (obtenirBonusSet du Manifest, mécanisme du catalogue armures), chantier léger, spec à la livraison. Boucle DEVLOG. Documentation seule.)
 ## 02/12/2026 — SOUHAITS (TODO §29) : décisions consignées (nom + export infographique)
 
 **Conservation de décisions prises en conversation le 18/11/2026** mais jamais consignées (la TODO §29 affichait encore le nom « [À TRANCHER] ») :

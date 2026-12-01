@@ -862,6 +862,35 @@ ET dans l'onglet de l'appli.
 
 **Pré-requis** : spec courte validée avant tout code (Article VI).
 
+### 32. Filtre « Ensemble d'armure » dans l'Inventaire et le Coffre (demande du 02/12/2026)
+
+**Demande** : rechercher les armures par **nom de l'ensemble** (set Armor 3.0) via un
+FILTRE DÉROULANT — « rechercher très rapidement toutes les armures d'un ensemble
+précis, sans taper le nom dans la barre de recherche ».
+
+**État des lieux (vérifié le 02/12)** :
+- ✅ **Collection (armures)** : filtre « Ensemble d'armure » DÉJÀ présent
+  (`CollectionArmures.tsx`) + recherche texte qui matche l'ensemble + nom
+  d'ensemble affiché sur les cartes ;
+- ✅ **Forge des armures** (`InventaireArmures.tsx`) : filtre ensemble DÉJÀ câblé
+  (ajout du 19/10) ;
+- ❌ **Inventaire du Build Analyzer (personnages)** et **Coffre** : PAS de filtre
+  ensemble — c'est le manque réel (« où sont mes pièces du set X, qui est sur
+  quel perso, qu'est-ce qui traîne au Coffre »).
+
+**Conception** :
+- le nom d'ensemble n'est PAS porté par les objets possédés (`GearPiece`) : le lire
+  depuis le Manifest via l'index des ensembles (`obtenirBonusSet`, mécanisme déjà
+  éprouvé par `catalogueArmures.ts`) ;
+- menu déroulant « Ensemble » à côté des filtres existants (élément, rareté…),
+  valeurs = ensembles distincts des armures VISIBLES dans la vue, « Tous » par
+  défaut ; armures uniquement ;
+- nécessite le Manifest chargé (comme les autres filtres dérivés) ; repli sans
+  Manifest : filtre masqué ou vide.
+
+**Chantier léger** — spec courte à la livraison (Article VI). Test logique :
+ensembles distincts, filtrage exact (pas de recherche texte approximative).
+
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 
 - **Renommage `main` → `prod` + branche de transition (`dev`)** — écarté (14/11/2026,
