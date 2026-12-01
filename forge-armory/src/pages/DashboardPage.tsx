@@ -52,6 +52,7 @@ import SelecteurArtefact from "../components/SelecteurArtefact";
 import BlocPartage from "../components/BlocPartage";
 import EnTeteApp from "../components/EnTeteApp";
 import BoutonAction from "../components/BoutonAction";   // ⚠️ AJOUT (pack v19) : bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`)
+import PastilleConnexion from "../components/PastilleConnexion";   // ⚠️ AJOUT (01/12/2026, pack v21) : pastille d'état du bloc Connexion (non connecté / connecté / session expirée)
 import BadgeVersionJeu from "../components/BadgeVersionJeu";
 import ControleAntiChampionExotiques from "../components/ControleAntiChampionExotiques";
 import ControleIconesPerksArtefact from "../components/ControleIconesPerksArtefact";
@@ -480,7 +481,11 @@ export default function DashboardPage() {
       <BlocRepliable id="connexion" {...useBlocRepliable("connexion")}>
         {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - la carte FIXE « Connexion à Bungie » devient un BlocRepliable du pack v14 (encart à équerres, 4 états, un seul bloc actif ; design : ENCARTS-BLOCS.md fait foi — les SVG repliables du bloc Connexion existent dans le pack, et l’historique « pas repliable » de la v0.3.17 est supersédé par la décision utilisateur du 22/11 : TOUS les blocs). Ouvert par défaut, comme avant. Le TITRE est rendu PAR le composant ; le STATUT de connexion passe DU titre au corps, EN PREMIÈRE LIGNE. La grille « pilier-carte--connexion » n’existe plus pour ce bloc : le contenu s’organise dans l’encart (les éléments « Carrière/Accomplissements » suivent, inchangés).
         EN: the fixed Connection card becomes a v14 pack BlocRepliable (open by default); the connection status moves to the top of the body. */}
-        <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#b7b3a8" }}>{connecte ? "✅ connecté" : "◯ non connecté"}</p>
+        <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#b7b3a8", display: "flex", alignItems: "center", gap: "0.45rem" }}>
+          {/* FR : ⚠️ FUSION main (pack v21) : la pastille d’état du bloc Connexion est reprise DANS le corps du BlocRepliable (première ligne), devant le texte. */}
+          <PastilleConnexion etat={sessionExpiree ? "exp" : connecte ? "on" : "repos"} />
+          {connecte ? "✅ connecté" : "◯ non connecté"}
+        </p>
         {!connecte && (
           <p style={{ margin: "0 0 0.5rem" }}>Cliquez pour vous connecter — vous serez redirigé vers bungie.net.</p>
         )}
@@ -551,7 +556,8 @@ export default function DashboardPage() {
           )}
           {connecte && (
             <>
-              <button onClick={gererDeconnexion}>Se déconnecter</button>
+              {/* ⚠️ CHANGÉ (01/12/2026, pack v21) : « Se déconnecter » en bouton charte `actions.deconnexion` (2.5rem comme les autres actions). */}
+              <BoutonAction id="actions.deconnexion" libelle="Se déconnecter" hauteur="2.5rem" onClick={gererDeconnexion} donnees={{ "deconnexion": true }} />
               {/* FR : ⚠️ AJOUT (24/09/2026) - outil de test : vérifier la
               bannière d'expiration sans attendre ~1 h. Mode dev seulement.
               EN: ⚠️ ADDED - test tool: check the expiry banner without

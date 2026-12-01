@@ -32,7 +32,35 @@
 3. Autorisations : lecture de l'inventaire ET « Move/Equip » (bouton « Appliquer en jeu »).
 4. Noter la clé API et l'identifiant client, puis les mettre dans les variables d'environnement de l'environnement (Netlify pour un site, `.env.local` pour le développement/l'installateur).
 
-## 5. Rappel sécurité
+## 5. Publier une release Windows (installateur .exe fabriqué par la CI)
+
+Le workflow `.github/workflows/release.yml` fabrique l'installateur NSIS sur un
+runner `windows-latest` à chaque **tag `v*.*.*`** poussé, et l'attache à la
+release GitHub du tag (créée si absente, notes depuis le CHANGELOG).
+
+**⚠️ Prérequis une fois pour toutes** : Vite incruste les variables `VITE_*` dans
+le bundle **au moment du build** — un exe fabriqué sans elles affiche l'écran
+« Configuration incomplète » (constaté sur v0.7.1). Deux **variables du dépôt**
+sont donc requises (Settings > Secrets and variables > Actions > onglet
+**Variables** — ce ne sont pas des secrets : client OAuth *Public*, la clé
+identifie l'appli et ne donne accès à aucun compte, elle est déjà lisible dans
+le JS du site publié) :
+
+| Variable du dépôt | Valeur |
+|---|---|
+| `VITE_BUNGIE_API_KEY` | clé API de l'application Bungie **« bureau »** (celle du `.env.local` de développement) |
+| `VITE_BUNGIE_CLIENT_ID` | OAuth client_id de l'application Bungie **« bureau »** |
+
+La troisième valeur est une constante du workflow (interceptée par Electron,
+jamais chargée) : `VITE_BUNGIE_REDIRECT_URI=https://127.0.0.1:5173/auth/callback`.
+
+**Publier / corriger une release** : pousser le tag (`git tag v0.7.2 && git push origin v0.7.2`),
+ou relancer manuellement le workflow (onglet Actions > « Release Windows » >
+Run workflow, ref = le tag) — les assets sont ré-uploadés avec `--clobber`,
+l'ancien exe est remplacé. Le workflow **échoue avant tout build** si les deux
+variables sont absentes (aucun exe cassé ne peut plus être publié).
+
+## 6. Rappel sécurité
 
 - La clé API et l'identifiant du propriétaire sont lisibles dans le code du site publié : ce ne sont pas des secrets (la clé ne donne accès à aucun compte ; l'identifiant Bungie figure déjà dans l'adresse publique du profil bungie.net). En cas d'abus de la clé : la régénérer sur le portail Bungie et remplacer la variable Netlify — le logiciel installé, qui a sa propre application Bungie, n'est pas touché.
 - Aucune donnée d'utilisateur n'est stockée chez Netlify ; tout vit dans le navigateur de chaque visiteur (IndexedDB, localStorage).
