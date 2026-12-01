@@ -867,7 +867,11 @@ ET dans l'onglet de l'appli.
 - **Export** : on **garde l'architecture existante** (moteur d'export fiche
   JPEG/PNG/PDF + filigrane) — « inutile de tout réécrire » — en **adaptant la mise
   en page** au contexte liste ;
-- **Colonnes 2/3** : à tester (décision à l'aperçu).
+- **Colonnes 2/3** : à tester (décision à l'aperçu) ;
+- **Badges de correspondance** (02/12) : badge sur chaque perk visée présente sur
+  un exemplaire possédé (inventaire/Coffre) + badge sur la carte quand un
+  exemplaire coche TOUTES les cases souhaitées — « le graal est déjà en
+  possession » (spec §3.6).
 
 📄 **SPEC COMPLÈTE RÉDIGÉE le 02/12/2026** :
 `documentation/specs/SPEC-SOUHAITS-2026-12-02.md` (branche `draft-souhaits`) —

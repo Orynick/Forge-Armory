@@ -17,6 +17,7 @@ Dans la Forge, un onglet **« Souhaits »** — similaire à « Collection » (m
 | 18/11/2026 | Export infographique **JPEG / PNG / PDF** : arme + icônes (type d'arme, élément, munitions, anti-champion) + perks + **source de loot** ; **filigrane logo Forge Armory** (comme l'export des builds) |
 | 18/11/2026 | Classement : **cinétiques → énergétiques → lourdes** ; **2 voire 3 colonnes (à tester)** — dans l'onglet ET l'export |
 | 02/12/2026 | **Emplacement du bouton** : dans la Forge, sur la **rangée de la barre de vues** (Collection, Inventaire, Armes et Armures) — **« Souhaits » à droite** ; tailles, alignement et espacement **uniformes** avec les boutons existants |
+| 02/12/2026 | **Badges de correspondance** : badge sur chaque perk visée présente sur un exemplaire possédé (inventaire ou Coffre) + badge sur la carte quand un exemplaire coche TOUTES les cases souhaitées |
 | 02/12/2026 | **Export : on garde l'architecture existante** (export fiche JPEG/PNG/PDF + filigrane) — « inutile de tout réécrire » — en **adaptant la mise en page** au contexte particulier de la liste |
 
 ## 3. Conception
@@ -57,6 +58,16 @@ Dans la Forge, un onglet **« Souhaits »** — similaire à « Collection » (m
   - par arme : nom + icônes (type, élément, munitions, anti-champion) + perks visées + pièce maîtresse + **source de loot** + état de possession (badge discret) ;
 - Bouton d'export **dans la barre d'outils de l'onglet Souhaits** (même composant que les boutons d'action de la charte).
 
+### 3.6 Rapprochement avec l'inventaire — badges de correspondance (décision utilisateur du 02/12/2026)
+
+Pour chaque arme souhaitée, l'onglet rapproche les souhaits avec les **exemplaires possédés** (personnages + Coffre, via l'agrégat d'inventaire existant) :
+
+1. **Badge par perk** : sur la carte de l'arme X, chaque perk **visée** (A, B, C, D) qui se trouve sur **au moins un exemplaire possédé** (en inventaire ou au Coffre) porte un **petit badge** « ✔ obtenue » (style discret de la charte, ex. pastille) ;
+2. **Badge de carte — correspondance COMPLÈTE** : quand **au moins un exemplaire possédé coche TOUTES les cases souhaitées** (toutes les perks visées d'un coup sur le même exemplaire), la carte de l'arme porte un **badge supplémentaire** « ★ exemplaire complet » — c'est le graal : l'arme tant cherchée est déjà en possession ;
+3. **Cas多位 exemplaires** : le badge par perk regarde l'ensemble des exemplaires (« cette perk, je l'ai quelque part ») ; le badge complet exige **un seul et même exemplaire** avec toutes les perks visées (deux demi-exemplaires ≠ un complet) ;
+4. **Pièce maîtresse** : [À TRANCHER §6.5] — le badge complet exige-t-il AUSSI la pièce maîtresse souhaitée, ou les perks suffisent ? (proposition : les perks suffisent, la pièce maîtreste reste une info affichée) ;
+5. Les badges se recalculent au chargement/rafraîchissement de l'inventaire (logique pure testable) ; hors connexion/inventaire non chargé : aucun badge (pas de faux « jamais obtenue », même prudence que la Collection).
+
 ## 4. Périmètre (fichiers prévus)
 
 - `src/components/PageForge.tsx` — bouton « Souhaits » dans la barre de vues + la vue ;
@@ -74,11 +85,13 @@ Dans la Forge, un onglet **« Souhaits »** — similaire à « Collection » (m
 5. JSON exporté se réimporte (site ↔ appli installée) ; localStorage persiste entre sessions ;
 6. Version web : bandeau cache applicable ; jamais dans l'appli un bandeau mensonger ;
 7. `npx tsc -b` 0 erreur ; `npm run test:logique` N/N ; `npm run build` OK ; CI verte ;
-8. Diff limité au périmètre (Article V).
+8. Diff limité au périmètre (Article V) ;
+9. **Badges** : perk présente sur un exemplaire possédé → badge perk ; un seul exemplaire avec TOUTES les perks visées → badge carte (tests logiques du rapprochement : cas 0 exemplaire, exemplaire partiel, deux demi-exemplaires, exemplaire complet).
 
 ## 6. [À TRANCHER]
 
 1. **Visuel du bouton en attendant l'asset** : repli texte stylé (proposition de l'assistant) ou attente de ton asset avant tout câblage du bouton ?
 2. **Colonnes : 2 ou 3** — décidé à l'aperçu (valeur réglable, test des deux) ;
 3. **Flux d'ajout** : proposition « fiche Détails → ★ Ajouter aux Souhaits, perks réglées dans l'onglet » — validé ? Ou autre flux (presse-papiers DIM, import d'une liste, …) ?
+5. **Badge complet et pièce maîtresse** : les perks visées suffisent-elles pour le badge « exemplaire complet » (proposition), ou la pièce maîtresse souhaitée doit-elle aussi cocher ?
 4. Le **bandeau cache web** existant : texte étendu pour couvrir aussi les Souhaits, ou laissé tel quel (la NOTICE mentionnerait les deux) ? — sans importance fonctionnelle, à trancher en une phrase.
