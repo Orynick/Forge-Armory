@@ -4,6 +4,14 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
+## 02/12/2026 (suite) — SOUHAITS (TODO §29) : décisions d'emplacement et d'export + SPEC COMPLÈTE rédigée (branche `draft-souhaits`)
+
+**Décisions de l'utilisateur (02/12/2026)** : (1) **emplacement du bouton** — barre de vues de la Forge, **« Souhaits » à droite** de Collection / Inventaire / Armes et Armures, avec tailles/alignement/espacement **uniformes** ; (2) **export** — l'**architecture existante est conservée** (moteur export fiche JPEG/PNG/PDF + filigrane), seule la **mise en page est adaptée** au contexte liste ; (3) colonnes 2/3 : **à tester** (aperçu).
+
+**Réalisé** : branche `draft-souhaits` recréée depuis `main` (l'ancienne branche locale, datée du 18/11, était périmée et jamais poussée — supprimée) ; **SPEC complète** `SPEC-SOUHAITS-2026-12-02.md` (conception : bouton/barre, vue par catégories cinétiques→énergétiques→lourdes, entrées avec perks visées/pièce maîtresse/source de loot, possession, actions, persistance localStorage + JSON, export infographique adapté, critères d'acceptation, périmètre) ; INDEX + TODO §29 à jour. **[À TRANCHER]** : visuel du bouton en attendant l'asset (repli texte proposé), flux d'ajout (proposition : fiche Détails → « ★ Ajouter aux Souhaits »), texte du bandeau cache web. **Aucun code** avant validation (Article VI).
+
+---
+
 ## 02/12/2026 — SOUHAITS (TODO §29) : décisions consignées (nom + export infographique)
 
 **Conservation de décisions prises en conversation le 18/11/2026** mais jamais consignées (la TODO §29 affichait encore le nom « [À TRANCHER] ») :

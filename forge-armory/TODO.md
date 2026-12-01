@@ -860,7 +860,21 @@ ET dans l'onglet de l'appli.
 - export/import JSON (même mécanisme que les loadouts : conservation
   d'une copie).
 
-**Pré-requis** : spec courte validée avant tout code (Article VI).
+✅ **DÉCISIONS DU 02/12/2026 (utilisateur)** :
+- **Emplacement du bouton** : barre de vues de la Forge (Collection / Inventaire /
+  Armes et Armures), **« Souhaits » à droite** — tailles, alignement et espacement
+  **uniformes** avec les boutons existants ;
+- **Export** : on **garde l'architecture existante** (moteur d'export fiche
+  JPEG/PNG/PDF + filigrane) — « inutile de tout réécrire » — en **adaptant la mise
+  en page** au contexte liste ;
+- **Colonnes 2/3** : à tester (décision à l'aperçu).
+
+📄 **SPEC COMPLÈTE RÉDIGÉE le 02/12/2026** :
+`documentation/specs/SPEC-SOUHAITS-2026-12-02.md` (branche `draft-souhaits`) —
+conception, périmètre, critères d'acceptation ; **[À TRANCHER]** : visuel du bouton
+en attendant l'asset (repli texte proposé), flux d'ajout (proposition : fiche
+Détails → « ★ Ajouter aux Souhaits »), texte du bandeau cache web.
+**Aucun code** tant que la spec n'est pas validée (Article VI).
 
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 
