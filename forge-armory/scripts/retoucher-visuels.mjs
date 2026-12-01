@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // FR : ⚠️ AJOUT (07/10/2026, v0.3.17) - RETOUCHES des visuels Forge Armory livrés par l'utilisateur, appliquées sur `public/assets/` (jamais sur l'archive d'origine, conservée intacte dans
-// `ressources-installateur/forge-armory/app-assets/`). À RELANCER après tout remplacement de fichiers de `public/assets/` par de nouvelles versions de l'auteur des visuels :
+// `ressources-installateur/forge-armory/app-assets/forge-armory-app-assets/`). À RELANCER après tout remplacement de fichiers de `public/assets/` par de nouvelles versions de l'auteur des visuels :
 //     node scripts/retoucher-visuels.mjs            applique les retouches (idempotent : une seconde exécution ne change plus rien)
 //     node scripts/retoucher-visuels.mjs --verifier ne modifie rien ; code de sortie 1 si une retouche manque
 //     node scripts/retoucher-visuels.mjs --racine <dossier>   travaille sur une autre copie du projet (utilisé par les tests)

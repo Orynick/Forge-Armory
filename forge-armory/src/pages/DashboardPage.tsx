@@ -52,6 +52,7 @@ import SelecteurArtefact from "../components/SelecteurArtefact";
 import BlocPartage from "../components/BlocPartage";
 import EnTeteApp from "../components/EnTeteApp";
 import BoutonAction from "../components/BoutonAction";   // ⚠️ AJOUT (pack v19) : bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`)
+import PastilleConnexion from "../components/PastilleConnexion";   // ⚠️ AJOUT (01/12/2026, pack v21) : pastille d'état du bloc Connexion (non connecté / connecté / session expirée)
 import BadgeVersionJeu from "../components/BadgeVersionJeu";
 import ControleAntiChampionExotiques from "../components/ControleAntiChampionExotiques";
 import ControleIconesPerksArtefact from "../components/ControleIconesPerksArtefact";
@@ -61,7 +62,8 @@ import PageForge from "../components/PageForge";   // ⚠️ AJOUT (12/10/2026, 
 import { defilerVers } from "../lib/defilerVers";
 import TitreCategorie from "../components/TitreCategorie";
 import BoutonsVuesCompte from "../components/BoutonsVuesCompte";
-import RappelAppliPC from "../components/RappelAppliPC";   // FR : ⚠️f AJOUT (14/11/2026) - rappel « Télécharger l'application » en bas de la carte Connexion (site web seulement, conditions dans lib/rappelAppliPC.ts).   // ⚠️ CHANGÉ (21/10/2026) : les deux boutons du bloc Connexion (remplace l'import direct de la fonction des visuels)
+import RappelAppliPC from "../components/RappelAppliPC";
+import { BlocRepliable, useBlocRepliable } from "../components/BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encarts à équerres du pack v14. ⚠️ CHANGÉ (correctif plantage) : le `BlocsRepliablesProvider` ne peut PAS être rendu ici — ce composant consomme lui-même `useBlocRepliable("connexion")` et un provider rendu PAR lui ne le couvre pas ; il est monté dans App.tsx, au-dessus de la route.   // FR : ⚠️f AJOUT (14/11/2026) - rappel « Télécharger l'application » en bas de la carte Connexion (site web seulement, conditions dans lib/rappelAppliPC.ts).   // ⚠️ CHANGÉ (21/10/2026) : les deux boutons du bloc Connexion (remplace l'import direct de la fonction des visuels)
 import InterrupteurModeDiagnostic from "../components/InterrupteurModeDiagnostic";
 import Bibliotheque from "../components/Bibliotheque";
 import type { ProvenanceObjet } from "../lib/legendarium/types";   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : provenance transitoire (fiche Détails → page de Lore)
@@ -441,6 +443,7 @@ export default function DashboardPage() {
     }
   }
 
+  // FR : ⚠️ le `BlocsRepliablesProvider` est monté dans App.tsx (au-dessus de cette page) : appelé ici, `useBlocRepliable("connexion")` ci-dessous lirait le contexte AU-DESSUS de ce composant et planterait au rendu.
   return (
     <div>
       {/* FR : ⚠️ CHANGÉ (01/10/2026, v0.3.0) - en-tête Forge Armory à l'essai
@@ -475,8 +478,14 @@ export default function DashboardPage() {
       still LOADED (used by Mon Build and Loadouts), just not shown here. */}
       {/* FR : ⚠️ CHANGÉ (07/10/2026, v0.3.17) - le bloc « Connexion à Bungie » n'est PAS repliable (retour de l'utilisateur sur la 0.3.16) : retour à un bloc fixe (<div> + <h3>) avec la version SANS losange + / − du titre. L'essai de la 0.3.16 (bloc repliable) est abandonné. / EN: ⚠️ CHANGED - this block is NOT collapsible (user feedback): back to a fixed block with the no-diamond title. */}
       {/* FR : ⚠️ CHANGÉ (21/10/2026, demande de l'utilisateur, capture annotée) - une fois CONNECTÉ, la carte passe en grille (classe `pilier-carte--connexion`, voir index.css) pour que les boutons « Carrière » et « Accomplissements » se placent entre le titre et le statut ; hors connexion, mise en page inchangée. / EN: ⚠️ CHANGED - once connected the card becomes a grid so the two buttons sit between the title and the status. */}
-      <div className={`pilier-carte${connecte ? " pilier-carte--connexion" : ""}`}>
-        <h3><TitreCategorie categorie="connexion" /><span>{connecte ? "✅ connecté" : "◯ non connecté"}</span></h3>
+      <BlocRepliable id="connexion" {...useBlocRepliable("connexion")}>
+        {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - la carte FIXE « Connexion à Bungie » devient un BlocRepliable du pack v14 (encart à équerres, 4 états, un seul bloc actif ; design : ENCARTS-BLOCS.md fait foi — les SVG repliables du bloc Connexion existent dans le pack, et l’historique « pas repliable » de la v0.3.17 est supersédé par la décision utilisateur du 22/11 : TOUS les blocs). Ouvert par défaut, comme avant. Le TITRE est rendu PAR le composant ; le STATUT de connexion passe DU titre au corps, EN PREMIÈRE LIGNE. La grille « pilier-carte--connexion » n’existe plus pour ce bloc : le contenu s’organise dans l’encart (les éléments « Carrière/Accomplissements » suivent, inchangés).
+        EN: the fixed Connection card becomes a v14 pack BlocRepliable (open by default); the connection status moves to the top of the body. */}
+        <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#b7b3a8", display: "flex", alignItems: "center", gap: "0.45rem" }}>
+          {/* FR : ⚠️ FUSION main (pack v21) : la pastille d’état du bloc Connexion est reprise DANS le corps du BlocRepliable (première ligne), devant le texte. */}
+          <PastilleConnexion etat={sessionExpiree ? "exp" : connecte ? "on" : "repos"} />
+          {connecte ? "✅ connecté" : "◯ non connecté"}
+        </p>
         {!connecte && (
           <p style={{ margin: "0 0 0.5rem" }}>Cliquez pour vous connecter — vous serez redirigé vers bungie.net.</p>
         )}
@@ -547,7 +556,8 @@ export default function DashboardPage() {
           )}
           {connecte && (
             <>
-              <button onClick={gererDeconnexion}>Se déconnecter</button>
+              {/* ⚠️ CHANGÉ (01/12/2026, pack v21) : « Se déconnecter » en bouton charte `actions.deconnexion` (2.5rem comme les autres actions). */}
+              <BoutonAction id="actions.deconnexion" libelle="Se déconnecter" hauteur="2.5rem" onClick={gererDeconnexion} donnees={{ "deconnexion": true }} />
               {/* FR : ⚠️ AJOUT (24/09/2026) - outil de test : vérifier la
               bannière d'expiration sans attendre ~1 h. Mode dev seulement.
               EN: ⚠️ ADDED - test tool: check the expiry banner without
@@ -591,7 +601,7 @@ export default function DashboardPage() {
 
         {/* FR : ⚠️f AJOUT (14/11/2026) - rappel « Télécharger l'application » EN BAS de la carte Connexion, au même endroit connecté ou non (le composant décide seul de l'afficher : site web seulement, hors appli installée, hors petit écran, lien https réglé). / EN: "Download the app" reminder at the bottom of the connection card; the component decides visibility. */}
         <RappelAppliPC />
-      </div>
+      </BlocRepliable>
 
       {/* FR : ⚠️ AJOUT (28/09/2026, v0.2.8) - sélecteur de vue, demande de
       l'utilisateur : bascule entre Build Analyzer (par défaut) et la

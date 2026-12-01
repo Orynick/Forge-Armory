@@ -16,10 +16,10 @@ def existe(*chemins): return all(os.path.exists(c) for c in chemins)
 import hashlib
 sha = lambda chemin: hashlib.sha1(open(chemin, "rb").read()).hexdigest()
 def _kit_marque(nom):   # deux layouts selon la branche : app-assets plat (pack récent) ou pack versionné (v12...)
-    for base in ("app-assets/assets/marque", "app-assets/forge-armory-app-assets-v12/assets/marque"):
+    for base in ("app-assets/forge-armory-app-assets/assets/marque", "app-assets/forge-armory-app-assets-v12/assets/marque"):
         p = f"{RES}/{base}/{nom}"
         if os.path.exists(p): return p
-    return f"{RES}/app-assets/assets/marque/{nom}"
+    return f"{RES}/app-assets/forge-armory-app-assets/assets/marque/{nom}"
 KIT = _kit_marque("logo-forge-armory.png")
 src = Image.open(KIT)
 ok("SOURCE : le générateur part du logo du KIT de visuels (1092 × 1092), identique octet pour octet à la copie livrée dans `public/assets/marque/` : AUCUN doublon ; l'ancienne image d'identité (01/10/2026) n'existe plus à son ancien emplacement (archives-precedentes retiré du dépôt ; l'historique Git conserve tout) ; la planche de déclinaisons est dans le kit", src.size == (1092, 1092) and sha(KIT) == sha(f"{racine}/public/assets/marque/logo-forge-armory.png") and existe(_kit_marque("forge-armory-declinaisons.png")) and not os.path.exists(f"{RES}/identite-forge-armory-source.png"), [src.size, os.path.exists(f"{RES}/identite-forge-armory-source.png")])
@@ -79,9 +79,9 @@ typ2, ent2 = lire_ico(f"{RES}/declinaisons/favicon.ico")
 ok("DÉCLINAISONS : logo complet (PNG et WEBP), emblème en 6 tailles (1024 à 32), papillon seul, favicons 16 et 32 (PNG et .ico à 2 entrées) : tous présents à la bonne taille", not manque and [t for t, _ in ent2] == [16, 32], manque)
 # ---------- 8. reproductibilité de bout en bout ----------
 with tempfile.TemporaryDirectory() as tmp:
-    os.makedirs(f"{tmp}/ressources-installateur/forge-armory/app-assets/assets/marque")
+    os.makedirs(f"{tmp}/ressources-installateur/forge-armory/app-assets/forge-armory-app-assets/assets/marque")
     shutil.copy(f"{RES}/generer-icones.py", f"{tmp}/ressources-installateur/forge-armory/generer-icones.py")
-    shutil.copy(KIT, f"{tmp}/ressources-installateur/forge-armory/app-assets/assets/marque/logo-forge-armory.png")
+    shutil.copy(KIT, f"{tmp}/ressources-installateur/forge-armory/app-assets/forge-armory-app-assets/assets/marque/logo-forge-armory.png")
     r = subprocess.run([sys.executable, f"{tmp}/ressources-installateur/forge-armory/generer-icones.py"], capture_output=True, text=True, cwd=tmp)
     paires = [("public/logo-forge-armory-embleme.png",) * 2, ("public/logo-forge-armory-texte.png",) * 2, ("public/favicon-16.png",) * 2, ("public/favicon-32.png",) * 2, ("public/favicon-48.png",) * 2, ("ressources-installateur/icon.ico",) * 2]
     paires += [(f"ressources-installateur/forge-armory/declinaisons/{f}",) * 2 for f in sorted(os.listdir(f"{RES}/declinaisons"))]
