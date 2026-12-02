@@ -928,6 +928,10 @@ tsc 0, batterie 71/71 (1414/1414), build OK.
    (l'aperçu data d'avant l'intégration du pack) ; la rangée des SIX boutons
    passe sur UNE ligne (hauteur commune recalculée pour 6 boutons de ratio
    4316/1024, règle TAILLE-DES-BOUTONS.md respectée : hauteur seule).
+5. **Icônes d'arme sur les cartes** (retour du 02/12) : le composant
+   `IconesArme` de la fenêtre Détails (type d'arme, élément, munitions,
+   anti-champion) s'affiche à côté du nom, lu du Manifest ; masqué sans
+   Manifest. Livré avec le retour d'aperçu (suite).
 
 🛰️ **Piste À LONG TERME (idée utilisateur du 02/12/2026 — QUAND j'aurai un
 serveur)** — à ne pas reproposer sans raison (infra serveur requise) :

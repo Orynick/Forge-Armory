@@ -11,10 +11,11 @@ import { souhaitsVersHtml, type EntreeSouhaitExport, type SectionSouhaitsExport 
 import { obtenirOptionsToutesColonnes } from "../lib/manifest/doctrine";
 import { ordonnerColonnesPourAffichage } from "../lib/manifest/colonnesArme";   // FR : AJOUT (02/12/2026, retour d’aperçu) - même ordre de colonnes que la fenêtre Détails.
 import { apparierPerksAmeliores, typeEstAmeliore, type OptionJumelee } from "../lib/manifest/perksAmeliores";
-import ColonnesPerks, { type ColonneAffichee } from "./ColonnesPerks";   // FR : AJOUT (02/12/2026, retour d’aperçu) - les perks des souhaits s’affichent comme dans Mon build / Inventaire (ICÔNES, jamais de numéro de hash).
+import ColonnesPerks, { type ColonneAffichee } from "./ColonnesPerks";
+import IconesArme from "./IconesArme";   // FR : AJOUT (02/12/2026, retour d’utilisateur) - icônes d’élément, type d’arme, munitions, anti-champion sur les cartes.   // FR : AJOUT (02/12/2026, retour d’aperçu) - les perks des souhaits s’affichent comme dans Mon build / Inventaire (ICÔNES, jamais de numéro de hash).
 import { urlIcone } from "../lib/manifest/search";   // FR : AJOUT (02/12/2026, lot 4) - URL de l’icône du modèle (https://www.bungie.net/...).   // FR : AJOUT (02/12/2026, lot 3 partie 2) - options de perks PAR COLONNE du modele (meme source que la fenetre Details).
 import { GearPiece } from "../types/build";
-import { classerSouhaits, emplacementsPossedes, EVENEMENT_SOUHAITS_MODIFIES, exporterSouhaits, importerSouhaits, listerSouhaits, modifierSouhait, rapprocherInventaire, supprimerSouhait, type ExemplairePossede, type Souhait } from "../lib/souhaits/stockage";
+import { LIBELLES_CATEGORIE, classerSouhaits, emplacementsPossedes, EVENEMENT_SOUHAITS_MODIFIES, exporterSouhaits, importerSouhaits, listerSouhaits, modifierSouhait, rapprocherInventaire, supprimerSouhait, type ExemplairePossede, type Souhait } from "../lib/souhaits/stockage";
 
 interface Props {
   membership: DestinyMembership | null;
@@ -93,6 +94,15 @@ export default function Souhaits({ membership, db }: Props) {
 
   const groupes = useMemo(() => classerSouhaits(souhaits), [souhaits]);
   // FR : AJOUT (02/12/2026, retour d’aperçu : mêmes perks que Mon build / Inventaire) - colonnes PAR souhait, construites EXACTEMENT comme la fenêtre Détails (obtenirOptionsToutesColonnes + ordonnerColonnesPourAffichage + apparierPerksAmeliores) ; la perk VISÉE est passée comme « équipée » (equipesParColonne) pour le même surlignage que Mon build. / EN: per-wish perk columns like the Details window; the wished perk is marked equipped.
+  // FR : AJOUT (02/12/2026, retour d'utilisateur) - type LISIBLE de chaque arme souhaitée (« Fusil à impulsion »...), pour la ligne d'icônes de la carte. / EN: each wished weapon's readable type, for the card's icon line.
+  const typesParHash = useMemo((): Record<number, string> => {
+    const m: Record<number, string> = {};
+    if (!db) return m;
+    for (const sw of souhaits) {
+      try { m[sw.hashArme] = obtenirDefinition<{ itemTypeDisplayName?: string }>(db, 'DestinyInventoryItemDefinition', sw.hashArme)?.itemTypeDisplayName ?? ''; } catch { /* pas de type */ }
+    }
+    return m;
+  }, [souhaits, db]);
   const colonnesParSouhait = useMemo((): Record<string, ColonneAffichee[]> => {
     const map: Record<string, ColonneAffichee[]> = {};
     if (!db) return map;
@@ -220,6 +230,10 @@ export default function Souhaits({ membership, db }: Props) {
                 <article key={souhait.id} data-carte-souhait="" style={{ border: "1px solid #2a2e38", borderRadius: 8, padding: "0.6rem 0.7rem", background: "#161922" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "0.5rem" }}>
                     <strong style={{ fontSize: "0.9rem", color: "#e8ebef" }}>{souhait.nomArme}</strong>
+                    {/* FR : AJOUT (02/12/2026, retour d'utilisateur : « on affiche aussi les icônes d'élément, de type d'arme, de munition, etc. ») - le MÊME composant que la fenêtre Détails (type, élément, munitions, anti-champion), lu du Manifest ; masqué sans Manifest. / EN: the same icon line as the Details window; hidden without the Manifest. */}
+                    {db && <span data-icones-souhait="" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", marginLeft: "0.45rem" }}>
+                      <IconesArme db={db} itemHash={souhait.hashArme} type={typesParHash[souhait.hashArme]} slot={souhait.categorie} tailleType={24} taille={16} texteAccessible={[typesParHash[souhait.hashArme], LIBELLES_CATEGORIE[souhait.categorie]].filter(Boolean).join(", ")} />
+                    </span>}
                     <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits"
                             onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }}
                             style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "0.8rem" }}>
