@@ -6,6 +6,18 @@ Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`
 
 <<<<<<< HEAD
 =======
+## 02/12/2026 (suite 10) — PACK v15 DES ASSETS INTÉGRÉ (bouton « Souhaits » de la charte)
+
+**Contexte** : commit direct de l'utilisateur sur `main` (9dd2087, « MàJ assets », 21:48) — pack v15 dans `ressources-installateur/forge-armory/app-assets/` (dont **le bouton « Souhaits » du sélecteur**, `selecteur.souhaits.repos/.selectionne`). Incident de parcours (consigné) : la branche LOCALE `draft-souhaits` avait été remise à un état périmé du 18/11 (par l'autre session) ; un merge a donc fast-forwardé vers `main` sans les commits Souhaits — **aucune perte** (tout était sur `origin/draft-souhaits`), réaligné par `reset --hard origin/draft-souhaits` puis merge propre.
+
+**Intégration (procédure canonique du pack v14)** : archive de référence `forge-armory-app-assets/` resynchronisée sur le pack v15 ; `public/assets/` RECONSTRUIT depuis l'archive + `retoucher-visuels.mjs` (37 retouches réappliquées, `--verifier` 0 manquante, idempotent) ; les 5 fichiers fabriqués (Forge/Inventaire) régénérés par `generer-propositions-solo-forge.mjs` (octet pour octet) et recopiés depuis `propositions/` ; catalogue `src/data/forge/forgeAssets.ts` repris TEL QUEL du pack (règle du projet). Premier essai par copie brute : 2 suites rouges (reproductibilité) — la procédure canonique est OBLIGATOIRE.
+
+**Effet sur le chantier Souhaits** : `BoutonSousMenu` affiche désormais l'**icône de la charte** pour « Souhaits » — le placeholder texte (décision §6.1) est remplacé automatiquement, SANS aucun changement de câblage, comme prévu par la spec.
+
+**Vérifié** : tsc 0 ; batterie **71/71 suites (1414/1414)** (dont `reproductibilite-visuels` 7/7 et `visuels` 20/20) ; build OK. Propagé sur `draft-souhaits` (PR #55 à jour).
+
+---
+
 ## 02/12/2026 (suite 9) — SOUHAITS, LOT 4 : export infographique — CHANTIER COMPLET
 
 **Export infographique** (spec §3.5, décision du 02/12 : « on garde l'architecture, on adapte la mise en page ») :
