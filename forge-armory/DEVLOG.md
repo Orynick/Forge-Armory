@@ -4,8 +4,6 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
-<<<<<<< HEAD
-=======
 ## 02/12/2026 (suite 11) — SOUHAITS : retour d'aperçu de l'utilisateur traité (4 décisions)
 
 **Retour (aperçu de la PR #55)** : « le bouton Souhaits n'est pas correctement affiché (on voit le texte) + apparaît sur 2 lignes ; 3 colonnes (décision) ; les perks affichées comme dans Mon build / Inventaire, l'icône pas le numéro de hash ; possibilité d'ajouter plusieurs armes avec des perks différentes, avec une vérif de doublons ».
@@ -61,6 +59,9 @@ Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`
 **Bandeau cache web étendu** (décision du 02/12) : le texte couvre désormais « builds **ET liste de Souhaits** » (`lib/avertissementCacheWeb.ts`) ; contrôle ajouté (suite 12/12).
 
 **Vérifié** : tsc 0 ; batterie **70/70 suites (1393/1393)** ; build OK. **Reste du lot 3 (partie 2)** : flux d'ajout (fiche Détails → « ★ Ajouter aux Souhaits ») + réglage des perks visées dans l'onglet.
+## 02/12/2026 (suite 12) — CORRECTIF bloc Connexion (PR #56, merge 66c8e6b) : retour d'aperçu de l'utilisateur, capture annotée
+
+**Retour (capture annotée, flèches)** : après le merge des encarts à équerres (PR #53), la disposition **deux colonnes** du bloc Connexion — décision du 21/10 : boutons « Carrière » / « Accomplissements » **entre le titre et le statut**, à côté du statut — avait été perdue : les boutons étaient empilés sous tout le corps de l'encart, et le statut paraissait désolidarisé. **Correctif** (`DashboardPage.tsx`, additif, 5 lignes) : le corps de l'encart redevient deux colonnes (gauche : statut + compte + boutons de connexion ; droite : Carrière/Accomplissements), repli une colonne sur écran étroit. **Vérifié** : CI SUCCESS/MERGEABLE, tsc 0, batterie 69/69 (1365/1365), build OK ; mergé sur `main` (66c8e6b), branche supprimée. NB consigné : l'utilisateur cherchait aussi les modifs Souhaits — elles vivent sur la PR #55 (`draft-souhaits`), pas encore mergée sur `main`.
 
 ---
 
@@ -78,7 +79,6 @@ Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`
 
 ---
 
->>>>>>> origin/main
 ## 02/12/2026 (suite 5) — NOUVEL ITEM TODO §32 : filtre « Ensemble d'armure » (Inventaire + Coffre)
 
 **Demande de l'utilisateur (02/12/2026)** : filtrer les armures par nom d'ensemble (set Armor 3.0) via un menu déroulant — « toutes les armures d'un ensemble précis, sans taper dans la barre de recherche ». **Constat vérifié** : le filtre existe DÉJÀ en Collection (armures) et en Forge des armures ; le manque réel est l'**Inventaire du Build Analyzer et le Coffre**. Conception consignée au TODO §32 : nom d'ensemble lu depuis le Manifest (`obtenirBonusSet`, mécanisme du catalogue des armures), déroulant à côté des filtres existants, armures uniquement, chantier léger. **Aucun code** (spec courte à la livraison, Article VI) — le chantier Souhaits (§29) reste prioritaire, lot 3 en cours.
