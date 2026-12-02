@@ -6,6 +6,20 @@ Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`
 
 <<<<<<< HEAD
 =======
+## 02/12/2026 (suite 11) — SOUHAITS : retour d'aperçu de l'utilisateur traité (4 décisions)
+
+**Retour (aperçu de la PR #55)** : « le bouton Souhaits n'est pas correctement affiché (on voit le texte) + apparaît sur 2 lignes ; 3 colonnes (décision) ; les perks affichées comme dans Mon build / Inventaire, l'icône pas le numéro de hash ; possibilité d'ajouter plusieurs armes avec des perks différentes, avec une vérif de doublons ».
+
+**Traité** :
+1. **Bouton** : l'aperçu datait d'avant l'intégration du pack v15 (l'icône `selecteur.souhaits.*` est désormais dans le catalogue ET sur la branche — repli texte seulement si l'asset manque). La rangée des **SIX boutons sur UNE ligne** : `HAUTEUR_BOUTONS_BARRE` devient une formule calculée (6 × hauteur × 4316/1024 + espacements ≤ cadre, calquée sur `--hauteur-logo-titre`), plafond 2,2rem, repli par enveloppement sur écran étroit. Règle `TAILLE-DES-BOUTONS.md` respectée (hauteur seule) ;
+2. **3 colonnes** par défaut (décision de l'utilisateur) ;
+3. **Perks comme Mon build / Inventaire** : le composant `ColonnesPerks` (ICÔNES) est utilisé dans les cartes, colonnes construites EXACTEMENT comme la fenêtre Détails (`obtenirOptionsToutesColonnes` + `ordonnerColonnesPourAffichage` + `apparierPerksAmeliores`), la perk visée passée comme « équipée » (même surlignage) ; repli texte sans Manifest ; badges §3.6 (✔ trouvée quelque part) conservés ; plus AUCUN numéro de hash affiché ;
+4. **Doublons PAR ROLL** : la même arme peut être souhaitée avec des rolls DIFFÉRENTS (PvP + PvE) — nouveau helper `memesPerks` ; `ajouterSouhait` refuse seulement le même modèle + le même roll ; la fenêtre Détails montre « ★ Déjà dans les Souhaits (ce roll) » ou « ★ Ajouter ce roll aux Souhaits » selon le cas.
+
+**Vérifié** : tsc 0 ; batterie **71/71 suites (1417/1417)** (souhaits 30/30 avec les nouveaux contrôles par roll, cablage-forge 37/37 avec la hauteur recalculée) ; build OK.
+
+---
+
 ## 02/12/2026 (suite 10) — PACK v15 DES ASSETS INTÉGRÉ (bouton « Souhaits » de la charte)
 
 **Contexte** : commit direct de l'utilisateur sur `main` (9dd2087, « MàJ assets », 21:48) — pack v15 dans `ressources-installateur/forge-armory/app-assets/` (dont **le bouton « Souhaits » du sélecteur**, `selecteur.souhaits.repos/.selectionne`). Incident de parcours (consigné) : la branche LOCALE `draft-souhaits` avait été remise à un état périmé du 18/11 (par l'autre session) ; un merge a donc fast-forwardé vers `main` sans les commits Souhaits — **aucune perte** (tout était sur `origin/draft-souhaits`), réaligné par `reset --hard origin/draft-souhaits` puis merge propre.

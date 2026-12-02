@@ -32,9 +32,12 @@ const { s } = fauxStockage();
 ok("liste vide au départ", listerSouhaits(s).length === 0);
 ok("ajout ok", ajouterSouhait(wish, s).ok);
 ok("le souhait ajouté est relu tel quel (nom, catégorie, perks)", (() => { const l = listerSouhaits(s); return l.length === 1 && l[0].nomArme === "Arme X" && l[0].categorie === "energie" && l[0].perksVisées[6] === Z.A; })());
-ok("doublon REFUSÉ (même modèle d'arme)", ajouterSouhait(souhait("Arme X", 555, "energie", { 6: Z.B }), s).ok === false);
-ok("modification ok (perks visées changées)", (() => { const id = listerSouhaits(s)[0].id; const r = modifierSouhait(id, { perksVisées: { 6: Z.B, 7: Z.A } }, s); return r.ok && listerSouhaits(s)[0].perksVisées[6] === Z.B; })());
-ok("suppression ok, liste vide", (() => { const id = listerSouhaits(s)[0].id; return supprimerSouhait(id, s).ok && listerSouhaits(s).length === 0; })());
+ok("doublon REFUSÉ : même modèle + EXACTEMENT le même roll (décision du 02/12, retour d'aperçu)", ajouterSouhait(wish, s).ok === false);
+ok("même modèle + roll DIFFÉRENT : AUTORISÉ (un roll PvP + un roll PvE)", ajouterSouhait(souhait("Arme X", 555, "energie", { 6: Z.B, 7: Z.A }), s).ok === true && listerSouhaits(s).length === 2);
+ok("la liste contient bien DEUX souhaits de la même arme", listerSouhaits(s).filter((x) => x.hashArme === 555).length === 2);
+ok("modification ok (perks visées changées)", (() => { const id = listerSouhaits(s)[0].id; const r = modifierSouhait(id, { perksVisées: { 6: Z.B, 7: Z.C } }, s); return r.ok && listerSouhaits(s)[0].perksVisées[6] === Z.B; })());
+ok("suppression ok (il reste l'autre roll)", (() => { const id = listerSouhaits(s)[0].id; return supprimerSouhait(id, s).ok && listerSouhaits(s).length === 1; })());
+ok("suppression du second roll : liste vide", (() => { const id = listerSouhaits(s)[0].id; return supprimerSouhait(id, s).ok && listerSouhaits(s).length === 0; })());
 ok("suppression d'un id inconnu = refus", supprimerSouhait("n'existe-pas", s).ok === false);
 ok("corruption localStorage → liste vide, pas d'exception", (() => { s.setItem(CLE_STOCKAGE, "{pas un json"); return listerSouhaits(s).length === 0; })());
 

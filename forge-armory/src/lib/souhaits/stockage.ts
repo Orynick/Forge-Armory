@@ -101,10 +101,19 @@ function nouvelId(): string {
   }
 }
 
-/** FR : ajoute un souhait — REFUS si le modèle y est déjà (pas de doublon : une arme, un souhait ; modifier l'existant plutôt). / EN: adds a wish; refuses duplicates of the same weapon model. */
+/**
+ * FR : ⚠️f CHANGÉ (02/12/2026, retour d'aperçu de l'utilisateur) - deux rolls sont-ils IDENTIQUES ? La vérif de doublon se fait PAR ROLL : la MÊME arme peut être souhaitée PLUSIEURS FOIS si les perks visées diffèrent (un roll PvP + un roll PvE) ; seul le même modèle + le même roll est refusé.
+ * EN: two rolls equal? Duplicates are per ROLL (same model + same perks); the same weapon may appear several times with different target perks.
+ */
+export function memesPerks(a: Record<number, number>, b: Record<number, number>): boolean {
+  const clesA = Object.keys(a).sort(), clesB = Object.keys(b).sort();
+  return clesA.length === clesB.length && clesA.every((c, i) => clesB[i] === c && a[Number(c)] === b[Number(clesB[i])]);
+}
+
+/** FR : ajoute un souhait — REFUS seulement si le MÊME MODÈLE y est déjà avec EXACTEMENT le même roll (décision du 02/12 : même arme + rolls différents = autorisé, ex. PvP + PvE). / EN: adds a wish; refuses only the exact same roll of the same model. */
 export function ajouterSouhait(infos: Omit<Souhait, "id" | "ajouteLe">, storage: StockageSimple | null = stockageParDefaut()): { ok: boolean; erreur?: string } {
   const souhaits = listerSouhaits(storage);
-  if (souhaits.some((s) => s.hashArme === infos.hashArme)) return { ok: false, erreur: "Cette arme est déjà dans vos Souhaits." };
+  if (souhaits.some((s) => s.hashArme === infos.hashArme && memesPerks(s.perksVisées, infos.perksVisées))) return { ok: false, erreur: "Cette arme est déjà dans vos Souhaits avec exactement ce roll." };
   return ecrire([...souhaits, { ...infos, id: nouvelId(), ajouteLe: new Date().toISOString() }], storage);
 }
 

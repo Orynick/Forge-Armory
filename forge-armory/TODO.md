@@ -915,7 +915,19 @@ source, possession avec ★ sur l'emplacement complet. Boutons JPEG/PNG/PDF dans
 la barre d'outils (pont `exporterFiche` du logiciel installé, masqués sans le
 pont — même règle que les builds). Suite export-souhaits.test.ts 21/21.
 tsc 0, batterie 71/71 (1414/1414), build OK.
-**CHANTIER COMPLET** → PR + aperçu utilisateur (décision colonnes 2/3 à l'aperçu).
+**CHANTIER COMPLET** → PR #55.
+
+📝 **RETOUR D'APERÇU du 02/12/2026 (utilisateur) — décisions prises** :
+1. **Colonnes : 3** (décision tranchée) ;
+2. **Perks affichées comme dans « Mon build » / « Inventaire »** : le composant
+   `ColonnesPerks` (ICÔNES des perks, pas de numéro de hash) ;
+3. **Plusieurs souhaits pour la MÊME arme** si les perks visées DIFFÈRENT
+   (ex. un roll PvP + un roll PvE) : la vérif de doublon se fait PAR ROLL
+   (même arme + même roll = refusé ; même arme + roll différent = ajouté) ;
+4. **Bouton « Souhaits »** : l'icône v15 de la charte remplace le texte
+   (l'aperçu data d'avant l'intégration du pack) ; la rangée des SIX boutons
+   passe sur UNE ligne (hauteur commune recalculée pour 6 boutons de ratio
+   4316/1024, règle TAILLE-DES-BOUTONS.md respectée : hauteur seule).
 
 🛰️ **Piste À LONG TERME (idée utilisateur du 02/12/2026 — QUAND j'aurai un
 serveur)** — à ne pas reproposer sans raison (infra serveur requise) :
