@@ -487,7 +487,8 @@ export default function DashboardPage() {
         <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#b7b3a8", display: "flex", alignItems: "center", gap: "0.45rem" }}>
           {/* FR : ⚠️ FUSION main (pack v21) : la pastille d’état du bloc Connexion est reprise DANS le corps du BlocRepliable (première ligne), devant le texte. */}
           <PastilleConnexion etat={sessionExpiree ? "exp" : connecte ? "on" : "repos"} />
-          {connecte ? "✅ connecté" : "◯ non connecté"}
+          {/* FR : ⚠️ CHANGÉ (02/12/2026, retour d'aperçu de l'utilisateur : « il y a doublon pour l'indicateur de connexion — enlève celui qui est en texte, garde celui qui est en image avec le cristal ») - le TEXTE disparaît de l'affichage (la pastille cristal suffit) mais reste pour les LECTEURS D'ÉCRAN (texte masqué visuellement, même technique que ColonnesPerks). / EN: the duplicate TEXT indicator is visually gone; kept for screen readers only. */}
+          <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{connecte ? "connecté" : "non connecté"}</span>
         </p>
         {!connecte && (
           <p style={{ margin: "0 0 0.5rem" }}>Cliquez pour vous connecter — vous serez redirigé vers bungie.net.</p>

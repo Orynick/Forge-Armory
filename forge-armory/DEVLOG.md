@@ -4,6 +4,19 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
+## 02/12/2026 (suite 13) — 2e retour d'aperçu traité (bloc Connexion + cartes Souhaits) ; incident de push consigné
+
+**Incident (consigné, cause de l'aller-retour précédent)** : les commits postérieurs au LOT 4 (intégration pack v15, retour d'aperçu n°1, icônes d'arme, propagation Connexion) étaient restés EN LOCAL — les `git push` n'avaient pas atteint la télécommande, et le ZIP de l'utilisateur correspondait donc à l'état `59eef78`. Poussés dans `59eef78..e3cd2b3` (PR #55 CI verte). Méthode notée : vérifier `headRefOid` de la PR avant d'annoncer un push.
+
+**Retour n°2 (aperçu de `e3cd2b3`) traité** :
+1. **Bloc Connexion** : doublon de l'indicateur — le TEXTE (« ✅ connecté ») disparaît de l'affichage (la pastille cristal reste seule), mais est conservé MASQUÉ VISUELLEMENT pour les lecteurs d'écran ;
+2. **Bouton Souhaits : validé** (« ok pour le bouton ») ;
+3. **Cartes Souhaits** : uniquement les **perks visées sélectionnées** (plus la totalité des colonnes avec toutes leurs options) ; affichage en **ICÔNES de perks** (du Manifest, mêmes icônes que la fenêtre Détails, version améliorée ▲ et son icône si présente), **noms + descriptions en INFO-BULLES** et pour les lecteurs d'écran (texte masqué) ; repli nom en texte si l'icône manque ou sans Manifest ; badges §3.6 (✔ obtenue quelque part, cadre teinté) et ✕ de retrait rapide conservés. Le composant ColonnesPerks n'est plus utilisé dans la vue (seul son type).
+
+**Vérifié** : tsc 0 ; batterie **71/71 suites (1417/1417)** ; build OK.
+
+---
+
 ## 02/12/2026 (suite 11) — SOUHAITS : retour d'aperçu de l'utilisateur traité (4 décisions)
 
 **Retour (aperçu de la PR #55)** : « le bouton Souhaits n'est pas correctement affiché (on voit le texte) + apparaît sur 2 lignes ; 3 colonnes (décision) ; les perks affichées comme dans Mon build / Inventaire, l'icône pas le numéro de hash ; possibilité d'ajouter plusieurs armes avec des perks différentes, avec une vérif de doublons ».

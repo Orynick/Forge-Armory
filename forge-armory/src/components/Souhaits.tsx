@@ -11,7 +11,7 @@ import { souhaitsVersHtml, type EntreeSouhaitExport, type SectionSouhaitsExport 
 import { obtenirOptionsToutesColonnes } from "../lib/manifest/doctrine";
 import { ordonnerColonnesPourAffichage } from "../lib/manifest/colonnesArme";   // FR : AJOUT (02/12/2026, retour d’aperçu) - même ordre de colonnes que la fenêtre Détails.
 import { apparierPerksAmeliores, typeEstAmeliore, type OptionJumelee } from "../lib/manifest/perksAmeliores";
-import ColonnesPerks, { type ColonneAffichee } from "./ColonnesPerks";
+import { type ColonneAffichee } from "./ColonnesPerks";   // FR : CHANGÉ (02/12/2026, 2e retour d’aperçu : « uniquement les perks visées, en icônes ») - seul le TYPE reste utilisé.
 import IconesArme from "./IconesArme";   // FR : AJOUT (02/12/2026, retour d’utilisateur) - icônes d’élément, type d’arme, munitions, anti-champion sur les cartes.   // FR : AJOUT (02/12/2026, retour d’aperçu) - les perks des souhaits s’affichent comme dans Mon build / Inventaire (ICÔNES, jamais de numéro de hash).
 import { urlIcone } from "../lib/manifest/search";   // FR : AJOUT (02/12/2026, lot 4) - URL de l’icône du modèle (https://www.bungie.net/...).   // FR : AJOUT (02/12/2026, lot 3 partie 2) - options de perks PAR COLONNE du modele (meme source que la fenetre Details).
 import { GearPiece } from "../types/build";
@@ -242,19 +242,28 @@ export default function Souhaits({ membership, db }: Props) {
                   </div>
 
                   {/* FR : perks visées + badge ✔ quand la perk se trouve sur un exemplaire possédé (§3.6.1). / EN: wished perks with the found badge. */}
-                  {/* FR : CHANGÉ (02/12/2026, retour d’aperçu : « on affiche les mêmes perks que dans Mon build / Inventaire, l’icône pas le numéro de hash ») - composant ColonnesPerks (ICÔNES, perk visée surlignée comme « équipée », même construction que la fenêtre Détails) ; repli texte sans Manifest. / EN: ColonnesPerks icons like Mon build; text fallback without the Manifest. */}
-                  {(colonnesParSouhait[souhait.id]?.length ?? 0) > 0 ? (
-                    <div data-perks-souhait="" style={{ margin: "0.4rem 0" }}><ColonnesPerks colonnes={colonnesParSouhait[souhait.id]} /></div>
-                  ) : (
-                    <ul style={{ listStyle: "none", padding: 0, margin: "0.4rem 0", display: "flex", flexWrap: "wrap", gap: "0.3rem 0.7rem" }}>
-                    {Object.entries(souhait.perksVisées).map(([colonne, hash]) => (
-                      <li key={colonne} style={{ fontSize: "0.78rem", color: rapprochement.perksTrouvées[Number(colonne)] ? "#8ff3ff" : "#b7b3a8", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
-                        {rapprochement.perksTrouvées[Number(colonne)] ? "✔ " : "◯ "}{nomPerk(db, hash as number)}
-                        {/* FR : AJOUT (02/12/2026, lot 3 partie 2) - retrait rapide d’une perk visee. / EN: quick removal. */}
-                        <button data-retirer-perk={souhait.id} onClick={() => changerPerkVisee(souhait, Number(colonne), "")} title="Ne plus viser cette perk" style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "0.7rem", padding: 0 }}>✕</button>
-                      </li>
-                    ))}
-                    </ul>
+                  {/* FR : CHANGÉ (02/12/2026, 2e retour d'aperçu : « affiche uniquement les perks utiles sélectionnés pour la liste de souhaits » + « je veux afficher les ICÔNES des perks, les noms en info-bulles ») - SEULEMENT les perks visées, en ICÔNES (du Manifest, mêmes icônes que la fenêtre Détails) ; nom + description en INFO-BULLE (title) et pour les lecteurs d'écran (texte masqué visuellement) ; repli nom en texte si l'icône manque ou sans Manifest ; badge §3.6 (✔ obtenue quelque part) et ✕ de retrait rapide conservés. / EN: only the wished perks, as ICONS; names in tooltips. */}
+                  {Object.keys(souhait.perksVisées).length > 0 && (
+                    <div data-perks-souhait="" style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem 0.45rem", margin: "0.4rem 0" }}>
+                      {Object.entries(souhait.perksVisées).map(([colonne, hash]) => {
+                        const c = Number(colonne);
+                        const item = (colonnesParSouhait[souhait.id] ?? []).find((x) => x.col.socketIndex === c)?.items.find((i) => i.option.hash === hash);
+                        const opt = item?.option;
+                        const ameliore = item?.ameliore;
+                        const trouvee = rapprochement.perksTrouvées[c] === true;
+                        const nom = opt?.nom ?? nomPerk(db, hash as number);
+                        const bulle = `${nom}${opt?.description ? `\n${opt.description}` : ""}${ameliore ? `\n\nVersion améliorée${item?.incertain ? " (probable)" : ""} :\n${ameliore.description ?? ""}` : ""}${trouvee ? "\n\n✔ obtenue sur un de vos exemplaires" : ""}`;
+                        return (
+                          <span key={colonne} data-perk-visee={hash} title={bulle} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", padding: "0.15rem 0.4rem", border: `1px solid ${trouvee ? "#2f5f6b" : "#2a2e38"}`, borderRadius: 8, background: trouvee ? "#10222b" : "transparent" }}>
+                            {trouvee && <span aria-hidden="true" style={{ color: "#8ff3ff", fontSize: "0.72rem" }}>✔</span>}
+                            {(ameliore?.icone ?? opt?.icone) ? <img src={ameliore?.icone ?? opt?.icone} alt="" width={20} height={20} draggable={false} /> : <span style={{ fontSize: "0.75rem", color: trouvee ? "#8ff3ff" : "#b7b3a8" }}>{nom}</span>}
+                            <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{nom}{trouvee ? " (obtenue sur un exemplaire possédé)" : ""}</span>
+                            {ameliore && <span aria-hidden="true" style={{ color: "#e8c547", fontSize: "0.65rem" }}>▲</span>}
+                            <button data-retirer-perk={souhait.id} onClick={() => changerPerkVisee(souhait, c, "")} title="Ne plus viser cette perk" style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "0.7rem", padding: 0 }}>✕</button>
+                          </span>
+                        );
+                      })}
+                    </div>
                   )}
 
                   {souhait.pièceMaîtresse && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.3rem" }}>Pièce maîtresse souhaitée : {souhait.pièceMaîtresse}</p>}
