@@ -4,6 +4,19 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
+## 02/12/2026 (suite 14) — SOUHAITS, 3e retour d'aperçu : carte CALQUÉE sur Inventaire/Mon Build/Collection
+
+**Retour de l'utilisateur (reformulation, capture à l'appui)** : « la présentation doit être calquée sur ce qu'on a fait dans Inventaire, Mon Build, etc. — positionnement des icônes ET type d'icônes ; vérifie le code de ces sections et reprends » ; la capture montrait encore des « perk 12345 ».
+
+**Réalisé (copie conforme, plus de rendu maison)** :
+- **Carte** : `VignetteArme` (LE composant de l'Inventaire : icône 44 px, filigrane de saison via db/itemHash) + nom en bloc + `IconesArme` SOUS le nom (les quatre icônes type/élément/munitions/anti-champion) — exactement la carte Collection/Inventaire ; ✕ de retrait en haut à droite ;
+- **Perks** : dessinées par le composant PARTAGÉ `ColonnesPerks` (mêmes puces icône + nom + info-bulles que la fenêtre Détails/Collection/Inventaire — plus AUCUN rendu maison, donc plus aucun « perk hash » : les options viennent du même résolveur, avec `toutesSources` pour les façonnées et `equipesParColonne` qui GARANTIT la présence des perks visées même absentes des listes du Manifest), chaque colonne **FILTRÉE aux seules perks visées** (base ou version améliorée ▲) ;
+- le §3.6 par-perk (✔ obtenue quelque part) n'est plus marqué sur les puces (le composant partagé ne le porte pas) : l'info reste portée par la ligne de possession et le ★ complet ; à re-voir à l'aperçu si l'utilisateur veut une marque par puce.
+
+**Vérifié** : tsc 0 ; batterie **71/71 suites (1417/1417)** ; build OK.
+
+---
+
 ## 02/12/2026 (suite 13) — 2e retour d'aperçu traité (bloc Connexion + cartes Souhaits) ; incident de push consigné
 
 **Incident (consigné, cause de l'aller-retour précédent)** : les commits postérieurs au LOT 4 (intégration pack v15, retour d'aperçu n°1, icônes d'arme, propagation Connexion) étaient restés EN LOCAL — les `git push` n'avaient pas atteint la télécommande, et le ZIP de l'utilisateur correspondait donc à l'état `59eef78`. Poussés dans `59eef78..e3cd2b3` (PR #55 CI verte). Méthode notée : vérifier `headRefOid` de la PR avant d'annoncer un push.

@@ -11,8 +11,9 @@ import { souhaitsVersHtml, type EntreeSouhaitExport, type SectionSouhaitsExport 
 import { obtenirOptionsToutesColonnes } from "../lib/manifest/doctrine";
 import { ordonnerColonnesPourAffichage } from "../lib/manifest/colonnesArme";   // FR : AJOUT (02/12/2026, retour d’aperçu) - même ordre de colonnes que la fenêtre Détails.
 import { apparierPerksAmeliores, typeEstAmeliore, type OptionJumelee } from "../lib/manifest/perksAmeliores";
-import { type ColonneAffichee } from "./ColonnesPerks";   // FR : CHANGÉ (02/12/2026, 2e retour d’aperçu : « uniquement les perks visées, en icônes ») - seul le TYPE reste utilisé.
-import IconesArme from "./IconesArme";   // FR : AJOUT (02/12/2026, retour d’utilisateur) - icônes d’élément, type d’arme, munitions, anti-champion sur les cartes.   // FR : AJOUT (02/12/2026, retour d’aperçu) - les perks des souhaits s’affichent comme dans Mon build / Inventaire (ICÔNES, jamais de numéro de hash).
+import ColonnesPerks, { type ColonneAffichee } from "./ColonnesPerks";   // FR : CHANGÉ (02/12/2026, 3e retour : « présentation CALQUÉE sur Inventaire / Mon Build ») - le composant PARTAGÉ dessine les perks (mêmes puces icône+nom que partout).   // FR : CHANGÉ (02/12/2026, 2e retour d’aperçu : « uniquement les perks visées, en icônes ») - seul le TYPE reste utilisé.
+import IconesArme from "./IconesArme";
+import VignetteArme from "./VignetteArme";   // FR : AJOUT (02/12/2026, 3e retour) - vignette de l'arme, MÊME composant que la vue Inventaire.   // FR : AJOUT (02/12/2026, retour d’utilisateur) - icônes d’élément, type d’arme, munitions, anti-champion sur les cartes.   // FR : AJOUT (02/12/2026, retour d’aperçu) - les perks des souhaits s’affichent comme dans Mon build / Inventaire (ICÔNES, jamais de numéro de hash).
 import { urlIcone } from "../lib/manifest/search";   // FR : AJOUT (02/12/2026, lot 4) - URL de l’icône du modèle (https://www.bungie.net/...).   // FR : AJOUT (02/12/2026, lot 3 partie 2) - options de perks PAR COLONNE du modele (meme source que la fenetre Details).
 import { GearPiece } from "../types/build";
 import { LIBELLES_CATEGORIE, classerSouhaits, emplacementsPossedes, EVENEMENT_SOUHAITS_MODIFIES, exporterSouhaits, importerSouhaits, listerSouhaits, modifierSouhait, rapprocherInventaire, supprimerSouhait, type ExemplairePossede, type Souhait } from "../lib/souhaits/stockage";
@@ -94,12 +95,21 @@ export default function Souhaits({ membership, db }: Props) {
 
   const groupes = useMemo(() => classerSouhaits(souhaits), [souhaits]);
   // FR : AJOUT (02/12/2026, retour d’aperçu : mêmes perks que Mon build / Inventaire) - colonnes PAR souhait, construites EXACTEMENT comme la fenêtre Détails (obtenirOptionsToutesColonnes + ordonnerColonnesPourAffichage + apparierPerksAmeliores) ; la perk VISÉE est passée comme « équipée » (equipesParColonne) pour le même surlignage que Mon build. / EN: per-wish perk columns like the Details window; the wished perk is marked equipped.
-  // FR : AJOUT (02/12/2026, retour d'utilisateur) - type LISIBLE de chaque arme souhaitée (« Fusil à impulsion »...), pour la ligne d'icônes de la carte. / EN: each wished weapon's readable type, for the card's icon line.
-  const typesParHash = useMemo((): Record<number, string> => {
-    const m: Record<number, string> = {};
+  const infosArmeParHash = useMemo((): Record<number, { type: string; icone?: string; rarete?: string; estExotique: boolean }> => {
+    const m: Record<number, { type: string; icone?: string; rarete?: string; estExotique: boolean }> = {};
     if (!db) return m;
     for (const sw of souhaits) {
-      try { m[sw.hashArme] = obtenirDefinition<{ itemTypeDisplayName?: string }>(db, 'DestinyInventoryItemDefinition', sw.hashArme)?.itemTypeDisplayName ?? ''; } catch { /* pas de type */ }
+      if (m[sw.hashArme]) continue;
+      try {
+        const def = obtenirDefinition<{ displayProperties?: { icon?: string; name?: string }; itemTypeDisplayName?: string; inventory?: { tierType?: number } }>(db, 'DestinyInventoryItemDefinition', sw.hashArme);
+        const tier = def?.inventory?.tierType;
+        m[sw.hashArme] = {
+          type: def?.itemTypeDisplayName ?? '',
+          icone: urlIcone(def?.displayProperties?.icon),
+          rarete: tier !== undefined ? obtenirDefinition<{ displayProperties?: { name?: string } }>(db, 'DestinyItemTierTypeDefinition', tier)?.displayProperties?.name : undefined,
+          estExotique: tier === 6,
+        };
+      } catch { /* pas d'infos : carte sans vignette */ }
     }
     return m;
   }, [souhaits, db]);
@@ -110,7 +120,13 @@ export default function Souhaits({ membership, db }: Props) {
       try {
         const equipes = Object.entries(sw.perksVisées).map(([c, h]) => ({ socketIndex: Number(c), hash: h }));
         const colonnes = ordonnerColonnesPourAffichage(obtenirOptionsToutesColonnes(db, sw.hashArme, [], { toutesSources: true, equipesParColonne: equipes }));   // FR : CORRIGÉ (02/12/2026, retour « je vois les numéros des hash ») - toutesSources : les perks façonnées manquaient à la liste, le souhait ne résolvait plus son option → repli « perk 12345 ».
-        map[sw.id] = colonnes.map((col) => ({ col, items: col.masquee ? col.options.map((option): OptionJumelee<OptionSocket> => ({ option })) : apparierPerksAmeliores(col.options, (o) => typeEstAmeliore(db, o.hash)) }));
+// FR : CHANGÉ (02/12/2026, 3e retour : « affiche uniquement les perks utiles sélectionnées » + « présentation calquée ») - chaque colonne est FILTRÉE aux seules options VISÉES (la base OU sa version améliorée) ; les puces restent dessinées par le composant PARTAGÉ ColonnesPerks, comme dans Inventaire/Mon Build/Collection.
+        const visées = new Set(Object.values(sw.perksVisées));
+        map[sw.id] = colonnes.map((col) => {
+          const appariees = col.masquee ? col.options.map((option): OptionJumelee<OptionSocket> => ({ option })) : apparierPerksAmeliores(col.options, (o) => typeEstAmeliore(db, o.hash));
+          const items = appariees.filter((i) => visées.has(i.option.hash) || (i.ameliore !== undefined && visées.has(i.ameliore.hash)));
+          return items.length > 0 ? { col, items } : null;
+        }).filter((x): x is ColonneAffichee => x !== null);
       } catch { /* FR : Manifest illisible pour ce modèle : pas de colonnes, la carte garde le repli texte. */ }
     }
     return map;
@@ -228,43 +244,24 @@ export default function Souhaits({ membership, db }: Props) {
               const emplacements = emplacementsPossedes(exemplaires);
               return (
                 <article key={souhait.id} data-carte-souhait="" style={{ border: "1px solid #2a2e38", borderRadius: 8, padding: "0.6rem 0.7rem", background: "#161922" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "0.5rem" }}>
-                    <strong style={{ fontSize: "0.9rem", color: "#e8ebef" }}>{souhait.nomArme}</strong>
-                    {/* FR : AJOUT (02/12/2026, retour d'utilisateur : « on affiche aussi les icônes d'élément, de type d'arme, de munition, etc. ») - le MÊME composant que la fenêtre Détails (type, élément, munitions, anti-champion), lu du Manifest ; masqué sans Manifest. / EN: the same icon line as the Details window; hidden without the Manifest. */}
-                    {db && <span data-icones-souhait="" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", marginLeft: "0.45rem" }}>
-                      <IconesArme db={db} itemHash={souhait.hashArme} type={typesParHash[souhait.hashArme]} slot={souhait.categorie} tailleType={24} taille={16} texteAccessible={[typesParHash[souhait.hashArme], LIBELLES_CATEGORIE[souhait.categorie]].filter(Boolean).join(", ")} />
-                    </span>}
-                    <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits"
-                            onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }}
-                            style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "0.8rem" }}>
+                  {/* FR : ⚠️f CHANGÉ (02/12/2026, 3e retour d'aperçu : « la présentation doit être CALQUÉE sur ce qu'on a fait dans Inventaire, Mon Build, etc. — positionnement des icônes ET type d'icônes ») - carte façon Collection/Inventaire : VIGNETTE de l'arme (même composant VignetteArme que l'Inventaire, filigrane de saison, bordure de rareté), nom en bloc, IconesArme SOUS le nom ; perks dessinées par le composant PARTAGÉ ColonnesPerks (mêmes puces icône + nom que partout, noms en info-bulles), FILTRÉES aux seules perks visées. / EN: the card is a carbon copy of the Collection/Inventory presentation. */}
+                  <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
+                    <span style={{ position: "relative", display: "block", flexShrink: 0 }}>
+                      <VignetteArme icone={infosArmeParHash[souhait.hashArme]?.icone} taille={44} reserverPlace db={db} itemHash={souhait.hashArme} />
+                    </span>
+                    <span style={{ minWidth: 0, flex: 1 }}>
+                      <strong style={{ display: "block", fontSize: "0.85rem", color: "#e8e6df" }}>{souhait.nomArme}</strong>
+                      <IconesArme db={db} itemHash={souhait.hashArme} type={infosArmeParHash[souhait.hashArme]?.type} slot={souhait.categorie} texteAccessible={[infosArmeParHash[souhait.hashArme]?.type, LIBELLES_CATEGORIE[souhait.categorie]].filter(Boolean).join(", ")} />
+                    </span>
+                    <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits" onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }} style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "0.8rem", alignSelf: "flex-start" }}>
                       ✕
                     </button>
                   </div>
 
-                  {/* FR : perks visées + badge ✔ quand la perk se trouve sur un exemplaire possédé (§3.6.1). / EN: wished perks with the found badge. */}
-                  {/* FR : CHANGÉ (02/12/2026, 2e retour d'aperçu : « affiche uniquement les perks utiles sélectionnés pour la liste de souhaits » + « je veux afficher les ICÔNES des perks, les noms en info-bulles ») - SEULEMENT les perks visées, en ICÔNES (du Manifest, mêmes icônes que la fenêtre Détails) ; nom + description en INFO-BULLE (title) et pour les lecteurs d'écran (texte masqué visuellement) ; repli nom en texte si l'icône manque ou sans Manifest ; badge §3.6 (✔ obtenue quelque part) et ✕ de retrait rapide conservés. / EN: only the wished perks, as ICONS; names in tooltips. */}
-                  {Object.keys(souhait.perksVisées).length > 0 && (
-                    <div data-perks-souhait="" style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem 0.45rem", margin: "0.4rem 0" }}>
-                      {Object.entries(souhait.perksVisées).map(([colonne, hash]) => {
-                        const c = Number(colonne);
-                        const item = (colonnesParSouhait[souhait.id] ?? []).find((x) => x.col.socketIndex === c)?.items.find((i) => i.option.hash === hash || i.ameliore?.hash === hash);
-                        const estAmelioree = item?.ameliore?.hash === hash;
-                        const opt = item?.option;
-                        const ameliore = item?.ameliore;
-                        const trouvee = rapprochement.perksTrouvées[c] === true;
-                        const source = estAmelioree && item?.ameliore ? item.ameliore : opt;   // FR : CORRIGÉ (02/12) - la version AMÉLIORÉE visée donne son nom/son icône, pas la base.
-                        const nom = source?.nom ?? opt?.nom ?? nomPerk(db, hash as number);
-                        const bulle = `${nom}${opt?.description ? `\n${opt.description}` : ""}${ameliore ? `\n\nVersion améliorée${item?.incertain ? " (probable)" : ""} :\n${ameliore.description ?? ""}` : ""}${trouvee ? "\n\n✔ obtenue sur un de vos exemplaires" : ""}`;
-                        return (
-                          <span key={colonne} data-perk-visee={hash} title={bulle} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", padding: "0.15rem 0.4rem", border: `1px solid ${trouvee ? "#2f5f6b" : "#2a2e38"}`, borderRadius: 8, background: trouvee ? "#10222b" : "transparent" }}>
-                            {trouvee && <span aria-hidden="true" style={{ color: "#8ff3ff", fontSize: "0.72rem" }}>✔</span>}
-                            {(source?.icone ?? opt?.icone) ? <img src={source?.icone ?? opt?.icone} alt="" width={20} height={20} draggable={false} /> : <span style={{ fontSize: "0.75rem", color: trouvee ? "#8ff3ff" : "#b7b3a8" }}>{nom}</span>}
-                            <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{nom}{trouvee ? " (obtenue sur un exemplaire possédé)" : ""}</span>
-                            {ameliore && <span aria-hidden="true" style={{ color: "#e8c547", fontSize: "0.65rem" }}>▲</span>}
-                            <button data-retirer-perk={souhait.id} onClick={() => changerPerkVisee(souhait, c, "")} title="Ne plus viser cette perk" style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "0.7rem", padding: 0 }}>✕</button>
-                          </span>
-                        );
-                      })}
+                  {/* FR : perks visées uniquement, dessinées par le composant partagé (ColonnesPerks) — même présentation que la fenêtre Détails/Collection ; badge §3.6 : la possession reste donnée par la ligne ci-dessous. / EN: only the wished perks, drawn by the shared component. */}
+                  {(colonnesParSouhait[souhait.id]?.length ?? 0) > 0 && (
+                    <div data-perks-souhait="" style={{ margin: "0.45rem 0" }}>
+                      <ColonnesPerks colonnes={colonnesParSouhait[souhait.id]} />
                     </div>
                   )}
 
@@ -283,7 +280,6 @@ export default function Souhaits({ membership, db }: Props) {
                         </span>}
                   </p>
 
-                  {/* FR : AJOUT (02/12/2026, lot 3 partie 2, spec 6.3) - editeur des perks visees : options de CHAQUE colonne du modele depuis le Manifest (obtenirOptionsToutesColonnes, meme source que la fenetre Details). / EN: per-column target-perk editor from the Manifest. */}
                   <div style={{ marginTop: '0.4rem' }}>
                     <button data-editer-souhait={souhait.id} onClick={() => setEditionOuverte(editionOuverte === souhait.id ? null : souhait.id)} style={{ background: 'none', border: 'none', color: '#7aa2f7', cursor: 'pointer', fontSize: '0.75rem', padding: 0 }}>
                       {editionOuverte === souhait.id ? '▾ Masquer les perks visées' : '▸ Régler les perks visées'}
