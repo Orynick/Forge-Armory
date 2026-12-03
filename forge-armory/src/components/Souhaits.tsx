@@ -109,7 +109,7 @@ export default function Souhaits({ membership, db }: Props) {
     for (const sw of souhaits) {
       try {
         const equipes = Object.entries(sw.perksVisées).map(([c, h]) => ({ socketIndex: Number(c), hash: h }));
-        const colonnes = ordonnerColonnesPourAffichage(obtenirOptionsToutesColonnes(db, sw.hashArme, [], { equipesParColonne: equipes }));
+        const colonnes = ordonnerColonnesPourAffichage(obtenirOptionsToutesColonnes(db, sw.hashArme, [], { toutesSources: true, equipesParColonne: equipes }));   // FR : CORRIGÉ (02/12/2026, retour « je vois les numéros des hash ») - toutesSources : les perks façonnées manquaient à la liste, le souhait ne résolvait plus son option → repli « perk 12345 ».
         map[sw.id] = colonnes.map((col) => ({ col, items: col.masquee ? col.options.map((option): OptionJumelee<OptionSocket> => ({ option })) : apparierPerksAmeliores(col.options, (o) => typeEstAmeliore(db, o.hash)) }));
       } catch { /* FR : Manifest illisible pour ce modèle : pas de colonnes, la carte garde le repli texte. */ }
     }
@@ -247,16 +247,18 @@ export default function Souhaits({ membership, db }: Props) {
                     <div data-perks-souhait="" style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem 0.45rem", margin: "0.4rem 0" }}>
                       {Object.entries(souhait.perksVisées).map(([colonne, hash]) => {
                         const c = Number(colonne);
-                        const item = (colonnesParSouhait[souhait.id] ?? []).find((x) => x.col.socketIndex === c)?.items.find((i) => i.option.hash === hash);
+                        const item = (colonnesParSouhait[souhait.id] ?? []).find((x) => x.col.socketIndex === c)?.items.find((i) => i.option.hash === hash || i.ameliore?.hash === hash);
+                        const estAmelioree = item?.ameliore?.hash === hash;
                         const opt = item?.option;
                         const ameliore = item?.ameliore;
                         const trouvee = rapprochement.perksTrouvées[c] === true;
-                        const nom = opt?.nom ?? nomPerk(db, hash as number);
+                        const source = estAmelioree && item?.ameliore ? item.ameliore : opt;   // FR : CORRIGÉ (02/12) - la version AMÉLIORÉE visée donne son nom/son icône, pas la base.
+                        const nom = source?.nom ?? opt?.nom ?? nomPerk(db, hash as number);
                         const bulle = `${nom}${opt?.description ? `\n${opt.description}` : ""}${ameliore ? `\n\nVersion améliorée${item?.incertain ? " (probable)" : ""} :\n${ameliore.description ?? ""}` : ""}${trouvee ? "\n\n✔ obtenue sur un de vos exemplaires" : ""}`;
                         return (
                           <span key={colonne} data-perk-visee={hash} title={bulle} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", padding: "0.15rem 0.4rem", border: `1px solid ${trouvee ? "#2f5f6b" : "#2a2e38"}`, borderRadius: 8, background: trouvee ? "#10222b" : "transparent" }}>
                             {trouvee && <span aria-hidden="true" style={{ color: "#8ff3ff", fontSize: "0.72rem" }}>✔</span>}
-                            {(ameliore?.icone ?? opt?.icone) ? <img src={ameliore?.icone ?? opt?.icone} alt="" width={20} height={20} draggable={false} /> : <span style={{ fontSize: "0.75rem", color: trouvee ? "#8ff3ff" : "#b7b3a8" }}>{nom}</span>}
+                            {(source?.icone ?? opt?.icone) ? <img src={source?.icone ?? opt?.icone} alt="" width={20} height={20} draggable={false} /> : <span style={{ fontSize: "0.75rem", color: trouvee ? "#8ff3ff" : "#b7b3a8" }}>{nom}</span>}
                             <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{nom}{trouvee ? " (obtenue sur un exemplaire possédé)" : ""}</span>
                             {ameliore && <span aria-hidden="true" style={{ color: "#e8c547", fontSize: "0.65rem" }}>▲</span>}
                             <button data-retirer-perk={souhait.id} onClick={() => changerPerkVisee(souhait, c, "")} title="Ne plus viser cette perk" style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "0.7rem", padding: 0 }}>✕</button>
@@ -288,7 +290,7 @@ export default function Souhaits({ membership, db }: Props) {
                     </button>
                     {editionOuverte === souhait.id && (db ? (
                       <div data-editeur-perks='' style={{ display: 'grid', gap: '0.35rem', marginTop: '0.4rem' }}>
-                        {obtenirOptionsToutesColonnes(db, souhait.hashArme).map((colonne) => (
+                        {obtenirOptionsToutesColonnes(db, souhait.hashArme, [], { toutesSources: true }).map((colonne) => (
                           <label key={colonne.socketIndex} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: '#b7b3a8' }}>
                             <span style={{ minWidth: '4.5rem', color: '#7d7a70' }}>Prise {colonne.socketIndex}</span>
                             <select value={souhait.perksVisées[colonne.socketIndex] ?? ''} onChange={(e) => changerPerkVisee(souhait, colonne.socketIndex, e.target.value)} style={{ flex: 1, fontSize: '0.75rem', background: '#0d0f14', color: '#e8e6df', border: '1px solid #3a3f4b', borderRadius: 6, padding: '0.25rem 0.4rem' }}>
