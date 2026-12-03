@@ -261,7 +261,7 @@ export default function Souhaits({ membership, db }: Props) {
                   {/* FR : perks visées uniquement, dessinées par le composant partagé (ColonnesPerks) — même présentation que la fenêtre Détails/Collection ; badge §3.6 : la possession reste donnée par la ligne ci-dessous. / EN: only the wished perks, drawn by the shared component. */}
                   {(colonnesParSouhait[souhait.id]?.length ?? 0) > 0 && (
                     <div data-perks-souhait="" style={{ margin: "0.45rem 0" }}>
-                      <ColonnesPerks colonnes={colonnesParSouhait[souhait.id]} />
+                      <ColonnesPerks colonnes={colonnesParSouhait[souhait.id]} marqueurs={Object.fromEntries(Object.entries(souhait.perksVisées).map(([colonne, hash]) => [Number(colonne), { [hash]: rapprochement.perksTrouvées[Number(colonne)] === true }]))} />   // FR : ⚠️ AJOUT (02/12/2026, retour de l'utilisateur) - marque ✔ par perk visée (§3.6 : trouvée sur un exemplaire possédé).
                     </div>
                   )}
 
