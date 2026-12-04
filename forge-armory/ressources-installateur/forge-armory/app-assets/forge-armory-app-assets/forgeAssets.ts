@@ -1464,6 +1464,42 @@ export const FORGE_ASSETS: readonly ForgeAsset[] = [
   "ratio": 3.083,
   "hauteurMinPx": 40,
   "format": "svg"
+ },
+ {
+  "id": "selecteur.souhaits.repos",
+  "famille": "selecteur",
+  "label": "Souhaits",
+  "etat": "repos",
+  "fichier": "assets/selecteur/bouton-souhaits.svg",
+  "largeur": 4316,
+  "hauteur": 1024,
+  "ratio": 4.2148,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "selecteur.souhaits.selectionne",
+  "famille": "selecteur",
+  "label": "Souhaits",
+  "etat": "selectionne",
+  "fichier": "assets/selecteur/bouton-souhaits-selectionne.svg",
+  "largeur": 4316,
+  "hauteur": 1024,
+  "ratio": 4.2148,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "icones.souhaits",
+  "famille": "icones",
+  "label": "Souhaits",
+  "etat": null,
+  "fichier": "assets/icones/icone-souhaits.svg",
+  "largeur": 1024,
+  "hauteur": 1024,
+  "ratio": 1.0,
+  "hauteurMinPx": 24,
+  "format": "svg"
  }
 ] as const;
 export const forgeAsset = (id: string): ForgeAsset | undefined => FORGE_ASSETS.find((a) => a.id === id);

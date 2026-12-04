@@ -15,6 +15,7 @@ import ColonnesPerks, { ColonneAffichee } from "./ColonnesPerks";
 import SimulationModsArmure from "./SimulationModsArmure";
 import { surlignerVerbesConnus } from "./RenduTextePerk";
 import { obtenirBonusSet, obtenirOptionsToutesColonnes, obtenirSource, obtenirIconesPerksArme } from "../lib/manifest/doctrine";
+import { ajouterSouhait, listerSouhaits, memesPerks, perksEquipéesParColonne, type CategorieArme } from "../lib/souhaits/stockage";   // FR : AJOUT (02/12/2026, TODO §29, lot 3 partie 2, spec VALIDÉE) - bouton Souhaits.
 import type { OptionSocket } from "../lib/manifest/doctrine";
 import { ordonnerColonnesPourAffichage } from "../lib/manifest/colonnesArme";
 import { apparierPerksAmeliores, typeEstAmeliore, OptionJumelee } from "../lib/manifest/perksAmeliores";
@@ -108,6 +109,26 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
     : [LIBELLES_SLOT[ouverte.slot as string], ouverte.classeRequise ? CLASSES[ouverte.classeRequise] : "", ouverte.isExotic ? "Exotique" : ouverte.rarete, LIEUX[ouverte.origine ?? ""], ouverte.equipe ? "équipée" : "", set ? `ensemble « ${set.nomSet} »` : ""];
   const dansBuild = dejaDansBuild || ajoutee;
   const nbSimArme = instance ? nbColonnesSimulees(simulations, instance) : 0;
+  // FR : ⚠️ AJOUT (02/12/2026, TODO §29, lot 3 partie 2, spec §6.3 VALIDÉE) - bouton « ★ Ajouter aux Souhaits » : toute ARME (possédée OU modèle de la Collection). Préremplit les perks visées avec le ROLL ÉQUIPÉ de l'exemplaire inspecté ; modèle non possédé → souhait vide, perks réglées dans l'onglet. Déjà souhaité → le bouton MET À JOUR le roll visé. / EN: the add-to-Souhaits button; prefills the target roll.
+  const [messageSouhait, setMessageSouhait] = useState<string | null>(null);
+  // FR : CHANGÉ (02/12/2026, retour d'aperçu) - la vérif de doublon est PAR ROLL : la même arme peut être souhaitée avec PLUSIEURS rolls (PvP + PvE) ; seul le même modèle + le même roll est déjà là.
+  const rollActuel = perksEquipéesParColonne(ouverte);
+  const memeRollDejaSouhaite = listerSouhaits().some((x) => x.hashArme === ouverte.itemHash && memesPerks(x.perksVisées, rollActuel));
+  const armeDejaSouhaiteeAutreRoll = !memeRollDejaSouhaite && listerSouhaits().some((x) => x.hashArme === ouverte.itemHash);
+  function gererAjouterSouhait() {
+    // FR : ⚠️ CORRIGÉ (02/12/2026, 5e retour d'aperçu : « il reste des numéros hash — j'ai l'impression qu'il s'agit de perks cosmétiques ») - le roll équipé est capturé PAR LES COLONNES UTILES DU MODÈLE (colonnesAffichees, déjà calculées par la fenêtre) : les prises COSMÉTIQUES / ORNEMENT (masquées, ex. teintes) ne sont plus copiées dans le souhait — elles ne résolvent aucune icône et s'affichaient en « perk 12345 ». La version AMÉLIORÉE équipée est visée par SON hash. Repli : sans Manifest (colonnesAffichees vide), le roll complet.
+    const perks: Record<number, number> = {};
+    for (const c of colonnesAffichees) {
+      if (c.col.masquee) continue;
+      const item = c.items.find((i) => i.option.equipeEnJeu || i.ameliore?.equipeEnJeu);
+      if (!item) continue;
+      perks[c.col.socketIndex] = item.ameliore?.equipeEnJeu ? item.ameliore.hash : item.option.hash;
+    }
+    if (Object.keys(perks).length === 0) Object.assign(perks, perksEquipéesParColonne(ouverte));
+    const r = ajouterSouhait({ hashArme: ouverte.itemHash, nomArme: ouverte.nom ?? `arme ${ouverte.itemHash}`, categorie: ouverte.slot as CategorieArme, perksVisées: perks });   // FR : doublon PAR ROLL (02/12) : un roll différent de la même arme crée un NOUVEAU souhait.
+    setMessageSouhait(r.ok ? `\u2705 « ${ouverte.nom} » ajouté aux Souhaits${Object.keys(perks).length > 0 ? " — le roll équipé sert de perks visées (modifiable dans l'onglet Souhaits)" : " — les perks visées se règlent dans l'onglet Souhaits"}.` : `\u26a0\ufe0f ${r.erreur}`);
+  }
+
   const fermer = () => { setDiagnostic(null); setMessageBuild(null); onFermer(); };
 
   return (
@@ -161,6 +182,13 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
             {(onAjouterAuBuild || dansBuild) && instance && (dansBuild
               ? <span data-mettre-dans-build="" data-deja="1" style={{ fontSize: "0.8rem", color: "#7fd88f" }}>✓ Déjà dans Mon Build</span>
               : <BoutonAction id="actions.mettre-dans-mon-build" libelle="Mettre dans Mon Build" onClick={() => { onAjouterAuBuild?.(ouverte); setAjoutee(true); setMessageBuild(`✅ « ${ouverte.nom} » est dans Mon Build : le score tient compte de votre simulation, en temps réel. Rien n'est équipé en jeu.`); }} hauteur="2.5rem" donnees={{ "mettre-dans-build": true }} />)}
+            {/* FR : ⚠️ AJOUT (02/12/2026, TODO §29, lot 3 partie 2) - « ★ Ajouter aux Souhaits » : ARMES uniquement, possédée ou simple modèle (Collection). Placeholder TEXTE en attendant le visuel de la charte (BoutonAction n'a pas de repli texte). / EN: the add-to-Souhaits button, weapons only. */}
+            {estArme && (memeRollDejaSouhaite
+              ? <span data-deja-souhaite='' style={{ fontSize: '0.8rem', color: '#7fd88f' }}>★ Déjà dans les Souhaits (ce roll)</span>
+              : <button data-ajouter-souhait='' onClick={gererAjouterSouhait} style={styleAction} title={armeDejaSouhaiteeAutreRoll ? 'Ajouter un AUTRE roll souhaité de cette arme (perks visées : le roll équipé de cet exemplaire)' : 'Ajouter cette arme à la liste de Souhaits (perks visées : le roll équipé de cet exemplaire)'}>
+                  {armeDejaSouhaiteeAutreRoll ? '★ Ajouter ce roll aux Souhaits' : '★ Ajouter aux Souhaits'}
+                </button>)}
+            {messageSouhait && <span data-message-souhait='' style={{ fontSize: '0.75rem', color: messageSouhait.startsWith('✅') ? '#7fd88f' : '#e0c080' }}>{messageSouhait}</span>}
             {/* ⚠️ 30/10/2026 : visuel de la charte pour l'ARMURE (`boutons-action.forgemods`) ; ⚠️ 02/11/2026 (pack v11) : l'ARME a elle aussi son visuel (`boutons-action.forgeperks`, 8e bouton) — le bouton texte « 🔨 … » est supprimé. Les deux à hauteur "2.5rem" = barre Forge. */}
             {onOuvrirForge && instance && (
               estArme
