@@ -33,7 +33,7 @@
 // app). Displaying it makes it visible, and the "Transfer to" button
 // explains it (disabled).
 
-import { extrairePlugsDisponibles, extraireGearTier, extraireEnergie, extrairePlugsInsertables, extraireStatsJeu } from "./plugsDisponibles";   // ⚠️ AJOUT (13/10/2026, v0.4.7) ; ⚠️ AJOUT (19/10/2026) : `extraireGearTier` ; ⚠️ AJOUT (28/10/2026) : `extraireStatsJeu` (composant 304)
+import { extrairePlugsDisponibles, extraireGearTier, extraireEnergie, extrairePlugsInsertables, extraireStatsJeu, extraireStatsJeuArme } from "./plugsDisponibles";   // ⚠️ AJOUT (13/10/2026, v0.4.7) ; ⚠️ AJOUT (19/10/2026) : `extraireGearTier` ; ⚠️ AJOUT (28/10/2026) : `extraireStatsJeu` (composant 304) ; ⚠️ AJOUT (30/11/2026, draft-stats-arme lot 1) : `extraireStatsJeuArme` (composant 304, ARMES)
 import { Database } from "sql.js";
 import { obtenirDefinition } from "../manifest/download";
 import { urlIcone } from "../manifest/search";
@@ -389,6 +389,12 @@ export async function listerObjetsPossedes(
       const lu = extraireStatsJeu(statsJeuParInstance[item.itemInstanceId], (h) => resoudreStatKeyAvecCache(h));
       if (lu) statsJeu = lu as Partial<Record<StatKey, number>>;
     }
+    // FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme, lot 1) - les VRAIES statistiques du jeu pour une ARME aussi (composant 304, DÉJÀ demandé : aucune requête de plus) : `statsJeuArme`, clé = statHash, TOUTES les stats de l'exemplaire retenues (les noms sont résolus à l'affichage via le Manifest). Aucune clé si le composant est absent pour cet exemplaire (jamais d'objet vide ni de zéros inventés). Jamais sur une armure : `statsJeu` garde les six. `stats` de l'arme n'est PAS touché (le score ne lit pas les stats d'arme).
+    // EN: ADDED - the REAL in-game stats of a WEAPON too (component 304, already requested): `statsJeuArme`, keyed by statHash; no key when absent. The weapon's `stats` is untouched.
+    let statsJeuArme: Record<number, number> | undefined;
+    if (!estArmure && item.itemInstanceId) {
+      statsJeuArme = extraireStatsJeuArme(statsJeuParInstance[item.itemInstanceId]);
+    }
     // FR : ⚠️ AJOUT (28/10/2026) - quand les SIX statistiques du jeu sont là, ELLES font foi : elles deviennent les `stats` de la pièce, et la reconstruction d'après le Manifest est gardée à part dans `statsReconstruites` (côté « appli » du diagnostic). Sinon (`statsJeu` incomplet ou absent) : `stats` reste la reconstruction, aucun mélange des deux, et `statsJeu` garde ce que le jeu a donné pour le diagnostic. Interrupteur unique (demande de l'utilisateur : la version installable affiche aussi les vraies stats).
     // EN: ADDED - when all SIX game stats are present, they are authoritative: they become the piece's `stats`, and the Manifest reconstruction is kept aside in `statsReconstruites`. Otherwise `stats` stays the reconstruction (no mixing), and `statsJeu` still holds what the game gave. Single switch (user request: the installed build shows real stats too).
     const STATS_ARMURE: StatKey[] = ["sante", "melee", "grenade", "super", "classe", "arme"];
@@ -425,6 +431,7 @@ export async function listerObjetsPossedes(
       stats: statsJeuFontFoi ? (statsJeu as Partial<Record<StatKey, number>>) : stats,
       ...(statsJeu ? { statsJeu } : {}),
       ...(statsReconstruites ? { statsReconstruites } : {}),
+      ...(statsJeuArme ? { statsJeuArme } : {}),
       perkHashes,
       perksParColonne,
       // FR : ⚠️ AJOUT (13/10/2026, v0.4.7) - perks DISPONIBLES sur cet exemplaire, par prise (armes seulement : les builds enregistrés ne grossissent pas pour l'armure). `undefined` = donnée non lue. / EN: perks available on this instance (weapons only).

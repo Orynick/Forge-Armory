@@ -53,7 +53,10 @@ export interface DestinyItemDefinition {
   // Présent sur les perks/mods/aspects/fragments : effets en texte (à parser
   // pour les verbes d'élément : Scorched, Jolt, Devour, Sever, Volatile, etc.)
   perks?: Array<{ perkHash: DefinitionHash; requirementDisplayString: string }>;
-  investmentStats?: Array<{ statTypeHash: DefinitionHash; value: number }>;
+  /**
+   * FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 2) - `isConditionallyActive` : un bonus CONDITIONNEL (ex. Frénésie : +100 Maniement seulement en combat) ne compte PAS dans les stats permanentes de l'arme. / EN: ADDED - conditional bonus flag (not counted in permanent weapon stats).
+   */
+  investmentStats?: Array<{ statTypeHash: DefinitionHash; value: number; isConditionallyActive?: boolean }>;
   inventory?: { tierTypeHash: DefinitionHash; bucketTypeHash: DefinitionHash; tierType?: number };
   /**
    * FR : type de champion contré par cette arme - c'est le champ OFFICIEL du
@@ -68,6 +71,15 @@ export interface DestinyItemDefinition {
   breakerType?: number;
   /** FR : hash vers DestinyBreakerTypeDefinition (même info que breakerType, sous forme de définition avec nom/icône traduits). / EN: hash to DestinyBreakerTypeDefinition (same info as breakerType, as a definition with translated name/icon). */
   breakerTypeHash?: DefinitionHash;
+  /**
+   * FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme) - bloc de stats de l'objet (`DestinyItemStatBlockDefinition`) : sur une ARME, `statGroupHash` mène au groupe de stats de l'arme (ordre d'affichage = `scaledStats`, drapeau `displayAsNumeric`) et `stats` liste les stats de l'objet. / EN: ADDED - the item's stat block (`DestinyItemStatBlockDefinition`): on a WEAPON, `statGroupHash` leads to the weapon's stat group.
+   */
+  stats?: {
+    statGroupHash?: number;
+    stats?: Record<string, { statHash: number; value?: number; minimum?: number; maximum?: number }>;
+    hasDisplayableStats?: boolean;
+    primaryBaseStatHash?: number;
+  };
   /** FR : ⚠️ CHANGÉ (21/10/2026, suite 9, diagnostic réel) - hash vers DestinyLoreDefinition quand l'objet possède un Lore. Dans le VRAI Manifest Bungie, le champ s'appelle **`loreHash`** (pas `lore` — le diagnostic du 21/10 a montré 0 objet avec `lore` sur 38 894). Absent quand l'objet n'a pas de Lore : c'est LE critère d'affichage du bouton « Lire le Lore ». / EN: CHANGED - hash to DestinyLoreDefinition when the item has lore. In the REAL Bungie Manifest, the field is **`loreHash`** (not `lore` — the 21/10 diagnostic showed 0 items with `lore` out of 38,894). Absent when the item has no lore. */
   loreHash?: DefinitionHash;
 }
@@ -136,10 +148,31 @@ export interface DestinyRecordDefinition {
   titleInfo?: { hasTitle?: boolean; titlesByGender?: Record<string, string>; titlesByGenderHash?: Record<string, DefinitionHash> };
 }
 
-/** DestinyStatDefinition (Santé, Mêlée, Grenade, Super, Classe, Arme, Armes) */
+/** DestinyStatDefinition (Santé, Mêlée, Grenade, Super, Classe, Arme, Armes — et côté armes : Impact, Portée, Stabilité…) */
 export interface DestinyStatDefinition {
   hash: DefinitionHash;
   displayProperties: DestinyDisplayProperties;
+}
+
+/**
+ * FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme) - une stat d'un GROUPE de stats (`DestinyStatDisplayDefinition`) : `displayAsNumeric` dit si le jeu l'affiche en chiffre seul (cadence de tir, taille du chargeur…) au lieu d'une barre ; `maximumValue` borne la barre ; `displayInterpolation` est la table d'interpolation (lot 2). / EN: ADDED - one stat of a stat GROUP: `displayAsNumeric` = shown as a bare number (no bar).
+ */
+export interface DestinyStatDisplayDefinition {
+  statHash: DefinitionHash;
+  maximumValue?: number;
+  displayAsNumeric?: boolean;
+  displayInterpolation?: Array<{ value: number; weight: number }>;
+}
+
+/**
+ * FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme) - `DestinyStatGroupDefinition`, le groupe de stats d'une arme (atteint via `DestinyInventoryItemDefinition.stats.statGroupHash`) : `scaledStats` donne, DANS L'ORDRE DU JEU, chaque stat avec son rendu (nombre ou barre). / EN: ADDED - a weapon's stat group; `scaledStats` is in the game's display order.
+ */
+export interface DestinyStatGroupDefinition {
+  hash: DefinitionHash;
+  maximumValue?: number;
+  uiPosition?: number;
+  scaledStats?: DestinyStatDisplayDefinition[];
+  overrides?: Record<string, unknown>;
 }
 
 /** DestinySandboxPerkDefinition (effets bruts des perks/mods) */

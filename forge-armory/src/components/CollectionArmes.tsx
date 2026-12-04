@@ -10,6 +10,8 @@ import BoutonLireLore from "./BoutonLireLore";   // ⚠️ AJOUT (21/10/2026, Le
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : la croix de la fenêtre devient le bouton charte « Fermer » (`actions.fermer`)
 import type { DestinyMembership } from "../lib/bungie/api";
 import { construireCatalogueArmes, filtrerArmes, valeursDistinctes, FILTRES_ARMES_PAR_DEFAUT, ArmeCatalogue, FiltresArmes } from "../lib/manifest/catalogueArmes";
+import { construireIndexPerksArmes, suggestionsPerks } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : recherche par perks
+import type { IndexPerksArmes } from "../lib/manifest/indexPerksArmes";
 import { lireCollections, classerObtention, ObtenusParCollectible } from "../lib/bungie/collections";
 import { obtenirOptionsToutesColonnes, ELEMENTS_FILTRE } from "../lib/manifest/doctrine";
 import { ordonnerColonnesPourAffichage } from "../lib/manifest/colonnesArme";
@@ -22,6 +24,8 @@ import { obtenirDiagnosticPerksArme } from "../lib/manifest/diagnosticPerksArme"
 import IconesArme from "./IconesArme";
 import ColonnesPerks from "./ColonnesPerks";   // ⚠️ AJOUT (13/10/2026, v0.4.4) : les quatre icônes de la carte
 import { apparierPerksAmeliores, typeEstAmeliore, OptionJumelee } from "../lib/manifest/perksAmeliores";   // ⚠️ AJOUT (13/10/2026, v0.4.4) : perks améliorés
+import { SectionClarity, type PerkAffichee } from "./DescriptionClarity";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : encarts « Community Research — Clarity » dans la fenêtre de l'arme
+import { texteClarityPourHash } from "../lib/clarity/clarity";   // ⚠️ AJOUT (lot 4) : description Clarity dans l'infobulle des puces
 
 const TAILLE_PAGE = 60;
 const LIBELLES_SLOT = { cinetique: "Cinétique", energie: "Énergétique", lourde: "Lourde" } as const;
@@ -45,6 +49,11 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
   const [obtenus, setObtenus] = useState<ObtenusParCollectible | null>(null);
   const [raisonCollections, setRaisonCollections] = useState<string | null>(null);
   const [filtres, setFiltres] = useState<FiltresArmes>(FILTRES_ARMES_PAR_DEFAUT);
+  // FR : ⚠️ AJOUT (30/11/2026, lot 3) - champ « Perks » : texte saisi, index des perks possibles (construit au premier usage, par morceaux, avec progression).
+  const [perksTexte, setPerksTexte] = useState("");
+  const [indexPerks, setIndexPerks] = useState<IndexPerksArmes | null>(null);
+  const [indexEnCours, setIndexEnCours] = useState(false);
+  const [indexLues, setIndexLues] = useState(0);
   const [affichees, setAffichees] = useState(TAILLE_PAGE);
   const [ouverte, setOuverte] = useState<ArmeCatalogue | null>(null);
   const [voirInutiles, setVoirInutiles] = useState(false);
@@ -73,11 +82,36 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
   }, [membership]);
 
   const obtentionDe = (a: ArmeCatalogue) => classerObtention(a.collectibleHash, obtenus);
-  const resultats = useMemo(() => (armes ? filtrerArmes(armes, filtres, (a) => classerObtention(a.collectibleHash, obtenus)) : []), [armes, filtres, obtenus]);
+  // ⚠️ lot 3 : le filtre par perks s'appuie sur l'index (null tant qu'il n'est pas construit : aucun résultat, la progression s'affiche).
+  const resultats = useMemo(() => (armes ? filtrerArmes(armes, filtres, (a) => classerObtention(a.collectibleHash, obtenus), indexPerks) : []), [armes, filtres, obtenus, indexPerks]);
   const modifier = (p: Partial<FiltresArmes>) => { setFiltres((f) => ({ ...f, ...p })); setAffichees(TAILLE_PAGE); };
+  // FR : ⚠️ lot 3, point 5 : au PREMIER usage du champ « Perks », l'index des perks possibles de toutes les armes est lu PAR MORCEAUX, avec progression ; ensuite c'est instantané (cache par Manifest).
+  const demarrerIndex = () => {
+    if (!db || !armes || indexPerks || indexEnCours) return;
+    setIndexEnCours(true); setIndexLues(0);
+    construireIndexPerksArmes(db, armes.map((a) => a.hash), { onProgression: (n) => setIndexLues(n) })
+      .then((idx) => { setIndexPerks(idx); setIndexEnCours(false); })
+      .catch(() => setIndexEnCours(false));
+  };
+  const suggestions = useMemo(() => (indexPerks ? suggestionsPerks(indexPerks, perksTexte) : []), [indexPerks, perksTexte]);
   const colonnes = useMemo(() => (db && ouverte ? ordonnerColonnesPourAffichage(obtenirOptionsToutesColonnes(db, ouverte.hash, [], { inclureMasquees: voirInutiles })) : []), [db, ouverte, voirInutiles]);
   // FR : ⚠️ AJOUT (13/10/2026, v0.4.4) - chaque perk avec sa VERSION AMÉLIORÉE incluse (spécification du 12/10/2026 : « les perks possibles s'affichent avec leur version améliorée incluse »). Appariement fait par `lib/manifest/perksAmeliores.ts` d'après les diagnostics de l'utilisateur ; les colonnes masquées (cosmétiques, ornements) ne sont jamais appariées. / EN: ⚠️ ADDED - each perk with its enhanced twin.
   const colonnesAffichees = useMemo(() => colonnes.map((col) => ({ col, items: (!db || col.masquee ? col.options.map((option): OptionJumelee<typeof option> => ({ option })) : apparierPerksAmeliores(col.options, (o) => typeEstAmeliore(db, o.hash))) })), [colonnes, db]);
+  // FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) - perks affichées (base + améliorée, dédoublonnées) pour la section Clarity de la fenêtre.
+  const perksPourClarity = useMemo<PerkAffichee[]>(() => {
+    const vus = new Set<number>();
+    const liste: PerkAffichee[] = [];
+    for (const c of colonnesAffichees) {
+      for (const item of c.items) {
+        for (const opt of [item.option, item.ameliore]) {
+          if (!opt || vus.has(opt.hash)) continue;
+          vus.add(opt.hash);
+          liste.push({ hash: opt.hash, nom: opt.nom });
+        }
+      }
+    }
+    return liste;
+  }, [colonnesAffichees]);
 
   if (!db) return <p style={{ fontSize: "0.9rem", color: "#e0c080" }}>⚠️ Manifest pas encore chargé. Chargez-le depuis Build Analyzer, dans le bloc « Recherche dans le Manifest ».</p>;
   if (erreur) return <p style={{ fontSize: "0.9rem", color: "#e08080" }}>⚠️ Impossible de lire les armes dans le Manifest : {erreur}</p>;
@@ -104,6 +138,41 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
         {menu("Source", filtres.source, (v) => modifier({ source: v as FiltresArmes["source"] }), [["collections", `Collections du jeu (${enCollections})`], ["hors", `Hors Collections (${armes.length - enCollections})`], ["tout", `Tout (${armes.length})`]])}
         {menu("Obtention", filtres.obtention, (v) => modifier({ obtention: v as FiltresArmes["obtention"] }), [["toutes", "Obtenues ou non"], ["obtenues", "Obtenues"], ["jamais", "Jamais obtenues"]], !obtenus)}
         <button onClick={() => { setFiltres(FILTRES_ARMES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }} style={{ fontSize: "0.8rem" }}>✕ Réinitialiser les filtres</button>
+      </div>
+      {/* FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) - champ « Perks » sous la barre de recherche : suggestions (noms FR du Manifest, à partir de 2 lettres), étiquettes supprimables (✕, max 4), case « Dans des colonnes différentes » (cochée par défaut). */}
+      <div data-filtre-perks="" style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", alignItems: "center", marginBottom: "0.6rem" }}>
+        <div style={{ position: "relative" }}>
+          <input aria-label="Rechercher par perks" data-input-perks="" placeholder="Perks : 2 lettres min… (ex. Frénésie)" value={perksTexte}
+            onChange={(e) => { setPerksTexte(e.target.value); if (e.target.value.trim().length >= 2) demarrerIndex(); }}
+            onFocus={() => { if (perksTexte.trim().length >= 2) demarrerIndex(); }}
+            style={{ ...styleChamp, minWidth: "15rem" }} />
+          {suggestions.length > 0 && (
+            <div data-suggestions-perks="" style={{ position: "absolute", zIndex: 20, background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 6, marginTop: 2, maxHeight: "14rem", overflowY: "auto", minWidth: "15rem" }}>
+              {suggestions.map((sugg) => (
+                <button key={sugg.cle} type="button" data-suggestion-perk={sugg.cle} disabled={filtres.perks.includes(sugg.cle) || filtres.perks.length >= 4}
+                  onClick={() => { modifier({ perks: [...filtres.perks, sugg.cle] }); setPerksTexte(""); }}
+                  style={{ display: "block", width: "100%", textAlign: "left", padding: "0.3rem 0.5rem", fontSize: "0.78rem", background: "none", border: "none", color: "#e8e6df", cursor: "pointer" }}>
+                  {sugg.nom}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        {filtres.perks.map((cle) => {
+          const nom = indexPerks?.perks.find((p) => p.cle === cle)?.nom ?? cle;
+          return (
+            <span key={cle} data-etiquette-perk={cle} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem", borderRadius: 999, border: "1px solid #e8c547", background: "#2a2412", color: "#f4e3a0" }}>
+              {nom}
+              <button type="button" aria-label={`Retirer la perk ${nom}`} data-retirer-perk={cle} onClick={() => modifier({ perks: filtres.perks.filter((p) => p !== cle) })} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, fontSize: "0.75rem" }}>✕</button>
+            </span>
+          );
+        })}
+        {filtres.perks.length > 0 && (
+          <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.35rem", alignItems: "center" }}>
+            <input type="checkbox" data-case-colonnes-differentes="" checked={filtres.perksColonnesDifferentes} onChange={(e) => modifier({ perksColonnesDifferentes: e.target.checked })} /> Dans des colonnes différentes
+          </label>
+        )}
+        {indexEnCours && <p role="status" data-progression-index-perks="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Indexation des perks… {indexLues} arme{indexLues > 1 ? "s" : ""} lue{indexLues > 1 ? "s" : ""}</p>}
       </div>
       <p data-compteur="" style={{ fontSize: "0.8rem", color: "#7d7a70", margin: "0 0 0.5rem" }}>{resultats.length} arme{resultats.length > 1 ? "s" : ""}</p>
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(17rem, 1fr))", gap: "0.5rem" }}>
@@ -161,7 +230,10 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
             )}
             {colonnes.length === 0 && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
             {/* FR : ⚠️ CHANGÉ (13/10/2026, v0.4.6) - la légende et les colonnes sont maintenant dessinées par le composant PARTAGÉ `ColonnesPerks` (même code que l'Inventaire de la Forge), sans changement d'affichage en consultation. / EN: ⚠️ CHANGED - columns now drawn by the shared component. */}
-            <ColonnesPerks colonnes={colonnesAffichees} />
+            {/* ⚠️ lot 3, point 6 : les perks recherchées sont surlignées dans la fenêtre de l'arme ouverte depuis un résultat. */}
+            <ColonnesPerks colonnes={colonnesAffichees} perksSurlignees={filtres.perks} texteClarity={texteClarityPourHash} />
+            {/* ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : encarts « Community Research — Clarity » des perks connues de cette arme. */}
+            <SectionClarity perks={perksPourClarity} />
           </div>
         </div>
       )}

@@ -99,8 +99,12 @@ const version = matchDraft ? `${versionBase}.${matchDraft[1]}` : versionBase;
 //   - img-src 'self' https://www.bungie.net data: : icônes du Manifest + SVG
 //     embarqués en data: (Vite inline les petits assets en data: au build).
 //   - connect-src 'self' https://www.bungie.net https://api.destinyitemmanager.com
-//     https://api.github.com : liste blanche réseau, identique au filtre
-//     Electron (main.cjs). En dev, le serveur Vite (https://127.0.0.1:5173)
+//     https://api.github.com https://raw.githubusercontent.com : liste blanche
+//     réseau, identique au filtre Electron (main.cjs).
+//     ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) :
+//     https://raw.githubusercontent.com = la base de descriptions Clarity
+//     (Live-Clarity-Database, versions.json + descriptions/clarity.json).
+//     En dev, le serveur Vite (https://127.0.0.1:5173)
 //     et son websocket HMR (ws://127.0.0.1:5173) s'y ajoutent.
 //   - font-src 'self' data: : la police "Inter" est un fallback système (aucun
 //     @font-face embarqué), data: pour les éventuels glyphes inline.
@@ -150,7 +154,7 @@ const CSP_PRODUCTION = [
   "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' https://www.bungie.net data:",
-  "connect-src 'self' https://www.bungie.net https://api.destinyitemmanager.com https://api.github.com",
+  "connect-src 'self' https://www.bungie.net https://api.destinyitemmanager.com https://api.github.com https://raw.githubusercontent.com",
   "font-src 'self' data:",
   "object-src 'none'",
   "base-uri 'self'",

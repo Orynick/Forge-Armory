@@ -21,9 +21,12 @@ import { estBureau } from "./lib/bungie/oauth";
 // the start. The promise is not awaited: meanwhile, reads fall back to
 // localStorage.
 import { initialiserStockageSecurise } from "./lib/stockageSecurise";
+// FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) - base de descriptions Clarity : lecture du cache local puis de `versions.json`, retéléchargement de la base (~2 Mo) seulement si la version a changé ; hors ligne, la dernière copie sert. Ne lève jamais. / EN: Clarity descriptions base: read local cache then versions.json, re-download only on version change; offline, last copy used. Never throws.
+import { demarrerClarity } from "./lib/clarity/clarity";
 import "./index.css";
 
 void initialiserStockageSecurise();
+void demarrerClarity();
 
 const Routeur = estBureau() ? HashRouter : BrowserRouter;
 
