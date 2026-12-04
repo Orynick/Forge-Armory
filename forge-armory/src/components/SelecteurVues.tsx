@@ -66,7 +66,7 @@ export function BoutonVue({ vue, libelle, actif = false, hauteur, roleOnglet = f
  * lueur contenue dans le cadre) et même cadre 4316 × 1024 que les boutons du sélecteur principal ; seule la hauteur diffère (`hauteur`, 2,75 rem par défaut : au-dessus du minimum de 40 px de la charte). C'est un ONGLET (`role="tab"`) : son nom est dans `aria-label` puisque le titre est dans l'image.
  * EN: ⚠️ ADDED - stylised button of a Forge sub-menu (Collection, Inventory): same two stacked states and CSS as the main selector, smaller height.
  */
-export function BoutonSousMenu({ identifiant, libelle, actif, hauteur = "2.75rem", onClick, objetLogo }: { identifiant: "collection" | "inventaire" | "armes" | "armures" | "optimisation"; libelle: string; actif: boolean; hauteur?: string; onClick: () => void; objetLogo?: string }) {
+export function BoutonSousMenu({ identifiant, libelle, actif, hauteur = "2.75rem", onClick, objetLogo }: { identifiant: "collection" | "inventaire" | "armes" | "armures" | "optimisation" | "souhaits"; libelle: string; actif: boolean; hauteur?: string; onClick: () => void; objetLogo?: string }) {
   // FR : ⚠️ CHANGÉ (30/10/2026, retour de l'utilisateur : « vérifie les boutons Armes et Armures, c'est pas cohérent ») - le composant sert AUSSI aux boutons « Armes », « Armures » et « Optimisation » de la barre de la Forge (boutons stylisés de la charte, `selecteur.armes|armures|optimisation`, deux états chacun) : même cadre, même hauteur, même survol, même lueur que « Collection » et « Inventaire » ; `objetLogo` pose `data-objet-logo` (les tests et le câblage s'y accrochent). / EN: ⚠️ CHANGED - also used for the Weapons / Armor / Optimization buttons: same charter artwork as Collection / Inventory.
   return (
     <button
@@ -82,8 +82,13 @@ export function BoutonSousMenu({ identifiant, libelle, actif, hauteur = "2.75rem
       onClick={onClick}
       style={{ "--hauteur-bouton": hauteur } as CSSProperties}
     >
-      <img className="bouton-vue__repos" src={urlVisuel(`selecteur.${identifiant}.repos`)} alt="" draggable={false} />
-      <img className="bouton-vue__actif" src={urlVisuel(`selecteur.${identifiant}.selectionne`)} alt="" draggable={false} />
+      {/* FR : ⚠️f AJOUT (02/12/2026, chantier draft-souhaits, TODO §29, décision §6.1 de la spec) - PLACEHOLDER TEXTE tant que l'icône de l'utilisateur n'est pas livrée : si le visuel `selecteur.<identifiant>` n'existe pas au catalogue, le bouton affiche son LIBELLÉ stylé (même cadre, même hauteur — l'icône remplacera le texte dès livraison, sans changer ce câblage). / EN: text placeholder until the user's icon ships. */}
+      {urlVisuel(`selecteur.${identifiant}.repos`)
+        ? <>
+            <img className="bouton-vue__repos" src={urlVisuel(`selecteur.${identifiant}.repos`)} alt="" draggable={false} />
+            <img className="bouton-vue__actif" src={urlVisuel(`selecteur.${identifiant}.selectionne`)} alt="" draggable={false} />
+          </>
+        : <span data-bouton-vue-texte="" style={{ fontWeight: 600, fontSize: "0.85rem", color: actif ? "#e8ebef" : "#b7b3a8", letterSpacing: "0.02em" }}>{libelle}</span>}
     </button>
   );
 }
