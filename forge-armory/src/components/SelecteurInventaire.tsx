@@ -31,6 +31,8 @@ import { surlignerVerbesConnus, IconeMunitionArme } from "./RenduTextePerk";
 import { Database } from "sql.js";
 import { DestinyMembership } from "../lib/bungie/api";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
+import { creerResolverEnsemble, ensemblesDistincts, passeFiltreEnsemble } from "../lib/manifest/ensembles";
+import { listerSouhaits, EVENEMENT_SOUHAITS_MODIFIES } from "../lib/souhaits/stockage";   // FR : ⚠️f AJOUT (02/12/2026, TODO §29, spec §3.7) - filtre « Souhaits » de l'Inventaire/Coffre.   // FR : ⚠️f AJOUT (02/12/2026, TODO §32) - filtre « Ensemble d'armure » (Inventaire + Coffre).
 import { obtenirDefinition } from "../lib/manifest/download";
 import { normaliser } from "../lib/manifest/search";
 import { GearPiece, SlotArme, SlotArmure, StatKey } from "../types/build";
@@ -563,6 +565,8 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
   const [filtreRarete, setFiltreRarete] = useState("toutes");
   const [filtreTypeArme, setFiltreTypeArme] = useState("tous");
   const [filtreSlotArmure, setFiltreSlotArmure] = useState<"tous" | SlotArmure>("tous");
+  // FR : ⚠️f AJOUT (02/12/2026, TODO §32, demande de l'utilisateur) - filtre « Ensemble d'armure » : ARMURES uniquement, correspondance EXACTE du nom d'ensemble (set Armor 3.0, lu du Manifest). « tous » par défaut. / EN: armor-set filter, armor only, exact match.
+  const [filtreEnsemble, setFiltreEnsemble] = useState("tous");
   const [filtreChampionCoffre, setFiltreChampionCoffre] = useState<"tous" | TypeChampion>("tous");
   // FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - filtres sur l'ÉLÉMENT DE DÉGÂTS (Coffre et Mon Inventaire), demande de l'utilisateur : Cinétique, Solaire, Cryo-électrique, Abyssal, Stase, Filobscur. Ils portent sur les armes : une armure n'a pas d'élément et n'apparaît sous aucun. / EN: ⚠️ ADDED - damage element filters (Vault and Inventory), weapons only.
   const [filtreElementCoffre, setFiltreElementCoffre] = useState<"tous" | ElementFiltre>("tous");
@@ -573,10 +577,22 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
   // l'Inventaire, chacun sur son propre ensemble.
   const [doublonsSeulementCoffre, setDoublonsSeulementCoffre] = useState(false);
   const [doublonsSeulementInv, setDoublonsSeulementInv] = useState(false);
+  // FR : ⚠️f AJOUT (02/12/2026, TODO §29, spec §3.7 VALIDÉE, décision utilisateur du 02/12) - case « Souhaits » dans les filtres de Mon Inventaire et du Coffre : n'affiche que les ARMES présentes dans la liste de Souhaits (faire le point sur les exemplaires et d'éventuelles alternatives). Les souhaits sont relus à chaque modification (même événement que la vue Souhaits). / EN: the "Souhaits only" filter (weapons in the wishlist).
+  const [souhaitsSeulementInv, setSouhaitsSeulementInv] = useState(false);
+  const [souhaitsSeulementCoffre, setSouhaitsSeulementCoffre] = useState(false);
+  const [hashesSouhaits, setHashesSouhaits] = useState<Set<number>>(() => new Set(listerSouhaits().map((x) => x.hashArme)));
+  useEffect(() => {
+    const recharger = () => setHashesSouhaits(new Set(listerSouhaits().map((x) => x.hashArme)));
+    window.addEventListener(EVENEMENT_SOUHAITS_MODIFIES, recharger);
+    return () => window.removeEventListener(EVENEMENT_SOUHAITS_MODIFIES, recharger);
+  }, []);
+  // FR : ⚠️f AJOUT (02/12/2026, TODO §32) - résolveur du nom d'ensemble, memoïsé PAR HASH (l'index des ensembles du Manifest n'est construit qu'une fois) ; sans Manifest : tout est « sans ensemble ». / EN: memoized set-name resolver.
+  const resoudreEnsemble = useMemo(() => creerResolverEnsemble(db), [db]);
   const [rechercheInventaire, setRechercheInventaire] = useState("");
   const [filtreRareteInv, setFiltreRareteInv] = useState("toutes");
   const [filtreTypeArmeInv, setFiltreTypeArmeInv] = useState("tous");
   const [filtreSlotArmureInv, setFiltreSlotArmureInv] = useState<"tous" | SlotArmure>("tous");
+  const [filtreEnsembleInv, setFiltreEnsembleInv] = useState("tous");   // FR : ⚠️f AJOUT (02/12/2026, TODO §32) - filtre « Ensemble d'armure » de Mon Inventaire.
   const [filtreChampionInv, setFiltreChampionInv] = useState<"tous" | TypeChampion>("tous");
   const [filtreElementInv, setFiltreElementInv] = useState<"tous" | ElementFiltre>("tous");
 
@@ -672,6 +688,9 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
   // own section): an item waiting there is neither on a character nor
   // transferable.
   const inventaireBrut = (objets ?? []).filter((o) => o.origine !== "coffre" && o.origine !== "courrier");
+  // FR : ⚠️f AJOUT (02/12/2026, TODO §32) - options des deux menus « Ensemble » : ce qui est RÉELLEMENT présent (Coffre / Mon Inventaire), pas une liste figée. / EN: options from what's ACTUALLY present.
+  const ensemblesDisponiblesCoffre = useMemo(() => ensemblesDistincts(coffreBrut, resoudreEnsemble), [coffreBrut, resoudreEnsemble]);
+  const ensemblesDisponiblesInv = useMemo(() => ensemblesDistincts(inventaireBrut, resoudreEnsemble), [inventaireBrut, resoudreEnsemble]);
   // FR : ⚠️ AJOUT (24/10/2026, tests post-audit, point 5.8) - les objets en
   // attente au courrier (postmaster), affichés dans leur propre section.
   // EN: ADDED - items waiting in the postmaster, shown in their own section.
@@ -737,9 +756,12 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
   function correspondAuxFiltres(piece: GearPiece): boolean {
     if (cible && piece.itemHash !== cible.hash) return false;   // ⚠️ AJOUT (12/10/2026, v0.4.0) : « Aller à »
     if (doublonsSeulementCoffre && !hashesEnDoublonCoffre.has(piece.itemHash)) return false;
+    if (souhaitsSeulementCoffre && (!["cinetique", "energie", "lourde"].includes(piece.slot) || !hashesSouhaits.has(piece.itemHash))) return false;
     if (filtreRarete !== "toutes" && piece.rarete !== filtreRarete) return false;
     if (filtreTypeArme !== "tous" && piece.typeArme !== filtreTypeArme) return false;
     if (filtreSlotArmure !== "tous" && piece.slot !== filtreSlotArmure) return false;
+    // FR : ⚠️f AJOUT (02/12/2026, TODO §32) - filtre « Ensemble d'armure » : armures uniquement, nom d'ensemble EXACT (pas de recherche texte). / EN: armor-set filter, armor only, exact match.
+    if (filtreEnsemble !== "tous" && !passeFiltreEnsemble(piece, filtreEnsemble, resoudreEnsemble)) return false;
     // FR : ⚠️ AJOUT (04/08/2026) - filtre anti-champion, demande explicite.
     if (filtreChampionCoffre !== "tous") {
       if (!db || !["cinetique", "energie", "lourde"].includes(piece.slot)) return false;
@@ -768,9 +790,12 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
   function correspondAuxFiltresInventaire(piece: GearPiece): boolean {
     if (cible && piece.itemHash !== cible.hash) return false;   // ⚠️ AJOUT (12/10/2026, v0.4.0) : « Aller à »
     if (doublonsSeulementInv && !hashesEnDoublonInv.has(piece.itemHash)) return false;
+    if (souhaitsSeulementInv && (!["cinetique", "energie", "lourde"].includes(piece.slot) || !hashesSouhaits.has(piece.itemHash))) return false;
     if (filtreRareteInv !== "toutes" && piece.rarete !== filtreRareteInv) return false;
     if (filtreTypeArmeInv !== "tous" && piece.typeArme !== filtreTypeArmeInv) return false;
     if (filtreSlotArmureInv !== "tous" && piece.slot !== filtreSlotArmureInv) return false;
+    // FR : ⚠️f AJOUT (02/12/2026, TODO §32) - filtre « Ensemble d'armure » de Mon Inventaire. / EN: the Inventory-side set filter.
+    if (filtreEnsembleInv !== "tous" && !passeFiltreEnsemble(piece, filtreEnsembleInv, resoudreEnsemble)) return false;
     if (filtreChampionInv !== "tous") {
       if (!["cinetique", "energie", "lourde"].includes(piece.slot)) return false;
       if (!db || obtenirAntiChampion(db, piece.itemHash) !== filtreChampionInv) return false;
@@ -929,7 +954,22 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   icone: <IconeSlotArmure slot={s} taille={16} />,
                 })),
               ]}
-            />
+            />              {/* FR : ⚠️f AJOUT (02/12/2026, TODO §32) - filtre « Ensemble d'armure » de Mon Inventaire (personnages) : mêmes règles que le Coffre. / EN: the Inventory's armor-set filter, same rules. */}
+              {ensemblesDisponiblesInv.length > 0 && (
+                <select
+                  value={filtreEnsembleInv}
+                  onChange={(e) => setFiltreEnsembleInv(e.target.value)}
+                  aria-label="Filtrer par ensemble d'armure (Mon Inventaire)"
+                  title="Toutes les armures d'un ensemble précis (Armor 3.0)"
+                  style={{ fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+                >
+                  <option value="tous">Tous les ensembles</option>
+                  {ensemblesDisponiblesInv.map((ens) => (
+                    <option key={ens} value={ens}>{ens}</option>
+                  ))}
+                </select>
+              )}
+
             {/* FR : ⚠️ CHANGÉ (24/08/2026) - dernier <select> natif de ce
             bloc converti en MenuDerouantIcone (voir TODO.md). */}
             <MenuDerouantIcone
@@ -952,11 +992,11 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 setRechercheInventaire("");
                 setFiltreRareteInv("toutes");
                 setFiltreTypeArmeInv("tous");
-                setFiltreSlotArmureInv("tous");
+                setFiltreSlotArmureInv("tous"); setFiltreEnsembleInv("tous");
                 setFiltreChampionInv("tous");
                 setFiltreElementInv("tous");
                 onEffacerCible?.();   // ⚠️ v0.4.0 : retire aussi le filtre « Aller à »
-                setDoublonsSeulementInv(false);
+                setDoublonsSeulementInv(false); setSouhaitsSeulementInv(false);
               }}
               style={{ fontSize: "0.75rem" }}
             >
@@ -976,6 +1016,18 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
               title="N'afficher que les objets possédés en plusieurs exemplaires"
             >
               {doublonsSeulementInv ? "✓ Doublons" : "Doublons"}
+            </button>
+            {/* FR : ⚠️f AJOUT (02/12/2026, TODO §29, spec §3.7) - bascule « Souhaits » : mêmes règles visuelles que « Doublons » (bouton à bascule, état explicite). / EN: the wishlist toggle, same visual rules as "Doublons". */}
+            <button
+              onClick={() => setSouhaitsSeulementInv((v) => !v)}
+              style={{
+                fontSize: "0.75rem",
+                background: souhaitsSeulementInv ? "#1a2436" : undefined,
+                borderColor: souhaitsSeulementInv ? "#7aa2f7" : undefined,
+              }}
+              title="N'afficher que les armes de la liste de Souhaits (voir les exemplaires et les alternatives)"
+            >
+              {souhaitsSeulementInv ? "✓ Souhaits" : "★ Souhaits"}
             </button>
           </span>
 
@@ -1130,7 +1182,22 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                     icone: <IconeSlotArmure slot={s} taille={16} />,
                   })),
                 ]}
-              />
+              />              {/* FR : ⚠️f AJOUT (02/12/2026, TODO §32, demande de l'utilisateur) - filtre « Ensemble d'armure » du Coffre : toutes les armures d'un set Armor 3.0 précis, sans taper le nom. Options = ensembles RÉELLEMENT présents au Coffre ; masqué s'il n'y en a aucun (Manifest non chargé ou pas d'armure à ensemble). / EN: the Vault's armor-set filter. */}
+              {ensemblesDisponiblesCoffre.length > 0 && (
+                <select
+                  value={filtreEnsemble}
+                  onChange={(e) => setFiltreEnsemble(e.target.value)}
+                  aria-label="Filtrer par ensemble d'armure (Coffre)"
+                  title="Toutes les armures d'un ensemble précis (Armor 3.0)"
+                  style={{ fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+                >
+                  <option value="tous">Tous les ensembles</option>
+                  {ensemblesDisponiblesCoffre.map((ens) => (
+                    <option key={ens} value={ens}>{ens}</option>
+                  ))}
+                </select>
+              )}
+
               {/* FR : ⚠️ CHANGÉ (24/08/2026) - dernier <select> natif de ce
               bloc converti en MenuDerouantIcone (voir TODO.md). */}
               <MenuDerouantIcone
@@ -1162,10 +1229,11 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   setFiltreRarete("toutes");
                   setFiltreTypeArme("tous");
                   setFiltreSlotArmure("tous");
+                  setFiltreEnsemble("tous");   // FR : ⚠️f AJOUT (02/12/2026, TODO §32) - le filtre « Ensemble » se réinitialise avec les autres.
                   setFiltreChampionCoffre("tous");
                   setFiltreElementCoffre("tous");
                   onEffacerCible?.();   // ⚠️ v0.4.0 : retire aussi le filtre « Aller à »
-                  setDoublonsSeulementCoffre(false);
+                  setDoublonsSeulementCoffre(false); setSouhaitsSeulementCoffre(false);
                 }}
                 style={{ fontSize: "0.75rem" }}
               >
@@ -1181,6 +1249,18 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 title="N'afficher que les objets présents en plusieurs exemplaires dans le Coffre"
               >
                 {doublonsSeulementCoffre ? "✓ Doublons" : "Doublons"}
+              </button>
+              {/* FR : ⚠️f AJOUT (02/12/2026, TODO §29, spec §3.7) - bascule « Souhaits » du Coffre. / EN: the Vault's wishlist toggle. */}
+              <button
+                onClick={() => setSouhaitsSeulementCoffre((v) => !v)}
+                style={{
+                  fontSize: "0.75rem",
+                  background: souhaitsSeulementCoffre ? "#1a2436" : undefined,
+                  borderColor: souhaitsSeulementCoffre ? "#7aa2f7" : undefined,
+                }}
+                title="N'afficher que les armes de la liste de Souhaits dans le Coffre (voir les exemplaires et les alternatives)"
+              >
+                {souhaitsSeulementCoffre ? "✓ Souhaits" : "★ Souhaits"}
               </button>
             </span>
 

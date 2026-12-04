@@ -7,6 +7,7 @@ import type { DestinyMembership } from "../lib/bungie/api";
 import CollectionArmes from "./CollectionArmes";
 import CollectionArmures from "./CollectionArmures";   // ⚠️ AJOUT (16/10/2026, v0.4.12) : Collection des armures
 import InventaireArmes, { CibleForge } from "./InventaireArmes";
+import Souhaits from "./Souhaits";   // FR : ⚠️f AJOUT (02/12/2026, TODO §29, spec SPEC-SOUHAITS-2026-12-02 VALIDÉE) - vue « Souhaits » de la Forge.
 import InventaireArmures from "./InventaireArmures";   // ⚠️ AJOUT (15/10/2026, v0.4.12) : Forge des armures   // ⚠️ AJOUT (13/10/2026, v0.4.6)
 import type { GearPiece } from "../types/build";
 import { BoutonSousMenu } from "./SelecteurVues";   // ⚠️ AJOUT (13/10/2026, v0.4.4) : boutons stylisés des sous-menus
@@ -35,10 +36,10 @@ interface Props {
 }
 
 /** FR : ⚠️ AJOUT (30/10/2026, retour de l'utilisateur : barre « pas cohérente ») - hauteur COMMUNE des CINQ boutons stylisés de la barre (Collection, Inventaire, Armes, Armures, Optimisation) : 2,5 rem = 40 px, le minimum de la charte ; à 2,75 rem (44 px) les cinq boutons (185 px de large chacun) ne tenaient pas sur une ligne dans le cadre de la page et « Optimisation » passait à la ligne. / EN: ⚠️ ADDED - common height of the five stylised buttons of the bar: 2.5rem = 40px (charter minimum), so they fit on one row. */
-const HAUTEUR_BOUTONS_BARRE = "2.5rem";
+const HAUTEUR_BOUTONS_BARRE = "clamp(2rem, calc((min(1032px, 100vw - 1.1rem) - 3rem - 5rem) / 6 * 1024 / 4316), 2.2rem)";   // FR : ⚠️f CHANGÉ (02/12/2026, retour d'aperçu : « le bouton Souhaits apparaît sur 2 lignes ») - SIX boutons de ratio uniforme 4316/1024 sur UNE ligne : la hauteur commune est calculée pour que 6 × (hauteur × 4316/1024) + espacements + séparateurs tiennent dans le cadre (formule calquée sur --hauteur-logo-titre, qui fait la même chose pour les QUATRE boutons du sélecteur principal). Plafond 2,2rem ; au-delà, la rangée enveloppe comme avant (repli naturel sur écran étroit). Règle TAILLE-DES-BOUTONS.md respectée : ON FIXE LA HAUTEUR SEULE. / EN: one row for the SIX ratio-uniform buttons; height-only, charter rule.
 
 export default function PageForge({ db, membership = null, cible = null, onRetour, onAjouterAuBuild, idsDansBuild, onLireLore, prismatiqueDuBuild = false, classeDuBuild = null, demandeOptimiseur = false, onDemandeOptimiseurTraitee }: Props) {
-  const [vue, setVue] = useState<"collection" | "inventaire">("collection");
+  const [vue, setVue] = useState<"collection" | "inventaire" | "souhaits">("collection");   // FR : ⚠️f AJOUT (02/12/2026, TODO §29) - troisième vue « Souhaits ». / EN: third view "Souhaits".
   useEffect(() => { if (cible) setVue("inventaire"); }, [cible?.demande]);   // eslint-disable-line react-hooks/exhaustive-deps
   // FR : ⚠️ AJOUT (15/10/2026, v0.4.12) - la vue Inventaire a deux parties : Armes (par défaut) et Armures. La partie Armures n'est montée qu'à sa première ouverture, puis reste montée (cachée) : son inventaire chargé est gardé quand on revient aux armes. Une arrivée depuis un bouton « Forge » (arme possédée) ramène aux armes. / EN: ⚠️ ADDED - the Inventory view has two parts, Weapons (default) and Armor; Armor mounts on first open and then stays mounted.
   const [objet, setObjet] = useState<"armes" | "armures" | "optimiseur">("armes");   // ⚠️ CHANGÉ (29/10/2026) : « optimiseur » est la TROISIÈME vue de la barre (à droite de Armes et Armures)
@@ -84,9 +85,16 @@ export default function PageForge({ db, membership = null, cible = null, onRetou
           <BoutonSousMenu key={o} objetLogo={o} identifiant={o === "optimiseur" ? "optimisation" : o} actif={vueActivePartie === o} hauteur={HAUTEUR_BOUTONS_BARRE}
             libelle={o === "armes" ? "Armes" : o === "armures" ? "Armures" : "Optimisation : optimiseur de statistiques d'armure"} onClick={() => choisirPartie(o)} />
         ))}
+        {/* FR : ⚠️f AJOUT (02/12/2026, TODO §29, décision utilisateur du 02/12 : « Souhaits sera à droite », tailles/alignement/espacement uniformes) - bouton « Souhaits » à DROITE de la barre, même hauteur que les autres ; PLACEHOLDER TEXTE en attendant l'icône de l'utilisateur (décision spec §6.1 : BoutonSousMenu affiche le libellé quand le visuel n'existe pas au catalogue). / EN: "Souhaits" button at the far right; text placeholder until the user's icon ships. */}
+        <span aria-hidden="true" data-separateur-forge="" style={{ alignSelf: "stretch", width: "1px", background: "#3a3f4b", margin: "0.15rem 0.1rem" }} />
+        <BoutonSousMenu identifiant="souhaits" libelle="Souhaits" actif={vue === "souhaits"} hauteur={HAUTEUR_BOUTONS_BARRE} onClick={() => setVue("souhaits")} />
       </div>
       {/* FR : ⚠️ CORRIGÉ (21/10/2026, régression signalée par l'utilisateur sur le zip de main) - la barre unique du 19/10 AVAIT AJOUTÉ les boutons logo Armes/Armures SANS RETIRER les anciens boutons « pills » des panneaux : chaque partie apparaissait DEUX FOIS (les pills, entourés en rouge sur la capture de l'utilisateur). Les pills sont RETIRÉS des deux panneaux ; le choix de la partie se fait UNIQUEMENT par les boutons logo de la barre (`data-objet-logo`, à droite du séparateur). Les tests qui cliquaient les pills (`data-objet` / `data-objet-collection`) cliquent maintenant les boutons logo. / EN: FIXED - the pills are removed from both panels; the part is chosen only by the logo buttons in the bar. */}
-      <div role="tabpanel" aria-label="Collection" hidden={vue !== "collection"}>
+      {/* FR : ⚠️f AJOUT (02/12/2026, TODO §29, spec VALIDÉE) - la vue « Souhaits » : liste d'armes recherchées classée par catégorie, badges de rapprochement (§3.6), export/import JSON. Le bouton d'export INFOGRAPHIQUE (JPEG/PNG/PDF) suivra au lot 4. / EN: the "Souhaits" view. */}
+      <div role="tabpanel" aria-label="Souhaits" hidden={vue !== "souhaits"}>
+        <Souhaits membership={membership} db={db} />
+      </div>
+<div role="tabpanel" aria-label="Collection" hidden={vue !== "collection"}>
         <div hidden={objetCollection !== "armes"}>
           <CollectionArmes db={db} membership={membership} onLireLore={onLireLore} />
         </div>
