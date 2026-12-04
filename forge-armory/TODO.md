@@ -1022,7 +1022,7 @@ Suite `ensembles.test.ts` 11/11 ; tsc 0 ; batterie 69/69 (1365/1365) ; build OK.
 **Décision** : le CHANGELOG devra être **lisible depuis le site ET depuis l'application**
 (bouton « Changelog » **en bas de page**). Le CHANGELOG ne servira qu'**après l'ouverture
 officielle** de l'application (patchs et mises à jour) ; d'ici là, l'historique vit dans
-le DEVLOG (l'annexe « Ex-CHANGELOG » du DEVLOG conserve les résumés de versions).
+le DEVLOG (résumés de versions en annexe du DEVLOG).
 
 **À câbler** quand l'utilisateur le demandera (page dédiée ou fenêtre, rendu du
 `CHANGELOG.md`, même contenu site/appli).

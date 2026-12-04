@@ -11129,9 +11129,9 @@ armatures anti-champion (point 4), jetons sur armes et armures exotiques
 
 ---
 
-# Annexe — Ex-CHANGELOG (transféré le 02/12/2026, décision de l'utilisateur)
+# Annexe — Résumés de versions (avant l'ouverture officielle)
 
-Ces résumés de versions vivaient dans `CHANGELOG.md` avant la décision du 02/12/2026 (CHANGELOG réservé aux patchs post-ouverture officielle). Ils sont conservés ici tels quels ; le DEVLOG détaillé (chronologique) reste la source de vérité.
+Résumés lisibles des versions livrées, du 22/10 (v0.5.0) au 14/11/2026 (v0.7.0) ainsi que du travail en cours — le DEVLOG détaillé (chronologique) reste la source de vérité.
 
 
 > **Ce fichier est désormais un changelog orienté utilisateur.**
