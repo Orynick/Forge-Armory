@@ -4,6 +4,17 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
+## 02/12/2026 (suite 16) — MISE À JOUR DOCUMENTAIRE : CHANGELOG v0.8.0 (à paraître) + README + historique du projet
+
+**Demande de l'utilisateur** : « historique du projet depuis le début (ordre chronologique) + mise à jour des documentations ». **Réalisé** :
+- `CHANGELOG.md` : nouvelle section **« v0.8.0 — à paraître »** (au-dessus de v0.7.1) décrivant ce qui est déjà sur `main` depuis la v0.7.1 — onglet Souhaits (PR #55), encarts à équerres + correctif Connexion (PR #53/#56), filtre Ensemble d'armure (PR #54), intégrations packs v15/v19, aperçu OG, bandeau étendu — et signalant le chantier stats d'armes (PR #52) en attente de validation pour la même version ;
+- `README.md` : fonctionnalités à jour — Souhaits, filtre « Ensemble d'armure », encarts de la charte dans la Forge, bandeau cache couvrant builds ET souhaits ;
+- l'historique chronologique du projet (01/08 → 02/12/2026, v0.1.x → v0.8.0 en préparation) a été remis à l'utilisateur en conversation ; le DEVLOG reste la source de vérité détaillée.
+
+**Vérifié** : documentation seule — pas de code, pas de batterie nécessaire (vérification de cohérence textuelle).
+
+---
+
 ## 02/12/2026 (suite 15) — LIVRAISON : PR #55 (Souhaits) MERGÉE sur main — fin du chantier §29
 
 **Validation utilisateur** : « bravo, c'est tout bon ! » après le 5e retour (les numéros hash restants venaient des prises COSMÉTIQUES copiées à la capture du roll ; corrigé à la source — colonnes utiles seules — et à l'affichage — les prises inconnues ne s'affichent plus).

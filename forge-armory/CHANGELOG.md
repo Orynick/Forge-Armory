@@ -3,6 +3,16 @@
 > **Ce fichier est désormais un changelog orienté utilisateur.**
 > L'historique complet et détaillé du développement (DEVLOG) se trouve dans [`DEVLOG.md`](DEVLOG.md).
 
+## v0.8.0 — à paraître (Souhaits, encarts de la charte, filtre Ensemble ; stats d'armes en attente de validation)
+
+- **Onglet « Souhaits » de la Forge** : la liste de vos armes recherchées — perks visées par roll (une même arme peut être souhaitée avec plusieurs rolls, ex. PvP + PvE), pièce maîtresse, classement cinétiques → énergétiques → lourdes sur 3 colonnes. Le **rapprochement avec l'inventaire** marque en ✔ chaque perk visée présente sur un de vos exemplaires et le **★ exemplaire complet** désigne l'emplacement de l'exemplaire qui coche tout (« le graal est déjà dans votre Coffre »). Ajout depuis la fenêtre Détails (★ Ajouter aux Souhaits — le roll inspecté sert de base), éditeur de perks visées par prise, bascule « ★ Souhaits » dans les filtres de Mon Inventaire et du Coffre (voir les exemplaires et les alternatives), **export infographique JPEG/PNG/PDF** (filigrane, crédit Bungie) et export/import JSON (site ↔ application installée).
+- **Encarts à équerres de la charte graphique** : les 7 blocs de la page principale (Connexion, Mon Build, Inventaire, Manifest, Doctrine, Artefact, Sauvegarde) deviennent repliables (composant `BlocRepliable` du pack, un seul bloc actif à la fois) ; disposition du bloc Connexion corrigée après retour d'aperçu.
+- **Filtre « Ensemble d'armure »** dans l'Inventaire du Build Analyzer et le Coffre : toutes les armures d'un set Armor 3.0 précis, sans taper le nom.
+- **Intégrations du pack d'assets v15** de la charte (dont le bouton « Souhaits » du sélecteur) et des visuels manquants (pack v19) ; aperçu de lien (Open Graph) statique ; bandeau « cache du navigateur » étendu aux Souhaits.
+- **En attente de validation utilisateur avant la version finale** : le chantier « vraies stats des armes » (simulation selon les perks, recherche par perks, descriptions Clarity — PR #52), qui rejoindra cette même version.
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
 ## v0.7.1 — 19/11/2026 — correctifs de sécurité
 
 - **Mise à jour de sécurité du moteur embarqué** : Chromium/V8/Skia mis à jour via Electron 45.0.0 → 45.3.4 (correctifs d'octobre-novembre, dont une faille critique CVE-2026-76024 et le correctif « Brotli » de Node2Shell/CVE-2026-111497). Aucun changement visible — pas d'auto-update : **installez cette version par-dessus l'ancienne** (même dossier d'installation, remplacement automatique). Seul cas où une désinstallation manuelle d'abord est utile : si vous aviez changé le dossier d'installation lors d'une précédente installation (sinon deux copies cohabiteraient).
