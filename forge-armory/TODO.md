@@ -1017,6 +1017,16 @@ Suite `ensembles.test.ts` 11/11 ; tsc 0 ; batterie 69/69 (1365/1365) ; build OK.
 **Reste** : revue/merge de la PR + vérification visuelle en `npm run dev`
 (déroulants dans les deux rangées de filtres, options du Manifest réel).
 
+### 33. Bouton « Changelog » en bas de page (décision du 02/12/2026)
+
+**Décision** : le CHANGELOG devra être **lisible depuis le site ET depuis l'application**
+(bouton « Changelog » **en bas de page**). Le CHANGELOG ne servira qu'**après l'ouverture
+officielle** de l'application (patchs et mises à jour) ; d'ici là, l'historique vit dans
+le DEVLOG (l'annexe « Ex-CHANGELOG » du DEVLOG conserve les résumés de versions).
+
+**À câbler** quand l'utilisateur le demandera (page dédiée ou fenêtre, rendu du
+`CHANGELOG.md`, même contenu site/appli).
+
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 
 - **Renommage `main` → `prod` + branche de transition (`dev`)** — écarté (14/11/2026,
