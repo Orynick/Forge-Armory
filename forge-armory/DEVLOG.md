@@ -4,6 +4,18 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
+## 02/12/2026 (suite 15) — LIVRAISON : PR #55 (Souhaits) MERGÉE sur main — fin du chantier §29
+
+**Validation utilisateur** : « bravo, c'est tout bon ! » après le 5e retour (les numéros hash restants venaient des prises COSMÉTIQUES copiées à la capture du roll ; corrigé à la source — colonnes utiles seules — et à l'affichage — les prises inconnues ne s'affichent plus).
+
+**Revue anti-régression (Article XII)** : CI SUCCESS/MERGEABLE ; local : tsc 0, batterie **71/71 (1417/1417)**, build OK, CSP 15/15 ; diff 25 fichiers **(+1554/−14)** : nouveaux modules (`lib/souhaits/stockage.ts`, `lib/souhaits/export.ts`, `Souhaits.tsx`, 2 suites de tests), fichiers partagés additifs (`FenetreDetailsPiece`, `PageForge`, `SelecteurInventaire` filtres §3.7, `SelecteurVues` repli texte, bandeau cache étendu), pack v15 intégré (reproductibilité 7/7), **`ColonnesPerks` strictement identique à main** (prop marqueurs ajoutée puis retirée). Sécurité export vérifiée (échappement, images bungie.net uniquement, aucun script).
+
+**Merge** : fast-forward `f42b8a1..b3b945a`, CI main SUCCESS, XII.3/XII.4 vérifiés (composant présent, tsc 0, batterie 71/71, build OK sur main), branche `draft-souhaits` supprimée. **Propagation vers `draft-stats-arme`** (5350666) : conflit DEVLOG résolu en union, `FenetreDetailsPiece` fusionné automatiquement (les deux chantiers y touchaient : bloc statistiques + bouton ★ Souhaits) — batterie **74/74 suites (1498/1498)**, build OK.
+
+**Le chantier Souhaits (TODO §29) est LIVRÉ EN PROD.** Reste en attente : PR #52 (stats-arme, 74/74 verte, en attente de validation utilisateur en réel) et la version 0.8.x + déploiement Netlify.
+
+---
+
 ## 02/12/2026 (suite 14) — SOUHAITS, 3e retour d'aperçu : carte CALQUÉE sur Inventaire/Mon Build/Collection
 
 **Retour de l'utilisateur (reformulation, capture à l'appui)** : « la présentation doit être calquée sur ce qu'on a fait dans Inventaire, Mon Build, etc. — positionnement des icônes ET type d'icônes ; vérifie le code de ces sections et reprends » ; la capture montrait encore des « perk 12345 ».
