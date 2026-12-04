@@ -140,6 +140,11 @@ export interface GearPiece {
    */
   statsJeu?: Partial<StatBlock>;
   /**
+   * FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme, lot 1) - les VRAIES statistiques du jeu pour une ARME, lues dans le composant 304 (`ItemStats`) de l'API Bungie par `lib/bungie/inventaire.ts` : clé = `statHash` du Manifest, valeur telle que le jeu la donne (0 compris ; tout ce qui est équipé sur l'exemplaire est inclus : canon, chargeur, perks à bonus permanent, pièce maîtresse, mod). TOUTES les stats de l'exemplaire sont gardées, y compris les cachées (Aide à la visée, Zoom, Efficacité en l'air, Direction du recul) ; les noms (français) sont résolus à l'affichage via le Manifest. Posé quand le composant est présent (aucune clé si absent) ; JAMAIS sur une armure (`statsJeu` garde les six). Comme `statsJeu`, ce champ est RETIRÉ des exports et des builds enregistrés (Article X, `pieceExportable`) et n'a AUCUN effet sur le score.
+   * EN: ADDED - the REAL in-game stats of a WEAPON, from Bungie's component 304, keyed by statHash; stripped from exports/saved builds like `statsJeu` (Article X); never on armor; no effect on the score.
+   */
+  statsJeuArme?: Record<number, number>;
+  /**
    * FR : ⚠️ AJOUT (28/10/2026) - la reconstruction des statistiques d'après les plugs du Manifest, gardée à part quand les `stats` viennent du jeu (`statsJeu` complet) : c'est le côté « appli » de la comparaison du diagnostic des statistiques de base. Absente quand le jeu n'a pas remplacé `stats`.
    * EN: ⚠️ ADDED - the Manifest-plug reconstruction of the stats, kept aside when `stats` comes from the game (complete `statsJeu`): the "app" side of the base-stats diagnostic comparison. Absent when the game did not replace `stats`.
    */

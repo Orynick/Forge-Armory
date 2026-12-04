@@ -1,7 +1,8 @@
 import { openDB, IDBPDatabase } from "idb";
 
 const DB_NAME = "d2-build-analyzer";
-const DB_VERSION = 2;
+// FR : ⚠️ v3 (30/11/2026, draft-stats-arme, lot 4) : nouveau magasin « clarity » (cache de la base Live-Clarity-Database). / EN: v3 - new "clarity" store (Live-Clarity-Database cache).
+const DB_VERSION = 3;
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -23,6 +24,8 @@ export function ouvrirDB(): Promise<IDBPDatabase> {
         // (before: only the Manifest's raw bytes were cached, but
         // indexing - costly - was redone every time the app restarted).
         if (!db.objectStoreNames.contains("searchIndex")) db.createObjectStore("searchIndex");
+        // FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) - cache de la base de descriptions Clarity (version + JSON brut ~2 Mo) ; hors ligne, la dernière copie sert. / EN: cache of the Clarity descriptions base; offline, the last copy is used.
+        if (!db.objectStoreNames.contains("clarity")) db.createObjectStore("clarity");
       },
     });
   }
