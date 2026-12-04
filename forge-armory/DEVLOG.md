@@ -1,5 +1,19 @@
 # DEVLOG — Forge Armory
 
+## 02/12/2026 — LIVRAISON v0.8.0 : PR #52 (`draft-stats-arme`, chantier « stats des armes ») mergée sur `main`
+
+**Validation utilisateur** : « OK je valide » (02/12/2026), après test du draft (ZIP de la branche) incluant les modifs du 02/12 (stats à zéro masquées ; tableau 2 parties corrigé — gauche = 5 lignes canon seules ; plus de titre « Statistiques cachées » ; règle métier perks/mods/pièce maîtresse, jamais de +/-).
+
+**Clarity dans la version installable : OUI, confirmé** — `https://raw.githubusercontent.com` ajouté de façon cohérente aux 4 endroits : CSP build (`connect-src`, `vite.config.ts`), liste blanche réseau Electron (`HOTES_AUTORISES`, `electron/main.cjs`), serveur dev, et le test de câblage CSP mis à jour. `demarrerClarity()` est appelé au démarrage depuis `src/main.tsx`, **commun web + appli installée**. Crédit conforme (crédit « Clarity » + liens d2clarity.com/Discord + contenu non modifié, anglais tel quel) ; partenariat gratuit à demander sur leur Discord si la base dépasse 150 utilisateurs potentiels.
+
+**Revue anti-régression** : entrée « 02/12/2026 — REVUE ANTI-RÉGRESSION de la PR #52 » ci-dessous ; re-vérifié après propagation de `main` dans la branche (merge `db247c9`, conflits CHANGELOG résolu côté main — le résumé v0.8.0 vit dans l'annexe ci-dessous, décision 02/12 — et DEVLOG en union) : `tsc -b` 0, batterie **74/74 suites, 1507/1507**, `build` OK.
+
+**Livraison** : bump `package.json` 0.7.1 → **0.8.0** ; PR #52 passée en ready puis mergée sur `main` ; tag **v0.8.0** ; branche `draft-stats-arme` supprimée. Résumé utilisateur de la v0.8.0 dans l'annexe ci-dessous (décision 02/12 : avant l'ouverture officielle, l'historique vit dans le DEVLOG, pas dans le CHANGELOG).
+
+**A-TESTER** : source `documentation/sources/A-TESTER.md` (gitignored) remplie avec les critères d'acceptation lots 1–4 ; le PDF `A-TESTER-0.8.0.pdf` se génère avec `documentation/sources/outil-a-tester-pdf.py generer` sur une machine équipée de pandoc + Chromium (absents de ce poste).
+
+---
+
 ## 02/12/2026 — Modif du bloc « Statistiques » des armes (branche `draft-stats-arme`, retour de test du draft)
 
 **Demande utilisateur (02/12/2026)** : (1) **on n'affiche pas les stats à zéro** ; (2) le bloc devient un **tableau en deux parties** — partie GAUCHE, 5 lignes canon, une stat par ligne (impact ou rayon de souffle ; portée ou vélocité/vitesse de coup/précision ; stabilité ou résistance de la garde ; maniement ou endurance de la garde/vitesse de charge/persistance ; rechargement ou vitesse de charge), puis le reste des stats visibles dans l'ordre du jeu ; partie DROITE, une stat par ligne : les stats cachées.
@@ -11271,13 +11285,17 @@ Résumés lisibles des versions livrées, du 22/10 (v0.5.0) au 14/11/2026 (v0.7.
 > **Ce fichier est désormais un changelog orienté utilisateur.**
 > L'historique complet et détaillé du développement (DEVLOG) se trouve dans [`DEVLOG.md`](DEVLOG.md).
 
-## v0.8.0 — à paraître (Souhaits, encarts de la charte, filtre Ensemble ; stats d'armes en attente de validation)
+## v0.8.0 — 02/12/2026 (livrée)
 
 - **Onglet « Souhaits » de la Forge** : la liste de vos armes recherchées — perks visées par roll (une même arme peut être souhaitée avec plusieurs rolls, ex. PvP + PvE), pièce maîtresse, classement cinétiques → énergétiques → lourdes sur 3 colonnes. Le **rapprochement avec l'inventaire** marque en ✔ chaque perk visée présente sur un de vos exemplaires et le **★ exemplaire complet** désigne l'emplacement de l'exemplaire qui coche tout (« le graal est déjà dans votre Coffre »). Ajout depuis la fenêtre Détails (★ Ajouter aux Souhaits — le roll inspecté sert de base), éditeur de perks visées par prise, bascule « ★ Souhaits » dans les filtres de Mon Inventaire et du Coffre (voir les exemplaires et les alternatives), **export infographique JPEG/PNG/PDF** (filigrane, crédit Bungie) et export/import JSON (site ↔ application installée).
 - **Encarts à équerres de la charte graphique** : les 7 blocs de la page principale (Connexion, Mon Build, Inventaire, Manifest, Doctrine, Artefact, Sauvegarde) deviennent repliables (composant `BlocRepliable` du pack, un seul bloc actif à la fois) ; disposition du bloc Connexion corrigée après retour d'aperçu.
 - **Filtre « Ensemble d'armure »** dans l'Inventaire du Build Analyzer et le Coffre : toutes les armures d'un set Armor 3.0 précis, sans taper le nom.
 - **Intégrations du pack d'assets v15** de la charte (dont le bouton « Souhaits » du sélecteur) et des visuels manquants (pack v19) ; aperçu de lien (Open Graph) statique ; bandeau « cache du navigateur » étendu aux Souhaits.
-- **En attente de validation utilisateur avant la version finale** : le chantier « vraies stats des armes » (simulation selon les perks, recherche par perks, descriptions Clarity — PR #52), qui rejoindra cette même version.
+- **Stats des armes (PR #52, chantier `draft-stats-arme`, livré dans cette version)** :
+  - **Vraies statistiques des armes** affichées telles que le jeu les donne (composant 304, aucune requête de plus) : bloc « Statistiques » repliable/replié par défaut dans les fenêtres Détails/Forge, **barres + chiffres comme les stats du personnage**, **tableau en deux parties** — gauche : les 5 lignes principales seules (impact ou rayon de souffle ; portée ou vélocité/vitesse de coup/précision ; stabilité ou résistance de la garde ; maniement ou endurance de la garde/vitesse de charge/persistance ; rechargement ou vitesse de charge), droite : toutes les autres stats, sans titre — **les stats à zéro ne sont pas affichées** ; sans données : « Statistiques non disponibles pour cet exemplaire » (jamais de zéros inventés). Aucun effet sur le score, rien dans les exports/builds.
+  - **Simulation des stats selon les perks** (Forge + Détails) : réel → simulé (±écart) dans les couleurs des stats du personnage, aperçu au survol d'une perk, bonus conditionnels (ex. Frénésie) exclus, contrôle de vérité « ≈ » contre les vraies valeurs du jeu. Les stats d'une arme ne se modifient que par perks/mods/pièce maîtresse — jamais de « +/- » directs.
+  - **Recherche d'armes par plusieurs perks** (Collection + Inventaire) : champ « Perks » à étiquettes, logique « ET », case « colonnes différentes », surlignage dans la fenêtre ouverte ; index construit par morceaux au premier usage.
+  - **Descriptions détaillées des perks via Clarity** : encarts repliables « Community Research — Clarity » dans les fenêtres d'armes (Forge, Détails, Collection) et sous le texte du jeu dans les infobulles, en anglais tel quel (ex. Rampage « 10%|21%|33.1% » à 1|2|3 cumuls, PvE/PvP séparés, 👅 versions améliorées), **crédit « Données : Clarity » + liens d2clarity.com et Discord visibles** ; base versionnée (`versions.json`), retéléchargée seulement si changée, cache local — **hors ligne, la dernière copie sert** ; fonctionne dans l'appli web ET l'appli installée (CSP + liste blanche réseau : `raw.githubusercontent.com`).
 
 → Détails complets : [DEVLOG.md](DEVLOG.md)
 

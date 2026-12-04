@@ -1,7 +1,7 @@
 # SPEC — armes : statistiques (affichage puis simulation), recherche par perks, descriptions Clarity
 
 **Date :** 2026-11-29 (lots renumérotés le 30/11/2026)
-**Statut :** chantier ouvert le 30/11/2026 sur la branche `draft-stats-arme` (décision de l'utilisateur : nom de branche `draft-stats-arme`, remplaçant `draft-armes-perks-stats` ; un lot = un commit vérifié ; PR draft unique pour le chantier) ; les `[À CLARIFIER]` restants sont tranchés avant chaque lot concerné (Article VI)
+**Statut :** **LIVRÉE le 02/12/2026** (PR #52 mergée sur `main`, tag v0.8.0 ; validation utilisateur « OK je valide » le 02/12/2026) — chantier ouvert le 30/11/2026 sur la branche `draft-stats-arme` (décision de l'utilisateur : nom de branche `draft-stats-arme`, remplaçant `draft-armes-perks-stats` ; un lot = un commit vérifié ; PR draft unique pour le chantier) ; les `[À CLARIFIER]` restants sont tranchés avant chaque lot concerné (Article VI)
 **Branche réelle :** `draft-stats-arme` (un lot = un commit vérifié ; une PR par lot si l'utilisateur préfère)
 **Version de l'appli à la rédaction :** 0.7.1 (`main` au commit `6e4c5c5`)
 **Version visée :** à fixer à la livraison (proposition : 0.8.0 pour le lot 1, puis 0.8.x)
