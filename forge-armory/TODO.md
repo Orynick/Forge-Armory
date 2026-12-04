@@ -915,7 +915,7 @@ source, possession avec ★ sur l'emplacement complet. Boutons JPEG/PNG/PDF dans
 la barre d'outils (pont `exporterFiche` du logiciel installé, masqués sans le
 pont — même règle que les builds). Suite export-souhaits.test.ts 21/21.
 tsc 0, batterie 71/71 (1414/1414), build OK.
-**CHANTIER COMPLET** → PR #55.
+**CHANTIER COMPLET → PR #55 MERGÉE SUR main le 02/12/2026 (b3b945a, fast-forward)** — revue anti-régression passée (CI SUCCESS/MERGEABLE, tsc 0, batterie 71/71 (1417/1417), build OK, diff 25 fichiers +1554/−14, ColonnesPerks identique, CSP 15/15, export sécurisé) ; 5 retours d'aperçu traités (icône charte v15, une seule ligne de 6 boutons, 3 colonnes, cartes calquées Collection/Inventaire, perks visées en ICÔNES SEULES façon Inventaire avec info-bulles et ✔ §3.6, roll utile uniquement à la capture, doublons PAR ROLL). Branche supprimée. **Reste** : version 0.8.x (avec le chantier stats-arme #52) + déploiement Netlify.
 
 📝 **RETOUR D'APERÇU du 02/12/2026 (utilisateur) — décisions prises** :
 1. **Colonnes : 3** (décision tranchée) ;
@@ -1044,6 +1044,16 @@ Suite `ensembles.test.ts` 11/11 ; tsc 0 ; batterie 69/69 (1365/1365) ; build OK.
 **Reste** : revue/merge de la PR + vérification visuelle en `npm run dev`
 (déroulants dans les deux rangées de filtres, options du Manifest réel).
 >>>>>>> origin/main
+
+### 33. Bouton « Changelog » en bas de page (décision du 02/12/2026)
+
+**Décision** : le CHANGELOG devra être **lisible depuis le site ET depuis l'application**
+(bouton « Changelog » **en bas de page**). Le CHANGELOG ne servira qu'**après l'ouverture
+officielle** de l'application (patchs et mises à jour) ; d'ici là, l'historique vit dans
+le DEVLOG (résumés de versions en annexe du DEVLOG).
+
+**À câbler** quand l'utilisateur le demandera (page dédiée ou fenêtre, rendu du
+`CHANGELOG.md`, même contenu site/appli).
 
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 

@@ -48,6 +48,40 @@ Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`
 - `inventaire.ts` : lecture additive des stats réelles (+9 lignes), aucun chemin existant touché.
 
 **Verdict** : aucune régression identifiée — **prête à merger**, après validation utilisateur en réel (vraies stats d'une arme possédée, encarts Clarity avec premier téléchargement de la base). Revue consignée aussi au TODO §31 et au corps de la PR.
+## 02/12/2026 (suite 17) — DÉCISION : le CHANGELOG est réservé aux patchs POST-OUVERTURE ; son contenu migre dans le DEVLOG
+
+**Décision de l'utilisateur** (02/12/2026, à la suite de la section « v0.8.0 — à paraître » ajoutée par erreur au CHANGELOG) :
+1. **Le CHANGELOG ne servira qu'après l'ouverture officielle de l'application**, pour rendre compte des patchs et mises à jour ; AVANT l'ouverture, tout l'historique vit dans le DEVLOG ;
+2. **Le CHANGELOG devra être lisible depuis le site ET depuis l'application** — un bouton « Changelog » sera ajouté **en bas de page** (consigné en **TODO §33**, à câbler) ;
+3. La section « v0.8.0 — à paraître » ajoutée au CHANGELOG (02/12, suite 16) était donc PRÉMATURÉE : elle est retirée, et l'ensemble du contenu du CHANGELOG (résumés des versions v0.5.0 → v0.7.2 + le résumé v0.8.0) est transféré **ci-dessous en annexe** du DEVLOG.
+
+**Réalisé** : `CHANGELOG.md` ne garde que son rôle annoncé (renvoi vers le DEVLOG jusqu'à l'ouverture officielle) ; cette annexe conserve les résumés tels quels.
+
+---
+
+## 02/12/2026 (suite 16) — MISE À JOUR DOCUMENTAIRE : CHANGELOG v0.8.0 (à paraître) + README + historique du projet
+
+**Demande de l'utilisateur** : « historique du projet depuis le début (ordre chronologique) + mise à jour des documentations ». **Réalisé** :
+- `CHANGELOG.md` : nouvelle section **« v0.8.0 — à paraître »** (au-dessus de v0.7.1) décrivant ce qui est déjà sur `main` depuis la v0.7.1 — onglet Souhaits (PR #55), encarts à équerres + correctif Connexion (PR #53/#56), filtre Ensemble d'armure (PR #54), intégrations packs v15/v19, aperçu OG, bandeau étendu — et signalant le chantier stats d'armes (PR #52) en attente de validation pour la même version ;
+- `README.md` : fonctionnalités à jour — Souhaits, filtre « Ensemble d'armure », encarts de la charte dans la Forge, bandeau cache couvrant builds ET souhaits ;
+- l'historique chronologique du projet (01/08 → 02/12/2026, v0.1.x → v0.8.0 en préparation) a été remis à l'utilisateur en conversation ; le DEVLOG reste la source de vérité détaillée.
+
+**Vérifié** : documentation seule — pas de code, pas de batterie nécessaire (vérification de cohérence textuelle).
+
+---
+
+## 02/12/2026 (suite 15) — LIVRAISON : PR #55 (Souhaits) MERGÉE sur main — fin du chantier §29
+
+**Validation utilisateur** : « bravo, c'est tout bon ! » après le 5e retour (les numéros hash restants venaient des prises COSMÉTIQUES copiées à la capture du roll ; corrigé à la source — colonnes utiles seules — et à l'affichage — les prises inconnues ne s'affichent plus).
+
+**Revue anti-régression (Article XII)** : CI SUCCESS/MERGEABLE ; local : tsc 0, batterie **71/71 (1417/1417)**, build OK, CSP 15/15 ; diff 25 fichiers **(+1554/−14)** : nouveaux modules (`lib/souhaits/stockage.ts`, `lib/souhaits/export.ts`, `Souhaits.tsx`, 2 suites de tests), fichiers partagés additifs (`FenetreDetailsPiece`, `PageForge`, `SelecteurInventaire` filtres §3.7, `SelecteurVues` repli texte, bandeau cache étendu), pack v15 intégré (reproductibilité 7/7), **`ColonnesPerks` strictement identique à main** (prop marqueurs ajoutée puis retirée). Sécurité export vérifiée (échappement, images bungie.net uniquement, aucun script).
+
+**Merge** : fast-forward `f42b8a1..b3b945a`, CI main SUCCESS, XII.3/XII.4 vérifiés (composant présent, tsc 0, batterie 71/71, build OK sur main), branche `draft-souhaits` supprimée. **Propagation vers `draft-stats-arme`** (5350666) : conflit DEVLOG résolu en union, `FenetreDetailsPiece` fusionné automatiquement (les deux chantiers y touchaient : bloc statistiques + bouton ★ Souhaits) — batterie **74/74 suites (1498/1498)**, build OK.
+
+**Le chantier Souhaits (TODO §29) est LIVRÉ EN PROD.** Reste en attente : PR #52 (stats-arme, 74/74 verte, en attente de validation utilisateur en réel) et la version 0.8.x + déploiement Netlify.
+
+---
+
 ## 02/12/2026 (suite 14) — SOUHAITS, 3e retour d'aperçu : carte CALQUÉE sur Inventaire/Mon Build/Collection
 
 **Retour de l'utilisateur (reformulation, capture à l'appui)** : « la présentation doit être calquée sur ce qu'on a fait dans Inventaire, Mon Build, etc. — positionnement des icônes ET type d'icônes ; vérifie le code de ces sections et reprends » ; la capture montrait encore des « perk 12345 ».
@@ -11226,3 +11260,133 @@ armatures anti-champion (point 4), jetons sur armes et armures exotiques
 **Version inchangée (0.5.5).**
 
 ---
+
+---
+
+# Annexe — Résumés de versions (avant l'ouverture officielle)
+
+Résumés lisibles des versions livrées, du 22/10 (v0.5.0) au 14/11/2026 (v0.7.0) ainsi que du travail en cours — le DEVLOG détaillé (chronologique) reste la source de vérité.
+
+
+> **Ce fichier est désormais un changelog orienté utilisateur.**
+> L'historique complet et détaillé du développement (DEVLOG) se trouve dans [`DEVLOG.md`](DEVLOG.md).
+
+## v0.8.0 — à paraître (Souhaits, encarts de la charte, filtre Ensemble ; stats d'armes en attente de validation)
+
+- **Onglet « Souhaits » de la Forge** : la liste de vos armes recherchées — perks visées par roll (une même arme peut être souhaitée avec plusieurs rolls, ex. PvP + PvE), pièce maîtresse, classement cinétiques → énergétiques → lourdes sur 3 colonnes. Le **rapprochement avec l'inventaire** marque en ✔ chaque perk visée présente sur un de vos exemplaires et le **★ exemplaire complet** désigne l'emplacement de l'exemplaire qui coche tout (« le graal est déjà dans votre Coffre »). Ajout depuis la fenêtre Détails (★ Ajouter aux Souhaits — le roll inspecté sert de base), éditeur de perks visées par prise, bascule « ★ Souhaits » dans les filtres de Mon Inventaire et du Coffre (voir les exemplaires et les alternatives), **export infographique JPEG/PNG/PDF** (filigrane, crédit Bungie) et export/import JSON (site ↔ application installée).
+- **Encarts à équerres de la charte graphique** : les 7 blocs de la page principale (Connexion, Mon Build, Inventaire, Manifest, Doctrine, Artefact, Sauvegarde) deviennent repliables (composant `BlocRepliable` du pack, un seul bloc actif à la fois) ; disposition du bloc Connexion corrigée après retour d'aperçu.
+- **Filtre « Ensemble d'armure »** dans l'Inventaire du Build Analyzer et le Coffre : toutes les armures d'un set Armor 3.0 précis, sans taper le nom.
+- **Intégrations du pack d'assets v15** de la charte (dont le bouton « Souhaits » du sélecteur) et des visuels manquants (pack v19) ; aperçu de lien (Open Graph) statique ; bandeau « cache du navigateur » étendu aux Souhaits.
+- **En attente de validation utilisateur avant la version finale** : le chantier « vraies stats des armes » (simulation selon les perks, recherche par perks, descriptions Clarity — PR #52), qui rejoindra cette même version.
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
+## v0.7.1 — 19/11/2026 — correctifs de sécurité
+
+- **Mise à jour de sécurité du moteur embarqué** : Chromium/V8/Skia mis à jour via Electron 45.0.0 → 45.3.4 (correctifs d'octobre-novembre, dont une faille critique CVE-2026-76024 et le correctif « Brotli » de Node2Shell/CVE-2026-111497). Aucun changement visible — pas d'auto-update : **installez cette version par-dessus l'ancienne** (même dossier d'installation, remplacement automatique). Seul cas où une désinstallation manuelle d'abord est utile : si vous aviez changé le dossier d'installation lors d'une précédente installation (sinon deux copies cohabiteraient).
+- Aucune autre nouveauté : ni fonctionnalité, ni réglage, ni données. Seule la coquille (Electron/Chromium) et trois dépendances discrètes (routeur, SQL côté Web, outil de fabrication) changent.
+- **Correctif du 23/11/2026** : l'installateur initialement publié avec cette version avait été fabriqué sans les réglages Bungie (variables de build absentes à la fabrication) et affichait au lancement un écran « Configuration incomplète ». **L'exe a été remplacé le 23/11** (même nom de fichier) : réinstallez par-dessus, tout fonctionne normalement.
+
+## v0.7.2 — à paraître (chantier mobile-phase-0)
+
+- **Manifest en français seul sur téléphone** : sur un appareil détecté comme téléphone (Chrome ou Firefox sur Android), le bouton « Charger le Manifest » télécharge **uniquement le français** (environ 100 Mo, au lieu de 200). Au démarrage suivant, le français est rechargé automatiquement depuis le cache, sans exiger l'anglais ; une nouvelle version publiée par Bungie est retéléchargée automatiquement, comme sur PC. L'anglais n'est plus jamais téléchargé ni proposé sur téléphone (la recherche y reste en français) ; **sur PC, rien ne change** (FR + EN).
+- **Connexion durcie dans le navigateur** : un code de vérification introuvable au retour de Bungie **refuse** désormais la connexion dans le navigateur (site et `npm run dev`), comme il le refusait déjà dans le logiciel installé. Effet de bord : terminer une connexion commencée dans un autre onglet échoue (relancez la connexion).
+- **Diagnostic mobile (mode diagnostic uniquement)** : dans le bloc Manifest, un relevé de mesure affiche la détection téléphone, la largeur d'écran, la mémoire annoncée, le stockage utilisé/disponible et sa persistance, la durée de chaque étape du dernier chargement (téléchargement, décompression, ouverture, indexation), et un bouton « Copier » pour coller le relevé dans la conversation.
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
+## v0.7.0 — 14/11/2026
+
+- **Version en ligne publique** : [forge-armory.orynick.fr](https://forge-armory.orynick.fr) — même application que le logiciel installable, dans le navigateur.
+- **Bouton « Télécharger l'application »** (version en ligne uniquement) : en bas de la carte « Connexion à Bungie », il mène à la page des versions de l'application Windows. Il n'apparaît que sur le site — jamais dans le logiciel installé.
+- **Avertissement « cache du navigateur »** (version en ligne uniquement) : un bandeau en haut du panneau « Loadouts » rappelle que les builds sauvegardés vivent dans le cache du navigateur et ne suivent pas votre compte Bungie — avec un raccourci « ⬇ Exporter en JSON » (réimportable ici ou dans l'application installée) et une coche « Ne plus afficher ».
+- **Scoring** : un build absolument vide affiche désormais 0/100 sur les piliers « Armes et Armures » et « Effets du Build » (au lieu de scores résiduels).
+- **Équipement en jeu** : la confirmation « Équiper tout » distingue désormais les armes à perks simulées ET les armures à mods simulés (avant : seules les armes étaient signalées).
+- Outils de diagnostic réservés au compte du propriétaire (site et application) ; correctifs de robustesse (simulation : le tableau des armes n'est recopié que si une simulation existe).
+
+## v0.6.1 — 05/11/2026
+
+- **Simulation des statistiques dans « Mon Build »** : boutons −/+ sur chaque barre de stats (pas de 5, total plafonné à 200) pour simuler des mods ou un masterwork EN PLUS de votre équipement réel. Le bloc « Statistiques » du scoring reste en lecture seule. Badge « 🔨 simulé » sur les barres ajustées et à côté du score global quand une simulation est active ; les sauvegardes concernées sont marquées « simulé » (badge 🔨 dans la liste Load-outs ET dans l'infographie PNG/PDF exportée).
+- **Bouton « Recommandation »** sous les stats de « Mon Build » (visible uniquement quand une simulation de stats est active) : recommande l'**archétype d'armure** à chercher (statistique primaire +30, secondaire +25) pour atteindre les stats visées.
+- **Optimiseur de build** : bouton « ⚙️ Optimiser le build » dans « Mon Build », ouvrant une page dédiée qui parcourt tout votre compte (coffre + personnages) et propose les meilleurs **ensembles d'armures par paliers (T)**, avec minimums de stats, ordre de priorité, choix de l'exotique et hypothèse de masterwork. « Enregistrer comme build simulé » : le build proposé est sauvegardé marqué « simulé » ; **le build courant n'est jamais modifié**.
+- Le bouton « Optimiseur » de la Forge (optimiseur d'armures, v0.5.7) est inchangé ; les deux boutons coexistent dans « Mon Build ».
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
+## v0.6.0 — 04/11/2026
+
+- **« Appliquer en jeu » — LA Forge écrit vraiment chez Bungie** : les perks et mods que vous simulez peuvent désormais être **appliqués réellement sur votre compte Destiny 2**, pièce par pièce. Première fonctionnalité d'écriture de l'appli — d'où le passage de palier 0.5.7 → 0.6.0.
+- **Où le trouver** : le **bouton plaque « Appliquer en jeu »** dans la pop-up « Détails » (armes et armures, où que vous l'ouvriez), et l'**icône seule** dans les cartes de la Forge. Il n'apparaît **que si votre simulation diffère de l'état réel** de l'objet.
+- **Avant d'écrire, tout est montré** : un écran de confirmation liste chaque prise (plug actuel → plug visé) et vous rappelle que les changements s'appliquent à votre compte Destiny 2.
+- **En sécurité** : une prise à la fois, arrêt au **premier refus du jeu** (le message exact de Bungie s'affiche, rien n'est annulé en silence), relance possible des prises restantes uniquement. Après un succès complet, la simulation locale est effacée : le réel a remplacé la simulation.
+- **Couvre les mods d'armure ET les perks d'armes** (version améliorée comprise), **objets du Coffre inclus**. Personnage en espace social, en orbite ou hors ligne requis par le jeu.
+- **Nouveaux visuels de la charte** : bouton « Appliquer en jeu » et son icône (archive `forge-armory-app-assets`).
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
+## v0.5.7 — 01/11/2026
+
+- **La Forge s'habille à la charte graphique** : la barre de la Forge compte désormais CINQ boutons stylisés — Collection, Inventaire, puis Armes, Armures et **Optimisation** (nouveau, à droite, derrière un séparateur) — tous à la même hauteur.
+- **Nouvelle partie « Optimisation »** : un optimiseur de statistiques d'armure dans la Forge (six objectifs réglables, simulation des mods, énergie, ajout des pièces à Mon Build). Un bouton « Optimiseur » apparaît aussi dans Mon Build, juste sous le cadre « Statistiques ».
+- **Une seule fenêtre « Détails » partout** : que la pièce vienne de la Collection, de l'Inventaire, de Mon Build ou de la Forge, la pop-up est identique — mêmes sections, même ordre, même largeur (lore, source, ensemble, actions, simulation…).
+- **Sept boutons d'action de la charte** (plaques Forge, tous à la même hauteur, qui suit le zoom de la fenêtre) : « Retour », « Mettre dans Mon Build », « Lire le Lore », « Actualisation de l'inventaire », « Forge : choisir les mods », et « Modifier » ↔ « Fermer » (la bascule se fait sans aucun décalage). Le bouton « Actualisation de l'inventaire » remplace aussi l'ancien « Recharger mon inventaire » dans la partie Armures de la Forge.
+- **Pop-up Détails des armures** : la simulation des mods couvre désormais **tous les emplacements modifiables** (statistique, ajustements, mods cumulables, autres) ; seuls les emplacements fixes (archétype, amélioration, bonus d'ensemble, perk exotique) restent en lecture seule en dessous.
+- **Documentation** : point d'avancement publié dans `documentation/suivi/POINT-AVANCEMENT-2026-10-30.md`.
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
+## v0.5.6 — 28/10/2026
+
+- **Forge des armures, étape 2 — la simulation des mods d'armure est terminée** : vous pouvez modifier les mods d'une armure **directement dans la pop-up « Détails »** (Mon Inventaire, Coffre et Mon Build), sans passer par la fenêtre Forge. Le **score et Mon Build réagissent en temps réel** : les statistiques de l'armure sont recalculées avec les mods simulés, et le bandeau « Score calculé avec des mods d'armure simulés » s'affiche à côté du score.
+- **Budget d'énergie** : la simulation affiche une **jauge d'énergie** (coût de chaque mod / capacité de la pièce). Une simulation qui **dépasse l'énergie** de l'armure n'est pas réalisable en jeu : le score l'ignore et un avertissement vous le signale (badge dans Mon Build, bandeau sur la page principale).
+- **Score réel → simulé** : à côté du score global, l'appli affiche la **comparaison** « réel → simulé (+N) » avec les piliers et les statistiques qui changent ; dans Mon Build, le delta des statistiques totales s'affiche à côté de chaque statistique (« Santé 5 (+5) »). Dans le bloc « Effets du Build », l'origine d'un verbe venant d'un perk **simulé** porte un badge « 🔨 simulé ».
+- **Ajustement** : la statistique « + » propre à une armure légendaire est marquée du symbole **⇅** (en vert, devant le nom) partout où les six statistiques d'une armure s'affichent (sauf la Collection) ; la simulation permet de choisir l'ajustement (rien / équilibré / directionnel).
+- **Interface allégée** : la fenêtre de simulation des mods est un **composant unique et compact** (résumé + « Modifier »), identique dans les trois pop-ups Détails et dans la Forge ; les statistiques s'affichent sur 2 lignes de 3, sans total.
+- **Rien n'est modifié en jeu** : la simulation reste locale. L'enregistrement, le partage, l'export et l'équipement gardent vos mods réels.
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
+## v0.5.5 — 24/10/2026
+
+- **Livraison de l'audit du 23/10** (double audit Vibe + Opus 5.5, validé par les tests post-audit) : correctifs de scoring (Pilier 5 non plafonné, build vide honnête, pénalité des slots d'armes vides, détection « Radiance »), robustesse (bloc HMR mort supprimé, debounce annulé), code mort supprimé (icônes fantômes, 11 diagnostics archivés…), doublons centralisés (libellés de stats, normalisation de recherche, nommage de fichiers export, échappement HTML…).
+- **Correctif** : le contenu du courrier (postmaster) n'apparaissait pas dans « Mon Inventaire » (point 5.8 des tests post-audit, non testable tant que le courrier n'était pas affiché). Les objets en attente y sont maintenant listés dans leur propre section « 📨 Courrier », et le bouton « Transférer vers » y est grisé avec l'explication : un objet au courrier ne se déplace pas d'ici (il faut d'abord le récupérer en jeu). L'équipement d'un objet au courrier reste refusé avec le même message.
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
+## v0.5.4 — 23/10/2026
+
+- **Correctif** : le chargement du Manifest ne fonctionnait plus dans le logiciel installé (bouton « charger le Manifest (FR+EN) » sans effet, `CompileError: WebAssembly.instantiate()` dans la console) : la politique de sécurité (CSP) bloquait la compilation WebAssembly de SQLite. Corrigé.
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
+## v0.5.3 — 23/10/2026
+
+- **Correctif** : la connexion à Bungie ne répondait plus après le clic sur la plateforme (Steam, PlayStation, Xbox, Google, Epic…) : la fenêtre de connexion restait blanche. Corrigé.
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
+## v0.5.2 — 23/10/2026
+
+- **Page Accomplissements finalisée** : les sceaux s'affichent en cartes (plusieurs par ligne), validée par les tests utilisateur — le chantier « Triomphes par sceau » est complet.
+- **Nouveau logo** : l'en-tête, l'icône Windows et les favicons utilisent désormais le logo à cristaux cyan (identité visuelle du 19/10/2026).
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
+## v0.5.1 — 23/10/2026
+
+- **Legendarium** : bibliothèque de Lore complète (Grimoire D1, Légendes D2, armes, armures, cosmétiques) avec export infographique PNG.
+- **Page Carrière** : statistiques du compte (temps de jeu + 74+ stats traduites en français).
+- **Page Accomplissements** : tous les Triomphes du compte, groupés par sceau (obtenus et à obtenir), avec recherche avancée.
+- **Stack technique à jour** : Vite 7, React 19, React Router 7, Electron 45. **0 vulnérabilité.**
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
+## v0.5.0 — 22/10/2026
+
+- **Legendarium** livré : bibliothèque de Lore en lecture passive (Grimoire D1 hors-ligne, Légendes D2, armes, armures, cosmétiques), recherche avancée, parcours inverse, export infographique PNG.
+
+→ Détails complets : [DEVLOG.md](DEVLOG.md)
+
+---
+
+*Historique complet du développement (avant v0.5.1) : [`DEVLOG.md`](DEVLOG.md)*
