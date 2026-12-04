@@ -11,12 +11,12 @@ Application web (React + Vite + TypeScript) — en ligne dans le navigateur ou i
 
 Elle se connecte à votre compte **Bungie.net** (OAuth) pour lire votre inventaire et équiper vos builds en jeu.
 
-- **Build Analyzer** : score de chaque build selon 5 piliers pondérés (système Armor 3.0), pondération par contexte (Neutre, PvE Roaming, PvE DPS, PvP) ou personnalisée — avec la **Doctrine** (sous-classe, super, aspects et fragments, capacité réelle en fragments).
+- **Build Analyzer** : score de chaque build sur **5 piliers** (système Armor 3.0), **pondéré** par contexte (Neutre, PvE Roaming, PvE DPS, PvP) ou personnalisée — avec la **Doctrine** (sous-classe, super, aspects et fragments, la capacité en fragments (réelle)).
 - **Forge** : collection et inventaire des armes et armures (personnages et **Coffre**), simulation locale des perks et mods (prise en compte dans le score) et **écriture en jeu** — application réelle sur votre compte Bungie, pièce par pièce, derrière un écran de confirmation.
 - **Optimiseur** : parcourt tout le compte (coffre + personnages) et propose les meilleurs ensembles d'armures par paliers, avec minimums de stats et choix de l'exotique.
 - **Loadouts** : sauvegarde, export/import JSON (réimportable entre le site et l'appli installée), équipement en jeu — en ligne, un bandeau rappelle que les sauvegardes vivent dans le cache du navigateur.
 - **Exports et partage** : fiche du build en JSON, texte, image (JPEG/PNG) ou PDF, dont l'**infographie** du build.
-- **Liste de souhaits** : armes recherchées avec perks visés et type de pièce maîtresse, avec indication de possession (personnage / Coffre / jamais obtenue) — *à venir*.
+- **Liste de souhaits** : armes recherchées avec perks visés et type de pièce maîtresse, avec indication de possession (personnage / Coffre / jamais obtenue).
 - **Legendarium** : bibliothèque de Lore en lecture passive (Grimoire D1, Légendes D2, armes, armures, cosmétiques) — **fonction secondaire**, avec export infographique PNG.
 - **Et aussi** : manifest et recherche bilingues **FR/EN** (français seul sur mobile), **Carrière** (statistiques du compte), **Accomplissements** (Triomphes groupés par sceau).
 
@@ -34,7 +34,7 @@ Par Orynick/Orygamer.
 
 - La connexion se fait sur la **page officielle de Bungie.net** : Forge Armory ne voit jamais votre mot de passe.
 - Vos jetons de connexion et vos builds restent **sur votre appareil** (chiffrés par Windows dans l'appli installée, dans le stockage du navigateur pour la version en ligne).
-- Forge Armory n'a **aucun serveur à lui** : l'appli échange directement avec Bungie.net, et avec GitHub uniquement pour vérifier la version de données de jeu publiques (rien de personnel n'y est envoyé).
+- Forge Armory n'a **aucun serveur à lui** : l'appli échange directement avec Bungie.net, et avec GitHub uniquement pour connaître la version des données de jeu publiques (rien de personnel n'y est envoyé).
 
 ## Documentation
 
@@ -54,7 +54,7 @@ Projet de fan, non officiel et non affilié à Bungie. Destiny 2 et ses contenus
 
 ## English
 
-**Forge Armory** is a Destiny 2 build analyzer — available online or as a Windows app. Sign in with your **Bungie.net** account to score your builds across five weighted pillars, simulate weapon perks and armor mods (and apply them in game), optimize your armor stats, and save, share or equip your loadouts. Also includes the **Legendarium**, a Lore library (D1 Grimoire, D2 lore).
+**Forge Armory** is a Destiny 2 build analyzer — available online or as a Windows app. Sign in with your **Bungie.net** account to score your builds across five weighted pillars, simulate weapon perks and armor mods (and apply them in game), optimize your armor stats, and save, share, or equip your loadouts. Also includes the **Legendarium**, a Lore library (D1 Grimoire, D2 lore).
 
 The interface is in French; item names and search work in French and English.
 
