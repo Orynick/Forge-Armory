@@ -2,7 +2,7 @@
 
 **Destiny 2 Build Analyzer**, par Orynick/Orygamer. Ce document explique comment installer, configurer et utiliser l'application. Pour un aperçu rapide, voir le `README.md`.
 
-**Sommaire** : Démarrage · Créer votre application Bungie · Fabriquer le logiciel installable · Fonctionnalités · Comprendre le score · Télécharger les Manifests · Loadouts · Le Legendarium (lire le Lore) · La page Carrière (vos statistiques) · La page Accomplissements (vos Triomphes) · Le Courrier (postmaster).
+**Sommaire** : Démarrage · Créer votre application Bungie · Fabriquer le logiciel installable · Fonctionnalités · Comprendre le score · Télécharger les Manifests · Loadouts · Le Legendarium (lire le Lore) · La page Carrière (vos statistiques) · La page Accomplissements (vos Triomphes) · Le Courrier (postmaster) · Crédits et données externes.
 
 ---
 
@@ -585,3 +585,12 @@ Trois approches possibles, de la plus simple à la plus lourde :
 **Recommandation** : rester sur le local + export tant que l'appli est un
 outil personnel. L'option 2 ne se justifie que si plusieurs personnes doivent
 partager des loadouts en ligne.
+
+---
+
+## Crédits et données externes
+
+- **Destiny 2, son API et ses icônes** : Bungie (https://www.bungie.net).
+- **Destiny Item Manager (DIM)** : export des loadouts via `api.destinyitemmanager.com`.
+- **d2-additional-info** (via `api.github.com`) : vérification de version des données supplémentaires.
+- **Clarity** (⚠️ ajouté le 30/11/2026) : les encarts « Community Research — Clarity » des fenêtres d'armes affichent les **descriptions détaillées des perks (chiffres réels testés)** issues de la base [Live-Clarity-Database](https://github.com/Database-Clarity/Live-Clarity-Database) ([d2clarity.com](https://d2clarity.com)), en **anglais tel quel**, avec leur crédit et leurs liens à chaque encart, comme l'exigent [leurs conditions](https://d2clarity.com/partnerships) (crédit « Clarity », lien vers leur site et leur Discord pour signaler une erreur, contenu non modifié). L'appli lit leur `versions.json` au démarrage et ne retélécharge leur base (~2 Mo) que si elle a changé ; une copie est gardée en cache local — **hors ligne, la dernière copie sert**. Tant que l'appli compte moins de 150 utilisateurs potentiels, aucun partenariat n'est requis ; au-delà, nous contacterons leur Discord (partenariat gratuit).

@@ -705,8 +705,10 @@ ipcMain.handle("securite:effacer", (evenement, cle) => {
 // the page (XSS), it could exfiltrate nothing. The default session only
 // allows: the app's internal origin (app://local), https://www.bungie.net (API
 // + icons), https://api.destinyitemmanager.com (DIM export),
-// https://api.github.com (d2-additional-info version check), and in DEV ONLY
-// the Vite server (https://127.0.0.1:5173) and its HMR websocket
+// https://api.github.com (d2-additional-info version check),
+// https://raw.githubusercontent.com (⚠️ AJOUT 30/11/2026, draft-stats-arme,
+// lot 4 : base de descriptions Clarity, Live-Clarity-Database), and in DEV
+// ONLY the Vite server (https://127.0.0.1:5173) and its HMR websocket
 // (wss://127.0.0.1:5173). Every other request is cancelled.
 // ⚠️ v0.5.3 (fix "blank window at login"): this filter
 // (`onBeforeRequest`) ALSO applies to page navigations
@@ -720,6 +722,8 @@ const HOTES_AUTORISES = [
   "https://www.bungie.net",
   "https://api.destinyitemmanager.com",
   "https://api.github.com",
+  // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : base de descriptions Clarity (raw.githubusercontent.com).
+  "https://raw.githubusercontent.com",
 ];
 
 function restreindreReseauSessionPrincipale() {

@@ -13,6 +13,9 @@ import IconesArme from "./IconesArme";
 import IconeSlotArmure from "./icones/IconeSlotArmure";
 import ColonnesPerks, { ColonneAffichee } from "./ColonnesPerks";
 import SimulationModsArmure from "./SimulationModsArmure";
+import StatsArme from "./StatsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : bloc « Statistiques » des vraies stats du jeu (composant 304), branche arme
+import { SectionClarity, type PerkAffichee } from "./DescriptionClarity";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : encarts « Community Research — Clarity » des perks de l'arme
+import { texteClarityPourHash } from "../lib/clarity/clarity";   // ⚠️ AJOUT (lot 4) : description Clarity dans l'infobulle des puces
 import { surlignerVerbesConnus } from "./RenduTextePerk";
 import { obtenirBonusSet, obtenirOptionsToutesColonnes, obtenirSource, obtenirIconesPerksArme } from "../lib/manifest/doctrine";
 import { ajouterSouhait, listerSouhaits, memesPerks, perksEquipéesParColonne, type CategorieArme } from "../lib/souhaits/stockage";   // FR : AJOUT (02/12/2026, TODO §29, lot 3 partie 2, spec VALIDÉE) - bouton Souhaits.
@@ -22,6 +25,7 @@ import { apparierPerksAmeliores, typeEstAmeliore, OptionJumelee } from "../lib/m
 import { colonnesArmure, diagnosticArmure, statsSimulees, regrouperColonnesArmure } from "../lib/forge/armure";
 import type { ColonneArmure, PlugArmure, GroupeColonneArmure } from "../lib/forge/armure";
 import { choisir, retirerColonne, reinitialiserArme, nbColonnesSimulees, estLeRollReel, armeEstAmelioree, choixEffectif, Simulations } from "../lib/forge/simulation";
+import { apercuDeltaPlug, nomStatArme, plugsEffectifsArme } from "../lib/forge/statsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 2) : aperçu au survol de l'écart apporté par une perk
 import { useSimulations, mettreAJourSimulations } from "../lib/forge/storeSimulations";
 import { appliquerChangements, estGereeParSimulation } from "../lib/forge/energieMods";
 import { estFaconnee } from "../lib/forge/faconnee";
@@ -53,9 +57,11 @@ export interface PropsFenetreDetails {
   membership?: DestinyMembership | null;
   /** FR : ⚠️ AJOUT (03/11/2026, mods-phase-2) - re-lecture après un succès complet (la Forge y recharge son inventaire ; absent ailleurs : le message invite à recharger). / EN: reload after full success. */
   onAppliqueEnJeu?: () => void;
+  /** FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) - perks recherchées (clés normalisées) : surlignées dans les colonnes quand la fenêtre est ouverte depuis un résultat de recherche. / EN: searched perks: highlighted in the columns. */
+  perksSurlignees?: string[];
 }
 
-export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLireLore, onOuvrirForge, onRetour, libelleRetour = "la vue d'origine", onAjouterAuBuild, dejaDansBuild = false, membership = null, onAppliqueEnJeu }: PropsFenetreDetails) {
+export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLireLore, onOuvrirForge, onRetour, libelleRetour = "la vue d'origine", onAjouterAuBuild, dejaDansBuild = false, membership = null, onAppliqueEnJeu, perksSurlignees }: PropsFenetreDetails) {
   const estArme = SLOTS_ARME.includes(ouverte.slot as string);
   const simulations = useSimulations();
   const appliquer = (transformation: (s: Simulations) => Simulations) => mettreAJourSimulations(transformation);
@@ -80,11 +86,36 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
   }, [db, ouverte, voirInutiles, faconnee, estArme]);
   const armeAmelioree = armeEstAmelioree(colonnesAffichees.filter((c) => !c.col.masquee).map((c) => c.items));
   const simulesArme = instance ? simulations.armes[instance] : undefined;
+  // FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) - les perks affichées (base + version améliorée, dédoublonnées par hash) pour la section « Community Research — Clarity ».
+  const perksPourClarity = useMemo<PerkAffichee[]>(() => {
+    const vus = new Set<number>();
+    const liste: PerkAffichee[] = [];
+    for (const c of colonnesAffichees) {
+      for (const item of c.items) {
+        for (const opt of [item.option, item.ameliore]) {
+          if (!opt || vus.has(opt.hash)) continue;
+          vus.add(opt.hash);
+          liste.push({ hash: opt.hash, nom: opt.nom });
+        }
+      }
+    }
+    return liste;
+  }, [colonnesAffichees]);
   function choisirPerk(socketIndex: number, item: OptionJumelee<OptionSocket>) {
     if (!instance) return;
     if (estLeRollReel(item) || simulesArme?.[socketIndex]?.choisi === item.option.hash) appliquer((s) => retirerColonne(s, instance, socketIndex));
     else appliquer((s) => choisir(s, instance, socketIndex, { choisi: item.option.hash, effectif: choixEffectif(item, armeAmelioree) }));
   }
+  // FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 2, point 3 de la spec) - aperçu au SURVOL d'une perk (avant de la choisir) : l'écart sur les stats qu'elle apporterait, ex. « Portée +10, Stabilité −5 » (calcul pur `apercuDeltaPlug`, sur le roll actuel + la simulation en cours). / EN: hover preview of the stat delta a perk would bring.
+  const apercuDelta = (socketIndex: number, item: OptionJumelee<OptionSocket>): string | null => {
+    if (!db) return null;
+    const actuel = ouverte.perksParColonne?.find((p) => p.socketIndex === socketIndex)?.hash;
+    const effectif = choixEffectif(item, armeAmelioree);
+    if (actuel === effectif) return null;
+    const delta = apercuDeltaPlug(db, ouverte.itemHash, plugsEffectifsArme(ouverte, simulesArme), actuel, effectif);
+    const textes = Object.entries(delta).filter(([, d]) => d !== 0).map(([h, d]) => `${nomStatArme(db, Number(h))} ${d > 0 ? "+" : "−"}${Math.abs(d)}`);
+    return textes.length > 0 ? `Si choisi : ${textes.join(", ")}` : null;
+  };
 
   // ---------- ARMURE ----------
   const choixOuverte = instance ? simulations.armures?.[instance] : undefined;
@@ -203,6 +234,8 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
         {/* (6) et (7) corps */}
         {estArme ? (
           <>
+            {/* ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : le bloc « Statistiques » des vraies stats du jeu de l'arme (composant 304), avant la simulation des perks ; ⚠️ lot 2 : avec une simulation active, il affiche réel → simulé (±écart). */}
+            <StatsArme db={db} piece={ouverte} simulation={simulesArme} />
             <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.4rem" }}>Simulation locale : rien n'est modifié dans le jeu. Cliquez une perk pour la simuler (une seule par colonne) ; cliquez le roll réel, ou de nouveau la perk simulée, pour revenir au roll réel de la colonne.</p>
             <div data-legende-niveaux="" style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem 0.9rem", alignItems: "center", fontSize: "0.72rem", color: "#9a968a", margin: "0 0 0.6rem" }}>
               <span><span style={{ color: "#7aa2f7" }}>✓</span> roll réel (équipé en jeu)</span>
@@ -226,7 +259,9 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
               </div>
             )}
             {colonnesAffichees.length === 0 && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
-            <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} />
+            <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} onApercu={apercuDelta} perksSurlignees={perksSurlignees} texteClarity={texteClarityPourHash} />
+            {/* ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : sous les colonnes, un encart repliable « Community Research — Clarity » par perk connue (crédit + liens visibles dans chaque encart). */}
+            <SectionClarity perks={perksPourClarity} />
           </>
         ) : (
           <>

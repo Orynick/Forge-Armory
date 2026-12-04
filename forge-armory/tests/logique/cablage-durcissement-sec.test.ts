@@ -48,8 +48,8 @@ ok("CÂBLAGE : le coffre indisponible ne renvoie jamais de valeur (isEncryptionA
 
 // ---------- 2. liste blanche réseau ----------
 const blocHotes = main.slice(main.indexOf("const HOTES_AUTORISES"), main.indexOf("]", main.indexOf("const HOTES_AUTORISES")));
-ok("CÂBLAGE : la liste blanche réseau contient EXACTEMENT les trois hôtes (Bungie, DIM, GitHub)", blocHotes.includes("https://www.bungie.net") && blocHotes.includes("https://api.destinyitemmanager.com") && blocHotes.includes("https://api.github.com") && !blocHotes.includes("http://"));
-ok("CÂBLAGE : aucun hôte ajouté en plus des trois autorisés", (blocHotes.match(/https:/g) ?? []).length === 3, blocHotes);
+ok("CÂBLAGE : la liste blanche réseau contient EXACTEMENT les quatre hôtes (Bungie, DIM, GitHub API, GitHub raw — ⚠️ raw = base Clarity, lot 4 du 30/11/2026)", blocHotes.includes("https://www.bungie.net") && blocHotes.includes("https://api.destinyitemmanager.com") && blocHotes.includes("https://api.github.com") && blocHotes.includes("https://raw.githubusercontent.com") && !blocHotes.includes("http://"));
+ok("CÂBLAGE : aucun hôte ajouté en plus des quatre autorisés", (blocHotes.match(/https:/g) ?? []).length === 4, blocHotes);
 const blocRestreindre = main.slice(main.indexOf("function restreindreReseauSessionPrincipale"), main.indexOf("function alignerOriginePourBungie"));
 ok("CÂBLAGE : toute requête hors liste blanche est ANNULÉE (rappel({ cancel: true }))", blocRestreindre.includes("rappel({ cancel: true })"));
 ok("CÂBLAGE : les protocoles non-web (file:, chrome:, ws:…) sont refusés hors dev", blocRestreindre.includes('url.protocol !== "https:" && url.protocol !== "http:"'));

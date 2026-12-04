@@ -1,9 +1,67 @@
 # DEVLOG — Forge Armory
 
+## 02/12/2026 — LIVRAISON v0.8.0 : PR #52 (`draft-stats-arme`, chantier « stats des armes ») mergée sur `main`
+
+**Validation utilisateur** : « OK je valide » (02/12/2026), après test du draft (ZIP de la branche) incluant les modifs du 02/12 (stats à zéro masquées ; tableau 2 parties corrigé — gauche = 5 lignes canon seules ; plus de titre « Statistiques cachées » ; règle métier perks/mods/pièce maîtresse, jamais de +/-).
+
+**Clarity dans la version installable : OUI, confirmé** — `https://raw.githubusercontent.com` ajouté de façon cohérente aux 4 endroits : CSP build (`connect-src`, `vite.config.ts`), liste blanche réseau Electron (`HOTES_AUTORISES`, `electron/main.cjs`), serveur dev, et le test de câblage CSP mis à jour. `demarrerClarity()` est appelé au démarrage depuis `src/main.tsx`, **commun web + appli installée**. Crédit conforme (crédit « Clarity » + liens d2clarity.com/Discord + contenu non modifié, anglais tel quel) ; partenariat gratuit à demander sur leur Discord si la base dépasse 150 utilisateurs potentiels.
+
+**Revue anti-régression** : entrée « 02/12/2026 — REVUE ANTI-RÉGRESSION de la PR #52 » ci-dessous ; re-vérifié après propagation de `main` dans la branche (merge `db247c9`, conflits CHANGELOG résolu côté main — le résumé v0.8.0 vit dans l'annexe ci-dessous, décision 02/12 — et DEVLOG en union) : `tsc -b` 0, batterie **74/74 suites, 1507/1507**, `build` OK.
+
+**Livraison** : bump `package.json` 0.7.1 → **0.8.0** ; PR #52 passée en ready puis mergée sur `main` ; tag **v0.8.0** ; branche `draft-stats-arme` supprimée. Résumé utilisateur de la v0.8.0 dans l'annexe ci-dessous (décision 02/12 : avant l'ouverture officielle, l'historique vit dans le DEVLOG, pas dans le CHANGELOG).
+
+**A-TESTER** : source `documentation/sources/A-TESTER.md` (gitignored) remplie avec les critères d'acceptation lots 1–4 ; le PDF `A-TESTER-0.8.0.pdf` se génère avec `documentation/sources/outil-a-tester-pdf.py generer` sur une machine équipée de pandoc + Chromium (absents de ce poste).
+
+---
+
+## 02/12/2026 — Modif du bloc « Statistiques » des armes (branche `draft-stats-arme`, retour de test du draft)
+
+**Demande utilisateur (02/12/2026)** : (1) **on n'affiche pas les stats à zéro** ; (2) le bloc devient un **tableau en deux parties** — partie GAUCHE, 5 lignes canon, une stat par ligne (impact ou rayon de souffle ; portée ou vélocité/vitesse de coup/précision ; stabilité ou résistance de la garde ; maniement ou endurance de la garde/vitesse de charge/persistance ; rechargement ou vitesse de charge), puis le reste des stats visibles dans l'ordre du jeu ; partie DROITE, une stat par ligne : les stats cachées.
+
+**Réalisé** (`src/components/StatsArme.tsx`) :
+- `repartirStatsArme` (PURE) : remplit les 5 canaux (`CANAUX_STATS_GAUCHE`) dans l'ordre du jeu — chaque canal prend la première stat dont le nom normalisé (sans accents) contient une de ses variantes, sans doublon ; le reste des visibles suit en ordre du jeu ; les cachées partent à droite.
+- `statArmeEstAZero` (PURE) : une stat est masquée si sa valeur de base est 0 ET qu'aucune simulation ne la rend non nulle (en simulation, réel 0 → simulé N reste affiché, en « réel → simulé »).
+- Rendu : `data-tableau-stats-arme` en flex, `data-partie-gauche` / `data-partie-droite` (titre « Statistiques cachées » en tête de la partie droite, à la place de l'ancien séparateur) ; si toutes les stats sont à zéro : mention « Toutes les statistiques de cet exemplaire sont à zéro » (ce n'est PAS le cas « non disponibles » : les données existent).
+- Tests : `inventaire-stats-jeu.test.ts` **29/29** (répartition 2 parties, variantes lance-roquettes/glaive/fusion, filtre des zéros, rendu : parties, ordre, zéros masqués, cas tout-à-zéro).
+
+**Vérifié** : `npx tsc -b` 0 erreur ; `npm run test:logique` **74/74 suites, 1506/1506 contrôles** ; `npm run build` OK. Aucun effet sur le score ni les exports (inchangé, Article X).
+
+---
+
+## 02/12/2026 (suite) — Deux retours utilisateur sur le bloc « Statistiques » (branche `draft-stats-arme`)
+
+1. **Plus de titre « Statistiques cachées »** : certaines de ces stats (aide à la visée, zoom…) SONT affichées en jeu — la répartition gauche/droite du tableau est plus ou moins arbitraire. Le titre est retiré de la partie droite (`StatsArme.tsx` : `data-partie-droite` sans en-tête ; test : le rendu ne contient plus « Statistiques cachées »). Commentaires et spec mises à jour.
+2. **Règle métier consignée (spec §8, 02/12/2026)** : *les statistiques d'une arme passent obligatoirement par les perks, les mods et la pièce maîtresse — pas possible de les modifier avec des + ou des −* (contrairement aux mods d'armure sur les six stats d'armure). Consigné en commentaire de `calculerStatsArme` (`src/lib/forge/statsArme.ts`) et **testé** : le bloc stats d'une arme rend AUCUN `<input>` ni `<button>` (lecture seule) — seules les perks/mods/pièce maîtresse changent les stats, via la simulation de perks (leurs `investmentStats`).
+
+**Vérifié** : `tsc -b` 0 ; `test:logique` 74/74 suites, 1507/1507 ; `build` OK.
+
+---
+
+## 02/12/2026 (suite 2) — Correction de la répartition gauche/droite du bloc « Statistiques » (branche `draft-stats-arme`)
+
+**Retour utilisateur (02/12/2026)** : « la partie gauche a des stats qui devraient être dans la partie de droite ». Cause : les stats non reconnues par les 5 canaux canon (cadence de tir, taille du chargeur, etc.) restaient à gauche (« reste »). **Correction** : `repartirStatsArme` — **gauche = UNIQUEMENT les 5 canaux canon remplis** (5 lignes max), **droite = TOUTES les autres stats**, dans l'ordre du jeu. Tests mis à jour (`inventaire-stats-jeu.test.ts` : répartition, variantes, rendu — gauche [9001,9002,9004,9005], droite [9010,9006,9007,9009] sur la fixture).
+
+**Vérifié** : `tsc -b` 0 ; `test:logique` 74/74 suites, 1507/1507 ; `build` OK.
+
+---
+
 ## 01/12/2026 (suite) — Aperçu téléchargeable de `draft-encarts-equerres` (demande utilisateur : « pouvoir télécharger sur la branche »)
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
+## 02/12/2026 — REVUE ANTI-RÉGRESSION de la PR #52 (draft-stats-arme, par l'assistant)
+
+**Contexte** : les 4 lots du chantier (vraies stats, simulation par perks, recherche par perks, descriptions Clarity) étant livrés sur la branche, revue complète avant merge demandée par l'utilisateur (Article XII appliqué en amont).
+
+**Vérifié** :
+- CI de la PR : SUCCESS (×2), MERGEABLE, 10 commits ;
+- local sur la branche : `npx tsc -b` 0 erreur ; batterie **71/71 suites, 1435/1354+81 contrôles** ; `npm run build` OK ;
+- diff : 35 fichiers (+1803/−63), cohérent avec `SPEC-ARMES-PERKS-STATS-CLARITY-2026-11-29` ;
+- **sécurité** : `https://raw.githubusercontent.com` (base Clarity, ~2 Mo, cache versionné, repli hors ligne, jamais d'exception) ajouté **de façon cohérente aux 4 endroits** — CSP de `vite.config.ts`, liste blanche `electron/main.cjs`, serveur dev, et le test de câblage CSP **mis à jour en conséquence** (pas contourné) ;
+- **format d'export des loadouts** : `pieceExportable.ts` retire `statsJeuArme` des exports (règle Article X, même traitement que `statsJeu`/`statsReconstruites`) — les exports existants restent compatibles, aucun perk simulé ne peut fuir (`pieceReelle` conservée) ;
+- `inventaire.ts` : lecture additive des stats réelles (+9 lignes), aucun chemin existant touché.
+
+**Verdict** : aucune régression identifiée — **prête à merger**, après validation utilisateur en réel (vraies stats d'une arme possédée, encarts Clarity avec premier téléchargement de la base). Revue consignée aussi au TODO §31 et au corps de la PR.
 ## 02/12/2026 (suite 17) — DÉCISION : le CHANGELOG est réservé aux patchs POST-OUVERTURE ; son contenu migre dans le DEVLOG
 
 **Décision de l'utilisateur** (02/12/2026, à la suite de la section « v0.8.0 — à paraître » ajoutée par erreur au CHANGELOG) :
@@ -222,7 +280,31 @@ Vérifié : `tsc -b` 0 ; batterie 68/68 (1354/1354) ; `npm run build` OK ; aucun
 - `src/pages/DashboardPage.tsx` : retrait du provider local (le `<div>` racine reste) ;
 - `tests/ui/entree-resumebuild.tsx`, `entree-inventaire.tsx`, `entree-manifest-demarrage.tsx` : provider ajouté autour du composant testé (même plantage sinon en test UI manuel).
 
-**Vérifié** : rendu SSR de la page complète → 7 `section.bloc.bloc--ouvert` (connexion, manifest, inventaire, doctrine, mon-build, artefact, sauvegarde), 7 `.bloc__cadre`, 84 bras d'équerres ; `tsc -b` 0 erreur ; batterie 68/68 suites (1354/1354) ; `npm run build` OK.
+**Vérifié** : rendu SSR de la page complète → 7 `section.bloc.bloc--ouvert` (connexion, manifest, inventaire, doctrine, mon-build, artefact, sauvegarde), 7 `.bloc__cadre`, 84 bras d'équerres ; `tsc -b` 0 erreur ; batterie 68/68 suites (1354/1354) ; 
+
+## 30/11/2026 — LOT 4 du chantier `draft-stats-arme` (spec `SPEC-ARMES-PERKS-STATS-CLARITY-2026-11-29`) : descriptions détaillées des perks — base Clarity (Live-Clarity-Database)
+
+**Décision utilisateur (30/11/2026)** : le lot 4 est livré **dans l'appli web dès le premier jet**, en créditant Clarity conformément à leurs conditions (crédit « Clarity » visible + liens vers d2clarity.com et leur Discord + contenu affiché tel quel, en anglais). Règle Clarity vérifiée sur https://d2clarity.com/partnerships le 30/11 : sans partenariat, l'usage est libre tant que la base d'utilisateurs potentiels ne dépasse pas **150** ; au-delà, contacter leur Discord (partenariat gratuit pour un projet amateur). À surveiller à la mise en ligne publique.
+
+**Source** : dépôt `Database-Clarity/Live-Clarity-Database` (branche `live`) — `descriptions/clarity.json` (~2 Mo, ~1 719 entrées keyed par **hash de perk**, anglais uniquement), versionnée par `versions.json` (`{"descriptions": 2.0646}` au 30/11). Format vérifié sur le dépôt le 30/11 : entrée = `{hash, name, type, descriptions: {en: [blocs]}}` ; bloc = `{linesContent: [{text, classNames?, link?}]}` ou `{classNames: ["spacer"]}` ; marqueurs `pve` / `pvp` / `enhancedArrow` (la flèche 👅 est dans le texte). Consommée notamment par DIM (« Community Insights »), D2ArmorPicker, d2theorycraft.
+
+**Réalisé (branche `draft-stats-arme`)** :
+- `src/lib/clarity/baseClarity.ts` (NOUVEAU, PURE) : parsing tolérant (`extraireDescription`, `normaliserBaseClarity` — si Clarity change de format, l'encart disparaît SANS rien casser), `deciderTelechargement` (une version distante illisible ne déclenche JAMAIS de retéléchargement : le cache n'est pas sacrifié), `resoudreBaseClarity` (orchestration à dépendances injectées : cache → `versions.json` → retéléchargement de la base (~2 Mo) seulement si la version a changé → écriture du cache ; hors ligne, la dernière copie sert ; RIEN ne lève), `texteClarityPourInfobulle`.
+- `src/lib/clarity/clarity.ts` (NOUVEAU) : câblage navigateur — cache IndexedDB (nouveau magasin « clarity », `db.ts` DB_VERSION 2→3), copie mémoire + abonnement, `demarrerClarity()` appelé UNE fois au démarrage (`main.tsx`, sans attendre).
+- `src/components/DescriptionClarity.tsx` (NOUVEAU) : encart repliable `<details>` (replié par défaut, comme le bloc « Statistiques ») « Community Research — Clarity » par perk — lignes PvE/PvP marquées, liens internes rendus ; **crédit visible dans chaque encart** : « Données : Clarity » + liens https://d2clarity.com et https://d2clarity.com/discord (signalement). Perk inconnue de Clarity = **rien** (pas d'encart vide). `SectionClarity` = la section d'une fenêtre d'arme.
+- `ColonnesPerks.tsx` : prop `texteClarity` — dans l'infobulle (`title`) de chaque puce, SOUS le texte du jeu, la description Clarity (base + version améliorée).
+- `FenetreDetailsPiece.tsx` + `CollectionArmes.tsx` : `texteClarity` sur les colonnes + `<SectionClarity>` sous les colonnes → fenêtres Forge, Détails ET Collection.
+- CSP / réseau : `vite.config.ts` `connect-src` += `https://raw.githubusercontent.com` ; `electron/main.cjs` `HOTES_AUTORISES` += idem (+ commentaires) ; tests de câblage `cablage-csp-wasm.test.ts` / `cablage-durcissement-sec.test.ts` mis à jour (4 hôtes).
+- `NOTICE.md` : section « Crédits et données externes » ; `knowledge-base/23_RESSOURCES_EXTERNES.md` : fiche Clarity (source, format, conditions, fiabilité).
+- Tests : `tests/logique/clarity.test.tsx` (NOUVEAU) **34/34** : parsing du format réel (lignes jointes, séparateurs, 👅/enhancedArrow, pve/pvp, lien), tolérance (formes cassées → null), décision de version, orchestration avec dépendances factices (cache à jour → pas de retéléchargement ; version changée → retéléchargement + cache réécrit ; hors ligne → dernière copie ; format cassé → cache conservé ; démarrage suivant détecte la nouvelle version), texte d'infobulle, rendu (encart replié par défaut, crédit + liens visibles, perk inconnue = rien, section filtrée). Critères d'acceptation 13–15 couverts côté logique.
+
+**Aucun effet sur le score** (affichage seul), **aucune donnée enregistrée dans les builds** (le cache Clarity vit hors des loadouts — Article X respecté).
+
+**Vérifié** : `npx tsc -b` 0 erreur ; `npm run test:logique` **71/71 suites, 1435/1435 contrôles** ; `npm run build` OK. Critères 13–14 couverts par la batterie ; 15 couvert côté logique (versions.json incrémenté → retéléchargement au démarrage suivant) et à confirmer en réel. Validation utilisateur en attente (A-TESTER à la livraison).
+
+**Version inchangée (0.7.1)** : bump à la livraison (0.8.0).
+
+---
 
 ## 30/11/2026 — Intégration du pack d'assets v19 et branchement des 6 boutons restants (branche `draft-boutons-manquants`, PR #51)
 
@@ -241,6 +323,72 @@ Vérifié : `tsc -b` 0 ; batterie 68/68 (1354/1354) ; `npm run build` OK ; aucun
 **Tests** : `tsc -b` 0 erreur ; `npm run test:logique` 68/68 suites, 1354/1354 contrôles (`optimiseur-ui.test.ts` accepte désormais `BoutonAction` pour le bouton retour) ; `npm run build` OK.
 
 > **Historique complet du développement.** Depuis la v0.5.1, le `CHANGELOG.md` est réservé aux utilisateurs (changements visibles) ; ce fichier conserve l'historique détaillé de chaque livraison, décision et correctif.
+
+## 30/11/2026 — LOT 1 du chantier `draft-stats-arme` (spec `SPEC-ARMES-PERKS-STATS-CLARITY-2026-11-29`) : les VRAIES statistiques des armes affichées telles que le jeu les donne
+
+**Contexte** : spec du 29/11/2026 (lots renumérotés le 30/11 dans l'ordre de réalisation : 1 affichage des vraies stats, 2 simulation, 3 recherche par perks, 4 Clarity). L'utilisateur ouvre le chantier le 30/11/2026 sous le nom de branche **`draft-stats-arme`** (à la place de `draft-armes-perks-stats` prévu dans la spec). Lot 1 seul dans ce commit ; aucun calcul de l'appli, aucune requête réseau de plus (le composant 304 est déjà demandé), aucun effet sur le score, rien dans les exports ni les builds enregistrés (Article X).
+
+**Réalisé (branche `draft-stats-arme`)** :
+- `src/lib/bungie/plugsDisponibles.ts` : `extraireStatsJeuArme` (NOUVEAU, fonction PURE) — lit le composant 304 (`ItemStats`) d'une ARME : clé = `statHash`, TOUTES les stats retenues (aucun filtrage par nom, contrairement à l'armure), valeur 0 comprise, `statHash` pris dans l'entrée ou dans la clé numérique ; absent/mal formé → `undefined` (jamais de zéros inventés).
+- `src/lib/bungie/inventaire.ts` : les vraies stats du jeu sont gardées aussi pour les ARMES dans le champ dédié `statsJeuArme` (composant 304 déjà demandé : aucune requête de plus) ; `stats` de l'arme inchangé ; les armures gardent `statsJeu` (jamais `statsJeuArme`).
+- `src/types/build.ts` : champ `statsJeuArme?: Record<number, number>` documenté (composant 304, clé = statHash, retiré des exports comme `statsJeu` — Article X, aucun effet sur le score).
+- `src/types/manifest.ts` : `stats` de `DestinyItemDefinition` (`statGroupHash`, `stats`, `hasDisplayableStats`, `primaryBaseStatHash`) + nouveaux types `DestinyStatGroupDefinition` / `DestinyStatDisplayDefinition` (`scaledStats` : ordre du jeu, `displayAsNumeric`, `maximumValue`).
+- `src/lib/loadouts/pieceExportable.ts` : `statsJeuArme` retiré des exports, de la fiche, du JSON d'échange, de la sauvegarde complète et des builds enregistrés (même règle que `statsJeu`).
+- `src/components/StatsArme.tsx` (NOUVEAU) : bloc « Statistiques » + fonction pure `listerStatsArme` (ordre = `scaledStats` du groupe de stats de l'arme, puis hash croissant ; noms FR du Manifest, repli `Statistique <hash>` ; `displayAsNumeric` → chiffre seul sans barre ; `estStatArmeCachee` classe PAR LE NOM — Aide à la visée / aim assistance, Zoom, Efficacité en l'air / airborne, Direction du recul / recoil — sous le séparateur « Statistiques cachées »). Forme identique aux statistiques du personnage dans « Mon Build » : nom à gauche `#b7b3a8`, valeur à droite, barre fine `#7aa2f7` sur piste `#2a2e38` (borne `maximumValue`, 100 pour les armes). Sans données : « Statistiques non disponibles pour cet exemplaire ».
+- `src/components/FenetreDetailsPiece.tsx` : le bloc est inséré dans la branche ARME de la fenêtre de détails UNIQUE — donc visible dans Mon Inventaire, le Coffre, Mon Build ET la fenêtre Forge d'une arme possédée (un seul composant, un seul endroit).
+- Tests : `tests/logique/inventaire-stats-jeu.test.ts` complété (armes : `statsJeuArme` posées sur l'arme, toutes les stats gardées y compris hors des six ; aucune clé sans composant ; jamais sur l'armure ; extracteur pur ; `listerStatsArme` : ordre du groupe, noms, `displayAsNumeric`, borne, cachées, repli sans db) 19/19 ; `tests/logique/export-perks-selectionnes.test.ts` complété (`statsJeuArme` absent de la pièce exportable, de la copie simulée, du build enregistré, de la fiche/texte/HTML, du JSON d'échange et de la sauvegarde complète ; présent dans le stockage local, nettoyage à la sortie uniquement) 18/18.
+- Documentation : cette entrée, `CHANGELOG.md` (section « v0.8.0 — à paraître »), la spec copiée dans `documentation/specs/SPEC-ARMES-PERKS-STATS-CLARITY-2026-11-29.md` (branche réelle `draft-stats-arme` notée) + ligne dans `documentation/specs/INDEX.md`, note dans `TODO.md`. `A-TESTER-<version>` à créer à la livraison (version fixée à ce moment-là, 0.8.0 proposée).
+
+**Vérifié** : `npx tsc -b` 0 erreur ; `npm run test:logique` **68/68 suites, 1370/1370 contrôles** ; `npm run build` OK. Diff limité au périmètre 3.1 lot 1 de la spec (Article V). Critères d'acceptation lot 1 : le contrôle « 5 armes, valeurs identiques au jeu » se fait en réel par l'utilisateur (A-TESTER à la livraison) ; les critères 2 (pas de zéros) et 3 (score/exports identiques — tests de non-régression) sont couverts par la batterie.
+
+**Version inchangée (0.7.1)** : bump à la livraison (0.8.0 proposée pour le lot 1).
+
+---
+
+## 30/11/2026 (suite) — Retour de test du draft : le bloc « Statistiques » des armes devient REPLIABLE, replié par défaut
+
+**Demande de l'utilisateur** (30/11/2026, après test du ZIP du draft : « ok ça fonctionne. Fais en sorte que les stats soient repliables (repliées par défaut) »).
+
+**Réalisé** : `src/components/StatsArme.tsx` — le bloc passe en `<details>/<summary>` natif, **sans attribut `open`** (replié par défaut), même mécanisme et même triangle ▸/▾ que les autres blocs repliables de l'appli (`index.css`) ; aucun état React à synchroniser. S'applique aussi au cas « Statistiques non disponibles pour cet exemplaire » (message à l'intérieur du bloc replié). Aucun changement de données ni de logique.
+
+**Vérifié** : `npx tsc -b` 0 erreur ; `npm run test:logique` **68/68 suites, 1372/1372 contrôles** (2 nouveaux contrôles de rendu : `<details>` sans `open` avec le `<summary>` « Statistiques », lignes présentes dans le DOM ; cas sans données) ; `npm run build` OK.
+
+---
+
+## 30/11/2026 (suite 2) — LOT 2 du chantier `draft-stats-arme` : statistiques SIMULÉES selon les perks (Forge et fenêtres Détails)
+
+**Réalisé (même branche)** :
+- `src/lib/forge/statsArme.ts` (NOUVEAU, logique PURE) : calcul des stats d'une arme, méthode éprouvée par DIM — somme des `investmentStats` de la définition de l'arme (base) + des plugs actifs, **hors bonus conditionnels** (`isConditionallyActive`, ex. Frénésie), puis conversion en valeur affichée par l'interpolation du groupe de stats de l'arme (`DestinyStatGroupDefinition.scaledStats[].displayInterpolation`, linéaire par morceaux, arrondi entier comme Bungie). `comparerStatsArme` = **contrôle de vérité** : calcul du roll réel comparé aux vraies stats du jeu (composant 304, `statsJeuArme`) → repère « ≈ » par stat en cas d'écart ; `apercuDeltaPlug` = aperçu au survol ; `plugsEffectifsArme` = colonnes simulées remplacées par leur `effectif`.
+- `src/types/manifest.ts` : `isConditionallyActive` sur les entrées `investmentStats`.
+- `src/components/StatsArme.tsx` : avec une simulation active, le bloc affiche **réel → simulé (±écart)** — barre sur la valeur simulée, hausse `#7fd88f`, baisse `#e0a080`, valeur réelle en gris `#7d7a70`, écart « +N »/« −N » (mêmes couleurs que l'évolution des stats du personnage) ; mention sous le bloc : bonus conditionnels non comptés. Sans simulation : inchangé (lot 1).
+- `src/components/FenetreDetailsPiece.tsx` + `ColonnesPerks.tsx` : aperçu au **survol** d'une perk (« Si choisi : Portée +9, Stabilité +5, Impact +2 » dans l'infobulle), calculé sur le roll actuel + la simulation en cours. `colonnesArme.ts` / `obtenirOptionsToutesColonnes` réutilisés, NON modifiés.
+- `tests/logique/stats-arme.test.ts` (NOUVEAU) 11/11 : interpolation (saturation, arrondi), calcul du roll réel, exclusion du bonus conditionnel, contrôle de vérité conforme puis avec écart « ≈ », plugs effectifs, delta de simulation (canon 7001 → 7002 : Portée +9, Impact +2, Stabilité +5, et SEULEMENT ces barres), aperçu au survol, non-régression Article X (aucun nouveau champ exporté ; `statsJeuArme` toujours retiré ; score inchangé — le moteur ne lit pas les stats d'arme).
+- TODO : la piste « recalcul des statistiques de l'arme selon les perks simulés » est RETIRÉE (faite par ce lot 2 ; le score n'utilise toujours pas les stats des armes).
+
+**Vérifié** : `npx tsc -b` 0 erreur ; `npm run test:logique` **69/69 suites, 1383/1383 contrôles** ; `npm run build` OK. Critères lot 2 : 4 (vérité sur 5 armes réelles) à contrôler en réel par l'utilisateur avec le A-TESTER à la livraison ; 5, 6, 7 couverts par les tests. `[À CLARIFIER]` Collection (stats calculées sans exemplaire) laissé en l'état.
+
+---
+
+## 30/11/2026 (suite 3) — LOT 3 du chantier `draft-stats-arme` : recherche d'armes par perks (Forge, Collection ET Inventaire)
+
+**Réalisé (même branche)** :
+- `src/lib/manifest/indexPerksArmes.ts` (NOUVEAU, logique pure) : index « arme → perks possibles par colonne », construit PAR MORCEAUX avec progression à partir de `obtenirOptionsToutesColonnes` (MÊME fonction que la popup Détails, NON modifiée), sans `inclureMasquees` (colonnes cosmétiques jamais indexées), mis en cache par Manifest. Clé = nom normalisé : une perk et sa version améliorée = UNE perk (pas de doublon dans les suggestions, trouvée par son nom). `correspondPerks` = « ET » (pas un XNOR), avec backtracking pour « colonnes différentes » (chaque perk dans une colonne distincte → peuvent sortir ensemble). `suggestionsPerks` à partir de 2 lettres. `hashesVersClesPerks` pour les perks réellement tirées.
+- `src/lib/manifest/catalogueArmes.ts` : `perks` + `perksColonnesDifferentes` dans `FiltresArmes`, appliqués dans `filtrerArmes` (4e paramètre optionnel = l'index ; perks choisies + index absent → aucun résultat pendant la préparation, la progression s'affiche). Le filtre se combine aux filtres existants.
+- `src/components/CollectionArmes.tsx` : champ « Perks » sous la barre de recherche (suggestions, étiquettes supprimables ✕, max 4), case « Dans des colonnes différentes » cochée par défaut, message de progression pendant l'indexation, surlignage des perks recherchées dans la fenêtre de l'arme ouverte depuis un résultat.
+- `src/components/InventaireArmes.tsx` : même champ, avec case « perks tirées » cochée par défaut (perks réellement sur l'exemplaire ; les armes façonnées passent en « possibles » via l'index) — proposition de la spec retenue. Surlignage transmis à `FenetreDetailsPiece`.
+- `src/components/ColonnesPerks.tsx` + `FenetreDetailsPiece.tsx` : prop optionnelle `perksSurlignees` (contour doré `data-surligne`), aucun changement sinon. `colonnesArme.ts` NON modifié.
+- Tests : `tests/logique/index-perks-armes.test.ts` (NOUVEAU) 13/13 (colonnes cosmétiques exclues, perk améliorée dédoublonnée, ET + colonnes différentes/décochée, pas un XNOR, suggestions, progression, cache) ; `catalogue-armes.test.ts` complété 28/28 (filtre perks + combinaison avec les filtres existants, index absent → aucun résultat). `[À CLARIFIER]` SAUF/OU : non faits (proposition de la spec).
+
+**Vérifié** : `npx tsc -b` 0 erreur ; `npm run test:logique` **70/70 suites, 1401/1401 contrôles** ; `npm run build` OK. Critère 8 (contrôle sur 3 armes connues de l'utilisateur) à faire en réel au A-TESTER de livraison ; 9, 10, 11, 12 couverts par les tests.
+
+---
+
+## 23/11/2026 (suite) — MISE EN CHANTIER : stats des armes (branche `draft-stats-arme`, TODO §31)
+
+**Demande de l'utilisateur** (23/11/2026) : afficher les **vraies stats des armes** et **simuler les stats en fonction des modifications de perks**. **Consignes incomplètes** (« reste des consignes à venir ») : branche créée depuis `main`, item TODO §31 créé (numérotation alignée : §30 est pris par le chantier encarts-équerres, en attente d'aperçu sur sa branche). **Aucun code** tant que la spec n'est pas rédigée et validée (Article VI). Pistes notées : stats réelles du Manifest, impact des perks sur les statistiques, réutilisation probable du moteur `appliquerSimulations` et des ajustements de stats du scoring.
+
+
+---
 
 ## 23/11/2026 — Aperçu de lien (Open Graph) statique : image fixe + méta, zéro crédit Netlify
 
@@ -11137,13 +11285,17 @@ Résumés lisibles des versions livrées, du 22/10 (v0.5.0) au 14/11/2026 (v0.7.
 > **Ce fichier est désormais un changelog orienté utilisateur.**
 > L'historique complet et détaillé du développement (DEVLOG) se trouve dans [`DEVLOG.md`](DEVLOG.md).
 
-## v0.8.0 — à paraître (Souhaits, encarts de la charte, filtre Ensemble ; stats d'armes en attente de validation)
+## v0.8.0 — 02/12/2026 (livrée)
 
 - **Onglet « Souhaits » de la Forge** : la liste de vos armes recherchées — perks visées par roll (une même arme peut être souhaitée avec plusieurs rolls, ex. PvP + PvE), pièce maîtresse, classement cinétiques → énergétiques → lourdes sur 3 colonnes. Le **rapprochement avec l'inventaire** marque en ✔ chaque perk visée présente sur un de vos exemplaires et le **★ exemplaire complet** désigne l'emplacement de l'exemplaire qui coche tout (« le graal est déjà dans votre Coffre »). Ajout depuis la fenêtre Détails (★ Ajouter aux Souhaits — le roll inspecté sert de base), éditeur de perks visées par prise, bascule « ★ Souhaits » dans les filtres de Mon Inventaire et du Coffre (voir les exemplaires et les alternatives), **export infographique JPEG/PNG/PDF** (filigrane, crédit Bungie) et export/import JSON (site ↔ application installée).
 - **Encarts à équerres de la charte graphique** : les 7 blocs de la page principale (Connexion, Mon Build, Inventaire, Manifest, Doctrine, Artefact, Sauvegarde) deviennent repliables (composant `BlocRepliable` du pack, un seul bloc actif à la fois) ; disposition du bloc Connexion corrigée après retour d'aperçu.
 - **Filtre « Ensemble d'armure »** dans l'Inventaire du Build Analyzer et le Coffre : toutes les armures d'un set Armor 3.0 précis, sans taper le nom.
 - **Intégrations du pack d'assets v15** de la charte (dont le bouton « Souhaits » du sélecteur) et des visuels manquants (pack v19) ; aperçu de lien (Open Graph) statique ; bandeau « cache du navigateur » étendu aux Souhaits.
-- **En attente de validation utilisateur avant la version finale** : le chantier « vraies stats des armes » (simulation selon les perks, recherche par perks, descriptions Clarity — PR #52), qui rejoindra cette même version.
+- **Stats des armes (PR #52, chantier `draft-stats-arme`, livré dans cette version)** :
+  - **Vraies statistiques des armes** affichées telles que le jeu les donne (composant 304, aucune requête de plus) : bloc « Statistiques » repliable/replié par défaut dans les fenêtres Détails/Forge, **barres + chiffres comme les stats du personnage**, **tableau en deux parties** — gauche : les 5 lignes principales seules (impact ou rayon de souffle ; portée ou vélocité/vitesse de coup/précision ; stabilité ou résistance de la garde ; maniement ou endurance de la garde/vitesse de charge/persistance ; rechargement ou vitesse de charge), droite : toutes les autres stats, sans titre — **les stats à zéro ne sont pas affichées** ; sans données : « Statistiques non disponibles pour cet exemplaire » (jamais de zéros inventés). Aucun effet sur le score, rien dans les exports/builds.
+  - **Simulation des stats selon les perks** (Forge + Détails) : réel → simulé (±écart) dans les couleurs des stats du personnage, aperçu au survol d'une perk, bonus conditionnels (ex. Frénésie) exclus, contrôle de vérité « ≈ » contre les vraies valeurs du jeu. Les stats d'une arme ne se modifient que par perks/mods/pièce maîtresse — jamais de « +/- » directs.
+  - **Recherche d'armes par plusieurs perks** (Collection + Inventaire) : champ « Perks » à étiquettes, logique « ET », case « colonnes différentes », surlignage dans la fenêtre ouverte ; index construit par morceaux au premier usage.
+  - **Descriptions détaillées des perks via Clarity** : encarts repliables « Community Research — Clarity » dans les fenêtres d'armes (Forge, Détails, Collection) et sous le texte du jeu dans les infobulles, en anglais tel quel (ex. Rampage « 10%|21%|33.1% » à 1|2|3 cumuls, PvE/PvP séparés, 👅 versions améliorées), **crédit « Données : Clarity » + liens d2clarity.com et Discord visibles** ; base versionnée (`versions.json`), retéléchargée seulement si changée, cache local — **hors ligne, la dernière copie sert** ; fonctionne dans l'appli web ET l'appli installée (CSP + liste blanche réseau : `raw.githubusercontent.com`).
 
 → Détails complets : [DEVLOG.md](DEVLOG.md)
 
