@@ -14,6 +14,15 @@
 
 ---
 
+## 02/12/2026 (suite) — Deux retours utilisateur sur le bloc « Statistiques » (branche `draft-stats-arme`)
+
+1. **Plus de titre « Statistiques cachées »** : certaines de ces stats (aide à la visée, zoom…) SONT affichées en jeu — la répartition gauche/droite du tableau est plus ou moins arbitraire. Le titre est retiré de la partie droite (`StatsArme.tsx` : `data-partie-droite` sans en-tête ; test : le rendu ne contient plus « Statistiques cachées »). Commentaires et spec mises à jour.
+2. **Règle métier consignée (spec §8, 02/12/2026)** : *les statistiques d'une arme passent obligatoirement par les perks, les mods et la pièce maîtresse — pas possible de les modifier avec des + ou des −* (contrairement aux mods d'armure sur les six stats d'armure). Consigné en commentaire de `calculerStatsArme` (`src/lib/forge/statsArme.ts`) et **testé** : le bloc stats d'une arme rend AUCUN `<input>` ni `<button>` (lecture seule) — seules les perks/mods/pièce maîtresse changent les stats, via la simulation de perks (leurs `investmentStats`).
+
+**Vérifié** : `tsc -b` 0 ; `test:logique` 74/74 suites, 1507/1507 ; `build` OK.
+
+---
+
 ## 01/12/2026 (suite) — Aperçu téléchargeable de `draft-encarts-equerres` (demande utilisateur : « pouvoir télécharger sur la branche »)
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).

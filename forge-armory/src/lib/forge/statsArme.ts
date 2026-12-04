@@ -63,7 +63,9 @@ export interface StatsArmeCalculees {
 }
 
 /**
- * FR : calcule les stats d'une arme : investissement = `investmentStats` de la DÉFINITION de l'arme (base) + ceux de chaque plug actif (non conditionnels) ; affichée = interpolation du groupe de stats (`scaledStats`), arrondi entier (Bungie arrondit au plus proche). Sans groupe : la valeur d'investissement est affichée telle quelle. / EN: computes a weapon's stats from its definition's base `investmentStats` plus the active plugs'.
+ * FR : calcule les stats d'une arme : investissement = `investmentStats` de la DÉFINITION de l'arme (base) + ceux de chaque plug actif (non conditionnels) ; affichée = interpolation du groupe de stats (`scaledStats`), arrondi entier (Bungie arrondit au plus proche). Sans groupe : la valeur d'investissement est affichée telle quelle.
+ * ⚠️ RÈGLE MÉTIER (rappel utilisateur 02/12/2026, consignée dans la spec §8) : **les statistiques d'une ARME ne se modifient QUE par les perks, les mods et la pièce maîtresse** (leurs `investmentStats`) — JAMAIS par des « + » / « − » directs (contrairement aux mods d'armure sur les six stats d'armure). Aucun champ de saisie +/- n'existe sur le bloc stats d'une arme (testé : le rendu ne contient ni `<input>` ni `<button>`).
+ * / EN: computes a weapon's stats from its definition's base `investmentStats` plus the active plugs'. BUSINESS RULE (user reminder 02/12/2026, recorded in spec §8): a WEAPON's stats change ONLY through perks, mods and the masterwork (their `investmentStats`) — NEVER through direct +/- (unlike armor mods on the six armor stats).
  */
 export function calculerStatsArme(db: Database, itemHash: number, plugHashes: number[]): StatsArmeCalculees {
   const def = obtenirDefinition<DestinyItemDefinition>(db, "DestinyInventoryItemDefinition", itemHash);

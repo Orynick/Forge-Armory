@@ -110,8 +110,8 @@ ok("ZÉRO : statArmeEstAZero — valeur 0 sans simulation → masquée ; valeur 
   const html = renderToStaticMarkup(createElement(StatsArme, { db: db as never, piece: { itemHash: 112, slot: "energie", stats: {}, isExotic: false, perkHashes: [], statsJeuArme: { 9001: 34, 9002: 62, 9003: 0, 9004: 45, 9005: 58, 9006: 75, 9007: 30, 9008: 0, 9009: 12, 9010: 450, 9011: 0 } } as unknown as GearPiece }));
   const dansGauche = (h: number) => html.indexOf(`data-stat-arme="${h}"`) > html.indexOf('data-partie-gauche=""') && html.indexOf(`data-stat-arme="${h}"`) < html.indexOf('data-partie-droite=""');
   const dansDroite = (h: number) => html.indexOf(`data-stat-arme="${h}"`) > html.indexOf('data-partie-droite=""');
-  ok("RENDU 2 PARTIES : tableau `data-tableau-stats-arme`, partie gauche (5 canaux + reste) et partie droite « Statistiques cachées » ; ordre gauche [9001,9002,9004,9005,9010] ; droite [9006,9007,9009]",
-    html.includes('data-tableau-stats-arme=""') && html.includes('data-partie-gauche=""') && html.includes('data-partie-droite=""') && html.includes('data-separateur-cachees=""') && html.includes("Statistiques cachées")
+  ok("RENDU 2 PARTIES : tableau `data-tableau-stats-arme`, partie gauche (5 canaux + reste) et partie droite SANS TITRE « Statistiques cachées » (02/12 : certaines de ces stats sont affichées en jeu, la répartition est arbitraire) ; ordre gauche [9001,9002,9004,9005,9010] ; droite [9006,9007,9009]",
+    html.includes('data-tableau-stats-arme=""') && html.includes('data-partie-gauche=""') && html.includes('data-partie-droite=""') && !html.includes("Statistiques cachées") && !html.includes("data-separateur-cachees")
     && [9001, 9002, 9004, 9005, 9010].every(dansGauche) && [9006, 9007, 9009].every(dansDroite)
     && html.indexOf('data-stat-arme="9001"') < html.indexOf('data-stat-arme="9002"') && html.indexOf('data-stat-arme="9002"') < html.indexOf('data-stat-arme="9004"') && html.indexOf('data-stat-arme="9004"') < html.indexOf('data-stat-arme="9005"') && html.indexOf('data-stat-arme="9005"') < html.indexOf('data-stat-arme="9010"'),
     html.replace(/></g, ">\n<").split("\n").filter((l) => l.includes("data-stat-arme") || l.includes("data-partie")).join(" | "));
@@ -120,6 +120,11 @@ ok("ZÉRO : statArmeEstAZero — valeur 0 sans simulation → masquée ; valeur 
 {
   const html = renderToStaticMarkup(createElement(StatsArme, { db: null, piece: { itemHash: 112, slot: "energie", stats: {}, isExotic: false, perkHashes: [], statsJeuArme: { 9001: 0, 9002: 0 } } as unknown as GearPiece }));
   ok("TOUTES LES STATS À ZÉRO : pas le message « non disponibles » (les données existent), mais la mention « toutes à zéro », aucune ligne de stat", html.includes("data-stats-toutes-zero") && !html.includes("data-valeur-stat-arme") && !html.includes("non disponibles"), html.slice(0, 300));
+}
+{
+  // ⚠️ RÈGLE MÉTIER (02/12/2026) : les stats d'une arme ne se modifient QUE via perks/mods/pièce maîtresse — JAMAIS de +/- directs : le bloc stats est en LECTURE SEULE (aucun champ de saisie, aucun bouton).
+  const html = renderToStaticMarkup(createElement(StatsArme, { db: db as never, piece: { itemHash: 112, slot: "energie", stats: {}, isExotic: false, perkHashes: [], statsJeuArme: { 9001: 34, 9006: 75 } } as unknown as GearPiece }));
+  ok("RÈGLE MÉTIER 02/12 : le bloc stats d'une arme est en lecture seule — aucun <input> ni <button> (pas de +/- directs ; seules les perks/mods/pièce maîtresse changent les stats, via la simulation de perks)", !html.includes("<input") && !html.includes("<button"), html.slice(0, 200));
 }
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
