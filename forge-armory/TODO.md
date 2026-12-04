@@ -860,7 +860,124 @@ ET dans l'onglet de l'appli.
 - export/import JSON (même mécanisme que les loadouts : conservation
   d'une copie).
 
-**Pré-requis** : spec courte validée avant tout code (Article VI).
+✅ **DÉCISIONS DU 02/12/2026 (utilisateur)** :
+- **Emplacement du bouton** : barre de vues de la Forge (Collection / Inventaire /
+  Armes et Armures), **« Souhaits » à droite** — tailles, alignement et espacement
+  **uniformes** avec les boutons existants ;
+- **Export** : on **garde l'architecture existante** (moteur d'export fiche
+  JPEG/PNG/PDF + filigrane) — « inutile de tout réécrire » — en **adaptant la mise
+  en page** au contexte liste ;
+- **Colonnes 2/3** : à tester (décision à l'aperçu) ;
+- **Badges de correspondance** (02/12) : badge sur chaque perk visée présente sur
+  un exemplaire possédé (inventaire/Coffre) + badge sur la carte quand un
+  exemplaire coche TOUTES les cases souhaitées — « le graal est déjà en
+  possession » (spec §3.6).
+
+📄 **SPEC COMPLÈTE RÉDIGÉE le 02/12/2026** :
+`documentation/specs/SPEC-SOUHAITS-2026-12-02.md` (branche `draft-souhaits`) —
+conception, périmètre, critères d'acceptation ; **[À TRANCHER]** : visuel du bouton
+en attendant l'asset (repli texte proposé), flux d'ajout (proposition : fiche
+Détails → « ★ Ajouter aux Souhaits »), texte du bandeau cache web.
+✅ **SPEC VALIDÉE le 02/12/2026** : les 5 points tranchés — bouton en
+**placeholder texte** en attendant l'asset ; colonnes **à l'aperçu** ; flux
+d'ajout **fiche Détails → « ★ Ajouter aux Souhaits »** ; badge complet =
+**perks seules** (pièce maîtresse hors badge) ; **bandeau cache web au texte
+étendu** (builds + souhaits) ; badge complet affiché **sur l'exemplaire
+concerné** (ligne de possession liste les exemplaires, ★ sur le complet).
+**Le câblage peut commencer.** — **LOT 1 (socle) LIVRÉ le 02/12** : `lib/souhaits/stockage.ts`
+(CRUD localStorage, classement, moteur de rapprochement §3.6, export/import JSON)
++ 27 tests. **Nouvelle décision (02/12, spec §3.7)** : case à cocher dans les vues
+Inventaire/Coffre pour n'afficher que les armes de la liste de Souhaits (point sur
+les exemplaires et les alternatives).
+ 
+✅ **LOT 3 (partie 1) LIVRÉ le 02/12** : bascule « ★ Souhaits » dans les deux
+rangées de filtres (Mon Inventaire + Coffre, mêmes règles visuelles que
+« Doublons », réinitialisation incluse, armes uniquement — spec §3.7) +
+**bandeau cache web ÉTENDU** (« builds ET liste de Souhaits », décision du 02/12,
+test 12/12). tsc 0, batterie 70/70 (1393/1393), build OK.
+✅ **LOT 3 (partie 2) LIVRÉ le 02/12** : flux d'ajout — bouton « ★ Ajouter aux
+Souhaits » dans la fenêtre Détails (ARMES uniquement, possédée ou simple modèle
+de la Collection) : préremplit les perks visées avec le ROLL ÉQUIPÉ de
+l'exemplaire inspecté, ou part vide pour un modèle non possédé ; modèle déjà
+souhaité → le bouton devient « ★ Mettre à jour le souhait (ce roll) ». Éditeur
+des perks visées dans l'onglet Souhaits : « ▸ Régler les perks visées » → un
+déroulant PAR COLONNE du modèle (options du Manifest, obtenirOptionsToutesColonnes
+— même source que la fenêtre Détails), « — sans souhait — » retire la colonne ;
+✕ rapide par perk. Placeholder texte en attendant les visuels de la charte.
+tsc 0, batterie 70/70 (1393/1393), build OK.
+✅ **LOT 4 LIVRÉ le 02/12** : export infographique — `lib/souhaits/export.ts`
+(page HTML AUTONOME, même architecture que la fiche des builds : CSP images
+bungie.net uniquement, tout texte échappé, filigrane logo, mention « mise en
+image » créditée Bungie/Destiny 2) ; sections cinétiques→énergétiques→lourdes,
+2/3 colonnes (la valeur de l'onglet), par arme : icône du modèle, élément,
+anti-champion (SVG de la charte), perks visées avec badge ✔, pièce maîtresse,
+source, possession avec ★ sur l'emplacement complet. Boutons JPEG/PNG/PDF dans
+la barre d'outils (pont `exporterFiche` du logiciel installé, masqués sans le
+pont — même règle que les builds). Suite export-souhaits.test.ts 21/21.
+tsc 0, batterie 71/71 (1414/1414), build OK.
+**CHANTIER COMPLET** → PR #55.
+
+📝 **RETOUR D'APERÇU du 02/12/2026 (utilisateur) — décisions prises** :
+1. **Colonnes : 3** (décision tranchée) ;
+2. **Perks affichées comme dans « Mon build » / « Inventaire »** : le composant
+   `ColonnesPerks` (ICÔNES des perks, pas de numéro de hash) ;
+3. **Plusieurs souhaits pour la MÊME arme** si les perks visées DIFFÈRENT
+   (ex. un roll PvP + un roll PvE) : la vérif de doublon se fait PAR ROLL
+   (même arme + même roll = refusé ; même arme + roll différent = ajouté) ;
+4. **Bouton « Souhaits »** : l'icône v15 de la charte remplace le texte
+   (l'aperçu data d'avant l'intégration du pack) ; la rangée des SIX boutons
+   passe sur UNE ligne (hauteur commune recalculée pour 6 boutons de ratio
+   4316/1024, règle TAILLE-DES-BOUTONS.md respectée : hauteur seule).
+5. **Icônes d'arme sur les cartes** (retour du 02/12) : le composant
+   `IconesArme` de la fenêtre Détails (type d'arme, élément, munitions,
+   anti-champion) s'affiche à côté du nom, lu du Manifest ; masqué sans
+   Manifest. Livré avec le retour d'aperçu (suite).
+
+🛰️ **Piste À LONG TERME (idée utilisateur du 02/12/2026 — QUAND j'aurai un
+serveur)** — à ne pas reproposer sans raison (infra serveur requise) :
+1. **héberger les builds des utilisateurs** (persistance serveur —
+   aujourd'hui : localStorage + exports JSON) ;
+2. **bot Discord** (cf. spec brouillon PR #47 `draft-bot-discord` : compagnon
+   de Forge Armory) ;
+3. **notification de graal** : le bot envoie un message quand une arme que
+   l'utilisateur vient de looter dispose de **toutes les perks qu'il
+   cherchait** (précisant l'arme, les perks, etc.) — c'est le badge
+   « ★ exemplaire complet » du §3.6 de la spec, poussé **en temps réel côté
+   serveur** : le rapprochement souhaits ↔ butin ne se fait plus seulement
+   à l'ouverture de l'onglet, mais au moment du loot.
+**Prérequis** : serveur (hébergement builds, liaison compte Discord ↔ compte
+Bungie, écoute de l'inventaire ou vérification périodique). Les décisions
+actuelles de la spec Souhaits (localStorage, badges locaux) restent valables
+en attendant.
+
+### 32. Filtre « Ensemble d'armure » dans l'Inventaire et le Coffre (demande du 02/12/2026)
+
+**Demande** : rechercher les armures par **nom de l'ensemble** (set Armor 3.0) via un
+FILTRE DÉROULANT — « rechercher très rapidement toutes les armures d'un ensemble
+précis, sans taper le nom dans la barre de recherche ».
+
+**État des lieux (vérifié le 02/12)** :
+- ✅ **Collection (armures)** : filtre « Ensemble d'armure » DÉJÀ présent
+  (`CollectionArmures.tsx`) + recherche texte qui matche l'ensemble + nom
+  d'ensemble affiché sur les cartes ;
+- ✅ **Forge des armures** (`InventaireArmures.tsx`) : filtre ensemble DÉJÀ câblé
+  (ajout du 19/10) ;
+- ❌ **Inventaire du Build Analyzer (personnages)** et **Coffre** : PAS de filtre
+  ensemble — c'est le manque réel (« où sont mes pièces du set X, qui est sur
+  quel perso, qu'est-ce qui traîne au Coffre »).
+
+**Conception** :
+- le nom d'ensemble n'est PAS porté par les objets possédés (`GearPiece`) : le lire
+  depuis le Manifest via l'index des ensembles (`obtenirBonusSet`, mécanisme déjà
+  éprouvé par `catalogueArmures.ts`) ;
+- menu déroulant « Ensemble » à côté des filtres existants (élément, rareté…),
+  valeurs = ensembles distincts des armures VISIBLES dans la vue, « Tous » par
+  défaut ; armures uniquement ;
+- nécessite le Manifest chargé (comme les autres filtres dérivés) ; repli sans
+  Manifest : filtre masqué ou vide.
+
+**Chantier léger** — spec courte à la livraison (Article VI). Test logique :
+ensembles distincts, filtrage exact (pas de recherche texte approximative).
 
 <<<<<<< HEAD
 ### 31. Stats des armes — affichage réel + simulation par perks (mise en chantier le 23/11/2026, branche `draft-stats-arme`)

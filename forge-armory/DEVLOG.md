@@ -4,7 +4,6 @@
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 
-<<<<<<< HEAD
 ## 02/12/2026 — REVUE ANTI-RÉGRESSION de la PR #52 (draft-stats-arme, par l'assistant)
 
 **Contexte** : les 4 lots du chantier (vraies stats, simulation par perks, recherche par perks, descriptions Clarity) étant livrés sur la branche, revue complète avant merge demandée par l'utilisateur (Article XII appliqué en amont).
@@ -18,7 +17,93 @@ Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`
 - `inventaire.ts` : lecture additive des stats réelles (+9 lignes), aucun chemin existant touché.
 
 **Verdict** : aucune régression identifiée — **prête à merger**, après validation utilisateur en réel (vraies stats d'une arme possédée, encarts Clarity avec premier téléchargement de la base). Revue consignée aussi au TODO §31 et au corps de la PR.
-=======
+## 02/12/2026 (suite 14) — SOUHAITS, 3e retour d'aperçu : carte CALQUÉE sur Inventaire/Mon Build/Collection
+
+**Retour de l'utilisateur (reformulation, capture à l'appui)** : « la présentation doit être calquée sur ce qu'on a fait dans Inventaire, Mon Build, etc. — positionnement des icônes ET type d'icônes ; vérifie le code de ces sections et reprends » ; la capture montrait encore des « perk 12345 ».
+
+**Réalisé (copie conforme, plus de rendu maison)** :
+- **Carte** : `VignetteArme` (LE composant de l'Inventaire : icône 44 px, filigrane de saison via db/itemHash) + nom en bloc + `IconesArme` SOUS le nom (les quatre icônes type/élément/munitions/anti-champion) — exactement la carte Collection/Inventaire ; ✕ de retrait en haut à droite ;
+- **Perks** : dessinées par le composant PARTAGÉ `ColonnesPerks` (mêmes puces icône + nom + info-bulles que la fenêtre Détails/Collection/Inventaire — plus AUCUN rendu maison, donc plus aucun « perk hash » : les options viennent du même résolveur, avec `toutesSources` pour les façonnées et `equipesParColonne` qui GARANTIT la présence des perks visées même absentes des listes du Manifest), chaque colonne **FILTRÉE aux seules perks visées** (base ou version améliorée ▲) ;
+- le §3.6 par-perk (✔ obtenue quelque part) n'est plus marqué sur les puces (le composant partagé ne le porte pas) : l'info reste portée par la ligne de possession et le ★ complet ; à re-voir à l'aperçu si l'utilisateur veut une marque par puce.
+
+**Vérifié** : tsc 0 ; batterie **71/71 suites (1417/1417)** ; build OK.
+
+---
+
+## 02/12/2026 (suite 13) — 2e retour d'aperçu traité (bloc Connexion + cartes Souhaits) ; incident de push consigné
+
+**Incident (consigné, cause de l'aller-retour précédent)** : les commits postérieurs au LOT 4 (intégration pack v15, retour d'aperçu n°1, icônes d'arme, propagation Connexion) étaient restés EN LOCAL — les `git push` n'avaient pas atteint la télécommande, et le ZIP de l'utilisateur correspondait donc à l'état `59eef78`. Poussés dans `59eef78..e3cd2b3` (PR #55 CI verte). Méthode notée : vérifier `headRefOid` de la PR avant d'annoncer un push.
+
+**Retour n°2 (aperçu de `e3cd2b3`) traité** :
+1. **Bloc Connexion** : doublon de l'indicateur — le TEXTE (« ✅ connecté ») disparaît de l'affichage (la pastille cristal reste seule), mais est conservé MASQUÉ VISUELLEMENT pour les lecteurs d'écran ;
+2. **Bouton Souhaits : validé** (« ok pour le bouton ») ;
+3. **Cartes Souhaits** : uniquement les **perks visées sélectionnées** (plus la totalité des colonnes avec toutes leurs options) ; affichage en **ICÔNES de perks** (du Manifest, mêmes icônes que la fenêtre Détails, version améliorée ▲ et son icône si présente), **noms + descriptions en INFO-BULLES** et pour les lecteurs d'écran (texte masqué) ; repli nom en texte si l'icône manque ou sans Manifest ; badges §3.6 (✔ obtenue quelque part, cadre teinté) et ✕ de retrait rapide conservés. Le composant ColonnesPerks n'est plus utilisé dans la vue (seul son type).
+
+**Vérifié** : tsc 0 ; batterie **71/71 suites (1417/1417)** ; build OK.
+
+---
+
+## 02/12/2026 (suite 11) — SOUHAITS : retour d'aperçu de l'utilisateur traité (4 décisions)
+
+**Retour (aperçu de la PR #55)** : « le bouton Souhaits n'est pas correctement affiché (on voit le texte) + apparaît sur 2 lignes ; 3 colonnes (décision) ; les perks affichées comme dans Mon build / Inventaire, l'icône pas le numéro de hash ; possibilité d'ajouter plusieurs armes avec des perks différentes, avec une vérif de doublons ».
+
+**Traité** :
+1. **Bouton** : l'aperçu datait d'avant l'intégration du pack v15 (l'icône `selecteur.souhaits.*` est désormais dans le catalogue ET sur la branche — repli texte seulement si l'asset manque). La rangée des **SIX boutons sur UNE ligne** : `HAUTEUR_BOUTONS_BARRE` devient une formule calculée (6 × hauteur × 4316/1024 + espacements ≤ cadre, calquée sur `--hauteur-logo-titre`), plafond 2,2rem, repli par enveloppement sur écran étroit. Règle `TAILLE-DES-BOUTONS.md` respectée (hauteur seule) ;
+2. **3 colonnes** par défaut (décision de l'utilisateur) ;
+3. **Perks comme Mon build / Inventaire** : le composant `ColonnesPerks` (ICÔNES) est utilisé dans les cartes, colonnes construites EXACTEMENT comme la fenêtre Détails (`obtenirOptionsToutesColonnes` + `ordonnerColonnesPourAffichage` + `apparierPerksAmeliores`), la perk visée passée comme « équipée » (même surlignage) ; repli texte sans Manifest ; badges §3.6 (✔ trouvée quelque part) conservés ; plus AUCUN numéro de hash affiché ;
+4. **Doublons PAR ROLL** : la même arme peut être souhaitée avec des rolls DIFFÉRENTS (PvP + PvE) — nouveau helper `memesPerks` ; `ajouterSouhait` refuse seulement le même modèle + le même roll ; la fenêtre Détails montre « ★ Déjà dans les Souhaits (ce roll) » ou « ★ Ajouter ce roll aux Souhaits » selon le cas.
+
+**Vérifié** : tsc 0 ; batterie **71/71 suites (1417/1417)** (souhaits 30/30 avec les nouveaux contrôles par roll, cablage-forge 37/37 avec la hauteur recalculée) ; build OK.
+
+---
+
+## 02/12/2026 (suite 10) — PACK v15 DES ASSETS INTÉGRÉ (bouton « Souhaits » de la charte)
+
+**Contexte** : commit direct de l'utilisateur sur `main` (9dd2087, « MàJ assets », 21:48) — pack v15 dans `ressources-installateur/forge-armory/app-assets/` (dont **le bouton « Souhaits » du sélecteur**, `selecteur.souhaits.repos/.selectionne`). Incident de parcours (consigné) : la branche LOCALE `draft-souhaits` avait été remise à un état périmé du 18/11 (par l'autre session) ; un merge a donc fast-forwardé vers `main` sans les commits Souhaits — **aucune perte** (tout était sur `origin/draft-souhaits`), réaligné par `reset --hard origin/draft-souhaits` puis merge propre.
+
+**Intégration (procédure canonique du pack v14)** : archive de référence `forge-armory-app-assets/` resynchronisée sur le pack v15 ; `public/assets/` RECONSTRUIT depuis l'archive + `retoucher-visuels.mjs` (37 retouches réappliquées, `--verifier` 0 manquante, idempotent) ; les 5 fichiers fabriqués (Forge/Inventaire) régénérés par `generer-propositions-solo-forge.mjs` (octet pour octet) et recopiés depuis `propositions/` ; catalogue `src/data/forge/forgeAssets.ts` repris TEL QUEL du pack (règle du projet). Premier essai par copie brute : 2 suites rouges (reproductibilité) — la procédure canonique est OBLIGATOIRE.
+
+**Effet sur le chantier Souhaits** : `BoutonSousMenu` affiche désormais l'**icône de la charte** pour « Souhaits » — le placeholder texte (décision §6.1) est remplacé automatiquement, SANS aucun changement de câblage, comme prévu par la spec.
+
+**Vérifié** : tsc 0 ; batterie **71/71 suites (1414/1414)** (dont `reproductibilite-visuels` 7/7 et `visuels` 20/20) ; build OK. Propagé sur `draft-souhaits` (PR #55 à jour).
+
+---
+
+## 02/12/2026 (suite 9) — SOUHAITS, LOT 4 : export infographique — CHANTIER COMPLET
+
+**Export infographique** (spec §3.5, décision du 02/12 : « on garde l'architecture, on adapte la mise en page ») :
+- `src/lib/souhaits/export.ts` (NOUVEAU) : `souhaitsVersHtml` — page HTML **autonome**, même architecture que `lib/loadouts/exportFiche.ts` (une SEULE source de rendu : le logiciel installé la capture en JPEG/PNG et l'imprime en PDF via le pont `exporterFiche`). Sécurité identique : tout texte **échappé** (`echapper`), images **bungie.net uniquement** (refusées sinon + CSP de la page), **aucun script** ;
+- mise en page ADAPTÉE : sections par catégorie (ordre donné par `classerSouhaits` : cinétiques → énergétiques → lourdes), **2/3 colonnes** (la valeur réglée dans l'onglet), par arme : icône du modèle, élément (libellé), anti-champion (SVG inline de la charte), perks visées avec **badge ✔**, pièce maîtresse, **source de loot**, possession avec le **★ sur l'emplacement complet** ; filigrane `emblemeSvg`/`OPACITE_FILIGRANE` + mention « mise en image… Bungie / Destiny 2, projet de fan non affilié » ;
+- boutons « ⬇ Infographie JPEG/PNG/PDF » dans la barre d'outils de l'onglet — **masqués sans le pont** (version Web : message explicite, même règle que l'export des builds) ;
+- suite `tests/logique/export-souhaits.test.ts` : **21 contrôles** (CSP, aucun script, ordre des sections, section vide absente, 2/3 colonnes, échappement, icône hors-origine refusée, badges ✔/★, jamais obtenue, filigrane, crédit).
+
+**Vérifié** : tsc 0 ; batterie **71/71 suites (1414/1414)** ; build OK. **LES 4 LOTS SONT LIVRÉS** (socle, vue, flux d'ajout + filtres, export) → PR ouverte, **aperçu utilisateur** attendu (décision colonnes 2/3 incluse).
+
+---
+
+## 02/12/2026 (suite 8) — SOUHAITS, LOT 3 (partie 2) : flux d'ajout + éditeur des perks visées
+
+**Flux d'ajout** (spec §6.3 validée) : bouton « ★ Ajouter aux Souhaits » dans `FenetreDetailsPiece` (la fenêtre Détails UNIQUE, donc disponible partout où elle s'ouvre — Collection, Inventaire, Coffre, Mon Build, Forges) — ARMES uniquement, possédée **ou simple modèle de la Collection**. Préremplissage intelligent : les perks visées démarrent sur le **ROLL ÉQUIPÉ de l'exemplaire inspecté** (`perksEquipéesParColonne`, nouveau helper du socle) ; modèle non possédé → souhait vide. Modèle déjà souhaité → le bouton devient « ★ Mettre à jour le souhait (ce roll) » (`modifierSouhait`). Message de retour dans la fenêtre. Placeholder texte en attendant le visuel de la charte (`BoutonAction` n'a pas de repli texte — noté).
+
+**Éditeur dans l'onglet Souhaits** : « ▸ Régler les perks visées » déplie un déroulant PAR COLONNE du modèle — options lues du Manifest par `obtenirOptionsToutesColonnes` (même source que la fenêtre Détails, y compris perks façonnées) ; « — sans souhait — » retire la colonne ; ✕ rapide par perk sur la carte. Sans Manifest : message explicite. Adaptation assumée de la spec (« colonnes de perks existantes ») : l'éditeur est une ligne de déroulants par prise plutôt que le composant d'affichage `ColonnesPerks` — même données, même source, réponse à la même décision ; consigné ici.
+
+**Vérifié** : tsc 0 ; batterie **70/70 suites (1393/1393)** ; build OK. Lot 3 COMPLET (filtre Inventaire/Coffre §3.7 + bandeau étendu + flux d'ajout + éditeur). Reste le lot 4 : export infographique.
+
+---
+
+## 02/12/2026 (suite 7) — SOUHAITS, LOT 3 (partie 1) : bascule « ★ Souhaits » dans Inventaire/Coffre + bandeau cache web étendu
+
+**Réalise la décision du 02/12 (spec §3.7)** : dans les rangées de filtres de **Mon Inventaire** et du **Coffre**, une bascule « ★ Souhaits » (mêmes règles visuelles que « Doublons » : bouton à bascule, état explicite, réinitialisation incluse) n'affiche que les **armes** présentes dans la liste de Souhaits — pour faire le point sur les exemplaires et les **alternatives**. Les souhaits sont relus via l'événement `EVENEMENT_SOUHAITS_MODIFIES` (même mécanisme que la vue Souhaits).
+
+**Bandeau cache web étendu** (décision du 02/12) : le texte couvre désormais « builds **ET liste de Souhaits** » (`lib/avertissementCacheWeb.ts`) ; contrôle ajouté (suite 12/12).
+
+**Vérifié** : tsc 0 ; batterie **70/70 suites (1393/1393)** ; build OK. **Reste du lot 3 (partie 2)** : flux d'ajout (fiche Détails → « ★ Ajouter aux Souhaits ») + réglage des perks visées dans l'onglet.
+## 02/12/2026 (suite 12) — CORRECTIF bloc Connexion (PR #56, merge 66c8e6b) : retour d'aperçu de l'utilisateur, capture annotée
+
+**Retour (capture annotée, flèches)** : après le merge des encarts à équerres (PR #53), la disposition **deux colonnes** du bloc Connexion — décision du 21/10 : boutons « Carrière » / « Accomplissements » **entre le titre et le statut**, à côté du statut — avait été perdue : les boutons étaient empilés sous tout le corps de l'encart, et le statut paraissait désolidarisé. **Correctif** (`DashboardPage.tsx`, additif, 5 lignes) : le corps de l'encart redevient deux colonnes (gauche : statut + compte + boutons de connexion ; droite : Carrière/Accomplissements), repli une colonne sur écran étroit. **Vérifié** : CI SUCCESS/MERGEABLE, tsc 0, batterie 69/69 (1365/1365), build OK ; mergé sur `main` (66c8e6b), branche supprimée. NB consigné : l'utilisateur cherchait aussi les modifs Souhaits — elles vivent sur la PR #55 (`draft-souhaits`), pas encore mergée sur `main`.
+
+---
+
 ## 02/12/2026 (suite 6) — LIVRAISON : filtre « Ensemble d'armure » (TODO §32, branche `draft-filtre-ensemble`)
 
 **Demande de l'utilisateur** (02/12) : « c'est un filtre, on peut le faire maintenant (mais ça proprement) ». **Réalisé** :
@@ -74,7 +159,6 @@ Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`
 - **Export infographique de la liste** en **JPEG/PNG/PDF** : arme + icônes (type d'arme, élément, munitions, anti-champion) + perks + **source de loot** ; **filigrane logo Forge Armory** (comme l'export des builds) ; classement par catégorie **cinétiques → énergétiques → lourdes**, armes sur **2-3 colonnes (à tester)** — dans l'export ET l'onglet.
 
 **Aucun code** : le chantier reste en attente de spec validée (Article VI). Documentation seule.
->>>>>>> origin/main
 
 ---
 
