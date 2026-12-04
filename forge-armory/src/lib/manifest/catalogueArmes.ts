@@ -9,6 +9,8 @@ import { obtenirDefinition, idSqliteVersHash } from "./download";
 import { normaliser, urlIcone } from "./search";
 import { BUCKET_HASH_VERS_SLOT, TIER_TYPE_HASH_EXOTIQUE } from "../../data/constantesManifest";
 import { obtenirElementFiltre, obtenirArmatureArme, ElementFiltre } from "./doctrine";
+import { correspondPerks } from "./indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : filtre par perks (index)
+import type { IndexPerksArmes } from "./indexPerksArmes";
 import type { SlotArme } from "../../types/build";
 
 const TABLE_OBJETS = "DestinyInventoryItemDefinition";
@@ -129,18 +131,30 @@ export interface FiltresArmes {
   /** FR : « collections » = les armes des Collections du jeu (défaut : sans les définitions techniques, anciennes ou dupliquées) ; « hors » = les autres ; « tout ». / EN: in-game Collections only (default), the others, or all. */
   source: "collections" | "hors" | "tout";
   obtention: "toutes" | "obtenues" | "jamais";
+  /**
+   * FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) - perks recherchées (clés = noms normalisés, max 4), logique « ET » : l'arme doit pouvoir porter chacune. / EN: ADDED - searched perks (normalized-name keys, max 4), AND logic.
+   */
+  perks: string[];
+  /** FR : chaque perk dans une colonne différente (elles peuvent sortir ensemble sur un même exemplaire) ; décoché : la même colonne suffit. / EN: each perk in a different column; unchecked: same column allowed. */
+  perksColonnesDifferentes: boolean;
 }
-export const FILTRES_ARMES_PAR_DEFAUT: FiltresArmes = { texte: "", type: "tous", slot: "tous", rarete: "toutes", element: "tous", armature: "toutes", source: "collections", obtention: "toutes" };
+export const FILTRES_ARMES_PAR_DEFAUT: FiltresArmes = { texte: "", type: "tous", slot: "tous", rarete: "toutes", element: "tous", armature: "toutes", source: "collections", obtention: "toutes", perks: [], perksColonnesDifferentes: true };
 
 /** FR : valeurs distinctes d'un champ, triées, pour remplir un menu de filtre. / EN: sorted distinct values of a field, to fill a filter menu. */
 export function valeursDistinctes(armes: readonly ArmeCatalogue[], champ: "type" | "rarete" | "armature"): string[] {
   return [...new Set(armes.map((a) => a[champ]).filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b, "fr"));
 }
 
-/** FR : applique les filtres. `obtentionDe` donne l'état d'obtention d'une arme (« inconnu » si les collections n'ont pas pu être lues). / EN: applies the filters. */
-export function filtrerArmes(armes: readonly ArmeCatalogue[], f: FiltresArmes, obtentionDe: (a: ArmeCatalogue) => EtatObtention): ArmeCatalogue[] {
+/**
+ * FR : applique les filtres. `obtentionDe` donne l'état d'obtention d'une arme (« inconnu » si les collections n'ont pas pu être lues). `indexPerks` sert le filtre par perks (lot 3) : s'il est absent alors que des perks sont choisies, AUCUNE arme ne sort (l'index est en préparation — l'interface affiche la progression). / EN: applies the filters. `indexPerks` backs the perk filter; while it is missing, no weapon matches a perk filter.
+ */
+export function filtrerArmes(armes: readonly ArmeCatalogue[], f: FiltresArmes, obtentionDe: (a: ArmeCatalogue) => EtatObtention, indexPerks: IndexPerksArmes | null = null): ArmeCatalogue[] {
   const mots = normaliser(f.texte).split(/\s+/).filter(Boolean);
   return armes.filter((a) => {
+    if (f.perks.length > 0) {
+      if (!indexPerks) return false;
+      if (!correspondPerks(indexPerks, a.hash, f.perks, f.perksColonnesDifferentes)) return false;
+    }
     if (f.source === "collections" && !a.collectibleHash) return false;
     if (f.source === "hors" && a.collectibleHash) return false;
     if (f.type !== "tous" && a.type !== f.type) return false;

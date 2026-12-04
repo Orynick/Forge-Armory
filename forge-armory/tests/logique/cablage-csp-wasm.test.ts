@@ -49,7 +49,7 @@ ok("CÂBLAGE : 'unsafe-eval' n'apparaît dans aucune directive de CSP_PRODUCTION
 ok("CÂBLAGE : default-src 'self' est conservé", /"default-src 'self'"/.test(blocCsp));
 ok("CÂBLAGE : object-src 'none' est conservé", /"object-src 'none'"/.test(blocCsp));
 ok("CÂBLAGE : frame-ancestors 'none' est conservé", /"frame-ancestors 'none'"/.test(blocCsp));
-ok("CÂBLAGE : connect-src reste limité à 'self' + la liste blanche Bungie/DIM/GitHub", /"connect-src 'self' https:\/\/www\.bungie\.net https:\/\/api\.destinyitemmanager\.com https:\/\/api\.github\.com"/.test(blocCsp));
+ok("CÂBLAGE : connect-src reste limité à 'self' + la liste blanche Bungie/DIM/GitHub API/GitHub raw (⚠️ raw = base Clarity, lot 4)", /"connect-src 'self' https:\/\/www\.bungie\.net https:\/\/api\.destinyitemmanager\.com https:\/\/api\.github\.com https:\/\/raw\.githubusercontent\.com"/.test(blocCsp));
 ok("CÂBLAGE : style-src conserve 'unsafe-inline' (styles inline React) mais script-src n'a PAS 'unsafe-inline'", /"style-src 'self' 'unsafe-inline'"/.test(blocCsp) && !/'unsafe-inline'/.test(directiveScriptSrc));
 
 // ---------- 4. injection UNIQUEMENT au build ----------
