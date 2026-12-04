@@ -27,7 +27,7 @@
 
 **Retour utilisateur (02/12/2026)** : « la partie gauche a des stats qui devraient être dans la partie de droite ». Cause : les stats non reconnues par les 5 canaux canon (cadence de tir, taille du chargeur, etc.) restaient à gauche (« reste »). **Correction** : `repartirStatsArme` — **gauche = UNIQUEMENT les 5 canaux canon remplis** (5 lignes max), **droite = TOUTES les autres stats**, dans l'ordre du jeu. Tests mis à jour (`inventaire-stats-jeu.test.ts` : répartition, variantes, rendu — gauche [9001,9002,9004,9005], droite [9010,9006,9007,9009] sur la fixture).
 
-**Vérifié** : `tsc -b` 0 ; `test:logique` 74/74 suites, 1509/1509 ; `build` OK.
+**Vérifié** : `tsc -b` 0 ; `test:logique` 74/74 suites, 1507/1507 ; `build` OK.
 
 ---
 
