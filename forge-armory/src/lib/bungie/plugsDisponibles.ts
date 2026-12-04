@@ -83,3 +83,22 @@ export function extraireStatsJeu(brut: unknown, resoudre: (statHash: number) => 
   }
   return Object.keys(sortie).length > 0 ? sortie : undefined;
 }
+
+/**
+ * FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme, lot 1) - les VRAIES statistiques du jeu d'une ARME, lues dans le composant 304 (`ItemStats`) : MÊME forme que `extraireStatsJeu`, mais la clé du résultat est le `statHash` lui-même et AUCUNE statistique n'est filtrée par nom (contrairement à l'armure, une arme a des dizaines de stats : Impact, Portée… Aide à la visée… ; leurs noms sont résolus à l'AFFICHAGE via le Manifest). La valeur 0 est CONSERVÉE ; une valeur non numérique finie est ignorée ; le `statHash` est pris dans l'entrée, ou dans la clé numérique du dictionnaire en secours. Donnée absente ou mal formée → `undefined` (jamais d'exception ni de zéros inventés) ; si AUCUNE statistique valide → `undefined`. Fonction PURE, testable sans réseau.
+ * EN: ADDED - the REAL in-game stats of a WEAPON, from profile component 304; keyed by statHash, nothing filtered by name (names are resolved at display time via the Manifest); zero kept; tolerant, pure.
+ */
+export function extraireStatsJeuArme(brut: unknown): Record<number, number> | undefined {
+  if (typeof brut !== "object" || brut === null) return undefined;
+  const stats = (brut as { stats?: unknown }).stats;
+  if (typeof stats !== "object" || stats === null) return undefined;
+  const sortie: Record<number, number> = {};
+  for (const [cleBrute, entree] of Object.entries(stats as Record<string, unknown>)) {
+    const e = entree as { statHash?: unknown; value?: unknown } | null;
+    if (typeof e?.value !== "number" || !Number.isFinite(e.value)) continue;
+    const statHash = typeof e?.statHash === "number" && Number.isInteger(e.statHash) ? e.statHash : (Number(cleBrute) || undefined);
+    if (statHash === undefined) continue;
+    sortie[statHash] = e.value;   // la valeur 0 comprise
+  }
+  return Object.keys(sortie).length > 0 ? sortie : undefined;
+}

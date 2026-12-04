@@ -257,3 +257,15 @@ avec les perks d'artefact (`03_ARTIFACTS.md`).
 - `controle-anti-champion-exotiques_2026-10-06.md` (06/10) : même contrôle, avec la section « Autres définitions de même nom que des armes de la liste » (66 définitions pour 39 armes, dont 35 objets factices de type 20).
 - `capture_recherche_tueur-de-souhaits_colis_2026-10-06.png` : capture de la Recherche montrant le « Colis » factice du Tueur de Souhaits (`type 20`, texte de type « Colis », catégorie 3109687656).
 
+
+---
+
+## Clarity — Live-Clarity-Database (AJOUT 30/11/2026, chantier `draft-stats-arme`, lot 4)
+
+**https://github.com/Database-Clarity/Live-Clarity-Database** (branche `live`) — base « live » de descriptions détaillées, **keyed par hash** : `descriptions/clarity.json` (~2 Mo, ~1 719 entrées, **anglais uniquement** — `foundry.json`/`lightGG.json` ajoutent es/ko/zh-chs), versionnée par `versions.json` (`{"descriptions": 2.0646}` au 30/11/2026). Format vérifié sur le dépôt le 30/11 : entrée = `{hash, name, type, descriptions: {en: [blocs]}}` ; bloc = `{linesContent: [{text, classNames?, link?}]}` ou `{classNames: ["spacer"]}` ; marqueurs `pve`/`pvp`/`enhancedArrow` (flèche 👅 dans le texte). Types couverts : Weapon Trait (235), Weapon Trait Enhanced (223), Weapon Trait Exotic (133), Weapon Perk, Weapon Frame, Weapon Catalyst Exotic, mods d'armure, sous-classes. Consommée notamment par DIM (« Community Insights »), D2ArmorPicker, d2theorycraft — c'est la référence de facto des **valeurs testées par hash**.
+
+Statut : **source retenue pour les descriptions de perks (décision 29/11/2026)** et utilisée par l'appli (lot 4, 30/11/2026) : encarts « Community Research — Clarity » dans les fenêtres d'armes (Forge, Détails, Collection) + infobulles des perks, crédit + liens visibles, texte anglais tel quel, cache versionné local (IndexedDB), hors ligne = dernière copie.
+
+Conditions (https://d2clarity.com/partnerships, vérifiées le 30/11/2026) : crédit « Clarity », lien vers d2clarity.com + leur Discord (signalement d'erreurs), indiquer que la donnée est externe, **ne pas modifier la base**, vérifier `versions.json`/`update.json`. Sans partenariat : usage libre tant que **≤ 150 utilisateurs potentiels** ; au-delà, partenariat gratuit (hobbyiste) via leur Discord. Décision utilisateur 30/11/2026 : lot 4 livré dans l'appli web dès le premier jet, crédit conforme.
+
+Fiabilité : chiffres issus de la recherche communautaire (ex. Rampage 10 %/21 %/33,1 % à 1/2/3 cumuls, Kill Clip +25 % pendant 5 s) — la seule source hash-keyed + machine-readable + valeurs testées trouvée (inventaire des alternatives le 30/11 : Data Compendium/Compendium Explorer = feuilles/web non keyed par hash ; light.gg, data.destinysets, d2foundry = manifest brut, KB : light.gg « pas une source de valeurs chiffrées » ; godroll.tv exclu 29/11 ; SafeMoonD2 non fiable). **Anglais uniquement** : pas de FR.

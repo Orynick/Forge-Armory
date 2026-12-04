@@ -11,6 +11,8 @@ import { SessionExpiree } from "../lib/bungie/oauth";
 import { ELEMENTS_FILTRE, obtenirElementFiltre } from "../lib/manifest/doctrine";
 import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";   // ⚠️ AJOUT (19/10/2026) : filtre par élément, comme la Collection
 import { normaliser } from "../lib/manifest/search";
+import { construireIndexPerksArmes, suggestionsPerks, correspondPerks, hashesVersClesPerks } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : recherche par perks dans l'Inventaire
+import type { IndexPerksArmes } from "../lib/manifest/indexPerksArmes";
 import { nbColonnesSimulees, armesSimulees, SIMULATIONS_VIDES, Simulations } from "../lib/forge/simulation";
 import { useSimulations, mettreAJourSimulations } from "../lib/forge/storeSimulations";   // ⚠️ v0.4.9 : magasin PARTAGÉ avec la page principale (le score réagit)
 import { estFaconnee } from "../lib/forge/faconnee";   // ⚠️ AJOUT (14/10/2026, v0.4.10) : armes façonnées (« forgées »)
@@ -65,6 +67,14 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
   const [elementArme, setElementArme] = useState("tous");
   const [seulementSimulees, setSeulementSimulees] = useState(false);
   const [seulementFaconnees, setSeulementFaconnees] = useState(false);   // ⚠️ AJOUT (14/10/2026, v0.4.10)
+  // FR : ⚠️ AJOUT (30/11/2026, lot 3) - recherche par perks dans l'Inventaire : perks choisies (clés normalisées), « perks tirées » (réellement sur l'exemplaire, défaut) ou « perks possibles » ; les armes FAÇONNÉES passent en « possibles » même en mode « tirées ».
+  const [perksTexte, setPerksTexte] = useState("");
+  const [perksChoisis, setPerksChoisis] = useState<string[]>([]);
+  const [perksColonnesDifferentes, setPerksColonnesDifferentes] = useState(true);
+  const [perksTirees, setPerksTirees] = useState(true);
+  const [indexPerks, setIndexPerks] = useState<IndexPerksArmes | null>(null);
+  const [indexEnCours, setIndexEnCours] = useState(false);
+  const [indexLues, setIndexLues] = useState(0);
   const [affichees, setAffichees] = useState(TAILLE_PAGE);
   const [ouverte, setOuverte] = useState<GearPiece | null>(null);
   // FR : les simulations viennent du MAGASIN PARTAGÉ (`storeSimulations.ts`) : la page principale les applique au score.
@@ -90,15 +100,37 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
   const nbSim = (p: GearPiece) => (p.itemInstanceId ? nbColonnesSimulees(simulations, p.itemInstanceId) : 0);
   // FR : ⚠️ AJOUT (14/10/2026, v0.4.10) - les armes FAÇONNÉES (« forgées ») : calculées une fois par chargement de l'inventaire (le repli par le nom interroge le Manifest), pas à chaque affichage. / EN: crafted weapons, computed once per inventory load.
   const faconnees = useMemo(() => new Set((pieces ?? []).filter((p) => p.itemInstanceId && estFaconnee(db, p.perkHashes)).map((p) => p.itemInstanceId as string)), [pieces, db]);
+  // FR : ⚠️ lot 3 - clés (noms normalisés) des perks RÉELLEMENT tirées sur chaque exemplaire, calculées une fois par chargement.
+  const clesParPiece = useMemo(() => new Map((pieces ?? []).map((p) => [p.itemInstanceId ?? "", db ? hashesVersClesPerks(db, p.perkHashes) : new Set<string>()])), [pieces, db]);
+  // FR : lot 3, point 5 : l'index des perks possibles (mode « possibles », et « tirées » pour les armes façonnées) est construit au premier usage, par morceaux, avec progression.
+  const demarrerIndex = () => {
+    if (!db || !pieces || indexPerks || indexEnCours) return;
+    setIndexEnCours(true); setIndexLues(0);
+    construireIndexPerksArmes(db, [...new Set(pieces.map((p) => p.itemHash))], { onProgression: (n) => setIndexLues(n) })
+      .then((idx) => { setIndexPerks(idx); setIndexEnCours(false); })
+      .catch(() => setIndexEnCours(false));
+  };
+  const suggestionsPerksListe = useMemo(() => (indexPerks ? suggestionsPerks(indexPerks, perksTexte) : []), [indexPerks, perksTexte]);
+  // FR : une arme possédée correspond-elle aux perks choisies ? Mode « tirées » (défaut) : perks réellement sur l'exemplaire — sauf arme façonnée, qui passe en « possibles » ; mode « possibles » : index par colonnes.
+  const perksOk = (p: GearPiece): boolean => {
+    if (perksChoisis.length === 0) return true;
+    const faconnee = !!p.itemInstanceId && faconnees.has(p.itemInstanceId);
+    if (perksTirees && !faconnee) {
+      const cles = clesParPiece.get(p.itemInstanceId ?? "") ?? new Set<string>();
+      return perksChoisis.every((c) => cles.has(c));
+    }
+    if (!indexPerks) return false;
+    return correspondPerks(indexPerks, p.itemHash, perksChoisis, perksColonnesDifferentes);
+  };
   const liste = useMemo(() => {
     if (!pieces) return [];
     const q = normaliser(recherche);
       // FR : ⚠️ AJOUT (19/10/2026) - mêmes filtres que la Collection (type, emplacement, rareté, élément) sur les armes possédées ; l'élément est lu dans le Manifest (caché quand il est illisible, comme sur les cartes). / EN: the Collection's filters, applied to owned weapons; element read from the Manifest.
     const elementDe = (p: GearPiece) => { try { return db ? obtenirElementFiltre(db, p.itemHash) : undefined; } catch { return undefined; } };   // FR : Manifest absent ou table illisible : l'arme passe le filtre « Tous les éléments » sans erreur
     return pieces
-      .filter((p) => (lieu === "tous" || p.origine === lieu) && (typeArme === "tous" || p.typeArme === typeArme) && (slotArme === "tous" || p.slot === slotArme) && (rareteArme === "toutes" || p.rarete === rareteArme) && (elementArme === "tous" || elementDe(p) === elementArme) && (!q || normaliser(`${p.nom ?? ""} ${p.typeArme ?? ""}`).includes(q)) && (!seulementSimulees || (!!p.itemInstanceId && !!simulations.armes[p.itemInstanceId])) && (!seulementFaconnees || (!!p.itemInstanceId && faconnees.has(p.itemInstanceId))))
+      .filter((p) => (lieu === "tous" || p.origine === lieu) && (typeArme === "tous" || p.typeArme === typeArme) && (slotArme === "tous" || p.slot === slotArme) && (rareteArme === "toutes" || p.rarete === rareteArme) && (elementArme === "tous" || elementDe(p) === elementArme) && (!q || normaliser(`${p.nom ?? ""} ${p.typeArme ?? ""}`).includes(q)) && (!seulementSimulees || (!!p.itemInstanceId && !!simulations.armes[p.itemInstanceId])) && (!seulementFaconnees || (!!p.itemInstanceId && faconnees.has(p.itemInstanceId))) && perksOk(p))
       .sort((a, b) => (a.nom ?? "").localeCompare(b.nom ?? "", "fr"));
-  }, [pieces, recherche, lieu, typeArme, slotArme, rareteArme, elementArme, seulementSimulees, seulementFaconnees, faconnees, simulations, db]);
+  }, [pieces, recherche, lieu, typeArme, slotArme, rareteArme, elementArme, seulementSimulees, seulementFaconnees, faconnees, simulations, db, perksChoisis, perksTirees, perksColonnesDifferentes, indexPerks, clesParPiece]);
 
 
 
@@ -150,6 +182,46 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
               <input type="checkbox" checked={seulementFaconnees} onChange={(e) => { setSeulementFaconnees(e.target.checked); setAffichees(TAILLE_PAGE); }} /> Seulement les armes façonnées
             </label>
           </div>
+          {/* FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) - recherche par perks dans l'Inventaire : champ avec suggestions, étiquettes supprimables (max 4), case « perks tirées » (défaut : perks réellement sur l'exemplaire ; les armes façonnées passent en « possibles ») et case « Dans des colonnes différentes ». */}
+          <div data-filtre-perks="" style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", alignItems: "center", marginBottom: "0.5rem" }}>
+            <div style={{ position: "relative" }}>
+              <input aria-label="Rechercher mes armes par perks" data-input-perks="" placeholder="Perks : 2 lettres min… (ex. Frénésie)" value={perksTexte}
+                onChange={(e) => { setPerksTexte(e.target.value); setAffichees(TAILLE_PAGE); if (e.target.value.trim().length >= 2) demarrerIndex(); }}
+                onFocus={() => { if (perksTexte.trim().length >= 2) demarrerIndex(); }}
+                style={{ ...styleChamp, minWidth: "15rem" }} />
+              {suggestionsPerksListe.length > 0 && (
+                <div data-suggestions-perks="" style={{ position: "absolute", zIndex: 20, background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 6, marginTop: 2, maxHeight: "14rem", overflowY: "auto", minWidth: "15rem" }}>
+                  {suggestionsPerksListe.map((sugg) => (
+                    <button key={sugg.cle} type="button" data-suggestion-perk={sugg.cle} disabled={perksChoisis.includes(sugg.cle) || perksChoisis.length >= 4}
+                      onClick={() => { setPerksChoisis((l) => [...l, sugg.cle]); setPerksTexte(""); setAffichees(TAILLE_PAGE); }}
+                      style={{ display: "block", width: "100%", textAlign: "left", padding: "0.3rem 0.5rem", fontSize: "0.78rem", background: "none", border: "none", color: "#e8e6df", cursor: "pointer" }}>
+                      {sugg.nom}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {perksChoisis.map((cle) => {
+              const nom = indexPerks?.perks.find((p) => p.cle === cle)?.nom ?? cle;
+              return (
+                <span key={cle} data-etiquette-perk={cle} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem", borderRadius: 999, border: "1px solid #e8c547", background: "#2a2412", color: "#f4e3a0" }}>
+                  {nom}
+                  <button type="button" aria-label={`Retirer la perk ${nom}`} data-retirer-perk={cle} onClick={() => { setPerksChoisis((l) => l.filter((p) => p !== cle)); setAffichees(TAILLE_PAGE); }} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, fontSize: "0.75rem" }}>✕</button>
+                </span>
+              );
+            })}
+            {perksChoisis.length > 0 && (
+              <>
+                <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.35rem", alignItems: "center" }}>
+                  <input type="checkbox" data-case-perks-tirees="" checked={perksTirees} onChange={(e) => { setPerksTirees(e.target.checked); setAffichees(TAILLE_PAGE); }} /> perks tirées (réelles sur l'exemplaire)
+                </label>
+                <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.35rem", alignItems: "center" }}>
+                  <input type="checkbox" data-case-colonnes-differentes="" checked={perksColonnesDifferentes} onChange={(e) => { setPerksColonnesDifferentes(e.target.checked); setAffichees(TAILLE_PAGE); }} /> Dans des colonnes différentes
+                </label>
+              </>
+            )}
+            {indexEnCours && <p role="status" data-progression-index-perks="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Indexation des perks… {indexLues} arme{indexLues > 1 ? "s" : ""} lue{indexLues > 1 ? "s" : ""}</p>}
+          </div>
           <p data-nb-armes-possedees={liste.length} style={{ fontSize: "0.8rem", color: "#9a968a", margin: "0 0 0.5rem" }}>{liste.length} arme{liste.length > 1 ? "s" : ""}{liste.length === 0 ? " : aucune ne correspond." : ""}</p>
           <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(17rem, 1fr))", gap: "0.5rem" }}>
             {liste.slice(0, affichees).map((p) => (
@@ -180,7 +252,7 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
       )}
       {/* FR : ⚠️ CHANGÉ (30/10/2026) - la fenêtre est maintenant LA FENÊTRE UNIQUE `FenetreDetailsPiece` (même contenu, mêmes emplacements que dans Build Analyzer). / EN: ⚠️ CHANGED - the single shared details window. */}
       {ouverte && (
-        <FenetreDetailsPiece db={db} piece={ouverte} onFermer={() => setOuverte(null)} onLireLore={onLireLore} onRetour={cible && onRetour ? onRetour : undefined} libelleRetour={libelleRetour} onAjouterAuBuild={onAjouterAuBuild} dejaDansBuild={!!(ouverte.itemInstanceId && idsDansBuild?.has(ouverte.itemInstanceId))} />
+        <FenetreDetailsPiece db={db} piece={ouverte} onFermer={() => setOuverte(null)} onLireLore={onLireLore} onRetour={cible && onRetour ? onRetour : undefined} libelleRetour={libelleRetour} onAjouterAuBuild={onAjouterAuBuild} dejaDansBuild={!!(ouverte.itemInstanceId && idsDansBuild?.has(ouverte.itemInstanceId))} perksSurlignees={perksChoisis} />
       )}
     </div>
   );

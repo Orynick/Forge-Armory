@@ -13,14 +13,15 @@ Application pour étudier et scorer des builds Destiny 2 selon 5 piliers pondér
 ## Fonctionnalités
 
 - **Doctrine** : sous-classe, super, aspects et fragments, avec la capacité réelle en fragments.
-- **Mon Inventaire et Coffre** : filtres, recherche, doublons, détails.
+- **Mon Inventaire et Coffre** : filtres (rareté, type, élément, doublons, **ensemble d'armure**), recherche, détails.
 - **Manifest bilingue (FR/EN)** : recherche dans toutes les données du jeu.
 - **Score en 5 piliers**, pondération par contexte ou personnalisée.
 - **Loadouts** : sauvegarde, export/import (JSON réimportable entre le site et l'application installée), équipement en jeu — en ligne, un bandeau rappelle que les sauvegardes vivent dans le cache du navigateur.
+- **Souhaits** : la liste de vos armes recherchées dans la Forge — perks visées par roll (PvP et PvE d'une même arme), pièce maîtresse, rapprochement avec l'inventaire (✔ par perk obtenue, ★ sur l'exemplaire qui coche tout), filtre « Souhaits » dans l'Inventaire et le Coffre, export infographique (JPEG/PNG/PDF) et JSON. Les sauvegardes (builds ET souhaits) vivent dans le cache du navigateur en ligne — exportez-les.
 - **Fiche du build et partage** : fichier JSON, texte, image (JPEG/PNG) et PDF.
 - **Artefact** : sélecteur des perks avec leurs contraintes de tiers.
 - **Legendarium** : bibliothèque de Lore en lecture passive (Grimoire D1, Légendes D2, armes, armures, cosmétiques), avec export infographique PNG.
-- **Forge** : collection et inventaire des armes et armures, simulation locale des perks et mods (le score en tient compte) — et **« Appliquer en jeu »** : écriture réelle des mods d'armure et perks d'armes sur votre compte Bungie, prise par prise, derrière un écran de confirmation (v0.6.0).
+- **Forge** : collection et inventaire des armes et armures (encarts repliables de la charte graphique), simulation locale des perks et mods (le score en tient compte) — et **« Appliquer en jeu »** : écriture réelle des mods d'armure et perks d'armes sur votre compte Bungie, prise par prise, derrière un écran de confirmation (v0.6.0).
 - **Mon Build** : simulation des statistiques (−/+), recommandation d'archétype et optimiseur de build (page « ⚙️ Optimiser le build »), sauvegardes marquées « 🔨 simulé » (badge aussi dans l'infographie exportée).
 - **Carrière** : page dédiée aux statistiques du compte (temps de jeu, 74+ stats traduites en français).
 - **Accomplissements** : page dédiée aux Triomphes du compte, groupés par sceau (obtenus et à obtenir), avec recherche avancée.
