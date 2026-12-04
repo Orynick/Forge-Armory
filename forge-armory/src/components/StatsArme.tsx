@@ -1,4 +1,4 @@
-// FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme, lot 1 de la spec « armes : statistiques, recherche par perks, Clarity ») - le bloc « Statistiques » d'une ARME POSSÉDÉE, REPLIABLE ET REPLIÉ PAR DÉFAUT (retour de test du draft, 30/11/2026) : les VRAIES statistiques du jeu (composant 304, champ `statsJeuArme` de la pièce, lu avec l'inventaire - AUCUN calcul de l'appli dans ce lot), dans l'ordre du jeu (ordre `scaledStats` du groupe de stats de l'arme dans le Manifest), nom résolu dans le Manifest (français). Forme identique aux statistiques du personnage dans « Mon Build » : nom à gauche (`#b7b3a8`), valeur chiffrée à droite, barre fine dessous (barre `#7aa2f7` sur piste `#2a2e38`), sur 100. Les stats que le jeu affiche en chiffre seul (drapeau `displayAsNumeric` du groupe de stats) n'ont pas de barre. ⚠️ 02/12/2026 : tableau en DEUX PARTIES — gauche : 5 lignes canon + le reste ; droite : les autres stats (aide à la visée, zoom, efficacité en l'air, direction du recul…), SANS TITRE (certaines sont affichées en jeu ; la répartition est arbitraire) ; les stats à zéro ne sont pas affichées. Sans données (arme d'un build enregistré hors inventaire) : « Statistiques non disponibles pour cet exemplaire », JAMAIS de zéros inventés. Aucun effet sur le score.
+// FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme, lot 1 de la spec « armes : statistiques, recherche par perks, Clarity ») - le bloc « Statistiques » d'une ARME POSSÉDÉE, REPLIABLE ET REPLIÉ PAR DÉFAUT (retour de test du draft, 30/11/2026) : les VRAIES statistiques du jeu (composant 304, champ `statsJeuArme` de la pièce, lu avec l'inventaire - AUCUN calcul de l'appli dans ce lot), dans l'ordre du jeu (ordre `scaledStats` du groupe de stats de l'arme dans le Manifest), nom résolu dans le Manifest (français). Forme identique aux statistiques du personnage dans « Mon Build » : nom à gauche (`#b7b3a8`), valeur chiffrée à droite, barre fine dessous (barre `#7aa2f7` sur piste `#2a2e38`), sur 100. Les stats que le jeu affiche en chiffre seul (drapeau `displayAsNumeric` du groupe de stats) n'ont pas de barre. ⚠️ 02/12/2026 : tableau en DEUX PARTIES — gauche : les 5 lignes canon UNIQUEMENT ; droite : toutes les autres stats (cadence, chargeur, aide à la visée, zoom…), SANS TITRE (certaines sont affichées en jeu ; la répartition est arbitraire) ; les stats à zéro ne sont pas affichées. Sans données (arme d'un build enregistré hors inventaire) : « Statistiques non disponibles pour cet exemplaire », JAMAIS de zéros inventés. Aucun effet sur le score.
 // EN: ADDED - the "Stats" block of an OWNED weapon: the REAL in-game stats (component 304, `statsJeuArme`), in the game's order, same bar+number form as the character stats; hidden stats under their own separator; no invented zeros.
 import type { Database } from "sql.js";
 import type { GearPiece } from "../types/build";
@@ -68,7 +68,7 @@ export function listerStatsArme(db: Database | null, itemHash: number, statsJeuA
 }
 
 /**
- * FR : ⚠️ AJOUT (02/12/2026, retour utilisateur sur le draft) - le tableau des stats est en DEUX PARTIES. Partie GAUCHE, 5 lignes « canon » (une stat par ligne), remplies par le PREMIER nom trouvé parmi les variantes selon le type d'arme : 1. impact (ou rayon de souffle), 2. portée (ou vélocité, vitesse de coup, précision), 3. stabilité (ou résistance de la garde), 4. maniement (ou endurance de la garde, vitesse de charge, persistance), 5. rechargement (ou vitesse de charge). Les autres stats visibles (cadence de tir, taille du chargeur…) suivent, dans l'ordre du jeu. Partie DROITE : les stats cachées, une par ligne. Noms comparés normalisés (sans accents), le nom affiché reste celui du Manifest. / EN: the stats table has TWO parts: LEFT, 5 canonical rows filled by the first matching name variant; RIGHT, the hidden stats.
+ * FR : ⚠️ AJOUT (02/12/2026, retour utilisateur sur le draft) - le tableau des stats est en DEUX PARTIES. Partie GAUCHE, 5 lignes « canon » UNIQUEMENT (une stat par ligne), remplies par le PREMIER nom trouvé parmi les variantes selon le type d'arme : 1. impact (ou rayon de souffle), 2. portée (ou vélocité, vitesse de coup, précision), 3. stabilité (ou résistance de la garde), 4. maniement (ou endurance de la garde, vitesse de charge, persistance), 5. rechargement (ou vitesse de charge). Partie DROITE : TOUTES les autres stats (cadence de tir, taille du chargeur, aide à la visée, zoom…), une par ligne, dans l'ordre du jeu. Noms comparés normalisés (sans accents), le nom affiché reste celui du Manifest. / EN: the stats table has TWO parts: LEFT, ONLY the 5 canonical rows; RIGHT, all other stats.
  */
 export const CANAUX_STATS_GAUCHE: string[][] = [
   ["impact", "rayon de souffle"],
@@ -79,28 +79,26 @@ export const CANAUX_STATS_GAUCHE: string[][] = [
 ];
 
 export interface RepartitionStatsArme {
-  /** FR : partie gauche : les 5 « canaux » remplis, puis le reste des stats visibles dans l'ordre du jeu. / EN: left part: the 5 canonical slots filled, then the remaining visible stats in game order. */
+  /** FR : partie gauche : UNIQUEMENT les 5 « canaux » canon remplis (5 lignes max). / EN: left part: ONLY the 5 canonical slots filled (5 rows max). */
   gauche: StatArmeAffichee[];
-  /** FR : partie droite : les stats cachées. / EN: right part: the hidden stats. */
+  /** FR : partie droite : TOUTES les autres stats (cadence, chargeur, aide à la visée, zoom…), dans l'ordre du jeu. / EN: right part: ALL other stats, in game order. */
   droite: StatArmeAffichee[];
 }
 
 /**
- * FR : répartit les stats en deux parties (gauche = 5 canaux canon + le reste, droite = cachées). Chaque canal prend la PREMIÈRE stat (dans l'ordre du jeu) dont le nom normalisé contient une de ses variantes, sans répéter une stat déjà prise. PURE. / EN: splits the stats in two parts. Pure.
+ * FR : répartit les stats en deux parties : GAUCHE = les 5 canaux canon UNIQUEMENT (chaque canal prend la PREMIÈRE stat, dans l'ordre du jeu, dont le nom normalisé contient une de ses variantes, sans répéter une stat déjà prise) ; DROITE = toutes les autres stats, dans l'ordre du jeu. ⚠️ CORRIGÉ (02/12/2026, retour utilisateur) : avant, les stats non reconnues par les canaux restaient à gauche — elles passent à droite. PURE. / EN: splits the stats: LEFT = the 5 canonical slots only; RIGHT = all other stats in game order. Pure.
  */
 export function repartirStatsArme(stats: StatArmeAffichee[]): RepartitionStatsArme {
-  const droite = stats.filter((s) => s.cachee);
-  const visibles = stats.filter((s) => !s.cachee);
   const gauche: StatArmeAffichee[] = [];
   const pris = new Set<number>();
   for (const canal of CANAUX_STATS_GAUCHE) {
-    const trouve = visibles.find((s) => !pris.has(s.statHash) && canal.some((c) => normaliser(s.nom).includes(c)));
+    const trouve = stats.find((s) => !pris.has(s.statHash) && canal.some((c) => normaliser(s.nom).includes(c)));
     if (trouve) {
       pris.add(trouve.statHash);
       gauche.push(trouve);
     }
   }
-  for (const s of visibles) if (!pris.has(s.statHash)) gauche.push(s);
+  const droite = stats.filter((s) => !pris.has(s.statHash));
   return { gauche, droite };
 }
 
@@ -192,7 +190,7 @@ export default function StatsArme({ db, piece, simulation }: Props) {
           {gauche.length === 0 && droite.length === 0 ? (
             <p data-stats-toutes-zero="" style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Toutes les statistiques de cet exemplaire sont à zéro.</p>
           ) : (
-            // FR : ⚠️ AJOUT (02/12/2026) : tableau en deux parties — GAUCHE : 5 lignes canon (impact/rayon de souffle, portée/vélocité/vitesse de coup/précision, stabilité/résistance de la garde, maniement/endurance de la garde/vitesse de charge/persistance, rechargement/vitesse de charge) puis le reste ; DROITE : les autres stats, une par ligne, SANS TITRE — ⚠️ CHANGÉ (02/12/2026, retour utilisateur) : plus de « Statistiques cachées », car certaines de ces stats SONT affichées en jeu ; la répartition gauche/droite est plus ou moins arbitraire.
+            // FR : ⚠️ AJOUT (02/12/2026) : tableau en deux parties — GAUCHE : les 5 lignes canon UNIQUEMENT (impact/rayon de souffle, portée/vélocité/vitesse de coup/précision, stabilité/résistance de la garde, maniement/endurance de la garde/vitesse de charge/persistance, rechargement/vitesse de charge) ; DROITE : toutes les autres stats, une par ligne, SANS TITRE — ⚠️ CHANGÉ (02/12/2026, retour utilisateur) : plus de « Statistiques cachées », car certaines de ces stats SONT affichées en jeu ; la répartition gauche/droite est plus ou moins arbitraire.
             <div data-tableau-stats-arme="" style={{ display: "flex", gap: "1.2rem", alignItems: "flex-start" }}>
               <div data-partie-gauche="" style={{ flex: 1, minWidth: 0 }}>{gauche.map(ligne)}</div>
               {droite.length > 0 && <div data-partie-droite="" style={{ flex: 1, minWidth: 0 }}>{droite.map(ligne)}</div>}
