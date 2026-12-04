@@ -270,6 +270,7 @@ export default function Souhaits({ membership, db }: Props) {
                         const icone = ameliore?.icone ?? opt?.icone;
                         const description = ameliore?.description ?? opt?.description;
                         const trouvee = rapprochement.perksTrouvées[c] === true;
+                        if (!item && colonnesParSouhait[souhait.id] !== undefined) return null;   // FR : CORRIGÉ (02/12, 5e retour) - une perk visée sans colonne utile (prise cosmétique/données anciennes) n'est PAS affichée : elle ne résout ni icône ni nom, et le repli « perk hash » disparaît avec elle.
                         return (
                           <span key={colonne} data-perk-visee={hash} title={`${nom}${description ? `\n${description}` : ""}${trouvee ? "\n\n✔ obtenue sur un de vos exemplaires" : ""}`} style={{ position: "relative", display: "inline-flex" }}>
                             {icone ? <img src={icone} alt="" width={18} height={18} draggable={false} style={{ borderRadius: 3 }} /> : <span style={{ fontSize: "0.72rem", color: "#b7b3a8" }}>{nom}</span>}
