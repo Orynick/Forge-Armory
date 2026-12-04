@@ -1,5 +1,19 @@
 # DEVLOG — Forge Armory
 
+## 02/12/2026 — Modif du bloc « Statistiques » des armes (branche `draft-stats-arme`, retour de test du draft)
+
+**Demande utilisateur (02/12/2026)** : (1) **on n'affiche pas les stats à zéro** ; (2) le bloc devient un **tableau en deux parties** — partie GAUCHE, 5 lignes canon, une stat par ligne (impact ou rayon de souffle ; portée ou vélocité/vitesse de coup/précision ; stabilité ou résistance de la garde ; maniement ou endurance de la garde/vitesse de charge/persistance ; rechargement ou vitesse de charge), puis le reste des stats visibles dans l'ordre du jeu ; partie DROITE, une stat par ligne : les stats cachées.
+
+**Réalisé** (`src/components/StatsArme.tsx`) :
+- `repartirStatsArme` (PURE) : remplit les 5 canaux (`CANAUX_STATS_GAUCHE`) dans l'ordre du jeu — chaque canal prend la première stat dont le nom normalisé (sans accents) contient une de ses variantes, sans doublon ; le reste des visibles suit en ordre du jeu ; les cachées partent à droite.
+- `statArmeEstAZero` (PURE) : une stat est masquée si sa valeur de base est 0 ET qu'aucune simulation ne la rend non nulle (en simulation, réel 0 → simulé N reste affiché, en « réel → simulé »).
+- Rendu : `data-tableau-stats-arme` en flex, `data-partie-gauche` / `data-partie-droite` (titre « Statistiques cachées » en tête de la partie droite, à la place de l'ancien séparateur) ; si toutes les stats sont à zéro : mention « Toutes les statistiques de cet exemplaire sont à zéro » (ce n'est PAS le cas « non disponibles » : les données existent).
+- Tests : `inventaire-stats-jeu.test.ts` **29/29** (répartition 2 parties, variantes lance-roquettes/glaive/fusion, filtre des zéros, rendu : parties, ordre, zéros masqués, cas tout-à-zéro).
+
+**Vérifié** : `npx tsc -b` 0 erreur ; `npm run test:logique` **74/74 suites, 1506/1506 contrôles** ; `npm run build` OK. Aucun effet sur le score ni les exports (inchangé, Article X).
+
+---
+
 ## 01/12/2026 (suite) — Aperçu téléchargeable de `draft-encarts-equerres` (demande utilisateur : « pouvoir télécharger sur la branche »)
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).

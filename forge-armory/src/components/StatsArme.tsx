@@ -67,6 +67,50 @@ export function listerStatsArme(db: Database | null, itemHash: number, statsJeuA
   return sortie;
 }
 
+/**
+ * FR : ⚠️ AJOUT (02/12/2026, retour utilisateur sur le draft) - le tableau des stats est en DEUX PARTIES. Partie GAUCHE, 5 lignes « canon » (une stat par ligne), remplies par le PREMIER nom trouvé parmi les variantes selon le type d'arme : 1. impact (ou rayon de souffle), 2. portée (ou vélocité, vitesse de coup, précision), 3. stabilité (ou résistance de la garde), 4. maniement (ou endurance de la garde, vitesse de charge, persistance), 5. rechargement (ou vitesse de charge). Les autres stats visibles (cadence de tir, taille du chargeur…) suivent, dans l'ordre du jeu. Partie DROITE : les stats cachées, une par ligne. Noms comparés normalisés (sans accents), le nom affiché reste celui du Manifest. / EN: the stats table has TWO parts: LEFT, 5 canonical rows filled by the first matching name variant; RIGHT, the hidden stats.
+ */
+export const CANAUX_STATS_GAUCHE: string[][] = [
+  ["impact", "rayon de souffle"],
+  ["portee", "velocite", "vitesse de coup", "precision"],
+  ["stabilite", "resistance de la garde"],
+  ["maniement", "endurance de la garde", "vitesse de charge", "persistance"],
+  ["rechargement", "vitesse de charge"],
+];
+
+export interface RepartitionStatsArme {
+  /** FR : partie gauche : les 5 « canaux » remplis, puis le reste des stats visibles dans l'ordre du jeu. / EN: left part: the 5 canonical slots filled, then the remaining visible stats in game order. */
+  gauche: StatArmeAffichee[];
+  /** FR : partie droite : les stats cachées. / EN: right part: the hidden stats. */
+  droite: StatArmeAffichee[];
+}
+
+/**
+ * FR : répartit les stats en deux parties (gauche = 5 canaux canon + le reste, droite = cachées). Chaque canal prend la PREMIÈRE stat (dans l'ordre du jeu) dont le nom normalisé contient une de ses variantes, sans répéter une stat déjà prise. PURE. / EN: splits the stats in two parts. Pure.
+ */
+export function repartirStatsArme(stats: StatArmeAffichee[]): RepartitionStatsArme {
+  const droite = stats.filter((s) => s.cachee);
+  const visibles = stats.filter((s) => !s.cachee);
+  const gauche: StatArmeAffichee[] = [];
+  const pris = new Set<number>();
+  for (const canal of CANAUX_STATS_GAUCHE) {
+    const trouve = visibles.find((s) => !pris.has(s.statHash) && canal.some((c) => normaliser(s.nom).includes(c)));
+    if (trouve) {
+      pris.add(trouve.statHash);
+      gauche.push(trouve);
+    }
+  }
+  for (const s of visibles) if (!pris.has(s.statHash)) gauche.push(s);
+  return { gauche, droite };
+}
+
+/**
+ * FR : ⚠️ AJOUT (02/12/2026, retour utilisateur) - une stat « à zéro » n'est PAS affichée : valeur de base 0 ET (pas de simulation active sur la ligne OU valeur simulée aussi 0). En simulation, une stat réelle à 0 mais simulée non nulle RESTE affichée (réel → simulé). PURE. / EN: a zero stat is NOT displayed. Pure.
+ */
+export function statArmeEstAZero(s: StatArmeAffichee, reel: number | undefined, simule: number | undefined): boolean {
+  return (reel ?? s.valeur) === 0 && (simule === undefined || simule === 0);
+}
+
 interface Props {
   db: Database | null;
   /** FR : l'arme ouverte (ses `statsJeuArme` servent ; absentes = « non disponibles »). / EN: the opened weapon. */
@@ -91,15 +135,23 @@ export default function StatsArme({ db, piece, simulation }: Props) {
     }
   }
   const indisponibles = !valeursBase || stats.length === 0;
-  const visibles = stats.filter((s) => !s.cachee);
-  const cachees = stats.filter((s) => s.cachee);
-  const ligne = (s: StatArmeAffichee) => {
-    // FR : lot 2 - réel → simulé : la barre suit la valeur SIMULÉE ; hausse #7fd88f, baisse #e0a080 (mêmes couleurs que l'évolution des stats du personnage), valeur réelle en gris #7d7a70, écart « +N »/« −N ».
+  // FR : valeurs affichées par stat (lot 2 : réel → simulé), calculées UNE fois : elles servent au filtre des zéros ET au rendu.
+  const valeurs = new Map<number, { reel: number | undefined; delta: number; simule: number | undefined; approximatif: boolean }>();
+  for (const s of stats) {
     const reel = piece.statsJeuArme?.[s.statHash] ?? comp?.calculeReel[s.statHash];
     const delta = comp?.delta?.[s.statHash] ?? 0;
     const simule = comp?.delta !== undefined && reel !== undefined ? reel + delta : undefined;
+    valeurs.set(s.statHash, { reel, delta, simule, approximatif: !!comp?.approximatifs[s.statHash] });
+  }
+  // FR : ⚠️ AJOUT (02/12/2026, retour utilisateur) : on N'AFFICHE PAS les stats à zéro (une stat réelle à 0 mais simulée non nulle reste affichée).
+  const statsAffichees = stats.filter((s) => !statArmeEstAZero(s, valeurs.get(s.statHash)?.reel, valeurs.get(s.statHash)?.simule));
+  // FR : ⚠️ AJOUT (02/12/2026, retour utilisateur) : tableau en DEUX PARTIES — gauche : les 5 canaux canon (+ le reste), droite : les stats cachées.
+  const { gauche, droite } = repartirStatsArme(statsAffichees);
+  const ligne = (s: StatArmeAffichee) => {
+    // FR : lot 2 - réel → simulé : la barre suit la valeur SIMULÉE ; hausse #7fd88f, baisse #e0a080 (mêmes couleurs que l'évolution des stats du personnage), valeur réelle en gris #7d7a70, écart « +N »/« −N ».
+    const v = valeurs.get(s.statHash)!;
+    const { reel, delta, simule, approximatif } = v;
     const affichee = simule ?? s.valeur;
-    const approximatif = !!comp?.approximatifs[s.statHash];
     return (
       <div key={s.statHash} data-stat-arme={s.statHash} data-approximatif={approximatif ? "1" : ""} style={{ marginBottom: "3px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.4rem", fontSize: "0.72rem" }}>
@@ -137,12 +189,19 @@ export default function StatsArme({ db, piece, simulation }: Props) {
         <p data-stats-arme-indisponibles="" style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Statistiques non disponibles pour cet exemplaire.</p>
       ) : (
         <>
-          {visibles.map(ligne)}
-          {cachees.length > 0 && (
-            <>
-              <div data-separateur-cachees="" style={{ fontSize: "0.62rem", color: "#7d7a70", margin: "0.35rem 0 0.25rem" }}>Statistiques cachées</div>
-              {cachees.map(ligne)}
-            </>
+          {gauche.length === 0 && droite.length === 0 ? (
+            <p data-stats-toutes-zero="" style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Toutes les statistiques de cet exemplaire sont à zéro.</p>
+          ) : (
+            // FR : ⚠️ AJOUT (02/12/2026) : tableau en deux parties — GAUCHE : 5 lignes canon (impact/rayon de souffle, portée/vélocité/vitesse de coup/précision, stabilité/résistance de la garde, maniement/endurance de la garde/vitesse de charge/persistance, rechargement/vitesse de charge) puis le reste ; DROITE : les stats cachées, une par ligne.
+            <div data-tableau-stats-arme="" style={{ display: "flex", gap: "1.2rem", alignItems: "flex-start" }}>
+              <div data-partie-gauche="" style={{ flex: 1, minWidth: 0 }}>{gauche.map(ligne)}</div>
+              {droite.length > 0 && (
+                <div data-partie-droite="" style={{ flex: 1, minWidth: 0 }}>
+                  <div data-separateur-cachees="" style={{ fontSize: "0.62rem", color: "#7d7a70", margin: "0 0 0.25rem" }}>Statistiques cachées</div>
+                  {droite.map(ligne)}
+                </div>
+              )}
+            </div>
           )}
           {/* ⚠️ LOT 2 : la mention sous le bloc quand une simulation est active — seuls comptent l'arme de base, le canon/viseur, le chargeur, les perks à bonus permanent, la pièce maîtresse et le mod ; les bonus CONDITIONNELS (ex. Frénésie) ne modifient aucune barre. */}
           {simActive && (

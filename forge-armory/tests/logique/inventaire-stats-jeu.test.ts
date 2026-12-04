@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { listerObjetsPossedes } from "../../src/lib/bungie/inventaire";
 import { extraireStatsJeuArme } from "../../src/lib/bungie/plugsDisponibles";
-import StatsArme, { listerStatsArme, estStatArmeCachee } from "../../src/components/StatsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : fonction pure d'ordonnancement + rendu du bloc
+import StatsArme, { listerStatsArme, estStatArmeCachee, repartirStatsArme, statArmeEstAZero, type StatArmeAffichee } from "../../src/components/StatsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : fonction pure d'ordonnancement + rendu du bloc ; ⚠️ 02/12/2026 : répartition en deux parties + filtre des zéros
 import type { GearPiece } from "../../src/types/build";
 import { creerFausseDb, T_OBJET, T_RARETE } from "./fixtures/fauxManifest";
 
@@ -89,6 +89,38 @@ const baliseDetails = /<details\b[^>]*>/.exec(htmlStats)?.[0] ?? "";
 ok("BLOC REPLIABLE ET REPLIÉ PAR DÉFAUT : <details> SANS attribut `open`, <summary> « Statistiques » ; les lignes restent dans le DOM (le navigateur les masque tant que `open` est absent)", baliseDetails.startsWith("<details") && !/\bopen\b/.test(baliseDetails) && htmlStats.includes("<summary") && htmlStats.includes("Statistiques") && htmlStats.includes("Statistique 9001") && htmlStats.includes("Statistique 9006"), [baliseDetails, htmlStats.slice(0, 300)]);
 const htmlIndispo = renderToStaticMarkup(createElement(StatsArme, { db: null, piece: { itemHash: 112, slot: "energie", stats: {}, isExotic: false, perkHashes: [] } as unknown as GearPiece }));
 ok("SANS DONNÉES : même bloc replié par défaut, message « Statistiques non disponibles pour cet exemplaire » à l'intérieur, AUCUNE valeur inventée", !/<details\b[^>]*\bopen\b/.test(htmlIndispo) && htmlIndispo.includes("Statistiques non disponibles pour cet exemplaire") && !htmlIndispo.includes("data-valeur-stat-arme"), htmlIndispo.slice(0, 300));
+
+// ---------- ⚠️ MODIF 02/12/2026 (retour utilisateur sur le draft) : stats à zéro masquées + tableau en DEUX PARTIES ----------
+const mk = (statHash: number, nom: string, cachee = false, valeur = 50): StatArmeAffichee => ({ statHash, nom, valeur, numerique: false, maximum: 100, cachee });
+{
+  const toutes = [mk(9003, "Stabilité"), mk(9001, "Impact"), mk(9010, "Cadence de tir"), mk(9002, "Portée"), mk(9006, "Aide à la visée", true), mk(9004, "Maniement"), mk(9007, "Zoom", true), mk(9005, "Vitesse de rechargement"), mk(9008, "Efficacité en l'air", true), mk(9009, "Direction du recul", true), mk(9011, "Taille du chargeur")];
+  const rep = repartirStatsArme(toutes);
+  ok("RÉPARTITION 2 PARTIES : gauche = les 5 canaux canon dans l'ordre [Impact, Portée, Stabilité, Maniement, Rechargement] puis le reste dans l'ordre du jeu [Cadence, Chargeur] ; droite = les 4 stats cachées", JSON.stringify(rep.gauche.map((s) => s.statHash)) === "[9001,9002,9003,9004,9005,9010,9011]" && JSON.stringify(rep.droite.map((s) => s.statHash)) === "[9006,9007,9008,9009]", { g: rep.gauche.map((s) => s.nom), d: rep.droite.map((s) => s.nom) });
+}
+{
+  const rep = repartirStatsArme([mk(1, "Rayon de souffle"), mk(2, "Vélocité"), mk(3, "Stabilité"), mk(4, "Maniement"), mk(5, "Vitesse de rechargement")]);
+  ok("VARIANTES DE NOMS (lance-roquettes) : canal 1 = rayon de souffle, canal 2 = vélocité", JSON.stringify(rep.gauche.map((s) => s.nom)) === '["Rayon de souffle","Vélocité","Stabilité","Maniement","Vitesse de rechargement"]', rep.gauche.map((s) => s.nom));
+  const repGlaive = repartirStatsArme([mk(1, "Vitesse de coup"), mk(2, "Précision"), mk(3, "Résistance de la garde"), mk(4, "Endurance de la garde"), mk(5, "Persistance")]);
+  ok("VARIANTES (glaive/épée) : canal 2 = vitesse de coup, canal 3 = résistance de la garde, canal 4 = endurance de la garde ; précision et persistance (variantes de canaux déjà remplis) passent en reste", JSON.stringify(repGlaive.gauche.map((s) => s.nom)) === '["Vitesse de coup","Résistance de la garde","Endurance de la garde","Précision","Persistance"]' && repGlaive.droite.length === 0, repGlaive.gauche.map((s) => s.nom));
+  const repFusion = repartirStatsArme([mk(1, "Impact"), mk(2, "Portée"), mk(3, "Stabilité"), mk(4, "Maniement"), mk(5, "Vitesse de charge")]);
+  ok("VARIANTES (fusion) : canal 4 = maniement (pas vitesse de charge), canal 5 = vitesse de charge", JSON.stringify(repFusion.gauche.map((s) => s.nom)) === '["Impact","Portée","Stabilité","Maniement","Vitesse de charge"]', repFusion.gauche.map((s) => s.nom));
+}
+ok("ZÉRO : statArmeEstAZero — valeur 0 sans simulation → masquée ; valeur 0 MAIS simulée non nulle → affichée (réel → simulé) ; valeur non nulle → affichée", statArmeEstAZero(mk(1, "Impact", false, 0), 0, undefined) === true && statArmeEstAZero(mk(1, "Impact", false, 0), 0, 5) === false && statArmeEstAZero(mk(1, "Impact", false, 30), 30, undefined) === false && statArmeEstAZero(mk(1, "Impact", false, 0), undefined, undefined) === true);
+{
+  const html = renderToStaticMarkup(createElement(StatsArme, { db: db as never, piece: { itemHash: 112, slot: "energie", stats: {}, isExotic: false, perkHashes: [], statsJeuArme: { 9001: 34, 9002: 62, 9003: 0, 9004: 45, 9005: 58, 9006: 75, 9007: 30, 9008: 0, 9009: 12, 9010: 450, 9011: 0 } } as unknown as GearPiece }));
+  const dansGauche = (h: number) => html.indexOf(`data-stat-arme="${h}"`) > html.indexOf('data-partie-gauche=""') && html.indexOf(`data-stat-arme="${h}"`) < html.indexOf('data-partie-droite=""');
+  const dansDroite = (h: number) => html.indexOf(`data-stat-arme="${h}"`) > html.indexOf('data-partie-droite=""');
+  ok("RENDU 2 PARTIES : tableau `data-tableau-stats-arme`, partie gauche (5 canaux + reste) et partie droite « Statistiques cachées » ; ordre gauche [9001,9002,9004,9005,9010] ; droite [9006,9007,9009]",
+    html.includes('data-tableau-stats-arme=""') && html.includes('data-partie-gauche=""') && html.includes('data-partie-droite=""') && html.includes('data-separateur-cachees=""') && html.includes("Statistiques cachées")
+    && [9001, 9002, 9004, 9005, 9010].every(dansGauche) && [9006, 9007, 9009].every(dansDroite)
+    && html.indexOf('data-stat-arme="9001"') < html.indexOf('data-stat-arme="9002"') && html.indexOf('data-stat-arme="9002"') < html.indexOf('data-stat-arme="9004"') && html.indexOf('data-stat-arme="9004"') < html.indexOf('data-stat-arme="9005"') && html.indexOf('data-stat-arme="9005"') < html.indexOf('data-stat-arme="9010"'),
+    html.replace(/></g, ">\n<").split("\n").filter((l) => l.includes("data-stat-arme") || l.includes("data-partie")).join(" | "));
+  ok("RENDU ZÉROS MASQUÉS : les stats à 0 (9003 Stabilité, 9008 Efficacité en l'air, 9011 Taille du chargeur) N'ont AUCUNE ligne ; les non nulles oui", !html.includes('data-stat-arme="9003"') && !html.includes('data-stat-arme="9008"') && !html.includes('data-stat-arme="9011"') && html.includes('data-stat-arme="9001"') && html.includes('data-stat-arme="9006"'), html.includes('data-stat-arme="9003"'));
+}
+{
+  const html = renderToStaticMarkup(createElement(StatsArme, { db: null, piece: { itemHash: 112, slot: "energie", stats: {}, isExotic: false, perkHashes: [], statsJeuArme: { 9001: 0, 9002: 0 } } as unknown as GearPiece }));
+  ok("TOUTES LES STATS À ZÉRO : pas le message « non disponibles » (les données existent), mais la mention « toutes à zéro », aucune ligne de stat", html.includes("data-stats-toutes-zero") && !html.includes("data-valeur-stat-arme") && !html.includes("non disponibles"), html.slice(0, 300));
+}
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
