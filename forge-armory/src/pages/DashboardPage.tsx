@@ -481,10 +481,14 @@ export default function DashboardPage() {
       <BlocRepliable id="connexion" {...useBlocRepliable("connexion")}>
         {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - la carte FIXE « Connexion à Bungie » devient un BlocRepliable du pack v14 (encart à équerres, 4 états, un seul bloc actif ; design : ENCARTS-BLOCS.md fait foi — les SVG repliables du bloc Connexion existent dans le pack, et l’historique « pas repliable » de la v0.3.17 est supersédé par la décision utilisateur du 22/11 : TOUS les blocs). Ouvert par défaut, comme avant. Le TITRE est rendu PAR le composant ; le STATUT de connexion passe DU titre au corps, EN PREMIÈRE LIGNE. La grille « pilier-carte--connexion » n’existe plus pour ce bloc : le contenu s’organise dans l’encart (les éléments « Carrière/Accomplissements » suivent, inchangés).
         EN: the fixed Connection card becomes a v14 pack BlocRepliable (open by default); the connection status moves to the top of the body. */}
+        {/* FR : ⚠️f AJOUT (02/12/2026, retour d’aperçu de l’utilisateur, capture annotée) - RESTAURATION de la disposition DEUX COLONNES du 21/10 (« les boutons Carrière / Accomplissements ENTRE le titre et le statut », à CÔTÉ du statut et du compte) perdue au passage en encart (merge PR #53) : colonne gauche = statut + compte + boutons de connexion ; colonne droite = les boutons de vues du compte. / EN: restores the 21/10 two-column layout lost in the encart migration. */}
+        <div data-connexion-deux-colonnes="" style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "flex-start" }}>
+        <div style={{ flex: "1 1 240px", minWidth: 0 }}>
         <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#b7b3a8", display: "flex", alignItems: "center", gap: "0.45rem" }}>
           {/* FR : ⚠️ FUSION main (pack v21) : la pastille d’état du bloc Connexion est reprise DANS le corps du BlocRepliable (première ligne), devant le texte. */}
           <PastilleConnexion etat={sessionExpiree ? "exp" : connecte ? "on" : "repos"} />
-          {connecte ? "✅ connecté" : "◯ non connecté"}
+          {/* FR : ⚠️ CHANGÉ (02/12/2026, retour d'aperçu de l'utilisateur : « il y a doublon pour l'indicateur de connexion — enlève celui qui est en texte, garde celui qui est en image avec le cristal ») - le TEXTE disparaît de l'affichage (la pastille cristal suffit) mais reste pour les LECTEURS D'ÉCRAN (texte masqué visuellement, même technique que ColonnesPerks). / EN: the duplicate TEXT indicator is visually gone; kept for screen readers only. */}
+          <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{connecte ? "connecté" : "non connecté"}</span>
         </p>
         {!connecte && (
           <p style={{ margin: "0 0 0.5rem" }}>Cliquez pour vous connecter — vous serez redirigé vers bungie.net.</p>
@@ -590,7 +594,9 @@ export default function DashboardPage() {
 
         {erreurTest && <p style={{ color: "#e08080", margin: "0.5rem 0 0" }}>⚠️ {erreurTest}</p>}
         {/* FR : ⚠️ CHANGÉ (22/10/2026, TODO §25) - « Carrière » (au-dessus) et « Accomplissements » ouvrent chacun une PAGE DÉDIÉE du compte (plus de pop-up ni de tiroir). Le bloc Connexion et le sélecteur de vues (4 onglets) restent affichés : le bug §25 (la pop-up ne s'ouvrait pas hors Build Analyzer) est résolu par construction. ⚠️ Les pages ne sont PAS des onglets du sélecteur (retour utilisateur : « les boutons apparaissent en double ») : elles n'y figurent pas, seul le bloc Connexion porte ces deux boutons. ⚠️ 21/10 (suite 8) : le déplacement hors du bloc Connexion (testé en suite 7) reste ANNULÉ — régression signalée par l'utilisateur. / EN: the two buttons now open dedicated pages; the Connection block and the selector stay visible; the pages are NOT selector tabs (no duplicates). */}
+        </div>
         {connecte && <BoutonsVuesCompte onCarriere={() => setVue("carriere")} onAccomplissements={() => setVue("accomplissements")} />}
+        </div>
 
         {memberships.length > 1 && (
           <p style={{ fontSize: "0.8rem", color: "#b7b3a8", margin: "0.5rem 0 0" }}>

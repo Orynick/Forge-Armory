@@ -33,6 +33,7 @@ ok("appli installée / dev local (pas web) : JAMAIS affiché, cochée ou non", !
 // ---------- 3. le texte du bandeau ----------
 ok("le titre parle du cache du navigateur", TITRE_AVERTISSEMENT.includes("cache de ce navigateur"));
 ok("le texte mentionne le compte Bungie, le vidage des données ET les exports (JSON réimportable dans l'application installée, texte, infographie, PDF)", TEXTE_AVERTISSEMENT.includes("compte Bungie") && TEXTE_AVERTISSEMENT.includes("JSON") && TEXTE_AVERTISSEMENT.includes("application installée") && TEXTE_AVERTISSEMENT.includes("PDF"));
+ok("le texte couvre AUSSI la liste de Souhaits (extension du 02/12, TODO §29)", TEXTE_AVERTISSEMENT.includes("Souhaits") && TEXTE_AVERTISSEMENT.includes("builds"));
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
