@@ -18,11 +18,9 @@ interface Props {
   disponibles?: Record<number, number[]>;
   /** FR : présent seulement dans l'Inventaire : rend les puces sélectionnables. / EN: only in Inventory: makes chips selectable. */
   onChoisir?: (socketIndex: number, item: OptionJumelee<OptionSocket>) => void;
-  /** FR : ⚠️f AJOUT (02/12/2026, chantier draft-souhaits, TODO §29 §3.6, retour de l'utilisateur) - marque « ✔ » DISCRÈTE sur une puce (vue Souhaits : la perk visée se trouve sur au moins un exemplaire possédé). Clé : index de prise → hash d'option (ou de sa version améliorée) → vrai. OPTIONNEL : aucune des autres vues ne le passe, leur affichage est INCHANGÉ. / EN: optional per-chip ✔ marker (Souhaits view); other views unchanged. */
-  marqueurs?: Record<number, Record<number, boolean>>;
 }
 
-export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisir, marqueurs }: Props) {
+export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisir }: Props) {
   const nbAmeliores = colonnes.reduce((n, c) => n + c.items.filter((i) => i.ameliore).length, 0);
   return (
     <>
@@ -55,10 +53,8 @@ export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisi
                     cursor: selectionnable ? "pointer" : "default",
                   } as CSSProperties,
                 };
-                const marque = !!(marqueurs?.[col.socketIndex]?.[opt.hash] || (ameliore && marqueurs?.[col.socketIndex]?.[ameliore.hash]));
                 const contenu = (
                   <>
-                    {marque && <span data-marque-perk="" aria-hidden="true" style={{ color: "#8ff3ff" }}>✔</span>}
                     {reel && onChoisir && <span aria-hidden="true" style={{ color: "#7aa2f7" }}>✓</span>}
                     {opt.icone && <img src={opt.icone} alt="" width={16} height={16} style={niveau === "possible" ? { opacity: 0.55 } : undefined} />}
                     {opt.nom}

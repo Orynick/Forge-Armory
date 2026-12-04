@@ -11,7 +11,7 @@ import { souhaitsVersHtml, type EntreeSouhaitExport, type SectionSouhaitsExport 
 import { obtenirOptionsToutesColonnes } from "../lib/manifest/doctrine";
 import { ordonnerColonnesPourAffichage } from "../lib/manifest/colonnesArme";   // FR : AJOUT (02/12/2026, retour d’aperçu) - même ordre de colonnes que la fenêtre Détails.
 import { apparierPerksAmeliores, typeEstAmeliore, type OptionJumelee } from "../lib/manifest/perksAmeliores";
-import ColonnesPerks, { type ColonneAffichee } from "./ColonnesPerks";   // FR : CHANGÉ (02/12/2026, 3e retour : « présentation CALQUÉE sur Inventaire / Mon Build ») - le composant PARTAGÉ dessine les perks (mêmes puces icône+nom que partout).   // FR : CHANGÉ (02/12/2026, 2e retour d’aperçu : « uniquement les perks visées, en icônes ») - seul le TYPE reste utilisé.
+import { type ColonneAffichee } from "./ColonnesPerks";   // FR : CHANGÉ (02/12/2026, 3e retour : « présentation CALQUÉE sur Inventaire / Mon Build ») - le composant PARTAGÉ dessine les perks (mêmes puces icône+nom que partout).   // FR : CHANGÉ (02/12/2026, 2e retour d’aperçu : « uniquement les perks visées, en icônes ») - seul le TYPE reste utilisé.
 import IconesArme from "./IconesArme";
 import VignetteArme from "./VignetteArme";   // FR : AJOUT (02/12/2026, 3e retour) - vignette de l'arme, MÊME composant que la vue Inventaire.   // FR : AJOUT (02/12/2026, retour d’utilisateur) - icônes d’élément, type d’arme, munitions, anti-champion sur les cartes.   // FR : AJOUT (02/12/2026, retour d’aperçu) - les perks des souhaits s’affichent comme dans Mon build / Inventaire (ICÔNES, jamais de numéro de hash).
 import { urlIcone } from "../lib/manifest/search";   // FR : AJOUT (02/12/2026, lot 4) - URL de l’icône du modèle (https://www.bungie.net/...).   // FR : AJOUT (02/12/2026, lot 3 partie 2) - options de perks PAR COLONNE du modele (meme source que la fenetre Details).
@@ -260,8 +260,24 @@ export default function Souhaits({ membership, db }: Props) {
 
                   {/* FR : perks visées uniquement, dessinées par le composant partagé (ColonnesPerks) — même présentation que la fenêtre Détails/Collection ; badge §3.6 : la possession reste donnée par la ligne ci-dessous. / EN: only the wished perks, drawn by the shared component. */}
                   {(colonnesParSouhait[souhait.id]?.length ?? 0) > 0 && (
-                    <div data-perks-souhait="" style={{ margin: "0.45rem 0" }}>
-                      <ColonnesPerks colonnes={colonnesParSouhait[souhait.id]} marqueurs={Object.fromEntries(Object.entries(souhait.perksVisées).map(([colonne, hash]) => [Number(colonne), { [hash]: rapprochement.perksTrouvées[Number(colonne)] === true }]))} />   // FR : ⚠️ AJOUT (02/12/2026, retour de l'utilisateur) - marque ✔ par perk visée (§3.6 : trouvée sur un exemplaire possédé).
+                    <div data-perks-souhait="" style={{ display: "flex", flexWrap: "wrap", gap: "3px", alignItems: "center", margin: "0.45rem 0" }}>
+                      {Object.entries(souhait.perksVisées).map(([colonne, hash]) => {
+                        const c = Number(colonne);
+                        const item = (colonnesParSouhait[souhait.id] ?? []).find((x) => x.col.socketIndex === c)?.items.find((i) => i.option.hash === hash || i.ameliore?.hash === hash);
+                        const ameliore = item?.ameliore?.hash === hash ? item.ameliore : undefined;
+                        const opt = item?.option;
+                        const nom = ameliore?.nom ?? opt?.nom ?? nomPerk(db, hash as number);
+                        const icone = ameliore?.icone ?? opt?.icone;
+                        const description = ameliore?.description ?? opt?.description;
+                        const trouvee = rapprochement.perksTrouvées[c] === true;
+                        return (
+                          <span key={colonne} data-perk-visee={hash} title={`${nom}${description ? `\n${description}` : ""}${trouvee ? "\n\n✔ obtenue sur un de vos exemplaires" : ""}`} style={{ position: "relative", display: "inline-flex" }}>
+                            {icone ? <img src={icone} alt="" width={18} height={18} draggable={false} style={{ borderRadius: 3 }} /> : <span style={{ fontSize: "0.72rem", color: "#b7b3a8" }}>{nom}</span>}
+                            <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{nom}</span>
+                            {trouvee && <span aria-hidden="true" style={{ position: "absolute", top: -5, right: -5, fontSize: "0.62rem", color: "#8ff3ff" }}>✔</span>}
+                          </span>
+                        );
+                      })}
                     </div>
                   )}
 
