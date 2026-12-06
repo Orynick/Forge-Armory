@@ -319,3 +319,137 @@ summary > span {
 .bouton-action:not(:disabled):hover img { filter: brightness(1.18); }
 .bouton-action:not(:disabled):active img { transform: translateY(1px); }
 .bouton-action:focus-visible { outline: 2px solid #7aa2f7; outline-offset: 2px; }
+
+/* ============================================================================================================================
+   ⚠️ AJOUT (chantier draft-tutoriel-accueil) - TUTORIEL D'ACCUEIL (premier lancement, components/TutorielAccueil.tsx) : même habillage
+   que la modale (fond assombri, boîte #161922 bord #3a3f4b) mais z-index 1200, au-dessus des modales (1100). Boutons texte : primaire
+   bleu #7aa2f7 (action principale), secondaire sobre, « Passer » discret souligné.
+   EN: onboarding tutorial: same look as the modal, z-index 1200 above modals (1100).
+   ============================================================================================================================ */
+.tutoriel-accueil__fond {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 15, 20, 0.8);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.tutoriel-accueil__boite {
+  width: min(94vw, 560px);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #161922;
+  border: 1px solid #3a3f4b;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.tutoriel-accueil__boite:focus-visible {
+  outline: 2px solid #7aa2f7;
+  outline-offset: 2px;
+}
+
+.tutoriel-accueil__entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.tutoriel-accueil__etape {
+  font-size: 0.75rem;
+  color: #7d7a70;
+}
+
+.tutoriel-accueil__corps {
+  font-size: 0.9rem;
+  color: #d6d3c8;
+  line-height: 1.5;
+}
+
+.tutoriel-accueil__corps ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.tutoriel-accueil__corps li {
+  margin-bottom: 0.2rem;
+}
+
+.tutoriel-accueil__pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.tutoriel-accueil__points {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.tutoriel-accueil__point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3a3f4b;
+}
+
+.tutoriel-accueil__point[data-actif="true"] {
+  background: #7aa2f7;
+}
+
+.tutoriel-bouton {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid #3a3f4b;
+  background: #1c2029;
+  color: #e8e6df;
+  cursor: pointer;
+}
+
+.tutoriel-bouton:hover:not(:disabled) {
+  border-color: #4a5060;
+}
+
+.tutoriel-bouton:focus-visible {
+  outline: 2px solid #7aa2f7;
+  outline-offset: 2px;
+}
+
+.tutoriel-bouton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tutoriel-bouton--primaire {
+  background: #7aa2f7;
+  border-color: #7aa2f7;
+  color: #0d0f14;
+  font-weight: 600;
+}
+
+.tutoriel-bouton--primaire:hover:not(:disabled) {
+  background: #8fb2f8;
+  border-color: #8fb2f8;
+}
+
+.tutoriel-bouton--passer {
+  background: none;
+  border: none;
+  color: #7d7a70;
+  text-decoration: underline;
+  padding: 0.45rem 0.25rem;
+}
+
+.tutoriel-bouton--passer:hover {
+  color: #b7b3a8;
+}
