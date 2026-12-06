@@ -6,6 +6,7 @@ Une ligne par spec, tenue à jour à chaque changement de statut (modèle : [`..
 
 | Spec | Chantier | Date | Statut | Version | Branche / PR | Validation utilisateur | DEVLOG |
 |---|---|---|---|---|---|---|---|
+| [`SPEC-AIDE-2026-12-06.md`](SPEC-AIDE-2026-12-06.md) | Menu « Aide » en pied de page — explication de chaque fonctionnalité (pop-up modale, entrées repliables) | 06/12/2026 | brouillon | — | `draft-aide` | (en attente) | — |
 | [`SPEC-LEGENDARIUM-2026-10-19.md`](SPEC-LEGENDARIUM-2026-10-19.md) | Legendarium (bibliothèque de Lore en lecture passive) | 19/10/2026 | livrée | 0.5.0 (22/10/2026) | `draft-legendarium`, mergée dans `main` par fast-forward (`821a785`), sans PR | 9 critères d'acceptation vérifiés (`legendarium-acceptation` 34/34) ; retour utilisateur chiffré non retrouvé dans le DEVLOG (spec antérieure à la méthode) | 22/10/2026 « LIVRAISON : branche `draft-legendarium` » et « Passage en version 0.5.0 » |
 | [`SPEC-ENCARTS-EQUERRES-2026-11-22.md`](SPEC-ENCARTS-EQUERRES-2026-11-22.md) | Encarts à équerres des blocs repliables — câblage du composant du pack v14 (`BlocRepliable.tsx/.css`), spec design `ENCARTS-BLOCS.md` fait foi | 22/11/2026 | brouillon | — | `draft-encarts-equerres` | (en attente — [À CLARIFIER] §6) | — |
 | [`SPEC-FILTRE-ENSEMBLE-2026-12-02.md`](SPEC-FILTRE-ENSEMBLE-2026-12-02.md) | Filtre « Ensemble d'armure » — Inventaire du Build Analyzer + Coffre (résolveur Manifest memoïsé, options réelles, correspondance exacte) | 02/12/2026 | validée | — | `draft-filtre-ensemble` | livré (02/12) | — |
