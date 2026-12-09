@@ -1,0 +1,54 @@
+{
+  "name": "manifest-sync",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/ts/*"
+    ],
+    "catalog": {
+      "typescript": "^6",
+      "@types/bun": "^1.4.4"
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "build": "nx run-many --target=build",
+    "test": "nx run-many --target=test",
+    "dev:web": "nx run web:dev",
+    "check": "nx run-many --target=build && nx run-many --target=check",
+    "install-all": "bash tools/install.sh",
+    "lock": "bash tools/uv.sh lock"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "nx": "^24.0.6",
+    "typescript": "catalog:"
+  },
+  "//overrides": "Every capability package peer-depends on `@tanstack/react-query` at `^5` and dev-depends on it at the same range. The CLI vendors them as `file:` deps, so bun installs those dev deps nested, and `^5` floats to a newer patch than the exact version apps/web pins -- two versions, so nothing hoists. Two copies is not a size problem: each has its own `QueryClientContext`, so a hook inside a capability package throws `No QueryClient set` under the app's own provider. Pin it here, next to the other cross-package singletons.",
+  "//overrides-diffs": "`@pierre/diffs` is held at 1.6.2 because 1.6.3 (npm latest since 2026-11-03) was published with unresolved `workspace:*` and `catalog:` dependencies, which fail `bun install`. It arrives only through mistral-design-system's UI library, at `^1.5.1`, and only an override reaches a transitive dependency. Inert without that capability. Drop this pin once npm serves a fixed release past 1.6.3.",
+  "//overrides-dompurify": "`dompurify` is held at 3.4.17, the fix for GHSA-cg2g-xh64-v4q7 (critical): 3.4.15 arrives transitively, through a dependency that pins it exactly, so only an override reaches it. Same 3.4 line, a patch bump. Inert when nothing depends on dompurify. Drop this pin once every package that brings it in allows 3.4.17 or later.",
+  "//overrides-js-yaml": "`js-yaml` is held at 4.3.2, the 4.x release that fixes the advisories against 4.2.0: `@hey-api/json-schema-ref-parser` (through the API client generator) pins 4.2.0 exactly, so only an override reaches it. Same 4.x API, which its other consumer (`xmlbuilder2`, at `^4.1.1`) accepts too. Inert when nothing depends on js-yaml. Drop this pin once every package that brings it in allows 4.3.2 or later.",
+  "overrides": {
+    "@pierre/diffs": "1.6.2",
+    "dompurify": "3.4.17",
+    "js-yaml": "4.3.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "use-intl": "4.14.9",
+    "@tanstack/react-query": "5.105.3",
+    "@tanstack/react-start": "1.169.4",
+    "@tanstack/react-router": "1.170.46",
+    "@tanstack/react-router-devtools": "1.167.2",
+    "@tanstack/router-core": "1.171.39",
+    "@tanstack/router-devtools-core": "1.168.2",
+    "@tanstack/start-server-core": "1.169.45",
+    "@tanstack/start-plugin-core": "1.171.55"
+  },
+  "packageManager": "bun@1.4.4",
+  "dependencies": {
+    "@mistralai-capabilities/backend-workflows": "0.1.88",
+    "@mistralai-capabilities/base-core": "0.1.88",
+    "@mistralai-capabilities/deployment-apps": "0.1.88"
+  }
+}
