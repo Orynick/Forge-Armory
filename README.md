@@ -35,6 +35,8 @@ Par Orynick/Orygamer.
 - La connexion se fait sur la **page officielle de Bungie.net** : Forge Armory ne voit jamais votre mot de passe.
 - Vos jetons de connexion et vos builds restent **sur votre appareil** (chiffrés par Windows dans l'appli installée, dans le stockage du navigateur pour la version en ligne).
 - Forge Armory n'a **aucun serveur à lui** : l'appli échange directement avec Bungie.net, et avec GitHub uniquement pour connaître la version des données de jeu publiques (rien de personnel n'y est envoyé).
+- **Export vers DIM** (fonction en chantier, bouton masqué pour l'instant) : s'il était utilisé, votre **jeton de connexion Bungie** serait envoyé à l'API de DIM (`api.destinyitemmanager.com`) pour y être échangé contre un jeton DIM, et le build serait envoyé à DIM pour créer le lien de partage. Rien n'est envoyé à DIM tant que le bouton n'existe pas.
+- Au démarrage, l'appli télécharge si besoin la base de descriptions **Clarity** (environ **2 Mo**) depuis GitHub (`raw.githubusercontent.com`) : elle est mise en cache sur votre appareil et n'est retéléchargée que lorsque sa version change. Aucun contenu personnel n'y est envoyé.
 
 ## Documentation
 
