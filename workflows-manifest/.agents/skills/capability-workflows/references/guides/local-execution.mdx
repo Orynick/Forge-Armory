@@ -1,0 +1,83 @@
+---
+id: local-execution
+title: Local Execution
+sidebar_position: 10
+---
+
+# Local Execution
+
+Call activities directly, without infrastructure, to iterate on their logic. Workflows run on a worker: during development, an in-process test worker.
+
+:::warning Changed in SDK v4
+SDK v3 runs a workflow inline when `execute_workflow()` is called outside workflow code. SDK v4 rejects that call with a `WorkflowsException` with code `child_workflow_outside_workflow`. Direct activity calls remain supported with their existing client-side retries.
+:::
+
+## Calling Activities Directly
+
+An activity called outside a workflow runs in-process, as a plain function call:
+
+- **Dependency injection**: `Depends()` is resolved as on a worker
+- **Validation**: the call's arguments and return value are checked against the signature
+- **Retries**: Tenacity retries standalone calls according to the activity's retry policy
+- **Nested calls**: activities called from this activity also run in-process, without an additional retry loop
+- **No Temporal features**: no Temporal timeouts, heartbeats, task events or durability
+
+```python
+import mistralai.workflows as workflows
+from mistralai.workflows import Depends
+
+class HttpClient:
+    def __init__(self, timeout: int):
+        self.timeout = timeout
+
+    async def get(self, path: str) -> dict:
+        return {"id": "123", "name": "Test User"}
+
+async def get_client() -> HttpClient:
+    return HttpClient(timeout=30)
+
+@workflows.activity(retry_policy_max_attempts=3)
+async def fetch_user(
+    user_id: str,
+    client: HttpClient = Depends(get_client)
+) -> dict:
+    return await client.get(f"/users/{user_id}")
+
+# Runs in-process with DI and up to three attempts for retryable failures.
+user = await fetch_user("123")
+```
+
+## Running Workflows Locally
+
+Run workflows on an in-process worker with `create_test_worker`, over the Temporal test server that the SDK's pytest fixtures start. Install `pytest` and `pytest-asyncio` in your SDK environment:
+
+```bash
+pip install pytest pytest-asyncio
+```
+
+Mark async tests explicitly so they run with pytest-asyncio's default strict mode, without any `asyncio_mode` configuration:
+
+```python
+import pytest
+
+from mistralai.workflows.testing import create_test_worker
+
+
+@pytest.mark.asyncio
+async def test_greet_user(temporal_env) -> None:
+    async with create_test_worker(temporal_env, workflows=[GreetUserWorkflow], activities=[fetch_user]):
+        result = await temporal_env.client.execute_workflow(
+            "greet-user", {"user_id": "123"}, id="test-greet-user", task_queue="test-task-queue"
+        )
+
+    assert result == {"result": "Hello, user-123"}
+```
+
+Workflows run this way go through the same code paths as on a deployed worker. The "Migrating from v3 to v4" section of the SDK migration guide covers the pytest fixtures to load, breakpoint debugging, and one-off scripts that run several workflows.
+
+## Next Steps
+
+- [Activities](./activities) - Activity patterns and configuration
+- [Workflows](./workflows) - Workflow fundamentals
+- [Signals & Queries](./signals-queries-updates) - External interaction (requires deployment)
+- [Streaming](./streaming) - Real-time event streaming (requires deployment)

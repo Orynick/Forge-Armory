@@ -1,0 +1,11 @@
+# Identity: worker identity vs on-behalf-of
+
+The identity a workflow runs under is a definition-level decision, not a runtime default:
+
+- By default the workflow runs under the worker's identity, whoever started it: connector calls resolve the worker's credentials — for a deployment, its service identity. Anything a scheduled or triggered run needs must resolve there, so store workspace-scope credentials.
+- User credentials apply only to a workflow defined with `on_behalf_of=True` (OBO, which requires a hardened deployment): it runs on behalf of the triggering user, and connector calls resolve that user's credentials on user-started runs.
+- Under OBO, model calls need no explicit API key either: the plugin activities and `get_mistral_client()` resolve the triggering user's credentials dynamically on user-started runs. Passing an explicit key silently replaces the user's identity with the key's — never do it in an OBO workflow.
+- `run_as=` (from `mistralai.workflows.core.auth import RunAs`) picks the identity per request: `RunAs.AUTO` follows the running workflow's own `on_behalf_of` declaration (from SDK v4; in v3 a child workflow inherits its parent's value, and a run started by continue-as-new inherits the previous run's), `RunAs.EXECUTOR` (SDK 3.19.0+) always calls as the triggering user and fails instead of falling back to the worker, and `RunAs.DEPLOYMENT` always calls as the worker. Use `EXECUTOR` for code that must act as the user, such as reading the user's own data. Do not use `use_executor_credentials`: SDK 3.19.0 deprecates it and v4 removes it.
+- The plugin's `get_mistral_client()` defaults to `AUTO`. The SDK's own `mistralai.workflows.client.get_mistral_client()` calls as the worker by default in v3 and defaults to `AUTO` from v4. `AUTO` needs a running workflow, so outside one (worker startup, scripts, test setup) pass `run_as=RunAs.DEPLOYMENT`.
+- A user-scope credential on a default-mode workflow is never resolved by the worker's identity: it fails at run time. The wrong-scope failure appears exactly when the workflow goes live — a scheduled run under a user-scope credential fails even though every manual check passed.
+- A headless deployment cannot complete an interactive OAuth flow: give its connectors credentials beforehand.
