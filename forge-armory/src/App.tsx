@@ -10,6 +10,7 @@ import DashboardPage from "./pages/DashboardPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import { verifierConfig } from "./lib/bungie/config";
 import FondLogo from "./components/FondLogo";
+import LecteurPodcast from "./components/LecteurPodcast";   // ⚠️ AJOUT (23/10/2026, vibe/draft-podcast-840f64) : lecteur podcast flottant du Legendarium (toujours visible, au-dessus du routeur)
 // FR : ⚠️ AJOUT (chantier draft-encarts-equerres, TODO §30) - le provider des blocs repliables DOIT englober la page entière : DashboardPage consomme lui-même `useBlocRepliable("connexion")` pour son bloc Connexion, et un provider rendu PAR DashboardPage ne couvre pas DashboardPage lui-même (plantage au rendu). / EN: the collapsible-blocks provider must wrap the whole page (DashboardPage itself consumes useBlocRepliable for its Connection block).
 import { BlocsRepliablesProvider } from "./components/BlocRepliable";
 
@@ -87,6 +88,8 @@ export default function App() {
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
         </Routes>
       </div>
+      {/* FR : ⚠️ AJOUT (23/10/2026, vibe/draft-podcast-840f64) - lecteur podcast flottant, monté AU-DESSUS des vues : visible où que l'on soit dans l'appli quand une page du Legendarium est publiée. Les demandes page suivante / retour page courante passent par le bus en mémoire (`lib/legendarium/podcast.ts`) : DashboardPage bascule la vue, Bibliotheque consomme la demande. / EN: floating podcast player, mounted ABOVE the views: visible anywhere in the app while a Legendarium page is published. Next-page / back-to-page requests go through the in-memory bus. */}
+      <LecteurPodcast />
     </>
   );
 }
