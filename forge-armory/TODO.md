@@ -1019,8 +1019,7 @@ Suite `ensembles.test.ts` 11/11 ; tsc 0 ; batterie 69/69 (1365/1365) ; build OK.
 officielle** de l'application (patchs et mises à jour) ; d'ici là, l'historique vit dans
 le DEVLOG (résumés de versions en annexe du DEVLOG).
 
-**À câbler** quand l'utilisateur le demandera (page dédiée ou fenêtre, rendu du
-`CHANGELOG.md`, même contenu site/appli).
+**✅ LIVRÉ le 04/12/2026 (branche `draft-changelog`, SPEC-CHANGELOG-2026-12-04)** : bouton « Changelog » en bas de page À CÔTÉ de « Crédits », fenêtre modale (patron Crédits : overlay, role=dialog, aria-modal, bouton Fermer), contenu = `CHANGELOG.md` EMBARQUÉ au build (`?raw`, aucune requête réseau, même contenu site et logiciel installé), rendu par le moteur PUR markdown-lite `lib/changelog.ts` (titres, sections, gras, listes, citations — suite `changelog.test.ts` 18/18). tsc 0, batterie 75/75 (1525/1525), build OK.
 
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 

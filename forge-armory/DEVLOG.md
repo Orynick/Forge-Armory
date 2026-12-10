@@ -14,6 +14,20 @@
 
 ---
 
+## 04/12/2026 — CHANTIER « Changelog » (TODO §33, SPEC-CHANGELOG-2026-12-04) : bouton en bas de page, CHANGELOG lisible dans l'appli
+
+**Demande de l'utilisateur** (décision du 02/12 consignée en §33, lancée le 04/12 : « On branche Changelog »).
+
+**Livré** :
+- **Bouton « Changelog »** en bas de page, **à côté de « Crédits »** (même style discret, `data-ouvrir-changelog`) ;
+- **Fenêtre modale** sur le patron « Crédits » (overlay cliquable, `role="dialog"` + `aria-modal` + `aria-label`, `data-changelog`, bouton « ✕ Fermer » explicite) ;
+- **Contenu** : `CHANGELOG.md` **embarqué au build** (`import … from "CHANGELOG.md?raw"` — aucune requête réseau, même contenu sur le site et dans le logiciel installé), rendu par le **moteur PUR `lib/changelog.ts`** : `analyserChangelog` (titres `#`, sections `##`, listes `-` consécutives, citations `>` consécutives, paragraphes ; `---` et lignes vides ignorés) + `segmentsGras` (`**gras**`, paire non fermée = texte simple) ;
+- **Suite `changelog.test.ts` : 18/18** (moteur + câblage : bouton à côté de Crédits, fenêtre montée, contenu embarqué sans `fetch`, accessibilité, CHANGELOG garde son titre et son rôle).
+
+**Vérifié** : tsc 0 ; batterie **75/75 suites (1525/1525)** ; build OK. En attente d'aperçu utilisateur avant merge.
+
+---
+
 ## 02/12/2026 — Modif du bloc « Statistiques » des armes (branche `draft-stats-arme`, retour de test du draft)
 
 **Demande utilisateur (02/12/2026)** : (1) **on n'affiche pas les stats à zéro** ; (2) le bloc devient un **tableau en deux parties** — partie GAUCHE, 5 lignes canon, une stat par ligne (impact ou rayon de souffle ; portée ou vélocité/vitesse de coup/précision ; stabilité ou résistance de la garde ; maniement ou endurance de la garde/vitesse de charge/persistance ; rechargement ou vitesse de charge), puis le reste des stats visibles dans l'ordre du jeu ; partie DROITE, une stat par ligne : les stats cachées.
