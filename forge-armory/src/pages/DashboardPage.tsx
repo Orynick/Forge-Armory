@@ -37,7 +37,6 @@ import {
   ResumeProfil,
   Personnage,
 } from "../lib/bungie/api";
-import { exporterVersDim } from "../lib/dim/export";
 import RechercheManifest from "../components/RechercheManifest";
 import SelecteurInventaire, { CibleInventaire } from "../components/SelecteurInventaire";
 import ResumeBuild from "../components/ResumeBuild";
@@ -434,15 +433,6 @@ export default function DashboardPage() {
     setNomBungie(null);
     setProfilTriomphes(null);
     setProfilComplet(null);
-  }
-
-  async function gererExportDim() {
-    try {
-      const url = await exporterVersDim(monBuild);
-      window.open(url, "_blank");
-    } catch (e) {
-      alert(`Export DIM impossible pour le moment : ${(e as Error).message}`);
-    }
   }
 
   // FR : ⚠️ le `BlocsRepliablesProvider` est monté dans App.tsx (au-dessus de cette page) : appelé ici, `useBlocRepliable("connexion")` ci-dessous lirait le contexte AU-DESSUS de ce composant et planterait au rendu.
@@ -927,9 +917,6 @@ export default function DashboardPage() {
         />
       ))}
 
-      <div style={{ marginTop: "2rem", display: "flex", gap: "0.75rem" }}>
-        <button onClick={gererExportDim}>Exporter vers DIM (bêta / en chantier)</button>
-      </div>
       </div>
 
       {/* FR : ⚠️ AJOUT (08/09/2026) - crédit d'auteur, demande explicite de
