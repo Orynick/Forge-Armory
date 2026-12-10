@@ -1,5 +1,8 @@
 # DEVLOG — Forge Armory
 
+## 02/12/2026 (suite 7) — Site temporaire de test mobile : aperçu téléchargeable de `draft-affichage-mobile` (demande utilisateur : « on peut faire un site temporaire test pour la version mobile ? »)
+
+Mise à jour de la branche `draft-affichage-mobile` (merge de `main`, ébauche SPEC-MOBILE-PHASE-2 conservée). Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), même mécanisme que celui de `draft-encarts-equerres` (01/12) : workflow `.github/workflows/apercu-draft-affichage-mobile.yml` (déclenché sur push de la branche + manuel) qui fait `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** et `FORGE_BRANCHE=draft-affichage-mobile` (version affichée `0.7.1.affichage-mobile`), puis publie `dist/` en **artefact de run** `forge-armory-dist-draft-affichage-mobile` (30 jours). Utilisation : télécharger l'artefact depuis l'onglet Actions du run de la branche, dézipper, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu de l'affichage si. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
 ## 02/12/2026 — LIVRAISON v0.8.0 : PR #52 (`draft-stats-arme`, chantier « stats des armes ») mergée sur `main`
 
 **Validation utilisateur** : « OK je valide » (02/12/2026), après test du draft (ZIP de la branche) incluant les modifs du 02/12 (stats à zéro masquées ; tableau 2 parties corrigé — gauche = 5 lignes canon seules ; plus de titre « Statistiques cachées » ; règle métier perks/mods/pièce maîtresse, jamais de +/-).
@@ -44,7 +47,6 @@
 **Vérifié** : `tsc -b` 0 ; `test:logique` 74/74 suites, 1507/1507 ; `build` OK.
 
 ---
-
 ## 01/12/2026 (suite) — Aperçu téléchargeable de `draft-encarts-equerres` (demande utilisateur : « pouvoir télécharger sur la branche »)
 
 Les previews Netlify étant neutralisées (économie de crédits, `netlify.toml`), ajout du workflow `.github/workflows/apercu-draft-encarts-equerres.yml` (déclenché sur push de la branche + manuel) : `npm ci` + `npm run build` avec des **clés Bungie fictives publiques** (sans clés, l'écran « Configuration incomplète » bloque avant le tableau de bord) et `FORGE_BRANCHE=draft-encarts-equerres` (version affichée `0.7.1.encarts-equerres`), puis `dist/` publié en **artefact de run** `forge-armory-dist-draft-encarts-equerres` (30 jours). Run [46670012605](https://github.com/Orynick/Forge-Armory/actions/runs/46670012605) : `success`, artefact téléchargé et vérifié (index.html + CSP, 14 SVG de titres, CSS/JS avec `bloc__cadre`/`bloc--ouvert`). Utilisation : dézipper l'artefact, servir le dossier (`python3 -m http.server 8080`), ouvrir http://127.0.0.1:8080 — la connexion Bungie n'y fonctionne pas (clés fictives), l'aperçu des équerres si. Instructions consignées en commentaire de la PR #53. ⚠️ à retirer avant merge sur `main` (le workflow ne se déclenche que sur la branche draft).
