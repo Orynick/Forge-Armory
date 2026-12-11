@@ -45,3 +45,39 @@ jobs:
 
       - name: npm run test:logique (toutes les suites de tests/logique)
         run: npm run test:logique
+
+  # FR : ⚠️ AJOUT TEMPORAIRE (12/12/2026, ergonomie lot A, A0.4) - job identique au `tests-interface` de release.yml, pour valider les tests d'interface en CI avant livraison ; retiré par le commit suivant une fois vert. EN: TEMPORARY ADD - same as release.yml's tests-interface, to validate UI tests in CI; removed by the next commit once green.
+  tests-interface:
+    name: tests d'interface (tous les scripts de tests/ui/)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: forge-armory
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Doit correspondre au engines.node de package.json et au .nvmrc
+          node-version: 24.22.3
+          cache: npm
+          cache-dependency-path: forge-armory/package-lock.json
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Playwright (pip)
+        run: pip install playwright
+
+      - name: Chromium de Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: Tests d'interface (tous les scripts de tests/ui/)
+        run: node tests/lancer-interface.mjs
