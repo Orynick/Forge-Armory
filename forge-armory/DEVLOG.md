@@ -1,5 +1,11 @@
 # DEVLOG — Forge Armory
 
+## 12/12/2026 — Décision : les tests d'interface tournent en CI (ergonomie lot A, A0 — Article IX de la constitution, décision d'Ory du 11/12/2026)
+
+**Décision consignée ici dans le même commit que la modification de la constitution (Article XI).** (1) les 5 parcours du test utilisateur (`tests/ui/parcours-*.py`) tourneront à chaque envoi sur GitHub (job `interface` de `ci.yml`, mis en place au sous-lot A12), sans écran, avec le faux inventaire ; (2) tous les scripts de `tests/ui/` tournent avant chaque version du `.exe` (job `tests-interface` de `release.yml`, `build-release` en dépend) et la bloquent s'ils échouent ; (3) les séries de `tests/logique/` qui lisent le code source des composants seront remplacées peu à peu par des tests d'écran, au fil des chantiers. En local : `node tests/lancer-interface.mjs` (tous) ou `node tests/lancer-interface.mjs <nom>,<nom>` (nouveau script, sous-lot A0). Le point (1) n'est effectif qu'après le sous-lot A12.
+
+---
+
 ## 02/12/2026 — LIVRAISON v0.8.0 : PR #52 (`draft-stats-arme`, chantier « stats des armes ») mergée sur `main`
 
 **Validation utilisateur** : « OK je valide » (02/12/2026), après test du draft (ZIP de la branche) incluant les modifs du 02/12 (stats à zéro masquées ; tableau 2 parties corrigé — gauche = 5 lignes canon seules ; plus de titre « Statistiques cachées » ; règle métier perks/mods/pièce maîtresse, jamais de +/-).
