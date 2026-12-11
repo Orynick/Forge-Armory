@@ -79,5 +79,6 @@ jobs:
       - name: Chromium de Playwright
         run: python -m playwright install --with-deps chromium
 
-      - name: Tests d'interface (tous les scripts de tests/ui/)
-        run: node tests/lancer-interface.mjs
+      # FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0.4 bis) - même commande que la porte de release.yml. EN: same command as the release.yml gate.
+      - name: Tests d'interface (porte tests/ui/PORTE-RELEASE.txt)
+        run: node tests/lancer-interface.mjs --liste tests/ui/PORTE-RELEASE.txt
