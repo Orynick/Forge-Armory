@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import DashboardPage from "../../src/pages/DashboardPage";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : comme dans App.tsx — DashboardPage consomme lui-même useBlocRepliable, le provider doit l'englober.
 import PageForge from "../../src/components/PageForge";
+import SelecteurInventaire from "../../src/components/SelecteurInventaire";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : pour le parcours equiper — SelecteurInventaire passe db + membership à la fenêtre Détails (bouton « Appliquer en jeu » a besoin des deux) ; la Forge (InventaireArmes) ne forward pas membership.
 import { installerFauxBungie } from "./faux/bungie";
 import { mettreAJourSimulations, useSimulations } from "../../src/lib/forge/storeSimulations";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeRevisionAPaliers } from "../logique/fixtures/fauxManifest";
@@ -30,7 +31,19 @@ function SondeSims() {
   return null;
 }
 
-if (parcours === "arme" || parcours === "perks" || parcours === "equiper") {
+if (parcours === "equiper") {
+  const defs = manifestArmesDeTest();
+  ajouterArmeRevisionAPaliers(defs);
+  const { db } = creerFausseDb(defs);
+  createRoot(document.getElementById("racine")!).render(
+    <BlocsRepliablesProvider>
+      <div className="app-shell">
+        <SelecteurInventaire membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} db={db} />
+        <SondeSims />
+      </div>
+    </BlocsRepliablesProvider>
+  );
+} else if (parcours === "arme" || parcours === "perks") {
   const defs = manifestArmesDeTest();
   ajouterArmeRevisionAPaliers(defs);
   const { db } = creerFausseDb(defs);
