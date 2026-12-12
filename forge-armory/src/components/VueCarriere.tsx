@@ -91,8 +91,9 @@ const LIBELLES_STATS_CONNUS: Record<string, string> = {
   weaponKillsGrenadeLauncher: "Lance-grenades",
   weaponKillsSuper: "Super (armes)",
   weaponKillsMelee: "Mélée (armes)",
-  // FR : `weaponBestType` est un CODE de type d'arme (valeur brute affichée telle quelle : la correspondance code → nom n'est pas dans la réponse de l'API).
-  weaponBestType: "Type d'arme préféré (code brut)",
+  weaponKillsSideArm: "Arme de poing",   // ⚠️ AJOUT (12/12/2026, A2) : statId auparavant affiché brut
+  // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A2) : `weaponBestType` est un CODE de type d'arme que l'API ne traduit pas — la valeur s'affiche « non disponible » (jamais devinée) et le libellé perd « (code brut) ».
+  weaponBestType: "Type d'arme préféré",
 };
 
 // FR : statIds dont la valeur brute est un nombre de SECONDES : affichés en durée « X h Y min » plutôt qu'en secondes. / EN: statIds whose raw value is a number of SECONDS.
@@ -106,6 +107,7 @@ function libelleStat(statId: string): string {
 function formaterValeurStat(statId: string, valeur: number | null, precision: number | null): string {
   const brut = valeur ?? precision;
   if (brut == null || !Number.isFinite(brut)) return NON_DISPONIBLE;
+  if (statId === "weaponBestType") return NON_DISPONIBLE;   // ⚠️ CHANGÉ (12/12/2026, A2) : code brut non traduit par l'API
   if (STATS_EN_SECONDES.has(statId)) return formaterDuree(brut) ?? NON_DISPONIBLE;
   return brut.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
 }
