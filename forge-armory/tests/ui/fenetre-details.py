@@ -31,7 +31,7 @@ with sync_playwright() as p:
         q.goto(PAGES + "forge.html" + params); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
         q.get_by_role("tab", name="Inventaire").click(); q.wait_for_timeout(150)
         if partie == "armures": q.get_by_role("tab", name="Armures").click(); q.wait_for_timeout(200)
-        q.get_by_role("button", name="Charger mon inventaire").first.click(); q.wait_for_selector("[data-armure-possedee]" if partie == "armures" else "[data-arme-possedee]"); q.wait_for_timeout(250)
+        q.wait_for_selector("[data-armure-possedee]" if partie == "armures" else "[data-arme-possedee]", timeout=8000); q.wait_for_timeout(250)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
         return q
     ouvrir_ligne = lambda q, nom: (q.locator("li").filter(has_text=nom).first.get_by_role("button", name="Détails").click(), q.wait_for_selector("[data-fenetre-details]"), q.wait_for_timeout(300))
 

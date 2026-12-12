@@ -22,7 +22,7 @@ with sync_playwright() as p:
         q.goto((URL_DEV if dev else URL) + params); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
         q.get_by_role("tab", name="Inventaire").click(); q.wait_for_timeout(150)
         q.get_by_role("tab", name="Armures").click(); q.wait_for_timeout(200)
-        q.get_by_role("button", name="Charger mon inventaire").click(); q.wait_for_selector("[data-armure-possedee]"); q.wait_for_timeout(250)
+        q.wait_for_selector("[data-armure-possedee]", timeout=8000); q.wait_for_timeout(250)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
         return q
     q = ouvrir("?inventaire=1&armures=1", dev=False)
     ok("HORS MODE DÉVELOPPEMENT (logiciel installé) : ni le bouton « statistiques de base », ni son bloc, ni son texte", q.locator("[data-diagnostic-stats-base]").count() == 0 and q.locator("[data-diagnostic-stats-base-texte]").count() == 0 and q.get_by_role("button", name="statistiques de base").count() == 0)
