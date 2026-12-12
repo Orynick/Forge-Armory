@@ -13,6 +13,7 @@ name: CI
 
 on:
   push:
+    branches: [draft-ergonomie]  # TEMPORAIRE (contrôle des 28 scripts, lot A) : retiré après le run
   pull_request:
 
 jobs:
