@@ -1,5 +1,24 @@
 # DEVLOG — Forge Armory
 
+## 12/12/2026 — MÉTHODE : sept étapes de spec-kit ajoutées à la méthode générale (Constitution, Article XIII, même commit)
+
+**Décision d'Ory du 12/12/2026, consignée ici dans le même commit que la modification de la constitution (Article XI).** Après comparaison de la méthode du projet (inspirée de spec-kit depuis le 31/10/2026) avec la version actuelle de [github/spec-kit](https://github.com/github/spec-kit), Ory retient sept étapes : **Analyze, Converge, Bug fix, Tasks, Clarify, Checklist, Assess**. Ses mots : « C'est un changement sur la méthode générale cadrant le projet Forge Armory, pas uniquement le chantier Ergonomie. » L'outil `specify` lui-même (Python 3.11+, uv, commandes en terminal) n'est pas installé : les étapes sont suivies à la main, par l'assistant qui travaille (Claude ou Vibe), avec les modèles de `documentation/methode/templates/`.
+
+**Ce qui change** (documentation uniquement, aucun fichier de code touché) :
+- `documentation/methode/README.md` : workflow §2 passé de 9 à 15 étapes (0 Assess facultatif, 2 Clarify, 3 Checklist de la spec, 7 Tasks, 8 Analyze avec règle « 0 constat bloquant », 10 Converge jusqu'à « Convergé » avant le test d'Ory) ; règle « qui fait quoi » (de préférence, l'assistant qui contrôle n'est pas celui qui a écrit) ; §3 rôles des documents ; §4 nommage ; §5 un bug même trivial a d'abord sa fiche ; nouveau §6 Bugs (diagnostiquer → corriger → tester) ; nouveau §7 mise en place.
+- `documentation/methode/CONSTITUTION.md` : nouvel **Article XIII — Contrôles de la méthode** (4 règles de passage) ; Article VI renvoie à l'Article XIII pour les correctifs de bug ; **Article V** (gestion des branches) gagne une règle, décidée par Ory le même jour : un livrable qui remplace des fichiers entiers (ZIP) indique le commit de `main` sur lequel il est construit, et si `main` a changé depuis, les fichiers communs (DEVLOG, INDEX, TODO…) sont fusionnés, jamais écrasés ; date d'en-tête mise à jour.
+- Nouveaux modèles : `IDEE-evaluation.md`, `CLARIFICATIONS-spec.md`, `CHECKLIST-spec.md`, `TACHES-chantier.md`, `ANALYSE-coherence.md`, `CONVERGENCE-chantier.md`, `BUG-correctif.md`.
+- Modèles mis à jour : `SPEC-chantier.md` (statut `clarifiée`, sections « Clarifications » et « Checklist de la spec »), `PLAN-chantier.md` (renvoi vers Tasks et Analyze), `CHECKLIST-livraison.md` (section « Contrôles de la méthode »), `CHECKLIST-correctif-mineur.md` (section « Bug »), `INDEX-specs.md`.
+- Nouveaux dossiers avec index vides : `documentation/idees/INDEX.md`, `documentation/bugs/INDEX.md` ; `documentation/specs/INDEX.md` (statut `clarifiée`, règle de rangement des fichiers liés) ; `documentation/LISEZ-MOI.md` (sous-dossiers `methode/`, `specs/`, `idees/`, `bugs/`) ; `README.md` (ligne `documentation/methode/`).
+
+**Mise en place** (README méthode §7, choix de l'assistant, modifiable par Ory) : tout nouveau chantier, idée ou bug suit la nouvelle méthode dès le 12/12/2026. La spec du lot A d'ergonomie, validée avant, ne refait ni Clarify ni Checklist ; ses sous-lots pas encore ouverts passent par Tasks (la spec peut en tenir lieu), Analyze et Converge ; une PR déjà ouverte passe au moins par Converge avant le test d'Ory.
+
+**Base de ce livrable (Article V)** : `main` au commit `bb30a45` (12/12/2026 08:41).
+
+**Vérifié** : liens relatifs des fichiers nouveaux et modifiés contrôlés ; aucun fichier hors `documentation/`, `README.md` et `DEVLOG.md` modifié. Pas de `tsc`/`build` à relancer (documentation seule).
+
+---
+
 ## 12/12/2026 — Décision (option A, retour sur le run #854 de la PR #63) : porte partielle PORTE-RELEASE.txt pour les tests d'interface en CI (ergonomie lot A, A0.4 bis — Article IX de la constitution, même commit)
 
 **Décision d'Ory du 12/12/2026, consignée ici dans le même commit que la modification de la constitution (Article XI).** Le premier passage des 28 scripts `tests/ui/` sur GitHub (run #854, PR #63) est rouge (8/28) : ces scripts n'avaient jamais tourné en CI et plusieurs ont pris du retard sur l'appli. Conséquences : (1) la porte `tests-interface` de `release.yml` ne lance plus tous les scripts mais seulement ceux listés dans `tests/ui/PORTE-RELEASE.txt` (uniquement les scripts verts sur GitHub ; un script n'y entre qu'une fois vert, le but est d'y mettre tous les scripts) — `node tests/lancer-interface.mjs --liste tests/ui/PORTE-RELEASE.txt` ; (2) le lanceur gagne `--liste <fichier>` (nom inconnu = échec avec message clair) et un correctif : un script qui plante sans bilan « N/N contrôles réussis » compte 0/0 (plus de « NaN/NaN »), même correctif dans `tests/lancer-tout.mjs` ; (3) l'inventaire des 28 scripts (résultat, première assertion en échec, catégorie obsolète/bug/environnement) est dans la description de la PR #63, aucune assertion modifiée ; (4) sous-lot A0bis (`draft-ergo-a0bis-tests-ui`, après fusion de A0, avant A1) : remise à niveau des scripts rouges un par un, aucun fichier de `src/` touché.

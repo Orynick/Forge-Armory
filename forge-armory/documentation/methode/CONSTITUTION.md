@@ -1,6 +1,6 @@
 # Constitution — Forge Armory
 
-**Date :** 31 octobre 2026 (mises à jour : 1er novembre 2026, 6 novembre 2026, 12 décembre 2026)
+**Date :** 31 octobre 2026 (mises à jour : 1er novembre 2026, 6 novembre 2026, 12 décembre 2026 : Articles V, IX et XIII)
 **Statut :** actif. Seul l'utilisateur peut la modifier (voir Article XI) : toute modification nécessite sa décision explicite, consignée dans le DEVLOG avec sa justification.
 
 Ces règles sont les principes non négociables du projet. Toute spec de chantier doit s'y conformer ; toute exception doit être justifiée par écrit dans la spec.
@@ -34,12 +34,13 @@ Chaque spec déclare son **périmètre** (fichiers/fonctionnalités concernés) 
 **Gestion des branches (leçons du 24/10, DEVLOG) :**
 - Jamais de force-push / resynchronisation forcée d'une branche de chantier sans vérifier ensuite que `main` contient bien tout le code livré (un resync post-PR a rendu le commit `f9f1e9d` orphelin et perdu le code des cartes de sceaux de `main`).
 - Tout paquet/livrable est construit depuis un `main` à jour — jamais depuis une vieille base (un paquet construit sur la v0.5.0 aurait ramené un projet en v0.5.2 en arrière).
+- Un livrable qui remplace des fichiers entiers (ZIP) indique le commit de `main` sur lequel il est construit ; si `main` a changé depuis, les fichiers communs (DEVLOG, INDEX, TODO…) sont fusionnés, jamais écrasés (décision d'Ory du 12/12/2026).
 
 ## Article VI — Spec validée avant codage
 
 Aucun code n'est produit avant validation de la spec par l'utilisateur. Les incertitudes sont marquées `[À CLARIFIER: ...]` dans la spec et levées avant codage, pas supposées.
 
-**Exception (décision du 01/11/2026) :** les chantiers triviaux et les corrections mineures, tels que définis dans le [README §5](README.md), peuvent être livrés directement sur `main` sans spec ni branche de chantier. Ils restent soumis aux Articles III, IV, V, VII et X.
+**Exception (décision du 01/11/2026) :** les chantiers triviaux et les corrections mineures, tels que définis dans le [README §5](README.md), peuvent être livrés directement sur `main` sans spec ni branche de chantier. Ils restent soumis aux Articles III, IV, V, VII et X. Un correctif de bug, même trivial, reste soumis à l'Article XIII.3 (fiche de diagnostic d'abord).
 
 **Deux règles dérivées (leçons du DEVLOG) :**
 - **Ne pas généraliser une règle métier d'un seul cas** (26/10 : hypothèse « le + de l'ajustement est imposé sur la tertiaire », tirée d'une seule pièce, FAUSSE — corrigée par les 52 armures du compte). Toute règle affirmée dans une spec doit être validée sur plusieurs exemplaires / jeux de données réelles avant d'être verrouillée.
@@ -80,6 +81,18 @@ Toute modification décidée est consignée dans le **même commit** que son ent
 4. **Vérification d'absence de régression.** Après chaque merge sur `main` : `npx tsc -b` 0 erreur, `npm run test:logique` N/N (exception Article III), `npm run build` OK, et **diff du contenu de la PR vs `main` limité au périmètre déclaré** (Article V). Toute divergence inattendue est une régression : blocage et correction avant tout autre chantier.
 5. **Hygiène des reverts.** Un revert de merge sur `main` crée une dette : le contenu reverté ne reviendra PAS lors d'un futur merge de la même branche. Tout revert de merge est donc consigné au DEVLOG **avec son plan de réintégration**, et la réintégration (revert du revert) est suivie jusqu'à exécution.
 6. **Protection GitHub recommandée (réglage côté utilisateur).** Règle de branche sur `main` : exiger une PR avant merge + le contrôle de statut « tsc + build + batterie logique » requis + interdiction des force-push. L'agent n'a pas les droits : ce réglage se pose dans Settings → Branches.
+
+
+## Article XIII — Contrôles de la méthode (décision d'Ory du 12/12/2026)
+
+La méthode générale du projet reprend sept étapes de [spec-kit](https://github.com/github/spec-kit), détaillées dans le [README de la méthode](README.md) §2 et §6. Elles valent pour **tous** les chantiers, pas pour un seul. Quatre règles en découlent :
+
+1. **Avant la validation d'une spec** : l'étape **Clarify** (questions à l'utilisateur, réponses reportées dans la spec) et l'étape **Checklist** (contrôle du texte de la spec) sont faites et visibles dans la spec.
+2. **Avant la première ligne de code** : le plan est découpé en **tâches** numérotées, et l'étape **Analyze** (cohérence spec ↔ plan ↔ tâches ↔ Constitution ↔ code de `main`) ne laisse **aucun constat bloquant ouvert**.
+3. **Bugs** : aucun correctif sans **fiche de diagnostic** montrant la cause prouvée ; le correctif est limité à cette cause ; le bug est clos seulement quand le **symptôme d'origine** a disparu (README §6).
+4. **Avant le test de l'utilisateur** : l'étape **Converge** a relu le code réel de la branche et rendu le verdict **« Convergé »** sur son dernier commit.
+
+L'étape **Assess** (évaluer une idée avant d'en faire un chantier) est facultative ; la décision Go / À clarifier / Abandon revient à l'utilisateur seul. Autant que possible, l'assistant qui fait Analyze ou Converge n'est pas celui qui a écrit ce qu'il contrôle ; sinon, on l'écrit dans le fichier de l'étape.
 
 ---
 

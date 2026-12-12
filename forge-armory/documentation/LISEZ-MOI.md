@@ -16,6 +16,10 @@ at the project root (see below).
 | `sources/` | Sources des documents livrés en PDF à la racine, et le script qui les produit (outil de Claude) | même nom que le PDF, en `.md` |
 | `identite-visuelle/` | Identité visuelle : **charte graphique** (`CHARTE-GRAPHIQUE.md`), **guide des scripts qui fabriquent les visuels** (`SCRIPTS-VISUELS.md`), retouches appliquées aux visuels livrés (`RETOUCHES-VISUELS.md`) | libre |
 | `suivi/` | Points d'avancement et suivi des dépendances (`MAJ-DEPENDANCES.md`) | `POINT-AVANCEMENT-AAAA-MM-JJ.md` |
+| `methode/` | Méthode de travail : constitution, workflow (README) et modèles de documents (`templates/`) | fixe |
+| `specs/` | Specs de chantier et leurs fichiers liés (plan, tâches, analyse, convergence), index `INDEX.md` | `SPEC-`, `PLAN-`, `TACHES-`, `ANALYSE-` + `<SLUG>-AAAA-MM-JJ.md` ; `CONVERGENCE-<SLUG>.md` |
+| `idees/` | Idées évaluées avant de devenir un chantier (étape Assess), index `INDEX.md` | `IDEE-<SLUG>-AAAA-MM-JJ.md` |
+| `bugs/` | Fiches de bug : diagnostic, correctif, test (étape Bug fix), index `INDEX.md` | `BUG-<SLUG>-AAAA-MM-JJ.md` |
 
 **Archive des tests validés** : le sous-dossier `tests/` a été **supprimé le 14/10/2026 à la demande de l'utilisateur** (111 sections validées y étaient archivées). Ne pas le recréer sans qu'il le demande : l'historique des validations reste dans `DEVLOG.md`, entrée par entrée.
 

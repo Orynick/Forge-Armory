@@ -1,7 +1,7 @@
 # SPEC — <slug du chantier>
 
 **Date :** AAAA-MM-JJ
-**Statut :** brouillon → validée (l'utilisateur verrouille les décisions) — ce document fait foi une fois validée ; toute divergence doit être signalée **avant** codage.
+**Statut :** brouillon → clarifiée (Clarify + Checklist faits) → validée (l'utilisateur verrouille les décisions) — ce document fait foi une fois validée ; toute divergence doit être signalée **avant** codage.
 **Branche prévue :** `draft-<slug>` (préparation uniquement — aucun code tant que la spec n'est pas validée)
 **Version de l'appli à la rédaction :** X.Y.Z
 **Version visée :** X.Y.Z (justifier le choix dans le DEVLOG à la livraison)
@@ -18,7 +18,7 @@ Ce que le chantier apporte, en une phrase, du point de vue de l'utilisateur.
 
 Décrire précisément ce que verra/fait l'utilisateur. Toute incertitude est notée :
 
-- `[À CLARIFIER: question précise]` — ne pas deviner, poser la question avant codage.
+- `[À CLARIFIER: question précise]` — ne pas deviner : ces questions sont posées à l'utilisateur à l'étape **Clarify** ([`CLARIFICATIONS-spec.md`](CLARIFICATIONS-spec.md)) avant la validation.
 
 ## 3. Périmètre
 
@@ -54,6 +54,21 @@ Chaque critère doit être vérifiable par l'utilisateur ou par un test automati
 - [ ] Validation utilisateur : X/X (à consigner dans le DEVLOG)
 - [ ] Entrée DEVLOG rédigée
 
-## 7. Risques et points d'attention
+## 7. Clarifications (étape Clarify — remplie avant la validation)
+
+Journal des questions posées à l'utilisateur et de ses réponses, tour par tour (modèle : [`CLARIFICATIONS-spec.md`](CLARIFICATIONS-spec.md)). Chaque réponse est aussi reportée dans la section qu'elle concerne.
+
+### Tour du AAAA-MM-JJ
+| # | Question | Réponse de l'utilisateur | Section mise à jour |
+|---|---|---|---|
+| 1 | ... | ... | ... |
+
+Valeurs par défaut retenues sans question : ...
+
+## 8. Checklist de la spec (étape Checklist — remplie avant la validation)
+
+Résultat de [`CHECKLIST-spec.md`](CHECKLIST-spec.md) : toutes les cases cochées, ou chaque case non cochée avec sa correction / sa question Clarify.
+
+## 9. Risques et points d'attention
 
 - ...
