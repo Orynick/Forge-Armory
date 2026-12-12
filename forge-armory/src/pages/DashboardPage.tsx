@@ -8,10 +8,13 @@
 // way to visually confirm the connection actually works.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : fenêtres au clavier. / EN: keyboard dialogs.
 import { Database } from "sql.js";
 import { evaluerBuild } from "../lib/scoring/pillars";
 // FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - lien Forge → score : les simulations de la Forge (magasin partagé) sont appliquées au build pour le SCORE et l'affichage de Mon Build ; le build réel (enregistrement, partage, équipement en jeu) n'est jamais modifié. / EN: Forge → score link: simulations applied to the build for scoring and display only.
-import { useSimulations } from "../lib/forge/storeSimulations";
+import { useSimulations, mettreAJourSimulations } from "../lib/forge/storeSimulations";
+// FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - SIMULATIONS_VIDES / type Simulations pour « Revenir au réel ». / EN: for "back to real".
+import { SIMULATIONS_VIDES, type Simulations } from "../lib/forge/simulation";
 import { appliquerSimulations, pieceReelle, nbArmesSimulees, nbArmuresSimulees, nbArmuresRejetees } from "../lib/forge/appliquerSimulation";
 import { comparerScores } from "../lib/forge/scoreSimule";   // ⚠️ AJOUT (27/10/2026)
 import ComparaisonScore from "../components/ComparaisonScore";   // ⚠️ AJOUT (27/10/2026)
@@ -51,6 +54,7 @@ import SelecteurArtefact from "../components/SelecteurArtefact";
 import BlocPartage from "../components/BlocPartage";
 import EnTeteApp from "../components/EnTeteApp";
 import BoutonAction from "../components/BoutonAction";   // ⚠️ AJOUT (pack v19) : bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`)
+import { PrerequisContext, ETAT_PREREQUIS_PAR_DEFAUT, type EtatManifest, type EtatPrerequis } from "../components/MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : contexte des prérequis (boutons d'action)
 import PastilleConnexion from "../components/PastilleConnexion";   // ⚠️ AJOUT (01/12/2026, pack v21) : pastille d'état du bloc Connexion (non connecté / connecté / session expirée)
 import BadgeVersionJeu from "../components/BadgeVersionJeu";
 import ControleAntiChampionExotiques from "../components/ControleAntiChampionExotiques";
@@ -83,6 +87,9 @@ export default function DashboardPage() {
   const [monBuild, setMonBuild] = useState<BuildDraft>(demoBuild);
   // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - ouverture du pop-up « Crédits » du pied de page. / EN: credits pop-up state.
   const [creditsOuverts, setCreditsOuverts] = useState(false);
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - fenêtre Crédits au clavier (Échap ferme, boucle Tab, focus rendu) : hook appelé sans condition, piloté par `actif = creditsOuverts`. / EN: keyboard handling of the Credits window (hook unconditional, driven by `actif`).
+  const refCredits = useRef<HTMLDivElement>(null);
+  useDialogueClavier(refCredits, () => setCreditsOuverts(false), creditsOuverts);
   // FR : ⚠️ AJOUT (24/08/2026) - profil des triomphes pour la vitrine « Solo
   // sans mourir ». Appel SÉPARÉ de l'inventaire (composant 900 seul) : ces
   // données ne changent qu'après avoir terminé un donjon, inutile de les
@@ -247,6 +254,10 @@ export default function DashboardPage() {
   const [cibleForge, setCibleForge] = useState<CibleForge | null>(null);
   // FR : ⚠️ AJOUT (29/10/2026, demande de l'utilisateur) - le bouton « Optimiseur » de Mon Build ouvre la Forge directement sur l'optimiseur ; la demande est remise à faux dès que la Forge l'a prise en compte (elle ne se rejoue pas à la prochaine visite). / EN: ⚠️ ADDED - My Build's "Optimizer" button opens the Forge on the optimizer.
   const [demandeOptimiseur, setDemandeOptimiseur] = useState(false);
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - demande « Voir les simulations » envoyée à la Forge (bascule de vue + filtre « seulement simulées ») ; `demande` (nombre) sert de déclencheur. / EN: "see simulations" request sent to the Forge.
+  const [demandeVoirSimulations, setDemandeVoirSimulations] = useState<{ objet: "armes" | "armures"; demande: number } | null>(null);
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Revenir au réel » : mémorise les simulations d'avant effacement pour le bouton « Annuler » (10 s). / EN: remembers the pre-clear simulations for "Undo".
+  const [retourReel, setRetourReel] = useState<{ avant: Simulations; vide: Simulations } | null>(null);
   function ouvrirOptimiseur() {
     setCibleForge(null);
     setDemandeOptimiseur(true);
@@ -261,6 +272,28 @@ export default function DashboardPage() {
     setVue(cibleForge?.origine ?? "analyseur");
     setCibleForge(null);
   }
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Voir les simulations » : ouvre la Forge sur la partie qui contient des simulations (les armes d'abord). / EN: opens the Forge on the part that has simulations (weapons first).
+  function voirSimulations() {
+    setVue("forge");
+    setDemandeVoirSimulations({ objet: nbSimulees > 0 ? "armes" : "armures", demande: Date.now() });
+  }
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Revenir au réel » : efface perks et mods simulés par le magasin existant (aucune nouvelle clé de stockage) ; « Annuler » les remet. / EN: clears simulated perks/mods via the existing store only; "Undo" restores them.
+  function revenirAuReel() {
+    const vide = SIMULATIONS_VIDES();
+    const avant = simulations;
+    mettreAJourSimulations(() => vide);
+    setRetourReel({ avant, vide });
+  }
+  function annulerRetourReel() {
+    if (retourReel) mettreAJourSimulations(() => retourReel.avant);
+    setRetourReel(null);
+  }
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - le message « Simulations effacées. Annuler » disparaît après 10 s (nettoyé au démontage). / EN: the undo message disappears after 10 s.
+  useEffect(() => {
+    if (retourReel === null) return;
+    const minuteur = setTimeout(() => setRetourReel(null), 10000);
+    return () => clearTimeout(minuteur);
+  }, [retourReel]);
   // FR : ⚠️ AJOUT (21/10/2026, Legendarium étape 5) - LIEN PROFOND fiche Détails → Legendarium (spécification §6, piste (a) retenue : bascule de vue interne avec état en mémoire, PAS de route React Router, aucune persistance). `cibleLegendarium` mémorise la page cible (forme `item:<hashObjet>`, résolue par `trouverPage` côté Bibliotheque) et la provenance (bouton de retour vers l'objet). Les vues d'origine restent MONTÉES (cachées) : le retour retrouve tout tel quel.
   const [cibleLegendarium, setCibleLegendarium] = useState<{ pageId: string; provenance: ProvenanceObjet } | null>(null);
   function ouvrirLoreDepuisObjet(itemHash: number, nomObjet: string) {
@@ -283,6 +316,9 @@ export default function DashboardPage() {
   }, [defilementMonBuild]);
   const [erreurTest, setErreurTest] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
+  // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.3) : état du Manifest remonté par RechercheManifest + demande de chargement à distance (bouton « Charger les données du jeu »).
+  const [etatManifest, setEtatManifest] = useState<EtatManifest>(ETAT_PREREQUIS_PAR_DEFAUT.manifest);
+  const [demandeManifest, setDemandeManifest] = useState(0);
   const connexionAutoLancee = useRef(false);
   // FR : ⚠️ AJOUT (24/09/2026) - session expirée (client public : pas de
   // rafraîchissement possible, la reconnexion est la seule issue).
@@ -370,6 +406,31 @@ export default function DashboardPage() {
     };
   }, [connecte]);
 
+  // FR : ⚠️ CHANGÉ (12/12/2026, A3.3) - le gestionnaire du clic du bouton « Connexion Bungie.net » est extrait SANS CHANGER son contenu dans `lancerConnexion`, réutilisé aussi comme `seConnecter` du contexte de prérequis.
+  // FR : ⚠️ CHANGÉ (24/09/2026) - deux modes. Dans un
+  // navigateur, la page est redirigée vers Bungie comme
+  // avant. Dans le logiciel installé, la connexion se fait
+  // dans une fenêtre dédiée et rend la main ici : il faut
+  // donc enchaîner nous-mêmes sur le chargement du profil.
+  // EN: ⚠️ CHANGED - two modes: browser redirect as before,
+  // or dedicated window in the installed app, which returns
+  // control here and needs the profile load chained on.
+  async function lancerConnexion() {
+    setErreurTest(null);
+    setSessionExpiree(false);
+    try {
+      if (estBureau()) {
+        await connecterViaBureau();
+        setConnecte(true);
+        await testerConnexion();
+      } else {
+        redirigerVersAutorisation();
+      }
+    } catch (e) {
+      setErreurTest(`Impossible de lancer la connexion Bungie : ${(e as Error).message}`);
+    }
+  }
+
   async function testerConnexion() {
     setEnCours(true);
     setErreurTest(null);
@@ -434,7 +495,17 @@ export default function DashboardPage() {
   }
 
   // FR : ⚠️ le `BlocsRepliablesProvider` est monté dans App.tsx (au-dessus de cette page) : appelé ici, `useBlocRepliable("connexion")` ci-dessous lirait le contexte AU-DESSUS de ce composant et planterait au rendu.
+  // FR : ⚠️ AJOUT (12/12/2026, A3.3) - valeur du contexte des prérequis : compte (déconnecté / prêt / lecture / non lu), manifest remonté, et les TROIS actions-boutons.
+  const etatPrerequis: EtatPrerequis = useMemo(() => ({
+    compte: !connecte ? "deconnecte" : memberships.length > 0 ? "pret" : enCours ? "lecture" : "non-lu",
+    manifest: etatManifest,
+    seConnecter: lancerConnexion,
+    lireCompte: testerConnexion,
+    chargerManifest: () => setDemandeManifest((n) => n + 1),
+  }), [connecte, memberships, enCours, etatManifest]);
+
   return (
+    <PrerequisContext.Provider value={etatPrerequis}>
     <div>
       {/* FR : ⚠️ CHANGÉ (01/10/2026, v0.3.0) - en-tête Forge Armory à l'essai
       (titre + sous-titre, logo aligné par mesure) : voir EnTeteApp.tsx. Ancien
@@ -523,29 +594,7 @@ export default function DashboardPage() {
               id="actions.connexion-bungie"
               libelle="Connexion Bungie.net"
               hauteur="2.5rem"
-              onClick={async () => {
-                setErreurTest(null);
-                setSessionExpiree(false);
-                try {
-                  // FR : ⚠️ CHANGÉ (24/09/2026) - deux modes. Dans un
-                  // navigateur, la page est redirigée vers Bungie comme
-                  // avant. Dans le logiciel installé, la connexion se fait
-                  // dans une fenêtre dédiée et rend la main ici : il faut
-                  // donc enchaîner nous-mêmes sur le chargement du profil.
-                  // EN: ⚠️ CHANGED - two modes: browser redirect as before,
-                  // or dedicated window in the installed app, which returns
-                  // control here and needs the profile load chained on.
-                  if (estBureau()) {
-                    await connecterViaBureau();
-                    setConnecte(true);
-                    await testerConnexion();
-                  } else {
-                    redirigerVersAutorisation();
-                  }
-                } catch (e) {
-                  setErreurTest(`Impossible de lancer la connexion Bungie : ${(e as Error).message}`);
-                }
-              }}
+              onClick={lancerConnexion}   // ⚠️ CHANGÉ (12/12/2026, A3.3) : gestionnaire extrait, contenu inchangé
             />
           )}
           {connecte && (
@@ -607,7 +656,7 @@ export default function DashboardPage() {
       {/* FR : ⚠️ CHANGÉ (06/10/2026, v0.3.5) - NOUVEAUX BOUTONS (fournis par l'utilisateur) et troisième vue « Load-outs » : voir components/SelecteurVues.tsx. / EN: ⚠️ CHANGED - NEW BUTTONS and a third view. */}
       <SelecteurVues vue={vue} onChanger={setVue} />
 
-      {vue === "forge" && <PageForge db={db} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}
+      {vue === "forge" && <PageForge db={db} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} demandeVoirSimulations={demandeVoirSimulations ?? undefined} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}
       {vue === "bibliotheque" && <Bibliotheque db={db} pageCible={cibleLegendarium?.pageId} provenance={cibleLegendarium?.provenance} onRetourObjet={cibleLegendarium ? retourDepuisLegendarium : undefined} />}   {/* ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : lien profond fiche Détails → page de Lore + retour vers l'objet */}
 
       {/* FR : ⚠️ AJOUT (06/10/2026, v0.3.5) - vue « Load-outs » : le MÊME panneau que le tiroir, en pleine page (mode « page »). Le tiroir, lui, est masqué avec la vue Build Analyzer (qui reste montée) : les deux se tiennent
@@ -669,7 +718,7 @@ export default function DashboardPage() {
       inventory, the Doctrine grid, the current search... and the Manifest,
       loaded by the search block below and needed by the Library. */}
       <div style={{ display: vue === "analyseur" ? "block" : "none" }}>
-      <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} />
+      <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} />   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
 
       <SelecteurInventaire
         membership={memberships[0] ?? null}
@@ -852,12 +901,18 @@ export default function DashboardPage() {
             ⚠️ {nbArmuresRejetes} armure{nbArmuresRejetes > 1 ? "s" : ""} : simulation ignorée par le score (dépasse l'énergie)
           </div>
         )}
+        {/* FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - pastille « Voir les simulations » / « Revenir au réel » quand une simulation est active ; à sa place, le message « Annuler » tant que rien n'a été resimulé après « Revenir au réel ». / EN: simulation pill, replaced by the undo message after "back to real". */}
+        {retourReel !== null && simulations === retourReel.vide ? (
+          <div data-annuler-retour-reel="">
+            Simulations effacées. <button type="button" onClick={annulerRetourReel}>Annuler</button>
+          </div>
+        ) : simulationActive ? (
+          <div data-pastille-simulation="" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+            <button type="button" data-voir-simulations="" onClick={voirSimulations}>Voir les simulations</button>
+            <button type="button" data-revenir-au-reel="" title="Efface les perks et mods simulés dans la Forge. Les ajustements de stats (boutons −/+) ne sont pas touchés." onClick={revenirAuReel}>Revenir au réel</button>
+          </div>
+        ) : null}
         <div
-          title={
-            resultat.completion.manquants.length > 0
-              ? `Emplacements vides :\n• ${resultat.completion.manquants.join("\n• ")}`
-              : "Tous les emplacements sont remplis"
-          }
           style={{
             fontSize: "0.85rem",
             color: resultat.completion.taux === 100 ? "#7fd88f" : "#e0c080",
@@ -869,6 +924,12 @@ export default function DashboardPage() {
             : `⚠️ Build rempli à ${resultat.completion.taux}% (${resultat.completion.remplis}/${resultat.completion.total} emplacements)`}
         </div>
       </div>
+      {/* FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A7) - les emplacements vides sont écrits en clair sous la ligne « Build rempli à … » (le title de la ligne est retiré). / EN: empty slots written out below the "Build filled at …" line (the line's title is removed). */}
+      {resultat.completion.manquants.length > 0 && (
+        <div data-emplacements-vides="" style={{ fontSize: "0.8rem", color: "#e0c080" }}>
+          Emplacements vides : {resultat.completion.manquants.join(", ")}.
+        </div>
+      )}
 
       {/* FR : ⚠️ AJOUT (04/08/2026) - avertissement sur la PORTÉE du score,
       demande de l'utilisateur. Placé juste sous le chiffre plutôt que
@@ -930,7 +991,7 @@ export default function DashboardPage() {
       </p>
       {creditsOuverts && (
         <div onClick={() => setCreditsOuverts(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 60 }}>
-          <div role="dialog" aria-modal="true" aria-label="Crédits" data-credits="" onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 10, padding: "1rem 1.2rem", width: "min(34rem, 92vw)", maxHeight: "80vh", overflowY: "auto", color: "#e8e6df" }}>
+          <div ref={refCredits} role="dialog" aria-modal="true" aria-label="Crédits" data-credits="" onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 10, padding: "1rem 1.2rem", width: "min(34rem, 92vw)", maxHeight: "80vh", overflowY: "auto", color: "#e8e6df" }}>
             <h2 style={{ fontSize: "1rem", marginTop: 0 }}>Crédits</h2>
             <p style={{ fontSize: "0.8rem", color: "#b7b3a8" }}>
               Forge Armory est un projet de fan, non affilié à Bungie. Destiny 2 est une marque de Bungie, Inc. Les noms de saisons, descriptions de sources et autres données du jeu appartiennent à Bungie.
@@ -950,5 +1011,6 @@ export default function DashboardPage() {
       {/* FR : ⚠️ AJOUT (06/10/2026) - réglage du MODE DIAGNOSTIC (aussi dans l'appli installée), discret, en pied de page : voir components/InterrupteurModeDiagnostic.tsx. EN: ⚠️ ADDED - diagnostic mode switch. */}
       <InterrupteurModeDiagnostic />
     </div>
+    </PrerequisContext.Provider>
   );
 }
