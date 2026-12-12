@@ -9,6 +9,7 @@
 
 import { Database } from "sql.js";
 import { SubclassConfig } from "../types/build";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { obtenirDefinition } from "../lib/manifest/download";
 
 function majuscule(texte: string): string {
@@ -137,12 +138,14 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
             </div>
           )}
           {lignes.every((l) => !l.valeur) && aspects.length === 0 && fragments.length === 0 && (
-            <p style={{ color: "#7d7a70", margin: 0 }}>
-              {/* FR : ⚠️ CHANGÉ (01/10/2026) - sans Manifest, les noms ne se résolvent pas : le dire plutôt qu'affirmer que le build n'a pas de Doctrine. / EN: without the Manifest, names can't be resolved: say so. */}
-              {!db && doctrineAConfigurer(subclass)
-                ? "Chargez le Manifest pour afficher les noms de la Doctrine de ce build."
-                : "Ce build ne contient aucune configuration de Doctrine enregistrée."}
-            </p>
+            // ⚠️ CHANGÉ (12/12/2026, A3.4) : ternaire restructuré — sans Manifest, message de prérequis AVEC bouton
+            !db && doctrineAConfigurer(subclass) ? (
+              <MessagePrerequis manifestManquant quoi="afficher les noms de la Doctrine de ce build" style={{ margin: 0 }} />
+            ) : (
+              <p style={{ color: "#7d7a70", margin: 0 }}>
+                Ce build ne contient aucune configuration de Doctrine enregistrée.
+              </p>
+            )
           )}
         </div>
 
