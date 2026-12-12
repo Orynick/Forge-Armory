@@ -71,7 +71,7 @@ jobs:
 
       # FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) - dépendances Python des scripts tests/ui/ (PIL, numpy, cv2). EN: Python deps of the tests/ui/ scripts.
       - name: Playwright et bibliothèques des scripts UI (pip)
-        run: pip install playwright pillow numpy opencv-python-headless scipy
+        run: pip install playwright pillow numpy opencv-python-headless scipy scikit-image
 
       - name: Chromium de Playwright
         run: python -m playwright install --with-deps chromium
