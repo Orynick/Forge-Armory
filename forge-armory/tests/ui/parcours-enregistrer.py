@@ -15,6 +15,7 @@ try:
         q = ctx.new_page()
         erreurs = []
         q.on("pageerror", lambda e: (erreurs.append(str(e)), print("PAGEERROR:", str(e)[:300])))
+        q.on("dialog", lambda d: d.accept())   # ⚠️ A12 : la confirmation « doctrine incomplète » est acceptée (auto-rejetée sinon en headless, la sauvegarde n'aurait pas lieu)
         url = "file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=enregistrer"
         q.goto(url); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(400)
         q.click("[data-enregistrer-build]")

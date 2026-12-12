@@ -16,10 +16,13 @@ try:
         q.on("pageerror", lambda e: (erreurs.append(str(e)), print("PAGEERROR:", str(e)[:300])))
         q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=equiper")
         q.wait_for_function("window.__pret===true"); q.wait_for_timeout(400)
-        q.locator('button:visible', has_text="Charger mon inventaire").click()
+        q.get_by_role("button", name="Charger mon inventaire").click(); q.wait_for_timeout(600)
+        # ⚠️ A12 : la liste est groupée en <details> par emplacement — on ouvre le groupe du Titan (w1)
+        q.evaluate("() => { const d=[...document.querySelectorAll('details')].find(x=>x.querySelector(':scope > summary')?.textContent.includes('Titan')); if (d) d.open = true; }")
         q.wait_for_selector("text=Fusil à paliers", timeout=8000)
         ok("INVENTAIRE : les objets possédés sont chargés (faux inventaire)", True)
-        q.locator("button", has_text="Détails").first.click()   # ⚠️ A12 : première ligne = w1 « Fusil à paliers »
+        ligne = q.locator("div").filter(has_text="Fusil à paliers").last()
+        ligne.locator("button", has_text="Détails").click()
         q.wait_for_selector('div[role="dialog"]', timeout=8000)
         ok("DÉTAILS : la fenêtre de « Fusil à paliers » s'ouvre", "Fusil à paliers" in q.locator('div[role="dialog"]').inner_text())
         q.locator('div[role="dialog"] button[data-perk="6903"]').click()   # ⚠️ A12 : « Canon Y », ni équipée ni simulée — cliquer la perk réelle RETIRE la simulation
