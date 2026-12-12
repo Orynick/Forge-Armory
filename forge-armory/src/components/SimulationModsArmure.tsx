@@ -219,7 +219,8 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
                     })}
                   </div>
                 )}
-                <span data-note-ajustement={aj.plusLibre ? "exotique" : "legendaire"} style={style.note}>{aj.plusLibre ? "Pièce exotique : pas de « + » propre à la pièce (pas de symbole ⇅) : tous les ajustements sont possibles. Le slot donne rien, +1 sur les trois statistiques non principales (équilibré), ou +5 sur la statistique de ton choix et −5 sur une autre." : "Pièce légendaire : son « + » est tiré au hasard par le jeu et ne se change pas (symbole ⇅ à côté de la statistique). Le slot donne rien, +1 sur les trois statistiques non principales (équilibré), ou +5 sur ce « + » et −5 sur une autre statistique."}</span>
+                {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement. */}
+                <span data-note-ajustement={aj.plusLibre ? "exotique" : "legendaire"} style={style.note}>{aj.plusLibre ? "Pièce exotique : pas de « + » propre à la pièce (pas de symbole ⇅) : tous les ajustements sont possibles. Le slot donne rien, +1 sur les trois statistiques non principales (équilibré), ou +5 sur la statistique de votre choix et −5 sur une autre." : "Pièce légendaire : son « + » est tiré au hasard par le jeu et ne se change pas (symbole ⇅ à côté de la statistique). Le slot donne rien, +1 sur les trois statistiques non principales (équilibré), ou +5 sur ce « + » et −5 sur une autre statistique."}</span>
               </div>
             )}
 
