@@ -25,6 +25,7 @@
 
 import { useMemo, useState } from "react";
 import { Database } from "sql.js";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { BuildDraft, GearPiece, SlotArmure, StatKey } from "../types/build";
 import { DestinyMembership } from "../lib/bungie/api";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
@@ -205,7 +206,8 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
         </button>
         {pieces && <span style={{ fontSize: "0.72rem", color: "#7d7a70" }} data-nb-pieces={pieces.length}>{pieces.length} objets possédés (coffre + personnages)</span>}
         {!classePrete && <span style={{ fontSize: "0.72rem", color: "#e0c080" }}>Choisissez d'abord une classe dans « Mon Build » (pas d'armure « toute classe »).</span>}
-        {!membership && <span style={{ fontSize: "0.72rem", color: "#7d7a70" }}>Connectez-vous pour charger votre inventaire.</span>}
+        {/* ⚠️ CHANGÉ (12/12/2026, A3.4) : le parent est un conteneur flex — un paragraphe y est valide. */}
+        {!membership && <MessagePrerequis compteManquant quoi="charger votre inventaire" style={{ margin: 0 }} />}
       </div>
       {erreurChargement && <p style={{ color: "#e08080" }}>⚠️ {erreurChargement}</p>}
 
@@ -372,7 +374,8 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                               data-enregistrer-simule=""
                               disabled={nomSaisie.trim() === ""}
                               onClick={() => enregistrerSet(set.pieces, g.exotiqueId)}
-                              title="Enregistre ce set comme load-out marqué « simulé » (badge 🔨). Le build courant n'est pas modifié."
+                              // ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement.
+                              title="Enregistrez ce set comme load-out marqué « simulé » (badge 🔨). Le build courant n'est pas modifié."
                               style={{ fontSize: "0.72rem" }}
                             >
                               💾 Enregistrer comme build simulé <BadgeSimule title="Ce load-out sera marqué « simulé » : fruit de l'optimiseur, les armures proposées doivent être réellement possédées et portées." />

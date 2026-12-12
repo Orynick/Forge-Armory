@@ -2,7 +2,8 @@
 // PHASE 1 de la spécification : AUCUNE écriture vers Bungie, jamais. La simulation est enregistrée localement (`lib/forge/simulation.ts`, par exemplaire et par index de prise) et rechargée au démarrage ; elle n'est pas encore branchée au scoring (étape suivante). Le chargement de l'inventaire est déclenché par un bouton, comme dans « Mon Inventaire » (il interroge Bungie).
 // Les colonnes sont celles de la popup « Détails » (même fonction, même ordre, mod en bas), dessinées par le composant partagé `ColonnesPerks`. Version d'un perk simulé : sa version AMÉLIORÉE si l'arme en a déjà une dans son roll réel (voir `armeEstAmelioree`). EN: ⚠️ ADDED - Forge "Inventory" view: owned weapons with their real roll and a local what-if simulation; nothing is ever written to Bungie.
 import VignetteArme from "./VignetteArme";   // ⚠️ AJOUT (14/10/2026, v0.4.10)
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import type { Database } from "sql.js";
 import type { DestinyMembership } from "../lib/bungie/api";
 import type { GearPiece } from "../types/build";
@@ -54,9 +55,11 @@ interface Props {
   onLireLore?: (itemHash: number, nomObjet: string) => void;
   /** FR : ⚠️ AJOUT (12/12/2026, A6) - demande « Voir les simulations » : à chaque nouvelle valeur > 0, le filtre « Seulement les … simulées » s'active. / EN: filter request. */
   filtreSimuleesDemande?: number;
+  /** FR : ⚠️ AJOUT (12/12/2026, A4) - vrai quand cette partie est la vue active de la Forge : l'inventaire se charge tout seul (une fois). / EN: active part → auto-load. */
+  actif?: boolean;
 }
 
-export default function InventaireArmes({ db, membership, cible = null, onAjouterAuBuild, idsDansBuild, onRetour, libelleRetour = "la vue d'origine", onLireLore, filtreSimuleesDemande }: Props) {
+export default function InventaireArmes({ db, membership, cible = null, onAjouterAuBuild, idsDansBuild, onRetour, libelleRetour = "la vue d'origine", onLireLore, filtreSimuleesDemande, actif = false }: Props) {
   const [pieces, setPieces] = useState<GearPiece[] | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -91,6 +94,17 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
   // FR : ⚠️ AJOUT (v0.4.9) - une arme envoyée par un bouton « Forge » s'ouvre directement (même si l'inventaire de la Forge n'est pas chargé). / EN: an arriving target opens directly.
   useEffect(() => { if (cible) { setOuverte(cible.piece); setMessageBuild(null); } }, [cible?.demande]);   // eslint-disable-line react-hooks/exhaustive-deps
 
+
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A4) - chargement AUTOMATIQUE de l'inventaire quand la partie est active (une seule tentative par montage ; en cas d'échec, le message d'erreur existant s'affiche et le bouton « Charger mon inventaire » reste pour réessayer). Lecture seule du profil (même appel listerObjetsPossedes). / EN: auto-load when the part is active, one attempt per mount.
+  const tentativeAuto = useRef(false);
+  useEffect(() => { tentativeAuto.current = false; }, [membership]);   // reconnexion : on retente une fois
+  useEffect(() => {
+    if (actif && membership && db && pieces === null && !enCours && !tentativeAuto.current) {
+      tentativeAuto.current = true;
+      void charger();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- charger est stable (fonction du composant)
+  }, [actif, membership, db, pieces, enCours]);
   async function charger() {
     if (!membership || !db) return;
     setEnCours(true); setErreur(null);
@@ -141,8 +155,8 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
 
 
 
-  if (!membership) return <p style={{ margin: 0, fontSize: "0.85rem", color: "#e0c080" }}>⚠️ Vous n'êtes pas connecté à Bungie : connectez-vous (bloc « Connexion à Bungie ») pour voir vos armes.</p>;
-  if (!db) return <p style={{ margin: 0, fontSize: "0.85rem", color: "#e0c080" }}>⚠️ Manifest pas encore chargé. Chargez-le depuis Build Analyzer, dans le bloc « Recherche dans le Manifest ».</p>;
+  if (!membership) return <MessagePrerequis compteManquant quoi="voir vos armes" />;   // ⚠️ CHANGÉ (12/12/2026, A3.4) : bouton « Se connecter »
+  if (!db) return <MessagePrerequis manifestManquant quoi="voir vos armes" />;   // ⚠️ CHANGÉ (12/12/2026, A3.4) : bouton « Charger les données du jeu »
   const nbArmesSimulees = armesSimulees(simulations).length;
 
   return (
@@ -258,8 +272,9 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
         </>
       )}
       {/* FR : ⚠️ CHANGÉ (30/10/2026) - la fenêtre est maintenant LA FENÊTRE UNIQUE `FenetreDetailsPiece` (même contenu, mêmes emplacements que dans Build Analyzer). / EN: ⚠️ CHANGED - the single shared details window. */}
+      {/* FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0ter) - comme InventaireArmures : `membership` + `onAppliqueEnJeu` pour afficher « Appliquer en jeu » dans Détails. */}
       {ouverte && (
-        <FenetreDetailsPiece db={db} piece={ouverte} onFermer={() => setOuverte(null)} onLireLore={onLireLore} onRetour={cible && onRetour ? onRetour : undefined} libelleRetour={libelleRetour} onAjouterAuBuild={onAjouterAuBuild} dejaDansBuild={!!(ouverte.itemInstanceId && idsDansBuild?.has(ouverte.itemInstanceId))} perksSurlignees={perksChoisis} />
+        <FenetreDetailsPiece db={db} piece={ouverte} membership={membership} onAppliqueEnJeu={charger} onFermer={() => setOuverte(null)} onLireLore={onLireLore} onRetour={cible && onRetour ? onRetour : undefined} libelleRetour={libelleRetour} onAjouterAuBuild={onAjouterAuBuild} dejaDansBuild={!!(ouverte.itemInstanceId && idsDansBuild?.has(ouverte.itemInstanceId))} perksSurlignees={perksChoisis} />
       )}
     </div>
   );
