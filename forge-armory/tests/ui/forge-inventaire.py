@@ -146,6 +146,9 @@ with sync_playwright() as p:
     # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
     pn.locator('[data-arme-possedee="w1"]').click(); pn.wait_for_selector("[role=dialog]")
     ok("SANS arrivée depuis un bouton « Forge » (ouverture normale d'une arme), la fenêtre n'a PAS de bouton « Retour » (il n'y a nulle part où retourner)", pn.locator("[data-retour-fenetre]").count() == 0 and pn.locator("[data-retour-forge]").count() == 0)
+    # ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0ter) : bug confirmé par Ory sur le site — « Appliquer en jeu » absent de Détails (armes)
+    pn.locator('[role=dialog] [data-perk="6903"]').click(); pn.wait_for_timeout(150)
+    ok("A0ter : perk simulé sur l'arme possédée w1, la fenêtre Détails PROPOSE « Appliquer en jeu » (on ne clique PAS dessus)", pn.locator('[role=dialog] [data-appliquer-en-jeu="w1"]').count() == 1)
     pn.close()
     # ---------- 8 sexies. ARMES FAÇONNÉES (v0.4.10) ----------
     pf = ctx.new_page(); pf.on("pageerror", lambda e: erreurs.append(str(e)))
