@@ -84,7 +84,7 @@ with sync_playwright() as p:
     ok("REPLIER : un second clic referme le sceau (aucun triomphe rendu)", pg.evaluate("() => [...document.querySelectorAll('[data-sceau]')].every((s) => s.querySelectorAll('[data-triomphe]').length === 0)"))
 
     # ---------- 5. recherche avancée ----------
-    champ = pg.get_by_role("textbox", name="Rechercher un triomphe")
+    champ = pg.locator('input[aria-label="Rechercher un triomphe"]')   # ⚠️ CHANGÉ (12/12/2026, A0bis) : input type=search → rôle searchbox, pas textbox
     champ.fill('"solo sans mourir"'); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
     ok("RECHERCHE (phrase exacte, insensible à la casse) : `\"solo sans mourir\"` → 1 seul sceau (« Prophétie »), 1 triomphe (6004 ; la description de 6001 dit « en solo, sans mourir » — virgule absente)",
       len(g["sceaux"]) == 1 and "Prophétie" in g["sceaux"][0]["titre"] and "1 sceau(x)" in g["texte"], (g["sceaux"], g["texte"][:150]))

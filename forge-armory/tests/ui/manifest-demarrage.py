@@ -22,7 +22,7 @@ with sync_playwright() as p:
     message = lambda pg: pg.locator("[data-maj-auto-manifest]")
     appels = lambda pg: pg.evaluate("window.__manifest.appels")
     bouton = lambda pg: pg.get_by_role("button", name=re.compile("Charger le Manifest|Vérification de la version"))
-    attendre_fin = lambda pg: pg.wait_for_function("(() => { const e = document.querySelector('[data-actions-bloc] > span:last-child'); return e && e.innerText.includes('chargés') && !e.innerText.includes('non chargé'); })()", timeout=10000)
+    attendre_fin = lambda pg: pg.wait_for_function("(() => { const e = document.querySelector('[data-actions-bloc] > span:last-child'); return e && e.innerText.includes('chargé') && !e.innerText.includes('non chargé'); })()", timeout=10000)
     # ---------- A : français périmé, anglais jamais téléchargé ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "absent"}}); pg.wait_for_timeout(100)
     ok("pendant la vérification : le bouton affiche « Vérification de la version du Manifest… » et est grisé", "Vérification de la version" in bouton(pg).inner_text() and bouton(pg).is_disabled(), bouton(pg).inner_text())
