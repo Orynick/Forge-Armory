@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Database } from "sql.js";
 import { DestinyMembership } from "../lib/bungie/api";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
+import { SessionExpiree } from "../lib/bungie/oauth";   // ⚠️ AJOUT (12/12/2026, A5) : message d'erreur inventaire (session expirée)
+import { libelleColonne } from "../lib/manifest/colonnesArme";   // ⚠️ AJOUT (12/12/2026, A5) : numérotation des colonnes comme dans Détails
 import { obtenirDefinition } from "../lib/manifest/download";
 import { obtenirAntiChampion, obtenirElementArme, obtenirSource, type OptionSocket } from "../lib/manifest/doctrine";   // FR : AJOUT (02/12/2026, lot 4) - icônes/élément/champion/source de l'export infographique.
 import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";
@@ -49,6 +51,7 @@ function nomPerk(db: Database | null, hash: number): string {
 export default function Souhaits({ membership, db }: Props) {
   const [souhaits, setSouhaits] = useState<Souhait[]>(() => listerSouhaits());
   const [objets, setObjets] = useState<GearPiece[] | null>(null);
+  const [erreurInventaire, setErreurInventaire] = useState<string | null>(null);   // ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, affichée en haut de la liste
   const [nbColonnes, setNbColonnes] = useState(3);   // FR : ⚠️f CHANGÉ (02/12/2026, décision de l’utilisateur à l’aperçu) : 3 colonnes. / EN: 3 columns (user decision).   // FR : 2 par défaut, 3 à tester (décision à l'aperçu, spéc §6.2). / EN: 2 by default, 3 to test.
   const [message, setMessage] = useState<string | null>(null);
   // FR : AJOUT (02/12/2026, lot 3 partie 2, spec 6.3) - editeur des perks visees d'un souhait (un seul ouvert a la fois). / EN: one wish's perk editor open at a time.
@@ -73,9 +76,10 @@ export default function Souhaits({ membership, db }: Props) {
   useEffect(() => {
     let annule = false;
     if (!membership || !db) return;
+    setErreurInventaire(null);   // ⚠️ AJOUT (12/12/2026, A5)
     listerObjetsPossedes(membership, db)
       .then((res) => { if (!annule) setObjets(res.pieces); })
-      .catch(() => { if (!annule) setObjets([]); });
+      .catch((e) => { if (!annule) { setObjets([]); setErreurInventaire(e instanceof SessionExpiree ? "Votre session Bungie a expiré : reconnectez-vous, puis rouvrez Souhaits." : "Impossible de lire votre inventaire : les pastilles « possédé » ne sont pas à jour."); } });   // ⚠️ CHANGÉ (12/12/2026, A5) : l'erreur devient VISIBLE
     return () => { annule = true; };
   }, [membership, db]);
 
@@ -228,6 +232,9 @@ export default function Souhaits({ membership, db }: Props) {
         {message && <span style={{ fontSize: "0.78rem", color: "#b7b3a8" }}>{message}</span>}
       </div>
 
+      {/* ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, visible en haut de la liste */}
+      {erreurInventaire && <p data-erreur-inventaire-souhaits="" style={{ color: "#e0c080", fontSize: "0.85rem" }}>⚠️ {erreurInventaire}</p>}
+
       {souhaits.length === 0 && (
         <p style={{ fontSize: "0.85rem", color: "#b7b3a8" }}>
           Aucun souhait pour l'instant. Ouvrez la fiche Détails d'un modèle d'arme dans la Collection et utilisez « ★ Ajouter aux Souhaits ».
@@ -304,9 +311,9 @@ export default function Souhaits({ membership, db }: Props) {
                     {editionOuverte === souhait.id && (db ? (
                       <div data-editeur-perks='' style={{ display: 'grid', gap: '0.35rem', marginTop: '0.4rem' }}>
                         {obtenirOptionsToutesColonnes(db, souhait.hashArme, [], { toutesSources: true }).map((colonne) => (
-                          <label key={colonne.socketIndex} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: '#b7b3a8' }}>
-                            <span style={{ minWidth: '4.5rem', color: '#7d7a70' }}>Prise {colonne.socketIndex}</span>
-                            <select value={souhait.perksVisées[colonne.socketIndex] ?? ''} onChange={(e) => changerPerkVisee(souhait, colonne.socketIndex, e.target.value)} style={{ flex: 1, fontSize: '0.75rem', background: '#0d0f14', color: '#e8e6df', border: '1px solid #3a3f4b', borderRadius: 6, padding: '0.25rem 0.4rem' }}>
+                          <label key={colonne.socketIndex} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: '#b7b3a8', minWidth: 0 }}>   {/* ⚠️ CHANGÉ (12/12/2026, A5) : minWidth: 0 anti-débordement */}
+                            <span style={{ minWidth: '4.5rem', flexShrink: 0, color: '#7d7a70' }}>{libelleColonne(colonne)}</span>
+                            <select value={souhait.perksVisées[colonne.socketIndex] ?? ''} onChange={(e) => changerPerkVisee(souhait, colonne.socketIndex, e.target.value)} style={{ flex: 1, minWidth: 0, maxWidth: '100%', textOverflow: 'ellipsis', fontSize: '0.75rem', background: '#0d0f14', color: '#e8e6df', border: '1px solid #3a3f4b', borderRadius: 6, padding: '0.25rem 0.4rem' }}>   {/* ⚠️ CHANGÉ (12/12/2026, A5) : anti-débordement */}
                               <option value=''>— sans souhait —</option>
                               {colonne.options.map((o) => (
                                 <option key={o.hash} value={o.hash}>{o.nom}</option>
