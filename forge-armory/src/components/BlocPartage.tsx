@@ -75,7 +75,8 @@ export default function BlocPartage({ build, db, auteur = null, onVoirLoadouts, 
       {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - le <details>/cadre pilier-carte est remplacé par le composant BlocRepliable du pack v14 : encart à équerres, 4 états, un seul bloc actif à la fois (spec SPEC-ENCARTS-EQUERRES-2026-11-22 ; design : ENCARTS-BLOCS.md fait foi). Le titre est rendu PAR le composant ; le contenu ci-dessous est inchangé.
       EN: the old <details> card is replaced by the v14 pack BlocRepliable (bracket encart); content unchanged. */}
       <p style={{ fontSize: "0.75rem", color: "#b7b3a8", margin: "0 0 0.6rem" }}>
-        Enregistre le build affiché dans Mon Build parmi tes Load-outs, ou partage-le sans l'enregistrer.
+      {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement. */}
+        Enregistrez le build affiché dans Mon Build parmi vos Load-outs, ou partagez-le sans l'enregistrer.
       </p>
 
       <div data-sauvegarde="" style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", marginBottom: "0.4rem" }}>
@@ -96,7 +97,8 @@ export default function BlocPartage({ build, db, auteur = null, onVoirLoadouts, 
       {dernierEnregistre && (
         // FR : ⚠️ CHANGÉ (07/10/2026, v0.3.11) - le bouton texte « Ouvrir l'onglet Load-outs » est remplacé par le BOUTON STYLISÉ du sélecteur (« Load-outs »), à 28 px de haut (demande de l'utilisateur). Même libellé accessible. / EN: ⚠️ CHANGED - the text button is replaced by the stylised selector button, 28 px high.
         <div role="status" data-confirmation-sauvegarde="" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.3rem 0.7rem", fontSize: "0.75rem", color: "#7fd88f", margin: "0.4rem 0 0" }}>
-          <span>✅ « {dernierEnregistre} » est enregistré dans tes Load-outs.</span>
+          {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement. */}
+          <span>✅ « {dernierEnregistre} » est enregistré dans vos Load-outs.</span>
           {onVoirLoadouts && <BoutonVue vue="loadouts" libelle="Ouvrir l'onglet Load-outs" hauteur="28px" onClick={onVoirLoadouts} />}
         </div>
       )}
