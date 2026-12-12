@@ -41,3 +41,7 @@ tests/ui/_sortie/
 propositions/
 # FR : artefact du lanceur des fixtures (scripts/tester-avec-fixtures.mjs le réécrit à chaque exécution)
 scripts/_fixtures.bundle.mjs
+
+# FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0bis) - caches Python des scripts de tests/ui/, ne pas versionner
+# EN: Python caches of the tests/ui/ scripts, must not be committed
+__pycache__/

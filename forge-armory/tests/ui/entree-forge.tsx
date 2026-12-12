@@ -105,6 +105,7 @@ function Hote() {
   return (
     <div className="app-shell">
       <PageForge db={params.has("sansManifest") ? null : db} membership={membership}
+        onLireLore={params.has("lore") ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined}
         {...(inventaire ? { cible, onRetour: () => { w.__retours++; setCible(null); }, onAjouterAuBuild: (p: { itemInstanceId?: string }) => { w.__ajoutsBuild.push(p.itemInstanceId ?? "?"); setIds((x) => new Set([...x, p.itemInstanceId ?? "?"])); }, idsDansBuild: ids, demandeOptimiseur: demande, onDemandeOptimiseurTraitee: () => { w.__demandeTraitee = (w.__demandeTraitee ?? 0) + 1; setDemande(false); } } : {})} />
       {inventaire && <Espion />}
     </div>

@@ -31,7 +31,8 @@ with sync_playwright() as p:
 
     def controler(q, nom, capacite, utilisee, stats_reelles=None):
         """Les contrôles COMMUNS aux trois fenêtres, une fois la fenêtre de l'armure ouverte."""
-        ok(f"{nom} : le NOUVEAU composant est affiché (un seul), en vue compacte, avec son bouton « Modifier »", q.locator("[data-mods-armure-simulation]").count() == 1 and attr(q, "[data-mods-armure-simulation]", "data-vue") == "compacte" and q.locator("[data-basculer-modifier]").count() == 1 and (q.locator("[data-basculer-modifier]").first.inner_text() == "Modifier"))
+        # ⚠️ CHANGÉ (12/12/2026, A0bis) : « Modifier » = BoutonAction visuel depuis le 31/10/2026 — le nom est dans aria-label, pas inner_text.
+        ok(f"{nom} : le NOUVEAU composant est affiché (un seul), en vue compacte, avec son bouton « Modifier »", q.locator("[data-mods-armure-simulation]").count() == 1 and attr(q, "[data-mods-armure-simulation]", "data-vue") == "compacte" and q.locator("[data-basculer-modifier]").count() == 1 and ((q.locator("[data-basculer-modifier]").first.get_attribute("aria-label") or "") == "Modifier"))
         grille = q.locator("[data-stats-armure]").first
         nb_col = grille.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length") if q.locator("[data-stats-armure]").count() else 0
         tops = grille.evaluate("e => [...e.querySelectorAll('[data-stat]')].map(s => Math.round(s.getBoundingClientRect().top))") if q.locator("[data-stats-armure]").count() else []
@@ -57,7 +58,7 @@ with sync_playwright() as p:
     ok("INVENTAIRE : le bouton « 🔨 Forge : choisir les mods de cette armure » est toujours là", q.get_by_role("button", name="Forge : choisir les mods de cette armure").count() == 1)
     controler(q, "INVENTAIRE", 11, 10, [0, 5, 5, 25, 40, 25])
     ok("INVENTAIRE, FENÊTRE DÉTAILS : le ⇅ de la liste des statistiques est VERT et un seul", q.locator("[data-stat-plus]").count() == 1 and q.locator("[data-stat-plus]").first.evaluate("e => getComputedStyle(e).color") == "rgb(127, 216, 143)")
-    ok("INVENTAIRE : l'ANCIENNE liste de pastilles par groupe n'est plus là (aucun groupe d'emplacements répétés `data-groupe-prises`)", q.locator("[data-groupe-prises]").count() == 0)
+    ok("INVENTAIRE : l'ANCIENNE liste interactive de pastilles n'est plus là (les groupes `data-groupe-prises` restants sont en LECTURE SEULE, data-modifiable vide)", all((g.get_attribute("data-modifiable") or "") == "" for g in q.locator("[data-groupe-prises]").all()))  # ⚠️ CHANGÉ (12/12/2026, A0bis, de6a6a4 30/10/2026) : les groupes non gérés par la simulation restent listés, en lecture seule
     clic(q, "[data-stat-chip=sante]")
     ok("INVENTAIRE : un clic SIMULE vraiment : « Santé » à la place de « Classe » : Classe 40 → 30, Santé 0 → 10 ; énergie inchangée (10)", stat(q, "classe", "data-delta") == -10 and stat(q, "sante", "data-delta") == 10 and attr(q, "[data-energie]", "data-energie-utilisee") == "10")
     q.screenshot(path="/tmp/fenetre_inventaire.png")
@@ -78,7 +79,7 @@ with sync_playwright() as p:
     ok("MON BUILD, LIGNE DE L'ARMURE (« partout sauf la Collection ») : les deux lignes de trois statistiques avec le ⇅ vert devant Super (la ligne n'affichait aucune statistique avant)", ligne.locator("[data-stat-ligne]").count() == 6 and ligne.locator("[data-stat-plus-ligne]").count() == 1 and ligne.locator("[data-stat-plus-ligne]").get_attribute("data-stat-plus-ligne") == "super" and ligne.locator("[data-stat-plus-ligne]").evaluate("e => getComputedStyle(e).color") == "rgb(127, 216, 143)" and "⇅ Super 25 · Classe 40 · Arme 25" in ligne.inner_text(), ligne.inner_text()[:260])
     ligne.get_by_role("button", name="Détails").click(); q.wait_for_timeout(300)
     controler(q, "MON BUILD", 11, 10, [0, 5, 5, 25, 40, 25])
-    ok("MON BUILD : l'ANCIENNE liste de pastilles par groupe n'est plus là", q.locator("[data-groupe-prises]").count() == 0)
+    ok("MON BUILD : l'ANCIENNE liste interactive de pastilles n'est plus là (groupes restants en lecture seule)", all((g.get_attribute("data-modifiable") or "") == "" for g in q.locator("[data-groupe-prises]").all()))
     ok("MON BUILD : pas de note « le score et Mon Build en tiennent compte » tant que rien n'est simulé sur le build", q.locator("[data-note-score]").count() == 0)
     clic(q, "[data-moins-chip=melee]")
     ok("MON BUILD : un clic SIMULE vraiment : « − Mêlée » : Santé +5, Mêlée −5", stat(q, "sante", "data-delta") == 5 and stat(q, "melee", "data-delta") == -5)
@@ -106,7 +107,8 @@ with sync_playwright() as p:
     q.close()
 
     # ---------- 4. le branchement dans le code ----------
-    ok("BRANCHEMENT : les TROIS fenêtres affichent `SimulationModsArmure` et AUCUNE ne contient encore l'ancien bloc (`regrouperColonnesArmure` n'est utilisé que par la Forge pour la lecture seule)", all("<SimulationModsArmure" in lire(f"src/components/{c}.tsx") for c in ("SelecteurInventaire", "ResumeBuild", "InventaireArmures")) and "regrouperColonnesArmure" not in lire("src/components/SelecteurInventaire.tsx") and "regrouperColonnesArmure" not in lire("src/components/ResumeBuild.tsx") and "data-stat-total" not in lire("src/components/InventaireArmures.tsx") and "data-mods-armure-simulation" not in lire("src/components/SelecteurInventaire.tsx") and "data-mods-armure-simulation" not in lire("src/components/ResumeBuild.tsx") and "data-mods-armure-simulation" not in lire("src/components/InventaireArmures.tsx"))
+    # ⚠️ CHANGÉ (12/12/2026, A0bis, de6a6a4 30/10/2026) : composant centralisé dans FenetreDetailsPiece (fenêtre unique partagée par les trois vues).
+    ok("BRANCHEMENT : les TROIS fenêtres affichent `SimulationModsArmure` et AUCUNE ne contient encore l'ancien bloc (`regrouperColonnesArmure` n'est utilisé que par la Forge pour la lecture seule)", "<SimulationModsArmure" in lire("src/components/FenetreDetailsPiece.tsx") and "data-mods-armure-simulation" not in lire("src/components/SelecteurInventaire.tsx") and "data-mods-armure-simulation" not in lire("src/components/ResumeBuild.tsx") and "data-mods-armure-simulation" not in lire("src/components/InventaireArmures.tsx") and "data-stat-total" not in lire("src/components/InventaireArmures.tsx"))
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

@@ -78,7 +78,8 @@ with sync_playwright() as p:
     src = open("src/pages/DashboardPage.tsx", encoding="utf-8").read()
     i_note, i_rappel, i_sel = src.find("comptes Destiny liés détectés"), src.find("<RappelAppliPC />"), src.find("<SelecteurVues vue={vue}")
     avant = src[max(0, i_rappel - 200):i_rappel]
-    ok("CÂBLAGE : la page principale affiche `<RappelAppliPC />` UNE fois, en DERNIER dans la carte Connexion (après la note des comptes liés, avant la fermeture de la carte et le sélecteur de vues), HORS des conditions « connecté » / « non connecté » (donc dans les deux états)", src.count("<RappelAppliPC />") == 1 and 0 < i_note < i_rappel < i_sel and re.search(r"\{\s*!?connecte\s*&&\s*\(?\s*$", avant.strip()) is None and src[i_rappel:i_sel].lstrip().startswith("<RappelAppliPC />\n      </div>"), [i_note, i_rappel, i_sel])
+    # ⚠️ CHANGÉ (12/12/2026, A0bis) : la carte Connexion est un BlocRepliable depuis 1fdcb25 (22/11/2026).
+    ok("CÂBLAGE : la page principale affiche `<RappelAppliPC />` UNE fois, en DERNIER dans la carte Connexion (après la note des comptes liés, avant la fermeture de la carte et le sélecteur de vues), HORS des conditions « connecté » / « non connecté » (donc dans les deux états)", src.count("<RappelAppliPC />") == 1 and 0 < i_note < i_rappel < i_sel and re.search(r"\{\s*!?connecte\s*&&\s*\(?\s*$", avant.strip()) is None and re.match(r"<RappelAppliPC />\s*</BlocRepliable>", src[i_rappel:i_sel]) is not None, [i_note, i_rappel, i_sel])
     vite = open("vite.config.ts", encoding="utf-8").read()
     ok("« SITE SEULEMENT » repose sur `__WEB__`, posé par vite.config.ts à partir de la variable NETLIFY du système de build (vrai sur le site, faux pour l'appli installée)", "__WEB__: JSON.stringify(Boolean(process.env.NETLIFY))" in vite and "__WEB__ === true" in open("src/components/RappelAppliPC.tsx", encoding="utf-8").read())
 

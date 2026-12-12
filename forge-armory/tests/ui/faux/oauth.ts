@@ -8,3 +8,16 @@ export async function obtenirAccessTokenValide(): Promise<string> {
   if ((window as unknown as { __bungie?: { sessionExpiree?: boolean } }).__bungie?.sessionExpiree) throw new SessionExpiree();
   return "jeton-de-test";
 }
+// FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0bis) - `lireTokens` manquait : importé par `src/lib/proprietaire.ts` (et `dim/apiKey.ts`), le build des pages de test échouait. Jeton fixe de test, null si session expirée simulée. EN: lireTokens was missing (imported by src/lib/proprietaire.ts); fixed test token.
+export interface TokenSet {
+  access_token: string;
+  refresh_token?: string;
+  expires_at: number;
+  membership_id: string;
+}
+export function lireTokens(): TokenSet | null {
+  if ((window as unknown as { __bungie?: { sessionExpiree?: boolean } }).__bungie?.sessionExpiree) return null;
+  return { access_token: "jeton-de-test", expires_at: Date.now() + 3600e3, membership_id: "4611686918400000000" };
+}
+// FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0bis) - `estBureau` manquait aussi (importé par RappelAppliPC) : false dans un navigateur de test (site web). EN: estBureau was missing too; false in a test browser (website).
+export function estBureau(): boolean { return false; }

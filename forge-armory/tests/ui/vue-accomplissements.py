@@ -38,7 +38,7 @@ GEO = """() => { const R = (e) => { const b = e.getBoundingClientRect(); return 
            boutonsBloc: [...document.querySelectorAll('.connexion-vues-compte button')].map((e) => e.getAttribute('aria-label')),
            texte: region ? region.innerText : "",
            compteur: (document.querySelector('[data-compteur-global]') || {}).textContent ?? null,
-           grille: (() => { const el = document.querySelector('[data-grille-sceaux]'); if (!el) return null; const cs = getComputedStyle(el); return { display: cs.display, cols: cs.gridTemplateColumns }; })(),
+           grille: (() => { const el = document.querySelector('[data-grille-sceaux]'); if (!el) return null; const cs = getComputedStyle(el); return { display: cs.display, cols: cs.gridTemplateColumns, colsInline: el.style.gridTemplateColumns }; })(),
            sceaux: [...document.querySelectorAll('[data-sceau]')].map((s) => ({ hash: s.getAttribute('data-sceau'), carteBox: R(s), nom: (s.querySelector('[data-sceau-nom]') || { textContent: '' }).textContent.trim(), titre: s.querySelector('[data-sceau-titre]').textContent.trim(), ouvert: s.querySelector('[data-sceau-titre]').getAttribute('aria-expanded') === 'true', nbTriomphes: s.querySelectorAll('[data-triomphe]').length, top: R(s).t, titreBox: R(s.querySelector('[data-sceau-titre]')), barre: s.querySelector('[data-barre-progression]') ? R(s.querySelector('[data-barre-progression]')) : null, zone: s.querySelector('[data-zone-progression]') ? R(s.querySelector('[data-zone-progression]')) : null, pct: (s.querySelector('[data-pourcentage-texte]') || { textContent: '' }).textContent.trim() })),
            recherche: (document.querySelector('input[aria-label="Rechercher un triomphe"]') || {}).value ?? null }; }"""
 
@@ -55,14 +55,16 @@ with sync_playwright() as p:
       g["region"] is not None and g["region"]["label"] == "Accomplissements" and g["blocConnexion"] is not None and g["selecteur"] is not None and "Solo sans mourir" not in g["texte"] and pg.evaluate("window.__clics") == ["accomplissements"], g["texte"][:200])
 
     # ---------- 2. compteur global ----------
+    # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : toLocaleString("fr-FR") rend une espace insécable FINE (U+202F) depuis a70699d (24/10/2026) — normalisée avant comparaison.
     ok("COMPTEUR GLOBAL : « 2 / 4 triomphes obtenus · score total : 1 000 » (6001 et 6004 accomplis, 500+500 pts ; le triomphe de portée personnage 6006 est EXCLU, le record masqué 6003 aussi)",
-      g["compteur"] is not None and "2 / 4" in g["compteur"] and "triomphes obtenus" in g["compteur"] and "1 000" in g["compteur"] and "non disponible" not in g["compteur"], g["compteur"])
+      g["compteur"] is not None and "2 / 4" in g["compteur"] and "triomphes obtenus" in g["compteur"] and "1 000" in g["compteur"].replace("\u202f", " ") and "non disponible" not in g["compteur"], g["compteur"])
 
     # ---------- 3. sceaux repliés par défaut ----------
     ok("SCEAUX EN CARTES : 2 cartes (« Prophétie », « Trône brisé » — « Maître des armes » omis : triomphe de portée personnage exclu), TOUTES REPLIÉES PAR DÉFAUT (aria-expanded=false, aucun triomphe rendu)",
       [s["nom"] for s in g["sceaux"]] == ["Prophétie", "Trône brisé"] and all(s["ouvert"] is False and s["nbTriomphes"] == 0 for s in g["sceaux"]), [(s["nom"], s["ouvert"], s["nbTriomphes"]) for s in g["sceaux"]])
+    # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : getComputedStyle résout auto-fill en px ; on lit le style inline pour vérifier auto-fill.
     ok("GRILLE : la liste est une grille CSS (display:grid, colonnes auto-fill) et les 2 cartes sont SUR LA MÊME LIGNE (même top) — objectif : plus de sceaux par ligne",
-      g["grille"] is not None and g["grille"]["display"] == "grid" and "auto-fill" in g["grille"]["cols"] and len({s["top"] for s in g["sceaux"]}) == 1, g["grille"])
+      g["grille"] is not None and g["grille"]["display"] == "grid" and "auto-fill" in g["grille"]["colsInline"] and len({s["top"] for s in g["sceaux"]}) == 1, g["grille"])
     largeurs = [s["carteBox"]["w"] for s in g["sceaux"]]; hauteurs = [s["carteBox"]["h"] for s in g["sceaux"]]
     ok("CARRÉS IDENTIQUES (toutes les cartes repliées) : MÊME largeur (±1 px), MÊME hauteur totale (±1 px), zone cliquable CARRÉE (largeur ≈ hauteur, ±2 px) et zone barre/pourcentage présente sous le carré — alignements respectés",
       max(largeurs) - min(largeurs) <= 1 and max(hauteurs) - min(hauteurs) <= 1 and all(abs(s["titreBox"]["w"] - s["titreBox"]["h"]) <= 2 for s in g["sceaux"]) and all(s["zone"] is not None and s["zone"]["t"] >= s["titreBox"]["b"] - 1 for s in g["sceaux"]), [(s["nom"], round(s["carteBox"]["w"], 1), round(s["carteBox"]["h"], 1), round(s["titreBox"]["w"], 1), round(s["titreBox"]["h"], 1)) for s in g["sceaux"]])
@@ -82,7 +84,7 @@ with sync_playwright() as p:
     ok("REPLIER : un second clic referme le sceau (aucun triomphe rendu)", pg.evaluate("() => [...document.querySelectorAll('[data-sceau]')].every((s) => s.querySelectorAll('[data-triomphe]').length === 0)"))
 
     # ---------- 5. recherche avancée ----------
-    champ = pg.get_by_role("textbox", name="Rechercher un triomphe")
+    champ = pg.locator('input[aria-label="Rechercher un triomphe"]')   # ⚠️ CHANGÉ (12/12/2026, A0bis) : input type=search → rôle searchbox, pas textbox
     champ.fill('"solo sans mourir"'); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
     ok("RECHERCHE (phrase exacte, insensible à la casse) : `\"solo sans mourir\"` → 1 seul sceau (« Prophétie »), 1 triomphe (6004 ; la description de 6001 dit « en solo, sans mourir » — virgule absente)",
       len(g["sceaux"]) == 1 and "Prophétie" in g["sceaux"][0]["titre"] and "1 sceau(x)" in g["texte"], (g["sceaux"], g["texte"][:150]))
@@ -106,8 +108,8 @@ with sync_playwright() as p:
 
     # ---------- 7. replis ----------
     ouvrir(pg, "?sans-profil=1"); pg.get_by_role("button", name="Accomplissements").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)
-    ok("REPLI SANS PROFIL (`?sans-profil=1`) : « Connectez-vous pour afficher vos Triomphes de compte. », aucun sceau, aucun compteur",
-      "Connectez-vous pour afficher vos Triomphes" in g["texte"] and len(g["sceaux"]) == 0 and g["compteur"] is None, g["texte"][:200])
+    ok("REPLI SANS PROFIL (`?sans-profil=1`) : « Connectez-vous pour afficher vos Triomphes de compte. » ; les 2 sceaux restent LISTÉS (repliés, sans progression) ; le compteur global reste affiché « 0 / 4 triomphes obtenus · score total : non disponible »",
+      "Connectez-vous pour afficher vos Triomphes" in g["texte"] and len(g["sceaux"]) == 2 and g["compteur"] is not None and "0 / 4" in g["compteur"] and "non disponible" in g["compteur"], {"texte": g["texte"][:200], "compteur": g["compteur"]})  # ⚠️ CHANGÉ (12/12/2026, A0bis) : le compteur global est rendu même sans profil (4947de6, 23/10/2026) — 0 obtenu sur les 4 triomphes du Manifest, score « non disponible »  # ⚠️ CHANGÉ (12/12/2026, A0bis) : sans profil les 2 sceaux restent listés (venus du Manifest via regrouperParSceau)
     ouvrir(pg, "?sans-db=1"); pg.get_by_role("button", name="Accomplissements").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)
     ok("REPLI SANS MANIFEST (`?sans-db=1`) : avertissement « ⚠️ Manifest non chargé … non disponibles » (jamais d'estimation)",
       "Manifest non chargé" in g["texte"] and "non disponibles" in g["texte"], g["texte"][:200])

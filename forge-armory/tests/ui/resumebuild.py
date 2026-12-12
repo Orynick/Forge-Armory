@@ -48,7 +48,8 @@ with sync_playwright() as p:
     ok("ÉQUIPER une arme SANS simulation : la confirmation d'avant, sans avertissement de simulation", "Équiper \"Fusil d'essai\"" in m2 and "SIMULÉS" not in m2 and "simul" not in m2.lower(), m2)
     pg.get_by_role("button", name="Équiper le build en jeu").click(); pg.wait_for_timeout(200)
     m3 = messages[-1]
-    ok("ÉQUIPER TOUT LE BUILD : la confirmation compte les armes simulées (1 arme a des perks SIMULÉS, non appliqués en jeu)", "1 arme de ce build a des perks SIMULÉS" in m3 and "PAS appliqués en jeu" in m3, m3)
+    # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : formulation depuis b731c48 (23/10/2026, draft-mod-armures) : « Ce build contient 1 arme avec des perks SIMULÉS… ».
+    ok("ÉQUIPER TOUT LE BUILD : la confirmation compte les armes simulées (1 arme a des perks SIMULÉS, non appliqués en jeu)", "Ce build contient 1 arme avec des perks SIMULÉS" in m3 and "PAS appliqués en jeu" in m3, m3)
     ok("les trois confirmations ont été REFUSÉES par le test : aucune action réelle chez Bungie (aucun appel réseau vers l'API)", len(messages) == 3)
     # ---------- v0.4.12 : une armure SANS identifiant d'exemplaire n'a aucun bouton Forge (elle n'a pas de roll à choisir) ----------
     ps = b.new_page(viewport={"width": 1280, "height": 1000}); ps.on("pageerror", lambda e: erreurs.append(str(e)))

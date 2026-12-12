@@ -18,7 +18,7 @@ with sync_playwright() as p:
     def compte(texte):          # nombre de lignes affichées dans la page pour ce nom exact (le bandeau « Aller à » n'est pas une ligne d'inventaire)
         return pg.evaluate("t => [...document.querySelectorAll('span,strong,div,li,a')].filter(e=>e.children.length===0 && e.textContent.trim()===t && !e.closest('[data-bandeau-aller-a]')).length", texte)
     bandeau = lambda: pg.locator("[data-bandeau-aller-a]")
-    def haut_du_bloc(): return pg.evaluate("document.querySelector('section[data-bloc-repliable="inventaire"]').getBoundingClientRect().top")
+    def haut_du_bloc(): return pg.evaluate("document.querySelector('section[data-bloc-repliable=\"inventaire\"]').getBoundingClientRect().top")
     # ---------- 1. « Aller à » AVANT d'avoir chargé l'inventaire ----------
     ouvrir()
     pg.locator("[data-test=aller-A]").click(); pg.wait_for_timeout(900)
