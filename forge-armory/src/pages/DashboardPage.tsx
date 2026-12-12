@@ -11,7 +11,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Database } from "sql.js";
 import { evaluerBuild } from "../lib/scoring/pillars";
 // FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - lien Forge → score : les simulations de la Forge (magasin partagé) sont appliquées au build pour le SCORE et l'affichage de Mon Build ; le build réel (enregistrement, partage, équipement en jeu) n'est jamais modifié. / EN: Forge → score link: simulations applied to the build for scoring and display only.
-import { useSimulations } from "../lib/forge/storeSimulations";
+import { useSimulations, mettreAJourSimulations } from "../lib/forge/storeSimulations";
+// FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - SIMULATIONS_VIDES / type Simulations pour « Revenir au réel ». / EN: for "back to real".
+import { SIMULATIONS_VIDES, type Simulations } from "../lib/forge/simulation";
 import { appliquerSimulations, pieceReelle, nbArmesSimulees, nbArmuresSimulees, nbArmuresRejetees } from "../lib/forge/appliquerSimulation";
 import { comparerScores } from "../lib/forge/scoreSimule";   // ⚠️ AJOUT (27/10/2026)
 import ComparaisonScore from "../components/ComparaisonScore";   // ⚠️ AJOUT (27/10/2026)
@@ -247,6 +249,10 @@ export default function DashboardPage() {
   const [cibleForge, setCibleForge] = useState<CibleForge | null>(null);
   // FR : ⚠️ AJOUT (29/10/2026, demande de l'utilisateur) - le bouton « Optimiseur » de Mon Build ouvre la Forge directement sur l'optimiseur ; la demande est remise à faux dès que la Forge l'a prise en compte (elle ne se rejoue pas à la prochaine visite). / EN: ⚠️ ADDED - My Build's "Optimizer" button opens the Forge on the optimizer.
   const [demandeOptimiseur, setDemandeOptimiseur] = useState(false);
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - demande « Voir les simulations » envoyée à la Forge (bascule de vue + filtre « seulement simulées ») ; `demande` (nombre) sert de déclencheur. / EN: "see simulations" request sent to the Forge.
+  const [demandeVoirSimulations, setDemandeVoirSimulations] = useState<{ objet: "armes" | "armures"; demande: number } | null>(null);
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Revenir au réel » : mémorise les simulations d'avant effacement pour le bouton « Annuler » (10 s). / EN: remembers the pre-clear simulations for "Undo".
+  const [retourReel, setRetourReel] = useState<{ avant: Simulations; vide: Simulations } | null>(null);
   function ouvrirOptimiseur() {
     setCibleForge(null);
     setDemandeOptimiseur(true);
@@ -261,6 +267,28 @@ export default function DashboardPage() {
     setVue(cibleForge?.origine ?? "analyseur");
     setCibleForge(null);
   }
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Voir les simulations » : ouvre la Forge sur la partie qui contient des simulations (les armes d'abord). / EN: opens the Forge on the part that has simulations (weapons first).
+  function voirSimulations() {
+    setVue("forge");
+    setDemandeVoirSimulations({ objet: nbSimulees > 0 ? "armes" : "armures", demande: Date.now() });
+  }
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Revenir au réel » : efface perks et mods simulés par le magasin existant (aucune nouvelle clé de stockage) ; « Annuler » les remet. / EN: clears simulated perks/mods via the existing store only; "Undo" restores them.
+  function revenirAuReel() {
+    const vide = SIMULATIONS_VIDES();
+    const avant = simulations;
+    mettreAJourSimulations(() => vide);
+    setRetourReel({ avant, vide });
+  }
+  function annulerRetourReel() {
+    if (retourReel) mettreAJourSimulations(() => retourReel.avant);
+    setRetourReel(null);
+  }
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - le message « Simulations effacées. Annuler » disparaît après 10 s (nettoyé au démontage). / EN: the undo message disappears after 10 s.
+  useEffect(() => {
+    if (retourReel === null) return;
+    const minuteur = setTimeout(() => setRetourReel(null), 10000);
+    return () => clearTimeout(minuteur);
+  }, [retourReel]);
   // FR : ⚠️ AJOUT (21/10/2026, Legendarium étape 5) - LIEN PROFOND fiche Détails → Legendarium (spécification §6, piste (a) retenue : bascule de vue interne avec état en mémoire, PAS de route React Router, aucune persistance). `cibleLegendarium` mémorise la page cible (forme `item:<hashObjet>`, résolue par `trouverPage` côté Bibliotheque) et la provenance (bouton de retour vers l'objet). Les vues d'origine restent MONTÉES (cachées) : le retour retrouve tout tel quel.
   const [cibleLegendarium, setCibleLegendarium] = useState<{ pageId: string; provenance: ProvenanceObjet } | null>(null);
   function ouvrirLoreDepuisObjet(itemHash: number, nomObjet: string) {
@@ -607,7 +635,7 @@ export default function DashboardPage() {
       {/* FR : ⚠️ CHANGÉ (06/10/2026, v0.3.5) - NOUVEAUX BOUTONS (fournis par l'utilisateur) et troisième vue « Load-outs » : voir components/SelecteurVues.tsx. / EN: ⚠️ CHANGED - NEW BUTTONS and a third view. */}
       <SelecteurVues vue={vue} onChanger={setVue} />
 
-      {vue === "forge" && <PageForge db={db} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}
+      {vue === "forge" && <PageForge db={db} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} demandeVoirSimulations={demandeVoirSimulations ?? undefined} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}
       {vue === "bibliotheque" && <Bibliotheque db={db} pageCible={cibleLegendarium?.pageId} provenance={cibleLegendarium?.provenance} onRetourObjet={cibleLegendarium ? retourDepuisLegendarium : undefined} />}   {/* ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : lien profond fiche Détails → page de Lore + retour vers l'objet */}
 
       {/* FR : ⚠️ AJOUT (06/10/2026, v0.3.5) - vue « Load-outs » : le MÊME panneau que le tiroir, en pleine page (mode « page »). Le tiroir, lui, est masqué avec la vue Build Analyzer (qui reste montée) : les deux se tiennent
@@ -852,6 +880,17 @@ export default function DashboardPage() {
             ⚠️ {nbArmuresRejetes} armure{nbArmuresRejetes > 1 ? "s" : ""} : simulation ignorée par le score (dépasse l'énergie)
           </div>
         )}
+        {/* FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - pastille « Voir les simulations » / « Revenir au réel » quand une simulation est active ; à sa place, le message « Annuler » tant que rien n'a été resimulé après « Revenir au réel ». / EN: simulation pill, replaced by the undo message after "back to real". */}
+        {retourReel !== null && simulations === retourReel.vide ? (
+          <div data-annuler-retour-reel="">
+            Simulations effacées. <button type="button" onClick={annulerRetourReel}>Annuler</button>
+          </div>
+        ) : simulationActive ? (
+          <div data-pastille-simulation="" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+            <button type="button" data-voir-simulations="" onClick={voirSimulations}>Voir les simulations</button>
+            <button type="button" data-revenir-au-reel="" title="Efface les perks et mods simulés dans la Forge. Les ajustements de stats (boutons −/+) ne sont pas touchés." onClick={revenirAuReel}>Revenir au réel</button>
+          </div>
+        ) : null}
         <div
           title={
             resultat.completion.manquants.length > 0
