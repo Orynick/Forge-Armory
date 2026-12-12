@@ -3,9 +3,10 @@
 #   2. `tsc -b` (compilateur strict, zéro erreur tolérée)
 #   3. `npm run build` (build strict complet : tsc -b && vite build)
 #   4. `npm run test:logique` (les 63 suites de tests/logique/, 1293 contrôles)
-# Les tests d'interface Playwright (tests/ui/*.py) NE tournent PAS ici :
-# ils ont besoin d'un navigateur et d'un vrai environnement (voir DEVLOG,
-# entrées du 21/10/2026). Ils restent à rejouer manuellement.
+# Les tests d'interface Playwright (tests/ui/*.py) NE tournent PAS tous ici :
+# seuls les 5 parcours (job `interface`, ⚠️ AJOUT 12/12/2026, ergonomie lot A,
+# A12) y tournent, sans écran, avec les faux modules. Les autres restent à
+# rejouer via la porte `tests-interface` de release.yml (voir PORTE-RELEASE.txt).
 # EN: CI for Forge Armory — on every push and pull request: install, strict
 # typecheck, strict build, and the whole logic test battery. Playwright UI
 # tests are NOT run here (they need a browser); they stay manual.
@@ -45,3 +46,40 @@ jobs:
 
       - name: npm run test:logique (toutes les suites de tests/logique)
         run: npm run test:logique
+
+  # FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) - job `interface` : les 5 parcours
+  # d'interface (tests/ui/parcours-*.py) à chaque envoi sur GitHub, sans écran, avec les
+  # faux modules (tests/ui/faux/). Mêmes étapes d'installation que le job logique + Python/Playwright.
+  # EN: the 5 interface parcours on every push/PR, headless, with the fake modules.
+  interface:
+    name: 5 parcours d'interface (Playwright, faux modules)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: forge-armory
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+          cache-dependency-path: forge-armory/package-lock.json
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Playwright + Chromium
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: 5 parcours d'interface
+        run: node tests/lancer-interface.mjs parcours-connexion,parcours-arme,parcours-perks,parcours-enregistrer,parcours-equiper

@@ -1,0 +1,60 @@
+// FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) - page COMMUNE des 5 parcours d'interface (spec §A12), paramétrée par l'adresse :
+//   ?parcours=connexion|enregistrer → l'appli complète (`DashboardPage` dans `BlocsRepliablesProvider`, comme App.tsx) avec les faux modules ; `?deconnecte=1` → session expirée simulée ;
+//   ?parcours=arme|perks|equiper → la Forge seule (`PageForge`) avec le faux Manifest sql.js (`creerFausseDb`) : filtres perks, colonnes de perks de la fenêtre Détails et bouton « Appliquer en jeu » y ont besoin (le DashboardPage de test n'a pas de Manifest sql.js).
+//   `window.__simulerPerk` : écrit la simulation d'une perk de « w1 » par le MÊME magasin que le clic dans Détails (`mettreAJourSimulations`) ; `window.__sims` : sonde du magasin (composant `SondeSims`).
+// EN: common page of the 5 interface parcours, parameterized by URL.
+import { createRoot } from "react-dom/client";
+import DashboardPage from "../../src/pages/DashboardPage";
+import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : comme dans App.tsx — DashboardPage consomme lui-même useBlocRepliable, le provider doit l'englober.
+import PageForge from "../../src/components/PageForge";
+import SelecteurInventaire from "../../src/components/SelecteurInventaire";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : pour le parcours equiper — SelecteurInventaire passe db + membership à la fenêtre Détails (bouton « Appliquer en jeu » a besoin des deux) ; la Forge (InventaireArmes) ne forward pas membership.
+import { installerFauxBungie } from "./faux/bungie";
+import { mettreAJourSimulations, useSimulations } from "../../src/lib/forge/storeSimulations";
+import { creerFausseDb, manifestArmesDeTest, ajouterArmeRevisionAPaliers } from "../logique/fixtures/fauxManifest";
+import type { Simulations } from "../../src/lib/forge/simulation";
+
+const params = new URLSearchParams(location.search);
+const parcours = params.get("parcours") ?? "connexion";
+const w = window as unknown as { __pret: boolean; __bungie: { sessionExpiree: boolean }; __piecesForge?: unknown[]; __simulerPerk?: () => void; __sims?: Simulations };
+installerFauxBungie();
+if (params.has("deconnecte")) w.__bungie.sessionExpiree = true;
+
+const base = { stats: {}, isExotic: false, rarete: "Légendaire", icone: "" };
+w.__piecesForge = [
+  { ...base, itemHash: 5010, itemInstanceId: "w1", nom: "Fusil à paliers", slot: "energie", typeArme: "Fusil à impulsion", origine: "titan", equipe: true, perkHashes: [6901, 6912, 6921, 6931], perksParColonne: [{ socketIndex: 1, hash: 6901 }, { socketIndex: 2, hash: 6912 }, { socketIndex: 3, hash: 6921 }, { socketIndex: 4, hash: 6931 }] },
+  { ...base, itemHash: 5001, itemInstanceId: "w2", nom: "Fusil d'essai", slot: "cinetique", typeArme: "Fusil automatique", origine: "coffre", perkHashes: [7201, 7212] },
+];
+w.__simulerPerk = () => mettreAJourSimulations((s) => ({ ...s, armes: { ...s.armes, w1: { ...(s.armes["w1"] ?? {}), 1: { choisi: 6903, effectif: 6904 } } } }));
+
+function SondeSims() {
+  w.__sims = useSimulations();
+  return null;
+}
+
+if (parcours === "equiper") {
+  const defs = manifestArmesDeTest();
+  ajouterArmeRevisionAPaliers(defs);
+  const { db } = creerFausseDb(defs);
+  createRoot(document.getElementById("racine")!).render(
+    <BlocsRepliablesProvider>
+      <div className="app-shell">
+        <SelecteurInventaire membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} db={db} />
+        <SondeSims />
+      </div>
+    </BlocsRepliablesProvider>
+  );
+} else if (parcours === "arme" || parcours === "perks") {
+  const defs = manifestArmesDeTest();
+  ajouterArmeRevisionAPaliers(defs);
+  const { db } = creerFausseDb(defs);
+  const membership = { membershipId: "1", membershipType: 3, displayName: "Test#1234" };
+  createRoot(document.getElementById("racine")!).render(
+    <div className="app-shell">
+      <PageForge db={db} membership={membership} />
+      <SondeSims />
+    </div>
+  );
+} else {
+  createRoot(document.getElementById("racine")!).render(<BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider>);
+}
+w.__pret = true;
