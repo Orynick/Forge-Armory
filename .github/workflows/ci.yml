@@ -45,3 +45,40 @@ jobs:
 
       - name: npm run test:logique (toutes les suites de tests/logique)
         run: npm run test:logique
+
+  # FR : ⚠️ TEMPORAIRE (12/12/2026, A0ter) - job d'essai pour prouver dans la PR #78 que le nouveau
+  # contrôle de forge-inventaire.py échoue sans la correction et passe avec (précédent A0.4).
+  # Retiré par le dernier commit de la PR. EN: TEMPORARY trial job, removed by the PR's last commit.
+  tests-interface-essai:
+    name: Essai UI (temporaire, A0ter) - forge-inventaire
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: forge-armory
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+          cache-dependency-path: forge-armory/package-lock.json
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Playwright et bibliothèques des scripts UI (pip)
+        run: pip install playwright pillow numpy opencv-python-headless scipy scikit-image
+
+      - name: Chromium de Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: Test d'interface forge-inventaire
+        run: node tests/lancer-interface.mjs forge-inventaire
