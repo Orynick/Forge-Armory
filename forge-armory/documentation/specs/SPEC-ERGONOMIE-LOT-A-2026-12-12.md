@@ -2,7 +2,7 @@
 
 **Date :** 2026-12-12
 **Statut :** brouillon → validée (Ory verrouille les décisions) — ce document fait foi une fois validée ; toute divergence doit être signalée **avant** codage.
-**Branches prévues :** une branche et une PR par sous-lot, toujours partie d'un `main` à jour : `draft-ergo-a0-filet`, `draft-ergo-a1-vouvoiement`, … `draft-ergo-a12-parcours` (noms exacts en §2). Aucun code tant que la spec n'est pas validée (Article VI).
+**Branches :** branche d'intégration `draft-ergonomie` (créée le 12/12/2026 depuis `main` après la fusion de A0 et A0bis). Chaque sous-lot à partir de A1 a sa branche (`draft-ergo-a1-vouvoiement`, …, noms exacts en §2), **partie de `draft-ergonomie` à jour**, et sa PR **vers `draft-ergonomie`**. Une seule PR finale `draft-ergonomie` → `main` à la fin du lot, après la recette (A-TESTER) d'Ory. Aucun code tant que la spec n'est pas validée (Article VI).
 **Version de l'appli à la rédaction :** 0.8.0 (commit `43067c8` de `main`, 10/12/2026)
 **Version visée :** 0.9.0 (proposée ; la validation de cette spec la confirme). Justification à écrire dans le DEVLOG à la livraison : changements visibles sur tout le site et le `.exe`, plus une nouvelle porte de CI.
 **Codeur :** Vibe (Mistral Large 4). **Relecture et recette :** Ory.
@@ -12,7 +12,7 @@
 
 ## 0. Mode d'emploi pour le codeur (à lire en premier)
 
-1. **Ordre imposé.** Les sous-lots se codent et se fusionnent **dans l'ordre A0 → A0bis → A1 → … → A12**. Chaque sous-lot = une branche = une PR, fusionnée avant d'ouvrir la suivante. Ne jamais mélanger deux sous-lots dans une PR.
+1. **Ordre imposé.** Les sous-lots se codent et se fusionnent **dans l'ordre A0 → A0bis → A1 → … → A12** (A0 et A0bis sont dans `main` depuis le 12/12/2026). Chaque sous-lot = une branche partie de `draft-ergonomie` = une PR vers `draft-ergonomie`, fusionnée avant d'ouvrir la suivante. Ne jamais mélanger deux sous-lots dans une PR. Si `main` reçoit d'autres changements pendant le lot, les ramener dans `draft-ergonomie` par une PR « Mise à jour depuis main » séparée, jamais au milieu d'un sous-lot.
 2. **Les numéros de ligne sont indicatifs** (état du commit `43067c8`). Retrouvez chaque point par le **texte cité**, pas par le numéro. Si un texte cité est introuvable ou différent, **arrêtez-vous et signalez-le dans la PR** : ne devinez pas.
 3. **Texte exact.** Toutes les phrases entre guillemets « … » ou dans des blocs de code sont à reprendre **au caractère près** (accents, espaces insécables avant « : ; ? ! » non exigées — utilisez une espace normale comme le reste de l'appli, apostrophe droite `'` comme le reste du code).
 4. **Hors périmètre = interdit.** Un fichier qui n'est pas listé dans le sous-lot ne se touche pas. Si c'est indispensable, justifiez-le par écrit dans la PR (Article V).
@@ -477,7 +477,7 @@ Global
 - [ ] Diff vs `main` limité au périmètre du sous-lot (Article V) ; liste des fichiers modifiés dans la description de la PR
 - [ ] Captures avant/après des écrans concernés jointes à la PR (A3, A5, A6, A7, A8, A11)
 - [ ] Validation utilisateur : X/28 (à consigner dans le DEVLOG)
-- [ ] Entrée DEVLOG rédigée ; ligne de `documentation/specs/INDEX.md` mise à jour ; version 0.9.0 dans `package.json` à la dernière PR
+- [ ] Entrée DEVLOG rédigée ; ligne de `documentation/specs/INDEX.md` mise à jour ; version 0.9.0 dans `package.json` dans la PR finale `draft-ergonomie` → `main`
 
 ## 8. Risques et points d'attention
 
