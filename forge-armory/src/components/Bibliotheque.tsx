@@ -5,6 +5,7 @@
 
 import { Database } from "sql.js";
 import { useEffect, useMemo, useState } from "react";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { SECTIONS, categoriesDeLegendes, livresDeSection, ordrePages, rechercherPages, trouverPage } from "../lib/legendarium/modele";
 import type { DiagnosticLore } from "../lib/legendarium/modele";   // ⚠️ AJOUT (21/10/2026, suite 8) : type du diagnostic dev des Lores (bouton « Lire le Lore » absent)
 import type { ResultatRechercheLore } from "../lib/legendarium/modele";
@@ -47,11 +48,14 @@ export function BandeauLegendarium({ motCle, onChangerMotCle, dbPresent, nbResul
         </label>
         {motCle.trim() !== "" && <span style={{ fontSize: "0.8rem", color: "#7d7a70" }}>{nbResultats} résultat(s)</span>}
       </div>
-      <p style={{ margin: "0.4rem 0 0.6rem", fontSize: "0.8rem", color: dbPresent ? "#7fd88f" : "#e0c080" }}>
-        {dbPresent
-          ? "✅ Manifest chargé : le Legendarium aura tout ce qu'il lui faut."
-          : "⚠️ Manifest pas encore chargé. Chargez-le depuis Build Analyzer, dans le bloc « Recherche dans le Manifest »."}
-      </p>
+      {dbPresent ? (
+        <p style={{ margin: "0.4rem 0 0.6rem", fontSize: "0.8rem", color: "#7fd88f" }}>
+          ✅ Manifest chargé : le Legendarium aura tout ce qu'il lui faut.
+        </p>
+      ) : (
+        // ⚠️ CHANGÉ (12/12/2026, A3.4) : « ⚠️ Manifest pas encore chargé. Chargez-le… » → message de prérequis AVEC bouton « Charger les données du jeu ».
+        <MessagePrerequis manifestManquant quoi="lire le Legendarium" />
+      )}
     </header>
   );
 }

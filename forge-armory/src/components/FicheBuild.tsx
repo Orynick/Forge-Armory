@@ -10,6 +10,7 @@
 import { ReactNode, useRef } from "react";
 import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
 import { ElementFiche, FicheBuild as DonneesFiche, PieceFiche } from "../lib/loadouts/fiche";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { FILTRE_STASE_VERS_FILOBSCUR } from "../data/teinteIconesDoctrine";   // ⚠️ AJOUT (12/10/2026, v0.4.1)
 import BarrePartage from "./BarrePartage";
 import Filigrane from "./Filigrane";
@@ -227,9 +228,8 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
 
         <Titre>Doctrine</Titre>
         {!fiche.manifestDisponible ? (
-          <p style={{ fontSize: "0.75rem", color: GRIS, margin: 0 }}>
-            Chargez le Manifest pour afficher les noms de la doctrine.
-          </p>
+          // ⚠️ CHANGÉ (12/12/2026, A3.4) : condition inchangée, message de prérequis avec bouton
+          <MessagePrerequis manifestManquant quoi="afficher les noms de la Doctrine" style={{ margin: 0 }} />
         ) : (
           <>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", gap: "0.4rem" }}>

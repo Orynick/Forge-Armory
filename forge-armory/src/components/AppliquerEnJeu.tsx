@@ -134,7 +134,8 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
       {appli && (
         <Modale titre="Appliquer en jeu" onFermer={() => setAppli(null)} largeur={560}>
           <p style={{ margin: "0 0 0.4rem", fontSize: "0.85rem" }}><strong>{piece.nom ?? `Armure ${piece.itemHash}`}</strong> — {LIEUX[piece.origine ?? ""] ?? "lieu inconnu"}{piece.equipe ? " · équipée" : ""}</p>
-          <p style={{ margin: "0 0 0.6rem", fontSize: "0.78rem", color: "#e0a080" }}>⚠️ Ces changements s'appliquent à ton compte Destiny 2, pas seulement à l'appli. Chaque prise est écrite l'une après l'autre ; l'écriture s'arrête au premier refus du jeu.</p>
+          {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement. */}
+          <p style={{ margin: "0 0 0.6rem", fontSize: "0.78rem", color: "#e0a080" }}>⚠️ Ces changements s'appliquent à votre compte Destiny 2, pas seulement à l'appli. Chaque prise est écrite l'une après l'autre ; l'écriture s'arrête au premier refus du jeu.</p>
           <ul data-ecarts-en-jeu="" style={{ listStyle: "none", padding: 0, margin: "0 0 0.6rem", display: "grid", gap: "0.3rem" }}>
             {appli.ecarts.map((e, i) => (
               <li key={e.socketIndex} data-etat-prise={appli.etats[i]} style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.8rem", padding: "0.25rem 0.4rem", background: "#0d0f14", border: "1px solid #3a3f4b", borderRadius: 6 }}>
