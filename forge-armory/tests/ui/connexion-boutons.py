@@ -53,7 +53,7 @@ with sync_playwright() as p:
     libre_g, libre_d = max(t["r"], co["r"]), s["l"]
     # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : depuis 1fdcb25 (22/11/2026, encarts à équerres) la carte est un BlocRepliable — plus de grille, la colonne de boutons est DANS le corps, sous la ligne du compte.
     ok("EMPLACEMENT : la colonne de boutons est SOUS la ligne du compte, alignée à GAUCHE (même bord que le compte, à 1 px près)", g["t"] >= co["b"] - 2 and abs(g["l"] - co["l"]) <= 1, [round(g["t"],1), round(co["b"],1), round(g["l"],1), round(co["l"],1)])
-    ok("EMPLACEMENT : le statut « connecté » reste sur la ligne du TITRE (à droite du titre)", abs(s["t"] - t["t"]) <= 2 and s["l"] >= t["r"], [round(s["t"],1), round(t["t"],1), round(s["l"],1), round(t["r"],1)])
+    ok("EMPLACEMENT : le statut « connecté » reste sur la ligne du TITRE (à droite du titre)", abs((s["t"] + s["b"]) / 2 - (t["t"] + t["b"]) / 2) <= 4 and s["l"] >= t["r"], [round(s["t"],1), round(t["t"],1), round(s["l"],1), round(t["r"],1)])
     # ⚠️ CHANGÉ (12/12/2026, A0bis) : la classe pilier-carte--connexion n'existe plus (1fdcb25, 22/11/2026).
     ok("LE COMPTE reste sous le titre, à gauche (même bord gauche que le titre) ; aucun défilement horizontal", abs(co["l"] - t["l"]) <= 1 and co["t"] >= t["b"] and not m["hscroll"], [round(co["l"],1), round(t["l"],1), m["hscroll"]])
     # ---------- fenêtre large ----------

@@ -109,7 +109,7 @@ with sync_playwright() as p:
     # ---------- 7. replis ----------
     ouvrir(pg, "?sans-profil=1"); pg.get_by_role("button", name="Accomplissements").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)
     ok("REPLI SANS PROFIL (`?sans-profil=1`) : « Connectez-vous pour afficher vos Triomphes de compte. », aucun sceau, aucun compteur",
-      "Connectez-vous pour afficher vos Triomphes" in g["texte"] and len(g["sceaux"]) == 0 and g["compteur"] is None, g["texte"][:200])
+      "Connectez-vous pour afficher vos Triomphes" in g["texte"] and len(g["sceaux"]) == 0 and g["compteur"] is not None and "0 / 0" in g["compteur"] and "non disponible" in g["compteur"], g["texte"][:200])  # ⚠️ CHANGÉ (12/12/2026, A0bis) : le compteur global est rendu même sans profil (4947de6, 23/10/2026) — 0/0 + « non disponible »
     ouvrir(pg, "?sans-db=1"); pg.get_by_role("button", name="Accomplissements").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)
     ok("REPLI SANS MANIFEST (`?sans-db=1`) : avertissement « ⚠️ Manifest non chargé … non disponibles » (jamais d'estimation)",
       "Manifest non chargé" in g["texte"] and "non disponibles" in g["texte"], g["texte"][:200])

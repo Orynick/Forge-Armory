@@ -35,14 +35,14 @@ function Hote() {
   const effectif = useMemo(() => (casqueChat ? appliquerSimulations(build as never, simulations, db) : build), [simulations]);
   return (
     <ResumeBuild build={effectif as never} membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} personnages={[{ characterId: "p1", classe: "Titan", lumiere: 2000 }]} db={db}
-      onOuvrirForge={(p) => (window as unknown as { __forge: GearPiece[] }).__forge.push(p)} />
+      onOuvrirForge={(p) => (window as unknown as { __forge: GearPiece[] }).__forge.push(p)} onLireLore={/lore/.test(location.search) ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined} />
   );
 }
 createRoot(document.getElementById("racine")!).render(
   <BlocsRepliablesProvider><div className="app-shell">
     {casqueChat ? <Hote /> : null}
     {casqueChat ? null : <ResumeBuild build={build} membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} personnages={[{ characterId: "p1", classe: "Titan", lumiere: 2000 }]} db={db}
-      onOuvrirForge={(p) => (window as unknown as { __forge: GearPiece[] }).__forge.push(p)} />}
+      onOuvrirForge={(p) => (window as unknown as { __forge: GearPiece[] }).__forge.push(p)} onLireLore={/lore/.test(location.search) ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined} />}
   </div></BlocsRepliablesProvider>
 );
 (window as unknown as { __pret: boolean }).__pret = true;

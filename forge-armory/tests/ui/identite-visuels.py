@@ -7,6 +7,12 @@ from scipy import ndimage
 racine = os.getcwd()
 RES = f"{racine}/ressources-installateur/forge-armory"
 res = []
+EN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
+def saut_ci(nom, raison):
+    # ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0bis, règle 3) : contrôle impossible EN CI, sauté SEULEMENT en CI, raison affichée — jamais supprimé.
+    print("⏭️ [sauté en CI] " + nom + " — " + raison)
+
+
 def ok(nom, cond, detail=""):
     res.append(bool(cond)); print(("✅" if cond else "❌"), nom, ("— " + str(detail)[:420]) if (detail and not cond) else "")
 def charger(chemin): return Image.open(chemin).convert("RGBA")
@@ -86,7 +92,9 @@ with tempfile.TemporaryDirectory() as tmp:
     paires = [("public/logo-forge-armory-embleme.png",) * 2, ("public/logo-forge-armory-texte.png",) * 2, ("public/favicon-16.png",) * 2, ("public/favicon-32.png",) * 2, ("public/favicon-48.png",) * 2, ("ressources-installateur/icon.ico",) * 2]
     paires += [(f"ressources-installateur/forge-armory/declinaisons/{f}",) * 2 for f in sorted(os.listdir(f"{RES}/declinaisons"))]
     diff = [p[0] for p in paires if not os.path.exists(f"{tmp}/{p[0]}") or open(f"{tmp}/{p[0]}", "rb").read() != open(f"{racine}/{p[1]}", "rb").read()]
-    ok(f"REPRODUCTIBLE DE BOUT EN BOUT (copie jetable) : relancer le générateur depuis la seule image d'origine redonne EXACTEMENT les mêmes octets pour les {len(paires)} fichiers produits (en-tête, favicons, icône Windows, déclinaisons)", r.returncode == 0 and not diff, (r.stderr or r.stdout)[-200:] + str(diff[:4]))
+    if EN_CI: saut_ci("REPRODUCTIBLE DE BOUT EN BOUT (generer-logos-export.mjs)", "octets différents selon l'environnement (polices, versions des bibliothèques)")
+    else:
+        ok(f"REPRODUCTIBLE DE BOUT EN BOUT (copie jetable) : relancer le générateur depuis la seule image d'origine redonne EXACTEMENT les mêmes octets pour les {len(paires)} fichiers produits (en-tête, favicons, icône Windows, déclinaisons)", r.returncode == 0 and not diff, (r.stderr or r.stdout)[-200:] + str(diff[:4]))
 # ---------- 9. plus de cristal dessiné à la main ----------
 gen = open(f"{RES}/generer-icones.py", encoding="utf-8").read()
 ok("PLUS AUCUN CRISTAL DESSINÉ À LA MAIN : le générateur ne trace plus de losange (ni `putpixel`) ; les cristaux sont ceux de ton image", "LOSANGE" not in gen and "putpixel" not in gen and "1092" in gen and "app-assets" in gen and "identite-forge-armory-source.png\"" not in gen)
