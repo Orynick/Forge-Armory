@@ -21,7 +21,7 @@ try:
         q.evaluate("() => { const d=[...document.querySelectorAll('details')].find(x=>x.querySelector(':scope > summary')?.textContent.includes('Titan')); if (d) d.open = true; }")
         q.wait_for_selector("text=Fusil à paliers", timeout=8000)
         ok("INVENTAIRE : les objets possédés sont chargés (faux inventaire)", True)
-        ligne = q.locator("div").filter(has_text="Fusil à paliers").last()
+        ligne = q.locator("div").filter(has_text="Fusil à paliers").last
         ligne.locator("button", has_text="Détails").click()
         q.wait_for_selector('div[role="dialog"]', timeout=8000)
         ok("DÉTAILS : la fenêtre de « Fusil à paliers » s'ouvre", "Fusil à paliers" in q.locator('div[role="dialog"]').inner_text())
