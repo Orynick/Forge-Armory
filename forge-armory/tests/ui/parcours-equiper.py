@@ -25,7 +25,7 @@ try:
         q.wait_for_selector('div[role="dialog"]', timeout=8000)
         q.locator('div[role="dialog"] button[data-perk="6903"]').click()   # ⚠️ A12 : « Canon Y » (6903), ni équipée ni simulée — cliquer la perk réelle RETIRE la simulation   # perk simulée (vrai clic)
         q.wait_for_timeout(500)
-        bouton_appliquer = q.locator("[data-appliquer-en-jeu]")
+        bouton_appliquer = q.locator('div[role="dialog"] [data-appliquer-en-jeu]')   # ⚠️ A12 : borné au dialogue — la carte a aussi un bouton icône data-appliquer-en-jeu, caché derrière la fenêtre
         ok("DÉTAILS : avec une simulation active, le bouton « Appliquer en jeu » apparaît", bouton_appliquer.count() >= 1, q.locator('div[role="dialog"]').inner_text()[:200])
         bouton_appliquer.first.click()
         q.wait_for_selector("[data-confirmer-en-jeu]", timeout=8000)
