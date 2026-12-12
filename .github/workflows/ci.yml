@@ -13,7 +13,6 @@ name: CI
 
 on:
   push:
-    branches: [draft-ergonomie]  # TEMPORAIRE (contrôle des 28 scripts, lot A) : retiré après le run
   pull_request:
 
 jobs:
@@ -54,7 +53,7 @@ jobs:
   # EN: ADDED - interface gate on PRs to draft-ergonomie; a sub-lot PR merges only if green.
   interface:
     name: Tests d'interface (porte tests/ui/PORTE-RELEASE.txt)
-    if: (github.event_name == 'pull_request' && github.base_ref == 'draft-ergonomie') || (github.event_name == 'push' && github.ref == 'refs/heads/draft-ergonomie')  # TEMPORAIRE : le push n'est que pour le contrôle des 28 scripts
+    if: github.event_name == 'pull_request' && github.base_ref == 'draft-ergonomie'
     runs-on: ubuntu-latest
     defaults:
       run:
