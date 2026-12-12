@@ -17,11 +17,12 @@ with sync_playwright() as p:
         pg.add_init_script("window.__manifest = Object.assign({appels: [], simulations: [], delai: 300}, " + json.dumps(scenario) + ")")
         pg.goto("file://" + racine + "/tests/ui/_sortie/manifest-demarrage" + ("-dev" if dev else "") + ".html"); pg.wait_for_function("window.__pret===true")
         return pg
-    titre = lambda pg: pg.locator("h3").first.inner_text()
+    # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : plus de h3 depuis 1fdcb25 (22/11/2026, encarts à équerres) — le statut « chargé / non chargé » est le dernier <span> de [data-actions-bloc].
+    titre = lambda pg: pg.locator("[data-actions-bloc] > span:last-child").first.inner_text()
     message = lambda pg: pg.locator("[data-maj-auto-manifest]")
     appels = lambda pg: pg.evaluate("window.__manifest.appels")
     bouton = lambda pg: pg.get_by_role("button", name=re.compile("Charger le Manifest|Vérification de la version"))
-    attendre_fin = lambda pg: pg.wait_for_function("document.querySelector('h3').innerText.includes('chargé') && !document.querySelector('h3').innerText.includes('non chargé')", timeout=10000)
+    attendre_fin = lambda pg: pg.wait_for_function("(() => { const e = document.querySelector('[data-actions-bloc] > span:last-child'); return e && e.innerText.includes('chargés') && !e.innerText.includes('non chargé'); })()", timeout=10000)
     # ---------- A : français périmé, anglais jamais téléchargé ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "absent"}}); pg.wait_for_timeout(100)
     ok("pendant la vérification : le bouton affiche « Vérification de la version du Manifest… » et est grisé", "Vérification de la version" in bouton(pg).inner_text() and bouton(pg).is_disabled(), bouton(pg).inner_text())

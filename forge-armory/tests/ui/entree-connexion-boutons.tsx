@@ -20,7 +20,7 @@ function App() {
           {connecte && (<><button>Se déconnecter</button><button>Tester la connexion</button></>)}
         </div>
         {connecte && <BoutonsVuesCompte onCarriere={clic("carriere")} onAccomplissements={clic("accomplissements")} />}
-        {/rappel/.test(location.search) && <RappelAppliPC />}
+        {/rappel/.test(location.search) && <RappelAppliPC web={true} lien="https://github.com/Orynick/Forge-Armory/releases" />}   // ⚠️ AJOUT (12/12/2026, A0bis) : props explicites car __WEB__ est faux dans les pages de test
       </div>
     </div>
   );
