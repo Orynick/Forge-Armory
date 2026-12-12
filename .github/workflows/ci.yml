@@ -43,5 +43,5 @@ jobs:
       - name: npm run build (strict)
         run: npm run build
 
-      - name: npm run test:logique (63 suites)
+      - name: npm run test:logique (toutes les suites de tests/logique)
         run: npm run test:logique

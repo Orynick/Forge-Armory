@@ -1,0 +1,14 @@
+# Porte de release : scripts de tests/ui/ autorisés à bloquer une version du .exe
+# (job tests-interface de .github/workflows/release.yml).
+# Un nom par ligne, sans .py. Lignes vides et lignes « # » ignorées.
+# UNIQUEMENT les scripts verts sur GitHub (run #854, PR #63) ; chaque script
+# remis à niveau (sous-lot A0bis) y est ajouté. But : tous les scripts de tests/ui/.
+# Décision d'Ory du 12/12/2026 (option A, spec ergonomie lot A, A0.4 bis).
+badge-verbe-simule
+detail-popup
+diagnostic-energie
+diagnostic-stats-base
+faconnee-listes
+forge-collection-armures
+selecteur
+transfert

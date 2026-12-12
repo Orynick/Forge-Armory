@@ -1,6 +1,6 @@
 # Constitution — Forge Armory
 
-**Date :** 31 octobre 2026 (mises à jour : 1er novembre 2026, 6 novembre 2026)
+**Date :** 31 octobre 2026 (mises à jour : 1er novembre 2026, 6 novembre 2026, 12 décembre 2026)
 **Statut :** actif. Seul l'utilisateur peut la modifier (voir Article XI) : toute modification nécessite sa décision explicite, consignée dans le DEVLOG avec sa justification.
 
 Ces règles sont les principes non négociables du projet. Toute spec de chantier doit s'y conformer ; toute exception doit être justifiée par écrit dans la spec.
@@ -57,7 +57,7 @@ Pas de sur-architecture : pas d'abstraction nouvelle sans besoin avéré dans le
 
 Une livraison n'est bouclée que par un retour utilisateur chiffré (ex. « 8/8 »), consigné dans le DEVLOG.
 
-**Tests UI Playwright (`tests/ui/`) :** ils **ne tournent pas en CI** (le workflow `.github/workflows/ci.yml` n'exécute que `tsc -b`, `npm run build` et `npm run test:logique`) : ils exigent un navigateur et un environnement réel. Ils se lancent à la main (`node tests/ui/build.mjs <nom>` puis `python3 tests/ui/<nom>.py`). L'assistant les écrit et les met à jour avec le chantier, et les rejoue quand son environnement le permet ; sinon il le déclare dans le DEVLOG (ex. 22/10 : `libglib-2.0.so.0` absente). Le rejeu fait foi côté utilisateur (`npm run dev` et logiciel installé). Les tests UI doivent ÉCHOUER vite (attente courte) plutôt que de planter après 30 s sur un élément absent (leçon DEVLOG 24/10).
+**Tests UI Playwright (`tests/ui/`) — décision d'Ory du 11/12/2026 :** (1) les 5 parcours du test utilisateur (`tests/ui/parcours-*.py`) tournent à chaque envoi sur GitHub (job `interface` de `ci.yml`), sans écran, avec le faux inventaire ; (2) les scripts listés dans `tests/ui/PORTE-RELEASE.txt` tournent avant chaque version du `.exe` (job `tests-interface` de `release.yml`) et la bloquent s'ils échouent ; un script n'entre dans cette liste qu'une fois vert sur GitHub, et le but est d'y mettre tous les scripts de `tests/ui/` ; (3) les séries de `tests/logique/` qui lisent le code source des composants sont remplacées peu à peu par des tests d'écran, au fil des chantiers qui touchent ces composants. En local : `node tests/lancer-interface.mjs` (tous) ou `node tests/lancer-interface.mjs <nom>,<nom>`. Les tests UI doivent ÉCHOUER vite (attente courte) plutôt que de planter après 30 s sur un élément absent (leçon DEVLOG 24/10).
 
 ## Article X — Protection des données utilisateur
 

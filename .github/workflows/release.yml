@@ -42,8 +42,46 @@ permissions:
   contents: write # créer/éditer la release + uploader les assets
 
 jobs:
+  # FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0) - porte des tests d'interface avant chaque `.exe` : si un script de `tests/ui/` échoue, `build-release` ne tourne pas et aucune version n'est publiée. Ne définit PAS `CHROME_PATH` : les scripts trouvent Chromium seuls (variable `CHROME_PATH`, sinon le Chromium de Playwright). EN: ADDED - UI-test gate before every `.exe`: if any `tests/ui/` script fails, no release is built.
+  tests-interface:
+    if: startsWith(github.ref_name, 'v') # ne tourne que sur un tag v*
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: forge-armory
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Doit correspondre au engines.node de package.json et au .nvmrc
+          node-version: 24.22.3
+          cache: npm
+          cache-dependency-path: forge-armory/package-lock.json
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Playwright (pip)
+        run: pip install playwright
+
+      - name: Chromium de Playwright
+        run: python -m playwright install --with-deps chromium
+
+      # FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0.4 bis) - porte partielle : seuls les scripts listés dans tests/ui/PORTE-RELEASE.txt (verts sur GitHub) bloquent la release. EN: partial gate: only the scripts listed in tests/ui/PORTE-RELEASE.txt (green on GitHub) block the release.
+      - name: Tests d'interface (porte tests/ui/PORTE-RELEASE.txt)
+        run: node tests/lancer-interface.mjs --liste tests/ui/PORTE-RELEASE.txt
+
   build-release:
     if: startsWith(github.ref_name, 'v') # ne tourne que sur un tag v*
+    needs: tests-interface # FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0) - aucun `.exe` publié si un test d'interface échoue. EN: no `.exe` published if a UI test fails.
     runs-on: windows-latest
     defaults:
       run:

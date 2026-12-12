@@ -3,7 +3,8 @@
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 const lancer = (cmd, args) => spawnSync(cmd, args, { encoding: "utf-8" });
-const resume = (sortie) => (/(\d+)\/(\d+) contrôles réussis/.exec(sortie) ?? []).slice(1, 3).map(Number);
+// FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0.4 bis) - [0, 0] si le bilan est absent : plus de NaN/NaN dans le résumé. EN: [0, 0] when the summary line is missing (no more NaN/NaN).
+const resume = (sortie) => { const m = /(\d+)\/(\d+) contrôles réussis/.exec(sortie); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
 const resultats = [];
 for (const f of fs.readdirSync("tests/logique").filter((x) => /\.test\.tsx?$/.test(x)).sort()) {
   const r = lancer("node", ["tests/logique/lancer.mjs", f]); const [ok, total] = resume(r.stdout + r.stderr);
