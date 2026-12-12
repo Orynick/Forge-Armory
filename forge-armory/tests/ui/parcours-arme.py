@@ -22,9 +22,9 @@ with sync_playwright() as p:
         if bouton.count(): bouton.first.click(); q.wait_for_selector("[data-arme-possedee]", timeout=8000)
     ok("INVENTAIRE : les armes possédées sont listées", q.locator("[data-arme-possedee]").count() >= 2, q.locator("[data-arme-possedee]").count())
     # ---------- filtre par perk : ne reste que « Fusil à paliers » ----------
-    q.locator('input[data-input-perks]:visible').fill("Fr")   # ⚠️ A12 : deux panneaux (armes/armures) portent cet input ; on prend le visible
+    q.locator('input[data-input-perks]:visible').fill("Canon X")   # ⚠️ A12 : deux panneaux (armes/armures) portent cet input ; on prend le visible ; « Canon X » = perk 6901 de w1 dans le faux Manifest
     q.wait_for_selector("button[data-suggestion-perk]", timeout=6000)
-    q.locator("button[data-suggestion-perk]").first.click()
+    q.locator('button[data-suggestion-perk]:not(:has-text("amélioré"))', has_text="Canon X").first.click()
     q.wait_for_timeout(400)
     restantes = q.locator("[data-arme-possedee]")
     ok("FILTRE PERK : une seule arme reste et c'est « Fusil à paliers »", restantes.count() == 1 and "Fusil à paliers" in restantes.first.inner_text(), restantes.all_inner_texts())
