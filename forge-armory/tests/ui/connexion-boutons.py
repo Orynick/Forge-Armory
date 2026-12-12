@@ -51,12 +51,14 @@ with sync_playwright() as p:
     # ---------- 3. emplacement ----------
     t, s, g, co = m["titre"], m["statut"], m["groupe"], m["compte"]
     libre_g, libre_d = max(t["r"], co["r"]), s["l"]
-    ok("EMPLACEMENT : la colonne de boutons est ENTRE le titre et le statut « connecté » (au moins 20 px de chaque côté) et CENTRÉE dans la place libre (à 3 px près)", g["l"] >= libre_g + 20 and g["r"] <= libre_d - 20 and abs((g["l"] + g["r"]) / 2 - (libre_g + libre_d) / 2) <= 3, [round(g["l"]), round(g["r"]), round(libre_g), round(libre_d)])
-    ok("EMPLACEMENT : la colonne commence à la hauteur du titre (à 2 px près) et descend jusqu'à la ligne du compte (elle couvre les deux lignes, comme le rectangle de la capture) ; le statut reste sur la ligne du titre", abs(g["t"] - t["t"]) <= 2 and g["b"] >= co["t"] + co["h"] / 2 and g["b"] <= m["carte"]["b"] and abs((s["t"] + s["b"]) / 2 - (t["t"] + t["b"]) / 2) <= 6, [round(g["t"]), round(t["t"]), round(g["b"]), round(co["t"])])
-    ok("LE COMPTE reste sous le titre, à gauche (même bord gauche que le titre) ; aucun défilement horizontal", abs(co["l"] - t["l"]) <= 1 and co["t"] >= t["b"] and not m["hscroll"] and "pilier-carte--connexion" in m["classeCarte"], [round(co["l"]), round(t["l"]), m["hscroll"]])
+    # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : depuis 1fdcb25 (22/11/2026, encarts à équerres) la carte est un BlocRepliable — plus de grille, la colonne de boutons est DANS le corps, sous la ligne du compte.
+    ok("EMPLACEMENT : la colonne de boutons est SOUS la ligne du compte, alignée à GAUCHE (même bord que le compte, à 1 px près)", g["t"] >= co["b"] - 2 and abs(g["l"] - co["l"]) <= 1, [round(g["t"],1), round(co["b"],1), round(g["l"],1), round(co["l"],1)])
+    ok("EMPLACEMENT : le statut « connecté » reste sur la ligne du TITRE (à droite du titre)", abs(s["t"] - t["t"]) <= 2 and s["l"] >= t["r"], [round(s["t"],1), round(t["t"],1), round(s["l"],1), round(t["r"],1)])
+    # ⚠️ CHANGÉ (12/12/2026, A0bis) : la classe pilier-carte--connexion n'existe plus (1fdcb25, 22/11/2026).
+    ok("LE COMPTE reste sous le titre, à gauche (même bord gauche que le titre) ; aucun défilement horizontal", abs(co["l"] - t["l"]) <= 1 and co["t"] >= t["b"] and not m["hscroll"], [round(co["l"],1), round(t["l"],1), m["hscroll"]])
     # ---------- fenêtre large ----------
     pg.set_viewport_size({"width": 1920, "height": 300}); pg.wait_for_timeout(250); L = pg.evaluate(MESURE)
-    ok("FENÊTRE LARGE (1920 px) : toujours entre le titre et le statut, mêmes dimensions", L["groupe"]["l"] > max(L["titre"]["r"], L["compte"]["r"]) + 20 and L["groupe"]["r"] < L["statut"]["l"] - 20 and abs(L["btns"][0]["w"] - L["btns"][1]["w"]) < 0.5, [round(L["groupe"]["l"]), round(L["statut"]["l"])])
+    ok("FENÊTRE LARGE (1920 px) : la colonne de boutons reste SOUS la ligne du compte, même taille de boutons", L["groupe"]["t"] >= L["compte"]["b"] - 2 and abs(L["btns"][0]["w"] - L["btns"][1]["w"]) <= 0.5 and abs(L["btns"][0]["h"] - 49) <= 0.5, [round(L["groupe"]["t"],1), round(L["compte"]["b"],1)])
     # ---------- 5. fenêtre étroite ----------
     pg.set_viewport_size({"width": 900, "height": 400}); pg.wait_for_timeout(250); E = pg.evaluate(MESURE)
     ok("FENÊTRE ÉTROITE (900 px) : retour à l'empilement : la colonne passe SOUS la ligne du compte, alignée à gauche, sans défilement horizontal ; les boutons gardent leur taille commune", E["groupe"]["t"] >= E["compte"]["b"] - 1 and abs(E["groupe"]["l"] - E["titre"]["l"]) <= 1 and not E["hscroll"] and abs(E["btns"][0]["w"] - E["btns"][1]["w"]) < 0.5 and E["affichageH3"] == "flex", [round(E["groupe"]["t"]), round(E["compte"]["b"]), E["hscroll"], E["affichageH3"]])
