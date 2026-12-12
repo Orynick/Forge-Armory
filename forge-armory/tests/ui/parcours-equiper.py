@@ -23,7 +23,7 @@ try:
             if bouton.count(): bouton.first.click(); q.wait_for_selector("[data-arme-possedee]", timeout=8000)
         q.locator('[data-arme-possedee="w1"]').click()
         q.wait_for_selector('div[role="dialog"]', timeout=8000)
-        q.locator('div[role="dialog"] button[data-perk][aria-pressed="false"]').first.click()   # ⚠️ A12 : une perk NON équipée (sinon aucun écart, pas de simulation)   # perk simulée (vrai clic)
+        q.locator('div[role="dialog"] button[data-perk="6903"]').click()   # ⚠️ A12 : « Canon Y » (6903), ni équipée ni simulée — cliquer la perk réelle RETIRE la simulation   # perk simulée (vrai clic)
         q.wait_for_timeout(500)
         bouton_appliquer = q.locator("[data-appliquer-en-jeu]")
         ok("DÉTAILS : avec une simulation active, le bouton « Appliquer en jeu » apparaît", bouton_appliquer.count() >= 1, q.locator('div[role="dialog"]').inner_text()[:200])

@@ -25,7 +25,7 @@ try:
         q.locator('[data-arme-possedee="w1"]').click()
         q.wait_for_selector('div[role="dialog"]', timeout=8000)
         ok("DÉTAILS : la fenêtre de « Fusil à paliers » s'ouvre avec des colonnes de perks", q.locator('div[role="dialog"] button[data-perk]').count() > 0, q.locator('div[role="dialog"]').inner_text()[:200])
-        q.locator('div[role="dialog"] button[data-perk][aria-pressed="false"]').first.click()   # ⚠️ A12 : une perk NON équipée (sinon aucun écart, pas de simulation)
+        q.locator('div[role="dialog"] button[data-perk="6903"]').click()   # ⚠️ A12 : « Canon Y » (6903), ni équipée ni simulée — cliquer la perk réelle RETIRE la simulation
         q.wait_for_timeout(500)
         ok("SIMULATION : le magasin contient la perk simulée pour w1 (sonde window.__sims)", q.evaluate("!!(window.__sims && window.__sims.armes && window.__sims.armes.w1 && Object.keys(window.__sims.armes.w1).length > 0)"), q.evaluate("JSON.stringify(window.__sims?.armes ?? null)"))
         ok("SIMULATION : la carte de w1 porte data-simulee=\"1\" et le bouton « ✕ Effacer toutes les simulations (1) » apparaît", q.locator('[data-arme-possedee="w1"]').get_attribute("data-simulee") == "1" and q.locator("[data-effacer-simulations]").count() == 1 and "1" in q.locator("[data-effacer-simulations]").inner_text(), q.locator("[data-effacer-simulations]").all_inner_texts())

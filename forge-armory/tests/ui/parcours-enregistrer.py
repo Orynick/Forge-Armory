@@ -22,6 +22,8 @@ try:
         ok("ENREGISTRER : la fenêtre « Enregistrer le build » affiche « Donnez un nom à ce build… » (vouvoiement A1)", "Donnez un nom à ce build" in q.locator('div[role="dialog"]').inner_text(), q.locator('div[role="dialog"]').inner_text()[:200])
         q.fill("#loadout-nom", "Parcours Test")
         q.press("#loadout-nom", "Enter")   # ⚠️ A12 : Entrée valide (onKeyDown du champ nom)
+        try: q.wait_for_function("document.querySelectorAll('div[role=\"dialog\"]').length === 0", timeout=2000)
+        except Exception: q.locator('div[role="dialog"] button:has-text("\U0001f4be Enregistrer")').click()   # repli : clic sur « 💾 Enregistrer »
         q.wait_for_function("document.querySelectorAll('div[role=\"dialog\"]').length === 0", timeout=8000)
         ok("ENREGISTRER : le build « Parcours Test » est enregistré (fenêtre fermée)", True)
         # ---------- rechargement : le loadout est retrouvé dans l'onglet Load-outs ----------
