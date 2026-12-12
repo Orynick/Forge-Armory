@@ -12,7 +12,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
     q = b.new_context(viewport={"width": 1150, "height": 1000}).new_page()
     erreurs = []
-    q.on("pageerror", lambda e: erreurs.append(str(e)))
+    q.on("pageerror", lambda e: (erreurs.append(str(e)), print("PAGEERROR:", str(e)[:300])))   # ⚠️ A12 : affiché immédiatement pour diagnostiquer en CI
     q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=arme")
     q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
     q.click('[data-sous-menu="inventaire"]'); q.click('[data-sous-menu="armes"]')
@@ -22,7 +22,7 @@ with sync_playwright() as p:
         if bouton.count(): bouton.first.click(); q.wait_for_selector("[data-arme-possedee]", timeout=8000)
     ok("INVENTAIRE : les armes possédées sont listées", q.locator("[data-arme-possedee]").count() >= 2, q.locator("[data-arme-possedee]").count())
     # ---------- filtre par perk : ne reste que « Fusil à paliers » ----------
-    q.fill('input[data-input-perks]', "Fr")
+    q.locator('input[data-input-perks]:visible').fill("Fr")   # ⚠️ A12 : deux panneaux (armes/armures) portent cet input ; on prend le visible
     q.wait_for_selector("button[data-suggestion-perk]", timeout=6000)
     q.locator("button[data-suggestion-perk]").first.click()
     q.wait_for_timeout(400)

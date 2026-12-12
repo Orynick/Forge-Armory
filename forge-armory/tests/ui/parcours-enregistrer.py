@@ -13,7 +13,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={"width": 1150, "height": 1000})
     q = ctx.new_page()
     erreurs = []
-    q.on("pageerror", lambda e: erreurs.append(str(e)))
+    q.on("pageerror", lambda e: (erreurs.append(str(e)), print("PAGEERROR:", str(e)[:300])))   # ⚠️ A12 : affiché immédiatement pour diagnostiquer en CI
     url = "file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=enregistrer"
     q.goto(url); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
     q.click("[data-enregistrer-build]")

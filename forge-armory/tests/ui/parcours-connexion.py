@@ -12,7 +12,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
     q = b.new_context(viewport={"width": 1150, "height": 1000}).new_page()
     erreurs = []
-    q.on("pageerror", lambda e: erreurs.append(str(e)))
+    q.on("pageerror", lambda e: (erreurs.append(str(e)), print("PAGEERROR:", str(e)[:300])))   # ⚠️ A12 : affiché immédiatement pour diagnostiquer en CI
     # ---------- état déconnecté : le message de prérequis propose « Se connecter » ----------
     q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=connexion&deconnecte=1")
     q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
