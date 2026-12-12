@@ -1,6 +1,7 @@
 // FR : ⚠️ AJOUT (16/10/2026, v0.4.12), demande de l'utilisateur : « on enchaîne sur les armures de la Collection » - TOUTES LES ARMURES DU JEU (Manifest), avec leurs emplacements et leurs plugs possibles, grisées quand le compte ne les a jamais obtenues (collections du compte, comme pour les armes). LECTURE SEULE : rien n'est simulé, rien n'est écrit ; pas de lien avec le score.
 // Une fenêtre par armure : son ENSEMBLE et ses bonus (Armor 3.0), puis ses EMPLACEMENTS lus dans la définition du modèle (archétype, amélioration… avec tous les plugs possibles et leurs bonus de statistiques). Les emplacements de MODS (listes très longues) et COSMÉTIQUES sont repliés par défaut (cases à cocher). ⚠️ Structure réelle des armures non vérifiée sur le Manifest de l'utilisateur : voir le diagnostic en `npm run dev`. EN: ⚠️ ADDED - the game's armors (Manifest) with their sockets and possible plugs, greyed when never obtained; read-only.
 import { useEffect, useMemo, useState } from "react";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 // FR : ⚠️ AJOUT (23/10/2026, audit) - styles partagés des fenêtres liste (dedup). / EN: ⚠️ ADDED - shared list-window styles (dedup).
 import { couleurRarete, styleChamp } from "../lib/forge/stylesListes";
 import type { Database } from "sql.js";
@@ -74,7 +75,7 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
   const colonnes = useMemo(() => (db && ouverte ? colonnesModeleArmure(db, ouverte.hash, { mods: voirMods, cosmetiques: voirCosmetiques }) : []), [db, ouverte, voirMods, voirCosmetiques]);
   const bonus = useMemo(() => { if (!db || !ouverte) return undefined; try { return obtenirBonusSet(db, ouverte.hash); } catch { return undefined; } }, [db, ouverte]);
 
-  if (!db) return <p style={{ fontSize: "0.9rem", color: "#e0c080" }}>⚠️ Manifest pas encore chargé. Chargez-le depuis Build Analyzer, dans le bloc « Recherche dans le Manifest ».</p>;
+  if (!db) return <MessagePrerequis manifestManquant quoi="parcourir la collection d'armures" />;   // ⚠️ CHANGÉ (12/12/2026, A3.4)
   if (erreur) return <p style={{ fontSize: "0.9rem", color: "#e08080" }}>⚠️ Impossible de lire les armures dans le Manifest : {erreur}</p>;
   if (!armures) return <p role="status" style={{ fontSize: "0.9rem", color: "#7d7a70" }}>Lecture des armures du Manifest… {lues > 0 ? `${lues} armures trouvées` : ""}</p>;
 

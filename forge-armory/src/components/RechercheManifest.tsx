@@ -31,6 +31,7 @@ import { Database } from "sql.js";
 import { assurerManifestAJour, etatCachesManifests, simulerManifestPerime, telechargerManifestsEnFichiers, DUREES_DERNIER_CHARGEMENT, enregistrerDureeEtape, maintenantMs } from "../lib/manifest/download";
 // FR : ⚠️ AJOUT (05/11/2026, spec mobile-phase-0 §2.4) - sur un TÉLÉPHONE, le Manifest est chargé en FRANÇAIS SEUL (l'anglais n'y est jamais téléchargé ni proposé) ; la détection vit dans lib/appareil.ts (testable seule). / EN: on a phone the Manifest loads in French only.
 import { estTelephone, largeurEcran } from "../lib/appareil";
+import type { EtatManifest } from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : état du Manifest remonté vers la page
 import { demarrerManifests, LangueManifest } from "../lib/manifest/demarrage";   // ⚠️ AJOUT (13/10/2026, v0.4.3) : mise à jour automatique d'un Manifest PÉRIMÉ
 import { rechercherBilingue, indexerManifest, ModeRecherche, ResultatRechercheBilingue, CategorieResultat, diagnostiquerCorrespondances, DiagnosticCorrespondance, TABLES_RECHERCHE_PAR_DEFAUT } from "../lib/manifest/search";
 // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - la catégorie de SOURCE d'un objet (d2-additional-info, MIT) affichée à côté de la chaîne brute, et le filtre `source:`.
@@ -74,16 +75,34 @@ const DELAI_DEBOUNCE_MS = 350;
 
 interface Props {
   onManifestCharge?: (dbFr: Database) => void;
+  /** FR : ⚠️ AJOUT (12/12/2026, A3) - état du chargement remonté à chaque changement (prérequis des vues). / EN: loading state reported upward. */
+  onEtatChargement?: (e: EtatManifest) => void;
+  /** FR : ⚠️ AJOUT (12/12/2026, A3) - demande de chargement à distance : > 0 déclenche chargerManifests() si rien n'est en cours ni chargé. / EN: remote load request. */
+  demandeChargement?: number;
   onAjouterObjet?: (piece: GearPiece) => void;
   /** FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - bouton « Aller à » : fait glisser la page sur « Mon Inventaire » et le filtre sur cet objet (demande de l'utilisateur). Facultatif : sans lui, le bouton n'est pas affiché. / EN: ⚠️ ADDED - "Go to" button. */
   onAllerA?: (hash: number, nom: string) => void;
 }
 
-export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA }: Props) {
+export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA, onEtatChargement, demandeChargement }: Props) {
   const [dbFr, setDbFr] = useState<Database | null>(null);
   const [dbEn, setDbEn] = useState<Database | null>(null);
   const [etapeChargement, setEtapeChargement] = useState<string | null>(null);
   const [erreurChargement, setErreurChargement] = useState<string | null>(null);
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.2) - état du Manifest dérivé des états internes (primitive, pour les effets) : « pret » si chargé, sinon « en-cours », sinon « erreur », sinon « absent ».
+  const etatManifest: EtatManifest["etat"] = dbFr !== null ? "pret" : etapeChargement !== null ? "en-cours" : erreurChargement !== null ? "erreur" : "absent";
+  // ⚠️ AJOUT (12/12/2026, A3.2) : émission vers le parent à chaque changement (valeurs primitives, pas d'objet recréé).
+  useEffect(() => {
+    onEtatChargement?.({ etat: etatManifest, etape: etapeChargement, erreur: erreurChargement });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onEtatChargement est un setter stable (setEtatManifest de la page)
+  }, [etatManifest, etapeChargement, erreurChargement]);
+  // ⚠️ AJOUT (12/12/2026, A3.2) : déclenchement à distance (bouton « Charger les données du jeu » d'un message de prérequis) — seulement si rien n'est en cours ni chargé, jamais au premier rendu (0/undefined).
+  useEffect(() => {
+    if (typeof demandeChargement === "number" && demandeChargement > 0 && etapeChargement === null && dbFr === null) {
+      void chargerManifests();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché seulement par demandeChargement
+  }, [demandeChargement]);
   // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - message de la mise à jour AUTOMATIQUE d'un Manifest périmé (annonce, réussite ou échec). / EN: ⚠️ ADDED - message of the automatic refresh of an outdated Manifest.
   const [messageMiseAJourAuto, setMessageMiseAJourAuto] = useState<string | null>(null);
 
