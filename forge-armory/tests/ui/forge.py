@@ -66,10 +66,10 @@ with sync_playwright() as p:
     pg.get_by_role("tab", name="Armes").click(); pg.wait_for_timeout(150)
     ok("« Armes » revient à la partie armes, toujours sans aucun bouton pill dans les panneaux", pg.locator("[data-objet-logo=armes]").get_attribute("aria-selected") == "true" and pg.get_by_role("tabpanel", name="Collection").locator("[data-arme]").first.is_visible() and pg.locator("[data-objet]").count() == 0)
     # ---------- 3. source ----------
-    pg.get_by_label("Source").select_option("tout"); pg.wait_for_timeout(100)
+    pg.get_by_label("Source", exact=True).select_option("tout"); pg.wait_for_timeout(100)
     s3 = st(5003)
     ok("source « Tout » : l'arme hors Collections apparaît, EN COULEURS (son état est inconnaissable : jamais grisée à tort) avec la mention « Hors Collections du jeu »", len(noms(pg)) == 3 and s3["o"] == "inconnu" and s3["op"] == "1" and "Hors Collections du jeu" in s3["t"], [noms(pg), s3])
-    pg.get_by_label("Source").select_option("hors"); pg.wait_for_timeout(100)
+    pg.get_by_label("Source", exact=True).select_option("hors"); pg.wait_for_timeout(100)
     ok("source « Hors Collections » : seulement cette arme", noms(pg) == ["Arc d'essai"], noms(pg))
     pg.get_by_role("button", name="✕ Réinitialiser les filtres").click(); pg.wait_for_timeout(100)
     ok("« ✕ Réinitialiser les filtres » remet la liste par défaut", noms(pg) == ["Fusil d'essai", "Lance-roquettes d'essai"])
