@@ -8,6 +8,7 @@
 // way to visually confirm the connection actually works.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : fenêtres au clavier. / EN: keyboard dialogs.
 import { Database } from "sql.js";
 import { evaluerBuild } from "../lib/scoring/pillars";
 // FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - lien Forge → score : les simulations de la Forge (magasin partagé) sont appliquées au build pour le SCORE et l'affichage de Mon Build ; le build réel (enregistrement, partage, équipement en jeu) n'est jamais modifié. / EN: Forge → score link: simulations applied to the build for scoring and display only.
@@ -83,6 +84,9 @@ export default function DashboardPage() {
   const [monBuild, setMonBuild] = useState<BuildDraft>(demoBuild);
   // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - ouverture du pop-up « Crédits » du pied de page. / EN: credits pop-up state.
   const [creditsOuverts, setCreditsOuverts] = useState(false);
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - fenêtre Crédits au clavier (Échap ferme, boucle Tab, focus rendu) : hook appelé sans condition, piloté par `actif = creditsOuverts`. / EN: keyboard handling of the Credits window (hook unconditional, driven by `actif`).
+  const refCredits = useRef<HTMLDivElement>(null);
+  useDialogueClavier(refCredits, () => setCreditsOuverts(false), creditsOuverts);
   // FR : ⚠️ AJOUT (24/08/2026) - profil des triomphes pour la vitrine « Solo
   // sans mourir ». Appel SÉPARÉ de l'inventaire (composant 900 seul) : ces
   // données ne changent qu'après avoir terminé un donjon, inutile de les
@@ -930,7 +934,7 @@ export default function DashboardPage() {
       </p>
       {creditsOuverts && (
         <div onClick={() => setCreditsOuverts(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 60 }}>
-          <div role="dialog" aria-modal="true" aria-label="Crédits" data-credits="" onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 10, padding: "1rem 1.2rem", width: "min(34rem, 92vw)", maxHeight: "80vh", overflowY: "auto", color: "#e8e6df" }}>
+          <div ref={refCredits} role="dialog" aria-modal="true" aria-label="Crédits" data-credits="" onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 10, padding: "1rem 1.2rem", width: "min(34rem, 92vw)", maxHeight: "80vh", overflowY: "auto", color: "#e8e6df" }}>
             <h2 style={{ fontSize: "1rem", marginTop: 0 }}>Crédits</h2>
             <p style={{ fontSize: "0.8rem", color: "#b7b3a8" }}>
               Forge Armory est un projet de fan, non affilié à Bungie. Destiny 2 est une marque de Bungie, Inc. Les noms de saisons, descriptions de sources et autres données du jeu appartiennent à Bungie.

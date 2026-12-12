@@ -6,7 +6,8 @@
 // EN: ⚠️ ADDED - shared modal for the new Loadouts windows. Escape always closes; a
 // backdrop click closes only with `fermerSurFond`.
 
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useRef } from "react";
+import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
 
 interface Props {
   titre: string;
@@ -20,13 +21,9 @@ interface Props {
 // FR : ⚠️ RETIRÉ (22/10/2026, TODO §25) - la prop `apresTitre` (bouton « Accomplissements » à droite du titre de la modale Carrière, 21/10/2026) n'est plus utilisée : la modale Carrière est supprimée, remplacée par la page « Carrière » (onglet). L'en-tête redevient un simple titre + croix, comme avant le 21/10. / EN: `apresTitre` removed (the Career modal is gone).
 
 export default function Modale({ titre, onFermer, children, largeur = 420, fermerSurFond = false }: Props) {
-  useEffect(() => {
-    const surTouche = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") onFermer();
-    };
-    window.addEventListener("keydown", surTouche);
-    return () => window.removeEventListener("keydown", surTouche);
-  }, [onFermer]);
+  // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A8) - l'ancien écouteur window « Escape » est RETIRÉ : c'est `useDialogueClavier` qui gère Échap (pile de fenêtres) + Tab/Shift+Tab + focus. / EN: the old window "Escape" listener is REMOVED: `useDialogueClavier` handles Escape (window stack) + Tab cycling + focus.
+  const refBoite = useRef<HTMLDivElement>(null);
+  useDialogueClavier(refBoite, onFermer);
 
   return (
     <div
@@ -43,6 +40,7 @@ export default function Modale({ titre, onFermer, children, largeur = 420, ferme
       }}
     >
       <div
+        ref={refBoite}
         role="dialog"
         aria-modal="true"
         aria-label={titre}

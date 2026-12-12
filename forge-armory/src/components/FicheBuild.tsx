@@ -7,7 +7,8 @@
 // EN: ⚠️ ADDED - read-only "build sheet" window, opened from a loadout's
 // "View" button. Data built by lib/loadouts/fiche.ts, shared with the text copy.
 
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useRef } from "react";
+import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
 import { ElementFiche, FicheBuild as DonneesFiche, PieceFiche } from "../lib/loadouts/fiche";
 import { FILTRE_STASE_VERS_FILOBSCUR } from "../data/teinteIconesDoctrine";   // ⚠️ AJOUT (12/10/2026, v0.4.1)
 import BarrePartage from "./BarrePartage";
@@ -167,15 +168,9 @@ function LignePiece({ piece, motPerks }: { piece: PieceFiche; motPerks: string }
 }
 
 export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
-  // FR : fermeture avec la touche Échap, comme une fenêtre classique.
-  // EN: close with Escape.
-  useEffect(() => {
-    const surTouche = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") onFermer();
-    };
-    window.addEventListener("keydown", surTouche);
-    return () => window.removeEventListener("keydown", surTouche);
-  }, [onFermer]);
+  // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A8) - l'ancien écouteur window « Échap » est RETIRÉ : `useDialogueClavier` gère Échap (pile de fenêtres) + Tab/Shift+Tab + focus, sur la boîte intérieure (role="dialog"). / EN: the old window "Escape" listener is REMOVED: `useDialogueClavier` handles Escape + Tab cycling + focus on the inner box (role="dialog").
+  const refBoite = useRef<HTMLDivElement>(null);
+  useDialogueClavier(refBoite, onFermer);
 
   const entete = [fiche.classe, fiche.element].filter(Boolean).join(" · ");
 
@@ -196,6 +191,10 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
       <div
         // FR : un clic DANS la fiche ne doit pas la fermer (seul le fond le fait).
         // EN: a click INSIDE the sheet must not close it (only the backdrop does).
+        ref={refBoite}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Fiche du build « ${fiche.nom} »`}
         onClick={(e) => e.stopPropagation()}
         style={{
           width: "min(94vw, 620px)",
