@@ -32,7 +32,7 @@ export default function ListeResultatsMasques({
       <summary style={{ cursor: "pointer" }}>
         🙈 {resultats.length} résultat{resultats.length > 1 ? "s" : ""} masqué{resultats.length > 1 ? "s" : ""} par défaut (quêtes, ornements, packs, objets factices…)
       </summary>
-      <div style={{ color: "#7d7a70", margin: "0.3rem 0" }}>
+      <div style={{ color: "#9a968a", margin: "0.3rem 0" }}>
         Ces objets correspondent à votre recherche mais ne sont pas de vrais objets de build. Pour les voir comme les autres résultats, choisissez leur catégorie dans le menu ci-dessus.
       </div>
       <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
@@ -41,11 +41,11 @@ export default function ListeResultatsMasques({
             {r.icone ? <img src={r.icone} alt="" width={24} height={24} style={{ borderRadius: 3, flex: "0 0 auto" }} /> : <span style={{ width: 24, flex: "0 0 auto" }} />}
             <span style={{ color: "#e8e6df" }}>{r.nom}</span>
             <span style={{ color: "#7aa2f7" }}>{libelleCategorie(r.categorie)}</span>
-            {afficherHash && <span style={{ color: "#5a5f6b", fontFamily: "monospace", fontSize: "0.68rem" }}>objet {r.hash}</span>}
+            {afficherHash && <span style={{ color: "#9a968a", fontFamily: "monospace", fontSize: "0.75rem" }}>objet {r.hash}</span>}
           </li>
         ))}
       </ul>
-      {resultats.length > MAX && <div style={{ color: "#7d7a70" }}>… et {resultats.length - MAX} autre{resultats.length - MAX > 1 ? "s" : ""}.</div>}
+      {resultats.length > MAX && <div style={{ color: "#9a968a" }}>… et {resultats.length - MAX} autre{resultats.length - MAX > 1 ? "s" : ""}.</div>}
     </details>
   );
 }

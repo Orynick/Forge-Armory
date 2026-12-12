@@ -101,7 +101,7 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
       >
         <span>{libelle}</span>
         {/* FR : texte d'aide en opacité réduite, SANS couleur imposée : un gris fixe était presque invisible sur le fond gris des boutons (constaté à l'aperçu, 01/10/2026). / EN: reduced opacity instead of a fixed grey, which was nearly invisible on the grey button background. */}
-        <span style={{ fontSize: "0.68rem", opacity: 0.72 }}>{aide}</span>
+        <span style={{ fontSize: "0.75rem", opacity: 0.72 }}>{aide}</span>
       </button>
     );
     const aideImage = (aide: string) => (exportDisponible ? aide : "Disponible dans le logiciel installé");
@@ -122,15 +122,15 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
             }
           )}
         </div>
-        {messageCopie && <p style={{ fontSize: "0.72rem", color: TEXTE_SECONDAIRE, margin: "0.6rem 0 0" }}>{messageCopie}</p>}
-        {messageExport && <p style={{ fontSize: "0.72rem", color: TEXTE_SECONDAIRE, margin: "0.6rem 0 0", wordBreak: "break-all" }}>{messageExport}</p>}
-        {messageJson && <p style={{ fontSize: "0.72rem", color: TEXTE_SECONDAIRE, margin: "0.6rem 0 0" }}>{messageJson}</p>}
+        {messageCopie && <p style={{ fontSize: "0.75rem", color: TEXTE_SECONDAIRE, margin: "0.6rem 0 0" }}>{messageCopie}</p>}
+        {messageExport && <p style={{ fontSize: "0.75rem", color: TEXTE_SECONDAIRE, margin: "0.6rem 0 0", wordBreak: "break-all" }}>{messageExport}</p>}
+        {messageJson && <p style={{ fontSize: "0.75rem", color: TEXTE_SECONDAIRE, margin: "0.6rem 0 0" }}>{messageJson}</p>}
         {texteManuel && (
           <textarea
             readOnly
             value={texteManuel}
             ref={(zone) => zone?.select()}
-            style={{ width: "100%", minHeight: "160px", marginTop: "0.4rem", fontSize: "0.72rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #2a2e38", borderRadius: 6, boxSizing: "border-box" }}
+            style={{ width: "100%", minHeight: "160px", marginTop: "0.4rem", fontSize: "0.75rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #2a2e38", borderRadius: 6, boxSizing: "border-box" }}
           />
         )}
       </>
@@ -151,14 +151,14 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
         {bouton("pdf", "📄 PDF", "Fiche illustrée en PDF, même présentation que l'image")}
         {fin}
       </div>
-      {messageCopie && <p style={{ fontSize: "0.72rem", color: TEXTE_SECONDAIRE, margin: "0.5rem 0 0" }}>{messageCopie}</p>}
-      {messageExport && <p style={{ fontSize: "0.72rem", color: TEXTE_SECONDAIRE, margin: "0.5rem 0 0", wordBreak: "break-all" }}>{messageExport}</p>}
+      {messageCopie && <p style={{ fontSize: "0.75rem", color: TEXTE_SECONDAIRE, margin: "0.5rem 0 0" }}>{messageCopie}</p>}
+      {messageExport && <p style={{ fontSize: "0.75rem", color: TEXTE_SECONDAIRE, margin: "0.5rem 0 0", wordBreak: "break-all" }}>{messageExport}</p>}
       {texteManuel && (
         <textarea
           readOnly
           value={texteManuel}
           ref={(zone) => zone?.select()}
-          style={{ width: "100%", minHeight: "160px", marginTop: "0.4rem", fontSize: "0.72rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #2a2e38", borderRadius: 6 }}
+          style={{ width: "100%", minHeight: "160px", marginTop: "0.4rem", fontSize: "0.75rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #2a2e38", borderRadius: 6 }}
         />
       )}
     </>

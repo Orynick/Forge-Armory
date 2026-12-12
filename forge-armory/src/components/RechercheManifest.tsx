@@ -480,7 +480,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
 
       {dbFr && (
         <>
-          <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.5rem" }}>
+          <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
             {dbEn
               ? "Recherche bilingue active — tapez en français ou en anglais, l'affichage reste en français."
               : "Manifest anglais non chargé — recherche en français uniquement pour l'instant."}
@@ -501,7 +501,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                 <div data-autocompletion-source="" style={{ position: "absolute", zIndex: 30, background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 8, padding: "0.3rem", maxHeight: "240px", overflowY: "auto", minWidth: "220px" }}>
                   {propositions.map((p) => (
                     <button key={p.valeur} type="button" onClick={() => surChangementTexte(motCle.replace(/\bsource:[a-z0-9-]*$/i, "source:" + p.valeur) + " ")} data-suggestion-source={p.valeur} style={{ display: "block", width: "100%", textAlign: "left", padding: "0.25rem 0.5rem", fontSize: "0.8rem", background: "none", border: "none", color: "#e8e6df", cursor: "pointer" }}>
-                      <span style={{ color: p.genre === "categorie" ? "#9a8f6a" : "#7aa2f7" }}>{p.genre === "categorie" ? "catégorie" : "activité"}</span> · {p.libelle} <span style={{ color: "#7d7a70" }}>source:{p.valeur}</span>
+                      <span style={{ color: p.genre === "categorie" ? "#9a8f6a" : "#7aa2f7" }}>{p.genre === "categorie" ? "catégorie" : "activité"}</span> · {p.libelle} <span style={{ color: "#9a968a" }}>source:{p.valeur}</span>
                     </button>
                   ))}
                 </div>
@@ -537,7 +537,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
             <select
               value={categorie}
               onChange={(e) => surChangementCategorie(e.target.value as CategorieResultat | "toutes")}
-              style={{ fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               {(Object.keys(LIBELLES_CATEGORIE) as (CategorieResultat | "toutes")[]).map((c) => (
                 <option key={c} value={c}>{LIBELLES_CATEGORIE[c]}</option>
@@ -549,7 +549,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
             <select
               value={filtreChampion}
               onChange={(e) => setFiltreChampion(e.target.value as "tous" | TypeChampion)}
-              style={{ fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="tous">Tous anti-champions</option>
               <option value="implacable">Anti-Implacable</option>
@@ -561,7 +561,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               value={filtreElement}
               onChange={(e) => setFiltreElement(e.target.value as "tous" | ElementFiltre)}
               aria-label="Élément de dégâts"
-              style={{ fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="tous">Tous les éléments</option>
               {ELEMENTS_FILTRE.map((el) => (
@@ -574,7 +574,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               onChange={(e) => setFiltreSource(e.target.value === "toutes" ? null : e.target.value)}
               aria-label="Source de l'objet"
               data-filtre-source=""
-              style={{ fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="toutes">Toutes les sources</option>
               {SOURCE_FILTER_SUGGESTIONS.map((p) => (
@@ -584,7 +584,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
           </div>
 
           {motCle.length > 0 && motCle.trim().length < 2 && (
-            <p style={{ fontSize: "0.8rem", color: "#7d7a70" }}>Au moins 2 caractères pour lancer la recherche.</p>
+            <p style={{ fontSize: "0.8rem", color: "#9a968a" }}>Au moins 2 caractères pour lancer la recherche.</p>
           )}
 
           {rechercheEnCours && <p style={{ fontSize: "0.85rem" }}>🔎 Recherche en cours...</p>}
@@ -608,11 +608,11 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                     return ` · ${affiches} objet(s) affiché(s) dans la recherche sur ${objets.size} trouvé(s)`;
                   })()}
                 </strong>
-                <button onClick={() => setDiagnosticRecherche(null)} style={{ fontSize: "0.7rem" }}>
+                <button onClick={() => setDiagnosticRecherche(null)} style={{ fontSize: "0.75rem" }}>
                   fermer
                 </button>
               </div>
-              <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.68rem", background: "#0d0f14", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem", maxHeight: "400px", overflow: "auto" }}>
+              <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.75rem", background: "#0d0f14", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem", maxHeight: "400px", overflow: "auto" }}>
                 {diagnosticRecherche.length === 0
                   ? "Aucune correspondance."
                   : diagnosticRecherche
@@ -657,13 +657,13 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                       // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - la catégorie de source (Raid, Donjon, activité précise) rejoint la chaîne brute : « — Raid — Source: "Last Wish" Raid ». Elle vient de d2-additional-info (MIT) ; absente si l'objet n'y figure pas (jamais estimée). / EN: the d2-additional-info source category joins the raw string; never estimated.
                       const categorieSource = (() => { try { return sourceObjetParHash(dbFr, r.hash); } catch { return undefined; } })();
                       return (
-                        <span style={{ fontSize: "0.8rem", color: "#7d7a70" }}>
+                        <span style={{ fontSize: "0.8rem", color: "#9a968a" }}>
                           {categorieSource && <>— <span data-source-categorie={categorieSource.cle} style={{ color: "#9a8f6a" }}>{categorieSource.libelle}</span>{" "}</>}
                           {source ? <>— {source}</> : <>— Source inconnue</>}
                         </span>
                       );
                     })()}{" "}
-                    <span style={{ fontSize: "0.75rem", color: "#7d7a70" }}>
+                    <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>
                       (correspondance : {r.champCorrespondant}
                       {r.trouveViaAnglais && " — trouvé via l'anglais"})
                     </span>
@@ -682,10 +682,10 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                       const table = numero != null ? saisonParNumero(numero) : undefined;
                       nom = nom ?? table?.nom;
                       if (!nom && numero == null) return null;
-                      return <span data-saison-sortie={numero ?? ""} style={{ fontSize: "0.75rem", color: "#7d7a70" }}> · Saison de sortie : {nom ?? "?"}{numero != null ? ` (saison ${numero})` : ""}{table?.debut ? ` — ${table.debut}${table.fin ? ` → ${table.fin}` : " → en cours"}` : ""}</span>;
+                      return <span data-saison-sortie={numero ?? ""} style={{ fontSize: "0.75rem", color: "#9a968a" }}> · Saison de sortie : {nom ?? "?"}{numero != null ? ` (saison ${numero})` : ""}{table?.debut ? ` — ${table.debut}${table.fin ? ` → ${table.fin}` : " → en cours"}` : ""}</span>;
                     })()}
                     {r.nomEn && r.nomEn !== r.nom && (
-                      <span style={{ fontSize: "0.75rem", color: "#7d7a70" }}> · EN: {r.nomEn}</span>
+                      <span style={{ fontSize: "0.75rem", color: "#9a968a" }}> · EN: {r.nomEn}</span>
                     )}
                     {r.slot && onAjouterObjet && (
                       <button
@@ -722,7 +722,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                     catégories. Sert à comprendre pourquoi un résultat n'affiche pas l'icône attendue (voir « prioriteDoublon » dans search.ts) : copier cette
                     ligne dans le chat. / EN: ⚠️ ADDED (dev mode only) - what the app SEES for this item. */}
                     {modeDiagnostic && dbFr && r.table === "DestinyInventoryItemDefinition" && (
-                      <div style={{ fontSize: "0.66rem", color: "#5a5f6b", fontFamily: "monospace", wordBreak: "break-word" }}>
+                      <div style={{ fontSize: "0.75rem", color: "#9a968a", fontFamily: "monospace", wordBreak: "break-word" }}>
                         [dev] {obtenirSecoursTypeArme(dbFr, r.hash).infoObjet}
                         {r.factice ? " ; catégorie 3109687656" : ""} ; emplacement {r.slot ?? "—"}
                       </div>
@@ -745,7 +745,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
             </ul>
           )}
           {!rechercheEnCours && resultatsAffiches.length > 50 && (
-            <p style={{ fontSize: "0.8rem", color: "#7d7a70" }}>
+            <p style={{ fontSize: "0.8rem", color: "#9a968a" }}>
               {resultatsAffiches.length} résultats — seuls les 50 premiers sont affichés, affinez votre recherche.
             </p>
           )}

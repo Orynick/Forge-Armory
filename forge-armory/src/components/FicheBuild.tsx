@@ -52,7 +52,7 @@ function Pastilles({ elements }: { elements: ElementFiche[] }) {
           // FR : ⚠️ AJOUT (05/10/2026) - effet du perk d'artefact au survol (voir lib/artefacts/infobulle.ts).
           // EN: ⚠️ ADDED - artifact perk effect on hover.
           title={e.infobulle}
-          style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", fontSize: "0.72rem", padding: "0.1rem 0.4rem", border: `1px solid ${BORDURE}`, borderRadius: 4 }}
+          style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", fontSize: "0.75rem", padding: "0.1rem 0.4rem", border: `1px solid ${BORDURE}`, borderRadius: 4 }}
         >
           {e.icone && <img src={e.icone} alt="" width={14} height={14} style={{ borderRadius: 2 }} />}
           {e.nom}
@@ -102,7 +102,7 @@ function RangeeIconesArme({ piece }: { piece: PieceFiche }) {
       {piece.elementIcone
         ? emplacement(16, <img src={piece.elementIcone} alt="" width={16} height={16} />, piece.element)
         : piece.element
-          ? <span style={{ color: GRIS, fontSize: "0.7rem" }}>{piece.element}</span>
+          ? <span style={{ color: GRIS, fontSize: "0.75rem" }}>{piece.element}</span>
           : emplacement(16, null)}
       {emplacement(
         16,
@@ -122,9 +122,9 @@ function RangeeIconesArme({ piece }: { piece: PieceFiche }) {
  */
 function LigneSous({ libelle, element }: { libelle: string; element: ElementFiche }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginTop: "0.2rem", fontSize: "0.74rem" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginTop: "0.2rem", fontSize: "0.75rem" }}>
       {element.icone ? <img src={element.icone} alt="" width={14} height={14} style={{ borderRadius: 2, flexShrink: 0 }} /> : null}
-      <span style={{ color: GRIS, fontSize: "0.68rem" }}>{libelle} :</span>
+      <span style={{ color: GRIS, fontSize: "0.75rem" }}>{libelle} :</span>
       <span>{element.nom}</span>
     </div>
   );
@@ -143,7 +143,7 @@ function LignePiece({ piece, motPerks }: { piece: PieceFiche; motPerks: string }
         l'icône de munitions (après l'élément) sur le centre du texte.
         EN: ⚠️ CHANGED - flex row to align the ammo icon with the text. */}
         <div style={{ fontSize: "0.8rem", display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: "0.3rem" }}>
-          <span style={{ color: GRIS, fontSize: "0.7rem" }}>{piece.emplacement} ·</span>
+          <span style={{ color: GRIS, fontSize: "0.75rem" }}>{piece.emplacement} ·</span>
           <span style={{ color: piece.exotique ? OR_EXOTIQUE : undefined }}>
             {piece.exotique ? "★ " : ""}
             {piece.nom}
@@ -159,7 +159,7 @@ function LignePiece({ piece, motPerks }: { piece: PieceFiche; motPerks: string }
         {perks.length > 0 ? (
           <Pastilles elements={perks} />
         ) : (
-          <div style={{ fontSize: "0.7rem", color: GRIS }}>{motPerks} : non disponibles</div>
+          <div style={{ fontSize: "0.75rem", color: GRIS }}>{motPerks} : non disponibles</div>
         )}
       </div>
     </div>
@@ -220,7 +220,7 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
               {[entete, `Contexte : ${fiche.contexte}`, fiche.auteur ? `par ${fiche.auteur}` : "", fiche.enregistreLe ? `enregistré le ${fiche.enregistreLe}` : ""].filter(Boolean).join(" — ")}
             </div>
           </div>
-          <button onClick={onFermer} title="Fermer (Échap)" style={{ background: "none", border: "none", color: GRIS, cursor: "pointer", fontSize: "1rem" }}>
+          <button onClick={onFermer} title="Fermer (Échap)" style={{ background: "none", border: "none", color: GRIS, cursor: "pointer", fontSize: "1rem", minWidth: "1.5rem", minHeight: "1.5rem" }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. / EN: 24px target. */}
             ✕
           </button>
         </div>
@@ -238,16 +238,16 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
                 <div key={d.libelle} style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
                   <Miniature src={d.valeur?.icone} filtre={d.valeur?.teinteFilobscur ? FILTRE_STASE_VERS_FILOBSCUR : undefined} />
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: "0.68rem", color: GRIS }}>{d.libelle}</div>
+                    <div style={{ fontSize: "0.75rem", color: GRIS }}>{d.libelle}</div>
                     <div style={{ fontSize: "0.78rem", color: d.valeur ? undefined : GRIS }}>{d.valeur?.nom ?? "—"}</div>
                   </div>
                 </div>
               ))}
             </div>
-            <div style={{ fontSize: "0.72rem", color: GRIS, marginTop: "0.5rem" }}>Aspects ({fiche.aspects.length})</div>
-            {fiche.aspects.length > 0 ? <Pastilles elements={fiche.aspects} /> : <div style={{ fontSize: "0.72rem", color: GRIS }}>—</div>}
-            <div style={{ fontSize: "0.72rem", color: GRIS, marginTop: "0.4rem" }}>Fragments ({fiche.fragments.length})</div>
-            {fiche.fragments.length > 0 ? <Pastilles elements={fiche.fragments} /> : <div style={{ fontSize: "0.72rem", color: GRIS }}>—</div>}
+            <div style={{ fontSize: "0.75rem", color: GRIS, marginTop: "0.5rem" }}>Aspects ({fiche.aspects.length})</div>
+            {fiche.aspects.length > 0 ? <Pastilles elements={fiche.aspects} /> : <div style={{ fontSize: "0.75rem", color: GRIS }}>—</div>}
+            <div style={{ fontSize: "0.75rem", color: GRIS, marginTop: "0.4rem" }}>Fragments ({fiche.fragments.length})</div>
+            {fiche.fragments.length > 0 ? <Pastilles elements={fiche.fragments} /> : <div style={{ fontSize: "0.75rem", color: GRIS }}>—</div>}
           </>
         )}
 
@@ -266,12 +266,12 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
             {fiche.armure.map((p, i) => <LignePiece key={`r${i}`} piece={p} motPerks="Mods" />)}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(90px, 1fr))", gap: "0.3rem", marginTop: "0.4rem" }}>
               {fiche.stats.map((s) => (
-                <div key={s.libelle} style={{ fontSize: "0.72rem", textAlign: "center", border: `1px solid ${BORDURE}`, borderRadius: 4, padding: "0.15rem" }}>
+                <div key={s.libelle} style={{ fontSize: "0.75rem", textAlign: "center", border: `1px solid ${BORDURE}`, borderRadius: 4, padding: "0.15rem" }}>
                   <span style={{ color: GRIS }}>{s.libelle}</span> {s.valeur}
                 </div>
               ))}
             </div>
-            <div style={{ fontSize: "0.65rem", color: GRIS, marginTop: "0.2rem" }}>Stats totales : armure + bonus de doctrine, comme dans Mon Build.</div>
+            <div style={{ fontSize: "0.75rem", color: GRIS, marginTop: "0.2rem" }}>Stats totales : armure + bonus de doctrine, comme dans Mon Build.</div>
           </>
         )}
 
@@ -282,7 +282,7 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
             {fiche.artefact.perks.length > 0 ? (
               <Pastilles elements={fiche.artefact.perks} />
             ) : (
-              <div style={{ fontSize: "0.72rem", color: GRIS }}>Aucun perk choisi.</div>
+              <div style={{ fontSize: "0.75rem", color: GRIS }}>Aucun perk choisi.</div>
             )}
           </>
         ) : (

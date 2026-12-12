@@ -207,7 +207,7 @@ function rendreJeton(motCle: string, cle: string): ReactNode {
 
   // FR : rien reconnu - on affiche le texte source plutôt que de le perdre.
   return (
-    <span key={cle} style={{ fontSize: "0.7rem", color: "#7d7a70" }}>
+    <span key={cle} style={{ fontSize: "0.75rem", color: "#9a968a" }}>
       [{motCle}]
     </span>
   );

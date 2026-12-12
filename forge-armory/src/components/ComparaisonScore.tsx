@@ -14,17 +14,17 @@ export default function ComparaisonScore({ comparaison: c }: { comparaison: Comp
         Score réel {c.reel} → simulé <strong>{c.simule}</strong> ({signe(c.delta)})
       </span>
       {c.piliers.length > 0 && (
-        <span data-comparaison-piliers="" style={{ fontSize: "0.72rem", color: "#9a968a" }}>
+        <span data-comparaison-piliers="" style={{ fontSize: "0.75rem", color: "#9a968a" }}>
           {c.piliers.map((p) => `${LIBELLES_PILIER[p.pilier]} : ${p.reel} → ${p.simule} (${signe(p.delta)})`).join(" · ")}
         </span>
       )}
       {c.stats.length > 0 && (
-        <span data-comparaison-stats="" style={{ fontSize: "0.72rem", color: "#9a968a" }}>
+        <span data-comparaison-stats="" style={{ fontSize: "0.75rem", color: "#9a968a" }}>
           Statistiques du build : {c.stats.map((s) => `${LIBELLES_STAT[s.stat]} ${s.reel} → ${s.simule} (${signe(s.delta)})`).join(" · ")}
         </span>
       )}
       {c.piliers.length === 0 && c.stats.length === 0 && (
-        <span style={{ fontSize: "0.72rem", color: "#9a968a" }}>La simulation ne change ni les statistiques du build ni aucun pilier.</span>
+        <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>La simulation ne change ni les statistiques du build ni aucun pilier.</span>
       )}
     </div>
   );

@@ -178,7 +178,7 @@ summary::before {
   block at 0.75rem showed a ~8px triangle, another with no custom size
   ~11px - spotted by the user on the preview. Fixed to absolute pixels. */
   font-size: 10px;
-  color: #7d7a70;
+  color: #9a968a;
   transition: transform 0.15s ease;
 }
 

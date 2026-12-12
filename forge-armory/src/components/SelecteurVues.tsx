@@ -122,7 +122,7 @@ export function BoutonTiroir({ id, libelle, infobulle, compteur, cote, onClick }
       style={{ position: "fixed", top: "40%", zIndex: 900, display: "flex", flexDirection: "column", alignItems: "center", gap: "0.25rem", padding: "0.3rem 0.2rem", border: 0, background: "transparent", cursor: "pointer", borderRadius: cote === "right" ? "6px 0 0 6px" : "0 6px 6px 0", ...(cote === "right" ? { right: 0 } : { left: 0 }) } as CSSProperties}
     >
       <img src={urlVisuel(id)} alt="" draggable={false} style={{ display: "block", height: hauteur, width: "auto" }} />
-      {compteur && <span style={{ fontSize: "0.72rem", color: "#b7b3a8" }}>{compteur}</span>}
+      {compteur && <span style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>{compteur}</span>}
     </button>
   );
 }

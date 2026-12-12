@@ -27,7 +27,7 @@ interface Props {
 }
 
 const CHAMP = { width: "100%", boxSizing: "border-box", fontSize: "0.78rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem" } as const;
-const ETIQUETTE = { fontSize: "0.7rem", color: "#7d7a70", display: "block", margin: "0.7rem 0 0.25rem" } as const;
+const ETIQUETTE = { fontSize: "0.75rem", color: "#9a968a", display: "block", margin: "0.7rem 0 0.25rem" } as const;
 
 export default function ModifierLoadout({ loadout, nomInitial = "", titre = "Modifier le build", introduction = "Nom, description et icône de ce build.", libelleValider = "✓ Valider", erreur = null, onValider, onAnnuler }: Props) {
   const [nom, setNom] = useState(loadout?.nom ?? nomInitial);
@@ -37,7 +37,7 @@ export default function ModifierLoadout({ loadout, nomInitial = "", titre = "Mod
 
   return (
     <Modale titre={titre} onFermer={onAnnuler} largeur={440}>
-      <div style={{ fontSize: "0.72rem", color: "#b7b3a8" }}>{introduction}</div>
+      <div style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>{introduction}</div>
 
       <label style={ETIQUETTE} htmlFor="loadout-nom">
         Nom
@@ -54,7 +54,7 @@ export default function ModifierLoadout({ loadout, nomInitial = "", titre = "Mod
         }}
         style={{ ...CHAMP, borderColor: nomVide ? "#e08080" : "#3a3f4b" }}
       />
-      {nomVide && <div style={{ fontSize: "0.68rem", color: "#e08080", marginTop: "0.2rem" }}>Le nom ne peut pas être vide.</div>}
+      {nomVide && <div style={{ fontSize: "0.75rem", color: "#e08080", marginTop: "0.2rem" }}>Le nom ne peut pas être vide.</div>}
 
       <label style={ETIQUETTE} htmlFor="loadout-description">
         Description (facultatif)
@@ -73,7 +73,7 @@ export default function ModifierLoadout({ loadout, nomInitial = "", titre = "Mod
       </div>
 
       {erreur && (
-        <div role="alert" style={{ fontSize: "0.72rem", color: "#e08080", marginTop: "0.8rem" }}>
+        <div role="alert" style={{ fontSize: "0.75rem", color: "#e08080", marginTop: "0.8rem" }}>
           ⚠️ {erreur}
         </div>
       )}

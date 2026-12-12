@@ -18,7 +18,7 @@ const STYLE_CHAMP = { fontSize: "0.75rem", background: "#0d0f14", color: "#e8e6d
 
 function Liste({ etiquette, tous, valeur, options, onChoisir }: { etiquette: string; tous: string; valeur: string; options: ValeurFiltre[]; onChoisir: (v: string) => void }) {
   return (
-    <select aria-label={etiquette} value={valeur} onChange={(e) => onChoisir(e.target.value)} style={{ ...STYLE_CHAMP, cursor: "pointer" }}>
+    <select aria-label={etiquette} value={valeur} onChange={(e) => onChoisir(e.target.value)} style={{ minHeight: "1.5rem",   ...STYLE_CHAMP, cursor: "pointer" }}>
       <option value="">{tous}</option>
       {options.map((o) => (
         <option key={o.valeur} value={o.valeur}>
@@ -46,16 +46,16 @@ export default function BarreRechercheLoadouts({ criteres, onChanger, disponible
         <Liste etiquette="Filtrer par élément" tous="Tous les éléments" valeur={criteres.element} options={disponibles.elements} onChoisir={(v) => onChanger({ ...criteres, element: v })} />
         <Liste etiquette="Filtrer par contexte" tous="Tous les contextes" valeur={criteres.contexte} options={disponibles.contextes} onChoisir={(v) => onChanger({ ...criteres, contexte: v })} />
         {actif && (
-          <button type="button" onClick={() => onChanger(CRITERES_VIDES)} style={{ fontSize: "0.72rem" }}>
+          <button type="button" onClick={() => onChanger(CRITERES_VIDES)} style={{ fontSize: "0.75rem" }}>
             ✕ Réinitialiser
           </button>
         )}
-        <span aria-live="polite" data-compte-resultats="" style={{ fontSize: "0.72rem", color: actif ? "#9ec1ff" : "#7d7a70" }}>
+        <span aria-live="polite" data-compte-resultats="" style={{ fontSize: "0.75rem", color: actif ? "#9ec1ff" : "#7d7a70" }}>
           {actif ? `${affiches} sur ${total}` : `${total} loadout${total > 1 ? "s" : ""}`}
         </span>
       </div>
       {!manifestCharge && (
-        <p data-indice-manifest="" style={{ fontSize: "0.68rem", color: "#7d7a70", margin: "0.3rem 0 0" }}>
+        <p data-indice-manifest="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.3rem 0 0" }}>
           Manifest non chargé : la recherche ne couvre pas encore les noms de la Doctrine (super, aspects, fragments…). Le reste (noms, description, auteur, armes, armures, artefact) est déjà couvert.
         </p>
       )}

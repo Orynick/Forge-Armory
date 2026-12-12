@@ -59,7 +59,7 @@ export default function Modale({ titre, onFermer, children, largeur = 420, ferme
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem", marginBottom: "0.6rem" }}>
           <strong style={{ fontSize: "0.95rem" }}>{titre}</strong>
-          <button onClick={onFermer} title="Fermer (Échap)" style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "1rem" }}>
+          <button onClick={onFermer} title="Fermer (Échap)" style={{ background: "none", border: "none", color: "#9a968a", cursor: "pointer", fontSize: "1rem", minWidth: "1.5rem", minHeight: "1.5rem" }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. / EN: 24px target. */}
             ✕
           </button>
         </div>

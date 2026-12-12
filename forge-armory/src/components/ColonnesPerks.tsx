@@ -32,14 +32,14 @@ export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisi
   return (
     <>
       {nbAmeliores > 0 && (
-        <p data-legende-amelioration="" style={{ fontSize: "0.72rem", color: "#e8c547", margin: "0 0 0.6rem" }}>▲ = ce perk existe aussi en version améliorée ({nbAmeliores}). Survolez un perk pour lire les deux versions.</p>
+        <p data-legende-amelioration="" style={{ fontSize: "0.75rem", color: "#e8c547", margin: "0 0 0.6rem" }}>▲ = ce perk existe aussi en version améliorée ({nbAmeliores}). Survolez un perk pour lire les deux versions.</p>
       )}
       {colonnes.map(({ col, items }) => {
         const selectionnable = !!onChoisir && !col.masquee && items.length > 1;
         const choixSimule = simules?.[col.socketIndex];
         return (
           <div key={col.socketIndex} data-colonne={col.socketIndex} data-masquee={col.masquee ?? ""} style={{ marginBottom: "0.6rem", opacity: col.masquee ? 0.65 : 1 }}>
-            <strong style={{ fontSize: "0.75rem", color: "#7d7a70" }}>{libelleColonne(col)}{col.masquee ? ` — inutile (${col.masquee === "ornement" ? "ornement" : "cosmétique"})` : ""}</strong>
+            <strong style={{ fontSize: "0.75rem", color: "#9a968a" }}>{libelleColonne(col)}{col.masquee ? ` — inutile (${col.masquee === "ornement" ? "ornement" : "cosmétique"})` : ""}</strong>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.25rem" }}>
               {items.map((item) => {
                 const { option: opt, ameliore, incertain } = item;
@@ -89,7 +89,7 @@ export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisi
                     {onChoisir && reel && <span style={MASQUE_VISUEL}>, roll réel{reelRemplace ? " (remplacé par votre simulation)" : ""}</span>}
                     {niveau === "disponible" && <span style={MASQUE_VISUEL}>, disponible sur votre exemplaire, non sélectionné en jeu</span>}
                     {niveau === "possible" && <span style={MASQUE_VISUEL}>, possible sur ce modèle d'arme mais pas disponible sur votre exemplaire</span>}
-                    {simule && <span data-etiquette-simule="" style={{ fontSize: "0.65rem", color: "#e8c547" }}>simulé{choixSimule!.effectif !== choixSimule!.choisi ? " (▲ comptée)" : ""}</span>}   {/* FR : « ▲ comptée » = pour le build, c'est la VERSION AMÉLIORÉE de ce perk qui sera comptée (l'arme est une arme améliorée). */}
+                    {simule && <span data-etiquette-simule="" style={{ fontSize: "0.75rem", color: "#e8c547" }}>simulé{choixSimule!.effectif !== choixSimule!.choisi ? " (▲ comptée)" : ""}</span>}   {/* FR : « ▲ comptée » = pour le build, c'est la VERSION AMÉLIORÉE de ce perk qui sera comptée (l'arme est une arme améliorée). */}
                   </>
                 );
                 return selectionnable

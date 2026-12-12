@@ -350,7 +350,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
         and the name (reported by the user via screenshot). It now sits on
         its own line, above the whole icon+name block, so both columns
         start at exactly the same height. */}
-        <span style={{ fontSize: "0.75rem", color: "#7d7a70" }}>{LIBELLES_SLOT[piece.slot]}</span>
+        <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{LIBELLES_SLOT[piece.slot]}</span>
         <div title={db ? texteSurvol(piece, db) : undefined} style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", width: 35, flexShrink: 0 }}>
             <VignetteArme icone={piece.icone} taille={31} faconnee={faconnee} db={db} itemHash={piece.itemHash} />
@@ -375,12 +375,12 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               {/* ⚠️ AJOUT (branche draft-mod-armures) - badge « simulé » sur une ARMURE dont des mods sont simulés (même repère que les armes). */}
               {/* FR : ⚠️ AJOUT (27/10/2026) - la simulation de cette armure DÉPASSE son énergie : le score l'ignore (garde-fou de `appliquerSimulationArmure`). / EN: ⚠️ ADDED - this armor's simulation exceeds its energy: ignored by the score. */}
               {piece.simulationRejetee && (
-                <span data-badge-simulation-rejetee="" title={`La simulation dépasse l'énergie de la pièce de ${piece.energieDepassee ?? 0} : ce n'est pas réalisable en jeu, le score l'ignore.`} style={{ fontSize: "0.7rem", color: "#e0a080", cursor: "help" }}>
+                <span data-badge-simulation-rejetee="" title={`La simulation dépasse l'énergie de la pièce de ${piece.energieDepassee ?? 0} : ce n'est pas réalisable en jeu, le score l'ignore.`} style={{ fontSize: "0.75rem", color: "#e0a080", cursor: "help" }}>
                   ⚠️ simulation ignorée (énergie dépassée de {piece.energieDepassee ?? 0})
                 </span>
               )}
               {piece.modsSimules && (
-                <span data-badge-simule-armure="" title={`${piece.nbModsSimules ?? 0} mod(s) simulé(s) dans la Forge : pris en compte dans le score et Mon Build, pas appliqués en jeu.`} style={{ fontSize: "0.7rem", color: "#e8c547", border: "1px solid #e8c547", borderRadius: 999, padding: "0 0.4rem", cursor: "help" }}>
+                <span data-badge-simule-armure="" title={`${piece.nbModsSimules ?? 0} mod(s) simulé(s) dans la Forge : pris en compte dans le score et Mon Build, pas appliqués en jeu.`} style={{ fontSize: "0.75rem", color: "#e8c547", border: "1px solid #e8c547", borderRadius: 999, padding: "0 0.4rem", cursor: "help" }}>
                   🔨 {piece.nbModsSimules ?? 0} mod{(piece.nbModsSimules ?? 0) > 1 ? "s" : ""} simulé{(piece.nbModsSimules ?? 0) > 1 ? "s" : ""}
                 </span>
               )}
@@ -463,10 +463,10 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                 {enCours === piece.itemInstanceId ? "Équipement..." : "Équiper"}
               </button>
             ) : (
-              <span style={{ fontSize: "0.75rem", color: "#7d7a70" }}>(non possédé)</span>
+              <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>(non possédé)</span>
             )}
             {piece.itemInstanceId && (
-              <button style={{ fontSize: "0.7rem", padding: "0.1rem 0.4rem" }} onClick={() => setDetailsOuverts((v) => !v)}>
+              <button style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem" }} onClick={() => setDetailsOuverts((v) => !v)}>
                 Détails
               </button>
             )}
@@ -539,7 +539,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       EN: ⚠️ CHANGED - "beta" wording removed. New warning added: item
       transfer only works outside an activity (orbit or offline) - a game
       constraint, not an app limitation, but never mentioned until now. */}
-      <p style={{ fontSize: "0.75rem", color: "#7d7a70", marginTop: "-0.25rem" }}>
+      <p style={{ fontSize: "0.75rem", color: "#9a968a", marginTop: "-0.25rem" }}>
         Le bouton "Équiper" ci-dessous agit réellement sur votre compte — vérifiez le résultat
         en jeu après usage. Le transfert d'objets ne peut se faire qu'en orbite ou hors-ligne,
         jamais en pleine mission, assaut, raid, donjon ou match d'Épreuves.
@@ -548,7 +548,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       {personnages.length > 0 && (
         <label style={{ fontSize: "0.85rem", display: "block", marginBottom: "0.5rem" }}>
           Équiper sur :{" "}
-          <select value={personnageCible} onChange={(e) => setPersonnageCible(e.target.value)}>
+          <select style={{ minHeight: "1.5rem" }} value={personnageCible} onChange={(e) => setPersonnageCible(e.target.value)}>
             {personnages.map((p) => (
               <option key={p.characterId} value={p.characterId}>
                 {p.classe} (lumière {p.lumiere})
@@ -660,7 +660,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           {db && (
             <div style={{ marginTop: "0.6rem", display: "flex", gap: "0.5rem", alignItems: "stretch", flexWrap: "wrap" }}>
               <div style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem 0.6rem", flexShrink: 0 }}>
-                <div style={{ fontSize: "0.7rem", color: "#7d7a70", marginBottom: "0.25rem" }}>Anti-champions</div>
+                <div style={{ fontSize: "0.75rem", color: "#9a968a", marginBottom: "0.25rem" }}>Anti-champions</div>
                 {/* FR : ⚠️ CORRIGÉ (24/08/2026) - BUG trouvé par
                 l'utilisateur : ce résumé avait sa PROPRE logique, jamais
                 synchronisée avec le calcul du Pilier 4, et ne vérifiait
@@ -676,7 +676,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                 {(() => {
                   const championsDetectes = obtenirChampionsCouverts(build, db);
                   return (["bloqueur", "implacable", "surcharge"] as TypeChampion[]).map((type) => (
-                    <div key={type} style={{ display: "flex", alignItems: "center", gap: "0.3rem", fontSize: "0.72rem", marginBottom: "1px" }}>
+                    <div key={type} style={{ display: "flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", marginBottom: "1px" }}>
                       <span>{championsDetectes.has(type) ? "☑" : "☐"}</span>
                       <IconeAntiChampion type={type} taille={16} />
                       <span>{LIBELLES_CHAMPION[type]}</span>
@@ -687,7 +687,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
 
               <div data-colonne-stats-build="" style={{ display: "flex", flexDirection: "column", gap: "0.35rem", flex: 1, minWidth: "150px" }}>
               <div data-bloc-stats-build="" style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem 0.6rem" }}>
-                <div style={{ fontSize: "0.7rem", color: "#7d7a70", marginBottom: "0.25rem" }}>Statistiques du build</div>
+                <div style={{ fontSize: "0.75rem", color: "#9a968a", marginBottom: "0.25rem" }}>Statistiques du build</div>
                 {(() => {
                   const ORDRE: StatKey[] = ["sante", "melee", "grenade", "super", "classe", "arme"];
                   const LIBELLES: Record<StatKey, string> = {
@@ -775,7 +775,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                     const estNegatif = valeur < 0;
                     return (
                       <div key={cle} style={{ marginBottom: "3px" }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.4rem", fontSize: "0.72rem" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.4rem", fontSize: "0.75rem" }}>
                           <span style={{ color: "#b7b3a8" }}>{LIBELLES[cle]}</span>
                           {/* ⚠️ FUSION (28/10/2026, propagation v0.5.6) : les DEUX deltas coexistent —
                               ajustements manuels (boutons −/+, branche draft-optimiseur) ET delta dû
@@ -789,7 +789,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                                 title={`−${PAS_AJUSTEMENT_STAT} ${LIBELLES[cle]} (ajustement simulé : le total réel reste ${totaux[cle]})`}
                                 disabled={!peutDescendre}
                                 onClick={() => onChangerAjustement(cle, delta - PAS_AJUSTEMENT_STAT)}
-                                style={{ fontSize: "0.62rem", lineHeight: 1, padding: "0 0.3rem", minWidth: "1.1rem", cursor: peutDescendre ? "pointer" : "default", opacity: peutDescendre ? 1 : 0.4 }}
+                                style={{ fontSize: "0.75rem", lineHeight: 1, padding: "0 0.3rem", minWidth: "1.5rem", minHeight: "1.5rem", cursor: peutDescendre ? "pointer" : "default", opacity: peutDescendre ? 1 : 0.4 }}   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */
                               >
                                 −
                               </button>
@@ -815,7 +815,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                                 title={`+${PAS_AJUSTEMENT_STAT} ${LIBELLES[cle]} (ajustement simulé : le total réel reste ${totaux[cle]})`}
                                 disabled={!peutMonter}
                                 onClick={() => onChangerAjustement(cle, delta + PAS_AJUSTEMENT_STAT)}
-                                style={{ fontSize: "0.62rem", lineHeight: 1, padding: "0 0.3rem", minWidth: "1.1rem", cursor: peutMonter ? "pointer" : "default", opacity: peutMonter ? 1 : 0.4 }}
+                                style={{ fontSize: "0.75rem", lineHeight: 1, padding: "0 0.3rem", minWidth: "1.5rem", minHeight: "1.5rem", cursor: peutMonter ? "pointer" : "default", opacity: peutMonter ? 1 : 0.4 }}   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */
                               >
                                 +
                               </button>
@@ -838,7 +838,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                 les surcharges de charges d'armure (Fonts) ne sont PAS dans ces barres, elles vivent dans le
                 pilier « Effets du Build ». Aide à visualiser l'impact des surcharges.
                 EN: note on CAPS and overcharges. */}
-                <div style={{ fontSize: "0.62rem", color: "#7d7a70", marginTop: "0.3rem" }} title="Plafond Armor 3.0 : 175 sans mods (archétype + masterwork + tuning), 200 avec mods (5× Majeur +10). Les surcharges liées aux charges d'armure (Fonts) ne sont PAS comptabilisées ici : elles apparaissent dans le pilier « Effets du Build ».">
+                <div style={{ fontSize: "0.75rem", color: "#9a968a", marginTop: "0.3rem" }} title="Plafond Armor 3.0 : 175 sans mods (archétype + masterwork + tuning), 200 avec mods (5× Majeur +10). Les surcharges liées aux charges d'armure (Fonts) ne sont PAS comptabilisées ici : elles apparaissent dans le pilier « Effets du Build ».">
                   Plafond 200 (avec mods) · les surcharges de charges d'armure ne sont pas comptées ici (voir Effets du Build)
                 </div>
                 {/* FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - bouton « Recommandation » :
@@ -859,7 +859,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                       data-bouton-recommandation=""
                       aria-expanded={recoOuverte}
                       onClick={() => setRecoOuverte((v) => !v)}
-                      style={{ fontSize: "0.68rem", padding: "0.15rem 0.5rem" }}
+                      style={{ fontSize: "0.75rem", padding: "0.15rem 0.5rem" }}
                     >
                       Recommandation
                     </button>
@@ -880,7 +880,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                       return (
                         <div
                           data-recommandation-archetype={reco.archetype.id}
-                          style={{ marginTop: "0.35rem", fontSize: "0.72rem", color: "#e8c547" }}
+                          style={{ marginTop: "0.35rem", fontSize: "0.75rem", color: "#e8c547" }}
                         >
                           <strong>« {reco.archetype.nomFr} »</strong> ({reco.archetype.nomEn}) — {reco.explication}
                         </div>
@@ -921,18 +921,18 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           tiers whose threshold is met are kept. */}
           {setsAvecBonusActif.length > 0 && (
             <div style={{ marginTop: "0.6rem", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem 0.6rem" }}>
-              <div style={{ fontSize: "0.7rem", color: "#7d7a70", marginBottom: "0.25rem" }}>Bonus de Set actifs</div>
+              <div style={{ fontSize: "0.75rem", color: "#9a968a", marginBottom: "0.25rem" }}>Bonus de Set actifs</div>
               {setsAvecBonusActif.map((s) => (
                 <div key={s.nom} style={{ marginBottom: "0.3rem" }}>
-                  <div style={{ fontSize: "0.72rem" }}>
+                  <div style={{ fontSize: "0.75rem" }}>
                     🛡️ {s.nom} ({s.count} pièce{s.count > 1 ? "s" : ""})
                   </div>
                   {s.actifs.map((p) => (
                     <div key={p.requiredSetCount} style={{ marginLeft: "1.1rem", marginBottom: "0.2rem" }}>
-                      <div style={{ fontSize: "0.7rem", color: "#7fd88f" }}>
+                      <div style={{ fontSize: "0.75rem", color: "#7fd88f" }}>
                         ✓ {p.requiredSetCount}p — {p.nom}
                       </div>
-                      <div style={{ fontSize: "0.68rem", color: "#b7b3a8", marginLeft: "0.3rem" }}>
+                      <div style={{ fontSize: "0.75rem", color: "#b7b3a8", marginLeft: "0.3rem" }}>
                         {surlignerVerbesConnus(p.description)}
                       </div>
                     </div>
@@ -957,10 +957,10 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
         </summary>
 
         {!db && (
-          <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>Chargez le Manifest pour voir le détail.</p>
+          <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>Chargez le Manifest pour voir le détail.</p>
         )}
         {db && !build.subclass.subclassItemHash && (
-          <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>
+          <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>
             Choisissez une sous-classe dans le bloc "Doctrine (Pilier 1)" ci-dessus.
           </p>
         )}

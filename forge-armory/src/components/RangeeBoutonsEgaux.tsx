@@ -122,7 +122,7 @@ export default function RangeeBoutonsEgaux<T>({ items, cle, rendre, ecart = 8, s
       </div>
       {/* FR : ⚠️ AJOUT (06/10/2026, mode développement) - ce que la rangée a mesuré : à copier dans le chat si elle reste sur deux lignes. / EN: ⚠️ ADDED (dev mode) - what the row measured. */}
       {diagnostic && mise && (
-        <div style={{ fontSize: "0.66rem", color: "#5a5f6b", fontFamily: "monospace", marginTop: 2 }} data-diagnostic-rangee="">
+        <div style={{ fontSize: "0.75rem", color: "#9a968a", fontFamily: "monospace", marginTop: 2 }} data-diagnostic-rangee="">
           [dev] rangée de {items.length} boutons : place disponible {mise.disponible} px · bouton {mise.largeur} px · {mise.colonnes} par rangée · niveau de compacité{" "}
           {mise.niveau + 1}/{Math.max(1, niveaux)}
         </div>
