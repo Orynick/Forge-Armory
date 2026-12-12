@@ -123,7 +123,9 @@ with sync_playwright() as p:
     # ---------- 8 quater. arrivée depuis un bouton « Forge » ----------
     pc = ctx.new_page(); pc.on("pageerror", lambda e: erreurs.append(str(e)))
     pc.goto(URL + "?inventaire=1&cible=1"); pc.wait_for_function("window.__pret===true"); pc.wait_for_timeout(500)
-    ok("ARRIVÉE depuis « Forge » (fenêtre Détails) : la page passe SEULE sur « Inventaire » et ouvre l'arme demandée (Fusil à paliers), SANS avoir chargé l'inventaire et sans clic", pc.get_by_role("tab", name="Inventaire").get_attribute("aria-selected") == "true" and pc.locator("[role=dialog]").count() == 1 and "Fusil à paliers" in pc.locator("[role=dialog]").inner_text() and pc.locator("[data-arme-possedee]").count() == 0)
+    ok("ARRIVÉE depuis « Forge » (fenêtre Détails) : la page passe SEULE sur « Inventaire » et ouvre l'arme demandée (Fusil à paliers), sans clic", pc.get_by_role("tab", name="Inventaire").get_attribute("aria-selected") == "true" and pc.locator("[role=dialog]").count() == 1 and "Fusil à paliers" in pc.locator("[role=dialog]").inner_text())   # ⚠️ CHANGÉ (12/12/2026, A4) : l'inventaire se charge AUTO même à cette arrivée, la liste apparaît sans clic (contrôle suivant)
+    pc.wait_for_selector("[data-arme-possedee]", timeout=8000)
+    ok("A4 : à l'arrivée depuis « Forge » aussi, l'inventaire se charge TOUT SEUL (aucun clic sur « Charger mon inventaire »)", pc.locator("[data-arme-possedee]").count() > 0)
     bandeau = pc.locator("[data-retour-forge]")
     ok("un BANDEAU propose « ← Retour à Build Analyzer » et rappelle d'où l'on vient (« Vous venez de la fenêtre « Détails » de « Fusil à paliers » »)", bandeau.count() == 1 and bandeau.locator("button").get_attribute("aria-label") == "Retour à Build Analyzer" and "Fusil à paliers" in bandeau.inner_text(), bandeau.inner_text() if bandeau.count() else "")   # ⚠️ 30/10/2026 : bouton VISUEL de la charte : reconnu à son nom accessible
     ok("l'arme arrivée est ouverte avec son roll RÉEL marqué ✓ et ses perks disponibles (les quatre niveaux fonctionnent aussi dans ce cas)", pc.locator('[role=dialog] [data-perk="6901"]').get_attribute("data-niveau") == "reel" and pc.locator('[role=dialog] [data-perk="6913"]').get_attribute("data-niveau") == "disponible" and pc.locator('[role=dialog] [data-perk="6903"]').get_attribute("data-niveau") == "possible")
@@ -146,6 +148,12 @@ with sync_playwright() as p:
     # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
     pn.locator('[data-arme-possedee="w1"]').click(); pn.wait_for_selector("[role=dialog]")
     ok("SANS arrivée depuis un bouton « Forge » (ouverture normale d'une arme), la fenêtre n'a PAS de bouton « Retour » (il n'y a nulle part où retourner)", pn.locator("[data-retour-fenetre]").count() == 0 and pn.locator("[data-retour-forge]").count() == 0)
+    # ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0ter) : bug confirmé par Ory sur le site — « Appliquer en jeu » absent de Détails (armes)
+    pn.locator('[role=dialog] [data-perk="6903"]').click(); pn.wait_for_timeout(150)
+    ok("A0ter : perk simulé sur l'arme possédée w1, la fenêtre Détails PROPOSE « Appliquer en jeu » (on ne clique PAS dessus)", pn.locator('[role=dialog] [data-appliquer-en-jeu="w1"]').count() == 1)
+    # ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0ter) : on efface la simulation de w1 pour ne pas polluer les pages suivantes (même contexte)
+    pn.get_by_role("button", name="↺ Revenir au roll réel").click(); pn.wait_for_timeout(120)
+    ok("simulation de w1 effacée après le contrôle A0ter (hygiène : les pages suivantes rouvrent w1)", pn.locator('[role=dialog] [data-nb-simulees]').get_attribute("data-nb-simulees") == "0")
     pn.close()
     # ---------- 8 sexies. ARMES FAÇONNÉES (v0.4.10) ----------
     pf = ctx.new_page(); pf.on("pageerror", lambda e: erreurs.append(str(e)))
