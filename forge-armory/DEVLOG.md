@@ -6,6 +6,16 @@
 
 ---
 
+## 12/12/2026 — LIVRAISON : PR #57 (Changelog) mergée sur main (353c7ce) après validation utilisateur
+
+**Validation utilisateur** : « Je valide la PR 57 comme ça » — sans mise au gabarit de la future méthode (PR #77 ouverte au même moment ; le chantier était lancé sous la méthode précédente).
+
+**Revue anti-régression (Article XII)** : CI SUCCESS sur la tête `67f53da` (après propagation de `main` par l'autre session — audit confidentialité #61, ergo, tutoriel), tsc 0, batterie **75/75 suites (1525/1525)**, build OK ; diff limité au périmètre §33 (bouton pied de page, `FenetreChangelog.tsx`, `lib/changelog.ts` pur, `changelog.test.ts` 18/18, docs).
+
+**Merge** : le dépôt interdit désormais le merge par CLI (la méthode de la PR #77 fait de l'interface GitHub la voie par défaut) — commit de merge poussé (`bb30a45..353c7ce`) après CI verte, **vérifications post-merge XII.3/XII.4** : composant présent dans `main`, tsc 0, batterie 75/75 (1525/1525), build OK, CI main SUCCESS. Branche `draft-changelog` supprimée. **TODO §33 : livré en prod.**
+
+---
+
 ## 12/12/2026 — Décision : les tests d'interface tournent en CI (ergonomie lot A, A0 — Article IX de la constitution, décision d'Ory du 11/12/2026)
 
 **Décision consignée ici dans le même commit que la modification de la constitution (Article XI).** (1) les 5 parcours du test utilisateur (`tests/ui/parcours-*.py`) tourneront à chaque envoi sur GitHub (job `interface` de `ci.yml`, mis en place au sous-lot A12), sans écran, avec le faux inventaire ; (2) tous les scripts de `tests/ui/` tournent avant chaque version du `.exe` (job `tests-interface` de `release.yml`, `build-release` en dépend) et la bloquent s'ils échouent ; (3) les séries de `tests/logique/` qui lisent le code source des composants seront remplacées peu à peu par des tests d'écran, au fil des chantiers. En local : `node tests/lancer-interface.mjs` (tous) ou `node tests/lancer-interface.mjs <nom>,<nom>` (nouveau script, sous-lot A0). Le point (1) n'est effectif qu'après le sous-lot A12.
