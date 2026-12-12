@@ -6,6 +6,7 @@
 // EN: common page of the 5 interface parcours, parameterized by URL.
 import { createRoot } from "react-dom/client";
 import DashboardPage from "../../src/pages/DashboardPage";
+import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : comme dans App.tsx — DashboardPage consomme lui-même useBlocRepliable, le provider doit l'englober.
 import PageForge from "../../src/components/PageForge";
 import { installerFauxBungie } from "./faux/bungie";
 import { mettreAJourSimulations } from "../../src/lib/forge/storeSimulations";
@@ -35,6 +36,6 @@ if (parcours === "arme") {
   );
 } else {
   w.__simulerPerk = () => mettreAJourSimulations((s) => ({ ...s, armes: { ...s.armes, w1: { ...(s.armes["w1"] ?? {}), 1: { choisi: 6903, effectif: 6904 } } } }));
-  createRoot(document.getElementById("racine")!).render(<DashboardPage />);
+  createRoot(document.getElementById("racine")!).render(<BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider>);
 }
 w.__pret = true;
