@@ -55,7 +55,8 @@ export default function EnregistrerBuild({ build, auteur, nomInitial = "", onEnr
     <ModifierLoadout
       nomInitial={nomInitial}
       titre="Enregistrer le build"
-      introduction="Donne un nom à ce build, avec une description et une icône si tu veux. Il sera enregistré dans tes Load-outs, sur cet appareil seulement (pas sur ton compte Bungie)."
+      // ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement.
+      introduction="Donnez un nom à ce build, avec une description et une icône si vous le souhaitez. Il sera enregistré dans vos Load-outs, sur cet appareil seulement (pas sur votre compte Bungie)."
       libelleValider="💾 Enregistrer"
       erreur={erreur}
       onValider={valider}

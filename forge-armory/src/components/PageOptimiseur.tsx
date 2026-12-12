@@ -372,7 +372,8 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                               data-enregistrer-simule=""
                               disabled={nomSaisie.trim() === ""}
                               onClick={() => enregistrerSet(set.pieces, g.exotiqueId)}
-                              title="Enregistre ce set comme load-out marqué « simulé » (badge 🔨). Le build courant n'est pas modifié."
+                              // ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement.
+                              title="Enregistrez ce set comme load-out marqué « simulé » (badge 🔨). Le build courant n'est pas modifié."
                               style={{ fontSize: "0.72rem" }}
                             >
                               💾 Enregistrer comme build simulé <BadgeSimule title="Ce load-out sera marqué « simulé » : fruit de l'optimiseur, les armures proposées doivent être réellement possédées et portées." />
