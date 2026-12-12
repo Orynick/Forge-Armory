@@ -17,7 +17,7 @@ ajouterArmeRevisionAPaliers(defs);
 ajouterArmeFaconnee(defs);   // ⚠️ v0.4.11 : l'arme façonnée d'essai 5020 (utilisée avec `?pool`)
 if (/saisons/.test(location.search)) ajouterSaisons(defs, [5010, 5005]);   // ⚠️ v0.4.11 : filigrane et saison pour le Fusil à paliers (5010) et l'armure (5005)
 // FR : ⚠️ AJOUT (26/10/2026, « Je ne vois pas les nouvelles fenêtres ») - `?casquechatoyant` : Mon Build avec UNE armure, le casque calqué sur le casque chatoyant réel (capacité 11, énergie utilisée 10), pour tester de bout en bout la fenêtre Détails de Mon Build. / EN: ⚠️ ADDED - `?casquechatoyant`: Mon Build with the shared helmet fixture.
-const casqueChat = /casquechatoyant/.test(location.search) ? creerCasqueChatoyant() : null;
+const casqueChat = /casquechatoyant/.test(location.search) ? creerCasqueChatoyant({ avecLore: /lore/.test(location.search) }) : null;   // ⚠️ CHANGÉ (12/12/2026, A0bis) : `?lore` active le Lore du casque (de6a6a4)
 const { db } = casqueChat ?? creerFausseDb(defs);
 const base = { stats: {}, isExotic: false, rarete: "Légendaire", icone: "https://www.bungie.net/icons/x.png" };
 const reelle = { ...base, itemHash: 5010, itemInstanceId: "w1", nom: "Fusil à paliers", slot: "energie", typeArme: "Fusil à impulsion", origine: "titan", equipe: true, perkHashes: [6901, 6912, 6921, 6931, ...(faconnees === "2" ? [4029346515] : [])], perksParColonne: [{ socketIndex: 1, hash: 6901 }, { socketIndex: 2, hash: 6912 }, { socketIndex: 3, hash: 6921 }, { socketIndex: 4, hash: 6931 }] } as unknown as GearPiece;   // ⚠️ v0.4.10 : avec `?faconnees=2`, le perk « Arme façonnée » n'est QUE dans `perkHashes` (pas dans `perksParColonne`) : la copie « avec simulation » le perd, l'icône doit donc être lue sur `perkHashesReels`
