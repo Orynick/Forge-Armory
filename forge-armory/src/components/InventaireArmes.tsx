@@ -52,9 +52,11 @@ interface Props {
   libelleRetour?: string;
   /** FR : ⚠️ AJOUT (21/10/2026, Legendarium étape 5) - clic du bouton « Lire le Lore » (fiche Détails → Legendarium). / EN: ⚠️ ADDED - "Read the Lore" click (Details sheet → Legendarium). */
   onLireLore?: (itemHash: number, nomObjet: string) => void;
+  /** FR : ⚠️ AJOUT (12/12/2026, A6) - demande « Voir les simulations » : à chaque nouvelle valeur > 0, le filtre « Seulement les … simulées » s'active. / EN: filter request. */
+  filtreSimuleesDemande?: number;
 }
 
-export default function InventaireArmes({ db, membership, cible = null, onAjouterAuBuild, idsDansBuild, onRetour, libelleRetour = "la vue d'origine", onLireLore }: Props) {
+export default function InventaireArmes({ db, membership, cible = null, onAjouterAuBuild, idsDansBuild, onRetour, libelleRetour = "la vue d'origine", onLireLore, filtreSimuleesDemande }: Props) {
   const [pieces, setPieces] = useState<GearPiece[] | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -66,6 +68,11 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
   const [rareteArme, setRareteArme] = useState("toutes");
   const [elementArme, setElementArme] = useState("tous");
   const [seulementSimulees, setSeulementSimulees] = useState(false);
+  // ⚠️ AJOUT (12/12/2026, A6) : demande « Voir les simulations » → filtre « seulement simulées » activé (une fois par demande).
+  useEffect(() => {
+    if (typeof filtreSimuleesDemande === "number" && filtreSimuleesDemande > 0) setSeulementSimulees(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtreSimuleesDemande]);
   const [seulementFaconnees, setSeulementFaconnees] = useState(false);   // ⚠️ AJOUT (14/10/2026, v0.4.10)
   // FR : ⚠️ AJOUT (30/11/2026, lot 3) - recherche par perks dans l'Inventaire : perks choisies (clés normalisées), « perks tirées » (réellement sur l'exemplaire, défaut) ou « perks possibles » ; les armes FAÇONNÉES passent en « possibles » même en mode « tirées ».
   const [perksTexte, setPerksTexte] = useState("");

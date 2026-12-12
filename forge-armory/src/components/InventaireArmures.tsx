@@ -59,10 +59,12 @@ interface Props {
   classeDuBuild?: string | null;
   /** FR : ⚠️ AJOUT (29/10/2026) - vrai quand la partie « optimiseur » est active : le composant affiche alors l'optimiseur à la place de la liste. / EN: true when the "optimizer" part is active: the optimizer is shown instead of the list. */
   vueOptimiseur?: boolean;
+  /** FR : ⚠️ AJOUT (12/12/2026, A6) - demande « Voir les simulations » : à chaque nouvelle valeur > 0, le filtre « Seulement les … simulées » s'active. / EN: filter request. */
+  filtreSimuleesDemande?: number;
 }
 // FR : ⚠️ RETIRÉ (30/10/2026) - la fenêtre de détails est devenue la fenêtre UNIQUE `FenetreDetailsPiece` ; ce style de bouton d'action ne sert plus ici. / EN: removed - the details window is now the shared one.
 
-export default function InventaireArmures({ db, membership, cible = null, onRetour, libelleRetour = "la vue d'origine", onLireLore, onAjouterAuBuild, idsDansBuild, prismatiqueDuBuild = false, classeDuBuild = null, vueOptimiseur = false }: Props) {
+export default function InventaireArmures({ db, membership, cible = null, onRetour, libelleRetour = "la vue d'origine", onLireLore, onAjouterAuBuild, idsDansBuild, prismatiqueDuBuild = false, classeDuBuild = null, vueOptimiseur = false, filtreSimuleesDemande }: Props) {
   const [pieces, setPieces] = useState<GearPiece[] | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -74,6 +76,11 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
   const [ensemble, setEnsemble] = useState("tous");   // ⚠️ AJOUT (19/10/2026)
   const [seulementExotiques, setSeulementExotiques] = useState(false);
   const [seulementSimulees, setSeulementSimulees] = useState(false);
+  // ⚠️ AJOUT (12/12/2026, A6) : demande « Voir les simulations » → filtre « seulement simulées » activé (une fois par demande).
+  useEffect(() => {
+    if (typeof filtreSimuleesDemande === "number" && filtreSimuleesDemande > 0) setSeulementSimulees(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtreSimuleesDemande]);
   const [affichees, setAffichees] = useState(TAILLE_PAGE);
   const [ouverte, setOuverte] = useState<GearPiece | null>(null);
   const [diagnosticDoublons, setDiagnosticDoublons] = useState<string | null>(null);   // ⚠️ AJOUT (24/10/2026) : texte du diagnostic des mods en double
