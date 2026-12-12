@@ -104,6 +104,26 @@ interface Props {
 /** FR : première lettre en majuscule. Les éléments sont stockés en minuscules ("abyssal") mais s'affichent capitalisés. / EN: capitalises the first letter. */
 export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, membership, personnages = [], db = null, auteur = null, build, buildAvecSimulation, mode = "tiroir", onApresCharger }: Props) {
   const [ouvert, setOuvert] = useState(false);
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - le tiroir se ferme par Échap SEULEMENT si aucune fenêtre modale (`[aria-modal="true"]`) n'est ouverte par-dessus (sinon c'est la fenêtre du dessus qui se ferme, via useDialogueClavier) ; à la fermeture par Échap, le focus revient au bouton d'onglet du tiroir. Pas de piège de focus : le tiroir n'est pas modal. / EN: the drawer closes on Escape ONLY when no modal window is on top; on Escape-close, focus returns to the drawer's tab button. No focus trap (the drawer is not modal).
+  const refFermeParEchap = useRef(false);
+  useEffect(() => {
+    if (mode !== "tiroir" || !ouvert) return;
+    const surTouche = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      e.preventDefault();
+      refFermeParEchap.current = true;
+      setOuvert(false);
+    };
+    document.addEventListener("keydown", surTouche);
+    return () => document.removeEventListener("keydown", surTouche);
+  }, [mode, ouvert]);
+  useEffect(() => {
+    if (mode === "tiroir" && !ouvert && refFermeParEchap.current) {
+      refFermeParEchap.current = false;
+      document.querySelector<HTMLButtonElement>('button[aria-label^="Loadouts"]')?.focus();
+    }
+  }, [mode, ouvert]);
 
   /**
    * FR : ⚠️ AJOUT (24/08/2026) - remplace les stats FIGÉES d'un loadout par
