@@ -111,8 +111,8 @@ with sync_playwright() as p:
     ok("REPLI SANS PROFIL (`?sans-profil=1`) : « Connectez-vous pour afficher vos Triomphes de compte. » ; les 2 sceaux restent LISTÉS (repliés, sans progression) ; le compteur global reste affiché « 0 / 4 triomphes obtenus · score total : non disponible »",
       "Connectez-vous pour afficher vos Triomphes" in g["texte"] and len(g["sceaux"]) == 2 and g["compteur"] is not None and "0 / 4" in g["compteur"] and "non disponible" in g["compteur"], {"texte": g["texte"][:200], "compteur": g["compteur"]})  # ⚠️ CHANGÉ (12/12/2026, A0bis) : le compteur global est rendu même sans profil (4947de6, 23/10/2026) — 0 obtenu sur les 4 triomphes du Manifest, score « non disponible »  # ⚠️ CHANGÉ (12/12/2026, A0bis) : sans profil les 2 sceaux restent listés (venus du Manifest via regrouperParSceau)
     ouvrir(pg, "?sans-db=1"); pg.get_by_role("button", name="Accomplissements").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)
-    ok("REPLI SANS MANIFEST (`?sans-db=1`) : avertissement « ⚠️ Manifest pas encore chargé … » (jamais d'estimation)  # ⚠️ CHANGÉ (12/12/2026, lot A, A3, 022dedb) : message de prérequis",
-      "Manifest pas encore chargé" in g["texte"] and "nécessaires pour afficher les noms des triomphes" in g["texte"], g["texte"][:200])
+    ok("REPLI SANS MANIFEST (`?sans-db=1`) : avertissement « ⚠️ Manifest non chargé … non disponibles » (jamais d'estimation)",
+      "Manifest non chargé" in g["texte"] and "non disponibles" in g["texte"], g["texte"][:200])
 
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     nav.close()
