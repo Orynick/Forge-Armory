@@ -142,7 +142,9 @@ with sync_playwright() as p:
     ok("un clic sur ce bouton prévient la page principale (une fois), ferme la fenêtre et fait disparaître le bandeau (la page d'origine reprend la main)", pr.evaluate("window.__retours") == 1 and pr.locator("[role=dialog]").count() == 0 and pr.locator("[data-retour-forge]").count() == 0)
     pr.close()
     pn = ctx.new_page(); pn.goto(URL + "?inventaire=1"); pn.wait_for_function("window.__pret===true"); pn.get_by_role("tab", name="Inventaire").click(); pn.wait_for_timeout(150)
-    pn.wait_for_selector("[data-arme-possedee]", timeout=8000);  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste pn.locator('[data-arme-possedee="w1"]').click(); pn.wait_for_selector("[role=dialog]")
+    pn.wait_for_selector("[data-arme-possedee]", timeout=8000)
+    # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
+    pn.locator('[data-arme-possedee="w1"]').click(); pn.wait_for_selector("[role=dialog]")
     ok("SANS arrivée depuis un bouton « Forge » (ouverture normale d'une arme), la fenêtre n'a PAS de bouton « Retour » (il n'y a nulle part où retourner)", pn.locator("[data-retour-fenetre]").count() == 0 and pn.locator("[data-retour-forge]").count() == 0)
     pn.close()
     # ---------- 8 sexies. ARMES FAÇONNÉES (v0.4.10) ----------
