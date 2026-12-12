@@ -366,7 +366,8 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               {/* FR : ⚠️ AJOUT (30/09/2026, v0.2.9) - type de munitions, à droite de l'élément. / EN: ammo type, right of the element. */}
               {estArme && <IconeMunitionArme db={db} itemHash={piece.itemHash} taille={16} />}
               <span>
-                {piece.nom ? raccourcirNom(piece.nom) : "(objet placeholder)"} {piece.isExotic && <span style={{ color: "#d4af37" }}>★</span>}
+                {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A2) : « (objet placeholder) » → « (objet sans nom) » — plus de mot de développeur. */}
+                {piece.nom ? raccourcirNom(piece.nom) : "(objet sans nom)"} {piece.isExotic && <span style={{ color: "#d4af37" }}>★</span>}
               </span>
               {/* FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - BADGE « simulé » : cette arme porte des perks choisis dans la Forge (ils comptent dans le score, pas en jeu). / EN: ⚠️ ADDED - "simulated" badge. */}
               {piece.perksSimules && (
