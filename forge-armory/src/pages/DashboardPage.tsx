@@ -25,7 +25,7 @@ import { demoBuild } from "../data/demoBuild";
 import { BuildDraft, GearPiece, StatKey, SubclassConfig, poserPieceDansBuild } from "../types/build";
 import PilierCarte from "../components/PilierCarte";
 import BlocContexte from "../components/BlocContexte";
-import PanneauTriomphes from "../components/PanneauTriomphes";
+// FR : ⚠️ RETIRÉ (12/12/2026, ergonomie lot A, A9) - import `PanneauTriomphes` supprimé : le tiroir « Solo sans mourir » n'est plus affiché (décision du 11/12/2026). Le composant et ses fichiers restent (vitrine reprise par l'espace « Compte »). / EN: import removed: the "Solo Flawless" drawer is no longer displayed.
 import VueCarriere from "../components/VueCarriere";   // ⚠️ CHANGÉ (22/10/2026, TODO §25) : page « Carrière » du compte (remplace l'ancienne modale du compte)
 import VueAccomplissements from "../components/VueAccomplissements";   // ⚠️ AJOUT (22/10/2026, TODO §25) : page « Accomplissements » du compte
 import { recupererProfilTriomphes } from "../lib/bungie/triomphes";
@@ -789,7 +789,7 @@ export default function DashboardPage() {
       the loadouts on the right. Also `fixed`, so its JSX position doesn't
       affect where it appears. */}
       {/* FR : ⚠️ CHANGÉ (22/10/2026, TODO §25) - le tiroir « Solo sans mourir » RETROUVE son état interne (plus de navigation croisée Carrière ↔ Accomplissements : les deux vues du compte sont des ONGLETS). / EN: the drawer is self-contained again. */}
-      <PanneauTriomphes profil={profilTriomphes} db={db} />
+      {/* FR : ⚠️ RETIRÉ (12/12/2026, ergonomie lot A, A9) - le rendu du tiroir « Solo sans mourir » (PanneauTriomphes) est supprimé : il n'est plus affiché (décision du 11/12/2026). `profilTriomphes` reste utilisé par la page Accomplissements. / EN: the "Solo Flawless" drawer (PanneauTriomphes) is no longer rendered. */}
 
       <PanneauLoadouts
         objetsPossedes={objetsPossedes}
