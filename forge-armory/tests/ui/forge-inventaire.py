@@ -149,6 +149,9 @@ with sync_playwright() as p:
     # ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0ter) : bug confirmé par Ory sur le site — « Appliquer en jeu » absent de Détails (armes)
     pn.locator('[role=dialog] [data-perk="6903"]').click(); pn.wait_for_timeout(150)
     ok("A0ter : perk simulé sur l'arme possédée w1, la fenêtre Détails PROPOSE « Appliquer en jeu » (on ne clique PAS dessus)", pn.locator('[role=dialog] [data-appliquer-en-jeu="w1"]').count() == 1)
+    # ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0ter) : on efface la simulation de w1 pour ne pas polluer les pages suivantes (même contexte)
+    pn.get_by_role("button", name="↺ Revenir au roll réel").click(); pn.wait_for_timeout(120)
+    ok("simulation de w1 effacée après le contrôle A0ter (hygiène : les pages suivantes rouvrent w1)", pn.locator('[role=dialog] [data-nb-simulees]').get_attribute("data-nb-simulees") == "0")
     pn.close()
     # ---------- 8 sexies. ARMES FAÇONNÉES (v0.4.10) ----------
     pf = ctx.new_page(); pf.on("pageerror", lambda e: erreurs.append(str(e)))
