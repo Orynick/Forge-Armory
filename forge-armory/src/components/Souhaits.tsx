@@ -2,6 +2,7 @@
 // EN: the Forge's "Souhaits" (wishlist) view: slot-ordered weapon wish list with per-perk and complete-instance badges (§3.6), 2/3 columns (preview decision), localStorage + JSON export/import.
 import { useEffect, useMemo, useState } from "react";
 import { Database } from "sql.js";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { DestinyMembership } from "../lib/bungie/api";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
 import { obtenirDefinition } from "../lib/manifest/download";
@@ -316,7 +317,8 @@ export default function Souhaits({ membership, db }: Props) {
                         ))}
                       </div>
                     ) : (
-                      <p style={{ fontSize: '0.75rem', color: '#7d7a70', margin: '0.3rem 0 0' }}>Chargez le Manifest (onglet Manifest) pour régler les perks visées.</p>
+                      // ⚠️ CHANGÉ (12/12/2026, A3.4) : message de prérequis AVEC bouton
+                      <MessagePrerequis manifestManquant quoi="régler les perks visées" style={{ margin: '0.3rem 0 0' }} />
                     ))}
                   </div>
                 </article>
