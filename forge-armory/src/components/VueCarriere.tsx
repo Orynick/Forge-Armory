@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { chargerCarriere, DonneesCarriere, formaterDiagnosticCarriere } from "../lib/bungie/carriere";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import type { DestinyMembership } from "../lib/bungie/api";
 import IconeClasse from "./icones/IconeClasse";   // ⚠️ AJOUT (21/10/2026, demande de l'utilisateur : « utilise les assets d'icônes de classes de personnages »)
 import { DIAGNOSTICS_ACTIFS } from "../lib/diagnosticsArchives";
@@ -179,11 +180,7 @@ export default function VueCarriere({ membership, profil }: Props) {
         {membership && <span style={{ fontWeight: "normal", color: "#b7b3a8" }}>{membership.displayName}</span>}
       </h3>
 
-      {!membership && (
-        <p style={{ fontSize: "0.85rem", color: "#7d7a70", margin: "0 0 0.6rem" }}>
-          Connectez-vous pour afficher les statistiques de votre compte.
-        </p>
-      )}
+      {!membership && <MessagePrerequis compteManquant quoi="afficher les statistiques de votre compte" />}   // ⚠️ CHANGÉ (12/12/2026, A3.4)
       {enCours && <p style={{ margin: "0 0 0.6rem" }}>⏳ Chargement de votre carrière…</p>}
       {erreur && (
         <p style={{ margin: "0 0 0.6rem", color: "#e08070" }}>

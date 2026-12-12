@@ -1,5 +1,6 @@
 import VignetteArme from "./VignetteArme";   // ⚠️ AJOUT (14/10/2026, v0.4.10)
 import { estFaconnee } from "../lib/forge/faconnee";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 // FR : Parcourt l'inventaire + coffre reels du joueur, affiche en 4
 // sections repliables (Chasseur / Titan / Arcaniste / Coffre) - chaque
 // section personnage separe Equipe / Inventaire, le coffre est classe par
@@ -837,12 +838,8 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
         d'armure (survolez le symbole pour voir les bonus et leurs effets)
       </p>
 
-      {indisponible && (
-        <p style={{ fontSize: "0.85rem", color: "#7d7a70" }}>
-          Nécessite d'avoir cliqué sur "Tester la connexion" ET d'avoir chargé le Manifest avant
-          de pouvoir lister vos objets.
-        </p>
-      )}
+      {/* ⚠️ CHANGÉ (12/12/2026, A3.4) : « Nécessite d'avoir cliqué… » → message de prérequis (indisponible = !membership || !db, vérifié) avec les boutons d'action. */}
+      {indisponible && <MessagePrerequis compteManquant={!membership} manifestManquant={!db} quoi="lister vos objets" />}
 
       {!indisponible && (
         // FR : ⚠️ CHANGÉ - même pattern que la Forge (InventaireArmes/Armures) : tant que l'inventaire

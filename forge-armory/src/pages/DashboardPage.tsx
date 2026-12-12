@@ -51,6 +51,7 @@ import SelecteurArtefact from "../components/SelecteurArtefact";
 import BlocPartage from "../components/BlocPartage";
 import EnTeteApp from "../components/EnTeteApp";
 import BoutonAction from "../components/BoutonAction";   // ⚠️ AJOUT (pack v19) : bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`)
+import { PrerequisContext, ETAT_PREREQUIS_PAR_DEFAUT, type EtatManifest, type EtatPrerequis } from "../components/MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : contexte des prérequis (boutons d'action)
 import PastilleConnexion from "../components/PastilleConnexion";   // ⚠️ AJOUT (01/12/2026, pack v21) : pastille d'état du bloc Connexion (non connecté / connecté / session expirée)
 import BadgeVersionJeu from "../components/BadgeVersionJeu";
 import ControleAntiChampionExotiques from "../components/ControleAntiChampionExotiques";
@@ -283,6 +284,9 @@ export default function DashboardPage() {
   }, [defilementMonBuild]);
   const [erreurTest, setErreurTest] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
+  // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.3) : état du Manifest remonté par RechercheManifest + demande de chargement à distance (bouton « Charger les données du jeu »).
+  const [etatManifest, setEtatManifest] = useState<EtatManifest>(ETAT_PREREQUIS_PAR_DEFAUT.manifest);
+  const [demandeManifest, setDemandeManifest] = useState(0);
   const connexionAutoLancee = useRef(false);
   // FR : ⚠️ AJOUT (24/09/2026) - session expirée (client public : pas de
   // rafraîchissement possible, la reconnexion est la seule issue).
@@ -370,6 +374,31 @@ export default function DashboardPage() {
     };
   }, [connecte]);
 
+  // FR : ⚠️ CHANGÉ (12/12/2026, A3.3) - le gestionnaire du clic du bouton « Connexion Bungie.net » est extrait SANS CHANGER son contenu dans `lancerConnexion`, réutilisé aussi comme `seConnecter` du contexte de prérequis.
+  // FR : ⚠️ CHANGÉ (24/09/2026) - deux modes. Dans un
+  // navigateur, la page est redirigée vers Bungie comme
+  // avant. Dans le logiciel installé, la connexion se fait
+  // dans une fenêtre dédiée et rend la main ici : il faut
+  // donc enchaîner nous-mêmes sur le chargement du profil.
+  // EN: ⚠️ CHANGED - two modes: browser redirect as before,
+  // or dedicated window in the installed app, which returns
+  // control here and needs the profile load chained on.
+  async function lancerConnexion() {
+    setErreurTest(null);
+    setSessionExpiree(false);
+    try {
+      if (estBureau()) {
+        await connecterViaBureau();
+        setConnecte(true);
+        await testerConnexion();
+      } else {
+        redirigerVersAutorisation();
+      }
+    } catch (e) {
+      setErreurTest(`Impossible de lancer la connexion Bungie : ${(e as Error).message}`);
+    }
+  }
+
   async function testerConnexion() {
     setEnCours(true);
     setErreurTest(null);
@@ -434,7 +463,17 @@ export default function DashboardPage() {
   }
 
   // FR : ⚠️ le `BlocsRepliablesProvider` est monté dans App.tsx (au-dessus de cette page) : appelé ici, `useBlocRepliable("connexion")` ci-dessous lirait le contexte AU-DESSUS de ce composant et planterait au rendu.
+  // FR : ⚠️ AJOUT (12/12/2026, A3.3) - valeur du contexte des prérequis : compte (déconnecté / prêt / lecture / non lu), manifest remonté, et les TROIS actions-boutons.
+  const etatPrerequis: EtatPrerequis = useMemo(() => ({
+    compte: !connecte ? "deconnecte" : memberships.length > 0 ? "pret" : enCours ? "lecture" : "non-lu",
+    manifest: etatManifest,
+    seConnecter: lancerConnexion,
+    lireCompte: testerConnexion,
+    chargerManifest: () => setDemandeManifest((n) => n + 1),
+  }), [connecte, memberships, enCours, etatManifest]);
+
   return (
+    <PrerequisContext.Provider value={etatPrerequis}>
     <div>
       {/* FR : ⚠️ CHANGÉ (01/10/2026, v0.3.0) - en-tête Forge Armory à l'essai
       (titre + sous-titre, logo aligné par mesure) : voir EnTeteApp.tsx. Ancien
@@ -523,29 +562,7 @@ export default function DashboardPage() {
               id="actions.connexion-bungie"
               libelle="Connexion Bungie.net"
               hauteur="2.5rem"
-              onClick={async () => {
-                setErreurTest(null);
-                setSessionExpiree(false);
-                try {
-                  // FR : ⚠️ CHANGÉ (24/09/2026) - deux modes. Dans un
-                  // navigateur, la page est redirigée vers Bungie comme
-                  // avant. Dans le logiciel installé, la connexion se fait
-                  // dans une fenêtre dédiée et rend la main ici : il faut
-                  // donc enchaîner nous-mêmes sur le chargement du profil.
-                  // EN: ⚠️ CHANGED - two modes: browser redirect as before,
-                  // or dedicated window in the installed app, which returns
-                  // control here and needs the profile load chained on.
-                  if (estBureau()) {
-                    await connecterViaBureau();
-                    setConnecte(true);
-                    await testerConnexion();
-                  } else {
-                    redirigerVersAutorisation();
-                  }
-                } catch (e) {
-                  setErreurTest(`Impossible de lancer la connexion Bungie : ${(e as Error).message}`);
-                }
-              }}
+              onClick={lancerConnexion}   // ⚠️ CHANGÉ (12/12/2026, A3.3) : gestionnaire extrait, contenu inchangé
             />
           )}
           {connecte && (
@@ -669,7 +686,7 @@ export default function DashboardPage() {
       inventory, the Doctrine grid, the current search... and the Manifest,
       loaded by the search block below and needed by the Library. */}
       <div style={{ display: vue === "analyseur" ? "block" : "none" }}>
-      <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} />
+      <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} />   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
 
       <SelecteurInventaire
         membership={memberships[0] ?? null}
@@ -950,5 +967,6 @@ export default function DashboardPage() {
       {/* FR : ⚠️ AJOUT (06/10/2026) - réglage du MODE DIAGNOSTIC (aussi dans l'appli installée), discret, en pied de page : voir components/InterrupteurModeDiagnostic.tsx. EN: ⚠️ ADDED - diagnostic mode switch. */}
       <InterrupteurModeDiagnostic />
     </div>
+    </PrerequisContext.Provider>
   );
 }

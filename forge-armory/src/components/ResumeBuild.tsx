@@ -13,6 +13,7 @@
 
 import VignetteArme from "./VignetteArme";   // ⚠️ AJOUT (14/10/2026, v0.4.10)
 import { estFaconnee } from "../lib/forge/faconnee";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
 import PastilleContexte, { ECHELLE_CONTEXTE_RANGEE } from "./PastilleContexte";
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : « Équiper le build en jeu » en bouton charte (réutilise `actions.appliquer-en-jeu`, comme la fenêtre Détails)
@@ -956,9 +957,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           <span>Doctrine — {build.subclass.element ? LIBELLES_ELEMENT[build.subclass.element] : "aucune sous-classe choisie"}</span>
         </summary>
 
-        {!db && (
-          <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>Chargez le Manifest pour voir le détail.</p>
-        )}
+        {!db && <MessagePrerequis manifestManquant quoi="voir le détail" />}   // ⚠️ CHANGÉ (12/12/2026, A3.4)
         {db && !build.subclass.subclassItemHash && (
           <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>
             Choisissez une sous-classe dans le bloc "Doctrine (Pilier 1)" ci-dessus.
