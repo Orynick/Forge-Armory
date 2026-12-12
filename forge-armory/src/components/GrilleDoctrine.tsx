@@ -256,7 +256,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
       SelecteurPersonnage.tsx, following the user's request to merge the
       two blocks into one. */}
       <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.5rem" }}>
-        La classe ne modifie aucun score (voir NOTICE.md) — elle sert uniquement à filtrer les
+        La classe ne modifie aucun score — elle sert uniquement à filtrer les   // ⚠️ CHANGÉ (12/12/2026, A2) : « (voir NOTICE.md) » retiré
         aspects/fragments/super proposés ci-dessous.
       </p>
       {!classeActuelle && (

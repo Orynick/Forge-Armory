@@ -542,7 +542,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
     onObjetsCharges?.(objets);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [objets]);
-  const [statsNonResolues, setStatsNonResolues] = useState<string[]>([]);
+  // ⚠️ CHANGÉ (12/12/2026, A2) : état statsNonResolues retiré (paragraphe supprimé) ; le calcul dans src/lib (resultat.statsNonResolues) est conservé, non touché.
   const [diagnosticStats, setDiagnosticStats] = useState<{
     armureSansInstanceId: number;
     armureSansDonneesStatsBrutes: number;
@@ -603,7 +603,6 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
     try {
       const resultat = await listerObjetsPossedes(membership, db);
       setObjets(resultat.pieces);
-      setStatsNonResolues(resultat.statsNonResolues);
       setDiagnosticStats(resultat.diagnosticStats);
     } catch (e) {
       setErreur((e as Error).message);
@@ -887,13 +886,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
         </p>
       )}
 
-      {statsNonResolues.length > 0 && (
-        <p style={{ fontSize: "0.7rem", color: "#5a5f6b" }}>
-          ℹ️ {statsNonResolues.length} autre(s) stat(s) rencontrée(s) sur ces objets mais ignorée(s)
-          (ex: Puissance, Défense, capacités d'énergie de mods...) — normal, ce ne sont pas les 6
-          stats Armor 3.0 suivies par l'outil.
-        </p>
-      )}
+      {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A2) : paragraphe « ℹ️ N autre(s) stat(s)… stats Armor 3.0 suivies par l'outil » supprimé. */}
 
       {diagnosticStats && diagnosticStats.armureAvecStatsBrutesTotal === 0 && (
         <p style={{ color: "#e0c080", fontSize: "0.8rem" }}>
