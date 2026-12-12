@@ -17,7 +17,7 @@ export default function BadgeVersionJeu() {
       // (défaut trouvé à l'essai à 420 px avec une police large : la 3e ligne faisait 395 px pour 372 px disponibles).
       // EN: `maxWidth: 100%` - on a very narrow window, lines wrap instead of overflowing.
       style={{ textAlign: "right", lineHeight: 1.4, cursor: "help", flex: "0 0 auto", marginLeft: "auto", maxWidth: "100%" }}>
-      <div style={{ fontSize: "0.7rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "#7aa2f7" }}>
+      <div style={{ fontSize: "0.75rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "#7aa2f7" }}>
         Destiny 2 · version {versionEffective()}
       </div>
       {/* FR : ⚠️ CHANGÉ (05/10/2026, demande de l'utilisateur) - couleurs INVERSÉES entre les lignes 2 et 3 : la ligne du milieu (nom de la
@@ -27,7 +27,7 @@ export default function BadgeVersionJeu() {
       <div style={{ fontSize: "0.78rem", color: COULEUR_AMBRE }}>
         {VERSION_JEU.nom} · patch du {formaterDatePatch(VERSION_JEU.datePatch)}
       </div>
-      {correctifs && <div style={{ fontSize: "0.74rem", color: COULEUR_GRIS }}>{correctifs}</div>}
+      {correctifs && <div style={{ fontSize: "0.75rem", color: COULEUR_GRIS }}>{correctifs}</div>}
     </div>
   );
 }

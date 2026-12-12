@@ -414,7 +414,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
         onExporterJson={loadouts.length > 0 ? () => setExportEn(loadouts[0]) : undefined}
       />
 
-      <p style={{ fontSize: "0.7rem", color: "#7d7a70", margin: "0 0 0.6rem" }}>
+      <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.6rem" }}>
         Enregistrés dans ce navigateur uniquement (pas sur votre compte Bungie) : ils ne suivent pas
         d'un PC à l'autre. Utilisez l'export pour en garder une copie.
       </p>
@@ -439,13 +439,13 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       EN: ⚠️ REMOVED - the global "Equip on:" menu. */}
 
       {message && (
-        <p style={{ fontSize: "0.72rem", color: message.startsWith("⚠️") ? "#e08080" : "#7fd88f", margin: "0 0 0.6rem" }}>
+        <p style={{ fontSize: "0.75rem", color: message.startsWith("⚠️") ? "#e08080" : "#7fd88f", margin: "0 0 0.6rem" }}>
           {message}
         </p>
       )}
 
       {loadouts.length === 0 && (
-        <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>
+        <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>
           {!enPage && build
             ? "Aucun loadout enregistré pour l'instant. Donnez un nom au build en cours dans la zone ci-dessus, puis cliquez sur « + Enregistrer »."
             : "Aucun loadout enregistré pour l'instant. Dans le Build Analyzer, composez un build puis utilisez « 💾 Enregistrer le build… » (bloc « Sauvegarde et partage du Build »)."}
@@ -455,7 +455,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       {/* FR : ⚠️ AJOUT (07/10/2026, v0.3.7) - barre de recherche et filtres, onglet « Load-outs » seulement, et seulement s'il y a des loadouts. / EN: ⚠️ ADDED - search bar, Load-outs tab only. */}
       {enPage && loadouts.length > 0 && (
         // FR : ⚠️ AJOUT (07/10/2026, v0.3.12) - LÉGENDE en tête du bloc (décision du 05/10/2026) : la case « stocké en jeu » est un simple mémo, rien n'est vérifié ni enregistré dans le jeu ; et comment réordonner. / EN: ⚠️ ADDED - legend: the "stored in game" box is only a manual memo.
-        <div style={{ fontSize: "0.7rem", color: "#9a9788", margin: "0 0 0.55rem" }}>
+        <div style={{ fontSize: "0.75rem", color: "#9a9788", margin: "0 0 0.55rem" }}>
           <p data-legende-stockage="" style={{ margin: "0 0 0.15rem" }}>
             🎮 La case « stocké en jeu » est un <strong>mémo à cocher à la main</strong> : l'appli ne vérifie ni n'enregistre rien dans le jeu.
           </p>
@@ -471,7 +471,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
         <p data-aucun-resultat="" style={{ fontSize: "0.78rem", color: "#c9b27a", margin: "0.4rem 0" }}>
           Aucun loadout ne correspond à ces critères ({loadouts.length} au total).{" "}
           {criteresActifs(criteres) && (
-            <button type="button" onClick={() => setCriteres(CRITERES_VIDES)} style={{ fontSize: "0.72rem" }}>
+            <button type="button" onClick={() => setCriteres(CRITERES_VIDES)} style={{ fontSize: "0.75rem" }}>
               ✕ Réinitialiser
             </button>
           )}
@@ -546,7 +546,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                     disabled={!modifiable || rang <= 0}
                     aria-label={`Déplacer « ${l.nom} » vers le début`}
                     title={!modifiable ? raison : rang <= 0 ? "Déjà en première position" : "Déplacer vers le début"}
-                    style={{ fontSize: "0.7rem", padding: "0 0.4rem" }}
+                    style={{ fontSize: "0.75rem", padding: "0 0.4rem", minWidth: "1.5rem", minHeight: "1.5rem" }}   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */
                   >
                     ◀
                   </button>
@@ -557,13 +557,13 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                     disabled={!modifiable || rang < 0 || rang >= loadouts.length - 1}
                     aria-label={`Déplacer « ${l.nom} » vers la fin`}
                     title={!modifiable ? raison : rang >= loadouts.length - 1 ? "Déjà en dernière position" : "Déplacer vers la fin"}
-                    style={{ fontSize: "0.7rem", padding: "0 0.4rem" }}
+                    style={{ fontSize: "0.75rem", padding: "0 0.4rem", minWidth: "1.5rem", minHeight: "1.5rem" }}   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */
                   >
                     ▶
                   </button>
                   <span style={{ flex: 1 }} />
-                  <label style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.7rem", color: "#b7b3a8", cursor: "pointer" }}>
-                    <input
+                  <label style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.75rem", color: "#b7b3a8", cursor: "pointer" }}>
+                    <input style={{ minWidth: "1.5rem", minHeight: "1.5rem" }} 
                       type="checkbox"
                       data-stocke=""
                       checked={l.stockeEnJeu === true}
@@ -662,7 +662,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                 ) : (
                   <span
                     title={`Super : ${nom ?? "inconnu"} — pas d'icône dans le Manifest pour cette définition`}
-                    style={{ fontSize: "0.8rem", color: "#7d7a70", cursor: "help", flexShrink: 0 }}
+                    style={{ fontSize: "0.8rem", color: "#9a968a", cursor: "help", flexShrink: 0 }}
                   >
                     ★
                   </span>
@@ -679,7 +679,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                   )}
                 </span>
               )}
-              <span style={{ fontSize: "0.68rem", color: "#7d7a70", marginLeft: "auto", flexShrink: 0 }}>
+              <span style={{ fontSize: "0.75rem", color: "#9a968a", marginLeft: "auto", flexShrink: 0 }}>
                 {new Date(l.enregistreLe).toLocaleString("fr-FR", {
                   day: "2-digit",
                   month: "2-digit",
@@ -697,14 +697,14 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
             </div>
             {/* FR : ⚠️ AJOUT (06/10/2026) - auteur du build, s'il est connu (les builds enregistrés avant l'ajout n'en ont pas : rien ne s'affiche). / EN: ⚠️ ADDED - the build's author, when known. */}
             {l.auteur && (
-              <div style={{ fontSize: "0.68rem", color: "#7d7a70", marginBottom: "0.3rem" }} title="Auteur du build (pseudo Bungie au moment de l'enregistrement)" data-auteur="">
+              <div style={{ fontSize: "0.75rem", color: "#9a968a", marginBottom: "0.3rem" }} title="Auteur du build (pseudo Bungie au moment de l'enregistrement)" data-auteur="">
                 par {l.auteur}
               </div>
             )}
             {l.description && (
               <div
                 style={{
-                  fontSize: "0.7rem",
+                  fontSize: "0.75rem",
                   color: "#b7b3a8",
                   marginBottom: "0.35rem",
                   fontStyle: "italic",
@@ -724,11 +724,11 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
             signale, on n'empêche pas. */}
             {manquantes.length > 0 && (
               <div
-                style={{ fontSize: "0.7rem", color: "#e08080", marginBottom: "0.35rem" }}
+                style={{ fontSize: "0.75rem", color: "#e08080", marginBottom: "0.35rem" }}
                 title={manquantes.map((m) => `${m.nom} (${m.slot})`).join("\n")}
               >
                 ⚠️ {manquantes.length} objet(s) introuvable(s) sur le compte
-                <div style={{ color: "#b7b3a8", fontSize: "0.68rem" }}>
+                <div style={{ color: "#b7b3a8", fontSize: "0.75rem" }}>
                   {manquantes.map((m) => m.nom).join(", ")}
                 </div>
                 {/* FR : ⚠️ CHANGÉ (24/08/2026) - remplace l'instruction
@@ -756,7 +756,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                     rafraichir(resultat, message || "Rien à réparer.");
                     if (message) window.alert(message);
                   }}
-                  style={{ fontSize: "0.65rem", marginTop: "0.15rem" }}
+                  style={{ fontSize: "0.75rem", marginTop: "0.15rem" }}
                 >
                   🔧 Réparer automatiquement
                 </button>
@@ -916,10 +916,10 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       )}
 
       <div style={{ borderTop: "1px solid #2a2e38", marginTop: "0.6rem", paddingTop: "0.6rem", display: "flex", gap: "0.3rem", flexWrap: "wrap" }}>
-        <button onClick={gererExporter} style={{ fontSize: "0.7rem" }} disabled={loadouts.length === 0}>
+        <button onClick={gererExporter} style={{ fontSize: "0.75rem" }} disabled={loadouts.length === 0}>
           ⬇ Exporter tout
         </button>
-        <label style={{ fontSize: "0.7rem", cursor: "pointer", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.15rem 0.5rem" }}>
+        <label style={{ fontSize: "0.75rem", cursor: "pointer", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.15rem 0.5rem" }}>
           ⬆ Importer
           <input type="file" accept="application/json,.json" onChange={gererImporter} style={{ display: "none" }} />
         </label>

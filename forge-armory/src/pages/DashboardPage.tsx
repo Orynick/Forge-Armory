@@ -698,14 +698,14 @@ export default function DashboardPage() {
         <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.75rem" }}>
           <summary style={{ cursor: "pointer" }}>
             <span>🔍 Diagnostic Pilier 2 (à copier à Claude)</span>
-            <button onClick={() => setDiagPilier2(null)} style={{ marginLeft: "0.5rem", fontSize: "0.65rem" }}>
+            <button onClick={() => setDiagPilier2(null)} style={{ marginLeft: "0.5rem", fontSize: "0.75rem" }}>
               fermer
             </button>
           </summary>
           <pre
             style={{
               whiteSpace: "pre-wrap",
-              fontSize: "0.68rem",
+              fontSize: "0.75rem",
               background: "#0d0f14",
               border: "1px solid #2a2e38",
               borderRadius: 6,
@@ -881,7 +881,7 @@ export default function DashboardPage() {
       request. Placed right under the number rather than in the README
       alone: this is where the score is read, and a number out of 100
       easily conveys an objectivity it doesn't deserve. */}
-      <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0.25rem 0 1rem", maxWidth: "60ch" }}>
+      <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.25rem 0 1rem", maxWidth: "60ch" }}>
         ℹ️ Ce score évalue la <strong>cohérence théorique</strong> du build d'après les données du
         Manifest. Il ne remplace pas l'expérimentation en jeu : un build noté 95 peut être
         désagréable à jouer, un build noté 60 peut être excellent entre vos mains. À prendre comme
@@ -923,7 +923,7 @@ export default function DashboardPage() {
       en bas de page — ne perturbe aucun des panneaux fonctionnels au-dessus.
       EN: ⚠️ ADDED - author credit, explicit request for the first
       shareable/invite build. Kept discreet, at the very bottom. */}
-      <p style={{ marginTop: "3rem", fontSize: "0.75rem", color: "#7d7a70", textAlign: "center" }}>
+      <p style={{ marginTop: "3rem", fontSize: "0.75rem", color: "#9a968a", textAlign: "center" }}>
         Forge Armory v{__VERSION_APP__} — Destiny 2 Build Analyzer — créé par Orynick/Orygamer{" "}
         {/* FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - section CRÉDITS en pied de page, ouverte en pop-up : obligation de la licence MIT de d2-additional-info, dont les tables de saisons et de sources sont embarquées (data/seasons.json, data/source-filters.json). Décision de l'utilisateur : « pied de page avec ouverture de pop-up ». / EN: ⚠️ ADDED - footer "Crédits" link opening a pop-up (MIT obligation). */}
         <button type="button" data-ouvrir-credits="" onClick={() => setCreditsOuverts(true)} style={{ fontSize: "0.75rem", background: "none", border: "none", color: "#9a8f6a", cursor: "pointer", padding: 0, textDecoration: "underline" }}>Crédits</button>

@@ -216,12 +216,12 @@ export default function Souhaits({ membership, db }: Props) {
             ))}
           </>
         ) : (
-          <span style={{ fontSize: "0.72rem", color: "#7d7a70" }}>L'export infographique (JPEG/PNG/PDF) est disponible dans le logiciel installé.</span>
+          <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>L'export infographique (JPEG/PNG/PDF) est disponible dans le logiciel installé.</span>
         )}
-        <button type="button" data-exporter-souhaits="" onClick={telechargerJson} style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
+        <button type="button" data-exporter-souhaits="" onClick={telechargerJson} style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", minHeight: "1.5rem", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}
           ⬇ Exporter (JSON)
         </button>
-        <label style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
+        <label style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", minHeight: "1.5rem", display: "inline-flex", alignItems: "center", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}
           ⬆ Importer
           <input type="file" accept="application/json" onChange={importerFichier} style={{ display: "none" }} />
         </label>
@@ -253,7 +253,7 @@ export default function Souhaits({ membership, db }: Props) {
                       <strong style={{ display: "block", fontSize: "0.85rem", color: "#e8e6df" }}>{souhait.nomArme}</strong>
                       <IconesArme db={db} itemHash={souhait.hashArme} type={infosArmeParHash[souhait.hashArme]?.type} slot={souhait.categorie} texteAccessible={[infosArmeParHash[souhait.hashArme]?.type, LIBELLES_CATEGORIE[souhait.categorie]].filter(Boolean).join(", ")} />
                     </span>
-                    <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits" onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }} style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "0.8rem", alignSelf: "flex-start" }}>
+                    <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits" onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }} style={{ background: "none", border: "none", color: "#9a968a", cursor: "pointer", fontSize: "0.8rem", alignSelf: "flex-start" }}>
                       ✕
                     </button>
                   </div>
@@ -273,21 +273,21 @@ export default function Souhaits({ membership, db }: Props) {
                         if (!item && colonnesParSouhait[souhait.id] !== undefined) return null;   // FR : CORRIGÉ (02/12, 5e retour) - une perk visée sans colonne utile (prise cosmétique/données anciennes) n'est PAS affichée : elle ne résout ni icône ni nom, et le repli « perk hash » disparaît avec elle.
                         return (
                           <span key={colonne} data-perk-visee={hash} title={`${nom}${description ? `\n${description}` : ""}${trouvee ? "\n\n✔ obtenue sur un de vos exemplaires" : ""}`} style={{ position: "relative", display: "inline-flex" }}>
-                            {icone ? <img src={icone} alt="" width={18} height={18} draggable={false} style={{ borderRadius: 3 }} /> : <span style={{ fontSize: "0.72rem", color: "#b7b3a8" }}>{nom}</span>}
+                            {icone ? <img src={icone} alt="" width={18} height={18} draggable={false} style={{ borderRadius: 3 }} /> : <span style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>{nom}</span>}
                             <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{nom}</span>
-                            {trouvee && <span aria-hidden="true" style={{ position: "absolute", top: -5, right: -5, fontSize: "0.62rem", color: "#8ff3ff" }}>✔</span>}
+                            {trouvee && <span aria-hidden="true" style={{ position: "absolute", top: -5, right: -5, fontSize: "0.75rem", color: "#8ff3ff" }}>✔</span>}
                           </span>
                         );
                       })}
                     </div>
                   )}
 
-                  {souhait.pièceMaîtresse && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.3rem" }}>Pièce maîtresse souhaitée : {souhait.pièceMaîtresse}</p>}
+                  {souhait.pièceMaîtresse && <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.3rem" }}>Pièce maîtresse souhaitée : {souhait.pièceMaîtresse}</p>}
 
                   {/* FR : ligne de possession (§3.6.2) : LISTE les emplacements ; le « ★ exemplaire complet » est SUR l'emplacement de l'exemplaire qui coche toutes les perks. / EN: possession line: locations listed; the ★ sits on the complete instance. */}
                   <p data-possession-souhait="" style={{ fontSize: "0.78rem", margin: 0 }}>
                     {emplacements.length === 0
-                      ? <span style={{ color: "#7d7a70" }}>jamais obtenue</span>
+                      ? <span style={{ color: "#9a968a" }}>jamais obtenue</span>
                       : <span style={{ color: "#b7b3a8" }}>
                           possédée : {emplacements.map((emp) => (
                             <span key={emp} style={{ color: rapprochement.exemplaireComplet === emp ? "#e0c080" : "#b7b3a8", fontWeight: rapprochement.exemplaireComplet === emp ? 700 : 400 }}>
@@ -305,8 +305,8 @@ export default function Souhaits({ membership, db }: Props) {
                       <div data-editeur-perks='' style={{ display: 'grid', gap: '0.35rem', marginTop: '0.4rem' }}>
                         {obtenirOptionsToutesColonnes(db, souhait.hashArme, [], { toutesSources: true }).map((colonne) => (
                           <label key={colonne.socketIndex} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: '#b7b3a8' }}>
-                            <span style={{ minWidth: '4.5rem', color: '#7d7a70' }}>Prise {colonne.socketIndex}</span>
-                            <select value={souhait.perksVisées[colonne.socketIndex] ?? ''} onChange={(e) => changerPerkVisee(souhait, colonne.socketIndex, e.target.value)} style={{ flex: 1, fontSize: '0.75rem', background: '#0d0f14', color: '#e8e6df', border: '1px solid #3a3f4b', borderRadius: 6, padding: '0.25rem 0.4rem' }}>
+                            <span style={{ minWidth: '4.5rem', color: '#9a968a' }}>Prise {colonne.socketIndex}</span>
+                            <select value={souhait.perksVisées[colonne.socketIndex] ?? ''} onChange={(e) => changerPerkVisee(souhait, colonne.socketIndex, e.target.value)} style={{ minHeight: "1.5rem",   flex: 1, fontSize: '0.75rem', background: '#0d0f14', color: '#e8e6df', border: '1px solid #3a3f4b', borderRadius: 6, padding: '0.25rem 0.4rem' }}>
                               <option value=''>— sans souhait —</option>
                               {colonne.options.map((o) => (
                                 <option key={o.hash} value={o.hash}>{o.nom}</option>
@@ -316,7 +316,7 @@ export default function Souhaits({ membership, db }: Props) {
                         ))}
                       </div>
                     ) : (
-                      <p style={{ fontSize: '0.75rem', color: '#7d7a70', margin: '0.3rem 0 0' }}>Chargez le Manifest (onglet Manifest) pour régler les perks visées.</p>
+                      <p style={{ fontSize: '0.75rem', color: '#9a968a', margin: '0.3rem 0 0' }}>Chargez le Manifest (onglet Manifest) pour régler les perks visées.</p>
                     ))}
                   </div>
                 </article>

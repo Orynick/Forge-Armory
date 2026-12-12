@@ -27,9 +27,9 @@ interface Props {
 const OR = "#e8c547", BLEU = "#7aa2f7", VERT = "#7fd88f", ROUGE = "#e0a080", GRIS = "#9a968a", TEXTE = "#e8e6df";
 const style = {
   puce: (actif: boolean, couleur: string, fond: string, bloque: boolean) => ({ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem", padding: "0.15rem 0.55rem", borderRadius: 999, border: `1px solid ${actif ? couleur : "#2a2e38"}`, background: actif ? fond : "transparent", color: actif ? TEXTE : bloque ? "#8a8678" : "#b7b3a8", cursor: bloque ? "not-allowed" : "pointer" } as const),
-  rond: { minWidth: 17, height: 17, boxSizing: "border-box", borderRadius: 999, border: "1px solid #3a3f4b", background: "#232733", color: TEXTE, fontSize: "0.68rem", display: "inline-flex", alignItems: "center", justifyContent: "center" } as const,
+  rond: { minWidth: 17, height: 17, boxSizing: "border-box", borderRadius: 999, border: "1px solid #3a3f4b", background: "#232733", color: TEXTE, fontSize: "0.75rem", display: "inline-flex", alignItems: "center", justifyContent: "center" } as const,
   titreBloc: { fontSize: "0.78rem", color: "#b7b3a8" } as const,
-  note: { fontSize: "0.7rem", color: GRIS, margin: 0 } as const
+  note: { fontSize: "0.75rem", color: GRIS, margin: 0 } as const
 };
 
 export default function SimulationModsArmure({ db, piece, colonnes, choix, stats, nbSimulees, noteScore, onChanger, onReinitialiser }: Props) {
@@ -99,8 +99,8 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
   return (
     <div data-mods-armure-simulation="" data-vue={ouvert ? "ouverte" : "compacte"} style={{ marginBottom: "0.8rem" }}>
       <strong style={{ fontSize: "0.8rem" }}>🔨 Simuler les mods</strong>
-      {noteScore && <span data-note-score="" style={{ fontSize: "0.72rem", color: OR, marginLeft: "0.4rem" }}>{noteScore}</span>}
-      <p style={{ fontSize: "0.72rem", color: GRIS, margin: "0.2rem 0 0.4rem" }}>
+      {noteScore && <span data-note-score="" style={{ fontSize: "0.75rem", color: OR, marginLeft: "0.4rem" }}>{noteScore}</span>}
+      <p style={{ fontSize: "0.75rem", color: GRIS, margin: "0.2rem 0 0.4rem" }}>
         Un seul mod de statistique, un seul ajustement, et trois emplacements pour les mods cumulables. Cliquez le mod équipé, ou de nouveau le mod simulé, pour revenir à l'équipement réel. <strong>Rien n'est modifié en jeu</strong> : le score et Mon Build en tiennent compte en temps réel.
       </p>
 
@@ -111,7 +111,7 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
           return (
             <span key={cle} data-stat={cle} data-reelle={reel} data-simulee={sim} data-delta={d} style={{ display: "flex", justifyContent: "space-between", gap: "0.4rem", borderBottom: "1px solid #232733", paddingBottom: "0.15rem" }}>
               <span style={{ color: "#b7b3a8" }}>{m.ajustement?.plusPiece === cle && <span data-stat-plus={cle} title="« + » de l'ajustement de cette pièce (tiré au hasard, non modifiable)" style={{ marginRight: 4, color: VERT }}>⇅</span>}{LIBELLES_STAT[cle]}</span>
-              <span>{d !== 0 ? <><span style={{ color: "#7d7a70" }}>{reel} → </span><strong style={{ color: d > 0 ? VERT : ROUGE }}>{sim}</strong> <span style={{ color: d > 0 ? VERT : ROUGE, fontSize: "0.7rem" }}>({d > 0 ? `+${d}` : `−${Math.abs(d)}`})</span></> : <span>{sim}</span>}</span>
+              <span>{d !== 0 ? <><span style={{ color: "#9a968a" }}>{reel} → </span><strong style={{ color: d > 0 ? VERT : ROUGE }}>{sim}</strong> <span style={{ color: d > 0 ? VERT : ROUGE, fontSize: "0.75rem" }}>({d > 0 ? `+${d}` : `−${Math.abs(d)}`})</span></> : <span>{sim}</span>}</span>
             </span>
           );
         })}
@@ -142,19 +142,19 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "0.5rem" }}>
           <div data-resume-statistique="" style={{ display: "flex", flexDirection: "column", gap: 4, padding: "0.5rem 0.6rem", borderRadius: 8, border: "1px solid #2a2e38", background: "#161922" }}>
-            <span style={{ fontSize: "0.68rem", color: GRIS }}>Statistique (1 seul)</span>
+            <span style={{ fontSize: "0.75rem", color: GRIS }}>Statistique (1 seul)</span>
             <span style={{ fontSize: "0.78rem" }}>{st ? (optStatCourante ? `${optStatCourante.plug.nom} · ${optStatCourante.cout}` : "aucun") : "—"}</span>
           </div>
           <div data-resume-ajustement="" style={{ display: "flex", flexDirection: "column", gap: 4, padding: "0.5rem 0.6rem", borderRadius: 8, border: "1px solid #2a2e38", background: "#161922" }}>
-            <span style={{ fontSize: "0.68rem", color: GRIS }}>Ajustement (1 seul)</span>
+            <span style={{ fontSize: "0.75rem", color: GRIS }}>Ajustement (1 seul)</span>
             <span style={{ fontSize: "0.78rem" }}>{aj ? (genreAj === "vide" ? "aucun" : `${aj.courant.nom} · ${coutMod(db, aj.courant.hash)}`) : "—"}</span>
           </div>
           <div data-resume-cumulables="" style={{ display: "flex", flexDirection: "column", gap: 4, padding: "0.5rem 0.6rem", borderRadius: 8, border: "1px solid #2a2e38", background: "#161922" }}>
-            <span style={{ fontSize: "0.68rem", color: GRIS }}>Cumulables ({nbCumul})</span>
+            <span style={{ fontSize: "0.75rem", color: GRIS }}>Cumulables ({nbCumul})</span>
             <div style={{ display: "flex", gap: 5 }}>
               {cu ? cu.effectifs.map((h, i) => {
                 const vide = cu.vide?.hash === h;
-                return <span key={i} data-slot-cumulable={vide ? "vide" : "plein"} title={vide ? `Emplacement ${i + 1} : vide` : `Emplacement ${i + 1} : ${cu.colonnes[i].options.find((o) => o.hash === h)?.nom ?? "?"} (${coutMod(db, h)} énergie)`} style={{ width: 24, height: 24, boxSizing: "border-box", borderRadius: 6, border: `1px ${vide ? "dashed" : "solid"} ${vide ? "#3a3f4b" : OR}`, background: vide ? "#232733" : OR, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.68rem", fontWeight: 600, color: "#0d0f14" }}>{vide ? "" : coutMod(db, h)}</span>;
+                return <span key={i} data-slot-cumulable={vide ? "vide" : "plein"} title={vide ? `Emplacement ${i + 1} : vide` : `Emplacement ${i + 1} : ${cu.colonnes[i].options.find((o) => o.hash === h)?.nom ?? "?"} (${coutMod(db, h)} énergie)`} style={{ width: 24, height: 24, boxSizing: "border-box", borderRadius: 6, border: `1px ${vide ? "dashed" : "solid"} ${vide ? "#3a3f4b" : OR}`, background: vide ? "#232733" : OR, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.75rem", fontWeight: 600, color: "#0d0f14" }}>{vide ? "" : coutMod(db, h)}</span>;
               }) : <span style={{ fontSize: "0.78rem" }}>—</span>}
             </div>
           </div>
@@ -244,7 +244,7 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
                           <span>{o.nom}</span>
                           {n > 0 && <strong style={{ color: OR }}>× {n}</strong>}
                         </button>
-                        {n > 0 && <button type="button" data-cumulable-retirer={o.hash} aria-label={`Retirer un ${o.nom}`} onClick={() => { const c = retirerCumulable(cu, o.hash); if (c) onChanger(c); }} style={{ width: 22, height: 22, padding: 0, borderRadius: 999, border: "1px solid #3a3f4b", background: "#161922", color: TEXTE, fontSize: "0.9rem", lineHeight: 1, cursor: "pointer" }}>−</button>}
+                        {n > 0 && <button type="button" data-cumulable-retirer={o.hash} aria-label={`Retirer un ${o.nom}`} onClick={() => { const c = retirerCumulable(cu, o.hash); if (c) onChanger(c); }} style={{ padding: 0, borderRadius: 999,   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px (était 22×22). */ border: "1px solid #3a3f4b", background: "#161922", color: TEXTE, fontSize: "0.9rem", lineHeight: 1, cursor: "pointer" }}>−</button>}
                       </span>
                     );
                   })}

@@ -64,8 +64,8 @@ export default function ZoneEnregistrement({ build, auteur, onResultat, avecPerk
   return (
     <div data-zone-enregistrement="">
       {simulationActive && (
-        <div style={{ fontSize: "0.68rem", color: "#e8c547", marginBottom: "0.4rem" }} title="Le build en cours porte des éléments simulés (perks Forge et/ou ajustements de stats) : le loadout enregistré sera marqué du badge « simulé » et les ajustements de stats seront conservés.">
-          ������ Ce build contient des éléments simulés : le loadout enregistré sera marqué « simulé ».
+        <div style={{ fontSize: "0.75rem", color: "#e8c547", marginBottom: "0.4rem" }} title="Le build en cours porte des éléments simulés (perks Forge et/ou ajustements de stats) : le loadout enregistré sera marqué du badge « simulé » et les ajustements de stats seront conservés.">
+          ������ Ce build contient des éléments simulés : le loadout enregistré sera marqué « simulé ».
         </div>
       )}
       <div style={{ display: "flex", gap: "0.3rem", marginBottom: "0.6rem" }}>
@@ -84,7 +84,7 @@ export default function ZoneEnregistrement({ build, auteur, onResultat, avecPerk
         </button>
       </div>
       {nomTouche && nomVide && (
-        <div role="alert" data-nom-vide="" style={{ fontSize: "0.68rem", color: "#e08080", margin: "-0.4rem 0 0.5rem" }}>
+        <div role="alert" data-nom-vide="" style={{ fontSize: "0.75rem", color: "#e08080", margin: "-0.4rem 0 0.5rem" }}>
           {ERREUR_NOM_VIDE}
         </div>
       )}
@@ -99,7 +99,7 @@ export default function ZoneEnregistrement({ build, auteur, onResultat, avecPerk
         onChange={(e) => setDescriptionSaisie(e.target.value)}
         placeholder="Description (optionnel) : à quoi sert ce build, dans quel contexte..."
         rows={2}
-        style={{ width: "100%", boxSizing: "border-box", fontSize: "0.72rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem", marginBottom: "0.6rem", resize: "vertical" }}
+        style={{ width: "100%", boxSizing: "border-box", fontSize: "0.75rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem", marginBottom: "0.6rem", resize: "vertical" }}
       />
     </div>
   );

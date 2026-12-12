@@ -203,9 +203,9 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
         <button type="button" data-bouton-charger-inventaire="" onClick={chargerInventaire} disabled={!membership || !db || !classePrete || chargement}>
           {chargement ? "Chargement de l'inventaire…" : pieces ? "Recharger l'inventaire du compte" : "Charger l'inventaire du compte"}
         </button>
-        {pieces && <span style={{ fontSize: "0.72rem", color: "#7d7a70" }} data-nb-pieces={pieces.length}>{pieces.length} objets possédés (coffre + personnages)</span>}
-        {!classePrete && <span style={{ fontSize: "0.72rem", color: "#e0c080" }}>Choisissez d'abord une classe dans « Mon Build » (pas d'armure « toute classe »).</span>}
-        {!membership && <span style={{ fontSize: "0.72rem", color: "#7d7a70" }}>Connectez-vous pour charger votre inventaire.</span>}
+        {pieces && <span style={{ fontSize: "0.75rem", color: "#9a968a" }} data-nb-pieces={pieces.length}>{pieces.length} objets possédés (coffre + personnages)</span>}
+        {!classePrete && <span style={{ fontSize: "0.75rem", color: "#e0c080" }}>Choisissez d'abord une classe dans « Mon Build » (pas d'armure « toute classe »).</span>}
+        {!membership && <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Connectez-vous pour charger votre inventaire.</span>}
       </div>
       {erreurChargement && <p style={{ color: "#e08080" }}>⚠️ {erreurChargement}</p>}
 
@@ -216,7 +216,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
             <legend style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>Objectifs (minimum par stat, 0 à 100)</legend>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "0.4rem" }}>
               {ORDRE_STATS.map((cle) => (
-                <label key={cle} style={{ fontSize: "0.72rem", color: "#b7b3a8", display: "flex", alignItems: "center", gap: "0.3rem" }}>
+                <label key={cle} style={{ fontSize: "0.75rem", color: "#b7b3a8", display: "flex", alignItems: "center", gap: "0.3rem" }}>
                   {LIBELLES_STAT[cle]}
                   <input
                     type="number"
@@ -234,7 +234,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                         return next;
                       });
                     }}
-                    style={{ width: "4.5rem", fontSize: "0.72rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 4, padding: "0.15rem 0.3rem" }}
+                    style={{ width: "4.5rem", fontSize: "0.75rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 4, padding: "0.15rem 0.3rem" }}
                   />
                 </label>
               ))}
@@ -245,7 +245,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
             <legend style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>Priorité des statistiques (la plus prioritaire en premier)</legend>
             <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap" }} data-liste-priorites="">
               {priorites.map((cle, i) => (
-                <span key={cle} style={{ display: "inline-flex", alignItems: "center", gap: "0.15rem", fontSize: "0.72rem" }}>
+                <span key={cle} style={{ display: "inline-flex", alignItems: "center", gap: "0.15rem", fontSize: "0.75rem" }}>
                   <span style={{ color: "#e8c547" }}>{i + 1}.</span>
                   <button type="button" data-priorite={cle} onClick={() => setPriorites((p) => p.filter((x) => x !== cle))} title={`Retirer ${LIBELLES_STAT[cle]} de la liste`}>
                     {LIBELLES_STAT[cle]} ✕
@@ -259,14 +259,14 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                   const cle = e.target.value as StatKey;
                   if (cle && !priorites.includes(cle)) setPriorites((p) => [...p, cle]);
                 }}
-                style={{ fontSize: "0.72rem" }}
+                style={{ minHeight: "1.5rem",   fontSize: "0.75rem" }}
               >
                 <option value="">+ ajouter…</option>
                 {ORDRE_STATS.filter((c) => !priorites.includes(c)).map((c) => (
                   <option key={c} value={c}>{LIBELLES_STAT[c]}</option>
                 ))}
               </select>
-              <button type="button" onClick={() => setPriorites((p) => [...p].reverse())} style={{ fontSize: "0.7rem" }} title="Inverser l'ordre des priorités">
+              <button type="button" onClick={() => setPriorites((p) => [...p].reverse())} style={{ fontSize: "0.75rem" }} title="Inverser l'ordre des priorités">
                 Inverser
               </button>
             </div>
@@ -274,16 +274,16 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
 
           <fieldset style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.6rem", marginBottom: "0.75rem" }}>
             <legend style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>Exotique et masterwork</legend>
-            <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", fontSize: "0.72rem", alignItems: "center" }}>
+            <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", fontSize: "0.75rem", alignItems: "center" }}>
               <label style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
                 Exotique :
-                <select value={modeExotique} data-mode-exotique="" onChange={(e) => setModeExotique(e.target.value as ModeExotique)} style={{ fontSize: "0.72rem" }}>
+                <select value={modeExotique} data-mode-exotique="" onChange={(e) => setModeExotique(e.target.value as ModeExotique)} style={{ minHeight: "1.5rem",   fontSize: "0.75rem" }}>
                   <option value="tous">Essayer tous ceux du personnage ({exotiquesPossedes.length})</option>
                   <option value="aucun">Aucun</option>
                   <option value="fixe">Un précis…</option>
                 </select>
                 {modeExotique === "fixe" && (
-                  <select value={exotiqueFixe} data-exotique-fixe="" onChange={(e) => setExotiqueFixe(e.target.value)} style={{ fontSize: "0.72rem" }}>
+                  <select value={exotiqueFixe} data-exotique-fixe="" onChange={(e) => setExotiqueFixe(e.target.value)} style={{ minHeight: "1.5rem",   fontSize: "0.75rem" }}>
                     <option value="">— choisir —</option>
                     {exotiquesPossedes.map((p) => (
                       <option key={p.itemInstanceId ?? `hash:${p.itemHash}`} value={p.itemInstanceId ?? `hash:${p.itemHash}`}>{p.nom ?? `Exotique ${p.itemHash}`}</option>
@@ -293,7 +293,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
               </label>
               <label style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
                 Supposer masterwork :
-                <select value={masterwork} data-mode-masterwork="" onChange={(e) => setMasterwork(e.target.value as ModeMasterwork)} style={{ fontSize: "0.72rem" }}>
+                <select value={masterwork} data-mode-masterwork="" onChange={(e) => setMasterwork(e.target.value as ModeMasterwork)} style={{ minHeight: "1.5rem",   fontSize: "0.75rem" }}>
                   <option value="aucun">Aucune</option>
                   <option value="legendaire">Légendaires uniquement</option>
                   <option value="tout">Tout</option>
@@ -304,7 +304,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
             quand une hypothèse est active. / EN: VISIBLE REMINDER (contract): chosen items must REALLY
             be masterworked when an assumption is active. */}
             {masterwork !== "aucun" && (
-              <p data-rappel-masterwork="" style={{ fontSize: "0.7rem", color: "#e0c080", margin: "0.4rem 0 0" }}>
+              <p data-rappel-masterwork="" style={{ fontSize: "0.75rem", color: "#e0c080", margin: "0.4rem 0 0" }}>
                 ⚠️ Hypothèse « masterwork {masterwork === "tout" ? "tout" : "légendaires"} » : +5 sur les trois stats intrinsèques les plus basses, +2 ailleurs (Armor 3.0). Les items proposés devront RÉELLEMENT être masterworked en jeu pour que ces stats soient atteintes.
               </p>
             )}
@@ -320,13 +320,13 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
               disabled={calculEnCours || (modeExotique === "fixe" && !exotiqueFixe)}
               donnees={{ "bouton-lancer": true }}
             />
-            {calculEnCours && progression && <span style={{ fontSize: "0.72rem", color: "#e8c547" }} data-progression="">Calcul long… (inventaire important)</span>}
+            {calculEnCours && progression && <span style={{ fontSize: "0.75rem", color: "#e8c547" }} data-progression="">Calcul long… (inventaire important)</span>}
           </div>
 
           {/* --- résultats --- */}
           {resultat && (
             <div data-zone-resultats="">
-              <p style={{ fontSize: "0.72rem", color: "#7d7a70" }} data-resume-calcul="">
+              <p style={{ fontSize: "0.75rem", color: "#9a968a" }} data-resume-calcul="">
                 {resultat.atteignable
                   ? `Ensemble(s) trouvé(s) : ${resultat.groupes.filter((g) => g.sets.length > 0).length} groupe(s) atteignable(s).`
                   : "Aucun ensemble n'atteint tous les minimums avec cet inventaire."}
@@ -337,12 +337,12 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                   <strong style={{ fontSize: "0.8rem" }}>
                     {g.exotiqueId ? `Exotique : ${g.nomExotique ?? g.exotiqueId}` : "Sans exotique"}
                   </strong>
-                  {g.sets.length === 0 && <p style={{ fontSize: "0.72rem", color: "#7d7a70" }}>Aucun ensemble atteignable pour ce groupe.</p>}
+                  {g.sets.length === 0 && <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>Aucun ensemble atteignable pour ce groupe.</p>}
                   {g.sets.map((set) => {
                     const piecesSet = set.pieces.map((id) => piecesParId.get(id)).filter((p): p is GearPiece => !!p);
                     const exotique = piecesSet.find((p) => p.isExotic);
                     return (
-                      <div key={set.rang} style={{ marginTop: "0.4rem", fontSize: "0.72rem" }} data-set-rang={set.rang}>
+                      <div key={set.rang} style={{ marginTop: "0.4rem", fontSize: "0.75rem" }} data-set-rang={set.rang}>
                         <div style={{ color: "#e8c547" }} data-paliers-set="">
                           #{set.rang + 1} — {ORDRE_STATS.map((cle, i) => `${LIBELLES_STAT[cle]} T${set.paliers[i]}`).join(" · ")}
                           {" "}(sans masterwork : {ORDRE_STATS.map((cle, i) => `${LIBELLES_STAT[cle]} T${set.paliersSansMasterwork[i]}`).join(" · ")})
@@ -365,7 +365,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                               value={nomSaisie}
                               data-nom-build-simule=""
                               onChange={(e) => { setNomSaisie(e.target.value); setNomTouche(true); }}
-                              style={{ flex: 1, minWidth: "10rem", fontSize: "0.72rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 4, padding: "0.2rem 0.4rem" }}
+                              style={{ flex: 1, minWidth: "10rem", fontSize: "0.75rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 4, padding: "0.2rem 0.4rem" }}
                             />
                             <button
                               type="button"
@@ -373,20 +373,20 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                               disabled={nomSaisie.trim() === ""}
                               onClick={() => enregistrerSet(set.pieces, g.exotiqueId)}
                               title="Enregistre ce set comme load-out marqué « simulé » (badge 🔨). Le build courant n'est pas modifié."
-                              style={{ fontSize: "0.72rem" }}
+                              style={{ fontSize: "0.75rem" }}
                             >
                               💾 Enregistrer comme build simulé <BadgeSimule title="Ce load-out sera marqué « simulé » : fruit de l'optimiseur, les armures proposées doivent être réellement possédées et portées." />
                             </button>
                           </div>
                         )}
-                        {exotique && <span style={{ fontSize: "0.68rem", color: "#7d7a70" }}>Exotique porté : {exotique.nom ?? exotique.itemHash}</span>}
+                        {exotique && <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Exotique porté : {exotique.nom ?? exotique.itemHash}</span>}
                       </div>
                     );
                   })}
                 </div>
               ))}
               {nomTouche && nomSaisie.trim() === "" && (
-                <div role="alert" data-nom-vide="" style={{ fontSize: "0.68rem", color: "#e08080" }}>Le nom ne peut pas être vide.</div>
+                <div role="alert" data-nom-vide="" style={{ fontSize: "0.75rem", color: "#e08080" }}>Le nom ne peut pas être vide.</div>
               )}
               {erreurEnregistrement && <p style={{ color: "#e08080" }}>⚠️ {erreurEnregistrement}</p>}
               {messageEnregistrement && <p style={{ color: "#7fd47f" }} data-message-enregistrement="">✅ {messageEnregistrement}</p>}

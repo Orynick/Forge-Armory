@@ -91,7 +91,7 @@ export default function BlocPartage({ build, db, auteur = null, onVoirLoadouts, 
           }}
           donnees={{ "enregistrer-build": true }}
         />
-        <span style={{ fontSize: "0.72rem", color: "#7d7a70" }}>Pour le retrouver, le charger ou l'équiper plus tard (onglet Load-outs).</span>
+        <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Pour le retrouver, le charger ou l'équiper plus tard (onglet Load-outs).</span>
       </div>
       {dernierEnregistre && (
         // FR : ⚠️ CHANGÉ (07/10/2026, v0.3.11) - le bouton texte « Ouvrir l'onglet Load-outs » est remplacé par le BOUTON STYLISÉ du sélecteur (« Load-outs »), à 28 px de haut (demande de l'utilisateur). Même libellé accessible. / EN: ⚠️ CHANGED - the text button is replaced by the stylised selector button, 28 px high.

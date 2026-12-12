@@ -31,7 +31,7 @@ export default function VitrineSoloFlawless({ profil, db }: Props) {
     <>
       {/* FR : ⚠️ RETIRÉ (23/10/2026, audit) - les 3 blocs de diagnostic archivés (état brut, définition de triomphe, vérification des emblèmes) ont été supprimés : résolus, archivés dans `lib/diagnosticsArchives.ts`. / EN: ⚠️ REMOVED - the 3 archived diagnostic blocks are gone (resolved). */}
       {!profil && (
-        <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>
+        <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>
           Connectez-vous pour afficher vos donjons accomplis.
         </p>
       )}
@@ -128,7 +128,7 @@ export default function VitrineSoloFlawless({ profil, db }: Props) {
                     >
                       <span
                         style={{
-                          fontSize: "0.7rem",
+                          fontSize: "0.75rem",
                           color: t.accompli ? "#e8e6df" : "#b7b3a8",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
@@ -136,7 +136,7 @@ export default function VitrineSoloFlawless({ profil, db }: Props) {
                         }}
                       >
                         {t.donjon}
-                        {t.emblemeSubstitution && <span style={{ color: "#7d7a70" }}> *</span>}
+                        {t.emblemeSubstitution && <span style={{ color: "#9a968a" }}> *</span>}
                       </span>
                     </div>
                   </div>

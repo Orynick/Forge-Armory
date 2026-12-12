@@ -182,7 +182,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
         {onLireLore && <BoutonLireLore db={db} itemHash={ouverte.itemHash} nomObjet={ouverte.nom ?? ""} onLireLore={onLireLore} />}
         {/* (3) description puis source */}
         <p data-meta-fenetre="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.2rem 0 0" }}>{meta.filter(Boolean).join(" · ")}</p>
-        <p data-source-fenetre="" style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.5rem" }}>{source ?? "Source inconnue"}</p>
+        <p data-source-fenetre="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>{source ?? "Source inconnue"}</p>
         {/* (4) set (armure) ou particularité d'origine (arme) */}
         {!estArme && (set ? (
           <div data-set-fenetre="" style={{ marginBottom: "0.8rem" }}>
@@ -190,18 +190,18 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
             {set.perks.map((p) => (
               <div key={p.requiredSetCount} style={{ marginTop: "0.4rem" }}>
                 <div style={{ fontSize: "0.75rem", color: "#7aa2f7", display: "flex", alignItems: "center", gap: "0.3rem" }}>{p.icone && <img src={p.icone} alt="" width={16} height={16} style={{ borderRadius: 3 }} />}{p.requiredSetCount} pièces — {p.nom}</div>
-                {p.description && <div style={{ fontSize: "0.72rem", color: "#b7b3a8", marginLeft: "0.3rem" }}>{surlignerVerbesConnus(p.description)}</div>}
+                {p.description && <div style={{ fontSize: "0.75rem", color: "#b7b3a8", marginLeft: "0.3rem" }}>{surlignerVerbesConnus(p.description)}</div>}
               </div>
             ))}
           </div>
-        ) : <p data-set-fenetre="" style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.6rem" }}>Cette armure ne fait partie d'aucun set.</p>)}
+        ) : <p data-set-fenetre="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.6rem" }}>Cette armure ne fait partie d'aucun set.</p>)}
         {estArme && origine && (
           <div data-origine-fenetre="" style={{ marginBottom: "0.8rem" }}>
             <strong style={{ fontSize: "0.8rem", display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
               <img src={origine.icone} alt="" width={16} height={16} style={{ borderRadius: 3 }} />{origine.nom}
-              <span style={{ color: "#7d7a70", fontWeight: 400, fontSize: "0.72rem" }}>(particularité d'origine)</span>
+              <span style={{ color: "#9a968a", fontWeight: 400, fontSize: "0.75rem" }}>(particularité d'origine)</span>
             </strong>
-            {origine.description && <div style={{ fontSize: "0.72rem", color: "#b7b3a8", marginTop: "0.2rem" }}>{origine.description}</div>}
+            {origine.description && <div style={{ fontSize: "0.75rem", color: "#b7b3a8", marginTop: "0.2rem" }}>{origine.description}</div>}
           </div>
         )}
         {/* (5) actions */}
@@ -237,7 +237,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
             {/* ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : le bloc « Statistiques » des vraies stats du jeu de l'arme (composant 304), avant la simulation des perks ; ⚠️ lot 2 : avec une simulation active, il affiche réel → simulé (±écart). */}
             <StatsArme db={db} piece={ouverte} simulation={simulesArme} />
             <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.4rem" }}>Simulation locale : rien n'est modifié dans le jeu. Cliquez une perk pour la simuler (une seule par colonne) ; cliquez le roll réel, ou de nouveau la perk simulée, pour revenir au roll réel de la colonne.</p>
-            <div data-legende-niveaux="" style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem 0.9rem", alignItems: "center", fontSize: "0.72rem", color: "#9a968a", margin: "0 0 0.6rem" }}>
+            <div data-legende-niveaux="" style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem 0.9rem", alignItems: "center", fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.6rem" }}>
               <span><span style={{ color: "#7aa2f7" }}>✓</span> roll réel (équipé en jeu)</span>
               {ouverte.plugsDisponiblesParColonne !== undefined ? (
                 <>
@@ -248,7 +248,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
               <span><span style={{ display: "inline-block", width: "1.6rem", height: "0.8rem", verticalAlign: "middle", border: "1px solid #e8c547", background: "#2a2412", borderRadius: 999 }} /> simulé</span>
             </div>
             <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap", marginBottom: "0.6rem" }}>
-              <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center" }}><input type="checkbox" checked={voirInutiles} onChange={(e) => setVoirInutiles(e.target.checked)} /> Afficher les perks inutiles</label>
+              <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center" }}><input style={{ minWidth: "1.5rem", minHeight: "1.5rem" }} type="checkbox" checked={voirInutiles} onChange={(e) => setVoirInutiles(e.target.checked)} /> Afficher les perks inutiles</label>
               <span data-nb-simulees={nbSimArme} style={{ fontSize: "0.78rem", color: "#e8c547" }}>{nbSimArme > 0 ? `${nbSimArme} colonne${nbSimArme > 1 ? "s" : ""} simulée${nbSimArme > 1 ? "s" : ""}` : "aucune simulation"}</span>
               <button disabled={!instance || nbSimArme === 0} onClick={() => instance && appliquer((s) => reinitialiserArme(s, instance))} style={{ fontSize: "0.78rem" }}>↺ Revenir au roll réel</button>
             </div>
@@ -258,7 +258,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
                 {diagnostic && <textarea readOnly value={diagnostic} onFocus={(e) => e.currentTarget.select()} rows={9} style={{ display: "block", width: "100%", marginTop: "0.4rem", fontSize: "0.7rem", background: "#0d0f14", color: "#b7b3a8", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.4rem" }} />}
               </div>
             )}
-            {colonnesAffichees.length === 0 && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
+            {colonnesAffichees.length === 0 && <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
             <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} onApercu={apercuDelta} perksSurlignees={perksSurlignees} texteClarity={texteClarityPourHash} />
             {/* ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : sous les colonnes, un encart repliable « Community Research — Clarity » par perk connue (crédit + liens visibles dans chaque encart). */}
             <SectionClarity perks={perksPourClarity} />
@@ -271,7 +271,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
               <SimulationModsArmure db={db} piece={ouverte} colonnes={colonnes} choix={choixOuverte} stats={stats} nbSimulees={nbColonnesSimulees(simulations, instance, "armures")} onChanger={(changements) => appliquer((s) => appliquerChangements(s, instance, colonnes, changements))} onReinitialiser={() => appliquer((s) => reinitialiserArme(s, instance, "armures"))} />
             )}
             <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap", marginBottom: "0.6rem" }}>
-              <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center" }}><input type="checkbox" checked={voirCosmetiques} onChange={(e) => setVoirCosmetiques(e.target.checked)} /> Afficher les emplacements cosmétiques</label>
+              <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center" }}><input style={{ minWidth: "1.5rem", minHeight: "1.5rem" }} type="checkbox" checked={voirCosmetiques} onChange={(e) => setVoirCosmetiques(e.target.checked)} /> Afficher les emplacements cosmétiques</label>
             </div>
             {import.meta.env.DEV && db && (
               <div style={{ marginBottom: "0.6rem" }}>
@@ -279,14 +279,14 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
                 {diagnostic && <textarea readOnly value={diagnostic} onFocus={(e) => e.currentTarget.select()} rows={9} style={{ display: "block", width: "100%", marginTop: "0.4rem", fontSize: "0.7rem", background: "#0d0f14", color: "#c8c5bb", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.4rem" }} />}
               </div>
             )}
-            {colonnes.length === 0 && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Aucun emplacement lu pour cette armure (rechargez votre inventaire).</p>}
+            {colonnes.length === 0 && <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Aucun emplacement lu pour cette armure (rechargez votre inventaire).</p>}
             {regrouperColonnesArmure(colonnes.filter((c: ColonneArmure) => !estGereeParSimulation(c))).map((groupe) => {
               const premier = groupe.colonnes[0];
               const nbSimuleesGroupe = groupe.colonnes.filter((c) => choixOuverte?.[c.socketIndex]?.choisi !== undefined && choixOuverte?.[c.socketIndex]?.choisi !== c.equipe.hash).length;
               return (
               <div key={premier.socketIndex} data-colonne={premier.socketIndex} data-groupe-prises={groupe.colonnes.length > 1 ? groupe.colonnes.map((c) => c.socketIndex).join(",") : ""} data-modifiable={groupe.modifiable ? "1" : ""} data-theorique={groupe.theorique ? "1" : ""} style={{ margin: "0 0 0.7rem" }}>
                 <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "#9a968a", margin: "0 0 0.25rem" }}>{groupe.categorie || `Emplacement ${premier.socketIndex}`}{groupe.colonnes.length > 1 && <span data-multiplicite={groupe.colonnes.length}> × {groupe.colonnes.length}</span>}{nbSimuleesGroupe > 0 && <span style={{ color: "#e8c547" }}> · {nbSimuleesGroupe} simulé{nbSimuleesGroupe > 1 ? "s" : ""}</span>}{!groupe.modifiable && <span style={{ fontWeight: 400, color: "#6b6860" }}> · {groupe.fixe ? "fixe" : groupe.cosmetique ? "cosmétique" : "un seul plug disponible"}</span>}</div>
-                {groupe.theorique && groupe.modifiable && <p data-plugs-theoriques="" style={{ fontSize: "0.7rem", color: "#9a8a6a", margin: "0 0 0.25rem" }}>Plugs possibles lus sur le modèle du jeu (votre exemplaire n'en liste aucun) : la simulation est locale, rien ne prouve que cette pièce les accepte.</p>}
+                {groupe.theorique && groupe.modifiable && <p data-plugs-theoriques="" style={{ fontSize: "0.75rem", color: "#9a8a6a", margin: "0 0 0.25rem" }}>Plugs possibles lus sur le modèle du jeu (votre exemplaire n'en liste aucun) : la simulation est locale, rien ne prouve que cette pièce les accepte.</p>}
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem" }}>
                   {premier.options.map((plug) => {
                     const reel = plug.hash === premier.equipe.hash;
