@@ -853,11 +853,6 @@ export default function DashboardPage() {
           </div>
         )}
         <div
-          title={
-            resultat.completion.manquants.length > 0
-              ? `Emplacements vides :\n• ${resultat.completion.manquants.join("\n• ")}`
-              : "Tous les emplacements sont remplis"
-          }
           style={{
             fontSize: "0.85rem",
             color: resultat.completion.taux === 100 ? "#7fd88f" : "#e0c080",
@@ -869,6 +864,12 @@ export default function DashboardPage() {
             : `⚠️ Build rempli à ${resultat.completion.taux}% (${resultat.completion.remplis}/${resultat.completion.total} emplacements)`}
         </div>
       </div>
+      {/* FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A7) - les emplacements vides sont écrits en clair sous la ligne « Build rempli à … » (le title de la ligne est retiré). / EN: empty slots written out below the "Build filled at …" line (the line's title is removed). */}
+      {resultat.completion.manquants.length > 0 && (
+        <div data-emplacements-vides="" style={{ fontSize: "0.8rem", color: "#e0c080" }}>
+          Emplacements vides : {resultat.completion.manquants.join(", ")}.
+        </div>
+      )}
 
       {/* FR : ⚠️ AJOUT (04/08/2026) - avertissement sur la PORTÉE du score,
       demande de l'utilisateur. Placé juste sous le chiffre plutôt que
