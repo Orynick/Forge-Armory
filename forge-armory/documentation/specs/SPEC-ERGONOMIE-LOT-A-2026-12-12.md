@@ -33,6 +33,7 @@ Rendre l'appli plus claire et plus sûre à l'usage **sans changer sa structure*
 |---|---|---|---|
 | A0 | `draft-ergo-a0-filet` | CI : libellé, porte de tests d'interface avant chaque `.exe` (scripts verts), script d'interface, Article IX | aucun |
 | A0bis | `draft-ergo-a0bis-tests-ui` | Remise à niveau des scripts d'interface rouges sur GitHub | aucun |
+| A0ter | `draft-ergo-a0ter-appliquer-armes` | Bug : « Appliquer en jeu » absent de Détails (armes, Forge) | InventaireArmes |
 | A1 | `draft-ergo-a1-vouvoiement` | Vouvoiement partout + test qui l'impose | 6 composants |
 | A2 | `draft-ergo-a2-mots-dev` | Mots de développeur visibles | 5 composants |
 | A3 | `draft-ergo-a3-prerequis` | Messages de prérequis avec bouton, « patientez » pendant le Manifest | 1 nouveau + 15 composants + DashboardPage |
@@ -77,6 +78,14 @@ A11 est volontairement placé en fin de lot : c'est le diff le plus large et le 
   - **`.gitignore`** : ajouter `__pycache__/`.
   - **Bugs de l'appli trouvés en chemin** : pas corrigés dans A0bis. Chaque bug est décrit dans la PR (script, assertion, comportement attendu, comportement réel) ; Ory décide de le corriger dans un sous-lot dédié `A0ter` (une PR par bug, avec son test) ou plus tard.
   - Une PR A0bis peut être découpée en plusieurs PR si elle dépasse une dizaine de scripts, pour rester relisible.
+
+**A0ter — Bug « Appliquer en jeu » absent de la fenêtre Détails des armes de la Forge** (constaté par Ory sur le site le 12/12/2026, signalé par Vibe comme besoin de testabilité de A12).
+- **Cause :** `InventaireArmes.tsx` ouvre `FenetreDetailsPiece` sans lui passer `membership` ni `onAppliqueEnJeu`. Les trois autres endroits qui ouvrent cette fenêtre les passent (`InventaireArmures.tsx`, `ResumeBuild.tsx`, `SelecteurInventaire.tsx`). Or `AppliquerEnJeu.tsx` (03/11/2026) rappelle la demande d'Ory : « le bouton devrait apparaître dans la carte ainsi que dans la pop-up Détails, peu importe d'où elle est ouverte ».
+- **Correction :** dans `InventaireArmes.tsx`, ajouter `membership={membership} onAppliqueEnJeu={charger}` à `<FenetreDetailsPiece … />`, exactement comme dans `InventaireArmures.tsx`. Rien d'autre.
+- **Test :** dans `tests/ui/forge-inventaire.py`, nouveau contrôle : Forge › Inventaire › Armes, simuler un perk sur l'arme possédée `w1` (même méthode que les contrôles de simulation existants), ouvrir Détails → `[role=dialog] [data-appliquer-en-jeu]` présent. **Ne pas cliquer le bouton.** Le contrôle doit échouer sans la correction et passer avec.
+- **Branche :** `draft-ergo-a0ter-appliquer-armes`, PR vers `draft-ergonomie`, à fusionner dès qu'elle est verte (entre deux sous-lots, jamais au milieu d'une mise à jour).
+- **Article II :** aucune écriture nouvelle ; le bouton et sa confirmation existent déjà (v0.6.0), on le rend seulement visible là où il manquait.
+- **A-TESTER :** case « Forge › Inventaire › Armes, perk simulé sur une arme possédée, Détails : le bouton « Appliquer en jeu » est présent (ne pas cliquer) ».
 
 **A0.5 Article IX.** Remplacer, dans `documentation/methode/CONSTITUTION.md`, le paragraphe « **Tests UI Playwright (`tests/ui/`) :** ils **ne tournent pas en CI** … » par :
 

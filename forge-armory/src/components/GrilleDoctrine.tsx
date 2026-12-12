@@ -1,5 +1,6 @@
 import { DIAGNOSTICS_ACTIFS } from "../lib/diagnosticsArchives";
-import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
+import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
 import RangeeBoutonsEgaux from "./RangeeBoutonsEgaux";
 // FR : Grille visuelle facon jeu pour choisir la sous-classe (element) et
 // ses aspects/fragments/super/melee/grenade/competence de classe.
@@ -256,7 +257,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
       SelecteurPersonnage.tsx, following the user's request to merge the
       two blocks into one. */}
       <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.5rem" }}>
-        La classe ne modifie aucun score (voir NOTICE.md) — elle sert uniquement à filtrer les
+        La classe ne modifie aucun score — elle sert uniquement à filtrer les   // ⚠️ CHANGÉ (12/12/2026, A2) : « (voir NOTICE.md) » retiré
         aspects/fragments/super proposés ci-dessous.
       </p>
       {!classeActuelle && (
@@ -374,12 +375,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
         </details>
       )}
 
-      {(!membership || !db) && (
-        <p style={{ fontSize: "0.85rem", color: "#7d7a70" }}>
-          Nécessite d'être connecté (bloc Bungie.net) ET d'avoir chargé le Manifest (bloc
-          Recherche) avant de pouvoir lister vos sous-classes.
-        </p>
-      )}
+      {(!membership || !db) && <MessagePrerequis compteManquant={!membership} manifestManquant={!db} quoi="lister vos sous-classes" />}   // ⚠️ CHANGÉ (12/12/2026, A3.4)
 
       {/* FR : ⚠️ CHANGÉ (25/08/2026) - formulation corrigée après la fusion
       des blocs : ne référence plus "le bloc Personnage ci-dessus" (qui

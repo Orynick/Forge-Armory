@@ -1,6 +1,7 @@
 // FR : ⚠️ AJOUT (30/10/2026, demande de l'utilisateur : « les pop-up de détails qui sont dans le Build Analyzer et Forge devraient être identiques et montrer les mêmes infos aux mêmes endroits ») - LA FENÊTRE DE DÉTAILS UNIQUE d'une arme ou d'une armure : utilisée par l'Inventaire / le Coffre et Mon Build (Build Analyzer) ET par les Forges des armes et des armures. Avant : QUATRE copies différentes (deux dans Build Analyzer, deux dans la Forge) qui ne montraient ni les mêmes informations ni aux mêmes endroits. ORDRE UNIQUE : (1) titre (icône des armes façonnées, nom, saison, icônes de l'objet) et croix ; (2) « Lire le Lore » sous la croix, justifié à droite ; (3) ligne descriptive (type, classe, rareté, lieu, équipée, ensemble) puis la SOURCE ; (4) ensemble et bonus de set (armure) OU particularité d'origine (arme) ; (5) ligne d'actions : « Retour à … », « Mettre dans Mon Build », « Forge : choisir… » ; (6) explication de la simulation ; (7) le corps : simulation des perks (arme) ou des mods (armure) puis, pour l'armure, les emplacements fixes. Les boutons d'ACTION utilisent les visuels de la charte (`BoutonAction`). Rien n'est modifié en jeu.
 // EN: ⚠️ ADDED - THE single details window of a weapon or armor piece, used by Build Analyzer (Inventory, My Build) AND the Forge: same information, same places.
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
 import type { Database } from "sql.js";
 import type { DestinyMembership } from "../lib/bungie/api";   // ⚠️ AJOUT (03/11/2026, mods-phase-2)
 import type { GearPiece } from "../types/build";
@@ -71,11 +72,9 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
   const [diagnostic, setDiagnostic] = useState<string | null>(null);
   const [voirInutiles, setVoirInutiles] = useState(false);
   const [voirCosmetiques, setVoirCosmetiques] = useState(false);
-  useEffect(() => {
-    const surTouche = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") onFermer(); };
-    window.addEventListener("keydown", surTouche);
-    return () => window.removeEventListener("keydown", surTouche);
-  }, [onFermer]);
+  // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A8) - l'ancien écouteur window « Escape » est RETIRÉ : `useDialogueClavier` gère Échap (pile de fenêtres) + Tab/Shift+Tab + focus, sur la boîte `role="dialog"`. / EN: the old window "Escape" listener is REMOVED: `useDialogueClavier` handles Escape + Tab cycling + focus on the `role="dialog"` box.
+  const refBoite = useRef<HTMLDivElement>(null);
+  useDialogueClavier(refBoite, onFermer);
 
   // ---------- ARME ----------
   const faconnee = estArme && estFaconnee(db, ouverte.perkHashes);
@@ -164,7 +163,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
 
   return (
     <div data-fenetre-details="" onClick={fermer} style={{ position: "fixed", inset: 0, background: "rgba(13,15,20,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
-      <div role="dialog" aria-modal="true" aria-label={estArme ? `Simulation des perks de ${ouverte.nom}` : `Simulation des mods de ${ouverte.nom}`} onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: `1px solid ${couleurRarete(ouverte)}`, borderRadius: 10, padding: "1rem", width: "min(52rem, 94vw)", maxHeight: "88vh", overflowY: "auto", color: "#e8e6df", boxShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
+      <div ref={refBoite} role="dialog" aria-modal="true" aria-label={estArme ? `Simulation des perks de ${ouverte.nom}` : `Simulation des mods de ${ouverte.nom}`} onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: `1px solid ${couleurRarete(ouverte)}`, borderRadius: 10, padding: "1rem", width: "min(52rem, 94vw)", maxHeight: "88vh", overflowY: "auto", color: "#e8e6df", boxShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
         {/* (1) titre et croix */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
