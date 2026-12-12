@@ -19,7 +19,7 @@ with sync_playwright() as p:
         pg.get_by_role("tab", name="Inventaire").click(); pg.wait_for_timeout(150)
         return pg
     def charger(pg):
-        pg.get_by_role("button", name="Charger mon inventaire").click(); pg.wait_for_selector("[data-arme-possedee]", timeout=8000); pg.wait_for_timeout(200)
+        pg.wait_for_selector("[data-arme-possedee]", timeout=8000); pg.wait_for_timeout(200)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
     carte = lambda pg, i: pg.locator(f'[data-arme-possedee="{i}"]')
     puce = lambda pg, h: pg.locator(f'[role=dialog] [data-perk="{h}"]')
     def etat(pg, h): return pg.evaluate("h => { const e = document.querySelector('[role=dialog] [data-perk=\"'+h+'\"]'); return e ? { tag: e.tagName, pressed: e.getAttribute('aria-pressed'), reel: e.dataset.reel, simule: e.dataset.simule, eff: e.dataset.effectif } : null; }", h)
@@ -27,7 +27,9 @@ with sync_playwright() as p:
     # ---------- 1. avant de charger ----------
     pg = ouvrir()
     txt = pg.get_by_role("tabpanel", name="Inventaire").inner_text()
-    ok("AVANT le chargement : la vue propose « Charger mon inventaire », annonce que RIEN n'est modifié dans le jeu et ne liste encore aucune arme (le chargement interroge Bungie : il est déclenché par un bouton)", "Charger mon inventaire" in txt and "Rien n'est modifié dans le jeu" in txt and pg.locator("[data-arme-possedee]").count() == 0, txt[:200])
+    pg.wait_for_selector("[data-arme-possedee]", timeout=8000)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
+    txt = pg.get_by_role("tabpanel", name="Inventaire").inner_text()
+    ok("⚠️ CHANGÉ (12/12/2026, A4) : l'inventaire se charge TOUT SEUL à l'ouverture de l'onglet (plus de bouton « Charger mon inventaire ») ; la mention « Rien n'est modifié dans le jeu » reste et la liste apparaît", pg.locator("[data-arme-possedee]").count() > 0 and "Rien n'est modifié dans le jeu" in txt and pg.locator("[data-actualiser-inventaire]").count() == 1, txt[:200])
     pg2 = ctx.new_page(); pg2.goto(URL + "?inventaire=1&sansCompte=1"); pg2.wait_for_function("window.__pret===true"); pg2.get_by_role("tab", name="Inventaire").click()
     ok("sans compte Bungie connecté : la vue le dit et ne propose pas de charger", "pas connecté à Bungie" in pg2.get_by_role("tabpanel", name="Inventaire").inner_text() and pg2.get_by_role("button", name="Charger mon inventaire").count() == 0); pg2.close()
     # ---------- 2. la liste ----------
@@ -140,13 +142,15 @@ with sync_playwright() as p:
     ok("un clic sur ce bouton prévient la page principale (une fois), ferme la fenêtre et fait disparaître le bandeau (la page d'origine reprend la main)", pr.evaluate("window.__retours") == 1 and pr.locator("[role=dialog]").count() == 0 and pr.locator("[data-retour-forge]").count() == 0)
     pr.close()
     pn = ctx.new_page(); pn.goto(URL + "?inventaire=1"); pn.wait_for_function("window.__pret===true"); pn.get_by_role("tab", name="Inventaire").click(); pn.wait_for_timeout(150)
-    pn.get_by_role("button", name="Charger mon inventaire").click(); pn.wait_for_selector("[data-arme-possedee]"); pn.locator('[data-arme-possedee="w1"]').click(); pn.wait_for_selector("[role=dialog]")
+    pn.wait_for_selector("[data-arme-possedee]", timeout=8000)
+    # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
+    pn.locator('[data-arme-possedee="w1"]').click(); pn.wait_for_selector("[role=dialog]")
     ok("SANS arrivée depuis un bouton « Forge » (ouverture normale d'une arme), la fenêtre n'a PAS de bouton « Retour » (il n'y a nulle part où retourner)", pn.locator("[data-retour-fenetre]").count() == 0 and pn.locator("[data-retour-forge]").count() == 0)
     pn.close()
     # ---------- 8 sexies. ARMES FAÇONNÉES (v0.4.10) ----------
     pf = ctx.new_page(); pf.on("pageerror", lambda e: erreurs.append(str(e)))
     pf.goto(URL + "?inventaire=1&faconnees=1"); pf.wait_for_function("window.__pret===true"); pf.wait_for_timeout(300)
-    pf.get_by_role("tab", name="Inventaire").click(); pf.get_by_role("button", name="Charger mon inventaire").click(); pf.wait_for_selector("[data-arme-possedee]"); pf.wait_for_timeout(200)
+    pf.get_by_role("tab", name="Inventaire").click(); pf.wait_for_selector("[data-arme-possedee]", timeout=8000); pf.wait_for_timeout(200)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
     fac = pf.evaluate("Object.fromEntries([...document.querySelectorAll('[data-arme-possedee]')].map(e => [e.dataset.armePossedee, e.dataset.faconnee]))")
     ok("ARMES FAÇONNÉES : deux cartes sont marquées « façonnée » : w4 (reconnue par le hash du perk « Arme façonnée ») et w5 (reconnue par son NOM, autre hash) ; les trois autres armes ne le sont PAS", fac == {"w1": "", "w2": "", "w3": "", "w4": "1", "w5": "1"}, fac)
     bad = pf.locator('[data-arme-possedee="w4"] [data-badge-faconnee]')
@@ -173,7 +177,7 @@ with sync_playwright() as p:
     # ---------- 8 septies. EXOTIQUE FAÇONNÉE (v0.4.10, question de l'utilisateur : « ça apparaîtra aussi sur les armes exotiques ? ») ----------
     pe = ctx.new_page(); pe.on("pageerror", lambda e: erreurs.append(str(e)))
     pe.goto(URL + "?inventaire=1&faconnees=1&exotique=1"); pe.wait_for_function("window.__pret===true"); pe.wait_for_timeout(300)
-    pe.get_by_role("tab", name="Inventaire").click(); pe.get_by_role("button", name="Charger mon inventaire").click(); pe.wait_for_selector("[data-arme-possedee]"); pe.wait_for_timeout(200)
+    pe.get_by_role("tab", name="Inventaire").click(); pe.wait_for_selector("[data-arme-possedee]", timeout=8000); pe.wait_for_timeout(200)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
     fe = pe.evaluate("Object.fromEntries([...document.querySelectorAll('[data-arme-possedee]')].map(e => [e.dataset.armePossedee, e.dataset.faconnee]))")
     ok("EXOTIQUE FAÇONNÉE : l'exotique façonnée (w6) est reconnue comme les autres armes façonnées (la rareté ne compte pas) ; l'autre exotique de l'essai (w3, lance-roquettes NON façonné) ne l'est PAS : être exotique ne suffit pas, c'est le perk « Arme façonnée » qui décide", fe == {"w1": "", "w2": "", "w3": "", "w4": "1", "w5": "1", "w6": "1"}, fe)
     geo = pe.evaluate("""(() => { const c = document.querySelector('[data-arme-possedee="w6"]'); const img = c.querySelector('img').getBoundingClientRect(); const b = c.querySelector('[data-badge-faconnee]'); const r = b.getBoundingClientRect(); return { present: !!b, nom: b.getAttribute('aria-label'), dx: r.left - img.left, dy: img.bottom - r.bottom, dedans: r.left >= img.left - 0.5 && r.bottom <= img.bottom + 0.5, bordure: getComputedStyle(c).borderTopColor, fill: getComputedStyle(b.querySelector('svg path')).fill }; })()""")
@@ -187,14 +191,14 @@ with sync_playwright() as p:
     # ---------- 8 octies. arme façonnée SANS IMAGE : la place de la vignette est réservée (v0.4.10, composant partagé) ----------
     ps = ctx.new_page(); ps.on("pageerror", lambda e: erreurs.append(str(e)))
     ps.goto(URL + "?inventaire=1&faconnees=1&sansimage=1"); ps.wait_for_function("window.__pret===true"); ps.wait_for_timeout(300)
-    ps.get_by_role("tab", name="Inventaire").click(); ps.get_by_role("button", name="Charger mon inventaire").click(); ps.wait_for_selector("[data-arme-possedee]"); ps.wait_for_timeout(200)
+    ps.get_by_role("tab", name="Inventaire").click(); ps.wait_for_selector("[data-arme-possedee]", timeout=8000); ps.wait_for_timeout(200)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
     gs = ps.evaluate("""(() => { const c = document.querySelector('[data-arme-possedee="w7"]'); const b = c.querySelector('[data-badge-faconnee]'); const v = b ? b.parentElement.getBoundingClientRect() : null; return { carteImg: c.querySelectorAll('img').length, badge: !!b, l: v && v.width, h: v && v.height }; })()""")
     ok("ARME FAÇONNÉE SANS IMAGE (liste de la Forge) : la place de la vignette (44 × 44) est réservée et l'icône s'y pose quand même, sans image à côté", gs["badge"] and gs["l"] == 44 and gs["h"] == 44 and gs["carteImg"] == 0, gs)
     ps.close()
     # ---------- 8 nonies. ARME FAÇONNÉE À POOL (v0.4.11, capture de la Mesure corrective : « certaines apparaissent grisées, on ne voit pas les perks possibles ») ----------
     pp = ctx.new_page(); pp.on("pageerror", lambda e: erreurs.append(str(e)))
     pp.goto(URL + "?inventaire=1&faconnees=1&pool=1"); pp.wait_for_function("window.__pret===true"); pp.wait_for_timeout(300)
-    pp.get_by_role("tab", name="Inventaire").click(); pp.get_by_role("button", name="Charger mon inventaire").click(); pp.wait_for_selector("[data-arme-possedee]"); pp.wait_for_timeout(200)
+    pp.get_by_role("tab", name="Inventaire").click(); pp.wait_for_selector("[data-arme-possedee]", timeout=8000); pp.wait_for_timeout(200)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
     pp.locator('[data-arme-possedee="w8"]').click(); pp.wait_for_selector("[role=dialog]"); pp.wait_for_timeout(250)
     colonne = lambda i: pp.evaluate("(i) => [...document.querySelectorAll('[role=dialog] [data-colonne=\"'+i+'\"] [data-perk]')].map(e => [Number(e.dataset.perk), e.dataset.reel === '1', e.dataset.niveau])", i)
     ok("ARME FAÇONNÉE À POOL : les perks POSSIBLES apparaissent (canons 7211-7213, chargeurs 7221-7223, traits 1 : 7231, 7234, 7235, traits 2 : 7241-7243) au lieu d'UN seul perk par colonne", [h for h, _, _ in colonne(1)] == [7211, 7212, 7213] and [h for h, _, _ in colonne(2)] == [7221, 7222, 7223] and [h for h, _, _ in colonne(3)] == [7231, 7234, 7235] and [h for h, _, _ in colonne(4)][:3] == [7241, 7242, 7243], [colonne(i) for i in (1, 2, 3, 4)])

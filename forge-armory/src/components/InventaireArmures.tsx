@@ -1,6 +1,6 @@
 // FR : ⚠️ AJOUT (15/10/2026, v0.4.12), demande de l'utilisateur : « Go les armures » - FORGE DES ARMURES, ÉTAPE 1 : tes armures possédées (personnages et Coffre) ; une fenêtre par armure avec ses EMPLACEMENTS (archétype, amélioration, mods, mods d'ajustement…), le plug équipé et les plugs DISPONIBLES sur l'exemplaire ; SIMULATION LOCALE des MODS, avec l'effet sur les six statistiques. Comme pour les armes (étape 0.4.6) : RIEN n'est modifié dans le jeu, et la simulation n'influence PAS encore le score ni Mon Build (étape suivante, quand les données réelles de l'utilisateur auront été vérifiées : voir le diagnostic en `npm run dev`).
 // ⚠️ HYPOTHÈSE de conception (voir `lib/forge/armure.ts`) : on ne peut changer que les MODS ; l'archétype, l'amélioration, le bonus d'ensemble et le perk exotique sont fixes. Le magasin de simulations est celui des armes (clé = identifiant d'exemplaire + index de prise) ; `appliquerSimulations` ne parcourt que les armes du build, donc une simulation d'armure est inerte pour le score. EN: ⚠️ ADDED - armor Forge step 1: owned armor list, a window per piece with its sockets, local simulation of mods with the stat effect; not linked to the score yet.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Database } from "sql.js";
 import type { DestinyMembership } from "../lib/bungie/api";
 import type { GearPiece } from "../types/build";
@@ -59,10 +59,12 @@ interface Props {
   classeDuBuild?: string | null;
   /** FR : ⚠️ AJOUT (29/10/2026) - vrai quand la partie « optimiseur » est active : le composant affiche alors l'optimiseur à la place de la liste. / EN: true when the "optimizer" part is active: the optimizer is shown instead of the list. */
   vueOptimiseur?: boolean;
+  /** FR : ⚠️ AJOUT (12/12/2026, A4) - vrai quand la partie « armures » de l'inventaire est active : l'inventaire se charge tout seul (une fois). PAS pour l'optimiseur. / EN: active part → auto-load. */
+  actif?: boolean;
 }
 // FR : ⚠️ RETIRÉ (30/10/2026) - la fenêtre de détails est devenue la fenêtre UNIQUE `FenetreDetailsPiece` ; ce style de bouton d'action ne sert plus ici. / EN: removed - the details window is now the shared one.
 
-export default function InventaireArmures({ db, membership, cible = null, onRetour, libelleRetour = "la vue d'origine", onLireLore, onAjouterAuBuild, idsDansBuild, prismatiqueDuBuild = false, classeDuBuild = null, vueOptimiseur = false }: Props) {
+export default function InventaireArmures({ db, membership, cible = null, onRetour, libelleRetour = "la vue d'origine", onLireLore, onAjouterAuBuild, idsDansBuild, prismatiqueDuBuild = false, classeDuBuild = null, vueOptimiseur = false, actif = false }: Props) {
   const [pieces, setPieces] = useState<GearPiece[] | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -82,6 +84,17 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
   useEffect(() => { if (cible) { setOuverte(cible.piece); } }, [cible?.demande]);   // eslint-disable-line react-hooks/exhaustive-deps
   const simulations = useSimulations();
 
+
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A4) - chargement AUTOMATIQUE de l'inventaire quand la partie est active (une seule tentative par montage ; en cas d'échec, le message d'erreur existant s'affiche et le bouton « Charger mon inventaire » reste pour réessayer). Lecture seule du profil (même appel listerObjetsPossedes). / EN: auto-load when the part is active, one attempt per mount.
+  const tentativeAuto = useRef(false);
+  useEffect(() => { tentativeAuto.current = false; }, [membership]);   // reconnexion : on retente une fois
+  useEffect(() => {
+    if (actif && membership && db && pieces === null && !enCours && !tentativeAuto.current) {
+      tentativeAuto.current = true;
+      void charger();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- charger est stable (fonction du composant)
+  }, [actif, membership, db, pieces, enCours]);
   async function charger() {
     if (!membership || !db) return;
     setEnCours(true); setErreur(null);
