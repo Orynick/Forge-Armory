@@ -132,8 +132,9 @@ with sync_playwright() as p:
     q.close()
 
     # ---------- 9. le branchement dans la fenêtre Détails ----------
-    si = lire("src/components/SelecteurInventaire.tsx")
-    ok("BRANCHEMENT : la fenêtre Détails affiche `SimulationModsArmure` avec `appliquerChangements` ; l'ancienne liste de pastilles par groupe (`regrouperColonnesArmure`, `choisirModGroupe`) n'y est plus ; le bloc `data-mods-armure-simulation` n'existe plus que dans le nouveau composant", "<SimulationModsArmure" in si and "appliquerChangements(s, instance, colonnesMods, changements)" in si and "regrouperColonnesArmure" not in si and "choisirModGroupe" not in si and "data-mods-armure-simulation" not in si and "data-mods-armure-simulation" in lire("src/components/SimulationModsArmure.tsx"))
+    si = lire("src/components/FenetreDetailsPiece.tsx")
+    # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : le composant vit dans FenetreDetailsPiece.tsx depuis de6a6a4 (30/10/2026, « Modif Forge et Optimiseur ») ; regrouperColonnesArmure y reste pour les colonnes non simulées.
+    ok("BRANCHEMENT : la fenêtre Détails affiche `SimulationModsArmure` avec `appliquerChangements` ; l'ancienne liste de pastilles par groupe (`regrouperColonnesArmure`, `choisirModGroupe`) n'y est plus ; le bloc `data-mods-armure-simulation` n'existe plus que dans le nouveau composant", "<SimulationModsArmure" in si and "appliquerChangements(s, instance, colonnes, changements)" in si and "choisirModGroupe" not in si and "data-mods-armure-simulation" not in si and "data-mods-armure-simulation" in lire("src/components/SimulationModsArmure.tsx"))
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

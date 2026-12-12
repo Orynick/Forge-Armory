@@ -2,6 +2,7 @@
 import { createRoot } from "react-dom/client";
 import TitreCategorie from "../../src/components/TitreCategorie";
 import BoutonsVuesCompte from "../../src/components/BoutonsVuesCompte";
+import RappelAppliPC from "../../src/components/RappelAppliPC";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0bis) : la page de test de rappel-appli-pc.py monte le VRAI composant quand `?rappel`
 
 const connecte = !new URLSearchParams(location.search).has("deconnecte");
 (window as unknown as { __clics: string[] }).__clics = [];
@@ -19,6 +20,7 @@ function App() {
           {connecte && (<><button>Se déconnecter</button><button>Tester la connexion</button></>)}
         </div>
         {connecte && <BoutonsVuesCompte onCarriere={clic("carriere")} onAccomplissements={clic("accomplissements")} />}
+        {/rappel/.test(location.search) && <RappelAppliPC />}
       </div>
     </div>
   );

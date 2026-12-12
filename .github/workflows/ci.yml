@@ -45,3 +45,40 @@ jobs:
 
       - name: npm run test:logique (toutes les suites de tests/logique)
         run: npm run test:logique
+
+  # FR : ⚠️ AJOUT TEMPORAIRE (12/12/2026, ergonomie lot A, A0bis, règle 8) - job d'essai identique au `tests-interface` de release.yml, avec la liste COMPLÈTE de PORTE-RELEASE.txt ; à retirer par un dernier commit une fois vert. EN: TEMPORARY trial job, same as release.yml's tests-interface with the full list; removed by a last commit once green.
+  tests-interface:
+    name: tests d'interface (porte tests/ui/PORTE-RELEASE.txt)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: forge-armory
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Doit correspondre au engines.node de package.json et au .nvmrc
+          node-version: 24.22.3
+          cache: npm
+          cache-dependency-path: forge-armory/package-lock.json
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) - mêmes dépendances que release.yml. EN: same deps as release.yml.
+      - name: Playwright et bibliothèques des scripts UI (pip)
+        run: pip install playwright pillow numpy opencv-python-headless
+
+      - name: Chromium de Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: Tests d'interface (porte tests/ui/PORTE-RELEASE.txt)
+        run: node tests/lancer-interface.mjs --liste tests/ui/PORTE-RELEASE.txt

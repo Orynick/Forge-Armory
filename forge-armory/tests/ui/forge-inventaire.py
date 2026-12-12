@@ -66,7 +66,8 @@ with sync_playwright() as p:
     ok("l'en-tête compte « 4 colonnes simulées » ; la carte de la liste porte le badge « Simulation (4 colonnes) » ; ET rien n'a été envoyé à Bungie en écriture (aucun appel autre que la lecture des collections)", "4 colonnes simulées" in pg.locator("[role=dialog]").inner_text() and "Simulation (4 colonnes)" in carte(pg, "w1").inner_text() and all(r["methode"] == "GET" or "components=800" in r["url"] for r in pg.evaluate("window.__reseau")) and not any("TransferItem" in r["url"] or "EquipItem" in r["url"] or "InsertSocketPlug" in r["url"] for r in pg.evaluate("window.__reseau")), pg.evaluate("window.__reseau"))
     # ---------- 5. persistance ----------
     sauve = json.loads(stock(pg))
-    ok("la simulation est ENREGISTRÉE localement, par exemplaire (w1) et par index de prise (1, 2, 3, 4), en format compact et versionné", sauve["version"] == 1 and sorted(sauve["armes"]["w1"].keys()) == ["1", "2", "3", "4"] and sauve["armes"]["w1"]["1"] == {"c": 6903, "e": 6904} and sauve["armes"]["w1"]["2"] == {"c": 6913, "e": 6914}, sauve)
+    # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : version 2 depuis b731c48 (23/10/2026, draft-mod-armures) — bloc `armures` ajouté au magasin.
+    ok("la simulation est ENREGISTRÉE localement, par exemplaire (w1) et par index de prise (1, 2, 3, 4), en format compact et versionné", sauve["version"] == 2 and sorted(sauve["armes"]["w1"].keys()) == ["1", "2", "3", "4"] and sauve["armes"]["w1"]["1"] == {"c": 6903, "e": 6904} and sauve["armes"]["w1"]["2"] == {"c": 6913, "e": 6914}, sauve)
     pg.get_by_role("button", name="Fermer").click(); pg.close()
     pg = ouvrir(); charger(pg)
     ok("RECHARGÉE au démarrage : après avoir fermé et rouvert la page, le badge « Simulation (4 colonnes) » est toujours là", "Simulation (4 colonnes)" in carte(pg, "w1").inner_text() and carte(pg, "w1").get_attribute("data-simulee") == "1" and carte(pg, "w2").get_attribute("data-simulee") == "")
