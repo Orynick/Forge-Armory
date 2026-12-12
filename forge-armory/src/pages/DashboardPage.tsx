@@ -50,8 +50,8 @@ import PanneauLoadouts from "../components/PanneauLoadouts";
 import SelecteurArtefact from "../components/SelecteurArtefact";
 import BlocPartage from "../components/BlocPartage";
 import EnTeteApp from "../components/EnTeteApp";
-import BoutonAction from "../components/BoutonAction";
-import { PrerequisContext, ETAT_PREREQUIS_PAR_DEFAUT, type EtatManifest, type EtatPrerequis } from "../components/MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : contexte des prérequis (boutons d'action)   // ⚠️ AJOUT (pack v19) : bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`)
+import BoutonAction from "../components/BoutonAction";   // ⚠️ AJOUT (pack v19) : bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`)
+import { PrerequisContext, ETAT_PREREQUIS_PAR_DEFAUT, type EtatManifest, type EtatPrerequis } from "../components/MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : contexte des prérequis (boutons d'action)
 import PastilleConnexion from "../components/PastilleConnexion";   // ⚠️ AJOUT (01/12/2026, pack v21) : pastille d'état du bloc Connexion (non connecté / connecté / session expirée)
 import BadgeVersionJeu from "../components/BadgeVersionJeu";
 import ControleAntiChampionExotiques from "../components/ControleAntiChampionExotiques";
@@ -375,18 +375,18 @@ export default function DashboardPage() {
   }, [connecte]);
 
   // FR : ⚠️ CHANGÉ (12/12/2026, A3.3) - le gestionnaire du clic du bouton « Connexion Bungie.net » est extrait SANS CHANGER son contenu dans `lancerConnexion`, réutilisé aussi comme `seConnecter` du contexte de prérequis.
+  // FR : ⚠️ CHANGÉ (24/09/2026) - deux modes. Dans un
+  // navigateur, la page est redirigée vers Bungie comme
+  // avant. Dans le logiciel installé, la connexion se fait
+  // dans une fenêtre dédiée et rend la main ici : il faut
+  // donc enchaîner nous-mêmes sur le chargement du profil.
+  // EN: ⚠️ CHANGED - two modes: browser redirect as before,
+  // or dedicated window in the installed app, which returns
+  // control here and needs the profile load chained on.
   async function lancerConnexion() {
     setErreurTest(null);
     setSessionExpiree(false);
     try {
-      // FR : ⚠️ CHANGÉ (24/09/2026) - deux modes. Dans un
-      // navigateur, la page est redirigée vers Bungie comme
-      // avant. Dans le logiciel installé, la connexion se fait
-      // dans une fenêtre dédiée et rend la main ici : il faut
-      // donc enchaîner nous-mêmes sur le chargement du profil.
-      // EN: ⚠️ CHANGED - two modes: browser redirect as before,
-      // or dedicated window in the installed app, which returns
-      // control here and needs the profile load chained on.
       if (estBureau()) {
         await connecterViaBureau();
         setConnecte(true);
