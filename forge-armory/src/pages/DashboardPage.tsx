@@ -623,7 +623,7 @@ export default function DashboardPage() {
                   ⏳ Simuler l'expiration (dev)
                 </button>
               )}
-              <button onClick={testerConnexion} disabled={enCours}>
+              <button onClick={testerConnexion} disabled={enCours} style={{ minHeight: "1.5rem" }}>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
                 {enCours && <span className="indicateur-chargement" />}
                 {enCours ? "Test en cours..." : "Tester la connexion"}
               </button>
@@ -987,7 +987,7 @@ export default function DashboardPage() {
       <p style={{ marginTop: "3rem", fontSize: "0.75rem", color: "#9a968a", textAlign: "center" }}>
         Forge Armory v{__VERSION_APP__} — Destiny 2 Build Analyzer — créé par Orynick/Orygamer{" "}
         {/* FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - section CRÉDITS en pied de page, ouverte en pop-up : obligation de la licence MIT de d2-additional-info, dont les tables de saisons et de sources sont embarquées (data/seasons.json, data/source-filters.json). Décision de l'utilisateur : « pied de page avec ouverture de pop-up ». / EN: ⚠️ ADDED - footer "Crédits" link opening a pop-up (MIT obligation). */}
-        <button type="button" data-ouvrir-credits="" onClick={() => setCreditsOuverts(true)} style={{ fontSize: "0.75rem", background: "none", border: "none", color: "#9a8f6a", cursor: "pointer", padding: 0, textDecoration: "underline" }}>Crédits</button>
+        <button type="button" data-ouvrir-credits="" onClick={() => setCreditsOuverts(true)} style={{ fontSize: "0.75rem", background: "none", border: "none", color: "#9a8f6a", cursor: "pointer", padding: 0, textDecoration: "underline", minHeight: "1.5rem" }}>Crédits</button>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
       </p>
       {creditsOuverts && (
         <div onClick={() => setCreditsOuverts(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 60 }}>

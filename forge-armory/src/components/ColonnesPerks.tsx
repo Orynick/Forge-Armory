@@ -66,6 +66,7 @@ export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisi
                   "data-reel": reel ? "1" : "", "data-simule": simule ? "1" : "", "data-niveau": niveau, "data-effectif": simule ? choixSimule!.effectif : "",
                   title: apercu ? `${titre}\n\n${apercu}` : titre,
                   style: {
+                    minHeight: "1.5rem",   /* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */
                     fontSize: "0.75rem", padding: "0.15rem 0.5rem", borderRadius: 999, color: simule ? "#f3e7b0" : niveau === "possible" ? "#6b6860" : "#c9c5b8", display: "inline-flex", alignItems: "center", gap: "0.3rem",
                     // FR : contour : doré (simulé), bleu (roll réel), GRIS CLAIR (disponible sur l'exemplaire), sinon discret ; nom GRISÉ pour « possible sur le modèle ». / EN: border and text colour per level.
                     border: simule ? "1px solid #e8c547" : reel && onChoisir ? `1px ${reelRemplace ? "dashed" : "solid"} #7aa2f7` : niveau === "disponible" ? "1px solid #b9bcc6" : `1px ${col.masquee ? "dashed" : "solid"} #2a2e38`,

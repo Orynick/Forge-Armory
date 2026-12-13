@@ -954,7 +954,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       EN: ⚠️ CHANGED - collapsible Doctrine section, COLLAPSED by default,
       styled like the Vault. The subclass name stays visible when folded. */}
       <details style={{ marginTop: "1rem", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
-        <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
+        <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem", minHeight: "1.5rem", display: "flex", alignItems: "center" }}>   {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
           <span>Doctrine — {build.subclass.element ? LIBELLES_ELEMENT[build.subclass.element] : "aucune sous-classe choisie"}</span>
         </summary>
 

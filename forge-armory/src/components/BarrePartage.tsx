@@ -144,7 +144,7 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
         <button onClick={onExporterJson} style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}} title="Enregistrez ce build dans un fichier, à importer avec « Importer »">
           ⬇ Exporter le fichier
         </button>
-        <button onClick={copierTexte} style={{ fontSize: "0.78rem" }} title="Copie la fiche en texte simple, à coller sur Discord ou ailleurs">
+        <button onClick={copierTexte} style={{ fontSize: "0.78rem", minHeight: "1.5rem" }} title="Copie la fiche en texte simple, à coller sur Discord ou ailleurs">   {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) */}
           📋 Copier en texte
         </button>
         {bouton("jpeg", "🖼 Image JPEG", "Fiche illustrée en image JPEG, le format d'image le plus répandu (1800 px de large)")}

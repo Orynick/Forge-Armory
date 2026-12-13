@@ -481,7 +481,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               </>
             )}
           </p>
-          <button onClick={chargerManifests} disabled={!!etapeChargement}>
+          <button onClick={chargerManifests} disabled={!!etapeChargement} style={{ minHeight: "1.5rem" }}>   {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
             {etapeChargement && <span className="indicateur-chargement" />}
             {etapeChargement ?? (telephone ? "Charger le Manifest (français, environ 100 Mo)" : "Charger le Manifest (FR + EN)")}
           </button>

@@ -18,12 +18,13 @@ URL_FICHE = "file://" + racine + "/tests/ui/_sortie/resumebuild.html"
 MESURE = """() => {
   const sel = 'button, select, input[type=checkbox], [role=button], a[href], summary';
   const out = [];
-  for (const e of document.querySelectorAll(sel)) {
+  for (let e of document.querySelectorAll(sel)) {
+    if (e.tagName === 'INPUT' && e.type === 'checkbox') { const l = e.closest('label'); if (l) e = l; }  // la zone cliquable est le label (A11 revue)
     const r = e.getBoundingClientRect();
     if (r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24)) {
-      out.push({ tag: e.tagName, texte: (e.innerText || e.value || e.getAttribute('aria-label') || '').slice(0, 60).trim(),
+      out.push({ tag: e.tagName, html: e.outerHTML.slice(0, 120), texte: (e.innerText || e.value || e.getAttribute('aria-label') || '').slice(0, 60).trim(),
                   w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10,
-                  data: [...e.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name + '=' + a.value).join(' ').slice(0, 80) });
+                  data: [...e.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name + '=' + a.value).join(' ').slice(0, 60), html: e.outerHTML.slice(0, 100) });
     }
   }
   return out;
@@ -33,7 +34,7 @@ def mesurer(pg, ecran):
     petits = pg.evaluate(MESURE)
     print(f"\n=== {ecran} — cibles < 24 px : {len(petits)}")
     for p in petits:
-        print(f"  <{p['tag']}> {p['w']}x{p['h']}px  {p['data']}  « {p['texte']} »")
+        print(f"  <{p['tag']}> {p['w']}x{p['h']}px  {p['data']}  « {p['texte']} »  {p['html'][:90]}")
     return petits
 
 total = 0
