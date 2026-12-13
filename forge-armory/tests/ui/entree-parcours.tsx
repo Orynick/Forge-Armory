@@ -55,8 +55,10 @@ if (parcours === "equiper") {
     </div>
   );
 } else {
-  // scénario manifest factice : le faux `manifest/download` ne sert un db que si window.__manifest est défini
-  (w as unknown as { __manifest?: unknown }).__manifest = { etat: { fr: "V-test" }, appels: [], simulations: [] };
+  // scénario manifest factice avec un VRAI faux db (sinon la recherche plante) : le faux `manifest/download` ne sert un db que si window.__manifest est défini
+  const defsC = manifestArmesDeTest();
+  ajouterArmeRevisionAPaliers(defsC);
+  (w as unknown as { __manifest?: unknown }).__manifest = { etat: { fr: "V-test" }, appels: [], simulations: [], db: creerFausseDb(defsC).db };
   createRoot(document.getElementById("racine")!).render(<BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider>);
 }
 w.__pret = true;
