@@ -57,6 +57,7 @@ import BoutonAction from "../components/BoutonAction";   // ⚠️ AJOUT (pack v
 import { PrerequisContext, ETAT_PREREQUIS_PAR_DEFAUT, type EtatManifest, type EtatPrerequis } from "../components/MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : contexte des prérequis (boutons d'action)
 import PastilleConnexion from "../components/PastilleConnexion";   // ⚠️ AJOUT (01/12/2026, pack v21) : pastille d'état du bloc Connexion (non connecté / connecté / session expirée)
 import BadgeVersionJeu from "../components/BadgeVersionJeu";
+import FenetreChangelog from "../components/FenetreChangelog";   // FR : AJOUT (04/12/2026, TODO §33) - fenêtre Changelog (bouton en bas de page).
 import ControleAntiChampionExotiques from "../components/ControleAntiChampionExotiques";
 import ControleIconesPerksArtefact from "../components/ControleIconesPerksArtefact";
 import { useModeDiagnostic } from "../lib/modeDiagnostic";
@@ -87,9 +88,11 @@ export default function DashboardPage() {
   const [monBuild, setMonBuild] = useState<BuildDraft>(demoBuild);
   // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - ouverture du pop-up « Crédits » du pied de page. / EN: credits pop-up state.
   const [creditsOuverts, setCreditsOuverts] = useState(false);
-  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - fenêtre Crédits au clavier (Échap ferme, boucle Tab, focus rendu) : hook appelé sans condition, piloté par `actif = creditsOuverts`. / EN: keyboard handling of the Credits window (hook unconditional, driven by `actif`).
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - fenêtre Crédits au clavier (Échap ferme, boucle Tab, focus rendu) : hook appelé sans condition, piloté par `actif = creditsOuverts`. / EN: keyboard handling
   const refCredits = useRef<HTMLDivElement>(null);
   useDialogueClavier(refCredits, () => setCreditsOuverts(false), creditsOuverts);
+  // FR : AJOUT (04/12/2026, TODO §33, SPEC-CHANGELOG-2026-12-04) - fenêtre « Changelog » (bouton en bas de page à côté de « Crédits » ; contenu = CHANGELOG.md embarqué au build ; même composant site ET logique). / EN: changelog pop-up state.
+  const [changelogOuvert, setChangelogOuvert] = useState(false);
   // FR : ⚠️ AJOUT (24/08/2026) - profil des triomphes pour la vitrine « Solo
   // sans mourir ». Appel SÉPARÉ de l'inventaire (composant 900 seul) : ces
   // données ne changent qu'après avoir terminé un donjon, inutile de les
@@ -987,8 +990,11 @@ export default function DashboardPage() {
       <p style={{ marginTop: "3rem", fontSize: "0.75rem", color: "#9a968a", textAlign: "center" }}>
         Forge Armory v{__VERSION_APP__} — Destiny 2 Build Analyzer — créé par Orynick/Orygamer{" "}
         {/* FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - section CRÉDITS en pied de page, ouverte en pop-up : obligation de la licence MIT de d2-additional-info, dont les tables de saisons et de sources sont embarquées (data/seasons.json, data/source-filters.json). Décision de l'utilisateur : « pied de page avec ouverture de pop-up ». / EN: ⚠️ ADDED - footer "Crédits" link opening a pop-up (MIT obligation). */}
-        <button type="button" data-ouvrir-credits="" onClick={() => setCreditsOuverts(true)} style={{ fontSize: "0.75rem", background: "none", border: "none", color: "#9a8f6a", cursor: "pointer", padding: 0, textDecoration: "underline", minHeight: "1.5rem" }}>Crédits</button>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
+        <button type="button" data-ouvrir-credits="" onClick={() => setCreditsOuverts(true)} style={{ fontSize: "0.75rem", background: "none", border: "none", color: "#9a8f6a", cursor: "pointer", padding: 0, textDecoration: "underline", minHeight: "1.5rem" }}>Crédits</button>   {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3) : cible 24 px. */}
+        {" "}{/* FR : AJOUT (04/12/2026, TODO §33, décision du 02/12) - « Changelog » en bas de page, à côté de « Crédits » ; lisible depuis le site ET l'application. */}
+        <button type="button" data-ouvrir-changelog="" onClick={() => setChangelogOuvert(true)} style={{ fontSize: "0.75rem", background: "none", border: "none", color: "#9a8f6a", cursor: "pointer", padding: 0, textDecoration: "underline", minHeight: "1.5rem" }}>Changelog</button>   {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3) : cible 24 px (règles A11 appliquées au nouveau bouton). */}
       </p>
+      {changelogOuvert && <FenetreChangelog onFermer={() => setChangelogOuvert(false)} />}
       {creditsOuverts && (
         <div onClick={() => setCreditsOuverts(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 60 }}>
           <div ref={refCredits} role="dialog" aria-modal="true" aria-label="Crédits" data-credits="" onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 10, padding: "1rem 1.2rem", width: "min(34rem, 92vw)", maxHeight: "80vh", overflowY: "auto", color: "#e8e6df" }}>
