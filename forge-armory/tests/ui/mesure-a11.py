@@ -51,7 +51,7 @@ with sync_playwright() as p:
           tx.oncomplete = () => db.close(); };
       } catch (e) {}
     })();
-    try { localStorage.setItem("forge-armory.souhaits.v1", JSON.stringify({ souhaits: [{ id: "mesure-a11", hashArme: 5010, nomArme: "Fusil \u00e0 paliers", categorie: "cin\u00e9matique", perksVis\u00e9es: { 0: 6903 }, ajouteLe: "2026-12-12T00:00:00Z" }] })); } catch (e) {}
+    try { localStorage.setItem("forge-armory.souhaits.v1", JSON.stringify({ version: 1, souhaits: [{ id: "mesure-a11", hashArme: 5010, nomArme: "Fusil \u00e0 paliers", categorie: "cin\u00e9matique", perksVis\u00e9es: { 0: 6903 }, ajouteLe: "2026-12-12T00:00:00Z" }] })); } catch (e) {}
     """)
     pg = ctx.new_page()
     pg.goto(URL_PARCOURS + "?parcours=arme"); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(600)
