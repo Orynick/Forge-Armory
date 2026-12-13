@@ -92,7 +92,7 @@ with sync_playwright() as p:
         try:
             pg.click(sel, timeout=6000); pg.wait_for_timeout(700)
             total += len(mesurer(pg, f"Dashboard › {nom} (1150px)"))
-            pg.screenshot(path=f"{SORTIE}/apres-dashboard-{sel.split('=')[1].strip(chr(34))}-1150.png")
+            pg.screenshot(path=f"{SORTIE}/apres-dashboard-{sel.split('=')[1].strip(chr(34)).rstrip(chr(34))}-1150.png")
             if "bibliotheque" in sel:
                 try:
                     pg.locator("[data-livre]").first.click(timeout=6000); pg.wait_for_timeout(400)
