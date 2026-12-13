@@ -28,6 +28,12 @@ try:
         q.evaluate("window.__bungie.sessionExpiree = false")
         q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=connexion")
         q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
+        # attend que le compte soit lu (memberships en async) avant de descendre dans la Forge
+        try:
+            q.wait_for_function("() => document.querySelector('[data-compte], [data-bouton-deconnexion], .pilier-carte--connexion') !== null", timeout=8000)
+        except Exception:
+            pass
+        q.wait_for_timeout(800)
         q.click('[data-vue="forge"]'); q.click('[data-sous-menu="inventaire"]'); q.click('[data-sous-menu="armes"]')
         try:
             q.wait_for_selector("[data-arme-possedee]", timeout=8000)
