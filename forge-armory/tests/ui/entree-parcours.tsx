@@ -55,6 +55,10 @@ if (parcours === "equiper") {
     </div>
   );
 } else {
+  // scénario manifest factice avec un VRAI faux db (sinon la recherche plante) : le faux `manifest/download` ne sert un db que si window.__manifest est défini
+  const defsC = manifestArmesDeTest();
+  ajouterArmeRevisionAPaliers(defsC);
+  (w as unknown as { __manifest?: unknown }).__manifest = { etat: { fr: "a-jour", en: "a-jour" }, appels: [], simulations: [], db: creerFausseDb(defsC).db };   // ⚠️ CHANGÉ (12/12/2026, lot A, revue #76) : "a-jour" = chargement auto depuis le cache au démarrage
   createRoot(document.getElementById("racine")!).render(<BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider>);
 }
 w.__pret = true;

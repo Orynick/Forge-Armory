@@ -3,9 +3,10 @@
 #   2. `tsc -b` (compilateur strict, zéro erreur tolérée)
 #   3. `npm run build` (build strict complet : tsc -b && vite build)
 #   4. `npm run test:logique` (les 63 suites de tests/logique/, 1293 contrôles)
-# Les tests d'interface Playwright (tests/ui/*.py) NE tournent PAS ici :
-# ils ont besoin d'un navigateur et d'un vrai environnement (voir DEVLOG,
-# entrées du 21/10/2026). Ils restent à rejouer manuellement.
+# Les tests d'interface Playwright (tests/ui/*.py) NE tournent PAS tous ici :
+# seuls les 5 parcours (job `interface`, ⚠️ AJOUT 12/12/2026, ergonomie lot A,
+# A12) y tournent, sans écran, avec les faux modules. Les autres restent à
+# rejouer via la porte `tests-interface` de release.yml (voir PORTE-RELEASE.txt).
 # EN: CI for Forge Armory — on every push and pull request: install, strict
 # typecheck, strict build, and the whole logic test battery. Playwright UI
 # tests are NOT run here (they need a browser); they stay manual.
@@ -49,11 +50,12 @@ jobs:
   # FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A) - porte d'interface sur les PR vers draft-ergonomie :
   # les scripts de tests/ui/PORTE-RELEASE.txt (verts sur GitHub) tournent à chaque pull_request
   # dont la base est draft-ergonomie ; une PR de sous-lot ne se fusionne que si ce job est vert.
-  # A12 complétera ce job avec les 5 parcours sur chaque envoi.
-  # EN: ADDED - interface gate on PRs to draft-ergonomie; a sub-lot PR merges only if green.
+  # ⚠️ CHANGÉ (12/12/2026, lot A, A12) : le job tourne aussi sur chaque push et lance EN PLUS
+  # les 5 parcours d'interface (tests/ui/parcours-*.py, faux modules de tests/ui/faux/).
+  # EN: interface gate on PRs to draft-ergonomie + the 5 interface parcours on every push.
   interface:
-    name: Tests d'interface (porte tests/ui/PORTE-RELEASE.txt)
-    if: github.event_name == 'pull_request' && github.base_ref == 'draft-ergonomie'
+    name: Tests d'interface (porte PORTE-RELEASE.txt + 5 parcours)
+    if: github.event_name == 'pull_request' && (github.base_ref == 'draft-ergonomie' || github.base_ref == 'main') || github.event_name == 'push'   # ⚠️ CHANGÉ (12/12/2026, revue #76) : aussi les PR vers main (PR finale du lot A)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -85,3 +87,6 @@ jobs:
 
       - name: Tests d'interface (porte tests/ui/PORTE-RELEASE.txt)
         run: node tests/lancer-interface.mjs --liste tests/ui/PORTE-RELEASE.txt
+
+      - name: 5 parcours d'interface (A12)
+        run: node tests/lancer-interface.mjs parcours-connexion,parcours-arme,parcours-perks,parcours-enregistrer,parcours-equiper
