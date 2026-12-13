@@ -113,7 +113,8 @@ with sync_playwright() as p:
     pg = ctx.new_page()
     pg.goto(URL_PARCOURS + "?parcours=arme"); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(600)
     try:
-        pg.click('[data-sous-menu="souhaits"]', timeout=6000); pg.wait_for_timeout(800)
+        pg.click('[data-sous-menu="souhaits"]', timeout=6000); pg.wait_for_timeout(1200)
+        print(f"  (debug Souhaits: cartes={pg.locator('[data-carte-souhait]').count()}, editer={pg.locator('[data-editer-souhait]').count()}, texte={pg.locator('[data-vue-souhaits]').inner_text()[:80] if pg.locator('[data-vue-souhaits]').count() else 'n/a'})")
         pg.locator('[data-editer-souhait]').first.click(timeout=6000); pg.wait_for_timeout(500)
         pg.locator('[data-editeur-perks] select').first.wait_for(timeout=6000)
         pg.locator('[data-editeur-perks] select').first.select_option(index=1); pg.wait_for_timeout(400)
