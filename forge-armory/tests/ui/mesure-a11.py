@@ -70,8 +70,17 @@ with sync_playwright() as p:
     try:
         pg.click('[data-vue="forge"]', timeout=4000); pg.wait_for_timeout(500)
         pg.click('[data-sous-menu="souhaits"]', timeout=4000); pg.wait_for_timeout(700)
-        pg.locator('[data-editeur-perks] select').first.wait_for(timeout=4000) if pg.locator('[data-editeur-perks]').count() else None
-        total += len(mesurer(pg, "Forge › Souhaits (1150px)"))
+        # crée AU MOINS UN souhait : clic sur une suggestion de perk, puis ouvre l'éditeur des perks visées
+        try:
+            pg.locator('button[data-suggestion-perk]').first.click(timeout=5000); pg.wait_for_timeout(500)
+        except Exception as e:
+            print(f"  (suggestion perk non cliquée: {str(e)[:60]})")
+        try:
+            pg.locator('[data-editeur-perks] select').first.wait_for(timeout=5000)
+            pg.locator('[data-editeur-perks] select').first.select_option(index=1); pg.wait_for_timeout(400)
+        except Exception as e:
+            print(f"  (éditeur perks visées non ouvert: {str(e)[:60]})")
+        total += len(mesurer(pg, "Forge › Souhaits, perks visées ouvertes (1150px)"))
         pg.screenshot(path=f"{SORTIE}/apres-forge-souhaits-1150.png")
         pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
         pg.screenshot(path=f"{SORTIE}/apres-forge-souhaits-380.png")
@@ -81,6 +90,12 @@ with sync_playwright() as p:
     for nom, sel in (("Load-outs", '[data-vue="loadouts"]'), ("Bibliothèque (Legendarium)", '[data-vue="bibliotheque"]')):
         try:
             pg.click(sel, timeout=4000); pg.wait_for_timeout(600)
+            if "loadouts" in sel:  # enregistre UN load-out pour couvrir la liste
+                try:
+                    pg.locator('[data-enregistrer-build]').first.click(timeout=5000); pg.wait_for_timeout(300)
+                    pg.locator("#loadout-nom").fill("Mesure A11"); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
+                except Exception as e:
+                    print(f"  (load-out non enregistré: {str(e)[:60]})")
             total += len(mesurer(pg, f"Dashboard › {nom} (1150px)"))
             pg.screenshot(path=f"{SORTIE}/apres-dashboard-{sel.split('=')[1].strip('\"]')}-1150.png")
             # Legendarium : ouvrir un livre puis une page de lecture
