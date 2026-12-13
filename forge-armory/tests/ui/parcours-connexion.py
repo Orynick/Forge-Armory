@@ -55,7 +55,7 @@ try:
                 charge = q.locator("[data-arme-possedee]").count() > 0
             except Exception:
                 charge = False
-        ok("CONNECTÉ : l'inventaire de la Forge (armes) se charge SANS aucun clic sur un bouton « Charger » (A4)", charge, q.locator('button:visible', has_text="Charger mon inventaire").count())
+        ok("CONNECTÉ : l'inventaire de la Forge (armes) se charge SANS aucun clic sur un bouton « Charger » (A4)", charge, {"boutonsCharger": q.locator('button:visible', has_text="Charger mon inventaire").count(), "prerequis": q.locator("[data-prerequis]").all_inner_texts()[:4], "armes": q.locator("[data-arme-possedee]").count(), "texteForge": (q.locator('[data-vue="forge"]').inner_text()[:200] if q.locator('[data-vue="forge"]').count() else "vue forge absente")})
         ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
         b.close()
 except Exception:
