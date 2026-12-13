@@ -16,8 +16,30 @@ export interface TokenSet {
   membership_id: string;
 }
 export function lireTokens(): TokenSet | null {
-  if ((window as unknown as { __bungie?: { sessionExpiree?: boolean } }).__bungie?.sessionExpiree) return null;
+  const b = (window as unknown as { __bungie?: { sessionExpiree?: boolean; deconnecte?: boolean } }).__bungie;
+  if (b?.sessionExpiree || b?.deconnecte) return null;
   return { access_token: "jeton-de-test", expires_at: Date.now() + 3600e3, membership_id: "4611686918400000000" };
 }
 // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0bis) - `estBureau` manquait aussi (importé par RappelAppliPC) : false dans un navigateur de test (site web). EN: estBureau was missing too; false in a test browser (website).
 export function estBureau(): boolean { return false; }
+
+// FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) - exports manquants pour monter `DashboardPage` en entier dans les pages de test : la redirection OAuth est journalisée (jamais de navigation), `deconnecter` pose un drapeau lu par `lireTokens`/`etatSession`, `expirerSessionPourTest` simule l'expiration. EN: missing exports so test pages can mount the full DashboardPage.
+export function redirigerVersAutorisation(): void {
+  (window as unknown as { __redirigeOAuth?: number }).__redirigeOAuth = ((window as unknown as { __redirigeOAuth?: number }).__redirigeOAuth ?? 0) + 1;
+}
+export function deconnecter(): void {
+  (window as unknown as { __bungie?: { sessionExpiree?: boolean; deconnecte?: boolean } }).__bungie && ((window as unknown as { __bungie: { deconnecte: boolean } }).__bungie.deconnecte = true);
+}
+export function etatSession(): "absente" | "valide" | "expiree" {
+  const b = (window as unknown as { __bungie?: { sessionExpiree?: boolean; deconnecte?: boolean } }).__bungie;
+  if (b?.sessionExpiree) return "expiree";
+  if (b?.deconnecte) return "absente";
+  return lireTokens() ? "valide" : "absente";
+}
+export function expirerSessionPourTest(): boolean {
+  const b = (window as unknown as { __bungie?: { sessionExpiree?: boolean } }).__bungie;
+  if (!b || !lireTokens()) return false;
+  b.sessionExpiree = true;
+  return true;
+}
+export async function connecterViaBureau(): Promise<void> { /* rien en test navigateur */ }
