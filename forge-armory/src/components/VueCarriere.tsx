@@ -182,7 +182,7 @@ export default function VueCarriere({ membership, profil }: Props) {
         {membership && <span style={{ fontWeight: "normal", color: "#b7b3a8" }}>{membership.displayName}</span>}
       </h3>
 
-      {!membership && <MessagePrerequis compteManquant quoi="afficher les statistiques de votre compte" />}   // ⚠️ CHANGÉ (12/12/2026, A3.4)
+      {!membership && <MessagePrerequis compteManquant quoi="afficher les statistiques de votre compte" />}   {/* ⚠️ CHANGÉ (12/12/2026, A3.4) */}
       {enCours && <p style={{ margin: "0 0 0.6rem" }}>⏳ Chargement de votre carrière…</p>}
       {erreur && (
         <p style={{ margin: "0 0 0.6rem", color: "#e08070" }}>

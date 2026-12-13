@@ -257,7 +257,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
       SelecteurPersonnage.tsx, following the user's request to merge the
       two blocks into one. */}
       <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
-        La classe ne modifie aucun score — elle sert uniquement à filtrer les   // ⚠️ CHANGÉ (12/12/2026, A2) : « (voir NOTICE.md) » retiré
+        La classe ne modifie aucun score — elle sert uniquement à filtrer les   {/* ⚠️ CHANGÉ (12/12/2026, A2) : « (voir NOTICE.md) » retiré */}
         aspects/fragments/super proposés ci-dessous.
       </p>
       {!classeActuelle && (
@@ -375,7 +375,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
         </details>
       )}
 
-      {(!membership || !db) && <MessagePrerequis compteManquant={!membership} manifestManquant={!db} quoi="lister vos sous-classes" />}   // ⚠️ CHANGÉ (12/12/2026, A3.4)
+      {(!membership || !db) && <MessagePrerequis compteManquant={!membership} manifestManquant={!db} quoi="lister vos sous-classes" />}   {/* ⚠️ CHANGÉ (12/12/2026, A3.4) */}
 
       {/* FR : ⚠️ CHANGÉ (25/08/2026) - formulation corrigée après la fusion
       des blocs : ne référence plus "le bloc Personnage ci-dessus" (qui

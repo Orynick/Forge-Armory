@@ -156,7 +156,7 @@ export default function VueAccomplissements({ profil, db }: Props) {
       {/* FR : ⚠️ RÈGLE DU PROJET : une donnée manquante s'affiche « non disponible », jamais estimée. / EN: PROJECT RULE: missing data shows "non disponible", never guessed. */}
       {/* ⚠️ CHANGÉ (12/12/2026, A3.4) : le texte « Connectez-vous pour afficher vos Triomphes de compte. » reste (recherché par les tests UI), porté par le bouton « Se connecter » du message de prérequis. */}
       {!profil && <MessagePrerequis compteManquant quoi="afficher vos Triomphes de compte" />}
-      {profil != null && !db && <MessagePrerequis manifestManquant quoi="afficher les noms des triomphes" />}   // ⚠️ CHANGÉ (12/12/2026, A3.4)
+      {profil != null && !db && <MessagePrerequis manifestManquant quoi="afficher les noms des triomphes" />}   {/* ⚠️ CHANGÉ (12/12/2026, A3.4) */}
       {profil != null && db && sceaux.length === 0 && (
         <p style={{ fontSize: "0.8rem", color: "#9a968a" }}>
           Aucun sceau trouvé — non disponible.

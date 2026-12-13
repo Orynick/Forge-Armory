@@ -958,7 +958,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           <span>Doctrine — {build.subclass.element ? LIBELLES_ELEMENT[build.subclass.element] : "aucune sous-classe choisie"}</span>
         </summary>
 
-        {!db && <MessagePrerequis manifestManquant quoi="voir le détail" />}   // ⚠️ CHANGÉ (12/12/2026, A3.4)
+        {!db && <MessagePrerequis manifestManquant quoi="voir le détail" />}   {/* ⚠️ CHANGÉ (12/12/2026, A3.4) */}
         {db && !build.subclass.subclassItemHash && (
           <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>
             Choisissez une sous-classe dans le bloc "Doctrine (Pilier 1)" ci-dessus.
