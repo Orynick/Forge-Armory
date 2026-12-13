@@ -60,7 +60,7 @@ export const BlocRepliable = forwardRef<HTMLElement, Props>(function BlocRepliab
         ))}
       </div>
 
-      <button type="button" className="bloc__titre" aria-expanded={ouvert} aria-controls={corpsId} onClick={onBasculer}>
+      <button type="button" className="bloc__titre" aria-expanded={ouvert} aria-controls={corpsId} onClick={onBasculer} style={{ minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
         <img src={titre} alt={LIBELLES_BLOCS[id]} draggable={false} />
       </button>
 

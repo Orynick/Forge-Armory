@@ -420,7 +420,7 @@ function LigneObjet({
                   return (
                     <span
                       title={`Armature "${armature}" pas encore reconnue — anti-champion inconnu.\nSignalez ce nom pour compléter la table.`}
-                      style={{ fontSize: "0.6rem", color: "#5a5f6b", border: "1px solid #3a3f4b", borderRadius: 3, padding: "0 3px", cursor: "help" }}
+                      style={{ fontSize: "0.75rem", color: "#9a968a", border: "1px solid #3a3f4b", borderRadius: 3, padding: "0 3px", cursor: "help" }}
                     >
                       ?
                     </span>
@@ -459,12 +459,12 @@ function LigneObjet({
             more need to reserve empty space for alignment: both item
             types now have the same button. */}
             <button
-              style={{ fontSize: "0.7rem", padding: "0.1rem 0.4rem", flexShrink: 0 }}
+              style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 , minHeight: "1.5rem"}}
               onClick={() => setDetailsOuverts((v) => !v)}
             >
               Détails
             </button>
-            <button style={{ fontSize: "0.7rem", padding: "0.1rem 0.4rem", flexShrink: 0 }} onClick={() => onAjouterObjet(piece)}>
+            <button style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 }} onClick={() => onAjouterObjet(piece)}>
               + Ajouter
             </button>
             {onTransferer && <BoutonTransfert piece={piece} bloque={transfertBloque} onTransferer={onTransferer} />}   {/* ⚠️ AJOUT (12/10/2026, v0.4.2) */}
@@ -822,7 +822,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
       {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - le <details>/cadre pilier-carte est remplacé par le composant BlocRepliable du pack v14 (encart à équerres, 4 états, un seul bloc actif ; design : ENCARTS-BLOCS.md fait foi) ; ouvert par défaut comme avant ; la REF d’ancre (défilement « Aller à ») est transmise au composant ; le SOUS-TITRE « personnages + coffre + courrier » passe DU sommaire au corps, EN PREMIÈRE LIGNE (le titre est rendu PAR le composant).
       EN: old <details> card replaced by the v14 pack BlocRepliable (anchor ref preserved); the sub-title moves to the top of the body. */}
       <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#b7b3a8" }}>
-        <span data-sous-titre-inventaire="" style={{ fontSize: "0.72rem", fontWeight: 400, color: "#7d7a70" }}>personnages + coffre + courrier</span>
+        <span data-sous-titre-inventaire="" style={{ fontSize: "0.75rem", fontWeight: 400, color: "#9a968a" }}>personnages + coffre + courrier</span>
       </p>
 
       {/* FR : ⚠️ AJOUT (04/08/2026) - légende des repères visuels, demande
@@ -832,7 +832,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
       EN: ⚠️ ADDED (2026-08-04) - legend for the visual markers, user
       request (they also asked what the star meant). Both symbols were
       used without any explanation anywhere in the UI. */}
-      <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.5rem" }}>
+      <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
         <span style={{ color: "#d4af37" }}>★</span> = objet exotique · 🛡️ = fait partie d'un set
         d'armure (survolez le symbole pour voir les bonus et leurs effets)
       </p>
@@ -863,7 +863,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
       {messageTransfert && (
         <p role="status" data-bandeau-transfert="" style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", padding: "0.4rem 0.6rem", border: `1px solid ${messageTransfert.ok ? "#4a9e5c" : "#c08040"}`, borderRadius: 6, color: "#e8e6df" }}>
           {messageTransfert.texte}{" "}
-          <button onClick={() => setMessageTransfert(null)} style={{ fontSize: "0.72rem", marginLeft: "0.3rem" }}>✕ Fermer</button>
+          <button onClick={() => setMessageTransfert(null)} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" }}>✕ Fermer</button>
         </p>
       )}
 
@@ -877,7 +877,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 const n = objets.filter((o) => o.itemHash === cible.hash).length;
                 return n === 0 ? "vous n'en possédez aucun exemplaire (personnages et coffre)." : `${n} exemplaire${n > 1 ? "s" : ""} (personnages et coffre).`;
               })()}{" "}
-          <button onClick={() => onEffacerCible?.()} style={{ fontSize: "0.72rem", marginLeft: "0.3rem" }}>
+          <button onClick={() => onEffacerCible?.()} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" , minHeight: "1.5rem"}}>
             ✕ Retirer ce filtre
           </button>
         </p>
@@ -912,7 +912,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             <select
               value={filtreRareteInv}
               onChange={(e) => setFiltreRareteInv(e.target.value)}
-              style={{ fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="toutes">Toutes raretés</option>
               {raretesDisponiblesInv.map((r) => (
@@ -951,7 +951,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   onChange={(e) => setFiltreEnsembleInv(e.target.value)}
                   aria-label="Filtrer par ensemble d'armure (Mon Inventaire)"
                   title="Toutes les armures d'un ensemble précis (Armor 3.0)"
-                  style={{ fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+                  style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
                 >
                   <option value="tous">Tous les ensembles</option>
                   {ensemblesDisponiblesInv.map((ens) => (
@@ -960,7 +960,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 </select>
               )}
 
-            {/* FR : ⚠️ CHANGÉ (24/08/2026) - dernier <select> natif de ce
+            {/* FR : ⚠️ CHANGÉ (24/08/2026) - dernier <select style={{ minHeight: "1.5rem" }} > natif de ce
             bloc converti en MenuDerouantIcone (voir TODO.md). */}
             <MenuDerouantIcone
               valeur={filtreChampionInv}
@@ -988,7 +988,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 onEffacerCible?.();   // ⚠️ v0.4.0 : retire aussi le filtre « Aller à »
                 setDoublonsSeulementInv(false); setSouhaitsSeulementInv(false);
               }}
-              style={{ fontSize: "0.75rem" }}
+              style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
             >
               ✕ Réinitialiser les filtres
             </button>
@@ -1033,21 +1033,21 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
               const { equipe, inventaire } = parPersonnage(classe);
               return (
                 <details key={classe} open={cible && (equipe.some((g) => g.items.length > 0) || inventaire.some((g) => g.items.length > 0)) ? true : undefined} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre les personnages qui possèdent l'objet */}
-                  <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
+                  <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                       <IconeClasse classe={classe} taille={18} />
                       {LIBELLES_PERSONNAGE[classe]}
                     </span>
                   </summary>
                   {equipe.every((g) => g.items.length === 0) && inventaire.every((g) => g.items.length === 0) && (
-                    <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>Aucun objet.</p>
+                    <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>Aucun objet.</p>
                   )}
                   {equipe.some((g) => g.items.length > 0) && (
                     <>
                       <strong style={{ fontSize: "0.75rem", color: "#7fd88f" }}>Équipé</strong>
                       {equipe.map((g) => (
                         <div key={g.slot} style={{ marginBottom: "0.3rem" }}>
-                          <div style={{ fontSize: "0.7rem", color: "#7d7a70" }}>{LIBELLES_SLOT[g.slot]}</div>
+                          <div style={{ fontSize: "0.75rem", color: "#9a968a" }}>{LIBELLES_SLOT[g.slot]}</div>
                           {g.items.length === 0 ? (
                             <div style={{ fontSize: "0.8rem", color: "#3a3f4b" }}>—</div>
                           ) : (
@@ -1066,7 +1066,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                       <strong style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>Inventaire</strong>
                       {inventaire.map((g) => (
                         <div key={g.slot} style={{ marginBottom: "0.3rem" }}>
-                          <div style={{ fontSize: "0.7rem", color: "#7d7a70" }}>{LIBELLES_SLOT[g.slot]}</div>
+                          <div style={{ fontSize: "0.75rem", color: "#9a968a" }}>{LIBELLES_SLOT[g.slot]}</div>
                           {g.items.length === 0 ? (
                             <div style={{ fontSize: "0.8rem", color: "#3a3f4b" }}>—</div>
                           ) : (
@@ -1093,19 +1093,19 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
           déplace pas d'ici (il faut d'abord le récupérer en jeu). Le bouton de
           transfert est grisé avec l'explication (voir BoutonTransfert). */}
           {courrierBrut.length > 0 && (
-            <details open style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem", marginBottom: "0.75rem" }}>
+            <details open style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem", marginBottom: "0.75rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
               <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                   📨 Courrier ({courrierBrut.length} objet{courrierBrut.length > 1 ? "s" : ""})
                 </span>
               </summary>
-              <p style={{ fontSize: "0.72rem", color: "#7d7a70", margin: "0.3rem 0 0.5rem" }}>
+              <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.3rem 0 0.5rem" }}>
                 En attente de récupération en jeu : un objet au courrier ne peut pas être équipé ni transféré d'ici.
               </p>
               <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "0.4rem" }}>
                 {trierEtGrouper(courrierBrut).map((g) => (
                   <li key={g.slot}>
-                    <div style={{ fontSize: "0.7rem", color: "#7d7a70" }}>{LIBELLES_SLOT[g.slot]}</div>
+                    <div style={{ fontSize: "0.75rem", color: "#9a968a" }}>{LIBELLES_SLOT[g.slot]}</div>
                     <ul style={{ listStyle: "none", padding: 0, margin: "0.2rem 0 0" }}>
                       {g.items.map((p) => (
                         <LigneObjet key={p.itemInstanceId ?? p.itemHash} piece={p} db={db!} onAjouterObjet={onAjouterObjet} onTransferer={transferer} transfertBloque={transfertEnCours !== null} onOuvrirForge={onOuvrirForge} onLireLore={onLireLore} membership={membership} />
@@ -1117,7 +1117,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             </details>
           )}
 
-          <details open={cible && coffre.some((g) => g.items.length > 0) ? true : undefined} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre le coffre s'il contient l'objet */}
+          <details open={cible && coffre.some((g) => g.items.length > 0) ? true : undefined} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre le coffre s'il contient l'objet */}
             <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                 <IconeCoffre taille={16} />
@@ -1137,14 +1137,14 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
               <select
                 value={filtreRarete}
                 onChange={(e) => setFiltreRarete(e.target.value)}
-                style={{ fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+                style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
               >
                 <option value="toutes">Toutes raretés</option>
                 {raretesDisponibles.map((r) => (
                   <option key={r} value={r}>{r}</option>
                 ))}
               </select>
-              {/* FR : ⚠️ CHANGÉ (24/08/2026) - <select> natif remplacé par
+              {/* FR : ⚠️ CHANGÉ (24/08/2026) - <select style={{ minHeight: "1.5rem" }} > natif remplacé par
               MenuDerouantIcone, un <option> HTML ne pouvant afficher que du
               texte (voir TODO.md). */}
               <MenuDerouantIcone
@@ -1179,7 +1179,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   onChange={(e) => setFiltreEnsemble(e.target.value)}
                   aria-label="Filtrer par ensemble d'armure (Coffre)"
                   title="Toutes les armures d'un ensemble précis (Armor 3.0)"
-                  style={{ fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+                  style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
                 >
                   <option value="tous">Tous les ensembles</option>
                   {ensemblesDisponiblesCoffre.map((ens) => (
@@ -1188,7 +1188,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 </select>
               )}
 
-              {/* FR : ⚠️ CHANGÉ (24/08/2026) - dernier <select> natif de ce
+              {/* FR : ⚠️ CHANGÉ (24/08/2026) - dernier <select style={{ minHeight: "1.5rem" }} > natif de ce
               bloc converti en MenuDerouantIcone (voir TODO.md). */}
               <MenuDerouantIcone
                 valeur={filtreChampionCoffre}
@@ -1212,7 +1212,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             {/* FR : ⚠️ CHANGÉ (04/08/2026) - toujours visible maintenant
             (demande de l'utilisateur), plus seulement quand un filtre
             est actif. */}
-            <span style={{ display: "inline-flex", gap: "0.4rem", marginBottom: "0.5rem", flexWrap: "wrap" }}>
+            <span style={{ display: "inline-flex", gap: "0.4rem", marginBottom: "0.5rem", flexWrap: "wrap" , minHeight: "1.5rem"}}>
               <button
                 onClick={() => {
                   setRechercheCoffre("");
@@ -1225,7 +1225,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   onEffacerCible?.();   // ⚠️ v0.4.0 : retire aussi le filtre « Aller à »
                   setDoublonsSeulementCoffre(false); setSouhaitsSeulementCoffre(false);
                 }}
-                style={{ fontSize: "0.75rem" }}
+                style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
               >
                 ✕ Réinitialiser les filtres
               </button>
@@ -1258,11 +1258,11 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             les icônes de type d'équipement existent dans le Manifest,
             avant de construire un menu déroulant personnalisé. */}
             {db && (
-              <details style={{ fontSize: "0.75rem", color: "#7d7a70", marginBottom: "0.5rem" }}>
+              <details style={{ fontSize: "0.75rem", color: "#9a968a", marginBottom: "0.5rem" }}>
                 <summary style={{ cursor: "pointer" }}>
                   <span>🔍 Vérifier la disponibilité des icônes de type d'équipement (diagnostic, à copier à Claude)</span>
                 </summary>
-                <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.7rem" }}>
+                <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.75rem" }}>
                   {obtenirDiagnosticIconeCategorieObjet(db)}
                 </pre>
               </details>
@@ -1302,7 +1302,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             pas le résultat de cette sous-partie retirée). */}
 
             {/* FR : Armure rangée par classe (Chasseur/Titan/Arcaniste), repliée par défaut, 4 colonnes comme "Armes" pour la cohérence visuelle. */}
-            <details style={{ marginTop: "0.5rem", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem" }}>
+            <details style={{ marginTop: "0.5rem", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
               <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.8rem" }}><span>Armures</span></summary>
               {(["chasseur", "titan", "arcaniste"] as const).map((classe) => {
                 const groupesClasse = trierEtGrouper(
@@ -1319,7 +1319,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                     </summary>
                     {groupesClasse.map((g) => (
                       <div key={g.slot} style={{ marginTop: "0.3rem" }}>
-                        <strong style={{ fontSize: "0.72rem" }}>{LIBELLES_SLOT[g.slot]}</strong>
+                        <strong style={{ fontSize: "0.75rem" }}>{LIBELLES_SLOT[g.slot]}</strong>
                         <ul
                           style={{
                             listStyle: "none",

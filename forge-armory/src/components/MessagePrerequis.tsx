@@ -20,7 +20,7 @@ export const PrerequisContext: React.Context<EtatPrerequis> = createContext(ETAT
 const STYLE_LIGNE: CSSProperties = { margin: "0 0 0.4rem", fontSize: "0.85rem" };
 const COULEUR_ALERTE = "#e0c080";
 const COULEUR_ATTENTE = "#b7b3a8";
-const STYLE_BOUTON: CSSProperties = { fontSize: "0.85rem", marginLeft: "0.3rem" };
+const STYLE_BOUTON: CSSProperties = { fontSize: "0.85rem", marginLeft: "0.3rem", minHeight: "1.5rem" };   // ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px.
 
 export default function MessagePrerequis(props: {
   compteManquant?: boolean;

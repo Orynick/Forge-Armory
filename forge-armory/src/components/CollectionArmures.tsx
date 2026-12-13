@@ -77,7 +77,7 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
 
   if (!db) return <MessagePrerequis manifestManquant quoi="parcourir la collection d'armures" />;   // ⚠️ CHANGÉ (12/12/2026, A3.4)
   if (erreur) return <p style={{ fontSize: "0.9rem", color: "#e08080" }}>⚠️ Impossible de lire les armures dans le Manifest : {erreur}</p>;
-  if (!armures) return <p role="status" style={{ fontSize: "0.9rem", color: "#7d7a70" }}>Lecture des armures du Manifest… {lues > 0 ? `${lues} armures trouvées` : ""}</p>;
+  if (!armures) return <p role="status" style={{ fontSize: "0.9rem", color: "#9a968a" }}>Lecture des armures du Manifest… {lues > 0 ? `${lues} armures trouvées` : ""}</p>;
 
   const menu = (nom: string, valeur: string, onChange: (v: string) => void, options: [string, string][], desactive = false) => (
     <select aria-label={nom} value={valeur} onChange={(e) => onChange(e.target.value)} disabled={desactive} style={styleChamp}>
@@ -98,9 +98,9 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
         {menu("Ensemble d'armure", filtres.ensemble, (v) => modifier({ ensemble: v }), [["tous", "Tous les ensembles"], ...valeursDistinctesArmures(armures, "ensemble").map((t): [string, string] => [t, t])])}
         {menu("Source des armures", filtres.source, (v) => modifier({ source: v as FiltresArmures["source"] }), [["collections", `Collections du jeu (${enCollections})`], ["hors", `Hors Collections (${armures.length - enCollections})`], ["tout", `Tout (${armures.length})`]])}
         {menu("Obtention des armures", filtres.obtention, (v) => modifier({ obtention: v as FiltresArmures["obtention"] }), [["toutes", "Obtenues ou non"], ["obtenues", "Obtenues"], ["jamais", "Jamais obtenues"]], !obtenus)}
-        <button onClick={() => { setFiltres(FILTRES_ARMURES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }} style={{ fontSize: "0.8rem" }}>✕ Réinitialiser les filtres</button>
+        <button onClick={() => { setFiltres(FILTRES_ARMURES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }} style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>✕ Réinitialiser les filtres</button>
       </div>
-      <p data-compteur-armures="" style={{ fontSize: "0.8rem", color: "#7d7a70", margin: "0 0 0.5rem" }}>{resultats.length} armure{resultats.length > 1 ? "s" : ""}</p>
+      <p data-compteur-armures="" style={{ fontSize: "0.8rem", color: "#9a968a", margin: "0 0 0.5rem" }}>{resultats.length} armure{resultats.length > 1 ? "s" : ""}</p>
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(17rem, 1fr))", gap: "0.5rem" }}>
         {resultats.slice(0, affichees).map((a) => {
           const etat = obtentionDe(a);
@@ -114,13 +114,13 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
                 </span>
                 <span style={{ minWidth: 0 }}>
                   <strong style={{ fontSize: "0.85rem", display: "block" }}>{a.nom}</strong>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "0.72rem", color: "#b7b3a8" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem", color: "#b7b3a8" }}>
                     <IconeSlotArmure slot={a.slot as never} taille={16} />
                     <span>{LIBELLES_SLOT[a.slot]}</span>
                     {a.classe && <><IconeClasse classe={a.classe} taille={14} /><span>{CLASSES[a.classe]}</span></>}
                   </span>
-                  {a.ensemble && <span data-ensemble-carte="" style={{ display: "block", fontSize: "0.72rem", color: "#9a968a" }}>Ensemble « {a.ensemble} »</span>}
-                  {etat === "jamais" && <span style={{ display: "block", fontSize: "0.7rem", color: "#9a968a" }}>jamais obtenue</span>}
+                  {a.ensemble && <span data-ensemble-carte="" style={{ display: "block", fontSize: "0.75rem", color: "#9a968a" }}>Ensemble « {a.ensemble} »</span>}
+                  {etat === "jamais" && <span style={{ display: "block", fontSize: "0.75rem", color: "#9a968a" }}>jamais obtenue</span>}
                 </span>
               </button>
             </li>
@@ -156,11 +156,11 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
               </div>
             )}
             <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", margin: "0 0 0.6rem" }}>
-              <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
-                <input type="checkbox" checked={voirMods} onChange={(e) => setVoirMods(e.target.checked)} /> Afficher aussi les emplacements de mods (listes longues)
+              <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center" , minHeight: "1.5rem"}}>
+                <input style={{ }} type="checkbox" checked={voirMods} onChange={(e) => setVoirMods(e.target.checked)} /> Afficher aussi les emplacements de mods (listes longues)
               </label>
               <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
-                <input type="checkbox" checked={voirCosmetiques} onChange={(e) => setVoirCosmetiques(e.target.checked)} /> Afficher les emplacements cosmétiques
+                <input style={{ minWidth: "1.5rem", minHeight: "1.5rem" }} type="checkbox" checked={voirCosmetiques} onChange={(e) => setVoirCosmetiques(e.target.checked)} /> Afficher les emplacements cosmétiques
               </label>
             </div>
             {import.meta.env.DEV && (
@@ -169,7 +169,7 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
                 {diagnostic && <textarea readOnly value={diagnostic} onFocus={(e) => e.currentTarget.select()} rows={9} style={{ display: "block", width: "100%", marginTop: "0.4rem", fontSize: "0.7rem", background: "#0d0f14", color: "#c8c5bb", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.4rem" }} />}
               </div>
             )}
-            {colonnes.length === 0 && <p data-aucun-emplacement="" style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Aucun emplacement à afficher pour ce modèle (les mods et les cosmétiques sont repliés : cochez les cases ci-dessus pour les voir).</p>}
+            {colonnes.length === 0 && <p data-aucun-emplacement="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Aucun emplacement à afficher pour ce modèle (les mods et les cosmétiques sont repliés : cochez les cases ci-dessus pour les voir).</p>}
             {colonnes.map((col) => (
               <div key={col.socketIndex} data-colonne-modele={col.socketIndex} data-genre={col.mod ? "mods" : col.cosmetique ? "cosmetique" : col.fixe ? "fixe" : "autre"} style={{ margin: "0 0 0.7rem" }}>
                 <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "#9a968a", margin: "0 0 0.25rem" }}>{col.categorie || `Emplacement ${col.socketIndex}`}<span style={{ fontWeight: 400, color: "#6b6860" }}> · {col.options.length} possible{col.options.length > 1 ? "s" : ""}{col.fixe ? " · fixe" : ""}{col.mod ? " · mods" : ""}{col.cosmetique ? " · cosmétique" : ""}</span></div>
@@ -179,7 +179,7 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
                       style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", padding: "0.2rem 0.55rem", fontSize: "0.78rem", borderRadius: 999, color: "#b9bcc6", background: "#0d0f14", border: "1px solid #4a4f5c" }}>
                       {plug.icone && <img src={plug.icone} alt="" width={18} height={18} style={{ borderRadius: 3 }} />}
                       <span>{plug.nom}</span>
-                      {texteStats(plug) && <span data-stats-plug="" style={{ fontSize: "0.7rem", color: "#8d8a80" }}>({texteStats(plug)})</span>}
+                      {texteStats(plug) && <span data-stats-plug="" style={{ fontSize: "0.75rem", color: "#8d8a80" }}>({texteStats(plug)})</span>}
                     </span>
                   ))}
                 </div>

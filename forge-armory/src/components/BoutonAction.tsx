@@ -40,7 +40,7 @@ export default function BoutonAction({ id, libelle, onClick, disabled = false, h
       onClick={onClick}
       {...attributs}
       className="bouton-action"
-      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", height: hauteur, padding: 0, margin: 0, border: 0, background: "transparent", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.45 : 1, lineHeight: 0, borderRadius: 6 }}   // ⚠️ 02/11/2026 (pack v11) : `height` SEULE, jamais largeur+hauteur (sinon image déformée) ; `width: auto` sur l'img = règle TAILLE-DES-BOUTONS.md
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", height: hauteur, padding: 0, margin: 0, border: 0, background: "transparent", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.45 : 1, lineHeight: 0, borderRadius: 6 , minHeight: "1.5rem"}}   // ⚠️ 02/11/2026 (pack v11) : `height` SEULE, jamais largeur+hauteur (sinon image déformée) ; `width: auto` sur l'img = règle TAILLE-DES-BOUTONS.md
     >
       <img src={urlVisuel(id)} alt="" width={largeur} height={hauteurPx} draggable={false} style={{ display: "block", height: hauteur, width: "auto", maxWidth: "100%", pointerEvents: "none" }} />
     </button>

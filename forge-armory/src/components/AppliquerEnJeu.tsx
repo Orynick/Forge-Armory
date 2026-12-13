@@ -127,7 +127,7 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
   return (
     <>
       {compact
-        ? <button type="button" onClick={ouvrir} data-appliquer-en-jeu={piece.itemInstanceId} aria-label={libelle} title={libelle} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: "pointer", lineHeight: 0, borderRadius: 6 }}>
+        ? <button type="button" onClick={ouvrir} data-appliquer-en-jeu={piece.itemInstanceId} aria-label={libelle} title={libelle} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: "pointer", lineHeight: 0, borderRadius: 6 , minHeight: "1.5rem"}}>
             <img src={urlVisuel("icones.appliquer-en-jeu")} alt="" width={24} height={24} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
           </button>
         : <BoutonAction id="actions.appliquer-en-jeu.repos" libelle={libelle} onClick={ouvrir} hauteur="2.5rem" title={libelle} donnees={{ "appliquer-en-jeu": piece.itemInstanceId ?? "" }} />}
@@ -146,7 +146,7 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
           </ul>
           {appli.message && <p role="alert" data-message-en-jeu="" style={{ fontSize: "0.78rem", color: appli.echec ? "#e0a080" : "#a0d080", margin: "0 0 0.6rem", whiteSpace: "pre-wrap" }}>{appli.message}</p>}
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            {!appli.termine && <button onClick={() => ecrire(0)} data-confirmer-en-jeu="" style={{ padding: "0.4rem 0.8rem", background: "#2a2412", color: "#f4e3a0", border: "1px solid #e8c547", borderRadius: 8, cursor: "pointer" }}>Écrire ces {appli.ecarts.length} prise{appli.ecarts.length > 1 ? "s" : ""} en jeu</button>}
+            {!appli.termine && <button onClick={() => ecrire(0)} data-confirmer-en-jeu="" style={{ padding: "0.4rem 0.8rem", background: "#2a2412", color: "#f4e3a0", border: "1px solid #e8c547", borderRadius: 8, cursor: "pointer" , minHeight: "1.5rem"}}>Écrire ces {appli.ecarts.length} prise{appli.ecarts.length > 1 ? "s" : ""} en jeu</button>}
             {appli.termine && appli.etats.some((e) => e === "enAttente") && <button onClick={() => ecrire(appli.etats.findIndex((e) => e === "enAttente"))} data-relancer-en-jeu="" style={{ padding: "0.4rem 0.8rem", background: "#2a2412", color: "#f4e3a0", border: "1px solid #e8c547", borderRadius: 8, cursor: "pointer" }}>Relancer les prises restantes ({appli.etats.filter((e) => e === "enAttente").length})</button>}
             <button onClick={() => setAppli(null)} style={{ padding: "0.4rem 0.8rem", background: "#12151c", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 8, cursor: "pointer" }}>{appli.termine ? "Fermer" : "Annuler"}</button>
           </div>

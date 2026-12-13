@@ -40,7 +40,8 @@ const substitutions = { name: "substitutions-de-test", setup(b) {
 await esbuild.build({
   plugins: [substitutions],
   entryPoints: [path.join(racine, `tests/ui/entree-${nom}.tsx`)], bundle: true, format: "iife", outfile: path.join(sortie, `${nomSortie}.js`), jsx: "automatic", nodePaths, logLevel: "error",
-  define: { "import.meta.env": JSON.stringify({ BASE_URL: `file://${racine}/public/`, DEV: modeDev, MODE: "test" }) },
+  // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A12) - `__VERSION_APP__` ajouté : les pages qui montent `DashboardPage` (ex. entree-parcours) l'utilisent (pied de page Crédits) ; sans define, le bundle plante au rendu. / EN: `__VERSION_APP__` added: pages mounting `DashboardPage` use it (Credits footer).
+  define: { "import.meta.env": JSON.stringify({ BASE_URL: `file://${racine}/public/`, DEV: modeDev, MODE: "test" }), "__VERSION_APP__": JSON.stringify(JSON.parse(fs.readFileSync(path.join(racine, "package.json"), "utf8")).version ?? "0.0.0") },
   loader: { ".svg": "dataurl" },
 });
 const css = fs.readFileSync(path.join(racine, "src/index.css"), "utf-8");

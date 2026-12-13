@@ -25,7 +25,7 @@ export default function AvertissementCacheWeb({ web = typeof __WEB__ !== "undefi
           </button>
         )}
         <label className="avertissement-cache-web__coche">
-          <input
+          <input style={{ }}
             type="checkbox"
             checked={nePlusAfficher}
             data-coche-ne-plus-afficher=""
