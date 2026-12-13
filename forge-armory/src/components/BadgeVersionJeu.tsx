@@ -8,7 +8,7 @@
 import { VERSION_JEU, formaterDatePatch, infobulleVersionJeu, libelleCorrectifs, versionEffective } from "../data/versionJeu";
 
 const COULEUR_AMBRE = "#d6a95a";
-const COULEUR_GRIS = "#7d7a70";
+const COULEUR_GRIS = "#9a968a";
 
 export default function BadgeVersionJeu() {
   const correctifs = libelleCorrectifs();

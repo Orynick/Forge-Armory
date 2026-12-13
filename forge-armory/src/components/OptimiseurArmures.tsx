@@ -148,7 +148,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                 <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>objectif</span>
                 <span style={{ display: "inline-flex", alignItems: "center", border: "1px solid #3a3f4b", borderRadius: 6, overflow: "hidden", background: "#12151c" }}>
                   <button type="button" aria-label={`Diminuer l'objectif ${LIBELLES_STAT[k]}`} data-moins={k} onClick={() => regler(k, -5)} style={{ width: 24, height: 24, border: 0, background: "transparent", color: "#e8e6df", cursor: "pointer" }}>−</button>
-                  <input type="number" inputMode="numeric" min={0} max={400} step={5} aria-label={`Objectif ${LIBELLES_STAT[k]}`} data-cible={k} placeholder="—" value={c === undefined ? "" : c} onChange={(e) => fixer(k, e.target.value)} style={{ width: 46, textAlign: "center", fontSize: "0.8rem", border: 0, borderLeft: "1px solid #2a2e38", borderRight: "1px solid #2a2e38", background: "transparent", color: c === undefined ? "#7d7a70" : "#e8e6df", MozAppearance: "textfield" }} />
+                  <input type="number" inputMode="numeric" min={0} max={400} step={5} aria-label={`Objectif ${LIBELLES_STAT[k]}`} data-cible={k} placeholder="—" value={c === undefined ? "" : c} onChange={(e) => fixer(k, e.target.value)} style={{ width: 46, textAlign: "center", fontSize: "0.8rem", border: 0, borderLeft: "1px solid #2a2e38", borderRight: "1px solid #2a2e38", background: "transparent", color: c === undefined ? "#9a968a" : "#e8e6df", MozAppearance: "textfield" }} />
                   <button type="button" aria-label={`Augmenter l'objectif ${LIBELLES_STAT[k]}`} data-plus={k} onClick={() => regler(k, 5)} style={{ width: 24, height: 24, border: 0, background: "transparent", color: "#e8e6df", cursor: "pointer" }}>+</button>
                 </span>
               </div>
@@ -211,7 +211,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, fontSize: "0.8rem" }}>
                           <span style={{ color: COULEURS[k], minWidth: 58 }}>{LIBELLES_STAT[k]}</span>
                           {equipees.length > 0 && <span style={{ color: "#9a968a", fontSize: "0.75rem" }}>{actuel.totaux[k]} → {v} ({signe(d)})</span>}
-                          <span data-etat={k} style={{ color: c === undefined ? "#7d7a70" : atteinte ? "#7fd88f" : "#e0a080", minWidth: 86, textAlign: "right" }}><strong style={{ fontWeight: 600 }}>{v}</strong> {c === undefined ? "non ciblée" : atteinte ? "atteinte" : `manque ${c - v}`}</span>
+                          <span data-etat={k} style={{ color: c === undefined ? "#9a968a" : atteinte ? "#7fd88f" : "#e0a080", minWidth: 86, textAlign: "right" }}><strong style={{ fontWeight: 600 }}>{v}</strong> {c === undefined ? "non ciblée" : atteinte ? "atteinte" : `manque ${c - v}`}</span>
                         </div>
                         <div aria-hidden="true" style={{ position: "relative", height: 7, borderRadius: 4, background: "#232733" }}>
                           <span style={{ position: "absolute", left: 0, top: 0, height: 7, borderRadius: 4, width: `${pct(v)}%`, background: COULEURS[k], opacity: c === undefined ? 0.35 : 0.9 }} />

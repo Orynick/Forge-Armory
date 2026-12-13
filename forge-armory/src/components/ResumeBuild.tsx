@@ -991,7 +991,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                   {groupe.options.map((opt) => {
                     const selectionne = estSelectionne(groupe.categorie, opt.hash);
                     return (
-                      <li key={opt.hash} style={{ color: selectionne ? "#e8e6df" : "#7d7a70" }}>
+                      <li key={opt.hash} style={{ color: selectionne ? "#e8e6df" : "#9a968a" }}>
                         {selectionne ? "✅ " : "◯ "}
                         <strong>{opt.nom}</strong>
                         {selectionne && opt.description && (

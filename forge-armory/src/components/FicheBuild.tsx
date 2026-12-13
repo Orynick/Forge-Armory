@@ -24,7 +24,7 @@ interface Props {
   onFermer: () => void;
 }
 
-const GRIS = "#7d7a70";
+const GRIS = "#9a968a";
 const TEXTE_SECONDAIRE = "#b7b3a8";
 const BORDURE = "#2a2e38";
 const OR_EXOTIQUE = "#d4af37";

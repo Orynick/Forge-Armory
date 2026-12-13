@@ -50,7 +50,7 @@ export default function BarreRechercheLoadouts({ criteres, onChanger, disponible
             ✕ Réinitialiser
           </button>
         )}
-        <span aria-live="polite" data-compte-resultats="" style={{ fontSize: "0.75rem", color: actif ? "#9ec1ff" : "#7d7a70" }}>
+        <span aria-live="polite" data-compte-resultats="" style={{ fontSize: "0.75rem", color: actif ? "#9ec1ff" : "#9a968a" }}>
           {actif ? `${affiches} sur ${total}` : `${total} loadout${total > 1 ? "s" : ""}`}
         </span>
       </div>

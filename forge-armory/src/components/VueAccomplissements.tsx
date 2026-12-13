@@ -81,7 +81,7 @@ function BlocSceau({ sceau }: { sceau: Sceau }) {
         {sceau.icone && <img src={sceau.icone} alt="" width={32} height={32} style={{ borderRadius: 4, flexShrink: 0 }} />}
         <span style={{ lineHeight: 1.25, maxWidth: "100%", overflow: "hidden" }}>
           <span data-sceau-nom="" title={sceau.nom} style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", textOverflow: "ellipsis", textAlign: "center", maxWidth: "100%" }}>{sceau.nom}</span>
-          {sceau.titre && <span title={`titre « ${sceau.titre} »`} style={{ display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 400, fontSize: "0.75rem", color: sceau.titreDebloque === true ? "#7fd88f" : "#7d7a70" }}>titre « {sceau.titre} »{sceau.titreDebloque === true ? " débloqué" : ""}</span>}
+          {sceau.titre && <span title={`titre « ${sceau.titre} »`} style={{ display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 400, fontSize: "0.75rem", color: sceau.titreDebloque === true ? "#7fd88f" : "#9a968a" }}>titre « {sceau.titre} »{sceau.titreDebloque === true ? " débloqué" : ""}</span>}
         </span>
       </button>
       {/* FR : la barre de progression est SOUS la carte, le pourcentage EN-DESSOUS (demande utilisateur 23/10 : plus de sceaux par ligne, moins de hauteur). / EN: the progress bar is BELOW the card, the percentage BELOW the bar (user request 23/10: more seals per row, less height). */}

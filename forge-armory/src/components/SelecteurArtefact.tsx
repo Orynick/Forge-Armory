@@ -531,7 +531,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                       fontSize: "0.75rem",
                       textAlign: "center",
                       cursor: perk ? "pointer" : "default",
-                      color: perk ? "#e8e6df" : "#5a5f6b",
+                      color: perk ? "#e8e6df" : "#9a968a",
                     }}
                     onClick={() => {
                       if (!perk) return;

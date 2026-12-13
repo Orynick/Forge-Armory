@@ -313,7 +313,7 @@ export default function Souhaits({ membership, db }: Props) {
                       <div data-editeur-perks='' style={{ display: 'grid', gap: '0.35rem', marginTop: '0.4rem' }}>
                         {obtenirOptionsToutesColonnes(db, souhait.hashArme, [], { toutesSources: true }).map((colonne) => (
                           <label key={colonne.socketIndex} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: '#b7b3a8', minWidth: 0 }}>   {/* ⚠️ CHANGÉ (12/12/2026, A5) : minWidth: 0 anti-débordement */}
-                            <span style={{ minWidth: '4.5rem', flexShrink: 0, color: '#7d7a70' }}>{libelleColonne(colonne)}</span>
+                            <span style={{ minWidth: '4.5rem', flexShrink: 0, color: '#9a968a' }}>{libelleColonne(colonne)}</span>
                             <select value={souhait.perksVisées[colonne.socketIndex] ?? ''} onChange={(e) => changerPerkVisee(souhait, colonne.socketIndex, e.target.value)} style={{ minHeight: "1.5rem", flex: 1, minWidth: 0, maxWidth: '100%', textOverflow: 'ellipsis', fontSize: '0.75rem', background: '#0d0f14', color: '#e8e6df', border: '1px solid #3a3f4b', borderRadius: 6, padding: '0.25rem 0.4rem' }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}   {/* ⚠️ CHANGÉ (12/12/2026, A5) : anti-débordement */}
                               <option value=''>— sans souhait —</option>
                               {colonne.options.map((o) => (
