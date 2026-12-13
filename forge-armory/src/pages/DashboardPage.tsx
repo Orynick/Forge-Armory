@@ -93,7 +93,6 @@ export default function DashboardPage() {
   useDialogueClavier(refCredits, () => setCreditsOuverts(false), creditsOuverts);
   // FR : AJOUT (04/12/2026, TODO §33, SPEC-CHANGELOG-2026-12-04) - fenêtre « Changelog » (bouton en bas de page à côté de « Crédits » ; contenu = CHANGELOG.md embarqué au build ; même composant site ET logique). / EN: changelog pop-up state.
   const [changelogOuvert, setChangelogOuvert] = useState(false);
-  const [changelogOuvert, setChangelogOuvert] = useState(false);
   // FR : ⚠️ AJOUT (24/08/2026) - profil des triomphes pour la vitrine « Solo
   // sans mourir ». Appel SÉPARÉ de l'inventaire (composant 900 seul) : ces
   // données ne changent qu'après avoir terminé un donjon, inutile de les
