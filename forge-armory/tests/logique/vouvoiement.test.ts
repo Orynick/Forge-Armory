@@ -67,5 +67,31 @@ for (const f of fautes) console.log(`   ❌ ${f.fichier}:${f.ligne} — « …${
 ok(`le parcours couvre tous les fichiers de src (${nbFichiers} fichiers .ts/.tsx analysés)`, nbFichiers > 50, nbFichiers);
 ok("AUCUN tutoiement (tu/toi/ton/ta/tes/te/t'/t’) dans les textes visibles, hors exceptions explicites", fautes.length === 0, fautes);
 
+// FR : ⚠️ AJOUT (12/12/2026, lot A, correctif commentaires JSX) - CONTRÔLE PERMANENT : aucun nœud JsxText ne doit contenir un commentaire de code
+// (« // », « /* », « CHANGÉ ( », « AJOUT ( ») : dans le texte JSX, un commentaire s'écrit {/* ... */}, jamais // ou /* */ nu (sinon il s'affiche à l'écran).
+// EN: permanent control - no JsxText node may contain a code comment marker.
+{
+  const fuites: Array<{ fichier: string; ligne: number; extrait: string }> = [];
+  const MOTS_FUITE = ["//", "/*", "CHANGÉ (", "AJOUT ("];
+  for (const f of fichiersSrc(racineSrc)) {
+    if (!f.endsWith(".tsx")) continue;
+    const rel = path.relative(process.cwd(), f);
+    const source = ts.createSourceFile(rel, fs.readFileSync(f, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const visiter = (n: ts.Node) => {
+      if (n.kind === ts.SyntaxKind.JsxText) {
+        const texte = n.getText(source);
+        if (MOTS_FUITE.some((m) => texte.includes(m))) {
+          const { line } = ts.getLineAndCharacterOfPosition(source, n.getStart());
+          fuites.push({ fichier: rel, ligne: line + 1, extrait: texte.slice(0, 120).replace(/\s+/g, " ") });
+        }
+      }
+      ts.forEachChild(n, visiter);
+    };
+    visiter(source);
+  }
+  for (const f of fuites) console.log(`   ❌ ${f.fichier}:${f.ligne} — JsxText avec commentaire « …${f.extrait}… »`);
+  ok("AUCUN commentaire de code (//, /*, CHANGÉ (, AJOUT () dans le texte JSX des composants", fuites.length === 0, fuites);
+}
+
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
