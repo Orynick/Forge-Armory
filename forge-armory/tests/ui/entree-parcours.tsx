@@ -55,6 +55,8 @@ if (parcours === "equiper") {
     </div>
   );
 } else {
+  // scénario manifest factice : le faux `manifest/download` ne sert un db que si window.__manifest est défini
+  (w as unknown as { __manifest?: unknown }).__manifest = { etat: { fr: "V-test" }, appels: [], simulations: [] };
   createRoot(document.getElementById("racine")!).render(<BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider>);
 }
 w.__pret = true;
