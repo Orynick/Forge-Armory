@@ -63,6 +63,10 @@ with sync_playwright() as p:
     # Détails d'une arme possédée
     pg.locator('[data-arme-possedee="w1"]').first.click(); pg.wait_for_selector("[role=dialog]", timeout=8000); pg.wait_for_timeout(400)
     total += len(mesurer(pg, "Forge › Détails (1150px)"))
+    try:  # ajoute l'arme aux Souhaits pour couvrir l'éditeur de perks visées ensuite
+        pg.locator("[data-ajouter-souhait]").first.click(timeout=5000); pg.wait_for_timeout(500)
+    except Exception as e:
+        print(f"  (ajout au souhait non cliqué: {str(e)[:60]})")
     pg.screenshot(path=f"{SORTIE}/apres-forge-details-1150.png", full_page=False)
     pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
     pg.screenshot(path=f"{SORTIE}/apres-forge-details-380.png", full_page=False)
@@ -71,6 +75,11 @@ with sync_playwright() as p:
     # Dashboard : analyseur, loadouts, bibliothèque (Legendarium), fiche
     pg = ctx.new_page()
     pg.goto(URL_PARCOURS); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(800)
+    try:  # enregistre UN load-out pour couvrir la liste des load-outs
+        pg.locator('[data-enregistrer-build]').first.click(timeout=5000); pg.wait_for_timeout(300)
+        pg.locator("#loadout-nom").fill("Mesure A11"); pg.keyboard.press("Enter"); pg.wait_for_timeout(700)
+    except Exception as e:
+        print(f"  (load-out non enregistré: {str(e)[:60]})")
     total += len(mesurer(pg, "Dashboard › Analyseur (1150px)"))
     pg.screenshot(path=f"{SORTIE}/apres-dashboard-analyseur-1150.png")
     pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
@@ -80,12 +89,9 @@ with sync_playwright() as p:
     try:
         pg.click('[data-vue="forge"]', timeout=4000); pg.wait_for_timeout(500)
         pg.click('[data-sous-menu="souhaits"]', timeout=4000); pg.wait_for_timeout(700)
-        # crée AU MOINS UN souhait : clic sur une suggestion de perk, puis ouvre l'éditeur des perks visées
+        # ouvre l'éditeur des perks visées d'un souhait existant
         try:
-            pg.locator('button[data-suggestion-perk]').first.click(timeout=5000); pg.wait_for_timeout(500)
-        except Exception as e:
-            print(f"  (suggestion perk non cliquée: {str(e)[:60]})")
-        try:
+            pg.locator('[data-editer-souhait]').first.click(timeout=5000); pg.wait_for_timeout(500)
             pg.locator('[data-editeur-perks] select').first.wait_for(timeout=5000)
             pg.locator('[data-editeur-perks] select').first.select_option(index=1); pg.wait_for_timeout(400)
         except Exception as e:
@@ -100,7 +106,7 @@ with sync_playwright() as p:
     for nom, sel in (("Load-outs", '[data-vue="loadouts"]'), ("Bibliothèque (Legendarium)", '[data-vue="bibliotheque"]')):
         try:
             pg.click(sel, timeout=4000); pg.wait_for_timeout(600)
-            if "loadouts" in sel:  # enregistre UN load-out pour couvrir la liste
+            if False:  # déplacé : l'enregistrement se fait dans la vue analyseur ci-dessus
                 try:
                     pg.locator('[data-enregistrer-build]').first.click(timeout=5000); pg.wait_for_timeout(300)
                     pg.locator("#loadout-nom").fill("Mesure A11"); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
