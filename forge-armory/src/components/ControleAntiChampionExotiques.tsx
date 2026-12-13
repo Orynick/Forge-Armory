@@ -51,7 +51,7 @@ export default function ControleAntiChampionExotiques({ db }: { db: Database }) 
       <div style={{ color: "#9a968a", margin: "0.25rem 0 0.4rem" }}>
         Compare la DÉDUCTION de repli de l'appli à la liste de référence ({REFERENCE_EXOTIQUES_ANTI_CHAMPION.length} armes). Lecture seule.
       </div>
-      <button onClick={lancer} disabled={enCours} style={{ fontSize: "0.75rem" }}>
+      <button onClick={lancer} disabled={enCours} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>
         {enCours ? "Contrôle en cours…" : "Lancer le contrôle"}
       </button>
       {erreur && <div style={{ color: "#f7768e", marginTop: "0.4rem" }}>⚠️ {erreur}</div>}

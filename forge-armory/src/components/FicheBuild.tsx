@@ -297,7 +297,7 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
             fiche={fiche}
             onExporterJson={onExporter}
             fin={
-              <button onClick={onFermer} style={{ fontSize: "0.78rem", marginLeft: "auto" }}>
+              <button onClick={onFermer} style={{ fontSize: "0.78rem", marginLeft: "auto" , minHeight: "1.5rem"}}>
                 Fermer
               </button>
             }

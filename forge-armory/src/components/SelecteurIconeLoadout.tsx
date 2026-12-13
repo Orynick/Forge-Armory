@@ -28,7 +28,7 @@ export default function SelecteurIconeLoadout({ valeur, onChoisir }: { valeur: s
             border: valeur === e ? "1px solid #7aa2f7" : "1px solid #3a3f4b",
             background: valeur === e ? "#1a2436" : "transparent",
             borderRadius: 4,
-          }}
+           minHeight: "1.5rem"}}
         >
           {e || "∅"}
         </button>

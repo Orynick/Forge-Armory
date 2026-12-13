@@ -114,11 +114,11 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
           <span style={{ color: "#9a968a" }}>Classe</span>
           {classesPresentes.length === 0 && <span style={{ color: "#e0c080" }}>aucune armure chargée</span>}
           {classesPresentes.map((c) => (
-            <button key={c} type="button" data-classe={c} aria-pressed={classe === c} onClick={() => { setClasse(c); setResultat(null); }} style={{ ...bouton, ...(classe === c ? { border: "1px solid #7aa2f7", background: "#1a2436", color: "#e8e6df" } : {}) }}>{LIBELLE_CLASSE[c]}</button>
+            <button key={c} type="button" data-classe={c} aria-pressed={classe === c} onClick={() => { setClasse(c); setResultat(null); }} style={{ ...bouton, ...(classe === c ? { border: "1px solid #7aa2f7", background: "#1a2436", color: "#e8e6df" } : {}) , minHeight: "1.5rem"}}>{LIBELLE_CLASSE[c]}</button>
           ))}
         </div>
-        <label style={{ display: "flex", gap: 6, alignItems: "center" }} title="Les objets de classe exotiques ne sont permis qu'avec une doctrine prismatique équipée.">
-          <input style={{ minWidth: "1.5rem", minHeight: "1.5rem" }} type="checkbox" data-prismatique="" checked={prismatique} onChange={(e) => { setPrefs((p) => ({ ...p, prismatique: e.target.checked })); setResultat(null); }} /> Doctrine prismatique équipée
+        <label style={{ display: "flex", gap: 6, alignItems: "center" , minHeight: "1.5rem"}} title="Les objets de classe exotiques ne sont permis qu'avec une doctrine prismatique équipée.">
+          <input style={{ }} type="checkbox" data-prismatique="" checked={prismatique} onChange={(e) => { setPrefs((p) => ({ ...p, prismatique: e.target.checked })); setResultat(null); }} /> Doctrine prismatique équipée
         </label>
         <div role="group" aria-label="Armure exotique" style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <span style={{ color: "#9a968a" }}>Armure exotique</span>
@@ -191,7 +191,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
               {solution.manque > 0 && <p data-objectifs-non-atteints="" style={{ margin: 0, background: "#2a1f16", border: "1px solid #8f6a4f", borderRadius: 12, padding: "0.7rem 1rem", fontSize: "0.82rem", color: "#e8c9ac" }}><strong>Aucune combinaison de vos armures n'atteint tous vos objectifs.</strong> La plus proche manque {resultat.solutions[0].manque} point{resultat.solutions[0].manque > 1 ? "s" : ""}.</p>}
               <div role="tablist" aria-label="Solutions" style={{ display: "flex", gap: 8, borderBottom: "1px solid #2a2e38", flexWrap: "wrap" }}>
                 {resultat.solutions.map((s, i) => (
-                  <button key={i} type="button" role="tab" data-onglet={i} aria-selected={onglet === i} onClick={() => setOnglet(i)} style={{ padding: "0.55rem 0.9rem", border: `1px solid ${onglet === i ? "#3a3f4b" : "transparent"}`, borderBottom: 0, borderRadius: "10px 10px 0 0", background: onglet === i ? "#161922" : "#0d0f14", color: "#e8e6df", fontSize: "0.82rem", display: "flex", gap: 8, alignItems: "center", marginBottom: -1, cursor: "pointer" }}>
+                  <button key={i} type="button" role="tab" data-onglet={i} aria-selected={onglet === i} onClick={() => setOnglet(i)} style={{ padding: "0.55rem 0.9rem", border: `1px solid ${onglet === i ? "#3a3f4b" : "transparent"}`, borderBottom: 0, borderRadius: "10px 10px 0 0", background: onglet === i ? "#161922" : "#0d0f14", color: "#e8e6df", fontSize: "0.82rem", display: "flex", gap: 8, alignItems: "center", marginBottom: -1, cursor: "pointer" , minHeight: "1.5rem"}}>
                     <strong style={{ fontWeight: 600 }}>Solution {i + 1}</strong>
                     <span style={{ fontSize: "0.75rem", padding: "1px 8px", borderRadius: 999, border: `1px solid ${s.manque === 0 ? "#4f8f5f" : "#8f6a4f"}`, background: s.manque === 0 ? "#14251a" : "#2a1f16", color: s.manque === 0 ? "#9fe0ae" : "#e8b894" }}>{s.manque === 0 ? "Objectifs atteints" : `Manque ${s.manque}`}</span>
                     <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{s.modifs} modification{s.modifs > 1 ? "s" : ""}</span>
@@ -222,7 +222,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                   })}
                   <span style={{ fontSize: "0.75rem", color: "#9a968a", borderTop: "1px solid #2a2e38", paddingTop: 8 }}>Trait blanc : l'objectif. Paliers du jeu : {ORDRE_STATS.filter((k) => cibleCalc[k] !== undefined).map((k) => `${LIBELLES_STAT[k]} T${Math.min(10, Math.floor(Math.max(0, solution.totaux[k]) / 10))}`).join(", ") || "—"}.</span>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    <button type="button" data-simuler="" onClick={() => db && mettreAJourSimulations((s) => simulerSolution(s, db, solution))} disabled={!db || simulee} style={{ ...boutonPrincipal, padding: "0.55rem 0.8rem", opacity: simulee ? 0.6 : 1 }}>{simulee ? "Solution simulée" : "Simuler cette solution"}</button>
+                    <button type="button" data-simuler="" onClick={() => db && mettreAJourSimulations((s) => simulerSolution(s, db, solution))} disabled={!db || simulee} style={{ ...boutonPrincipal, padding: "0.55rem 0.8rem", opacity: simulee ? 0.6 : 1 , minHeight: "1.5rem"}}>{simulee ? "Solution simulée" : "Simuler cette solution"}</button>
                     {solution.modifs === 0 && <span data-aucune-modification="" style={{ fontSize: "0.75rem", color: "#9fe0ae" }}>Cette solution ne demande aucun changement de mod : seules les pièces changent.</span>}
                     {aSimulation && <button type="button" data-annuler="" onClick={() => mettreAJourSimulations((s) => annulerSolution(s, solution))} style={bouton}>Annuler la simulation de ces pièces</button>}
                     {onAjouterAuBuild && <button type="button" data-ajouter-build="" onClick={() => { solution.pieces.forEach(({ piece }) => onAjouterAuBuild(piece)); setAjoutees(solution.pieces.length); }} style={bouton}>Ajouter ces pièces à Mon Build</button>}
@@ -274,7 +274,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                 </div>
                 {voirPlan && (
                   <>
-                    <span style={{ fontSize: "0.76rem", color: "#9a968a", paddingBottom: 4 }}>L'appli ne modifie rien en jeu : cochez au fur et à mesure. Dans cet ordre : d'abord les transferts, puis les équipements, puis les mods.</span>
+                    <span style={{ fontSize: "0.76rem", color: "#9a968a", paddingBottom: 4 , minHeight: "1.5rem"}}>L'appli ne modifie rien en jeu : cochez au fur et à mesure. Dans cet ordre : d'abord les transferts, puis les équipements, puis les mods.</span>
                     {plan.length === 0 && <span data-plan-vide="" style={{ fontSize: "0.82rem", color: "#9fe0ae" }}>Rien à faire : ces pièces sont déjà portées par votre personnage, avec les bons mods.</span>}
                     {plan.map((e, i) => (
                       <label key={`${onglet}-${i}`} data-plan-etape={e.genre} style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "0.6rem 0", borderTop: "1px solid #232733", cursor: "pointer" }}>

@@ -519,7 +519,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               return propositions.length > 0 ? (
                 <div data-autocompletion-source="" style={{ position: "absolute", zIndex: 30, background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 8, padding: "0.3rem", maxHeight: "240px", overflowY: "auto", minWidth: "220px" }}>
                   {propositions.map((p) => (
-                    <button key={p.valeur} type="button" onClick={() => surChangementTexte(motCle.replace(/\bsource:[a-z0-9-]*$/i, "source:" + p.valeur) + " ")} data-suggestion-source={p.valeur} style={{ display: "block", width: "100%", textAlign: "left", padding: "0.25rem 0.5rem", fontSize: "0.8rem", background: "none", border: "none", color: "#e8e6df", cursor: "pointer" }}>
+                    <button key={p.valeur} type="button" onClick={() => surChangementTexte(motCle.replace(/\bsource:[a-z0-9-]*$/i, "source:" + p.valeur) + " ")} data-suggestion-source={p.valeur} style={{ display: "block", width: "100%", textAlign: "left", padding: "0.25rem 0.5rem", fontSize: "0.8rem", background: "none", border: "none", color: "#e8e6df", cursor: "pointer" , minHeight: "1.5rem"}}>
                       <span style={{ color: p.genre === "categorie" ? "#9a8f6a" : "#7aa2f7" }}>{p.genre === "categorie" ? "catégorie" : "activité"}</span> · {p.libelle} <span style={{ color: "#9a968a" }}>source:{p.valeur}</span>
                     </button>
                   ))}
@@ -627,7 +627,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                     return ` · ${affiches} objet(s) affiché(s) dans la recherche sur ${objets.size} trouvé(s)`;
                   })()}
                 </strong>
-                <button onClick={() => setDiagnosticRecherche(null)} style={{ fontSize: "0.75rem" }}>
+                <button onClick={() => setDiagnosticRecherche(null)} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>
                   fermer
                 </button>
               </div>
@@ -708,7 +708,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                     )}
                     {r.slot && onAjouterObjet && (
                       <button
-                        style={{ marginLeft: "0.5rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" }}
+                        style={{ marginLeft: "0.5rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" , minHeight: "1.5rem"}}
                         onClick={() =>
                           onAjouterObjet({
                             itemHash: r.hash,
@@ -727,7 +727,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                     {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - « Aller à » : sur les armes et armures (celles qui ont aussi « + Ajouter au build »). / EN: ⚠️ ADDED - "Go to", on weapons and armor. */}
                     {r.slot && onAllerA && (
                       <button
-                        style={{ marginLeft: "0.4rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" }}
+                        style={{ marginLeft: "0.4rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" , minHeight: "1.5rem"}}
                         title="Afficher cet objet dans Mon Inventaire (vos exemplaires)"
                         onClick={() => onAllerA(r.hash, r.nom)}
                       >

@@ -745,7 +745,7 @@ export default function DashboardPage() {
 
       {diagPilier2 && (
         <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.75rem" }}>
-          <summary style={{ cursor: "pointer" }}>
+          <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
             <span>🔍 Diagnostic Pilier 2 (à copier à Claude)</span>
             <button onClick={() => setDiagPilier2(null)} style={{ marginLeft: "0.5rem", fontSize: "0.75rem" }}>
               fermer
@@ -917,7 +917,7 @@ export default function DashboardPage() {
             fontSize: "0.85rem",
             color: resultat.completion.taux === 100 ? "#7fd88f" : "#e0c080",
             cursor: "help",
-          }}
+           minHeight: "1.5rem"}}
         >
           {resultat.completion.taux === 100
             ? "✅ Build complet"

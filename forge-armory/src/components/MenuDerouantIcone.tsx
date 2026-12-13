@@ -71,7 +71,7 @@ export default function MenuDerouantIcone({ valeur, options, onChanger, largeur 
           padding: "0.3rem 0.4rem",
           textAlign: "left",
           cursor: "pointer",
-        }}
+         minHeight: "1.5rem"}}
       >
         {!optionActuelle?.iconeApres && optionActuelle?.icone}
         <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>

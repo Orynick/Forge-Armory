@@ -98,7 +98,7 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
         {menu("Ensemble d'armure", filtres.ensemble, (v) => modifier({ ensemble: v }), [["tous", "Tous les ensembles"], ...valeursDistinctesArmures(armures, "ensemble").map((t): [string, string] => [t, t])])}
         {menu("Source des armures", filtres.source, (v) => modifier({ source: v as FiltresArmures["source"] }), [["collections", `Collections du jeu (${enCollections})`], ["hors", `Hors Collections (${armures.length - enCollections})`], ["tout", `Tout (${armures.length})`]])}
         {menu("Obtention des armures", filtres.obtention, (v) => modifier({ obtention: v as FiltresArmures["obtention"] }), [["toutes", "Obtenues ou non"], ["obtenues", "Obtenues"], ["jamais", "Jamais obtenues"]], !obtenus)}
-        <button onClick={() => { setFiltres(FILTRES_ARMURES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }} style={{ fontSize: "0.8rem" }}>✕ Réinitialiser les filtres</button>
+        <button onClick={() => { setFiltres(FILTRES_ARMURES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }} style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>✕ Réinitialiser les filtres</button>
       </div>
       <p data-compteur-armures="" style={{ fontSize: "0.8rem", color: "#9a968a", margin: "0 0 0.5rem" }}>{resultats.length} armure{resultats.length > 1 ? "s" : ""}</p>
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(17rem, 1fr))", gap: "0.5rem" }}>
@@ -156,8 +156,8 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
               </div>
             )}
             <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", margin: "0 0 0.6rem" }}>
-              <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
-                <input style={{ minWidth: "1.5rem", minHeight: "1.5rem" }} type="checkbox" checked={voirMods} onChange={(e) => setVoirMods(e.target.checked)} /> Afficher aussi les emplacements de mods (listes longues)
+              <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center" , minHeight: "1.5rem"}}>
+                <input style={{ }} type="checkbox" checked={voirMods} onChange={(e) => setVoirMods(e.target.checked)} /> Afficher aussi les emplacements de mods (listes longues)
               </label>
               <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
                 <input style={{ minWidth: "1.5rem", minHeight: "1.5rem" }} type="checkbox" checked={voirCosmetiques} onChange={(e) => setVoirCosmetiques(e.target.checked)} /> Afficher les emplacements cosmétiques

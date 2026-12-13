@@ -268,7 +268,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                   <option key={c} value={c}>{LIBELLES_STAT[c]}</option>
                 ))}
               </select>
-              <button type="button" onClick={() => setPriorites((p) => [...p].reverse())} style={{ fontSize: "0.75rem" }} title="Inverser l'ordre des priorités">
+              <button type="button" onClick={() => setPriorites((p) => [...p].reverse())} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}} title="Inverser l'ordre des priorités">
                 Inverser
               </button>
             </div>
@@ -376,7 +376,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                               onClick={() => enregistrerSet(set.pieces, g.exotiqueId)}
                               // ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement.
                               title="Enregistrez ce set comme load-out marqué « simulé » (badge 🔨). Le build courant n'est pas modifié."
-                              style={{ fontSize: "0.75rem" }}
+                              style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
                             >
                               💾 Enregistrer comme build simulé <BadgeSimule title="Ce load-out sera marqué « simulé » : fruit de l'optimiseur, les armures proposées doivent être réellement possédées et portées." />
                             </button>

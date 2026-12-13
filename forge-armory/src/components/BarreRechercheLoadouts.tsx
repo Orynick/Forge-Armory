@@ -46,7 +46,7 @@ export default function BarreRechercheLoadouts({ criteres, onChanger, disponible
         <Liste etiquette="Filtrer par élément" tous="Tous les éléments" valeur={criteres.element} options={disponibles.elements} onChoisir={(v) => onChanger({ ...criteres, element: v })} />
         <Liste etiquette="Filtrer par contexte" tous="Tous les contextes" valeur={criteres.contexte} options={disponibles.contextes} onChoisir={(v) => onChanger({ ...criteres, contexte: v })} />
         {actif && (
-          <button type="button" onClick={() => onChanger(CRITERES_VIDES)} style={{ fontSize: "0.75rem" }}>
+          <button type="button" onClick={() => onChanger(CRITERES_VIDES)} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>
             ✕ Réinitialiser
           </button>
         )}

@@ -65,13 +65,34 @@ with sync_playwright() as p:
     pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
     pg.screenshot(path=f"{SORTIE}/apres-dashboard-analyseur-380.png")
     pg.set_viewport_size({"width": 1150, "height": 1000})
-    for nom, sel in (("Load-outs", '[data-bouton-vue="loadouts"]'), ("Bibliothèque (Legendarium)", '[data-bouton-vue="bibliotheque"]')):
+    # Souhaits (Forge › sous-menu souhaits, perks visées ouvertes)
+    try:
+        pg.click('[data-vue="forge"]', timeout=4000); pg.wait_for_timeout(500)
+        pg.click('[data-sous-menu="souhaits"]', timeout=4000); pg.wait_for_timeout(700)
+        pg.locator('[data-editeur-perks] select').first.wait_for(timeout=4000) if pg.locator('[data-editeur-perks]').count() else None
+        total += len(mesurer(pg, "Forge › Souhaits (1150px)"))
+        pg.screenshot(path=f"{SORTIE}/apres-forge-souhaits-1150.png")
+        pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
+        pg.screenshot(path=f"{SORTIE}/apres-forge-souhaits-380.png")
+        pg.set_viewport_size({"width": 1150, "height": 1000})
+    except Exception as e:
+        print(f"  (Souhaits non atteint: {str(e)[:100]})")
+    for nom, sel in (("Load-outs", '[data-vue="loadouts"]'), ("Bibliothèque (Legendarium)", '[data-vue="bibliotheque"]')):
         try:
             pg.click(sel, timeout=4000); pg.wait_for_timeout(600)
             total += len(mesurer(pg, f"Dashboard › {nom} (1150px)"))
             pg.screenshot(path=f"{SORTIE}/apres-dashboard-{sel.split('=')[1].strip('\"]')}-1150.png")
+            # Legendarium : ouvrir un livre puis une page de lecture
+            if "bibliotheque" in sel:
+                pg.locator("[data-livre]").first.click(timeout=4000); pg.wait_for_timeout(400)
+                pg.locator("[data-page]").first.click(timeout=4000); pg.wait_for_timeout(600)
+                total += len(mesurer(pg, "Legendarium › page de lecture (1150px)"))
+                pg.screenshot(path=f"{SORTIE}/apres-legendarium-page-1150.png")
+                pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
+                pg.screenshot(path=f"{SORTIE}/apres-legendarium-page-380.png")
+                pg.set_viewport_size({"width": 1150, "height": 1000})
         except Exception as e:
-            print(f"  (vue {nom} non atteinte: {str(e)[:80]})")
+            print(f"  (vue {nom} non atteinte: {str(e)[:100]})")
     pg.close()
     # Fiche (Mon Build)
     pg = ctx.new_page()

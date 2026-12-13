@@ -79,7 +79,7 @@ export default function ModifierLoadout({ loadout, nomInitial = "", titre = "Mod
       )}
 
       <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end", marginTop: "1rem" }}>
-        <button onClick={onAnnuler} style={{ fontSize: "0.78rem" }}>
+        <button onClick={onAnnuler} style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}}>
           Annuler
         </button>
         <button onClick={() => onValider({ nom, description, icone })} disabled={nomVide} style={{ fontSize: "0.78rem" }}>

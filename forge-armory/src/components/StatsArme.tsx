@@ -182,7 +182,7 @@ export default function StatsArme({ db, piece, simulation }: Props) {
   // EN: CHANGED - the block is a native collapsible <details>/<summary>, COLLAPSED by default.
   return (
     <details data-bloc-stats-arme="" {...(indisponibles ? { "data-indisponibles": "1" as const } : {})} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem 0.6rem", marginBottom: "0.6rem" }}>
-      <summary data-titre-stats-arme="" style={{ cursor: "pointer", fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.25rem" }}>Statistiques</summary>
+      <summary data-titre-stats-arme="" style={{ cursor: "pointer", fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.25rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>Statistiques</summary>
       {indisponibles ? (
         <p data-stats-arme-indisponibles="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Statistiques non disponibles pour cet exemplaire.</p>
       ) : (

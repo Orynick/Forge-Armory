@@ -49,7 +49,7 @@ export default function DescriptionClarity({ hash, description }: Props) {
   const v = versionClarityChargee();
   return (
     <details data-clarity={hash} data-version-clarity={v ?? ""} style={{ margin: "0.15rem 0 0.3rem", fontSize: "0.75rem" }}>
-      <summary style={{ cursor: "pointer", color: "#9a968a", fontSize: "0.75rem" }}>Community Research — Clarity</summary>
+      <summary style={{ cursor: "pointer", color: "#9a968a", fontSize: "0.75rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>Community Research — Clarity</summary>
       <div data-texte-clarity="" style={{ marginTop: "0.3rem", padding: "0.4rem 0.5rem", background: "#0d0f14", border: "1px solid #2a2e38", borderRadius: 6 }}>
         {desc.lignes.map(rendreLigne)}
       </div>

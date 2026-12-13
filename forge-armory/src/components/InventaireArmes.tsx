@@ -168,7 +168,7 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
         {pieces
           ? <BoutonAction id="actions.actualisation-inventaire" libelle="Actualisation de l'inventaire : recharger mon inventaire" onClick={charger} disabled={enCours} hauteur="2.5rem" donnees={{ "actualiser-inventaire": true }} />
           : <button onClick={charger} disabled={enCours}>{enCours ? "Chargement…" : "Charger mon inventaire"}</button>}
-        {nbArmesSimulees > 0 && <button onClick={() => appliquer(() => SIMULATIONS_VIDES())} data-effacer-simulations="" style={{ fontSize: "0.8rem" }}>✕ Effacer toutes les simulations ({nbArmesSimulees})</button>}
+        {nbArmesSimulees > 0 && <button onClick={() => appliquer(() => SIMULATIONS_VIDES())} data-effacer-simulations="" style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>✕ Effacer toutes les simulations ({nbArmesSimulees})</button>}
       </div>
       {erreur && <p role="alert" style={{ fontSize: "0.8rem", color: "#e0a080", margin: "0 0 0.5rem" }}>⚠️ {erreur}</p>}
       {pieces && (
@@ -196,8 +196,8 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
               <option value="tous">Tous les éléments</option>
               {ELEMENTS_FILTRE.map((el) => <option key={el} value={el}>{el === "cinetique" ? "Cinétique" : LIBELLES_ELEMENT_FR[el as keyof typeof LIBELLES_ELEMENT_FR]}</option>)}
             </select>
-            <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.35rem", alignItems: "center" }}>
-              <input style={{ minWidth: "1.5rem", minHeight: "1.5rem" }} type="checkbox" checked={seulementSimulees} onChange={(e) => { setSeulementSimulees(e.target.checked); setAffichees(TAILLE_PAGE); }} /> Seulement les armes simulées
+            <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.35rem", alignItems: "center" , minHeight: "1.5rem"}}>
+              <input style={{ }} type="checkbox" checked={seulementSimulees} onChange={(e) => { setSeulementSimulees(e.target.checked); setAffichees(TAILLE_PAGE); }} /> Seulement les armes simulées
             </label>
             <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.35rem", alignItems: "center" }}>
               <input style={{ minWidth: "1.5rem", minHeight: "1.5rem" }} type="checkbox" checked={seulementFaconnees} onChange={(e) => { setSeulementFaconnees(e.target.checked); setAffichees(TAILLE_PAGE); }} /> Seulement les armes façonnées
@@ -215,7 +215,7 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
                   {suggestionsPerksListe.map((sugg) => (
                     <button key={sugg.cle} type="button" data-suggestion-perk={sugg.cle} disabled={perksChoisis.includes(sugg.cle) || perksChoisis.length >= 4}
                       onClick={() => { setPerksChoisis((l) => [...l, sugg.cle]); setPerksTexte(""); setAffichees(TAILLE_PAGE); }}
-                      style={{ display: "block", width: "100%", textAlign: "left", padding: "0.3rem 0.5rem", fontSize: "0.78rem", background: "none", border: "none", color: "#e8e6df", cursor: "pointer" }}>
+                      style={{ display: "block", width: "100%", textAlign: "left", padding: "0.3rem 0.5rem", fontSize: "0.78rem", background: "none", border: "none", color: "#e8e6df", cursor: "pointer" , minHeight: "1.5rem"}}>
                       {sugg.nom}
                     </button>
                   ))}
@@ -227,7 +227,7 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
               return (
                 <span key={cle} data-etiquette-perk={cle} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem", borderRadius: 999, border: "1px solid #e8c547", background: "#2a2412", color: "#f4e3a0" }}>
                   {nom}
-                  <button type="button" aria-label={`Retirer la perk ${nom}`} data-retirer-perk={cle} onClick={() => { setPerksChoisis((l) => l.filter((p) => p !== cle)); setAffichees(TAILLE_PAGE); }} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, fontSize: "0.75rem" }}>✕</button>
+                  <button type="button" aria-label={`Retirer la perk ${nom}`} data-retirer-perk={cle} onClick={() => { setPerksChoisis((l) => l.filter((p) => p !== cle)); setAffichees(TAILLE_PAGE); }} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, fontSize: "0.75rem" , minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center"}}>✕</button>
                 </span>
               );
             })}

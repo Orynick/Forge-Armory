@@ -21,7 +21,7 @@ export default function ExporterLoadout({ fiche, onExporterJson, onFermer }: Pro
       <div style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.7rem" }}>Choisissez comment partager ce build :</div>
       <BarrePartage fiche={fiche} onExporterJson={onExporterJson} disposition="liste" />
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "0.9rem" }}>
-        <button onClick={onFermer} style={{ fontSize: "0.78rem" }}>
+        <button onClick={onFermer} style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}}>
           Fermer
         </button>
       </div>

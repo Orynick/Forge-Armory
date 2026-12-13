@@ -76,7 +76,7 @@ function BlocSceau({ sceau }: { sceau: Sceau }) {
         aria-expanded={ouvert}
         title={ouvert ? "Replier les triomphes" : "Déplier les triomphes"}
         onClick={() => setOuvert((v) => !v)}
-        style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: complet ? "#7fd88f" : "#e8e6df", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.35rem", background: "none", border: "none", cursor: "pointer", padding: "0.5rem", textAlign: "center", width: "100%", aspectRatio: "1 / 1", overflow: "hidden", boxSizing: "border-box" }}
+        style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: complet ? "#7fd88f" : "#e8e6df", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.35rem", background: "none", border: "none", cursor: "pointer", padding: "0.5rem", textAlign: "center", width: "100%", aspectRatio: "1 / 1", overflow: "hidden", boxSizing: "border-box" , minHeight: "1.5rem"}}
       >
         {sceau.icone && <img src={sceau.icone} alt="" width={32} height={32} style={{ borderRadius: 4, flexShrink: 0 }} />}
         <span style={{ lineHeight: 1.25, maxWidth: "100%", overflow: "hidden" }}>
@@ -139,7 +139,7 @@ export default function VueAccomplissements({ profil, db }: Props) {
           onChange={(e) => setMotCle(e.target.value)}
           style={{ flex: "1 1 16rem", minWidth: "12rem", padding: "0.3rem 0.5rem", fontSize: "0.9rem", background: "#1a1a1a", color: "#e8e4d8", border: "1px solid #4a463c", borderRadius: "4px" }}
         />
-        <label title="Respecter la casse (Aa) — sinon la recherche ignore majuscules/minuscules" style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.8rem", color: "#9a968a", cursor: "pointer", userSelect: "none", whiteSpace: "nowrap" }}>
+        <label title="Respecter la casse (Aa) — sinon la recherche ignore majuscules/minuscules" style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.8rem", color: "#9a968a", cursor: "pointer", userSelect: "none", whiteSpace: "nowrap" , minHeight: "1.5rem"}}>
           <input type="checkbox" data-respecter-casse="" checked={respecterCasse} onChange={(e) => setRespecterCasse(e.target.checked)} />
           <span style={{ fontWeight: 600 }}>Aa</span>
         </label>

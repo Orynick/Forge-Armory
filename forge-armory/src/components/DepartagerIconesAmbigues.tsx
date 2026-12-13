@@ -62,7 +62,7 @@ export default function DepartagerIconesAmbigues({ cas }: { cas: CasAmbigu[] }) 
                     borderRadius: 6,
                     cursor: "pointer",
                     color: "#e8e6df",
-                  }}
+                   minHeight: "1.5rem"}}
                 >
                   <img src={urlIcone(o.icone)} alt={`Icône ${o.lettre}`} width={56} height={56} style={{ borderRadius: 4, background: "#0d0f14" }} />
                   <span style={{ fontWeight: 700 }}>
@@ -87,7 +87,7 @@ export default function DepartagerIconesAmbigues({ cas }: { cas: CasAmbigu[] }) 
               >
                 {choix[c.cle] === AUCUNE ? "✓ " : ""}Aucune ne correspond
               </button>
-              <button type="button" onClick={() => setChoix((a) => ({ ...a, [c.cle]: undefined }))} style={{ fontSize: "0.75rem", color: "#9a968a" }}>
+              <button type="button" onClick={() => setChoix((a) => ({ ...a, [c.cle]: undefined }))} style={{ fontSize: "0.75rem", color: "#9a968a" , minHeight: "1.5rem"}}>
                 Je ne sais pas
               </button>
             </div>

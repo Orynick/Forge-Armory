@@ -371,7 +371,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
 
       {diagArtefact && (
         <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.6rem" }}>
-          <summary style={{ cursor: "pointer" }}>
+          <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
             <span>🔍 Artefacts dans le Manifest (à copier à Claude)</span>
             <button onClick={() => setDiagArtefact(null)} style={{ marginLeft: "0.5rem", fontSize: "0.75rem" }}>
               fermer
@@ -422,7 +422,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                 color: selectionne ? "#e8e6df" : "#b7b3a8",
                 textAlign: "left",
                 width: "100%",
-              }}
+               minHeight: "1.5rem"}}
             >
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
                 {/* FR : ⚠️ AJOUT (25/08/2026) - vraie miniature de

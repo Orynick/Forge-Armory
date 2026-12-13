@@ -205,7 +205,7 @@ export default function Souhaits({ membership, db }: Props) {
         <span style={{ fontSize: "0.78rem", color: "#9a968a" }}>Colonnes :</span>
         {[2, 3].map((n) => (
           <button key={n} type="button" data-colonnes-souhaits={n} onClick={() => setNbColonnes(n)}
-                  style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: nbColonnes === n ? "#2a2e38" : "transparent", color: nbColonnes === n ? "#e8ebef" : "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
+                  style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: nbColonnes === n ? "#2a2e38" : "transparent", color: nbColonnes === n ? "#e8ebef" : "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" , minHeight: "1.5rem"}}>
             {n}
           </button>
         ))}
@@ -261,7 +261,7 @@ export default function Souhaits({ membership, db }: Props) {
                       <strong style={{ display: "block", fontSize: "0.85rem", color: "#e8e6df" }}>{souhait.nomArme}</strong>
                       <IconesArme db={db} itemHash={souhait.hashArme} type={infosArmeParHash[souhait.hashArme]?.type} slot={souhait.categorie} texteAccessible={[infosArmeParHash[souhait.hashArme]?.type, LIBELLES_CATEGORIE[souhait.categorie]].filter(Boolean).join(", ")} />
                     </span>
-                    <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits" onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }} style={{ background: "none", border: "none", color: "#9a968a", cursor: "pointer", fontSize: "0.8rem", alignSelf: "flex-start" }}>
+                    <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits" onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }} style={{ background: "none", border: "none", color: "#9a968a", cursor: "pointer", fontSize: "0.8rem", alignSelf: "flex-start" , minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center"}}>
                       ✕
                     </button>
                   </div>

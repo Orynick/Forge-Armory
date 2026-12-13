@@ -151,7 +151,7 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
 
         <button
           onClick={onFermer}
-          style={{ marginTop: "1rem", width: "100%", fontSize: "0.85rem", padding: "0.4rem" }}
+          style={{ marginTop: "1rem", width: "100%", fontSize: "0.85rem", padding: "0.4rem" , minHeight: "1.5rem"}}
         >
           ✅ C'est équipé
         </button>

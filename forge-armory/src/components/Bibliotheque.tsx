@@ -42,7 +42,7 @@ export function BandeauLegendarium({ motCle, onChangerMotCle, dbPresent, nbResul
           style={{ flex: "1 1 16rem", minWidth: "12rem", padding: "0.3rem 0.5rem", fontSize: "0.9rem", background: "#1a1a1a", color: "#e8e4d8", border: "1px solid #4a463c", borderRadius: "4px" }}
         />
         {/* ⚠️ AJOUT (22/10/2026, suite 15) : case « Aa » = respecter la casse (recherche avancée : guillemets, +, -). EN MEMOIRE uniquement. */}
-        <label title="Respecter la casse (Aa) — sinon la recherche ignore majuscules/minuscules" style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.8rem", color: "#9a968a", cursor: "pointer", userSelect: "none", whiteSpace: "nowrap" }}>
+        <label title="Respecter la casse (Aa) — sinon la recherche ignore majuscules/minuscules" style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.8rem", color: "#9a968a", cursor: "pointer", userSelect: "none", whiteSpace: "nowrap" , minHeight: "1.5rem"}}>
           <input type="checkbox" data-respecter-casse="" checked={respecterCasse} onChange={(e) => onChangerRespecterCasse(e.target.checked)} />
           <span style={{ fontWeight: 600 }}>Aa</span>
         </label>
@@ -86,7 +86,7 @@ export function ArbreCategories({ categories, pageId, onOuvrirLivre }: {
               data-categorie-replier=""
               aria-expanded={ouverte}
               onClick={() => basculer(cat.hash)}
-              style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#9a968a", display: "flex", alignItems: "center", gap: "0.35rem", background: "none", border: "none", cursor: "pointer", padding: "0.15rem 0", textAlign: "left", width: "100%" }}
+              style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#9a968a", display: "flex", alignItems: "center", gap: "0.35rem", background: "none", border: "none", cursor: "pointer", padding: "0.15rem 0", textAlign: "left", width: "100%" , minHeight: "1.5rem"}}
             >
               <span aria-hidden="true" style={{ fontSize: "0.75rem", width: "0.8rem", display: "inline-block" }}>{ouverte ? "▾" : "▸"}</span>
               {cat.icone && <img src={urlIcone(cat.icone)} alt="" width={14} height={14} style={{ borderRadius: "2px" }} />}
@@ -124,7 +124,7 @@ function LigneLivre({ titre, nbPages, actif, onClick, dataAttr }: {
       aria-current={actif ? "page" : undefined}
       onClick={onClick}
       title={`${titre} — ${nbPages} page${nbPages > 1 ? "s" : ""}`}
-      style={{ background: "none", border: "none", cursor: "pointer", padding: "0.1rem 0", fontSize: "0.82rem", color: actif ? "#e8e4d8" : "#9a968a", textAlign: "left", display: "flex", alignItems: "baseline", width: "100%", gap: "0.4rem" }}
+      style={{ background: "none", border: "none", cursor: "pointer", padding: "0.1rem 0", fontSize: "0.82rem", color: actif ? "#e8e4d8" : "#9a968a", textAlign: "left", display: "flex", alignItems: "baseline", width: "100%", gap: "0.4rem" , minHeight: "1.5rem"}}
     >
       <span style={{ flex: "1 1 auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{titre}</span>
       <span style={{ marginLeft: "auto", flexShrink: 0, fontSize: "0.75rem", color: "#9a968a", whiteSpace: "nowrap" }}>{nbPages} page{nbPages > 1 ? "s" : ""}</span>
@@ -210,7 +210,7 @@ function GroupeClasse({ groupe, pageId, onOuvrirPage }: {
   const [ouvert, setOuvert] = useState(false);
   const nbPages = (groupe.ensembles ?? []).reduce((n, e) => n + e.pages.length, 0) + (groupe.pages ?? []).length;
   return (
-    <section data-classe={groupe.classe ?? "sans"} style={{ marginBottom: "0.1rem" }}>
+    <section data-classe={groupe.classe ?? "sans"} style={{ marginBottom: "0.1rem" , minHeight: "1.5rem"}}>
       <button
         data-classe-titre=""
         aria-expanded={ouvert}
@@ -262,7 +262,7 @@ function SousGroupeEnsemble({ ensemble, pageId, onOuvrirPage }: {
 }) {
   const [ouvert, setOuvert] = useState(false);
   return (
-    <section data-ensemble={ensemble.titre} style={{ marginBottom: "0.1rem" }}>
+    <section data-ensemble={ensemble.titre} style={{ marginBottom: "0.1rem" , minHeight: "1.5rem"}}>
       <button
         data-ensemble-titre=""
         aria-expanded={ouvert}
@@ -297,7 +297,7 @@ function GroupePages({ livre, pageId, onOuvrirPage }: {
   // FR : replié par défaut (état en mémoire uniquement, lecture passive).
   const [ouvert, setOuvert] = useState(false);
   return (
-    <section data-groupe={livre.titre} data-liste-pages="" style={{ marginBottom: "0.35rem" }}>
+    <section data-groupe={livre.titre} data-liste-pages="" style={{ marginBottom: "0.35rem" , minHeight: "1.5rem"}}>
       <button
         data-groupe-titre=""
         aria-expanded={ouvert}
@@ -399,7 +399,7 @@ export function ColonneSections({ section, livres, categories, pageId, grimoireE
         {SECTIONS.map((s) => {
           const active = s.id === section;
           return (
-            <li key={s.id} style={{ marginBottom: "0.5rem" }}>
+            <li key={s.id} style={{ marginBottom: "0.5rem" , minHeight: "1.5rem"}}>
               <button
                 data-section={s.id}
                 aria-pressed={active}
@@ -476,7 +476,7 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.6rem", marginBottom: "0.6rem" }}>
         <span>
           {provenance && onRetourObjet && (
-            <button data-retour-objet="" onClick={onRetourObjet} style={{ ...styleBoutonNav, fontSize: "0.8rem" }}>
+            <button data-retour-objet="" onClick={onRetourObjet} style={{ ...styleBoutonNav, fontSize: "0.8rem" , minHeight: "1.5rem"}}>
               ← Retour vers {provenance.nomObjet}
             </button>
           )}
@@ -497,7 +497,7 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
         )}
       </div>
       {/* FR : ⚠️ AJOUT (21/10/2026, demande de l'utilisateur) - barre de navigation AU-DESSUS de la page (la même existe EN-DESSOUS) : Précédent · Suivant, centrée, hors du texte de Lore. / EN: ADDED - navigation bar ABOVE the page (the same exists BELOW): Previous · Next, centered, outside the lore text. */}
-      <div data-nav-haut="" style={{ display: "flex", justifyContent: "center", gap: "0.6rem", marginBottom: "0.9rem" }}>
+      <div data-nav-haut="" style={{ display: "flex", justifyContent: "center", gap: "0.6rem", marginBottom: "0.9rem" , minHeight: "1.5rem"}}>
         <button data-nav-precedente="" disabled={!idPrecedente} onClick={() => idPrecedente && onOuvrirPage(idPrecedente)} style={styleBoutonNav}>← Précédent</button>
         <button data-nav-suivante="" disabled={!idSuivante} onClick={() => idSuivante && onOuvrirPage(idSuivante)} style={styleBoutonNav}>Suivant →</button>
       </div>
@@ -526,7 +526,7 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
         </div>
       )}
       {/* ⚠️ AJOUT (22/10/2026, suite 12) : `clear: "both"` — la nav du bas ne remonte jamais à côté de la couverture flottante (quand la page n'a pas de parcours inverse). */}
-      <div data-nav-bas="" style={{ clear: "both", display: "flex", justifyContent: "center", gap: "0.6rem", marginTop: "0.9rem" }}>
+      <div data-nav-bas="" style={{ clear: "both", display: "flex", justifyContent: "center", gap: "0.6rem", marginTop: "0.9rem" , minHeight: "1.5rem"}}>
         <button data-nav-precedente="" disabled={!idPrecedente} onClick={() => idPrecedente && onOuvrirPage(idPrecedente)} style={styleBoutonNav}>← Précédent</button>
         <button data-nav-suivante="" disabled={!idSuivante} onClick={() => idSuivante && onOuvrirPage(idSuivante)} style={styleBoutonNav}>Suivant →</button>
       </div>
@@ -542,7 +542,7 @@ export function ResultatsRecherche({ motCle, resultats, onOuvrir }: { motCle: st
   const affiches = resultats.slice(0, 50);
   return (
     <div data-resultats-recherche="">
-      <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      <ul style={{ listStyle: "none", margin: 0, padding: 0 , minHeight: "1.5rem"}}>
         {affiches.map((r) => (
           <li key={`${r.section}:${r.page.id}`} style={{ marginBottom: "0.3rem" }}>
             <button onClick={() => onOuvrir(r)} style={{ background: "none", border: "1px solid #4a463c", borderRadius: "4px", color: "#e8e4d8", cursor: "pointer", padding: "0.35rem 0.6rem", textAlign: "left", width: "100%" }}>

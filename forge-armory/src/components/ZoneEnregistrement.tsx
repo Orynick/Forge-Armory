@@ -79,7 +79,7 @@ export default function ZoneEnregistrement({ build, auteur, onResultat, avecPerk
           placeholder="Nom du build actuel"
           style={{ flex: 1, minWidth: 0, fontSize: "0.75rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderColor: nomTouche && nomVide ? "#e08080" : "#3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem" }}
         />
-        <button onClick={gererEnregistrer} disabled={nomVide} title={nomVide ? "Donnez d'abord un nom au build" : undefined} style={{ fontSize: "0.75rem", flexShrink: 0 }}>
+        <button onClick={gererEnregistrer} disabled={nomVide} title={nomVide ? "Donnez d'abord un nom au build" : undefined} style={{ fontSize: "0.75rem", flexShrink: 0 , minHeight: "1.5rem"}}>
           + Enregistrer
         </button>
       </div>

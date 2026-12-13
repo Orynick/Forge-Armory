@@ -174,7 +174,7 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
                       const cible = optStatCourante ? optionStat(optStatCourante.stat, v) : st.options.find((o) => o.valeur === v);
                       const coutV = cible?.cout ?? 0;
                       const bloque = v !== intensite && !!optStatCourante && (!cible || !tientDansLEnergie(e, deltaEnergie(db, effStat, cible.plug.hash)));
-                      return <button key={v} type="button" data-intensite-chip={v} aria-pressed={v === intensite} disabled={bloque} title={bloque ? (cible ? raison(deltaEnergie(db, effStat, cible.plug.hash)) : "Ce niveau n'existe pas pour cette statistique") : ""} onClick={() => clicIntensite(v)} style={{ fontSize: "0.75rem", padding: "0.2rem 0.7rem", border: 0, borderLeft: i > 0 ? "1px solid #3a3f4b" : 0, background: v === intensite ? "#1a2436" : "#12151c", color: bloque ? "#8a8678" : TEXTE, cursor: bloque ? "not-allowed" : "pointer" }}>{`+${v} · ${coutV} énergie`}</button>;
+                      return <button key={v} type="button" data-intensite-chip={v} aria-pressed={v === intensite} disabled={bloque} title={bloque ? (cible ? raison(deltaEnergie(db, effStat, cible.plug.hash)) : "Ce niveau n'existe pas pour cette statistique") : ""} onClick={() => clicIntensite(v)} style={{ fontSize: "0.75rem", padding: "0.2rem 0.7rem", border: 0, borderLeft: i > 0 ? "1px solid #3a3f4b" : 0, background: v === intensite ? "#1a2436" : "#12151c", color: bloque ? "#8a8678" : TEXTE, cursor: bloque ? "not-allowed" : "pointer" , minHeight: "1.5rem"}}>{`+${v} · ${coutV} énergie`}</button>;
                     })}
                   </span>
                 </div>
@@ -239,7 +239,7 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
                     const bloque = plein || trop;
                     return (
                       <span key={o.hash} style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-                        <button type="button" data-cumulable={o.hash} data-n={n} data-cout={cout} disabled={bloque} title={plein ? `${nbCumul} emplacements pleins : retirez-en un` : trop ? raison(cout) : (o.description || o.nom)} aria-label={`Ajouter ${o.nom}, coût ${cout}${n > 0 ? `, déjà posé ${n} fois` : ""}`} onClick={() => { const c = ajouterCumulable(cu, o.hash); if (c) onChanger(c); }} style={{ ...style.puce(n > 0, OR, "#2a2616", bloque), padding: "0.12rem 0.55rem 0.12rem 0.25rem" }}>
+                        <button type="button" data-cumulable={o.hash} data-n={n} data-cout={cout} disabled={bloque} title={plein ? `${nbCumul} emplacements pleins : retirez-en un` : trop ? raison(cout) : (o.description || o.nom)} aria-label={`Ajouter ${o.nom}, coût ${cout}${n > 0 ? `, déjà posé ${n} fois` : ""}`} onClick={() => { const c = ajouterCumulable(cu, o.hash); if (c) onChanger(c); }} style={{ ...style.puce(n > 0, OR, "#2a2616", bloque), padding: "0.12rem 0.55rem 0.12rem 0.25rem" , minHeight: "1.5rem"}}>
                           <span aria-hidden="true" style={style.rond}>{cout}</span>
                           {o.icone && <img src={o.icone} alt="" width={16} height={16} style={{ borderRadius: 3 }} />}
                           <span>{o.nom}</span>
@@ -267,7 +267,7 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
                           const delta = deltaEnergie(db, eff, p.hash);
                           const bloque = !actif && !tientDansLEnergie(e, delta);
                           return (
-                            <button key={p.hash} type="button" data-plug={p.hash} aria-pressed={actif} disabled={bloque} title={bloque ? raison(delta) : (p.description || p.nom)} onClick={() => clicAutre(col, p)} style={{ ...style.puce(actif, OR, "#2a2616", bloque), padding: "0.12rem 0.55rem 0.12rem 0.25rem" }}>
+                            <button key={p.hash} type="button" data-plug={p.hash} aria-pressed={actif} disabled={bloque} title={bloque ? raison(delta) : (p.description || p.nom)} onClick={() => clicAutre(col, p)} style={{ ...style.puce(actif, OR, "#2a2616", bloque), padding: "0.12rem 0.55rem 0.12rem 0.25rem" , minHeight: "1.5rem"}}>
                               <span aria-hidden="true" style={style.rond}>{coutMod(db, p.hash)}</span>
                               <span>{p.nom}</span>
                             </button>
@@ -282,7 +282,7 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
               <span data-compteur="" style={{ fontSize: "0.75rem", color: GRIS }}>{`${cu ? `${nbPlein} / ${nbCumul} emplacements cumulables` : "—"}${e ? ` · énergie ${e.simulee} / ${e.capacite}` : ""}`}</span>
-              <button type="button" data-reinitialiser="" disabled={nbSimulees === 0} onClick={onReinitialiser} style={{ fontSize: "0.75rem" }}>↺ Revenir à l'équipement réel</button>
+              <button type="button" data-reinitialiser="" disabled={nbSimulees === 0} onClick={onReinitialiser} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>↺ Revenir à l'équipement réel</button>
             </div>
           </div>
         )}

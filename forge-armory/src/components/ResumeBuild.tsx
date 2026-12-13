@@ -458,7 +458,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           <div style={{ display: "flex", flexDirection: "column", gap: "3px", alignItems: "stretch", flexShrink: 0, minWidth: "140px" }}>
             {piece.itemInstanceId ? (
               <button
-                style={{ fontSize: "0.75rem", padding: "0.15rem 0.5rem" }}
+                style={{ fontSize: "0.75rem", padding: "0.15rem 0.5rem" , minHeight: "1.5rem"}}
                 disabled={!membership || !personnageCible || !!enCours}
                 onClick={() => gererEquiper(piece)}
               >
@@ -468,7 +468,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>(non possédé)</span>
             )}
             {piece.itemInstanceId && (
-              <button style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem" }} onClick={() => setDetailsOuverts((v) => !v)}>
+              <button style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem" , minHeight: "1.5rem"}} onClick={() => setDetailsOuverts((v) => !v)}>
                 Détails
               </button>
             )}
@@ -612,7 +612,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           </button>
         )}
         {onReinitialiser && (
-          <button onClick={onReinitialiser} style={{ fontSize: "0.8rem" }}>
+          <button onClick={onReinitialiser} style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>
             ✕ Réinitialiser Mon Build
           </button>
         )}
@@ -627,7 +627,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
             type="button"
             data-bouton-optimiseur-build=""
             onClick={onOuvrirOptimiseurBuild}
-            style={{ fontSize: "0.8rem" }}
+            style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}
             title="Proposer les meilleurs ensembles d'armures (coffre + personnages) pour des minimums de stats — page dédiée hors scoring, le build courant n'est pas modifié"
           >
             ⚙️ Optimiser le build
@@ -791,7 +791,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                                 title={`−${PAS_AJUSTEMENT_STAT} ${LIBELLES[cle]} (ajustement simulé : le total réel reste ${totaux[cle]})`}
                                 disabled={!peutDescendre}
                                 onClick={() => onChangerAjustement(cle, delta - PAS_AJUSTEMENT_STAT)}
-                                style={{ fontSize: "0.75rem", lineHeight: 1, padding: "0 0.3rem", minWidth: "1.5rem", minHeight: "1.5rem", cursor: peutDescendre ? "pointer" : "default", opacity: peutDescendre ? 1 : 0.4 }}   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */
+                                style={{ fontSize: "0.75rem", lineHeight: 1, padding: "0 0.3rem", minWidth: "1.5rem", minHeight: "1.5rem", cursor: peutDescendre ? "pointer" : "default", opacity: peutDescendre ? 1 : 0.4 , display: "inline-flex", alignItems: "center", justifyContent: "center"}}   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */
                               >
                                 −
                               </button>
@@ -855,7 +855,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                 pure module (Armor 3.0 archetype table from the knowledge base): REAL stats (armor +
                 doctrine bonus, same as the bars) compared to TARGETS (the adjusted totals above). */}
                 {aDesAjustementsStats(build.ajustementsStats) && (
-                  <div style={{ marginTop: "0.4rem" }} data-bloc-recommandation="">
+                  <div style={{ marginTop: "0.4rem" , minHeight: "1.5rem"}} data-bloc-recommandation="">
                     <button
                       type="button"
                       data-bouton-recommandation=""
@@ -893,7 +893,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               </div>
               {/* FR : ⚠️ AJOUT (29/10/2026) - bouton « Optimiseur » JUSTE SOUS le cadre des statistiques, même colonne (même largeur) : ouvre la Forge sur l'optimiseur. Affiché seulement si la page principale fournit la fonction. / EN: ⚠️ ADDED - "Optimizer" button right under the stats frame, same column. */}
               {onOuvrirOptimiseur && (
-                <button type="button" data-ouvrir-optimiseur="" onClick={onOuvrirOptimiseur} style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", fontSize: "0.8rem", padding: "0.3rem 0.6rem", borderRadius: 8, border: "1px solid #3a3f4b", background: "#12151c", color: "#b7b3a8", cursor: "pointer", alignSelf: "stretch", justifyContent: "center" }}>
+                <button type="button" data-ouvrir-optimiseur="" onClick={onOuvrirOptimiseur} style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", fontSize: "0.8rem", padding: "0.3rem 0.6rem", borderRadius: 8, border: "1px solid #3a3f4b", background: "#12151c", color: "#b7b3a8", cursor: "pointer", alignSelf: "stretch", justifyContent: "center" , minHeight: "1.5rem"}}>
                   <img src={urlVisuel("icones.optimisation")} alt="" width={18} height={18} style={{ display: "block" }} draggable={false} />
                   Optimiseur
                 </button>
@@ -953,7 +953,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       même replié.
       EN: ⚠️ CHANGED - collapsible Doctrine section, COLLAPSED by default,
       styled like the Vault. The subclass name stays visible when folded. */}
-      <details style={{ marginTop: "1rem", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>
+      <details style={{ marginTop: "1rem", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
         <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
           <span>Doctrine — {build.subclass.element ? LIBELLES_ELEMENT[build.subclass.element] : "aucune sous-classe choisie"}</span>
         </summary>

@@ -44,7 +44,7 @@ function BoutonIconeCarte({ icone, label, title, onClick, disabled, donnees = {}
   const attributs: Record<string, string> = {};
   for (const [k, v] of Object.entries(donnees)) attributs[`data-${k}`] = v;
   return (
-    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={title ?? label} {...attributs} style={{ ...styleIconeCarte, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.45 : 1 }}>
+    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={title ?? label} {...attributs} style={{ ...styleIconeCarte, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.45 : 1 , minHeight: "1.5rem"}}>
       <img src={urlVisuel(icone)} alt="" width={TAILLE_ICONE_CARTE} height={TAILLE_ICONE_CARTE} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
     </button>
   );
@@ -491,7 +491,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
         <p data-aucun-resultat="" style={{ fontSize: "0.78rem", color: "#c9b27a", margin: "0.4rem 0" }}>
           Aucun loadout ne correspond à ces critères ({loadouts.length} au total).{" "}
           {criteresActifs(criteres) && (
-            <button type="button" onClick={() => setCriteres(CRITERES_VIDES)} style={{ fontSize: "0.75rem" }}>
+            <button type="button" onClick={() => setCriteres(CRITERES_VIDES)} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>
               ✕ Réinitialiser
             </button>
           )}
@@ -583,7 +583,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                   </button>
                   <span style={{ flex: 1 }} />
                   <label style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.75rem", color: "#b7b3a8", cursor: "pointer" }}>
-                    <input style={{ minWidth: "1.5rem", minHeight: "1.5rem" }}
+                    <input style={{ }}
                       type="checkbox"
                       data-stocke=""
                       checked={l.stockeEnJeu === true}
@@ -829,7 +829,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                       ? `Équiper ce loadout en jeu sur votre ${l.classeFigee.charAt(0).toUpperCase()}${l.classeFigee.slice(1)} (action réelle)`
                       : "Équiper ce loadout en jeu : vous choisirez le personnage (action réelle)"
                   }
-                  style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: equipementEnCours !== null ? "default" : "pointer", lineHeight: 0, borderRadius: 6, opacity: equipementEnCours !== null ? 0.45 : 1 }}
+                  style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: equipementEnCours !== null ? "default" : "pointer", lineHeight: 0, borderRadius: 6, opacity: equipementEnCours !== null ? 0.45 : 1 , minHeight: "1.5rem"}}
                 >
                   {/* ⚠️ CHANGÉ (01/12/2026) : 30 px comme toutes les icônes de la carte (TAILLE_ICONE_CARTE). */}
                   <img src={urlVisuel("icones.appliquer-en-jeu")} alt="" width={TAILLE_ICONE_CARTE} height={TAILLE_ICONE_CARTE} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
@@ -936,7 +936,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       )}
 
       <div style={{ borderTop: "1px solid #2a2e38", marginTop: "0.6rem", paddingTop: "0.6rem", display: "flex", gap: "0.3rem", flexWrap: "wrap" }}>
-        <button onClick={gererExporter} style={{ fontSize: "0.75rem" }} disabled={loadouts.length === 0}>
+        <button onClick={gererExporter} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}} disabled={loadouts.length === 0}>
           ⬇ Exporter tout
         </button>
         <label style={{ fontSize: "0.75rem", cursor: "pointer", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.15rem 0.5rem" }}>

@@ -459,7 +459,7 @@ function LigneObjet({
             more need to reserve empty space for alignment: both item
             types now have the same button. */}
             <button
-              style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 }}
+              style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 , minHeight: "1.5rem"}}
               onClick={() => setDetailsOuverts((v) => !v)}
             >
               Détails
@@ -877,7 +877,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 const n = objets.filter((o) => o.itemHash === cible.hash).length;
                 return n === 0 ? "vous n'en possédez aucun exemplaire (personnages et coffre)." : `${n} exemplaire${n > 1 ? "s" : ""} (personnages et coffre).`;
               })()}{" "}
-          <button onClick={() => onEffacerCible?.()} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" }}>
+          <button onClick={() => onEffacerCible?.()} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" , minHeight: "1.5rem"}}>
             ✕ Retirer ce filtre
           </button>
         </p>
@@ -988,7 +988,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 onEffacerCible?.();   // ⚠️ v0.4.0 : retire aussi le filtre « Aller à »
                 setDoublonsSeulementInv(false); setSouhaitsSeulementInv(false);
               }}
-              style={{ fontSize: "0.75rem" }}
+              style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
             >
               ✕ Réinitialiser les filtres
             </button>
@@ -1033,7 +1033,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
               const { equipe, inventaire } = parPersonnage(classe);
               return (
                 <details key={classe} open={cible && (equipe.some((g) => g.items.length > 0) || inventaire.some((g) => g.items.length > 0)) ? true : undefined} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre les personnages qui possèdent l'objet */}
-                  <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
+                  <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                       <IconeClasse classe={classe} taille={18} />
                       {LIBELLES_PERSONNAGE[classe]}
@@ -1093,7 +1093,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
           déplace pas d'ici (il faut d'abord le récupérer en jeu). Le bouton de
           transfert est grisé avec l'explication (voir BoutonTransfert). */}
           {courrierBrut.length > 0 && (
-            <details open style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem", marginBottom: "0.75rem" }}>
+            <details open style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem", marginBottom: "0.75rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
               <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                   📨 Courrier ({courrierBrut.length} objet{courrierBrut.length > 1 ? "s" : ""})
@@ -1117,7 +1117,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             </details>
           )}
 
-          <details open={cible && coffre.some((g) => g.items.length > 0) ? true : undefined} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre le coffre s'il contient l'objet */}
+          <details open={cible && coffre.some((g) => g.items.length > 0) ? true : undefined} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre le coffre s'il contient l'objet */}
             <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                 <IconeCoffre taille={16} />
@@ -1212,7 +1212,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             {/* FR : ⚠️ CHANGÉ (04/08/2026) - toujours visible maintenant
             (demande de l'utilisateur), plus seulement quand un filtre
             est actif. */}
-            <span style={{ display: "inline-flex", gap: "0.4rem", marginBottom: "0.5rem", flexWrap: "wrap" }}>
+            <span style={{ display: "inline-flex", gap: "0.4rem", marginBottom: "0.5rem", flexWrap: "wrap" , minHeight: "1.5rem"}}>
               <button
                 onClick={() => {
                   setRechercheCoffre("");
@@ -1225,7 +1225,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   onEffacerCible?.();   // ⚠️ v0.4.0 : retire aussi le filtre « Aller à »
                   setDoublonsSeulementCoffre(false); setSouhaitsSeulementCoffre(false);
                 }}
-                style={{ fontSize: "0.75rem" }}
+                style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
               >
                 ✕ Réinitialiser les filtres
               </button>
@@ -1302,7 +1302,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             pas le résultat de cette sous-partie retirée). */}
 
             {/* FR : Armure rangée par classe (Chasseur/Titan/Arcaniste), repliée par défaut, 4 colonnes comme "Armes" pour la cohérence visuelle. */}
-            <details style={{ marginTop: "0.5rem", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem" }}>
+            <details style={{ marginTop: "0.5rem", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
               <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.8rem" }}><span>Armures</span></summary>
               {(["chasseur", "titan", "arcaniste"] as const).map((classe) => {
                 const groupesClasse = trierEtGrouper(

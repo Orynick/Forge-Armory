@@ -83,7 +83,7 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
     <button
       onClick={() => exporterInfographie(format)}
       disabled={!exportDisponible || exportEnCours !== null}
-      style={{ fontSize: "0.78rem" }}
+      style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}}
       title={exportDisponible ? aide : "Disponible dans le logiciel installé"}
     >
       {libelle}
@@ -141,7 +141,7 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
     <>
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
         {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement. */}
-        <button onClick={onExporterJson} style={{ fontSize: "0.78rem" }} title="Enregistrez ce build dans un fichier, à importer avec « Importer »">
+        <button onClick={onExporterJson} style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}} title="Enregistrez ce build dans un fichier, à importer avec « Importer »">
           ⬇ Exporter le fichier
         </button>
         <button onClick={copierTexte} style={{ fontSize: "0.78rem" }} title="Copie la fiche en texte simple, à coller sur Discord ou ailleurs">

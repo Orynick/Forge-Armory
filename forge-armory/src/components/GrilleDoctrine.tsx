@@ -360,7 +360,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
 
       {diagFragments && (
         <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.6rem" }}>
-          <summary style={{ cursor: "pointer" }}>
+          <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
             <span>🔍 Diagnostic capacité en fragments (à copier à Claude)</span>
             <button
               onClick={() => setDiagFragments(null)}
@@ -401,7 +401,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
       {erreur && (
         <p style={{ color: "#e08080" }}>
           ⚠️ {erreur}{" "}
-          <button onClick={charger} disabled={enCours} style={{ marginLeft: "0.5rem" }}>
+          <button onClick={charger} disabled={enCours} style={{ marginLeft: "0.5rem" , minHeight: "1.5rem"}}>
             Réessayer
           </button>
         </p>
@@ -476,7 +476,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
                   padding: (DENSITES_ELEMENT[niveau] ?? DENSITES_ELEMENT[0]).padding,
                   position: "relative",
                   ...((DENSITES_ELEMENT[niveau] ?? DENSITES_ELEMENT[0]).fontSize ? { fontSize: (DENSITES_ELEMENT[niveau] ?? DENSITES_ELEMENT[0]).fontSize } : {}),
-                }}
+                 minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center"}}
                 onClick={() => choisirElement(sc)}
               >
                 {sc.icone && (
@@ -503,7 +503,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
 
           {diagTextesDoctrine && (
             <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.75rem" }}>
-              <summary style={{ cursor: "pointer" }}>
+              <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
                 <span>
                   🔍 Compétences de doctrine — {LIBELLES_ELEMENT[subclass.element!]} (à copier à Claude)
                 </span>
@@ -542,7 +542,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
 
           {diagIconesDoctrine && (
             <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.75rem" }}>
-              <summary style={{ cursor: "pointer" }}>
+              <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
                 <span>🔍 Icônes de doctrine — {LIBELLES_ELEMENT[subclass.element!]} (à copier à Claude)</span>
                 <button onClick={() => setDiagIconesDoctrine(null)} style={{ marginLeft: "0.5rem", fontSize: "0.75rem" }}>fermer</button>
               </summary>
@@ -618,7 +618,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
                           key={opt.hash}
                           title={opt.equipeEnJeu ? `${opt.description}\n\n🎮 Équipé en jeu en ce moment` : opt.description}
                           className={`carte-classe${selectionne ? " selectionnee" : ""}`}
-                          style={{ flexDirection: "column", padding: "0.5rem 0.3rem", fontSize: "0.75rem", textAlign: "center", position: "relative" }}
+                          style={{ flexDirection: "column", padding: "0.5rem 0.3rem", fontSize: "0.75rem", textAlign: "center", position: "relative" , minHeight: "1.5rem"}}
                           onClick={() => basculerOption(groupe.categorie, opt.hash, nbSlotsReels(groupe))}
                         >
                           {opt.equipeEnJeu && (

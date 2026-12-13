@@ -156,7 +156,7 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
             ))}
           </select>
         </label>
-        <button onClick={ouvrirEdition} style={{ fontSize: "0.75rem" }} disabled={edition !== null}>
+        <button onClick={ouvrirEdition} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}} disabled={edition !== null}>
           ✏️ Personnaliser…
         </button>
         {reglageActif && (
@@ -164,7 +164,7 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
             onClick={() => {
               if (window.confirm(`Supprimer le réglage « ${reglageActif.nom} » ?`)) appliquer(supprimerPonderation(ponderations, reglageActif.id));
             }}
-            style={{ fontSize: "0.75rem" }}
+            style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
           >
             🗑 Supprimer ce réglage
           </button>
@@ -214,7 +214,7 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
             />
           </label>
           <div style={{ display: "flex", gap: "0.4rem", marginTop: "0.5rem" }}>
-            <button onClick={enregistrer} disabled={erreurEdition !== null || !edition.nom.trim()} style={{ fontSize: "0.75rem" }}>
+            <button onClick={enregistrer} disabled={erreurEdition !== null || !edition.nom.trim()} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>
               💾 Enregistrer et activer
             </button>
             <button onClick={() => { setEdition(null); setErreur(null); }} style={{ fontSize: "0.75rem" }}>

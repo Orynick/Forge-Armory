@@ -29,7 +29,7 @@ export default function ListeResultatsMasques({
   if (resultats.length === 0) return null;
   return (
     <details style={{ marginTop: "0.6rem", fontSize: "0.8rem", color: "#b7b3a8" }} data-masques="">
-      <summary style={{ cursor: "pointer" }}>
+      <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
         🙈 {resultats.length} résultat{resultats.length > 1 ? "s" : ""} masqué{resultats.length > 1 ? "s" : ""} par défaut (quêtes, ornements, packs, objets factices…)
       </summary>
       <div style={{ color: "#9a968a", margin: "0.3rem 0" }}>
