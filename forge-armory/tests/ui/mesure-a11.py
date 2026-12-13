@@ -50,7 +50,9 @@ with sync_playwright() as p:
           tx.objectStore("clarity").put({ version: 999, brut: [{ hash: 6903, name: "Canon Y", type: "perk", descriptions: { en: ["Ligne Clarity de test.", "Seconde ligne."] } }] }, "descriptions");
           tx.oncomplete = () => db.close(); };
       } catch (e) {}
-    })();""")
+    })();
+    try { localStorage.setItem("forge-armory.souhaits.v1", JSON.stringify({ souhaits: [{ id: "mesure-a11", hashArme: 5010, nomArme: "Fusil \u00e0 paliers", categorie: "cin\u00e9matique", perksVis\u00e9es: { 0: 6903 }, ajouteLe: "2026-12-12T00:00:00Z" }] })); } catch (e) {}
+    """)
     pg = ctx.new_page()
     pg.goto(URL_PARCOURS + "?parcours=arme"); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(600)
     pg.click('[data-sous-menu="inventaire"]'); pg.click('[data-sous-menu="armes"]')
@@ -111,11 +113,6 @@ with sync_playwright() as p:
     pg = ctx.new_page()
     pg.goto(URL_PARCOURS + "?parcours=arme"); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(600)
     try:
-        pg.click('[data-sous-menu="inventaire"]', timeout=5000); pg.click('[data-sous-menu="armes"]', timeout=5000)
-        pg.wait_for_selector("[data-arme-possedee]", timeout=8000)
-        pg.locator('[data-arme-possedee="w1"]').first.click(); pg.wait_for_selector("[role=dialog]", timeout=8000)
-        pg.locator("[data-ajouter-souhait]").first.click(timeout=5000); pg.wait_for_timeout(400)
-        pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
         pg.click('[data-sous-menu="souhaits"]', timeout=6000); pg.wait_for_timeout(800)
         pg.locator('[data-editer-souhait]').first.click(timeout=6000); pg.wait_for_timeout(500)
         pg.locator('[data-editeur-perks] select').first.wait_for(timeout=6000)
