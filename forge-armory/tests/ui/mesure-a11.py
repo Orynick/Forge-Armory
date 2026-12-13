@@ -1,0 +1,86 @@
+# FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A11, revue PR #80) - MESURE 24 px (spec §A11.3) :
+# sur les écrans de contrôle à 1150 px, mesure par Playwright (vraies bounding boxes) de TOUTES les
+# cibles interactives visibles ; imprime la liste de celles < 24 px en largeur OU hauteur, et prend des
+# captures à 1150 px et 380 px. Lancé en CI par .github/workflows/mesure-a11.yml (temporaire).
+# Depuis la racine du projet : python3 tests/ui/mesure-a11.py
+import glob, os, subprocess, sys
+from playwright.sync_api import sync_playwright
+racine = os.getcwd()
+for page in ("parcours", "resumebuild"):
+    if subprocess.run(["node", "tests/ui/build.mjs", page], capture_output=True).returncode != 0:
+        print(f"❌ construction de la page {page} impossible"); sys.exit(1)
+chrome = os.environ.get("CHROME_PATH") or next(iter(sorted(glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux/chrome")), )), None)
+SORTIE = "/tmp/captures-a11"
+os.makedirs(SORTIE, exist_ok=True)
+URL_PARCOURS = "file://" + racine + "/tests/ui/_sortie/parcours.html"
+URL_FICHE = "file://" + racine + "/tests/ui/_sortie/resumebuild.html"
+
+MESURE = """() => {
+  const sel = 'button:visible, select:visible, input[type=checkbox]:visible, [role=button]:visible, a[href]:visible, summary:visible';
+  const out = [];
+  for (const e of document.querySelectorAll(sel)) {
+    const r = e.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24)) {
+      out.push({ tag: e.tagName, texte: (e.innerText || e.value || e.getAttribute('aria-label') || '').slice(0, 60).trim(),
+                  w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10,
+                  data: [...e.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name + '=' + a.value).join(' ').slice(0, 80) });
+    }
+  }
+  return out;
+}"""
+
+def mesurer(pg, ecran):
+    petits = pg.evaluate(MESURE)
+    print(f"\n=== {ecran} — cibles < 24 px : {len(petits)}")
+    for p in petits:
+        print(f"  <{p['tag']}> {p['w']}x{p['h']}px  {p['data']}  « {p['texte']} »")
+    return petits
+
+total = 0
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
+    ctx = b.new_context(viewport={"width": 1150, "height": 1000})
+    pg = ctx.new_page()
+    pg.goto(URL_PARCOURS + "?parcours=arme"); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(600)
+    pg.click('[data-sous-menu="inventaire"]'); pg.click('[data-sous-menu="armes"]')
+    pg.wait_for_selector("[data-arme-possedee]", timeout=8000); pg.wait_for_timeout(400)
+    total += len(mesurer(pg, "Forge › Inventaire › Armes (1150px)"))
+    pg.screenshot(path=f"{SORTIE}/apres-forge-inventaire-armes-1150.png", full_page=False)
+    pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
+    pg.screenshot(path=f"{SORTIE}/apres-forge-inventaire-armes-380.png", full_page=False)
+    pg.set_viewport_size({"width": 1150, "height": 1000})
+    # Détails d'une arme possédée
+    pg.locator('[data-arme-possedee="w1"]').first.click(); pg.wait_for_selector("[role=dialog]", timeout=8000); pg.wait_for_timeout(400)
+    total += len(mesurer(pg, "Forge › Détails (1150px)"))
+    pg.screenshot(path=f"{SORTIE}/apres-forge-details-1150.png", full_page=False)
+    pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
+    pg.screenshot(path=f"{SORTIE}/apres-forge-details-380.png", full_page=False)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    pg.close()
+    # Dashboard : analyseur, loadouts, bibliothèque (Legendarium), fiche
+    pg = ctx.new_page()
+    pg.goto(URL_PARCOURS); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(800)
+    total += len(mesurer(pg, "Dashboard › Analyseur (1150px)"))
+    pg.screenshot(path=f"{SORTIE}/apres-dashboard-analyseur-1150.png")
+    pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
+    pg.screenshot(path=f"{SORTIE}/apres-dashboard-analyseur-380.png")
+    pg.set_viewport_size({"width": 1150, "height": 1000})
+    for nom, sel in (("Load-outs", '[data-bouton-vue="loadouts"]'), ("Bibliothèque (Legendarium)", '[data-bouton-vue="bibliotheque"]')):
+        try:
+            pg.click(sel, timeout=4000); pg.wait_for_timeout(600)
+            total += len(mesurer(pg, f"Dashboard › {nom} (1150px)"))
+            pg.screenshot(path=f"{SORTIE}/apres-dashboard-{sel.split('=')[1].strip('\"]')}-1150.png")
+        except Exception as e:
+            print(f"  (vue {nom} non atteinte: {str(e)[:80]})")
+    pg.close()
+    # Fiche (Mon Build)
+    pg = ctx.new_page()
+    pg.set_viewport_size({"width": 1150, "height": 1000})
+    pg.goto(URL_FICHE); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(600)
+    total += len(mesurer(pg, "Fiche Mon Build (1150px)"))
+    pg.screenshot(path=f"{SORTIE}/apres-fiche-1150.png")
+    pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
+    pg.screenshot(path=f"{SORTIE}/apres-fiche-380.png")
+    b.close()
+print(f"\n=== TOTAL cibles < 24 px sur les écrans de contrôle (1150 px) : {total}")
+sys.exit(0)
