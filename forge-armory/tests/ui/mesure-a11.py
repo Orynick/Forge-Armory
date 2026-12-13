@@ -16,7 +16,7 @@ URL_PARCOURS = "file://" + racine + "/tests/ui/_sortie/parcours.html"
 URL_FICHE = "file://" + racine + "/tests/ui/_sortie/resumebuild.html"
 
 MESURE = """() => {
-  const sel = 'button:visible, select:visible, input[type=checkbox]:visible, [role=button]:visible, a[href]:visible, summary:visible';
+  const sel = 'button, select, input[type=checkbox], [role=button], a[href], summary';
   const out = [];
   for (const e of document.querySelectorAll(sel)) {
     const r = e.getBoundingClientRect();
