@@ -404,7 +404,7 @@ export function ColonneSections({ section, livres, categories, pageId, grimoireE
                 data-section={s.id}
                 aria-pressed={active}
                 onClick={() => onChangerSection(s.id)}
-                style={{ fontWeight: active ? 700 : 400, fontSize: "0.95rem", background: "none", border: "none", color: active ? "#e8e4d8" : "#9a968a", cursor: "pointer", padding: "0.15rem 0", textAlign: "left" }}
+                style={{ minHeight: "1.5rem", /* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */  fontWeight: active ? 700 : 400, fontSize: "0.95rem", background: "none", border: "none", color: active ? "#e8e4d8" : "#9a968a", cursor: "pointer", padding: "0.15rem 0", textAlign: "left" }}
               >
                 {s.libelle}
               </button>

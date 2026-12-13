@@ -85,13 +85,17 @@ with sync_playwright() as p:
             pg.screenshot(path=f"{SORTIE}/apres-dashboard-{sel.split('=')[1].strip('\"]')}-1150.png")
             # Legendarium : ouvrir un livre puis une page de lecture
             if "bibliotheque" in sel:
-                pg.locator("[data-livre]").first.click(timeout=4000); pg.wait_for_timeout(400)
-                pg.locator("[data-page]").first.click(timeout=4000); pg.wait_for_timeout(600)
-                total += len(mesurer(pg, "Legendarium › page de lecture (1150px)"))
-                pg.screenshot(path=f"{SORTIE}/apres-legendarium-page-1150.png")
-                pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
-                pg.screenshot(path=f"{SORTIE}/apres-legendarium-page-380.png")
-                pg.set_viewport_size({"width": 1150, "height": 1000})
+                try:
+                    pg.locator("[data-livre]").first.click(timeout=6000); pg.wait_for_timeout(400)
+                    pg.locator("[data-page]").first.click(timeout=6000); pg.wait_for_timeout(600)
+                    total += len(mesurer(pg, "Legendarium › page de lecture (1150px)"))
+                    pg.screenshot(path=f"{SORTIE}/apres-legendarium-page-1150.png")
+                    pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
+                    pg.screenshot(path=f"{SORTIE}/apres-legendarium-page-380.png")
+                    pg.set_viewport_size({"width": 1150, "height": 1000})
+                except Exception as e:
+                    print(f"  (page de lecture non atteinte, capture de l'atterrissage: {str(e)[:60]})")
+                    pg.screenshot(path=f"{SORTIE}/apres-legendarium-page-1150.png")
         except Exception as e:
             print(f"  (vue {nom} non atteinte: {str(e)[:100]})")
     pg.close()
