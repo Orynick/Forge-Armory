@@ -40,21 +40,6 @@ try:
             charge = q.locator("[data-arme-possedee]").count() > 0
         except Exception:
             charge = False
-        if not charge:  # repli : connexion (A3) + manifest (A3) puis chargement auto de l'inventaire (A4)
-            try:
-                q.locator('[data-prerequis-action="se-connecter"]').first.click(timeout=3000)
-            except Exception:
-                pass
-            try:
-                q.locator('[data-prerequis-action="charger-manifest"]').first.dispatch_event("click")
-                q.wait_for_timeout(3000)
-            except Exception:
-                pass
-            try:
-                q.wait_for_selector("[data-arme-possedee]", timeout=10000)
-                charge = q.locator("[data-arme-possedee]").count() > 0
-            except Exception:
-                charge = False
         ok("CONNECTÉ : l'inventaire de la Forge (armes) se charge SANS aucun clic sur un bouton « Charger » (A4)", charge, {"boutonsCharger": q.locator('button:visible', has_text="Charger mon inventaire").count(), "prerequis": q.locator("[data-prerequis]").all_inner_texts()[:4], "armes": q.locator("[data-arme-possedee]").count(), "texteForge": (q.locator('[data-vue="forge"]').inner_text()[:200] if q.locator('[data-vue="forge"]').count() else "vue forge absente")})
         ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
         b.close()

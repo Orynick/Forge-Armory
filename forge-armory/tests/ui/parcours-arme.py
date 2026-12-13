@@ -17,10 +17,7 @@ try:
         q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=arme")
         q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
         q.click('[data-sous-menu="inventaire"]'); q.click('[data-sous-menu="armes"]')
-        try: q.wait_for_selector("[data-arme-possedee]", timeout=6000)
-        except Exception:
-            bouton = q.locator('button:visible', has_text="Charger mon inventaire")
-            if bouton.count(): bouton.first.click(); q.wait_for_selector("[data-arme-possedee]", timeout=8000)
+        q.wait_for_selector("[data-arme-possedee]", timeout=8000)   # ⚠️ CHANGÉ (12/12/2026, revue #76) : PAS de repli sur « Charger mon inventaire » — le contrôle A4 doit échouer si le chargement n'est pas automatique
         ok("INVENTAIRE : les armes possédées sont listées", q.locator("[data-arme-possedee]").count() >= 2, q.locator("[data-arme-possedee]").count())
         # ---------- filtre par perk : ne reste que « Fusil à paliers » ----------
         q.locator('input[data-input-perks]:visible').fill("Canon X")   # ⚠️ A12 : deux panneaux (armes/armures) portent cet input ; on prend le visible ; « Canon X » = perk 6901 de w1 dans le faux Manifest

@@ -55,7 +55,7 @@ jobs:
   # EN: interface gate on PRs to draft-ergonomie + the 5 interface parcours on every push.
   interface:
     name: Tests d'interface (porte PORTE-RELEASE.txt + 5 parcours)
-    if: github.event_name == 'pull_request' && github.base_ref == 'draft-ergonomie' || github.event_name == 'push'
+    if: github.event_name == 'pull_request' && (github.base_ref == 'draft-ergonomie' || github.base_ref == 'main') || github.event_name == 'push'   # ⚠️ CHANGÉ (12/12/2026, revue #76) : aussi les PR vers main (PR finale du lot A)
     runs-on: ubuntu-latest
     defaults:
       run:
