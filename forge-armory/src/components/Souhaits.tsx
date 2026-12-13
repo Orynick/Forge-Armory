@@ -306,7 +306,7 @@ export default function Souhaits({ membership, db }: Props) {
                   </p>
 
                   <div style={{ marginTop: '0.4rem' }}>
-                    <button data-editer-souhait={souhait.id} onClick={() => setEditionOuverte(editionOuverte === souhait.id ? null : souhait.id)} style={{ background: 'none', border: 'none', color: '#7aa2f7', cursor: 'pointer', fontSize: '0.75rem', padding: 0 }}>
+                    <button data-editer-souhait={souhait.id} onClick={() => setEditionOuverte(editionOuverte === souhait.id ? null : souhait.id)} style={{ background: 'none', border: 'none', color: '#7aa2f7', cursor: 'pointer', fontSize: '0.75rem', padding: 0, minHeight: '1.5rem', display: 'inline-flex', alignItems: 'center' }}>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue 3) : cible 24 px. */}
                       {editionOuverte === souhait.id ? '▾ Masquer les perks visées' : '▸ Régler les perks visées'}
                     </button>
                     {editionOuverte === souhait.id && (db ? (

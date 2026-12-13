@@ -41,6 +41,16 @@ total = 0
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
     ctx = b.new_context(viewport={"width": 1150, "height": 1000})
+    # base Clarity factice (une description pour le perk 6903) pour couvrir l'encart Clarity en fenêtre Détails
+    ctx.add_init_script("""(async () => {
+      try {
+        const req = indexedDB.open("d2-build-analyzer", 3);
+        req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains("clarity")) db.createObjectStore("clarity"); };
+        req.onsuccess = () => { const db = req.result; const tx = db.transaction("clarity", "readwrite");
+          tx.objectStore("clarity").put({ version: 999, brut: [{ hash: 6903, name: "Canon Y", type: "perk", descriptions: { en: ["Ligne Clarity de test.", "Seconde ligne."] } }] }, "descriptions");
+          tx.oncomplete = () => db.close(); };
+      } catch (e) {}
+    })();""")
     pg = ctx.new_page()
     pg.goto(URL_PARCOURS + "?parcours=arme"); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(600)
     pg.click('[data-sous-menu="inventaire"]'); pg.click('[data-sous-menu="armes"]')
