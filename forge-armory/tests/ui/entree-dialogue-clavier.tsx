@@ -2,13 +2,18 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import Modale from "../../src/components/Modale";
+import FenetreChangelog from "../../src/components/FenetreChangelog";
 
 function Hote() {
   const [premiere, setPremiere] = useState(false);
   const [seconde, setSeconde] = useState(false);
+  // ⚠️ AJOUT (12/12/2026, revue #83) : section Changelog pour contrôler Échap + retour du focus sur la fenêtre réelle. / EN: changelog section to control Escape + focus return on the real window.
+  const [changelog, setChangelog] = useState(false);
   return (
     <div style={{ padding: 16, fontFamily: "system-ui, sans-serif" }}>
-      <button type="button" data-ouvrir-premiere="" onClick={() => setPremiere(true)}>Ouvrir la première</button>
+      <button type="button" data-ouvrir-premiere="" onClick={() => setPremiere(true)}>Ouvrir la première</button>{" "}
+      <button type="button" data-ouvrir-changelog="" onClick={() => setChangelog(true)}>Changelog</button>
+      {changelog && <FenetreChangelog onFermer={() => setChangelog(false)} />}
       {premiere && (
         <Modale titre="Première fenêtre" onFermer={() => setPremiere(false)}>
           <button type="button" data-ouvrir-seconde="" onClick={() => setSeconde(true)}>Ouvrir la seconde</button>{" "}
