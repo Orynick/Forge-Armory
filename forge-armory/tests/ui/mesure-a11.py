@@ -72,49 +72,27 @@ with sync_playwright() as p:
     pg.screenshot(path=f"{SORTIE}/apres-forge-details-380.png", full_page=False)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     pg.close()
-    # Dashboard : analyseur, loadouts, bibliothèque (Legendarium), fiche
+    # Dashboard : pages fraîches par groupe pour isoler les états
     pg = ctx.new_page()
     pg.goto(URL_PARCOURS); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(800)
-    try:  # enregistre UN load-out pour couvrir la liste des load-outs
-        pg.locator('[data-enregistrer-build]').first.click(timeout=5000); pg.wait_for_timeout(300)
-        pg.locator("#loadout-nom").fill("Mesure A11"); pg.keyboard.press("Enter"); pg.wait_for_timeout(700)
-    except Exception as e:
-        print(f"  (load-out non enregistré: {str(e)[:60]})")
     total += len(mesurer(pg, "Dashboard › Analyseur (1150px)"))
     pg.screenshot(path=f"{SORTIE}/apres-dashboard-analyseur-1150.png")
     pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
     pg.screenshot(path=f"{SORTIE}/apres-dashboard-analyseur-380.png")
     pg.set_viewport_size({"width": 1150, "height": 1000})
-    # Souhaits (Forge › sous-menu souhaits, perks visées ouvertes)
-    try:
-        pg.click('[data-vue="forge"]', timeout=4000); pg.wait_for_timeout(500)
-        pg.click('[data-sous-menu="souhaits"]', timeout=4000); pg.wait_for_timeout(700)
-        # ouvre l'éditeur des perks visées d'un souhait existant
-        try:
-            pg.locator('[data-editer-souhait]').first.click(timeout=5000); pg.wait_for_timeout(500)
-            pg.locator('[data-editeur-perks] select').first.wait_for(timeout=5000)
-            pg.locator('[data-editeur-perks] select').first.select_option(index=1); pg.wait_for_timeout(400)
-        except Exception as e:
-            print(f"  (éditeur perks visées non ouvert: {str(e)[:60]})")
-        total += len(mesurer(pg, "Forge › Souhaits, perks visées ouvertes (1150px)"))
-        pg.screenshot(path=f"{SORTIE}/apres-forge-souhaits-1150.png")
-        pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
-        pg.screenshot(path=f"{SORTIE}/apres-forge-souhaits-380.png")
-        pg.set_viewport_size({"width": 1150, "height": 1000})
+    try:  # enregistre UN load-out depuis Mon Build pour couvrir la liste des load-outs
+        pg.locator('[data-enregistrer-build]').first.click(timeout=5000); pg.wait_for_timeout(300)
+        pg.locator("#loadout-nom").fill("Mesure A11"); pg.keyboard.press("Enter"); pg.wait_for_timeout(700)
     except Exception as e:
-        print(f"  (Souhaits non atteint: {str(e)[:100]})")
+        print(f"  (load-out non enregistré: {str(e)[:60]})")
+    pg.close()
     for nom, sel in (("Load-outs", '[data-vue="loadouts"]'), ("Bibliothèque (Legendarium)", '[data-vue="bibliotheque"]')):
+        pg = ctx.new_page()
+        pg.goto(URL_PARCOURS); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(800)
         try:
-            pg.click(sel, timeout=4000); pg.wait_for_timeout(600)
-            if False:  # déplacé : l'enregistrement se fait dans la vue analyseur ci-dessus
-                try:
-                    pg.locator('[data-enregistrer-build]').first.click(timeout=5000); pg.wait_for_timeout(300)
-                    pg.locator("#loadout-nom").fill("Mesure A11"); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
-                except Exception as e:
-                    print(f"  (load-out non enregistré: {str(e)[:60]})")
+            pg.click(sel, timeout=6000); pg.wait_for_timeout(700)
             total += len(mesurer(pg, f"Dashboard › {nom} (1150px)"))
-            pg.screenshot(path=f"{SORTIE}/apres-dashboard-{sel.split('=')[1].strip('\"]')}-1150.png")
-            # Legendarium : ouvrir un livre puis une page de lecture
+            pg.screenshot(path=f"{SORTIE}/apres-dashboard-{sel.split('=')[1].strip(chr(34))}-1150.png")
             if "bibliotheque" in sel:
                 try:
                     pg.locator("[data-livre]").first.click(timeout=6000); pg.wait_for_timeout(400)
@@ -123,12 +101,32 @@ with sync_playwright() as p:
                     pg.screenshot(path=f"{SORTIE}/apres-legendarium-page-1150.png")
                     pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
                     pg.screenshot(path=f"{SORTIE}/apres-legendarium-page-380.png")
-                    pg.set_viewport_size({"width": 1150, "height": 1000})
                 except Exception as e:
                     print(f"  (page de lecture non atteinte, capture de l'atterrissage: {str(e)[:60]})")
                     pg.screenshot(path=f"{SORTIE}/apres-legendarium-page-1150.png")
         except Exception as e:
-            print(f"  (vue {nom} non atteinte: {str(e)[:100]})")
+            print(f"  (vue {nom} non atteinte: {str(e)[:80]})")
+        pg.close()
+    # Souhaits : page fraîche, forge > souhaits, éditeur de perks visées ouvert
+    pg = ctx.new_page()
+    pg.goto(URL_PARCOURS + "?parcours=arme"); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(600)
+    try:
+        pg.click('[data-sous-menu="inventaire"]', timeout=5000); pg.click('[data-sous-menu="armes"]', timeout=5000)
+        pg.wait_for_selector("[data-arme-possedee]", timeout=8000)
+        pg.locator('[data-arme-possedee="w1"]').first.click(); pg.wait_for_selector("[role=dialog]", timeout=8000)
+        pg.locator("[data-ajouter-souhait]").first.click(timeout=5000); pg.wait_for_timeout(400)
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+        pg.click('[data-vue="forge"]', timeout=6000); pg.wait_for_timeout(500)
+        pg.click('[data-sous-menu="souhaits"]', timeout=6000); pg.wait_for_timeout(800)
+        pg.locator('[data-editer-souhait]').first.click(timeout=6000); pg.wait_for_timeout(500)
+        pg.locator('[data-editeur-perks] select').first.wait_for(timeout=6000)
+        pg.locator('[data-editeur-perks] select').first.select_option(index=1); pg.wait_for_timeout(400)
+        total += len(mesurer(pg, "Forge › Souhaits, perks visées ouvertes (1150px)"))
+        pg.screenshot(path=f"{SORTIE}/apres-forge-souhaits-1150.png")
+        pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)
+        pg.screenshot(path=f"{SORTIE}/apres-forge-souhaits-380.png")
+    except Exception as e:
+        print(f"  (Souhaits non atteint: {str(e)[:100]})")
     pg.close()
     # Fiche (Mon Build)
     pg = ctx.new_page()
