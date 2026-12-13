@@ -48,10 +48,10 @@ export default function ControleIconesPerksArtefact({ db }: { db: Database }) {
   return (
     <div style={{ marginTop: "0.5rem", padding: "0.5rem 0.75rem", border: "1px dashed #3a3f4b", borderRadius: 6, fontSize: "0.75rem" }}>
       <strong>🖼️ Diagnostic (dev) : icônes des perks d'artefact</strong>
-      <div style={{ color: "#7d7a70", margin: "0.25rem 0 0.4rem" }}>
+      <div style={{ color: "#9a968a", margin: "0.25rem 0 0.4rem" }}>
         Cherche dans le Manifest l'icône des {total} perks d'artefact. Les {Object.keys(ICONES_PERKS_ARTEFACT).length} ont déjà leur icône enregistrée (128 trouvées directement, 19 choisies en jeu le 06/10/2026) : ce contrôle sert à vérifier, après une mise à jour du jeu, qu'aucun perk n'est devenu ambigu ou introuvable ; seuls les perks NON encore tranchés sont proposés. Lecture seule, quelques secondes.
       </div>
-      <button onClick={lancer} disabled={enCours} style={{ fontSize: "0.72rem" }}>
+      <button onClick={lancer} disabled={enCours} style={{ fontSize: "0.75rem" }}>
         {enCours ? "Recherche en cours…" : "Lancer la recherche des icônes"}
       </button>
       {erreur && <div style={{ color: "#f7768e", marginTop: "0.4rem" }}>⚠️ {erreur}</div>}
@@ -62,7 +62,7 @@ export default function ControleIconesPerksArtefact({ db }: { db: Database }) {
             {compte("introuvable")} (sur {rapport.lignes.length}) ·
             objets d'artefact repérés : {rapport.objetsArtefact} sur {rapport.objetsLus}
           </div>
-          <button onClick={telecharger} style={{ fontSize: "0.72rem", marginTop: "0.4rem" }}>
+          <button onClick={telecharger} style={{ fontSize: "0.75rem", marginTop: "0.4rem" }}>
             ⬇ Télécharger le rapport complet
           </button>
           {nbDejaTranches > 0 && (

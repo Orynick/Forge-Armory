@@ -48,10 +48,10 @@ export default function ControleAntiChampionExotiques({ db }: { db: Database }) 
   return (
     <div style={{ marginTop: "0.5rem", padding: "0.5rem 0.75rem", border: "1px dashed #3a3f4b", borderRadius: 6, fontSize: "0.75rem" }}>
       <strong>🔍 Diagnostic (dev) : anti-champion des armes exotiques</strong>
-      <div style={{ color: "#7d7a70", margin: "0.25rem 0 0.4rem" }}>
+      <div style={{ color: "#9a968a", margin: "0.25rem 0 0.4rem" }}>
         Compare la DÉDUCTION de repli de l'appli à la liste de référence ({REFERENCE_EXOTIQUES_ANTI_CHAMPION.length} armes). Lecture seule.
       </div>
-      <button onClick={lancer} disabled={enCours} style={{ fontSize: "0.72rem" }}>
+      <button onClick={lancer} disabled={enCours} style={{ fontSize: "0.75rem" }}>
         {enCours ? "Contrôle en cours…" : "Lancer le contrôle"}
       </button>
       {erreur && <div style={{ color: "#f7768e", marginTop: "0.4rem" }}>⚠️ {erreur}</div>}
@@ -63,7 +63,7 @@ export default function ControleAntiChampionExotiques({ db }: { db: Database }) 
             absents du Manifest : {compte("absent-du-manifest")} · exotiques hors liste : {rapport.horsListe.length} · autres définitions de même nom :{" "}
             {rapport.doublons?.length ?? 0}
           </div>
-          <button onClick={telecharger} style={{ fontSize: "0.72rem", marginTop: "0.4rem" }}>
+          <button onClick={telecharger} style={{ fontSize: "0.75rem", marginTop: "0.4rem" }}>
             ⬇ Télécharger le rapport complet
           </button>
         </div>

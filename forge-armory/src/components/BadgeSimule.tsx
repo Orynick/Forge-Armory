@@ -17,7 +17,7 @@ export default function BadgeSimule({ title }: Props) {
     <span
       data-badge-simule=""
       title={title ?? "Perk choisi dans la Forge : pris en compte dans le score, pas appliqué en jeu."}
-      style={{ fontSize: "0.7rem", color: "#e8c547", border: "1px solid #e8c547", borderRadius: 999, padding: "0 0.4rem", cursor: "help" }}
+      style={{ fontSize: "0.75rem", color: "#e8c547", border: "1px solid #e8c547", borderRadius: 999, padding: "0 0.4rem", cursor: "help" }}
     >
       🔨 simulé
     </span>

@@ -33,7 +33,7 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
   const [etape, setEtape] = useState<"repos" | "choix" | "confirmation" | "encours">("repos");
   const [cible, setCible] = useState<Lieu | null>(null);
   if (!piece.itemInstanceId || !piece.origine) return null;   // sans identifiant d'instance ou sans lieu connu, le transfert est impossible
-  const style = { fontSize: "0.7rem", padding: "0.1rem 0.4rem", flexShrink: 0 } as const;
+  const style = { fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 } as const;
 
   if (piece.equipe) {
     return (

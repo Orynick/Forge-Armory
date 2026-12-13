@@ -205,7 +205,7 @@ export default function VueCarriere({ membership, profil }: Props) {
         {/* FR : ⚠️ CHANGÉ (22/10/2026, « Toutes les stats ») - TOUTES les stats retournées par l'API, dans l'ordre de la réponse (known = libellé FR, sinon statId brut) ; le nombre affiché est celui de la réponse. / EN: ALL the stats returned by the API, in response order. */}
         {donnees && donnees.stats.length > 0 ? (
           <>
-            <p style={{ margin: "0 0 0.4rem", fontSize: "0.75rem", color: "#7d7a70" }}>
+            <p style={{ margin: "0 0 0.4rem", fontSize: "0.75rem", color: "#9a968a" }}>
               {donnees.stats.length} statistique{donnees.stats.length > 1 ? "s" : ""} — filtre « Carrière » (toutes périodes confondues)
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "0.15rem 1rem" }}>

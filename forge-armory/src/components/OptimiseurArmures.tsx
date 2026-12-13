@@ -118,7 +118,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
           ))}
         </div>
         <label style={{ display: "flex", gap: 6, alignItems: "center" }} title="Les objets de classe exotiques ne sont permis qu'avec une doctrine prismatique équipée.">
-          <input type="checkbox" data-prismatique="" checked={prismatique} onChange={(e) => { setPrefs((p) => ({ ...p, prismatique: e.target.checked })); setResultat(null); }} /> Doctrine prismatique équipée
+          <input style={{ minWidth: "1.5rem", minHeight: "1.5rem" }} type="checkbox" data-prismatique="" checked={prismatique} onChange={(e) => { setPrefs((p) => ({ ...p, prismatique: e.target.checked })); setResultat(null); }} /> Doctrine prismatique équipée
         </label>
         <div role="group" aria-label="Armure exotique" style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <span style={{ color: "#9a968a" }}>Armure exotique</span>
@@ -128,9 +128,9 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
         </div>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }} title="Énergie à garder libre dans chaque pièce, pour d'autres mods.">
           <span style={{ color: "#9a968a" }}>Énergie libre par pièce</span>
-          <button type="button" aria-label="Diminuer l'énergie à garder libre" data-energie-moins="" onClick={() => { setPrefs((p) => ({ ...p, energieLibre: Math.max(0, p.energieLibre - 1) })); setResultat(null); }} style={{ ...bouton, padding: "0.2rem 0.6rem" }}>−</button>
+          <button type="button" aria-label="Diminuer l'énergie à garder libre" data-energie-moins="" onClick={() => { setPrefs((p) => ({ ...p, energieLibre: Math.max(0, p.energieLibre - 1) })); setResultat(null); }} style={{ ...bouton, padding: "0.2rem 0.6rem", minHeight: "1.5rem" }}>   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */−</button>
           <span data-energie-libre="" style={{ minWidth: 18, textAlign: "center" }}>{prefs.energieLibre}</span>
-          <button type="button" aria-label="Augmenter l'énergie à garder libre" data-energie-plus="" onClick={() => { setPrefs((p) => ({ ...p, energieLibre: Math.min(11, p.energieLibre + 1) })); setResultat(null); }} style={{ ...bouton, padding: "0.2rem 0.6rem" }}>+</button>
+          <button type="button" aria-label="Augmenter l'énergie à garder libre" data-energie-plus="" onClick={() => { setPrefs((p) => ({ ...p, energieLibre: Math.min(11, p.energieLibre + 1) })); setResultat(null); }} style={{ ...bouton, padding: "0.2rem 0.6rem", minHeight: "1.5rem" }}>   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */+</button>
         </div>
       </div>
 
@@ -142,10 +142,10 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
             <div key={k} data-objectif={k} style={{ ...carte, padding: "0.6rem 0.75rem", display: "flex", flexDirection: "column", gap: 6 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                 <span style={{ color: COULEURS[k], fontSize: "0.82rem" }}>{LIBELLES_STAT[k]}</span>
-                <span data-actuel={k} style={{ fontSize: "0.72rem", color: "#9a968a" }}>actuel {equipees.length > 0 ? actuel.totaux[k] : "—"}</span>
+                <span data-actuel={k} style={{ fontSize: "0.75rem", color: "#9a968a" }}>actuel {equipees.length > 0 ? actuel.totaux[k] : "—"}</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: "0.72rem", color: "#9a968a" }}>objectif</span>
+                <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>objectif</span>
                 <span style={{ display: "inline-flex", alignItems: "center", border: "1px solid #3a3f4b", borderRadius: 6, overflow: "hidden", background: "#12151c" }}>
                   <button type="button" aria-label={`Diminuer l'objectif ${LIBELLES_STAT[k]}`} data-moins={k} onClick={() => regler(k, -5)} style={{ width: 24, height: 24, border: 0, background: "transparent", color: "#e8e6df", cursor: "pointer" }}>−</button>
                   <input type="number" inputMode="numeric" min={0} max={400} step={5} aria-label={`Objectif ${LIBELLES_STAT[k]}`} data-cible={k} placeholder="—" value={c === undefined ? "" : c} onChange={(e) => fixer(k, e.target.value)} style={{ width: 46, textAlign: "center", fontSize: "0.8rem", border: 0, borderLeft: "1px solid #2a2e38", borderRight: "1px solid #2a2e38", background: "transparent", color: c === undefined ? "#7d7a70" : "#e8e6df", MozAppearance: "textfield" }} />
@@ -175,7 +175,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
         <div data-resultat="" style={{ display: "flex", flexDirection: "column", gap: "0.8rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", fontSize: "0.78rem", color: "#9a968a" }}>
             <span data-bilan="">{LIBELLE_CLASSE[calcule?.classe ?? classe] ?? classe} · doctrine prismatique {calcule?.prismatique ? "équipée" : "non équipée"} · {resultat.nbCandidats} pièce{resultat.nbCandidats > 1 ? "s" : ""} étudiée{resultat.nbCandidats > 1 ? "s" : ""}{resultat.ecartees.length > 0 ? `, ${resultat.ecartees.length} écartée${resultat.ecartees.length > 1 ? "s" : ""}` : ""}{!resultat.exact && (resultat.solutions[0]?.manque ?? 0) > 0 ? " · résultat approché (calcul limité dans le temps)" : ""}</span>
-            {resultat.ecartees.length > 0 && <button type="button" data-voir-ecartees="" onClick={() => setVoirEcartees((v) => !v)} style={{ ...bouton, padding: "0.15rem 0.6rem", fontSize: "0.74rem" }}>{voirEcartees ? "Masquer" : "Voir pourquoi"}</button>}
+            {resultat.ecartees.length > 0 && <button type="button" data-voir-ecartees="" onClick={() => setVoirEcartees((v) => !v)} style={{ ...bouton, padding: "0.15rem 0.6rem", fontSize: "0.75rem" }}>{voirEcartees ? "Masquer" : "Voir pourquoi"}</button>}
           </div>
           {voirEcartees && (
             <ul data-ecartees="" style={{ ...carte, margin: 0, listStyle: "none", fontSize: "0.76rem", color: "#b7b3a8", display: "flex", flexDirection: "column", gap: 3, maxHeight: 220, overflow: "auto" }}>
@@ -193,9 +193,9 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                 {resultat.solutions.map((s, i) => (
                   <button key={i} type="button" role="tab" data-onglet={i} aria-selected={onglet === i} onClick={() => setOnglet(i)} style={{ padding: "0.55rem 0.9rem", border: `1px solid ${onglet === i ? "#3a3f4b" : "transparent"}`, borderBottom: 0, borderRadius: "10px 10px 0 0", background: onglet === i ? "#161922" : "#0d0f14", color: "#e8e6df", fontSize: "0.82rem", display: "flex", gap: 8, alignItems: "center", marginBottom: -1, cursor: "pointer" }}>
                     <strong style={{ fontWeight: 600 }}>Solution {i + 1}</strong>
-                    <span style={{ fontSize: "0.72rem", padding: "1px 8px", borderRadius: 999, border: `1px solid ${s.manque === 0 ? "#4f8f5f" : "#8f6a4f"}`, background: s.manque === 0 ? "#14251a" : "#2a1f16", color: s.manque === 0 ? "#9fe0ae" : "#e8b894" }}>{s.manque === 0 ? "Objectifs atteints" : `Manque ${s.manque}`}</span>
-                    <span style={{ fontSize: "0.72rem", color: "#9a968a" }}>{s.modifs} modification{s.modifs > 1 ? "s" : ""}</span>
-                    {solutionSimulee(simulations, s) && <span data-onglet-simulee={i} style={{ fontSize: "0.7rem", color: "#e8c547", border: "1px solid #e8c547", borderRadius: 999, padding: "0 0.4rem" }}>simulée</span>}
+                    <span style={{ fontSize: "0.75rem", padding: "1px 8px", borderRadius: 999, border: `1px solid ${s.manque === 0 ? "#4f8f5f" : "#8f6a4f"}`, background: s.manque === 0 ? "#14251a" : "#2a1f16", color: s.manque === 0 ? "#9fe0ae" : "#e8b894" }}>{s.manque === 0 ? "Objectifs atteints" : `Manque ${s.manque}`}</span>
+                    <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{s.modifs} modification{s.modifs > 1 ? "s" : ""}</span>
+                    {solutionSimulee(simulations, s) && <span data-onglet-simulee={i} style={{ fontSize: "0.75rem", color: "#e8c547", border: "1px solid #e8c547", borderRadius: 999, padding: "0 0.4rem" }}>simulée</span>}
                   </button>
                 ))}
               </div>
@@ -210,7 +210,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                       <div key={k} data-stat-solution={k} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, fontSize: "0.8rem" }}>
                           <span style={{ color: COULEURS[k], minWidth: 58 }}>{LIBELLES_STAT[k]}</span>
-                          {equipees.length > 0 && <span style={{ color: "#9a968a", fontSize: "0.72rem" }}>{actuel.totaux[k]} → {v} ({signe(d)})</span>}
+                          {equipees.length > 0 && <span style={{ color: "#9a968a", fontSize: "0.75rem" }}>{actuel.totaux[k]} → {v} ({signe(d)})</span>}
                           <span data-etat={k} style={{ color: c === undefined ? "#7d7a70" : atteinte ? "#7fd88f" : "#e0a080", minWidth: 86, textAlign: "right" }}><strong style={{ fontWeight: 600 }}>{v}</strong> {c === undefined ? "non ciblée" : atteinte ? "atteinte" : `manque ${c - v}`}</span>
                         </div>
                         <div aria-hidden="true" style={{ position: "relative", height: 7, borderRadius: 4, background: "#232733" }}>
@@ -220,13 +220,13 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                       </div>
                     );
                   })}
-                  <span style={{ fontSize: "0.72rem", color: "#9a968a", borderTop: "1px solid #2a2e38", paddingTop: 8 }}>Trait blanc : l'objectif. Paliers du jeu : {ORDRE_STATS.filter((k) => cibleCalc[k] !== undefined).map((k) => `${LIBELLES_STAT[k]} T${Math.min(10, Math.floor(Math.max(0, solution.totaux[k]) / 10))}`).join(", ") || "—"}.</span>
+                  <span style={{ fontSize: "0.75rem", color: "#9a968a", borderTop: "1px solid #2a2e38", paddingTop: 8 }}>Trait blanc : l'objectif. Paliers du jeu : {ORDRE_STATS.filter((k) => cibleCalc[k] !== undefined).map((k) => `${LIBELLES_STAT[k]} T${Math.min(10, Math.floor(Math.max(0, solution.totaux[k]) / 10))}`).join(", ") || "—"}.</span>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <button type="button" data-simuler="" onClick={() => db && mettreAJourSimulations((s) => simulerSolution(s, db, solution))} disabled={!db || simulee} style={{ ...boutonPrincipal, padding: "0.55rem 0.8rem", opacity: simulee ? 0.6 : 1 }}>{simulee ? "Solution simulée" : "Simuler cette solution"}</button>
-                    {solution.modifs === 0 && <span data-aucune-modification="" style={{ fontSize: "0.74rem", color: "#9fe0ae" }}>Cette solution ne demande aucun changement de mod : seules les pièces changent.</span>}
+                    {solution.modifs === 0 && <span data-aucune-modification="" style={{ fontSize: "0.75rem", color: "#9fe0ae" }}>Cette solution ne demande aucun changement de mod : seules les pièces changent.</span>}
                     {aSimulation && <button type="button" data-annuler="" onClick={() => mettreAJourSimulations((s) => annulerSolution(s, solution))} style={bouton}>Annuler la simulation de ces pièces</button>}
                     {onAjouterAuBuild && <button type="button" data-ajouter-build="" onClick={() => { solution.pieces.forEach(({ piece }) => onAjouterAuBuild(piece)); setAjoutees(solution.pieces.length); }} style={bouton}>Ajouter ces pièces à Mon Build</button>}
-                    {ajoutees !== null && <span data-ajoutees={ajoutees} style={{ fontSize: "0.74rem", color: "#9fe0ae" }}>{ajoutees} pièce{ajoutees > 1 ? "s" : ""} ajoutée{ajoutees > 1 ? "s" : ""} à Mon Build : le score en tient compte{simulee ? " (avec les mods simulés)" : ""}.</span>}
+                    {ajoutees !== null && <span data-ajoutees={ajoutees} style={{ fontSize: "0.75rem", color: "#9fe0ae" }}>{ajoutees} pièce{ajoutees > 1 ? "s" : ""} ajoutée{ajoutees > 1 ? "s" : ""} à Mon Build : le score en tient compte{simulee ? " (avec les mods simulés)" : ""}.</span>}
                   </div>
                 </div>
 
@@ -234,7 +234,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                 <div data-pieces-solution="" style={{ ...carte, display: "flex", flexDirection: "column", gap: 2 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, paddingBottom: 6 }}>
                     <strong style={{ fontSize: "0.9rem" }}>Les {solution.pieces.length} pièces et leurs réglages</strong>
-                    <span style={{ fontSize: "0.72rem", color: "#9a968a" }}>en bleu : ce qui change par rapport à ce que vous portez</span>
+                    <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>en bleu : ce qui change par rapport à ce que vous portez</span>
                   </div>
                   {solution.pieces.map(({ piece, option }, i) => {
                     const d = details[i]; const analyse = d?.analyse; const plus = d?.plus ?? null;
@@ -244,26 +244,26 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                         <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                             <strong data-nom-piece="" style={{ fontSize: "0.82rem", fontWeight: 600 }}>{piece.nom}</strong>
-                            <span data-lieu="" style={{ fontSize: "0.68rem", padding: "1px 8px", borderRadius: 999, border: "1px solid #3a3f4b", color: "#b7b3a8" }}>{piece.equipe ? "portée" : piece.origine === "coffre" ? "Coffre" : "sur un personnage"}</span>
-                            {piece.isExotic && <span style={{ fontSize: "0.68rem", padding: "1px 8px", borderRadius: 999, border: "1px solid #c9a227", color: "#e8c547" }}>exotique</span>}
+                            <span data-lieu="" style={{ fontSize: "0.75rem", padding: "1px 8px", borderRadius: 999, border: "1px solid #3a3f4b", color: "#b7b3a8" }}>{piece.equipe ? "portée" : piece.origine === "coffre" ? "Coffre" : "sur un personnage"}</span>
+                            {piece.isExotic && <span style={{ fontSize: "0.75rem", padding: "1px 8px", borderRadius: 999, border: "1px solid #c9a227", color: "#e8c547" }}>exotique</span>}
                           </div>
-                          <span style={{ fontSize: "0.74rem", color: "#9a968a" }}>{analyse?.archetype ?? "archétype non lu"}{analyse?.tertiaire ? ` · tertiaire ${LIBELLES_STAT[analyse.tertiaire]}` : ""}</span>
-                          <span data-stats-piece="" style={{ fontSize: "0.72rem", color: "#b7b3a8", lineHeight: 1.5 }}>{ORDRE_STATS.map((k) => `${LIBELLES_STAT[k]} ${option.stats[k]}`).join(" · ")}</span>
+                          <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{analyse?.archetype ?? "archétype non lu"}{analyse?.tertiaire ? ` · tertiaire ${LIBELLES_STAT[analyse.tertiaire]}` : ""}</span>
+                          <span data-stats-piece="" style={{ fontSize: "0.75rem", color: "#b7b3a8", lineHeight: 1.5 }}>{ORDRE_STATS.map((k) => `${LIBELLES_STAT[k]} ${option.stats[k]}`).join(" · ")}</span>
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                          <span style={{ fontSize: "0.68rem", color: "#9a968a" }}>Mod de statistique</span>
+                          <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Mod de statistique</span>
                           <span data-mod="" style={{ fontSize: "0.8rem", color: option.statistiqueChange ? "#7aa2f7" : "#e8e6df" }}>{option.statistique}</span>
-                          {option.statistiqueChange && <span data-mod-avant="" style={{ fontSize: "0.72rem", color: "#7d7a70" }}>avant : {option.statistiqueAvant}</span>}
+                          {option.statistiqueChange && <span data-mod-avant="" style={{ fontSize: "0.75rem", color: "#9a968a" }}>avant : {option.statistiqueAvant}</span>}
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                          <span style={{ fontSize: "0.68rem", color: "#9a968a" }}>Ajustement</span>
+                          <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Ajustement</span>
                           <span data-ajustement="" style={{ fontSize: "0.8rem", color: option.ajustementChange ? "#7aa2f7" : "#e8e6df" }}>{plus && <span style={{ color: "#7fd88f" }}>⇅ </span>}{option.ajustement}</span>
-                          {option.ajustementChange && <span data-ajustement-avant="" style={{ fontSize: "0.72rem", color: "#7d7a70" }}>avant : {option.ajustementAvant}</span>}
+                          {option.ajustementChange && <span data-ajustement-avant="" style={{ fontSize: "0.75rem", color: "#9a968a" }}>avant : {option.ajustementAvant}</span>}
                         </div>
                       </div>
                     );
                   })}
-                  <span style={{ fontSize: "0.72rem", color: "#9a968a", borderTop: "1px solid #232733", paddingTop: 8 }}>Énergie : chaque pièce tient dans sa capacité{prefs.energieLibre > 0 ? ` et garde ${prefs.energieLibre} d'énergie libre` : ""}. Les autres mods (Source de Super, Siphon…) ne sont pas touchés.</span>
+                  <span style={{ fontSize: "0.75rem", color: "#9a968a", borderTop: "1px solid #232733", paddingTop: 8 }}>Énergie : chaque pièce tient dans sa capacité{prefs.energieLibre > 0 ? ` et garde ${prefs.energieLibre} d'énergie libre` : ""}. Les autres mods (Source de Super, Siphon…) ne sont pas touchés.</span>
                 </div>
               </div>
               {/* plan « à faire en jeu » */}
@@ -278,11 +278,11 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                     {plan.length === 0 && <span data-plan-vide="" style={{ fontSize: "0.82rem", color: "#9fe0ae" }}>Rien à faire : ces pièces sont déjà portées par votre personnage, avec les bons mods.</span>}
                     {plan.map((e, i) => (
                       <label key={`${onglet}-${i}`} data-plan-etape={e.genre} style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "0.6rem 0", borderTop: "1px solid #232733", cursor: "pointer" }}>
-                        <input type="checkbox" checked={!!coches[`${onglet}-${i}`]} onChange={(ev) => setCoches((c) => ({ ...c, [`${onglet}-${i}`]: ev.target.checked }))} style={{ marginTop: 3 }} />
+                        <input type="checkbox" checked={!!coches[`${onglet}-${i}`]} onChange={(ev) => setCoches((c) => ({ ...c, [`${onglet}-${i}`]: ev.target.checked }))} style={{ minWidth: "1.5rem", minHeight: "1.5rem",   marginTop: 3 }} />
                         <span style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1 }}>
                           <span style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                             <strong style={{ fontSize: "0.82rem", fontWeight: 600, textDecoration: coches[`${onglet}-${i}`] ? "line-through" : "none", opacity: coches[`${onglet}-${i}`] ? 0.6 : 1 }}>{e.titre}</strong>
-                            <span style={{ fontSize: "0.7rem", color: e.genre === "mod" ? "#7aa2f7" : e.genre === "equipement" ? "#7fd88f" : "#9a968a", whiteSpace: "nowrap" }}>{e.genre === "transfert" ? "transfert" : e.genre === "equipement" ? "équipement" : "mod"}</span>
+                            <span style={{ fontSize: "0.75rem", color: e.genre === "mod" ? "#7aa2f7" : e.genre === "equipement" ? "#7fd88f" : "#9a968a", whiteSpace: "nowrap" }}>{e.genre === "transfert" ? "transfert" : e.genre === "equipement" ? "équipement" : "mod"}</span>
                           </span>
                           <span style={{ fontSize: "0.76rem", color: "#9a968a" }}>{e.detail}</span>
                         </span>
@@ -291,8 +291,8 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                     {plan.length > 0 && (
                       <div style={{ display: "flex", gap: 10, alignItems: "center", paddingTop: 8, borderTop: "1px solid #232733" }}>
                         <button type="button" data-copier-plan="" onClick={() => { const t = planEnTexte(plan); (navigator.clipboard?.writeText(t) ?? Promise.reject(new Error("indisponible"))).then(() => setCopie("ok"), () => setCopie("echec")); }} style={bouton}>Copier la liste</button>
-                        {copie === "ok" && <span data-copie="ok" style={{ fontSize: "0.74rem", color: "#9fe0ae" }}>Liste copiée.</span>}
-                        {copie === "echec" && <span data-copie="echec" style={{ fontSize: "0.74rem", color: "#e0c080" }}>Copie impossible ici : sélectionnez le texte du plan à la main.</span>}
+                        {copie === "ok" && <span data-copie="ok" style={{ fontSize: "0.75rem", color: "#9fe0ae" }}>Liste copiée.</span>}
+                        {copie === "echec" && <span data-copie="echec" style={{ fontSize: "0.75rem", color: "#e0c080" }}>Copie impossible ici : sélectionnez le texte du plan à la main.</span>}
                       </div>
                     )}
                   </>
@@ -304,23 +304,23 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                 <div data-a-chasser="" style={{ ...carte, display: "flex", flexDirection: "column", gap: 4 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
                     <strong style={{ fontSize: "0.9rem" }}>À chasser</strong>
-                    <span style={{ fontSize: "0.72rem", color: "#9a968a" }}>classé par manque restant, une pièce de la meilleure solution remplacée à la fois</span>
+                    <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>classé par manque restant, une pièce de la meilleure solution remplacée à la fois</span>
                   </div>
                   <span style={{ fontSize: "0.76rem", color: "#9a968a", paddingBottom: 6 }}>On vous indique le type d'armure à viser, pas une pièce précise : n'importe quelle armure de ce profil convient. Estimation pour une pièce de palier 5 maîtrisée, avec un mod +10 et sans ajustement ; les exotiques ne sont pas proposées.</span>
                   {aChasser.length === 0 && <span data-chasser-vide="" style={{ fontSize: "0.82rem", color: "#e0c080" }}>Remplacer une seule pièce par une meilleure armure ne rapprocherait pas davantage de vos objectifs.</span>}
                   {aChasser.map((c, i) => (
                     <div key={`${c.slot}-${c.archetype}-${c.tertiaire}`} data-chasse={i} style={{ display: "grid", gridTemplateColumns: "28px 100px minmax(0, 1.1fr) minmax(0, 1fr) 110px", gap: 10, padding: "0.6rem 0", borderTop: "1px solid #232733", alignItems: "center" }}>
-                      <span style={{ width: 22, height: 22, borderRadius: "50%", background: "#232733", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.72rem", fontWeight: 600 }}>{i + 1}</span>
+                      <span style={{ width: 22, height: 22, borderRadius: "50%", background: "#232733", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.75rem", fontWeight: 600 }}>{i + 1}</span>
                       <span style={{ fontSize: "0.8rem" }}>{LIBELLE_SLOT[c.slot] ?? c.slot}</span>
                       <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         <strong data-chasse-archetype="" style={{ fontSize: "0.82rem", fontWeight: 600 }}>{c.archetype}</strong>
-                        <span style={{ fontSize: "0.72rem", color: "#9a968a" }}>primaire {LIBELLES_STAT[c.primaire]} 30 · secondaire {LIBELLES_STAT[c.secondaire]} 25</span>
+                        <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>primaire {LIBELLES_STAT[c.primaire]} 30 · secondaire {LIBELLES_STAT[c.secondaire]} 25</span>
                       </span>
                       <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         <span data-chasse-tertiaire="" style={{ fontSize: "0.82rem", color: COULEURS[c.tertiaire] }}>tertiaire {LIBELLES_STAT[c.tertiaire]}</span>
-                        <span style={{ fontSize: "0.72rem", color: "#9a968a" }}>remplace : {c.remplace}</span>
+                        <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>remplace : {c.remplace}</span>
                       </span>
-                      <span data-chasse-apres="" style={{ fontSize: "0.8rem", textAlign: "right", color: c.manqueApres === 0 ? "#7fd88f" : "#e8b894" }}>{c.manqueApres === 0 ? "objectifs atteints" : `manque ${c.manqueApres}`}<br /><span style={{ fontSize: "0.7rem", color: "#7fd88f" }}>−{c.gain}</span></span>
+                      <span data-chasse-apres="" style={{ fontSize: "0.8rem", textAlign: "right", color: c.manqueApres === 0 ? "#7fd88f" : "#e8b894" }}>{c.manqueApres === 0 ? "objectifs atteints" : `manque ${c.manqueApres}`}<br /><span style={{ fontSize: "0.75rem", color: "#7fd88f" }}>−{c.gain}</span></span>
                     </div>
                   ))}
                 </div>

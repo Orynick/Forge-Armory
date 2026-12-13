@@ -40,7 +40,7 @@ export default function ChoixPersonnageEquipement({ nomBuild, cible, onChoisir, 
             >
               {classe && <IconeClasse classe={classe} taille={22} />}
               <span>{p.classe}</span>
-              <span style={{ marginLeft: "auto", fontSize: "0.72rem", opacity: 0.72 }}>lumière {p.lumiere}</span>
+              <span style={{ marginLeft: "auto", fontSize: "0.75rem", opacity: 0.72 }}>lumière {p.lumiere}</span>
             </button>
           );
         })}

@@ -18,7 +18,7 @@ interface Props {
 export default function ExporterLoadout({ fiche, onExporterJson, onFermer }: Props) {
   return (
     <Modale titre={`Exporter « ${fiche.nom} »`} onFermer={onFermer} largeur={400} fermerSurFond>
-      <div style={{ fontSize: "0.72rem", color: "#b7b3a8", marginBottom: "0.7rem" }}>Choisissez comment partager ce build :</div>
+      <div style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.7rem" }}>Choisissez comment partager ce build :</div>
       <BarrePartage fiche={fiche} onExporterJson={onExporterJson} disposition="liste" />
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "0.9rem" }}>
         <button onClick={onFermer} style={{ fontSize: "0.78rem" }}>

@@ -1,15 +1,15 @@
-// FR : Menu déroulant AVEC ICÔNES, pour remplacer un <select> natif là où
+// FR : Menu déroulant AVEC ICÔNES, pour remplacer un <select style={{ minHeight: "1.5rem" }} > natif là où
 // une icône par option a du sens (type d'arme, type d'armure, artefact...).
 //
 // Pourquoi ce composant existe : un <option> HTML ne peut afficher QUE du
 // texte, jamais d'image ni de couleur - limite du navigateur, pas un choix
 // de conception (voir TODO.md). Ce menu reproduit le comportement d'un
-// <select> (un bouton fermé, un clic ouvre la liste, un choix la referme)
+// <select style={{ minHeight: "1.5rem" }} > (un bouton fermé, un clic ouvre la liste, un choix la referme)
 // avec du HTML normal pour chaque ligne, donc libre d'y mettre une icône.
 //
-// EN: Dropdown WITH ICONS, replacing a native <select> where a per-option
+// EN: Dropdown WITH ICONS, replacing a native <select style={{ minHeight: "1.5rem" }} > where a per-option
 // icon makes sense. A native <option> can only show plain text - a browser
-// limitation, not a design choice. This reproduces <select>'s behaviour with
+// limitation, not a design choice. This reproduces <select style={{ minHeight: "1.5rem" }} >'s behaviour with
 // normal HTML per row, free to include an icon.
 
 import { useEffect, useRef, useState, ReactNode } from "react";
@@ -45,7 +45,7 @@ export default function MenuDerouantIcone({ valeur, options, onChanger, largeur 
   const ref = useRef<HTMLDivElement>(null);
   const optionActuelle = options.find((o) => o.valeur === valeur);
 
-  // FR : ferme le menu au clic en dehors - comportement attendu d'un <select>.
+  // FR : ferme le menu au clic en dehors - comportement attendu d'un <select style={{ minHeight: "1.5rem" }} >.
   useEffect(() => {
     function fermerSiDehors(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOuvert(false);
@@ -78,7 +78,7 @@ export default function MenuDerouantIcone({ valeur, options, onChanger, largeur 
           {optionActuelle?.libelle ?? placeholder ?? "—"}
         </span>
         {optionActuelle?.iconeApres && optionActuelle.icone}
-        <span style={{ color: "#7d7a70", fontSize: "0.7rem" }}>{ouvert ? "▲" : "▼"}</span>
+        <span style={{ color: "#9a968a", fontSize: "0.75rem" }}>{ouvert ? "▲" : "▼"}</span>
       </button>
 
       {ouvert && (

@@ -113,13 +113,13 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
         <div style={{ fontSize: "0.8rem" }}>
           {lignes.filter((l) => l.valeur).map((l) => (
             <div key={l.libelle} style={{ display: "flex", gap: "0.5rem", marginBottom: "0.2rem" }}>
-              <span style={{ color: "#7d7a70", minWidth: "130px" }}>{l.libelle}</span>
+              <span style={{ color: "#9a968a", minWidth: "130px" }}>{l.libelle}</span>
               <span>{l.valeur}</span>
             </div>
           ))}
           {aspects.length > 0 && (
             <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.2rem" }}>
-              <span style={{ color: "#7d7a70", minWidth: "130px" }}>Aspects</span>
+              <span style={{ color: "#9a968a", minWidth: "130px" }}>Aspects</span>
               <span>
                 {aspects.map((a) => (
                   <div key={a}>{a}</div>
@@ -129,7 +129,7 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
           )}
           {fragments.length > 0 && (
             <div style={{ display: "flex", gap: "0.5rem" }}>
-              <span style={{ color: "#7d7a70", minWidth: "130px" }}>Fragments</span>
+              <span style={{ color: "#9a968a", minWidth: "130px" }}>Fragments</span>
               <span>
                 {fragments.map((f) => (
                   <div key={f}>{f}</div>
@@ -142,7 +142,7 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
             !db && doctrineAConfigurer(subclass) ? (
               <MessagePrerequis manifestManquant quoi="afficher les noms de la Doctrine de ce build" style={{ margin: 0 }} />
             ) : (
-              <p style={{ color: "#7d7a70", margin: 0 }}>
+            <p style={{ color: "#9a968a", margin: 0 }}>
                 Ce build ne contient aucune configuration de Doctrine enregistrée.
               </p>
             )

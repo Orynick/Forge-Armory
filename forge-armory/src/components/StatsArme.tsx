@@ -152,13 +152,13 @@ export default function StatsArme({ db, piece, simulation }: Props) {
     const affichee = simule ?? s.valeur;
     return (
       <div key={s.statHash} data-stat-arme={s.statHash} data-approximatif={approximatif ? "1" : ""} style={{ marginBottom: "3px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.4rem", fontSize: "0.72rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.4rem", fontSize: "0.75rem" }}>
           <span style={{ color: "#b7b3a8" }}>{s.nom}</span>
           <span data-valeur-stat-arme={s.statHash}>
             {simule !== undefined && delta !== 0 ? (
               <>
-                <span data-valeur-reelle={s.statHash} style={{ color: "#7d7a70" }}>{reel}</span>
-                <span style={{ margin: "0 0.2rem", color: "#7d7a70" }}>→</span>
+                <span data-valeur-reelle={s.statHash} style={{ color: "#9a968a" }}>{reel}</span>
+                <span style={{ margin: "0 0.2rem", color: "#9a968a" }}>→</span>
                 <span data-valeur-simulee={s.statHash}>{simule}</span>
                 <span data-delta-stat-arme={s.statHash} title="Écart apporté par la simulation (bonus conditionnels non comptés)" style={{ marginLeft: 4, color: delta > 0 ? "#7fd88f" : "#e0a080" }}>
                   {delta > 0 ? "+" : "−"}{Math.abs(delta)}
@@ -182,13 +182,13 @@ export default function StatsArme({ db, piece, simulation }: Props) {
   // EN: CHANGED - the block is a native collapsible <details>/<summary>, COLLAPSED by default.
   return (
     <details data-bloc-stats-arme="" {...(indisponibles ? { "data-indisponibles": "1" as const } : {})} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem 0.6rem", marginBottom: "0.6rem" }}>
-      <summary data-titre-stats-arme="" style={{ cursor: "pointer", fontSize: "0.7rem", color: "#7d7a70", margin: "0 0 0.25rem" }}>Statistiques</summary>
+      <summary data-titre-stats-arme="" style={{ cursor: "pointer", fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.25rem" }}>Statistiques</summary>
       {indisponibles ? (
-        <p data-stats-arme-indisponibles="" style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Statistiques non disponibles pour cet exemplaire.</p>
+        <p data-stats-arme-indisponibles="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Statistiques non disponibles pour cet exemplaire.</p>
       ) : (
         <>
           {gauche.length === 0 && droite.length === 0 ? (
-            <p data-stats-toutes-zero="" style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Toutes les statistiques de cet exemplaire sont à zéro.</p>
+            <p data-stats-toutes-zero="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Toutes les statistiques de cet exemplaire sont à zéro.</p>
           ) : (
             // FR : ⚠️ AJOUT (02/12/2026) : tableau en deux parties — GAUCHE : les 5 lignes canon UNIQUEMENT (impact/rayon de souffle, portée/vélocité/vitesse de coup/précision, stabilité/résistance de la garde, maniement/endurance de la garde/vitesse de charge/persistance, rechargement/vitesse de charge) ; DROITE : toutes les autres stats, une par ligne, SANS TITRE — ⚠️ CHANGÉ (02/12/2026, retour utilisateur) : plus de « Statistiques cachées », car certaines de ces stats SONT affichées en jeu ; la répartition gauche/droite est plus ou moins arbitraire.
             <div data-tableau-stats-arme="" style={{ display: "flex", gap: "1.2rem", alignItems: "flex-start" }}>
@@ -198,7 +198,7 @@ export default function StatsArme({ db, piece, simulation }: Props) {
           )}
           {/* ⚠️ LOT 2 : la mention sous le bloc quand une simulation est active — seuls comptent l'arme de base, le canon/viseur, le chargeur, les perks à bonus permanent, la pièce maîtresse et le mod ; les bonus CONDITIONNELS (ex. Frénésie) ne modifient aucune barre. */}
           {simActive && (
-            <p data-note-conditionnels="" style={{ fontSize: "0.62rem", color: "#7d7a70", margin: "0.35rem 0 0" }}>
+            <p data-note-conditionnels="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.35rem 0 0" }}>
               Simulation : canon, viseur, chargeur, perks à bonus permanent, pièce maîtresse et mod comptés ; les bonus conditionnels (ex. Frénésie) ne le sont pas. « ≈ » = le calcul de l'appli diffère du jeu sur cette stat : les vraies valeurs sont affichées.
             </p>
           )}
