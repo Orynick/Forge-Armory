@@ -40,9 +40,17 @@ try:
             charge = q.locator("[data-arme-possedee]").count() > 0
         except Exception:
             charge = False
-        if not charge:  # repli : clic sur « Se connecter » (A3) puis chargement auto (A4)
+        if not charge:  # repli : connexion (A3) + manifest (A3) puis chargement auto de l'inventaire (A4)
             try:
                 q.locator('[data-prerequis-action="se-connecter"]').first.click(timeout=3000)
+            except Exception:
+                pass
+            try:
+                q.locator('[data-prerequis-action="charger-manifest"]').first.click(timeout=3000)
+                q.wait_for_timeout(2500)
+            except Exception:
+                pass
+            try:
                 q.wait_for_selector("[data-arme-possedee]", timeout=10000)
                 charge = q.locator("[data-arme-possedee]").count() > 0
             except Exception:
