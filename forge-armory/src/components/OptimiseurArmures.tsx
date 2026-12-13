@@ -128,9 +128,9 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
         </div>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }} title="Énergie à garder libre dans chaque pièce, pour d'autres mods.">
           <span style={{ color: "#9a968a" }}>Énergie libre par pièce</span>
-          <button type="button" aria-label="Diminuer l'énergie à garder libre" data-energie-moins="" onClick={() => { setPrefs((p) => ({ ...p, energieLibre: Math.max(0, p.energieLibre - 1) })); setResultat(null); }} style={{ ...bouton, padding: "0.2rem 0.6rem", minHeight: "1.5rem" }}>   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */−</button>
+          <button type="button" aria-label="Diminuer l'énergie à garder libre" data-energie-moins="" onClick={() => { setPrefs((p) => ({ ...p, energieLibre: Math.max(0, p.energieLibre - 1) })); setResultat(null); }} style={{ ...bouton, padding: "0.2rem 0.6rem", minHeight: "1.5rem" }}>{/* */}−</button>
           <span data-energie-libre="" style={{ minWidth: 18, textAlign: "center" }}>{prefs.energieLibre}</span>
-          <button type="button" aria-label="Augmenter l'énergie à garder libre" data-energie-plus="" onClick={() => { setPrefs((p) => ({ ...p, energieLibre: Math.min(11, p.energieLibre + 1) })); setResultat(null); }} style={{ ...bouton, padding: "0.2rem 0.6rem", minHeight: "1.5rem" }}>   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */+</button>
+          <button type="button" aria-label="Augmenter l'énergie à garder libre" data-energie-plus="" onClick={() => { setPrefs((p) => ({ ...p, energieLibre: Math.min(11, p.energieLibre + 1) })); setResultat(null); }} style={{ ...bouton, padding: "0.2rem 0.6rem", minHeight: "1.5rem" }}>{/* */}+</button>
         </div>
       </div>
 
