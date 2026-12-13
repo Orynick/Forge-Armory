@@ -98,7 +98,7 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
         <TitreCategorie categorie="contexte-0" />
       </h3>
 
-      <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.5rem" }}>
+      <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
         Détermine le poids de chaque pilier dans le score global, et la pondération de chaque
         statistique au Pilier 5.
       </p>
@@ -146,7 +146,7 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
           <select
             value={ponderations.actif ?? ""}
             onChange={(e) => appliquer(activerPonderation(ponderations, e.target.value || null))}
-            style={{ fontSize: "0.78rem" }}
+            style={{ minHeight: "1.5rem",   fontSize: "0.78rem" }}
           >
             <option value="">Automatique (selon le contexte)</option>
             {ponderations.reglages.map((r) => (
@@ -156,7 +156,7 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
             ))}
           </select>
         </label>
-        <button onClick={ouvrirEdition} style={{ fontSize: "0.75rem" }} disabled={edition !== null}>
+        <button onClick={ouvrirEdition} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}} disabled={edition !== null}>
           ✏️ Personnaliser…
         </button>
         {reglageActif && (
@@ -164,14 +164,14 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
             onClick={() => {
               if (window.confirm(`Supprimer le réglage « ${reglageActif.nom} » ?`)) appliquer(supprimerPonderation(ponderations, reglageActif.id));
             }}
-            style={{ fontSize: "0.75rem" }}
+            style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
           >
             🗑 Supprimer ce réglage
           </button>
         )}
       </div>
       {reglageActif && (
-        <p style={{ fontSize: "0.7rem", color: "#e0af68", margin: "0.4rem 0 0" }}>
+        <p style={{ fontSize: "0.75rem", color: "#e0af68", margin: "0.4rem 0 0" }}>
           Réglage « {reglageActif.nom} » actif : ses poids remplacent ceux du contexte dans le score global. Le
           contexte règle toujours la pondération des statistiques du pilier Statistiques.
         </p>
@@ -214,23 +214,21 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
             />
           </label>
           <div style={{ display: "flex", gap: "0.4rem", marginTop: "0.5rem" }}>
-            <button onClick={enregistrer} disabled={erreurEdition !== null || !edition.nom.trim()} style={{ fontSize: "0.75rem" }}>
+            <button onClick={enregistrer} disabled={erreurEdition !== null || !edition.nom.trim()} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>
               💾 Enregistrer et activer
             </button>
             <button onClick={() => { setEdition(null); setErreur(null); }} style={{ fontSize: "0.75rem" }}>
               Annuler
             </button>
           </div>
-          <p style={{ fontSize: "0.68rem", color: "#7d7a70", margin: "0.4rem 0 0" }}>
+          <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.4rem 0 0" }}>
             Un réglage portant le même nom qu'un réglage existant le remplace.
           </p>
         </div>
       )}
-      {erreur && <p style={{ fontSize: "0.72rem", color: "#f7768e", margin: "0.4rem 0 0" }}>⚠️ {erreur}</p>}
+      {erreur && <p style={{ fontSize: "0.75rem", color: "#f7768e", margin: "0.4rem 0 0" }}>⚠️ {erreur}</p>}
 
-      <p style={{ fontSize: "0.7rem", color: "#7d7a70", margin: "0.6rem 0 0" }}>
-        Détail des choix de pondération : voir la section « Comprendre le score » de NOTICE.md.
-      </p>
+      {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A2) : paragraphe « Détail des choix de pondération : … NOTICE.md » supprimé (l'explication viendra dans le menu d'aide, lot C). */}
     </div>
   );
 }

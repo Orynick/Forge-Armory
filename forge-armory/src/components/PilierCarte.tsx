@@ -16,7 +16,7 @@ import { MARQUE_SIMULE } from "../lib/scoring/marqueSimule";   // ⚠️ AJOUT (
 function avecBadges(texte: string) {
   const parties = texte.split(MARQUE_SIMULE);
   if (parties.length === 1) return texte;
-  return parties.flatMap((p, i) => (i < parties.length - 1 ? [p, " ", <span key={`b${i}`} data-badge-simule-verbe="" title="Ce verbe vient d'un perk ou d'un mod SIMULÉ dans la Forge : pris en compte dans le score, pas appliqué en jeu." style={{ fontSize: "0.7rem", color: "#e8c547", border: "1px solid #e8c547", borderRadius: 999, padding: "0 0.4rem", cursor: "help" }}>🔨 simulé</span>] : [p]));
+  return parties.flatMap((p, i) => (i < parties.length - 1 ? [p, " ", <span key={`b${i}`} data-badge-simule-verbe="" title="Ce verbe vient d'un perk ou d'un mod SIMULÉ dans la Forge : pris en compte dans le score, pas appliqué en jeu." style={{ fontSize: "0.75rem", color: "#e8c547", border: "1px solid #e8c547", borderRadius: 999, padding: "0 0.4rem", cursor: "help" }}>🔨 simulé</span>] : [p]));
 }
 
 interface Props {
@@ -78,7 +78,7 @@ export default function PilierCarte({ pilier, stats }: Props) {
       EN: ⚠️ ADDED - legend for ⛓️/🔋. Shown ONLY on this pillar, the only
       one that introduces these 2 symbols. */}
       {pilier.pilier === "verbes_element" && (
-        <p style={{ fontSize: "0.68rem", color: "#7d7a70", margin: "0 0 0.4rem" }}>
+        <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.4rem" }}>
           ⛓️ Chaîne de verbes détectée · 🔋 Énergie d'aptitude générée
         </p>
       )}

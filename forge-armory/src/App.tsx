@@ -71,7 +71,7 @@ export default function App() {
           </li>
         </ol>
         )}
-        <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>Détail technique : {(e as Error).message}</p>
+        <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>Détail technique : {(e as Error).message}</p>
       </div>
       </>
     );

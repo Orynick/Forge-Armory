@@ -33,14 +33,26 @@ interface Props {
   /** FR : ⚠️ AJOUT (29/10/2026, demande de l'utilisateur : bouton « Optimiseur » aussi dans Mon Build) - vrai quand la page principale demande d'ouvrir directement l'OPTIMISEUR (bouton de Mon Build) ; `onDemandeOptimiseurTraitee` la remet à faux. / EN: ⚠️ ADDED - true when the dashboard asks to open the optimizer directly (My Build button). */
   demandeOptimiseur?: boolean;
   onDemandeOptimiseurTraitee?: () => void;
+  /** FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - demande « Voir les simulations » de Mon Build : bascule sur la partie concernée et demande le filtre « seulement simulées ». / EN: "see simulations" request from My Build. */
+  demandeVoirSimulations?: { objet: "armes" | "armures"; demande: number };
 }
 
 /** FR : ⚠️ AJOUT (30/10/2026, retour de l'utilisateur : barre « pas cohérente ») - hauteur COMMUNE des CINQ boutons stylisés de la barre (Collection, Inventaire, Armes, Armures, Optimisation) : 2,5 rem = 40 px, le minimum de la charte ; à 2,75 rem (44 px) les cinq boutons (185 px de large chacun) ne tenaient pas sur une ligne dans le cadre de la page et « Optimisation » passait à la ligne. / EN: ⚠️ ADDED - common height of the five stylised buttons of the bar: 2.5rem = 40px (charter minimum), so they fit on one row. */
 const HAUTEUR_BOUTONS_BARRE = "clamp(2rem, calc((min(1032px, 100vw - 1.1rem) - 3rem - 5rem) / 6 * 1024 / 4316), 2.2rem)";   // FR : ⚠️f CHANGÉ (02/12/2026, retour d'aperçu : « le bouton Souhaits apparaît sur 2 lignes ») - SIX boutons de ratio uniforme 4316/1024 sur UNE ligne : la hauteur commune est calculée pour que 6 × (hauteur × 4316/1024) + espacements + séparateurs tiennent dans le cadre (formule calquée sur --hauteur-logo-titre, qui fait la même chose pour les QUATRE boutons du sélecteur principal). Plafond 2,2rem ; au-delà, la rangée enveloppe comme avant (repli naturel sur écran étroit). Règle TAILLE-DES-BOUTONS.md respectée : ON FIXE LA HAUTEUR SEULE. / EN: one row for the SIX ratio-uniform buttons; height-only, charter rule.
 
-export default function PageForge({ db, membership = null, cible = null, onRetour, onAjouterAuBuild, idsDansBuild, onLireLore, prismatiqueDuBuild = false, classeDuBuild = null, demandeOptimiseur = false, onDemandeOptimiseurTraitee }: Props) {
+export default function PageForge({ db, membership = null, cible = null, onRetour, onAjouterAuBuild, idsDansBuild, onLireLore, prismatiqueDuBuild = false, classeDuBuild = null, demandeOptimiseur = false, onDemandeOptimiseurTraitee, demandeVoirSimulations }: Props) {
   const [vue, setVue] = useState<"collection" | "inventaire" | "souhaits">("collection");   // FR : ⚠️f AJOUT (02/12/2026, TODO §29) - troisième vue « Souhaits ». / EN: third view "Souhaits".
   useEffect(() => { if (cible) setVue("inventaire"); }, [cible?.demande]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) : demande « Voir les simulations » → vue Inventaire, partie demandée, filtre « simulées » transmis aux panneaux.
+  useEffect(() => {
+    const d = demandeVoirSimulations;
+    if (d && typeof d.demande === "number" && d.demande > 0) {
+      setVue("inventaire");
+      setObjet(d.objet);
+      if (d.objet === "armures") setArmuresMontees(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché par la demande (nombre)
+  }, [demandeVoirSimulations?.demande]);
   // FR : ⚠️ AJOUT (15/10/2026, v0.4.12) - la vue Inventaire a deux parties : Armes (par défaut) et Armures. La partie Armures n'est montée qu'à sa première ouverture, puis reste montée (cachée) : son inventaire chargé est gardé quand on revient aux armes. Une arrivée depuis un bouton « Forge » (arme possédée) ramène aux armes. / EN: ⚠️ ADDED - the Inventory view has two parts, Weapons (default) and Armor; Armor mounts on first open and then stays mounted.
   const [objet, setObjet] = useState<"armes" | "armures" | "optimiseur">("armes");   // ⚠️ CHANGÉ (29/10/2026) : « optimiseur » est la TROISIÈME vue de la barre (à droite de Armes et Armures)
   const [armuresMontees, setArmuresMontees] = useState(false);
@@ -63,7 +75,7 @@ export default function PageForge({ db, membership = null, cible = null, onRetou
   return (
     <div className="pilier-carte" role="region" aria-label="Forge">
       {/* FR : ⚠️ CHANGÉ (13/10/2026, v0.4.4), demande de l'utilisateur en cours de test : le TITRE « Forge » (icône et mot) est retiré de la page : inutile ici, l'onglet « Forge » du sélecteur juste au-dessus porte déjà ce nom. La page garde son NOM pour les lecteurs d'écran (région `aria-label="Forge"`) ; la note grise (périmètre de la Forge) reste, alignée à droite. / EN: ⚠️ CHANGED - the "Forge" title (icon and word) is removed from the page (the selector tab above already says it); the region keeps its accessible name; the grey note stays. */}
-      <p data-forge-note="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#7d7a70", textAlign: "right" }}>armes et armures : consultation et simulation locale (les mods simulés alimentent le score ; rien n'est modifié en jeu)</p>
+      <p data-forge-note="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#9a968a", textAlign: "right" }}>armes et armures : consultation et simulation locale (les mods simulés alimentent le score ; rien n'est modifié en jeu)</p>
       {/* FR : ⚠️ CHANGÉ (13/10/2026, v0.4.4) - les deux onglets en texte sont remplacés par les BOUTONS STYLISÉS (demande de l'utilisateur, après la validation de la 0.4.3) : « Collection » (archive de visuels v4) et « Inventaire » (bouton au format du sélecteur, option 2). Même rôle d'onglet et mêmes noms accessibles qu'avant. / EN: ⚠️ CHANGED - the two text tabs become the stylised buttons. */}
       {/* FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - quand on arrive d'un bouton « Forge » : un retour à la vue d'origine ; elle est restée MONTÉE (cachée), donc la fenêtre Détails et tout le reste sont tels qu'on les a laissés. / EN: ⚠️ ADDED - back button when arriving from a "Forge" button; the origin view stayed mounted, so nothing is lost. */}
       {cible && onRetour && (
@@ -71,7 +83,7 @@ export default function PageForge({ db, membership = null, cible = null, onRetou
           {/* FR : ⚠️ CHANGÉ (30/10/2026, archive « boutons-action-final ») - « Retour à Build Analyzer » utilise le VISUEL de la charte (texte fixe « Retour à Build Analyzer ») ; pour les autres origines (Load-outs…), le bouton texte reste. / EN: ⚠️ CHANGED - charter artwork when returning to Build Analyzer. */}
           {LIBELLES_ORIGINE[cible.origine] === "Build Analyzer"
             ? <BoutonAction id="actions.retour-build-analyzer" libelle="Retour à Build Analyzer" onClick={onRetour} hauteur="2.5rem" donnees={{ "retour-bandeau": true }} />
-            : <button onClick={onRetour} style={{ fontSize: "0.8rem" }}>← Retour à {LIBELLES_ORIGINE[cible.origine]}</button>}
+            : <button onClick={onRetour} style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>← Retour à {LIBELLES_ORIGINE[cible.origine]}</button>}
           <span>Vous venez de la fenêtre « Détails » de « {cible.piece.nom} ».</span>
         </div>
       )}
@@ -107,11 +119,11 @@ export default function PageForge({ db, membership = null, cible = null, onRetou
       {/* FR : ⚠️ CHANGÉ (13/10/2026, v0.4.6) - la vue Inventaire existe : tes armes possédées, leur roll réel et la simulation locale des perks et du mod (voir `InventaireArmes.tsx`). Le panneau reste MONTÉ (caché quand on est sur « Collection ») : l'inventaire chargé, la recherche et la fenêtre ouverte ne sont pas perdus en changeant de vue. / EN: ⚠️ CHANGED - the Inventory view now exists. */}
       <div role="tabpanel" aria-label="Inventaire" hidden={vue !== "inventaire"}>
         <div hidden={objet !== "armes"}>
-          <InventaireArmes db={db} membership={membership} cible={cibleArmure ? null : cible} onAjouterAuBuild={onAjouterAuBuild} idsDansBuild={idsDansBuild} onRetour={onRetour} libelleRetour={cible ? LIBELLES_ORIGINE[cible.origine] : undefined} onLireLore={onLireLore} />
+          <InventaireArmes db={db} membership={membership} cible={cibleArmure ? null : cible} onAjouterAuBuild={onAjouterAuBuild} idsDansBuild={idsDansBuild} onRetour={onRetour} libelleRetour={cible ? LIBELLES_ORIGINE[cible.origine] : undefined} onLireLore={onLireLore} actif={vue === "inventaire" && objet === "armes"} filtreSimuleesDemande={demandeVoirSimulations?.demande} />   {/* ⚠️ AJOUT (12/12/2026, A4) : chargement auto quand la partie est active ; A6 : filtre des simulées */}
         </div>
         {armuresMontees && (
           <div hidden={objet === "armes"}>
-            <InventaireArmures db={db} membership={membership} cible={cibleArmure ? cible : null} onRetour={onRetour} libelleRetour={cible ? LIBELLES_ORIGINE[cible.origine] : undefined} onLireLore={onLireLore} prismatiqueDuBuild={prismatiqueDuBuild} classeDuBuild={classeDuBuild} onAjouterAuBuild={onAjouterAuBuild} idsDansBuild={idsDansBuild} vueOptimiseur={objet === "optimiseur"} />
+            <InventaireArmures db={db} membership={membership} cible={cibleArmure ? cible : null} onRetour={onRetour} libelleRetour={cible ? LIBELLES_ORIGINE[cible.origine] : undefined} onLireLore={onLireLore} prismatiqueDuBuild={prismatiqueDuBuild} classeDuBuild={classeDuBuild} onAjouterAuBuild={onAjouterAuBuild} idsDansBuild={idsDansBuild} vueOptimiseur={objet === "optimiseur"} actif={vue === "inventaire" && objet === "armures"} filtreSimuleesDemande={demandeVoirSimulations?.demande} />   {/* ⚠️ AJOUT (12/12/2026, A4) : chargement auto — PAS pour l'optimiseur ; A6 : filtre des simulées */}
           </div>
         )}
       </div>

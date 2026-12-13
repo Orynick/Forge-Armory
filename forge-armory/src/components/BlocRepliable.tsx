@@ -9,6 +9,17 @@ import "./BlocRepliable.css";
 export const BLOCS_REPLIABLES = ["connexion", "mon-build", "inventaire", "manifest", "doctrine", "artefact", "sauvegarde"] as const;
 export type BlocId = (typeof BLOCS_REPLIABLES)[number];
 
+// FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - VRAIS NOMS des blocs pour les lecteurs d'écran (libellés repris des titres des images SVG du pack, `public/assets/blocs-repliables/titre-*-deplie.svg`) ; le `Record<BlocId, string>` garantit à la compilation qu'aucun bloc n'est oublié. / EN: real block NAMES for screen readers (labels from the pack's SVG titles); `Record<BlocId, string>` guarantees at compile time that no block is forgotten.
+const LIBELLES_BLOCS: Record<BlocId, string> = {
+  connexion: "Connexion à Bungie",
+  "mon-build": "Mon Build",
+  inventaire: "Mon Inventaire",
+  manifest: "Recherche dans le Manifest",
+  doctrine: "Doctrine et Élément",
+  artefact: "Artefact",
+  sauvegarde: "Sauvegarde et partage du build",
+};
+
 type Props = {
   id: BlocId;
   ouvert: boolean;
@@ -49,11 +60,11 @@ export const BlocRepliable = forwardRef<HTMLElement, Props>(function BlocRepliab
         ))}
       </div>
 
-      <button type="button" className="bloc__titre" aria-expanded={ouvert} aria-controls={corpsId} onClick={onBasculer}>
-        <img src={titre} alt={`Titre du bloc ${id}`} draggable={false} />
+      <button type="button" className="bloc__titre" aria-expanded={ouvert} aria-controls={corpsId} onClick={onBasculer} style={{ minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
+        <img src={titre} alt={LIBELLES_BLOCS[id]} draggable={false} />
       </button>
 
-      <div className="bloc__corps" id={corpsId} role="region" aria-label={`Contenu du bloc ${id}`}
+      <div className="bloc__corps" id={corpsId} role="region" aria-label={LIBELLES_BLOCS[id]}
            onPointerDownCapture={onActiver} onFocusCapture={onActiver}
            {...(ouvert ? {} : ({ inert: "" } as object))}>
         <div className="bloc__contenu">

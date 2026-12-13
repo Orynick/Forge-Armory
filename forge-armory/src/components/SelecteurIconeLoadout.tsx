@@ -16,7 +16,7 @@ import IconeLoadout, { CLES_ICONES_LOADOUT, libelleIconeLoadout } from "./icones
 export default function SelecteurIconeLoadout({ valeur, onChoisir }: { valeur: string; onChoisir: (icone: string) => void }) {
   return (
     <div style={{ display: "flex", gap: "0.25rem", flexWrap: "wrap", alignItems: "center" }}>
-      <span style={{ fontSize: "0.7rem", color: "#7d7a70" }}>Icône :</span>
+      <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Icône :</span>
       {["", "🔥", "⚡", "🌑", "❄️", "🕸️", "🔮", "🏆", "⚔️", "🎯", "🛡️", "💀"].map((e) => (
         <button
           key={e || "aucune"}
@@ -28,7 +28,7 @@ export default function SelecteurIconeLoadout({ valeur, onChoisir }: { valeur: s
             border: valeur === e ? "1px solid #7aa2f7" : "1px solid #3a3f4b",
             background: valeur === e ? "#1a2436" : "transparent",
             borderRadius: 4,
-          }}
+           minHeight: "1.5rem"}}
         >
           {e || "∅"}
         </button>

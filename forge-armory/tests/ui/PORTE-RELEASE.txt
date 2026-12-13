@@ -6,6 +6,8 @@
 badge-verbe-simule
 connexion-boutons
 detail-popup
+# ⚠️ AJOUT (12/12/2026, lot A) : A8 (clavier/Échap) rejoint la porte de release
+dialogue-clavier
 diagnostic-energie
 diagnostic-stats-base
 faconnee-listes

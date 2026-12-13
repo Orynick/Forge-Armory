@@ -114,8 +114,8 @@ with sync_playwright() as p:
     ok("un clic en dehors de la fenêtre la ferme", pg.get_by_role("dialog").count() == 0)
     # ---------- 6. onglets : l'état est conservé ----------
     pg.get_by_label("Rechercher une arme", exact=True).fill("fusil"); pg.wait_for_timeout(100)
-    pg.get_by_role("tab", name="Inventaire").click(); pg.wait_for_timeout(100)
-    ok("⚠️ v0.4.6 (remplace « annonce la prochaine version ») : l'onglet « Inventaire » affiche sa vue (bouton « Charger mon inventaire », mention que rien n'est modifié dans le jeu) et cache la Collection", "Charger mon inventaire" in pg.get_by_role("tabpanel", name="Inventaire").inner_text() and "Rien n'est modifié dans le jeu" in pg.get_by_role("tabpanel", name="Inventaire").inner_text() and not pg.get_by_role("tabpanel", name="Collection").is_visible())
+    pg.get_by_role("tab", name="Inventaire").click(); pg.wait_for_selector("[data-arme-possedee]", timeout=8000); pg.wait_for_timeout(150)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
+    ok("⚠️ v0.4.6 + ⚠️ CHANGÉ (12/12/2026, A4) : l'onglet « Inventaire » affiche sa vue, L'INVENTAIRE SE CHARGE TOUT SEUL (plus de clic), la mention « Rien n'est modifié dans le jeu » reste, et la Collection est cachée", pg.locator("[data-arme-possedee]").count() > 0 and "Rien n'est modifié dans le jeu" in pg.get_by_role("tabpanel", name="Inventaire").inner_text() and not pg.get_by_role("tabpanel", name="Collection").is_visible())
     pg.get_by_role("tab", name="Collection").click(); pg.wait_for_timeout(100)
     ok("de retour sur « Collection », la recherche est CONSERVÉE (aucune perte d'état en changeant de vue)", pg.get_by_label("Rechercher une arme", exact=True).input_value() == "fusil" and noms(pg) == ["Fusil d'essai"], [pg.get_by_label("Rechercher une arme", exact=True).input_value(), noms(pg)])
     pg.close()

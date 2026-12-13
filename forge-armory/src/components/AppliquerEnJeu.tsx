@@ -127,14 +127,15 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
   return (
     <>
       {compact
-        ? <button type="button" onClick={ouvrir} data-appliquer-en-jeu={piece.itemInstanceId} aria-label={libelle} title={libelle} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: "pointer", lineHeight: 0, borderRadius: 6 }}>
+        ? <button type="button" onClick={ouvrir} data-appliquer-en-jeu={piece.itemInstanceId} aria-label={libelle} title={libelle} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: "pointer", lineHeight: 0, borderRadius: 6 , minHeight: "1.5rem"}}>
             <img src={urlVisuel("icones.appliquer-en-jeu")} alt="" width={24} height={24} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
           </button>
         : <BoutonAction id="actions.appliquer-en-jeu.repos" libelle={libelle} onClick={ouvrir} hauteur="2.5rem" title={libelle} donnees={{ "appliquer-en-jeu": piece.itemInstanceId ?? "" }} />}
       {appli && (
         <Modale titre="Appliquer en jeu" onFermer={() => setAppli(null)} largeur={560}>
           <p style={{ margin: "0 0 0.4rem", fontSize: "0.85rem" }}><strong>{piece.nom ?? `Armure ${piece.itemHash}`}</strong> — {LIEUX[piece.origine ?? ""] ?? "lieu inconnu"}{piece.equipe ? " · équipée" : ""}</p>
-          <p style={{ margin: "0 0 0.6rem", fontSize: "0.78rem", color: "#e0a080" }}>⚠️ Ces changements s'appliquent à ton compte Destiny 2, pas seulement à l'appli. Chaque prise est écrite l'une après l'autre ; l'écriture s'arrête au premier refus du jeu.</p>
+          {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement. */}
+          <p style={{ margin: "0 0 0.6rem", fontSize: "0.78rem", color: "#e0a080" }}>⚠️ Ces changements s'appliquent à votre compte Destiny 2, pas seulement à l'appli. Chaque prise est écrite l'une après l'autre ; l'écriture s'arrête au premier refus du jeu.</p>
           <ul data-ecarts-en-jeu="" style={{ listStyle: "none", padding: 0, margin: "0 0 0.6rem", display: "grid", gap: "0.3rem" }}>
             {appli.ecarts.map((e, i) => (
               <li key={e.socketIndex} data-etat-prise={appli.etats[i]} style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.8rem", padding: "0.25rem 0.4rem", background: "#0d0f14", border: "1px solid #3a3f4b", borderRadius: 6 }}>
@@ -145,7 +146,7 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
           </ul>
           {appli.message && <p role="alert" data-message-en-jeu="" style={{ fontSize: "0.78rem", color: appli.echec ? "#e0a080" : "#a0d080", margin: "0 0 0.6rem", whiteSpace: "pre-wrap" }}>{appli.message}</p>}
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            {!appli.termine && <button onClick={() => ecrire(0)} data-confirmer-en-jeu="" style={{ padding: "0.4rem 0.8rem", background: "#2a2412", color: "#f4e3a0", border: "1px solid #e8c547", borderRadius: 8, cursor: "pointer" }}>Écrire ces {appli.ecarts.length} prise{appli.ecarts.length > 1 ? "s" : ""} en jeu</button>}
+            {!appli.termine && <button onClick={() => ecrire(0)} data-confirmer-en-jeu="" style={{ padding: "0.4rem 0.8rem", background: "#2a2412", color: "#f4e3a0", border: "1px solid #e8c547", borderRadius: 8, cursor: "pointer" , minHeight: "1.5rem"}}>Écrire ces {appli.ecarts.length} prise{appli.ecarts.length > 1 ? "s" : ""} en jeu</button>}
             {appli.termine && appli.etats.some((e) => e === "enAttente") && <button onClick={() => ecrire(appli.etats.findIndex((e) => e === "enAttente"))} data-relancer-en-jeu="" style={{ padding: "0.4rem 0.8rem", background: "#2a2412", color: "#f4e3a0", border: "1px solid #e8c547", borderRadius: 8, cursor: "pointer" }}>Relancer les prises restantes ({appli.etats.filter((e) => e === "enAttente").length})</button>}
             <button onClick={() => setAppli(null)} style={{ padding: "0.4rem 0.8rem", background: "#12151c", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 8, cursor: "pointer" }}>{appli.termine ? "Fermer" : "Annuler"}</button>
           </div>

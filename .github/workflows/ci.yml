@@ -47,12 +47,15 @@ jobs:
       - name: npm run test:logique (toutes les suites de tests/logique)
         run: npm run test:logique
 
-  # FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) - job `interface` : les 5 parcours
-  # d'interface (tests/ui/parcours-*.py) à chaque envoi sur GitHub, sans écran, avec les
-  # faux modules (tests/ui/faux/). Mêmes étapes d'installation que le job logique + Python/Playwright.
-  # EN: the 5 interface parcours on every push/PR, headless, with the fake modules.
+  # FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A) - porte d'interface sur les PR vers draft-ergonomie :
+  # les scripts de tests/ui/PORTE-RELEASE.txt (verts sur GitHub) tournent à chaque pull_request
+  # dont la base est draft-ergonomie ; une PR de sous-lot ne se fusionne que si ce job est vert.
+  # ⚠️ CHANGÉ (12/12/2026, lot A, A12) : le job tourne aussi sur chaque push et lance EN PLUS
+  # les 5 parcours d'interface (tests/ui/parcours-*.py, faux modules de tests/ui/faux/).
+  # EN: interface gate on PRs to draft-ergonomie + the 5 interface parcours on every push.
   interface:
-    name: 5 parcours d'interface (Playwright, faux modules)
+    name: Tests d'interface (porte PORTE-RELEASE.txt + 5 parcours)
+    if: github.event_name == 'pull_request' && github.base_ref == 'draft-ergonomie' || github.event_name == 'push'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -76,10 +79,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Playwright + Chromium
-        run: |
-          pip install playwright
-          python -m playwright install --with-deps chromium
+      - name: Playwright et bibliothèques des scripts UI (pip)
+        run: pip install playwright pillow numpy opencv-python-headless scipy scikit-image
 
-      - name: 5 parcours d'interface
+      - name: Chromium de Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: Tests d'interface (porte tests/ui/PORTE-RELEASE.txt)
+        run: node tests/lancer-interface.mjs --liste tests/ui/PORTE-RELEASE.txt
+
+      - name: 5 parcours d'interface (A12)
         run: node tests/lancer-interface.mjs parcours-connexion,parcours-arme,parcours-perks,parcours-enregistrer,parcours-equiper
