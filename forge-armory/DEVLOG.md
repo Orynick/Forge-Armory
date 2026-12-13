@@ -1,5 +1,42 @@
 # DEVLOG — Forge Armory
 
+## 13/12/2026 — CHANTIER : ergonomie lot A intégré sur `draft-ergonomie` (A0ter, A1 → A12), en recette — version provisoire `0.9.0-provisoire`
+
+**Contexte** : les sous-lots du lot A (spec `SPEC-ERGONOMIE-LOT-A-2026-12-12.md`, validée le 12/12/2026) ont été codés par Vibe et fusionnés un par un dans la branche d'intégration `draft-ergonomie` (A0 et A0bis étaient déjà sur `main`, PR #63 et #64). Cette entrée trace l'intégration ; l'entrée « LIVRAISON » viendra avec la PR finale `draft-ergonomie` → `main`, après la recette d'Ory (liste A-TESTER 0.9.0). Le détail de chaque sous-lot est dans la description de sa PR.
+
+| Sous-lot | PR | Fusion | Contenu |
+|---|---|---|---|
+| A0ter | #78 | 12/12 | Bug : « Appliquer en jeu » absent de la fenêtre Détails des armes de la Forge |
+| A1 | #65 | 12/12 | Vouvoiement partout + test `vouvoiement.test.ts` |
+| A2 | #66 | 12/12 | Plus de mots de développeur visibles |
+| A3 | #67 | 12/12 | Messages de prérequis avec le bouton qui règle le problème |
+| A4 | #68 | 12/12 | Forge : l'inventaire se charge tout seul |
+| — | #79 | 12/12 | 4 scripts d'interface obsolètes remis à niveau (A3/A4) |
+| A5 | #69 | 12/12 | Souhaits : erreur visible, numérotation, débordement |
+| A6 | #70 | 13/12 | « Voir les simulations » / « Revenir au réel » près du score |
+| A7 | #71 | 13/12 | Emplacements vides écrits en clair |
+| A8 | #72 | 13/12 | Fenêtres au clavier, vrais noms pour les lecteurs d'écran |
+| — | #81 | 13/12 | Porte de release : `dialogue-clavier` rejoint `PORTE-RELEASE.txt` |
+| A9 | #73 | 13/12 | Retrait de l'affichage du tiroir « Solo sans mourir » |
+| A10 | #74 | 13/12 | Ménage du mode diagnostic |
+| — | #82 | 13/12 | Correctif avant A11 : 5 commentaires `//` dans du texte JSX + contrôle permanent |
+| A11 | #80 | 13/12 | Lisibilité, refait sur `draft-ergonomie` à jour (la première version, PR #75, est fermée sans fusion) |
+| A12 | #76 | 13/12 | Les 5 parcours d'interface à chaque envoi sur GitHub |
+| — | #83 | 13/12 | Rapatriement de la PR #57 (bouton « Changelog ») de `main` vers `draft-ergonomie` |
+
+(Dates de fusion en heure de Paris, arrondies au jour.)
+
+**Vérifications** : CI GitHub verte sur `draft-ergonomie` au commit `8e964c9` (13/12/2026) — `tsc -b`, `npm run build`, batterie `tests/logique`, tests d'interface de `PORTE-RELEASE.txt` et 5 parcours.
+
+**Rangement du même jour** (demande d'Ory du 13/12/2026, PR `draft-ergo-rangement` vers `draft-ergonomie`, aucun fichier de `src/` touché) :
+- **Version provisoire** : `package.json` passe de `0.8.0` à **`0.9.0-provisoire`** (décision d'Ory : « ne change pas encore la version de façon définitive ») ; affichée `0.9.0-provisoire.ergonomie` sur la branche. Passage à `0.9.0` dans la PR finale ; aucun tag tant que la version est provisoire (un tag `v*.*.*` déclencherait la fabrication du `.exe`).
+- **`TODO.md`** : copie intégrale dans `documentation/todo/ARCHIVE-TODO-2026-12-13.md`, puis retrait des sections livrées (« Nettoyage du 16/10/2026 », §11 Legendarium, §23 Simulation des stats et optimiseur v2, §33 Bouton « Changelog ») en gardant ce qui y restait à faire ; **correctif** : deux restes de marqueurs de conflit git (`=======` avant le §32, `>>>>>>> origin/main` après), présents aussi sur `main`, supprimés (les deux versions du texte étaient déjà gardées).
+- **`documentation/specs/INDEX.md`** : ligne du lot A → « intégrée sur `draft-ergonomie`, en recette ».
+- **`documentation/GUIDE-MISE-EN-LIGNE.md`** mis à jour : état au 13/12, nouvelle section « Préversion d'une branche de chantier » (application Bungie dédiée, bloc `netlify.toml` propre à la branche, valeurs « Branch » des variables Netlify, fermeture après recette), section « Versions : provisoire puis officielle » ; renvoi `§3` → `§4` corrigé dans un commentaire de `index.html`. **Aucune action Netlify** : `netlify.toml` n'est pas modifié, la préversion attend l'accord d'Ory.
+- **Branches** : suppression, avec l'accord d'Ory, des branches distantes déjà fusionnées ou remplacées (sous-lots du lot A, `draft-audit-confidentialite`, `draft-pwa`, `draft-ergo-a11-lisibilite`, `vibe/a11-avant` — vestige de la mesure A11).
+
+---
+
 ## 12/12/2026 — Décision (option A, retour sur le run #854 de la PR #63) : porte partielle PORTE-RELEASE.txt pour les tests d'interface en CI (ergonomie lot A, A0.4 bis — Article IX de la constitution, même commit)
 
 **Décision d'Ory du 12/12/2026, consignée ici dans le même commit que la modification de la constitution (Article XI).** Le premier passage des 28 scripts `tests/ui/` sur GitHub (run #854, PR #63) est rouge (8/28) : ces scripts n'avaient jamais tourné en CI et plusieurs ont pris du retard sur l'appli. Conséquences : (1) la porte `tests-interface` de `release.yml` ne lance plus tous les scripts mais seulement ceux listés dans `tests/ui/PORTE-RELEASE.txt` (uniquement les scripts verts sur GitHub ; un script n'y entre qu'une fois vert, le but est d'y mettre tous les scripts) — `node tests/lancer-interface.mjs --liste tests/ui/PORTE-RELEASE.txt` ; (2) le lanceur gagne `--liste <fichier>` (nom inconnu = échec avec message clair) et un correctif : un script qui plante sans bilan « N/N contrôles réussis » compte 0/0 (plus de « NaN/NaN »), même correctif dans `tests/lancer-tout.mjs` ; (3) l'inventaire des 28 scripts (résultat, première assertion en échec, catégorie obsolète/bug/environnement) est dans la description de la PR #63, aucune assertion modifiée ; (4) sous-lot A0bis (`draft-ergo-a0bis-tests-ui`, après fusion de A0, avant A1) : remise à niveau des scripts rouges un par un, aucun fichier de `src/` touché.
