@@ -116,7 +116,6 @@ with sync_playwright() as p:
         pg.locator('[data-arme-possedee="w1"]').first.click(); pg.wait_for_selector("[role=dialog]", timeout=8000)
         pg.locator("[data-ajouter-souhait]").first.click(timeout=5000); pg.wait_for_timeout(400)
         pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
-        pg.click('[data-vue="forge"]', timeout=6000); pg.wait_for_timeout(500)
         pg.click('[data-sous-menu="souhaits"]', timeout=6000); pg.wait_for_timeout(800)
         pg.locator('[data-editer-souhait]').first.click(timeout=6000); pg.wait_for_timeout(500)
         pg.locator('[data-editeur-perks] select').first.wait_for(timeout=6000)
