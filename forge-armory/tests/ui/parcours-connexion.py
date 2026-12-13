@@ -46,8 +46,8 @@ try:
             except Exception:
                 pass
             try:
-                q.locator('[data-prerequis-action="charger-manifest"]').first.click(timeout=3000)
-                q.wait_for_timeout(2500)
+                q.locator('[data-prerequis-action="charger-manifest"]').first.dispatch_event("click")
+                q.wait_for_timeout(3000)
             except Exception:
                 pass
             try:
