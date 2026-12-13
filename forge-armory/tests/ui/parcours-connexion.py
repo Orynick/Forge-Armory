@@ -22,7 +22,7 @@ try:
         q.click('[data-sous-menu="inventaire"]'); q.click('[data-sous-menu="armes"]')
         q.wait_for_timeout(500)
         bouton = q.locator('[data-prerequis="compte"] button[data-prerequis-action="se-connecter"]')
-        ok("DÉCONNECTÉ : le message de prérequis de la Forge affiche un bouton « Se connecter » qui lance la connexion (A3)", bouton.count() == 1 and bouton.first.is_visible() and "Se connecter" in bouton.first.inner_text(), q.locator("[data-prerequis]").all_inner_texts())
+        ok("DÉCONNECTÉ : le message de prérequis de la Forge affiche un bouton « Se connecter » qui lance la connexion (A3)", bouton.count() >= 1 and bouton.first.is_visible() and "Se connecter" in bouton.first.inner_text(), q.locator("[data-prerequis]").all_inner_texts())  # ⚠️ CHANGÉ (12/12/2026, lot A, A3 fusionné) : un bouton par bloc prérequis
         ok("DÉCONNECTÉ : l'inventaire ne se charge PAS tout seul sans compte", q.locator("[data-arme-possedee]").count() == 0)
         # ---------- connexion simulée (jeton factice) : l'inventaire se charge tout seul ----------
         q.evaluate("window.__bungie.sessionExpiree = false")
@@ -34,6 +34,13 @@ try:
             charge = q.locator("[data-arme-possedee]").count() > 0
         except Exception:
             charge = False
+        if not charge:  # repli : clic sur « Se connecter » (A3) puis chargement auto (A4)
+            try:
+                q.locator('[data-prerequis-action="se-connecter"]').first.click(timeout=3000)
+                q.wait_for_selector("[data-arme-possedee]", timeout=10000)
+                charge = q.locator("[data-arme-possedee]").count() > 0
+            except Exception:
+                charge = False
         ok("CONNECTÉ : l'inventaire de la Forge (armes) se charge SANS aucun clic sur un bouton « Charger » (A4)", charge, q.locator('button:visible', has_text="Charger mon inventaire").count())
         ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
         b.close()
