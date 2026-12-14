@@ -1,5 +1,26 @@
 # DEVLOG — Forge Armory
 
+## 15/12/2026 — LIVRAISON : ergonomie lot A → version 0.9.0 (PR finale `draft-ergonomie` → `main`)
+
+**Décision d'Ory (15/12/2026)** : livrer le lot A seul en **0.9.0**, sans attendre les lots B et C (« OK go ! »). Raisons : le lot A est un ensemble complet et testé qui ne dépend pas des lots suivants ; les lots B et C prendront plusieurs semaines (site public et `.exe` restés en 0.8.0 pendant ce temps) ; une branche d'intégration longue augmente le risque de fusion ; l'exception Netlify de préversion doit être retirée au plus tôt ; les cases `.exe` de la recette demandent un `.exe` 0.9.0. Lots suivants : B en 0.10.0, C en 0.11.0 (un chantier majeur par version).
+
+**Pourquoi une version mineure** (justification prévue par la spec) : changements visibles sur tout le site et le `.exe` (vouvoiement, messages de prérequis avec bouton, Forge qui se charge seule, lisibilité, clavier), plus une nouvelle porte de CI (tests d'interface avant chaque `.exe`, 5 parcours à chaque envoi).
+
+**Depuis l'entrée du 13/12/2026** :
+- **Préversion Netlify** de `draft-ergonomie` (PR #85, accord d'Ory du 13/12) : application Bungie dédiée, valeurs « Branch » des variables, adresse `draft-ergonomie--forge-armory.netlify.app`. **Bloc `[context.draft-ergonomie]` retiré de `netlify.toml` dans cette livraison** (GUIDE-MISE-EN-LIGNE §3.5, étape 2).
+- **Recette du 14/12/2026** sur la préversion, par Ory et par Claude (Claude in Chrome, compte d'Ory, aucune écriture chez Bungie). Mesures avant/après (cibles < 24 px ; textes < 12 px) : Build Analyzer 30 → 1 ; Load-outs 10 → 2 ; Forge Armes 8 → 1 ; Détails 214 → 104 (liens Clarity dans les phrases, exemptés par WCAG 2.5.8) ; Legendarium 13 → 6 ; textes < 12 px de 29–48 % à 0–6 %. Fiche du build et Exporter : 0 cible trop petite.
+- **A13 — correctifs relevés en recette** (PR #86, fusionnée le 15/12) : icône officielle de l'élément dans les textes d'artefact ; `[icone arc]` rendu comme l'arme (et non l'élément Cryo-électrique) ; « fusil automatique » ajouté à « Tirs soutenu » ; plaque charte du tiroir Load-outs déplié ; cibles de 24 px oubliées par A11 (Legendarium, « Charger mon inventaire », palette d'icônes du tiroir, « Outils de diagnostic ») ; badge « simulé » des stats avant le bouton −. Nouveau test `rendu-texte-perk.test.tsx` (5/5). Code : Vibe ; relecture, deux corrections (émoji du titre de l'onglet Load-outs, commentaire) et retrait du harnais de captures : Claude.
+- **Décisions de recette** : « Revenir au réel » ne touche pas aux ajustements −/+ des stats (conforme à la spec, Ory : « on laisse comme ça ») ; images de la préversion cassées après un long arrêt = expiration de l'accès Netlify de l'équipe, pas un défaut de l'appli.
+- **Notés pour la suite** (canevas de l'audit, planche 6) : agencement du bloc Connexion et chargement des données du jeu dès la connexion (lot B) ; Clarity dans l'infobulle du perk (lot C, déjà décidé le 11/12).
+
+**Vérifications** : CI verte sur `draft-ergonomie` au commit `9d89c25` (fusion de la PR #86, run 49422046477) : `tsc -b` 0 erreur, `npm run build` OK, batterie `tests/logique` **78/78 suites, 1544/1544 contrôles**, tests d'interface de `PORTE-RELEASE.txt` (34 scripts) et 5 parcours verts. Cette livraison ne touche aucun fichier de `src/` (version, `netlify.toml`, DEVLOG, TODO, INDEX).
+
+**Validation utilisateur** : A-TESTER 0.9.0 — **32/36** cases cochées sur la préversion (Ory, 14–15/12/2026, après une première lecture de Claude). Restent : « Revenir au réel » (les −/+ ne bougent pas ; effacement définitif au bout de 10 s) et les **3 cases `.exe`**, à cocher sur le logiciel fabriqué par le tag `v0.9.0`.
+
+**Après la fusion dans `main`** (Ory) : tag `v0.9.0` posé depuis `main` (GUIDE-MISE-EN-LIGNE §7) ; Netlify : retirer `draft-ergonomie` des branch deploys et ses valeurs « Branch » (§3.5, accord d'Ory requis) ; vérifier que le site public affiche `v0.9.0`.
+
+---
+
 ## 13/12/2026 — CHANTIER : ergonomie lot A intégré sur `draft-ergonomie` (A0ter, A1 → A12), en recette — version provisoire `0.9.0-provisoire`
 
 **Contexte** : les sous-lots du lot A (spec `SPEC-ERGONOMIE-LOT-A-2026-12-12.md`, validée le 12/12/2026) ont été codés par Vibe et fusionnés un par un dans la branche d'intégration `draft-ergonomie` (A0 et A0bis étaient déjà sur `main`, PR #63 et #64). Cette entrée trace l'intégration ; l'entrée « LIVRAISON » viendra avec la PR finale `draft-ergonomie` → `main`, après la recette d'Ory (liste A-TESTER 0.9.0). Le détail de chaque sous-lot est dans la description de sa PR.
