@@ -84,3 +84,13 @@
 [context.deploy-preview]
   command = "echo 'Preview neutralisée : vérification par la CI GitHub (économie de crédits Netlify)'"
   publish = "."
+
+# FR : ⚠️ AJOUT (13/12/2026, préversion Netlify de draft-ergonomie, accord d'Ory) — EXCEPTION TEMPORAIRE pour la recette du lot A : seule la branche `draft-ergonomie` a un vrai build ; les autres branches et les previews de PR restent neutralisées par [context.branch-deploy] / [context.deploy-preview] ci-dessus (inchangés). FORGE_BRANCHE fait afficher « v0.9.0-provisoire.ergonomie » en pied de page (forge-armory/vite.config.ts ; la version de base 0.9.0-provisoire arrive avec la PR #84). Ce bloc sera RETIRÉ avant la PR finale vers main (voir forge-armory/documentation/GUIDE-MISE-EN-LIGNE.md §3.2 et §3.5).
+# EN: TEMPORARY exception for the lot A recette: only the `draft-ergonomie` branch gets a real build; other branches and PR previews stay neutralized by [context.branch-deploy] / [context.deploy-preview] above (unchanged). FORGE_BRANCHE displays "v0.9.0-provisoire.ergonomie" in the footer (forge-armory/vite.config.ts). This block will be REMOVED before the final PR to main (see GUIDE-MISE-EN-LIGNE.md §3.2/§3.5).
+
+[context.draft-ergonomie]
+  command = "npm run build"
+  publish = "dist"
+
+[context.draft-ergonomie.environment]
+  FORGE_BRANCHE = "draft-ergonomie"
