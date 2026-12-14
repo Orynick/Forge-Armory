@@ -2,7 +2,7 @@
 name: captures-a13
 on:
   push:
-    branches: [draft-ergo-a13-correctifs-recette]
+    branches: [draft-ergo-a13-correctifs-recette, vibe/a13-avant]
   workflow_dispatch:
 jobs:
   captures:
