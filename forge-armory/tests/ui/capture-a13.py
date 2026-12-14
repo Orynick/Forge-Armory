@@ -19,14 +19,14 @@ with sync_playwright() as p:
     q.locator('[data-capture="stat-ajustee"]').screenshot(path=nom("stat-ajustee-1150.png"))
     # 3) tiroir Load-outs replié (bouton charte) puis déplié (en-tête), à 1150 px
     q.screenshot(path=nom("tiroir-replie-1150.png"))
-    q.click("#selecteur.tiroir-loadouts"); q.wait_for_timeout(400)
+    q.click('button[aria-label^="Loadouts ("]'); q.wait_for_timeout(400)
     q.screenshot(path=nom("tiroir-deplie-1150.png"))
     # 4) idem à 380 px
     q2 = b.new_page(viewport={"width": 380, "height": 800})
     q2.goto("file://" + racine + "/tests/ui/_sortie/capture-a13.html")
     q2.wait_for_function("window.__pret===true"); q2.wait_for_timeout(400)
     q2.screenshot(path=nom("tiroir-replie-380.png"))
-    q2.click("#selecteur.tiroir-loadouts"); q2.wait_for_timeout(400)
+    q2.click('button[aria-label^="Loadouts ("]'); q2.wait_for_timeout(400)
     q2.screenshot(path=nom("tiroir-deplie-380.png"))
     b.close()
 print("✅ captures dans", sortie)
