@@ -144,11 +144,12 @@ function GroupeLivres({ groupe, livres, pageId, onOuvrirLivre }: {
   const totalPages = livres.reduce((n, l) => n + l.pages.length, 0);
   return (
     <section data-groupe={groupe} style={{ marginBottom: "0.35rem" }}>
+      {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur le bouton titre du groupe. / EN: 24 px target on the group title button. */}
       <button
         data-groupe-titre=""
         aria-expanded={ouvert}
         onClick={() => setOuvert((o) => !o)}
-        style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#9a968a", display: "flex", alignItems: "center", gap: "0.35rem", background: "none", border: "none", cursor: "pointer", padding: "0.15rem 0", textAlign: "left", width: "100%" }}
+        style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#9a968a", display: "flex", alignItems: "center", gap: "0.35rem", background: "none", border: "none", cursor: "pointer", padding: "0.15rem 0", textAlign: "left", width: "100%", minHeight: "1.5rem" }}
       >
         <span aria-hidden="true" style={{ fontSize: "0.75rem", width: "0.8rem", display: "inline-block" }}>{ouvert ? "▾" : "▸"}</span>
         <span style={{ flex: "1 1 auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{groupe}</span>
@@ -178,13 +179,14 @@ function LivreAvecGroupes({ livre, pageId, onOuvrirPage }: {
   const groupes = livre.groupesPages ?? [];
   return (
     <div data-livre-groupees="" style={{ marginBottom: "0.15rem" }}>
+      {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur le bouton titre du livre groupé. / EN: 24 px target on the grouped book title button. */}
       <button
         data-livre={livre.id}
         data-groupe-titre=""
         aria-expanded={ouvert}
         onClick={() => setOuvert((o) => !o)}
         title={`${livre.titre} — ${livre.pages.length} page${livre.pages.length > 1 ? "s" : ""}`}
-        style={{ background: "none", border: "none", cursor: "pointer", padding: "0.1rem 0", fontSize: "0.82rem", color: livre.pages.some((p) => p.id === pageId) ? "#e8e4d8" : "#9a968a", textAlign: "left", display: "flex", alignItems: "center", width: "100%", gap: "0.35rem" }}
+        style={{ background: "none", border: "none", cursor: "pointer", padding: "0.1rem 0", fontSize: "0.82rem", color: livre.pages.some((p) => p.id === pageId) ? "#e8e4d8" : "#9a968a", textAlign: "left", display: "flex", alignItems: "center", width: "100%", gap: "0.35rem", minHeight: "1.5rem" }}
       >
         <span aria-hidden="true" style={{ fontSize: "0.75rem", width: "0.8rem", display: "inline-block", flexShrink: 0 }}>{ouvert ? "▾" : "▸"}</span>
         <span style={{ flex: "1 1 auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{livre.titre}</span>
@@ -297,12 +299,13 @@ function GroupePages({ livre, pageId, onOuvrirPage }: {
   // FR : replié par défaut (état en mémoire uniquement, lecture passive).
   const [ouvert, setOuvert] = useState(false);
   return (
-    <section data-groupe={livre.titre} data-liste-pages="" style={{ marginBottom: "0.35rem" , minHeight: "1.5rem"}}>
+    <section data-groupe={livre.titre} data-liste-pages="" style={{ marginBottom: "0.35rem" }}>
+      {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : le minHeight posé par A11 était sur la <section>, pas sur le bouton — retiré ici, posé sur le bouton juste en dessous. / EN: the minHeight set by A11 was on the <section>, not the button — removed here, set on the button just below. */}
       <button
         data-groupe-titre=""
         aria-expanded={ouvert}
         onClick={() => setOuvert((o) => !o)}
-        style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#9a968a", display: "flex", alignItems: "center", gap: "0.35rem", background: "none", border: "none", cursor: "pointer", padding: "0.15rem 0", textAlign: "left", width: "100%" }}
+        style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#9a968a", display: "flex", alignItems: "center", gap: "0.35rem", background: "none", border: "none", cursor: "pointer", padding: "0.15rem 0", textAlign: "left", width: "100%", minHeight: "1.5rem" }}
       >
         <span aria-hidden="true" style={{ fontSize: "0.75rem", width: "0.8rem", display: "inline-block" }}>{ouvert ? "▾" : "▸"}</span>
         <span style={{ flex: "1 1 auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{livre.titre}</span>

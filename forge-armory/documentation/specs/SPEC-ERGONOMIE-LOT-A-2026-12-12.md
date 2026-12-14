@@ -1,6 +1,6 @@
 # SPEC — ergonomie-lot-a
 
-**Date :** 2026-12-12
+**Date :** 2026-12-12 (A13 ajouté le 2026-12-14)
 **Statut :** brouillon → validée (Ory verrouille les décisions) — ce document fait foi une fois validée ; toute divergence doit être signalée **avant** codage.
 **Branches :** branche d'intégration `draft-ergonomie` (créée le 12/12/2026 depuis `main` après la fusion de A0 et A0bis). Chaque sous-lot à partir de A1 a sa branche (`draft-ergo-a1-vouvoiement`, …, noms exacts en §2), **partie de `draft-ergonomie` à jour**, et sa PR **vers `draft-ergonomie`**. Une seule PR finale `draft-ergonomie` → `main` à la fin du lot, après la recette (A-TESTER) d'Ory. Aucun code tant que la spec n'est pas validée (Article VI).
 **Version de l'appli à la rédaction :** 0.8.0 (commit `43067c8` de `main`, 10/12/2026)
@@ -12,7 +12,7 @@
 
 ## 0. Mode d'emploi pour le codeur (à lire en premier)
 
-1. **Ordre imposé.** Les sous-lots se codent et se fusionnent **dans l'ordre A0 → A0bis → A1 → … → A12** (A0 et A0bis sont dans `main` depuis le 12/12/2026). Chaque sous-lot = une branche partie de `draft-ergonomie` = une PR vers `draft-ergonomie`, fusionnée avant d'ouvrir la suivante. Ne jamais mélanger deux sous-lots dans une PR. Si `main` reçoit d'autres changements pendant le lot, les ramener dans `draft-ergonomie` par une PR « Mise à jour depuis main » séparée, jamais au milieu d'un sous-lot.
+1. **Ordre imposé.** Les sous-lots se codent et se fusionnent **dans l'ordre A0 → A0bis → A1 → … → A12 → A13** (A13, ajouté le 14/12/2026 après la recette ; A0 et A0bis sont dans `main` depuis le 12/12/2026). Chaque sous-lot = une branche partie de `draft-ergonomie` = une PR vers `draft-ergonomie`, fusionnée avant d'ouvrir la suivante. Ne jamais mélanger deux sous-lots dans une PR. Si `main` reçoit d'autres changements pendant le lot, les ramener dans `draft-ergonomie` par une PR « Mise à jour depuis main » séparée, jamais au milieu d'un sous-lot.
 2. **Les numéros de ligne sont indicatifs** (état du commit `43067c8`). Retrouvez chaque point par le **texte cité**, pas par le numéro. Si un texte cité est introuvable ou différent, **arrêtez-vous et signalez-le dans la PR** : ne devinez pas.
 3. **Texte exact.** Toutes les phrases entre guillemets « … » ou dans des blocs de code sont à reprendre **au caractère près** (accents, espaces insécables avant « : ; ? ! » non exigées — utilisez une espace normale comme le reste de l'appli, apostrophe droite `'` comme le reste du code).
 4. **Hors périmètre = interdit.** Un fichier qui n'est pas listé dans le sous-lot ne se touche pas. Si c'est indispensable, justifiez-le par écrit dans la PR (Article V).
@@ -46,6 +46,7 @@ Rendre l'appli plus claire et plus sûre à l'usage **sans changer sa structure*
 | A10 | `draft-ergo-a10-diagnostics` | Ménage du mode diagnostic | diagnosticsArchives |
 | A11 | `draft-ergo-a11-lisibilite` | Tailles minimales, gris lisible, cibles de 24 px | composants, pages, CSS |
 | A12 | `draft-ergo-a12-parcours` | 5 parcours d'interface à chaque envoi sur GitHub | aucun (tests + CI) |
+| A13 | `draft-ergo-a13-correctifs-recette` | Correctifs de la recette du 14/12 : icône officielle et nom dans les textes d'artefact, titre du tiroir, cibles oubliées, badge des stats | RenduTextePerk, SelecteurArtefact, artefacts (données), PanneauLoadouts, Bibliotheque, SelecteurInventaire, InventaireArmes, InventaireArmures, SelecteurIconeLoadout, InterrupteurModeDiagnostic, ResumeBuild |
 
 A11 est volontairement placé en fin de lot : c'est le diff le plus large et le plus mécanique ; il serait sinon en conflit avec tous les autres.
 
@@ -384,6 +385,84 @@ Chaque élément listé est corrigé **un par un** (`minHeight: "1.5rem"`, `minW
 - `ci.yml` : nouveau job `interface` (ubuntu, mêmes étapes d'installation qu'en A0.3) qui lance `node tests/lancer-interface.mjs parcours-connexion,parcours-arme,parcours-perks,parcours-enregistrer,parcours-equiper` à chaque `push` et `pull_request`. Le job `logique` ne change pas.
 - **Garde-fou :** si monter l'appli complète (`DashboardPage`) avec les faux modules exige de modifier du code de `src/` pour le rendre testable, **arrêtez-vous** et décrivez le besoin dans la PR : aucune modification de `src/` n'est autorisée dans A12.
 
+### A13 — Correctifs relevés pendant la recette (14/12/2026)
+
+Remarques d'Ory et mesures de Claude sur la préversion `draft-ergonomie` le 14/12/2026. Une seule branche `draft-ergo-a13-correctifs-recette`, partie de `draft-ergonomie` à jour (commit `2201658` ou plus récent), une seule PR vers `draft-ergonomie`. Aucun calcul de score ne change (Article I) ; aucune clé de stockage (Article X) ; aucun appel Bungie (Article II).
+
+**A13.1 — Icône officielle de l'élément dans les textes d'artefact** (`src/components/RenduTextePerk.tsx`, `src/components/SelecteurArtefact.tsx`)
+
+Constat : dans le bloc Artefact, le jeton `[icone solaire]` d'une perk (« Munitions incendiaires pour fusil ») s'affiche avec l'icône dessinée de l'appli, alors que les cartes d'armes affichent l'icône officielle de Bungie (`IconeElementArme` passe `urlOfficielle`). Décision d'Ory : garder icône + nom, avec l'icône officielle.
+
+1. Dans `RenduTextePerk.tsx`, ajouter un dernier paramètre facultatif aux deux fonctions, sans changer leur comportement quand il est absent :
+   - `function rendreJeton(motCle: string, cle: string, urlElement?: (element: DamageElement) => string | undefined): ReactNode`
+   - `export function rendreTextePerk(texte: string, urlElement?: (element: DamageElement) => string | undefined): ReactNode`, qui appelle `rendreJeton(jeton[1], \`j${i}\`, urlElement)`.
+2. Dans la branche `if (ELEMENTS[normalise])` de `rendreJeton`, remplacer `<IconeElement element={ELEMENTS[normalise]} taille={16} />` par :
+   ```tsx
+   <IconeElement element={ELEMENTS[normalise]} taille={16} urlOfficielle={urlElement?.(ELEMENTS[normalise])} />
+   ```
+   Le `<span style={styleAlignement}>` qui l'entoure ne change pas. Le Prismatique n'a pas d'icône officielle (`obtenirIconeElementDoctrine` rend `undefined`) : il garde son dessin, comme sur les cartes d'armes. Le cinétique ne change pas (il utilise déjà la même icône que les cartes d'armes, `IconeMunition cle="degats_cinetique"`).
+3. Dans la table `ELEMENTS` du même fichier, **supprimer** l'entrée `arc: "arc",`. Raison (à écrire en commentaire FR/EN) : en français, l'élément Arc s'appelle « Cryo-électrique » (entrées `cryo-électrique…` déjà présentes) ; « arc » désigne l'arme. Le seul jeton concerné, `[icone arc] "arcs"` (perk « Rechargement à distance »), affichait l'icône de l'élément au lieu de celle de l'arc ; il tombera désormais sur la table `ARMES` (`arc: "arc"`, déjà présente).
+4. Dans `SelecteurArtefact.tsx`, l'unique appel `{rendreTextePerk(perk.description)}` devient :
+   ```tsx
+   {rendreTextePerk(perk.description, db ? (e) => obtenirIconeElementDoctrine(db, e) : undefined)}
+   ```
+   (`obtenirIconeElementDoctrine` y est déjà importé et `db` déjà disponible.)
+
+**A13.2 — Nom de l'arme manquant après son icône** (`src/data/artefacts.ts`)
+
+Constat : perk « Tirs soutenu » : « …en continu avec un [icône] vous confère… » : l'icône est seule, sans le nom. C'est le seul cas dans `artefacts.ts` (vérifié par Claude sur tous les jetons). Dans la description de la perk `nom: "Tirs soutenu"`, remplacer `avec un [icone fusil automatique] vous confère` par `avec un [icone fusil automatique] \"fusil automatique\" vous confère` (même écriture que la perk « Tir soutenu » d'un autre artefact, qui est correcte). Ne pas toucher au nom « Tirs soutenu ».
+
+**A13.3 — Nouveau test `tests/logique/rendu-texte-perk.test.tsx`**
+
+Même forme que les autres suites (`ok(...)`, total `N/M contrôles réussis`, `process.exit`), rendu statique par `renderToStaticMarkup` comme `legendarium-page.test.tsx`. Contrôles :
+
+1. `rendreTextePerk('avec un [icone fusil de précision][icone solaire] "fusil de précision solaire"', url)` où `url` rend `"https://www.bungie.net/test/solaire.png"` pour `"solaire"` : le HTML contient `src="https://www.bungie.net/test/solaire.png"`.
+2. Le même texte **sans** `url` : le HTML ne contient pas `bungie.net/test` (comportement d'avant).
+3. `rendreTextePerk('des [icone arc] "arcs"', url)` : `url` n'est **jamais** appelée (le jeton est l'arme, pas l'élément).
+4. `rendreTextePerk('[icone prismatique] "prismatique"', url)` : le HTML est rendu sans erreur (dessin du Prismatique conservé quand `url` rend `undefined`).
+5. Données : dans `ARTEFACTS` (toutes les perks de `perksParTier[1]`, `[2]`, `[3]`), chaque description qui contient `[icone fusil automatique]` contient `[icone fusil automatique] "fusil automatique"`.
+
+**A13.4 — Tiroir Load-outs : même titre stylisé replié et déplié** (`src/components/PanneauLoadouts.tsx`)
+
+Constat d'Ory : replié, le tiroir montre la plaque de la charte (`selecteur.tiroir-loadouts`) ; déplié, un simple texte « 🗂️ Loadouts ». Remplacer le bloc d'en-tête actuel :
+
+```tsx
+<strong style={{ fontSize: enPage ? "1rem" : "0.9rem" }}>
+  🗂️ Loadouts{enPage ? ` (${loadouts.length})` : ""}
+</strong>
+```
+
+par :
+
+```tsx
+{enPage ? (
+  <strong style={{ fontSize: "1rem" }}>🗂️ Loadouts ({loadouts.length})</strong>
+) : (
+  <img src={urlVisuel("selecteur.loadouts.repos")} alt="Loadouts" draggable={false} style={{ display: "block", height: "2.5rem", width: "auto", maxWidth: "100%" }} />
+)}
+```
+
+C'est l'image horizontale de la **même** plaque que l'onglet replié, déjà livrée et déjà utilisée par le sélecteur de vues. En mode page (onglet Load-outs), le titre texte reste identique. Le bouton « Fermer » reste à droite. L'image n'est pas un bouton (aucun clic). `urlVisuel` est déjà importé dans le fichier. Largeur prévue : environ 170 px + 90 px pour « Fermer », dans les 296 px utiles du tiroir.
+
+**A13.5 — Cibles de 24 px oubliées par A11** (six fichiers)
+
+Mesures de Claude sur la préversion (hauteur ou largeur < 24 px). Pour chaque bouton cité, ajouter `minHeight: "1.5rem"` (et `minWidth: "1.5rem"` quand c'est indiqué) à son `style` (en créer un s'il n'en a pas), sans changer couleurs, textes ni comportement :
+
+| Fichier | Élément (retrouver par le texte cité) | Mesure | Correction |
+|---|---|---|---|
+| `Bibliotheque.tsx` | les **trois** boutons `data-groupe-titre=""` (groupes « Cinétiques », « Énergétiques », « Lourdes » ; livres groupés comme « Ensembles d'armures » ; titres de livre de la liste des pages) | 243 × 18–20 | `minHeight: "1.5rem"` sur chacun des trois boutons. Sur la `<section data-groupe={livre.titre} data-liste-pages="" …>`, **retirer** le `minHeight: "1.5rem"` posé par A11 au mauvais endroit (sur la section au lieu du bouton). Le test `legendarium-page.test.tsx` (3 boutons `data-groupe-titre`, `margin-left:auto`) doit rester vert sans modification. |
+| `SelecteurInventaire.tsx` | `<button onClick={charger} disabled={enCours}>` du texte « Charger mon inventaire » (bloc Mon Inventaire) | 154 × 21 | `style={{ minHeight: "1.5rem" }}` |
+| `InventaireArmes.tsx` | `<button onClick={charger} disabled={enCours}>{enCours ? "Chargement…" : "Charger mon inventaire"}</button>` | même bouton natif | `style={{ minHeight: "1.5rem" }}` |
+| `InventaireArmures.tsx` | les **deux** boutons « Charger mon inventaire » (même écriture) | même bouton natif | `style={{ minHeight: "1.5rem" }}` sur les deux |
+| `SelecteurIconeLoadout.tsx` | les trois séries de boutons de la palette « Icône : » (émojis dont « ∅ », icônes d'activité `IconeLoadout`, icônes anti-champion) | 24 × 20 et 18 × 24 | sur les trois séries : `minWidth: "1.5rem", minHeight: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center"` (la série des émojis a déjà `minHeight` : ajouter seulement le reste) |
+| `InterrupteurModeDiagnostic.tsx` | bouton « 🔧 Outils de diagnostic : … » (visible seulement pour le compte d'Ory ; exclu d'A11, repris ici car il est en bas de toutes les pages) | 284 × 15, texte 11,2 px | sur le `<p data-pied-diagnostic="">` : `fontSize: "0.75rem"` au lieu de `"0.7rem"` ; sur le bouton : `minHeight: "1.5rem"` ; couleur `#5a5f6b` → `#9a968a` (gris secondaire d'A11) |
+
+**A13.6 — Badge « 🔨 simulé » des stats à gauche du bouton −** (`src/components/ResumeBuild.tsx`)
+
+Demande d'Ory : dans Mon Build › Statistiques du build, le badge `{ajuste && <BadgeSimule title={…} />}` est aujourd'hui **après** le bouton + (`data-ajustement-plus`). Comme la ligne est calée à droite, son apparition fait glisser le − et le + vers la gauche, sous la souris. Déplacer **cette seule ligne**, sans la modifier, juste **avant** le bouton − (`{onChangerAjustement && ( <button … data-ajustement-moins={cle}`), dans le même `<span style={{ display: "inline-flex", … gap: "0.25rem" }}>`. Ordre obtenu : badge, −, valeur, +. Rien d'autre ne change (infobulle, attribut `data-badge-simule`, couleurs).
+
+**Vérifications propres à A13 :** `npx tsc -b` 0 erreur ; `npm run test:logique` avec la nouvelle suite verte ; `node tests/lancer-interface.mjs` tous verts (en particulier `resumebuild`, `lien-score-affichage`, `faconnee-listes`, les 5 parcours) ; captures avant/après jointes à la PR : bloc Artefact (« Munitions incendiaires pour fusil », « Tirs soutenu », « Rechargement à distance »), tiroir Load-outs replié et déplié, une ligne de stat ajustée de Mon Build.
+
 ---
 
 ## 4. Périmètre
@@ -391,6 +470,7 @@ Chaque élément listé est corrigé **un par un** (`minHeight: "1.5rem"`, `minW
 ### 4.1 Dans le périmètre
 
 - `src/components/` : `AppliquerEnJeu.tsx` (A1), `BarrePartage.tsx` (A1), `BlocContexte.tsx` (A2), `BlocPartage.tsx` (A1), `BlocRepliable.tsx` (A8), `Bibliotheque.tsx` (A3), `CollectionArmes.tsx`, `CollectionArmures.tsx` (A3), `EnregistrerBuild.tsx` (A1), `FenetreDetailsPiece.tsx` (A8), `FicheBuild.tsx` (A3, A8), `GrilleDoctrine.tsx` (A2, A3), `InventaireArmes.tsx`, `InventaireArmures.tsx` (A3, A4, A6), `MessagePrerequis.tsx` (nouveau, A3), `Modale.tsx` (A8), `PageForge.tsx` (A4, A6), `PageOptimiseur.tsx` (A1, A3), `PanneauLoadouts.tsx` (A8), `RappelDoctrine.tsx` (A3), `RechercheManifest.tsx` (A3), `ResumeBuild.tsx` (A2, A3), `SelecteurInventaire.tsx` (A2, A3), `SimulationModsArmure.tsx` (A1), `Souhaits.tsx` (A3, A5), `VueAccomplissements.tsx`, `VueCarriere.tsx` (A2, A3) ; plus, en A11 seulement, les changements de taille et de gris décrits dans les composants de la portée A11.
+- A13 : `src/components/RenduTextePerk.tsx`, `SelecteurArtefact.tsx`, `PanneauLoadouts.tsx`, `Bibliotheque.tsx`, `SelecteurInventaire.tsx`, `InventaireArmes.tsx`, `InventaireArmures.tsx`, `SelecteurIconeLoadout.tsx`, `InterrupteurModeDiagnostic.tsx`, `ResumeBuild.tsx` ; `src/data/artefacts.ts` (une description) ; `tests/logique/rendu-texte-perk.test.tsx` (nouveau).
 - `src/pages/DashboardPage.tsx` (A3, A6, A7, A8, A9, A11).
 - `src/lib/useDialogueClavier.ts` (nouveau, A8), `src/lib/diagnosticsArchives.ts` (A10).
 - `src/index.css` et autres `.css` de `src/` (A11 seulement).
@@ -410,7 +490,7 @@ Chaque élément listé est corrigé **un par un** (`minHeight: "1.5rem"`, `minW
 - **Article II :** aucune écriture chez Bungie. A4 ajoute une **lecture** automatique (une seule tentative par montage, jamais en boucle). A12 vérifie qu'« Appliquer en jeu » n'écrit rien sans confirmation.
 - **Article I / scoring :** aucune règle de score touchée. Le score des builds de recette doit être identique avant et après (§6).
 - **Article X / persistance :** aucune nouvelle clé de stockage, aucune clé renommée. A6 écrit uniquement par le magasin existant des simulations (`forge-armory.forge.simulations.v1`), comme aujourd'hui.
-- **Article VI :** les déplacements d'interface validés par cette spec sont : retrait du tiroir Solo (A9), retrait de deux phrases (A2), ajout de la pastille de simulation (A6) et de la ligne des emplacements vides (A7). Aucun autre élément validé ne bouge.
+- **Article VI :** les déplacements d'interface validés par cette spec sont : retrait du tiroir Solo (A9), retrait de deux phrases (A2), ajout de la pastille de simulation (A6) et de la ligne des emplacements vides (A7) ; en A13, titre stylisé du tiroir déplié et badge des stats placé avant le bouton − (demandes d'Ory du 14/12). Aucun autre élément validé ne bouge.
 - **Article VIII :** pas de dépendance nouvelle dans l'appli. En CI seulement : Python et `playwright` (pip), installés dans les jobs.
 - **Pas de `window.confirm`, `alert`, `prompt`** ajoutés.
 
@@ -473,6 +553,13 @@ A11
 A12
 27. ☐ Les 5 parcours tournent et passent sur GitHub à chaque envoi.
 
+A13
+29. ☐ Bloc Artefact : l'icône d'élément dans le texte d'une perk (ex. « Munitions incendiaires pour fusil ») est l'icône officielle de Bungie, la même que sur les cartes d'armes.
+30. ☐ « Tirs soutenu » affiche l'icône **et** « fusil automatique » ; « Rechargement à distance » affiche l'icône de l'arc (l'arme), pas celle de l'élément Cryo-électrique.
+31. ☐ Le tiroir Load-outs affiche la même plaque stylisée, replié et déplié.
+32. ☐ Legendarium (groupes et livres repliables), « Charger mon inventaire », palette d'icônes du tiroir et « Outils de diagnostic » : cibles d'au moins 24 px.
+33. ☐ Mon Build › Statistiques du build : le badge « 🔨 simulé » apparaît à gauche du bouton − ; les boutons −/+ ne bougent pas quand il apparaît.
+
 Global
 28. ☐ Le score de 5 builds de référence (dont « Test Ergo 1 ») est identique au point près avant et après le lot.
 
@@ -484,8 +571,8 @@ Global
 - [ ] CI GitHub Actions verte sur la PR
 - [ ] `node tests/lancer-interface.mjs` : tous les scripts passent (sortie collée dans la PR)
 - [ ] Diff vs `main` limité au périmètre du sous-lot (Article V) ; liste des fichiers modifiés dans la description de la PR
-- [ ] Captures avant/après des écrans concernés jointes à la PR (A3, A5, A6, A7, A8, A11)
-- [ ] Validation utilisateur : X/28 (à consigner dans le DEVLOG)
+- [ ] Captures avant/après des écrans concernés jointes à la PR (A3, A5, A6, A7, A8, A11, A13)
+- [ ] Validation utilisateur : X/33 (à consigner dans le DEVLOG)
 - [ ] Entrée DEVLOG rédigée ; ligne de `documentation/specs/INDEX.md` mise à jour ; version 0.9.0 dans `package.json` dans la PR finale `draft-ergonomie` → `main`
 
 ## 8. Risques et points d'attention

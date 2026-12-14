@@ -152,7 +152,7 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
           {pieces === null ? (
             <div data-optimiseur-charger="" style={{ margin: "0 0 0.6rem" }}>
               <p style={{ fontSize: "0.85rem", color: "#e0c080", margin: "0 0 0.4rem" }}>⚠️ Chargez d'abord votre inventaire pour lancer l'optimiseur.</p>
-              <button onClick={charger} disabled={enCours}>{enCours ? "Chargement…" : "Charger mon inventaire"}</button>
+              <button onClick={charger} disabled={enCours} style={{ minHeight: "1.5rem" }}>{enCours ? "Chargement…" : "Charger mon inventaire"}</button>   {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur les deux boutons. / EN: 24 px target on both buttons. */}
             </div>
           ) : (
             <OptimiseurArmures db={db} pieces={pieces} prismatiqueDuBuild={prismatiqueDuBuild} classeDuBuild={classeDuBuild} onAjouterAuBuild={onAjouterAuBuild} />
@@ -166,7 +166,7 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
       <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap", marginBottom: "0.6rem" }}>
         {pieces
           ? <BoutonAction id="actions.actualisation-inventaire" libelle="Actualisation de l'inventaire : recharger mon inventaire" onClick={charger} disabled={enCours} hauteur="2.5rem" donnees={{ "actualiser-inventaire": true }} />
-          : <button onClick={charger} disabled={enCours}>{enCours ? "Chargement…" : "Charger mon inventaire"}</button>}
+          : <button onClick={charger} disabled={enCours} style={{ minHeight: "1.5rem" }}>{enCours ? "Chargement…" : "Charger mon inventaire"}</button>}   {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur les deux boutons. / EN: 24 px target on both buttons. */}
         {idsAvecSimulation.length > 0 && <button onClick={() => appliquer((s) => idsAvecSimulation.reduce((acc, id) => reinitialiserArme(acc, id, "armures"), s))} data-effacer-simulations-armures="" style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>✕ Effacer les simulations d'armures ({idsAvecSimulation.length})</button>}
         {nbArmuresSim > idsAvecSimulation.length && <button onClick={() => appliquer((s) => armuresSimulees(s).reduce((acc, id) => reinitialiserArme(acc, id, "armures"), s))} data-effacer-toutes-simulations-armures="" style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>✕ Effacer TOUTES les simulations d'armures ({nbArmuresSim})</button>}
       </div>
