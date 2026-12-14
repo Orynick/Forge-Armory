@@ -783,6 +783,8 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                               ajustements manuels (boutons −/+, branche draft-optimiseur) ET delta dû
                               à la simulation des mods d'armure (main v0.5.6). */}
                           <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                            {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.6) : badge « simulé » placé AVANT le bouton − (la ligne est calée à droite ; son apparition ne doit plus faire glisser −/+ sous la souris). Ligne déplacée sans modification. / EN: badge moved before the − button, line unchanged. */}
+                            {ajuste && <BadgeSimule title={`Ajustement simulé (${delta > 0 ? "+" : ""}${delta}) : pris en compte dans le score, pas appliqué en jeu. Total réel : ${totaux[cle]}.`} />}
                             {onChangerAjustement && (
                               <button
                                 type="button"
@@ -822,7 +824,6 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                                 +
                               </button>
                             )}
-                            {ajuste && <BadgeSimule title={`Ajustement simulé (${delta > 0 ? "+" : ""}${delta}) : pris en compte dans le score, pas appliqué en jeu. Total réel : ${totaux[cle]}.`} />}
                           </span>
                         </div>
                         <div

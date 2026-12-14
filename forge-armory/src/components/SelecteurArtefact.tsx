@@ -661,7 +661,8 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                         {perk.description && (
                           <>
                             {" — "}
-                            {rendreTextePerk(perk.description)}
+                            {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13) : icône officielle de l'élément dans les textes d'artefact (même rendu que les cartes d'armes). / EN: official element icon in artifact texts. */}
+                            {rendreTextePerk(perk.description, db ? (e) => obtenirIconeElementDoctrine(db, e) : undefined)}
                           </>
                         )}
                       </p>

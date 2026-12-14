@@ -419,9 +419,12 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       }
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.6rem" }}>
-        <strong style={{ fontSize: enPage ? "1rem" : "0.9rem" }}>
-          🗂️ Loadouts{enPage ? ` (${loadouts.length})` : ""}
-        </strong>
+        {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.4) : en mode tiroir (déplié), l'en-tête montre la même plaque charte que l'onglet replié (`selecteur.loadouts.repos`, version horizontale) au lieu du texte « 🗂️ Loadouts » ; en mode page (onglet Load-outs), le titre texte reste identique. L'image n'est pas un bouton. / EN: in drawer mode (open), the header shows the same charter plaque as the collapsed tab; in page mode the text title is unchanged. The image is not a button. */}
+        {enPage ? (
+          <strong style={{ fontSize: "1rem" }}>🗂️ Loadouts ({loadouts.length})</strong>
+        ) : (
+          <img src={urlVisuel("selecteur.loadouts.repos")} alt="Loadouts" draggable={false} style={{ display: "block", height: "2.5rem", width: "auto", maxWidth: "100%" }} />
+        )}
         {!enPage && (
           // FR : ⚠️ CHANGÉ - la croix du tiroir devient le bouton charte « Fermer » (`actions.fermer`).
           // EN: the drawer's cross becomes the charter "Close" button.

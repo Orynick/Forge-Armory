@@ -846,10 +846,11 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
         // STYLISÉ de la charte « Actualisation de l'inventaire » (réutilise `actions.actualisation-inventaire`).
         // EN: same pattern as the Forge: text button on first load, charter button once loaded.
         <div style={{ marginBottom: "0.75rem" }}>
+            {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur « Charger mon inventaire ». / EN: 24 px target on "Load my inventory". */}
           {objets ? (
             <BoutonAction id="actions.actualisation-inventaire" libelle="Actualisation de l'inventaire : recharger mon inventaire" onClick={charger} disabled={enCours} hauteur="2.5rem" donnees={{ "actualiser-inventaire": true }} />
           ) : (
-            <button onClick={charger} disabled={enCours}>
+            <button onClick={charger} disabled={enCours} style={{ minHeight: "1.5rem" }}>
               {enCours && <span className="indicateur-chargement" />}
               {enCours ? "Chargement..." : "Charger mon inventaire"}
             </button>
