@@ -44,8 +44,9 @@ with sync_playwright() as p:
     def refuser_confirmation():
         pg.wait_for_selector('div[role="dialog"].fa-encart--enjeu', timeout=8000)
         pg.wait_for_timeout(300)   # laisser React peindre le contenu de la fenêtre
-        # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : on lit le texte du body entier (toutes fenêtres ouvertes), plus fiable que inner_text d'un locator.
-        m = pg.inner_text("body")
+        # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : on lit le texte de la fenêtre dorée elle-même.
+        m = pg.locator('div[role="dialog"].fa-encart--enjeu').last.text_content() or ""
+        print("MODALTEXT>>>", m.replace("\n", " / ")[:2000])
         messages.append(m)
         pg.locator('div[role="dialog"].fa-encart--enjeu button:has-text("Annuler")').last.click()
         pg.wait_for_function("document.querySelectorAll('div[role=dialog].fa-encart--enjeu').length === 0", timeout=5000)
