@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="fa-icones-icone-supprimer-t"><title id="fa-icones-icone-supprimer-t">Supprimer</title>
+  <defs>
+    <linearGradient id="fa-icones-icone-supprimer-silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d9dde2"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+    <linearGradient id="fa-icones-icone-supprimer-silverText" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#d4d9df"/><stop offset="1" stop-color="#f2f4f6"/></linearGradient>
+    <linearGradient id="fa-icones-icone-supprimer-cyanL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ff3ff"/><stop offset="1" stop-color="#1cc6ff"/></linearGradient>
+    <linearGradient id="fa-icones-icone-supprimer-cyanR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00aef5"/><stop offset="1" stop-color="#0078d0"/></linearGradient>
+    <linearGradient id="fa-icones-icone-supprimer-plateFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#131923"/><stop offset="1" stop-color="#080b11"/></linearGradient>
+    <linearGradient id="fa-icones-icone-supprimer-fadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ebef" stop-opacity="0"/><stop offset="0.25" stop-color="#e8ebef" stop-opacity="0.7"/><stop offset="0.75" stop-color="#e8ebef" stop-opacity="0.7"/><stop offset="1" stop-color="#e8ebef" stop-opacity="0"/></linearGradient>
+    <filter id="fa-icones-icone-supprimer-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    
+  </defs>
+  <g shape-rendering="geometricPrecision"><circle cx="512" cy="512" r="436" fill="none" stroke="url(#fa-icones-icone-supprimer-silver)" stroke-width="22"/><g transform="translate(512 512) scale(1.2006)"><path d="M -230 -150 H 230" stroke="url(#fa-icones-icone-supprimer-silver)" stroke-width="36" stroke-linecap="butt"/><path d="M -78 -150 V -222 H 78 V -150" fill="none" stroke="url(#fa-icones-icone-supprimer-silver)" stroke-width="32" stroke-linejoin="miter"/><path d="M -178 -100 L -150 236 H 150 L 178 -100" fill="none" stroke="url(#fa-icones-icone-supprimer-silver)" stroke-width="36" stroke-linejoin="miter"/><g filter="url(#fa-icones-icone-supprimer-glow)"><path d="M -66 -40 V 150 M 0 -40 V 150 M 66 -40 V 150" stroke="url(#fa-icones-icone-supprimer-cyanL)" stroke-width="24" stroke-linecap="butt" fill="none"/></g></g></g>
+</svg>
