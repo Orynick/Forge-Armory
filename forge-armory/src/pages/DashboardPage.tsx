@@ -41,6 +41,7 @@ import {
   Personnage,
 } from "../lib/bungie/api";
 import RechercheManifest from "../components/RechercheManifest";
+import { creerGardeLancementAuto } from "../lib/manifest/download";   // ⚠️ AJOUT (15/12/2026, lot B, B2.1) : garde du lancement automatique du chargement des données du jeu. / EN: auto-launch guard for the game data load.
 import SelecteurInventaire, { CibleInventaire } from "../components/SelecteurInventaire";
 import ResumeBuild from "../components/ResumeBuild";
 import { useConfirmation } from "../components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
@@ -328,6 +329,16 @@ export default function DashboardPage() {
   const [etatManifest, setEtatManifest] = useState<EtatManifest>(ETAT_PREREQUIS_PAR_DEFAUT.manifest);
   const [demandeManifest, setDemandeManifest] = useState(0);
   const connexionAutoLancee = useRef(false);
+  // FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B2.1) - LANCEMENT AUTOMATIQUE des données du jeu :
+  // une seule fois par session (garde useRef), dès que `connecte` est vrai ET etatManifest.etat === "absent".
+  // Sans connexion : rien ne part. Après une annulation (B2.4, retour à « absent ») : pas de nouvel essai
+  // automatique dans la session (la garde est déjà consommée). / EN: automatic game-data load: once per
+  // session (ref guard), when connected AND manifest state "absent"; nothing without a connection, no retry after a cancel.
+  const gardeLancementAutoManifest = useRef(creerGardeLancementAuto());
+  useEffect(() => {
+    if (gardeLancementAutoManifest.current(connecte, etatManifest.etat)) setDemandeManifest((n) => n + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché par connecte / etatManifest.etat uniquement
+  }, [connecte, etatManifest.etat]);
   // FR : ⚠️ AJOUT (24/09/2026) - session expirée (client public : pas de
   // rafraîchissement possible, la reconnexion est la seule issue).
   // EN: ⚠️ ADDED - expired session (public client: reconnecting is the

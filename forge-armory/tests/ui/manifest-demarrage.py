@@ -21,11 +21,11 @@ with sync_playwright() as p:
     titre = lambda pg: pg.locator("[data-actions-bloc] > span:last-child").first.inner_text()
     message = lambda pg: pg.locator("[data-maj-auto-manifest]")
     appels = lambda pg: pg.evaluate("window.__manifest.appels")
-    bouton = lambda pg: pg.get_by_role("button", name=re.compile("Charger le Manifest|Vérification de la version"))
+    bouton = lambda pg: pg.get_by_role("button", name=re.compile("Charger le Manifest|Vérification des données"))   # ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : nouveau texte d’étape en français simple. / EN: new plain French step text.)
     attendre_fin = lambda pg: pg.wait_for_function("(() => { const e = document.querySelector('[data-actions-bloc] > span:last-child'); return e && e.innerText.includes('chargé') && !e.innerText.includes('non chargé'); })()", timeout=10000)
     # ---------- A : français périmé, anglais jamais téléchargé ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "absent"}}); pg.wait_for_timeout(100)
-    ok("pendant la vérification : le bouton affiche « Vérification de la version du Manifest… » et est grisé", "Vérification de la version" in bouton(pg).inner_text() and bouton(pg).is_disabled(), bouton(pg).inner_text())
+    ok("pendant la vérification : le bouton affiche « Vérification des données du jeu… » et est grisé", "Vérification des données du jeu" in bouton(pg).inner_text() and bouton(pg).is_disabled(), bouton(pg).inner_text())   # ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : nouveau texte. / EN: new text.
     pg.wait_for_selector("[data-maj-auto-manifest]", timeout=5000); texte = message(pg).inner_text()
     ok("FRANÇAIS PÉRIMÉ : l'appli ANNONCE la mise à jour automatique (🔄) en nommant le français seul, sans clic de l'utilisateur", "🔄" in texte and "français" in texte and "anglais" not in texte, texte)
     attendre_fin(pg); pg.wait_for_function("document.querySelector('[data-maj-auto-manifest]').innerText.includes('✅')")
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     ok("FRANÇAIS À JOUR et ANGLAIS ABSENT : rien n'est périmé, rien ne se lance seul, le bouton manuel reste (comme avant)", appels(pg) == [] and "Charger le Manifest" in bouton(pg).inner_text() and message(pg).count() == 0); pg.close()
     # ---------- E : échec du téléchargement automatique, puis reprise manuelle ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "a-jour"}, "echec": True}); pg.wait_for_function("document.querySelector('[data-maj-auto-manifest]') && document.querySelector('[data-maj-auto-manifest]').innerText.includes('échoué')", timeout=8000); pg.wait_for_timeout(1200)
-    ok("ÉCHEC du téléchargement automatique : le message dit qu'il a échoué et renvoie au bouton, la cause (503) est affichée, et il n'y a UN SEUL essai (aucune boucle de nouvelles tentatives)", "a échoué" in message(pg).inner_text() and "échoué (503)" in pg.locator("text=⚠️ Téléchargement").first.inner_text() and appels(pg) == ["fr"], [message(pg).inner_text(), appels(pg)])
+    ok("ÉCHEC du téléchargement automatique : le message dit qu'il a échoué et renvoie au bouton, la cause (503) est affichée, et il n'y a UN SEUL essai (aucune boucle de nouvelles tentatives)", "a échoué" in message(pg).inner_text() and "échoué (503)" in pg.locator("text=⚠️ Le téléchargement").first.inner_text() and appels(pg) == ["fr"], [message(pg).inner_text(), appels(pg)])   # ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : nouveau message d'erreur « Le téléchargement… ». / EN: new error message.
     ok("après l'échec, le bouton manuel est de nouveau actif et le titre dit « non chargé »", bouton(pg).is_enabled() and "non chargé" in titre(pg), [bouton(pg).inner_text(), titre(pg)])
     pg.evaluate("window.__manifest.echec = false"); bouton(pg).click(); attendre_fin(pg); pg.wait_for_function("window.__manifest.appels.length===3"); pg.wait_for_timeout(300)
     ok("REPRISE : la connexion revenue, le clic manuel charge les deux langues et l'erreur affichée disparaît", "FR + EN chargés" in titre(pg) and pg.locator("text=échoué (503)").count() == 0, [titre(pg), appels(pg)]); pg.close()
