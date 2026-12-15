@@ -9,7 +9,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";   // ⚠️ AJOUT (15/12/2026, ergonomie lot B, B6.1) : la vue et la rubrique sont DÉRIVÉES du chemin (useLocation) ; tout changement de vue passe par useNavigate(). / EN: view and rubric are DERIVED from the path (useLocation); every view change goes through useNavigate().
-import { cheminDeVue, memoriserCheminRetour, vueDeChemin } from "../lib/adresses";   // ⚠️ AJOUT (15/12/2026, lot B, B6.1/B6.3) : table vue ↔ chemin + retour après connexion. / EN: view ↔ path table + post-login return.
+import { cheminDeVue, estCheminConnu, memoriserCheminRetour, vueDeChemin } from "../lib/adresses";   // ⚠️ AJOUT (15/12/2026, lot B, B6.1/B6.3) : table vue ↔ chemin + retour après connexion. / EN: view ↔ path table + post-login return.
 import { effacerBrouillonMonBuild, lireBrouillonMonBuild, programmerEcritureAntiRebond } from "../lib/brouillonMonBuild";   // ⚠️ AJOUT (15/12/2026, lot B, B6.2) : brouillon de « Mon Build » (anti-rebond 500 ms). / EN: "My Build" draft (500 ms debounce).
 import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : fenêtres au clavier. / EN: keyboard dialogs.
 import { Database } from "sql.js";
@@ -283,6 +283,10 @@ export default function DashboardPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { vue, rubrique: rubriqueCompte } = useMemo(() => vueDeChemin(location.pathname), [location.pathname]);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B6.1, revue #96) - chemin INCONNU → « / » DANS LA BARRE D'ADRESSE (la vue analyseur s'affichait déjà via vueDeChemin, mais l'adresse restait /truc) : navigate("/", { replace: true }) — replace pour ne pas laisser l'adresse inconnue dans l'historique (« Précédent » ne doit pas y revenir). « /compte/ » (barre finale) reste accepté (estCheminConnu tolère la barre finale). / EN: unknown path → "/" in the ADDRESS BAR (replace, so browser Back never returns to it); trailing slash still accepted.
+  useEffect(() => {
+    if (!estCheminConnu(location.pathname)) navigate("/", { replace: true });
+  }, [location.pathname, navigate]);
   // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : changerVue NAVIGUE vers cheminDeVue(...) — les anciennes valeurs « carriere »/« accomplissements » mènent à /compte/carriere et /compte/accomplissements (aucun lien cassé). / EN: changerVue NAVIGATES to cheminDeVue(...) — legacy values route to /compte/carriere and /compte/accomplissements.
   function changerVue(v: VueApp) {
     navigate(cheminDeVue(v));

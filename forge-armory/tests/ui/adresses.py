@@ -77,6 +77,13 @@ with sync_playwright() as p:
     pg.go_back(); pg.wait_for_timeout(400)
     ok("« Précédent » encore → retour à « / » (Build Analyzer)", pg.evaluate("window.__chemin") == "/" and pg.locator('.bouton-vue[data-vue="analyseur"][data-actif="true"]').count() == 1, pg.evaluate("window.__chemin"))
 
+    # ---------- 3b. chemin inconnu → « / » DANS la barre d'adresse (revue #96) ----------
+    ouvrir(pg, "/truc"); pg.wait_for_timeout(500)
+    ok("chemin inconnu /truc → l'ADRESSE devient « / » (replace) et Build Analyzer est affiché",
+      pg.evaluate("window.__chemin") == "/" and pg.url == BASE + "/" and pg.locator('.bouton-vue[data-vue="analyseur"][data-actif="true"]').count() == 1, (pg.url, pg.evaluate("window.__chemin")))
+    pg.go_back(); pg.wait_for_timeout(400)
+    ok("« Précédent » ne revient PAS sur /truc (remplacé dans l'historique)", pg.url != BASE + "/truc" and pg.evaluate("window.__chemin") != "/truc", (pg.url, pg.evaluate("window.__chemin")))
+
     # ---------- 4. modifier Mon Build, recharger : le build est retrouvé (brouillon B6.2) ----------
     ouvrir(pg, "/")
     pg.evaluate(f"localStorage.removeItem('{CLE_BROUILLON}')")
