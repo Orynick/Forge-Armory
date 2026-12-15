@@ -64,7 +64,8 @@ export default function PageCompte({ rubrique, onRubrique, connecte, membership,
       {rubrique === "accomplissements" && <VueAccomplissements profil={profilTriomphes} db={db} />}
       {rubrique === "connexion" && (
         <BlocRepliable id="connexion-compte" ouvert={bloc.ouvert} actif={bloc.actif} onBasculer={bloc.onBasculer} onActiver={bloc.onActiver}>
-          <p data-ligne-compte="" style={{ margin: "0 0 0.5rem", fontSize: "0.9rem", color: "#b7b3a8" }}>
+          {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2, revue #95) : gris en dur #b7b3a8 → variable de la charte `var(--fa-texte-2)` (#9a968a, règle B11). / EN: hardcoded grey → charter variable. */}
+          <p data-ligne-compte="" style={{ margin: "0 0 0.5rem", fontSize: "0.9rem", color: "var(--fa-texte-2)" }}>
             {nomBungie ?? membership.displayName} · {plateformeDe(membership.membershipType)} · {personnages.length} personnage(s) lu(s)
           </p>
           <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>

@@ -29,9 +29,7 @@ import { BuildDraft, GearPiece, StatKey, SubclassConfig, poserPieceDansBuild } f
 import PilierCarte from "../components/PilierCarte";
 import BlocContexte from "../components/BlocContexte";
 // FR : ⚠️ RETIRÉ (12/12/2026, ergonomie lot A, A9) - import `PanneauTriomphes` supprimé : le tiroir « Solo sans mourir » n'est plus affiché (décision du 11/12/2026). Le composant et ses fichiers restent (vitrine reprise par l'espace « Compte »). / EN: import removed: the "Solo Flawless" drawer is no longer displayed.
-// FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : VueCarriere/VueAccomplissements ne sont PLUS importés ici — ils sont rendus PAR PageCompte (espace « Compte »), inchangés. / EN: no longer imported here; rendered BY PageCompte, unchanged.
-// import VueCarriere from "../components/VueCarriere";
-// import VueAccomplissements from "../components/VueAccomplissements";
+// FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2, revue #95) : VueCarriere/VueAccomplissements ne sont PLUS importés ici — ils sont rendus PAR PageCompte (espace « Compte »), inchangés. / EN: no longer imported here; rendered BY PageCompte, unchanged.
 import { recupererProfilTriomphes } from "../lib/bungie/triomphes";
 import { EVENEMENT_SESSION_EXPIREE, redirigerVersAutorisation, deconnecter, etatSession, SessionExpiree, expirerSessionPourTest, estBureau, connecterViaBureau } from "../lib/bungie/oauth";   // ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : `expirerSessionPourTest` est RESTAURÉ dans l'import avec son bouton dev (revue #94 : la spec B4.3 ne le citait pas dans les retraits). / EN: dev-only expiry tool restored with its import (review #94).
 import {
@@ -665,7 +663,8 @@ export default function DashboardPage() {
       {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : les pages Carrière/Accomplissements vivent DANS l'espace « Compte » (PageCompte, rubrique courante) ; les anciennes valeurs de vue « carriere »/« accomplissements » y mènent aussi (changerVue + normalisation ci-dessus). VueCarriere/VueAccomplissements sont rendus PAR PageCompte, inchangés. / EN: Career/Achievements now live INSIDE the "Compte" space (PageCompte); legacy view values route there too. */}
       {(vue === "compte" || vue === "carriere" || vue === "accomplissements") && (
         <PageCompte
-          rubrique={vue === "accomplissements" ? "accomplissements" : rubriqueCompte}
+          // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2, revue #95) : rubrique={rubriqueCompte} — l'ancienne expression bloquait la rubrique si la vue valait encore "accomplissements" ; changerVue règle déjà la rubrique en passant à « compte ». / EN: rubrique={rubriqueCompte} — changerVue already sets the rubric when routing to "compte".
+          rubrique={rubriqueCompte}
           onRubrique={setRubriqueCompte}
           connecte={connecte}
           membership={memberships[0] ?? null}

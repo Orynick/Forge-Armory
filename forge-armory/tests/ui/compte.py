@@ -82,6 +82,11 @@ with sync_playwright() as p:
     g2 = pg.evaluate("""() => ({ rubrique: [...document.querySelectorAll('[data-rubriques-compte] button')].filter((e) => e.getAttribute('aria-selected') === 'true').map((e) => e.getAttribute('aria-label')), region: (document.querySelector('[role=region][aria-label="Accomplissements"]') || { getAttribute: () => null }).getAttribute('aria-label') })""")
     ok("VALEURS LEGACY : __changerVue(\"carriere\") → vue « compte » (onglet allumé) rubrique Carrière ; __changerVue(\"accomplissements\") → rubrique Accomplissements (région « Accomplissements » affichée)",
       g1["actif"] == "true" and g1["rubrique"] == ["Carrière"] and g2["rubrique"] == ["Accomplissements"] and g2["region"] == "Accomplissements", (g1, g2))
+    # ⚠️ AJOUT (15/12/2026, lot B, B5.2, revue #95) : la rubrique ne doit PLUS rester bloquée sur « accomplissements » — un clic sur « Connexion » affiche bien la rubrique Connexion.
+    pg.get_by_role("tab", name="Connexion").click(); pg.wait_for_timeout(300)
+    g3 = pg.evaluate("""() => ({ rubrique: [...document.querySelectorAll('[data-rubriques-compte] button')].filter((e) => e.getAttribute('aria-selected') === 'true').map((e) => e.getAttribute('aria-label')), ligne: (document.querySelector('[data-ligne-compte]') || { textContent: '' }).textContent })""")
+    ok("RUBRIQUE NON BLOQUÉE (revue #95) : après __changerVue(\"accomplissements\"), un clic sur « Connexion » affiche bien la rubrique Connexion (aria-selected=\"true\", ligne compte présente)",
+      g3["rubrique"] == ["Connexion"] and "personnage(s) lu(s)" in g3["ligne"], g3)
 
     # ---------- 7. hors site : pas de « Télécharger l'application » ----------
     ouvrir(pg, "?hors-site=1"); pg.get_by_role("tab", name="Compte").click(); pg.wait_for_timeout(200)
