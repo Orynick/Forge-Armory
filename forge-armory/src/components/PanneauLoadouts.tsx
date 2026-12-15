@@ -337,7 +337,8 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       // signalés (l'appli doit toujours dire ce qu'elle a fait en plus).
       // EN: ⚠️ CHANGED - replacements on other characters are reported.
       const noteRemplacements = resultat.notes.length > 0 ? ` À noter : ${resultat.notes.join(" ; ")}.` : "";
-      if (resultat.echecs.length === 0) partage?.marquerPerime();   // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : loadout équipé SANS échec → UNE relecture de l'inventaire partagé. / EN: loadout equipped with NO failure → ONE re-read of the shared inventory.
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B3.4, revue #93) : dès qu’au moins UNE pièce a été équipée (succès partiel compris), l’inventaire a changé en jeu → UNE relecture de l’inventaire partagé ; rien si aucune. / EN: as soon as at least ONE piece was equipped (partial success included), the in-game inventory changed → ONE re-read of the shared inventory; nothing if none.
+      if (resultat.reussies > 0) partage?.marquerPerime();
       setMessage(
         (resultat.echecs.length === 0
           ? `✅ ${resultat.reussies} pièce(s) équipée(s) sur votre ${personnage.classe}.`
