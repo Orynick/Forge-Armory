@@ -15,14 +15,16 @@ subprocess.run(["node", "tests/ui/build.mjs", "vue-accomplissements"], capture_o
 page, dash, sel, modele = lire("src/components/VueAccomplissements.tsx"), lire("src/pages/DashboardPage.tsx"), lire("src/components/SelecteurVues.tsx"), lire("src/lib/bungie/sceaux.ts")
 sans_com = lambda t: re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", t, flags=re.S))
 code_page = sans_com(page)
-ok("CODE : la page monte `VueAccomplissements` AVEC le profil des triomphes et le Manifest (`profil={profilTriomphes} db={db}`), et PAS un placeholder « Bientôt »",
-   'vue === "accomplissements" && <VueAccomplissements profil={profilTriomphes} db={db} />' in dash and "Bientôt" not in code_page and "regrouperParSceau" in code_page, code_page[:200])
+# ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : la page Accomplissements est la rubrique « accomplissements » de PageCompte.
+ok("CODE : l'espace Compte monte `PageCompte`, qui rend `VueAccomplissements` AVEC le profil des triomphes et le Manifest (`profil={profilTriomphes} db={db}`), et PAS un placeholder « Bientôt »",
+   "<PageCompte" in dash and '<VueAccomplissements profil={profilTriomphes} db={db} />' in lire("src/components/PageCompte.tsx") and "Bientôt" not in code_page and "regrouperParSceau" in code_page, code_page[:200])
 ok("CODE : la page groupe PAR SCEAU (modèle `sceaux.ts`) avec compteur global, recherche avancée (même syntaxe que le Legendarium : guillemets, +, -) et case « Respecter la casse », tri progression/nom, sceaux repliés par défaut ; ⚠️ CHANGÉ (23/10) : CARTES en GRILLE (`data-grille-sceaux`, grid auto-fill), barre SOUS la carte, pourcentage EN-DESSOUS (`data-pourcentage-texte`)",
    "compteursGlobaux" in code_page and "filtrerSceaux" in code_page and "trierSceaux" in code_page and 'data-respecter-casse' in code_page and 'data-tri-sceaux' in code_page and "useState(false)" in code_page and "regrouperParSceau" in modele and "data-grille-sceaux" in code_page and "data-pourcentage-texte" in code_page and "data-sceau-nom" in code_page and "gridTemplateColumns" in code_page)
 ok("CODE : CARTES CARRÉES IDENTIQUES (retour utilisateur 24/10 soir : « carrés identiques en taille, attention aux alignements ») : zone cliquable en CARRÉ (`aspectRatio: \"1 / 1\"` + `boxSizing: \"border-box\"` + `justifyContent: \"center\"` + `overflow: \"hidden\"`), nom tronqué à 2 lignes (`WebkitLineClamp: 2` + ellipsis + `title={sceau.nom}`), titre à 1 ligne, zone barre/pourcentage à HAUTEUR FIXE (`data-zone-progression` + `flexShrink: 0`) sous le carré",
    'aspectRatio: "1 / 1"' in code_page and 'boxSizing: "border-box"' in code_page and 'justifyContent: "center"' in code_page and code_page.count("WebkitLineClamp") >= 2 and "data-zone-progression" in code_page and "flexShrink: 0" in code_page and "title={sceau.nom}" in code_page)
-ok("CODE : PAS DE DOUBLON — le sélecteur garde ses QUATRE onglets ; « Carrière » et « Accomplissements » n'y figurent PAS",
-   'valeur: "carriere"' not in sel and 'valeur: "accomplissements"' not in sel and len(re.findall(r'\{ valeur: "', sel)) == 4)
+# ⚠️ CHANGÉ (15/12/2026, lot B, B5.1) : CINQ onglets, « Compte » EN DERNIER.
+ok("CODE : PAS DE DOUBLON — le sélecteur a CINQ onglets (… Legendarium, Compte EN DERNIER) ; « Carrière » et « Accomplissements » n'y figurent PAS (rubriques de PageCompte)",
+   'valeur: "carriere"' not in sel and 'valeur: "accomplissements"' not in sel and len(re.findall(r'\{ valeur: "', sel)) == 5 and 'valeur: "compte"' in sel)
 ok("CODE : la page n'affiche PAS la vitrine « Solo sans mourir » (elle reste UNIQUEMENT dans le tiroir `PanneauTriomphes`)",
    "VitrineSoloFlawless" not in code_page and "VitrineSoloFlawless" in lire("src/components/PanneauTriomphes.tsx"), code_page[:200])
 
@@ -32,10 +34,11 @@ def ouvrir(pg, params=""):
 GEO = """() => { const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
   const region = document.querySelector('[role=region][aria-label="Accomplissements"]');
   return { region: region ? { ...R(region), label: region.getAttribute('aria-label') } : null,
-           blocConnexion: document.querySelector('.pilier-carte--connexion') ? R(document.querySelector('.pilier-carte--connexion')) : null,
+           compte: document.querySelector('[data-vue="compte"]') ? R(document.querySelector('[data-vue="compte"]')) : null,
            selecteur: document.querySelector('.selecteur-vues') ? R(document.querySelector('.selecteur-vues')) : null,
            onglets: [...document.querySelectorAll('.selecteur-vues .bouton-vue')].map((e) => e.dataset.vue),
-           boutonsBloc: [...document.querySelectorAll('.connexion-vues-compte button')].map((e) => e.getAttribute('aria-label')),
+           ongletCompteActif: ([...document.querySelectorAll('.selecteur-vues .bouton-vue')].find((e) => e.dataset.vue === 'compte') || { getAttribute: () => null }).getAttribute('data-actif'),
+           rubriques: [...document.querySelectorAll('[data-rubriques-compte] button')].map((e) => ({ label: e.getAttribute('aria-label'), actif: e.getAttribute('data-actif') })),
            texte: region ? region.innerText : "",
            compteur: (document.querySelector('[data-compteur-global]') || {}).textContent ?? null,
            grille: (() => { const el = document.querySelector('[data-grille-sceaux]'); if (!el) return null; const cs = getComputedStyle(el); return { display: cs.display, cols: cs.gridTemplateColumns, colsInline: el.style.gridTemplateColumns }; })(),
@@ -48,11 +51,12 @@ with sync_playwright() as p:
     ouvrir(pg); g = pg.evaluate(GEO)
 
     # ---------- 1. navigation ----------
-    ok("LE BLOC CONNEXION RESTE AFFICHÉ avec ses DEUX boutons ; le sélecteur garde ses QUATRE onglets (pas de doublon)",
-      g["blocConnexion"] is not None and g["boutonsBloc"] == ["Carrière", "Accomplissements"] and g["onglets"] == ["analyseur", "loadouts", "forge", "bibliotheque"], (g["boutonsBloc"], g["onglets"]))
-    pg.get_by_role("button", name="Accomplissements").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)
-    ok("CLIC SUR « ACCOMPLISSEMENTS » (bloc Connexion) : la PAGE s'affiche (région « Accomplissements »), le bloc Connexion et le sélecteur restent affichés, PAS de vitrine « Solo sans mourir »",
-      g["region"] is not None and g["region"]["label"] == "Accomplissements" and g["blocConnexion"] is not None and g["selecteur"] is not None and "Solo sans mourir" not in g["texte"] and pg.evaluate("window.__clics") == ["accomplissements"], g["texte"][:200])
+    # ⚠️ CHANGÉ (15/12/2026, lot B, B5) : navigation par l'espace Compte (5ᵉ onglet « Compte », rubrique par défaut Accomplissements dans cette page de test).
+    ok("LE SÉLECTEUR A CINQ ONGLETS (compte EN DERNIER, pas de doublon de rubrique)",
+      g["onglets"] == ["analyseur", "loadouts", "forge", "bibliotheque", "compte"], g["onglets"])
+    pg.get_by_role("tab", name="Compte").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)
+    ok("CLIC SUR L'ONGLET « COMPTE » (5ᵉ) : la PAGE Accomplissements s'affiche (région « Accomplissements », rubrique par défaut de cette page de test), l'onglet « compte » est allumé, le sélecteur reste affiché, PAS de vitrine « Solo sans mourir »",
+      g["region"] is not None and g["region"]["label"] == "Accomplissements" and g["ongletCompteActif"] == "true" and g["compte"] is not None and g["selecteur"] is not None and [r["label"] for r in g["rubriques"]] == ["Carrière", "Accomplissements", "Connexion"] and "Solo sans mourir" not in g["texte"] and pg.evaluate("window.__clics") == ["compte"], g["texte"][:200])
 
     # ---------- 2. compteur global ----------
     # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : toLocaleString("fr-FR") rend une espace insécable FINE (U+202F) depuis a70699d (24/10/2026) — normalisée avant comparaison.
@@ -107,10 +111,10 @@ with sync_playwright() as p:
     pg.get_by_role("combobox").select_option("progression"); pg.wait_for_timeout(200)
 
     # ---------- 7. replis ----------
-    ouvrir(pg, "?sans-profil=1"); pg.get_by_role("button", name="Accomplissements").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)
+    ouvrir(pg, "?sans-profil=1"); pg.get_by_role("tab", name="Compte").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)
     ok("REPLI SANS PROFIL (`?sans-profil=1`) : « Connectez-vous pour afficher vos Triomphes de compte. » ; les 2 sceaux restent LISTÉS (repliés, sans progression) ; le compteur global reste affiché « 0 / 4 triomphes obtenus · score total : non disponible »",
       "Connectez-vous pour afficher vos Triomphes" in g["texte"] and len(g["sceaux"]) == 2 and g["compteur"] is not None and "0 / 4" in g["compteur"] and "non disponible" in g["compteur"], {"texte": g["texte"][:200], "compteur": g["compteur"]})  # ⚠️ CHANGÉ (12/12/2026, A0bis) : le compteur global est rendu même sans profil (4947de6, 23/10/2026) — 0 obtenu sur les 4 triomphes du Manifest, score « non disponible »  # ⚠️ CHANGÉ (12/12/2026, A0bis) : sans profil les 2 sceaux restent listés (venus du Manifest via regrouperParSceau)
-    ouvrir(pg, "?sans-db=1"); pg.get_by_role("button", name="Accomplissements").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)
+    ouvrir(pg, "?sans-db=1"); pg.get_by_role("tab", name="Compte").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)
     ok("REPLI SANS MANIFEST (`?sans-db=1`) : avertissement « ⚠️ Manifest pas encore chargé … » (jamais d'estimation)  # ⚠️ CHANGÉ (12/12/2026, lot A, A3, 022dedb) : message de prérequis",
       "Manifest pas encore chargé" in g["texte"] and "nécessaires pour afficher les noms des triomphes" in g["texte"], g["texte"][:200])
 

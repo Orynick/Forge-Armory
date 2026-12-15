@@ -6,12 +6,14 @@ import { urlVisuel } from "../lib/visuelsForge";
 import "./BlocRepliable.css";
 
 /** FR : les 7 blocs du pack (voir manifest.json, famille « blocs-repliables »). / EN: the pack's 7 block ids. */
-export const BLOCS_REPLIABLES = ["connexion", "mon-build", "inventaire", "manifest", "doctrine", "artefact", "sauvegarde"] as const;
+// FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : + "connexion-compte" (nouvel id, l'ancien "connexion" RESTE dans la liste — ni renommé ni réutilisé, Article X). / EN: + "connexion-compte" (new id; the old "connexion" STAYS in the list — not renamed, not reused, Article X).
+export const BLOCS_REPLIABLES = ["connexion", "connexion-compte", "mon-build", "inventaire", "manifest", "doctrine", "artefact", "sauvegarde"] as const;
 export type BlocId = (typeof BLOCS_REPLIABLES)[number];
 
 // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - VRAIS NOMS des blocs pour les lecteurs d'écran (libellés repris des titres des images SVG du pack, `public/assets/blocs-repliables/titre-*-deplie.svg`) ; le `Record<BlocId, string>` garantit à la compilation qu'aucun bloc n'est oublié. / EN: real block NAMES for screen readers (labels from the pack's SVG titles); `Record<BlocId, string>` guarantees at compile time that no block is forgotten.
 const LIBELLES_BLOCS: Record<BlocId, string> = {
   connexion: "Connexion à Bungie",
+  "connexion-compte": "Connexion",   // ⚠️ AJOUT (15/12/2026, lot B, B5.2) : rubrique Connexion de l'espace Compte (visuel `blocs-repliables.connexion-compte.*` au catalogue). / EN: Connection section of the Account space.
   "mon-build": "Mon Build",
   inventaire: "Mon Inventaire",
   manifest: "Recherche dans le Manifest",

@@ -29,8 +29,9 @@ import { BuildDraft, GearPiece, StatKey, SubclassConfig, poserPieceDansBuild } f
 import PilierCarte from "../components/PilierCarte";
 import BlocContexte from "../components/BlocContexte";
 // FR : ⚠️ RETIRÉ (12/12/2026, ergonomie lot A, A9) - import `PanneauTriomphes` supprimé : le tiroir « Solo sans mourir » n'est plus affiché (décision du 11/12/2026). Le composant et ses fichiers restent (vitrine reprise par l'espace « Compte »). / EN: import removed: the "Solo Flawless" drawer is no longer displayed.
-import VueCarriere from "../components/VueCarriere";   // ⚠️ CHANGÉ (22/10/2026, TODO §25) : page « Carrière » du compte (remplace l'ancienne modale du compte)
-import VueAccomplissements from "../components/VueAccomplissements";   // ⚠️ AJOUT (22/10/2026, TODO §25) : page « Accomplissements » du compte
+// FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : VueCarriere/VueAccomplissements ne sont PLUS importés ici — ils sont rendus PAR PageCompte (espace « Compte »), inchangés. / EN: no longer imported here; rendered BY PageCompte, unchanged.
+// import VueCarriere from "../components/VueCarriere";
+// import VueAccomplissements from "../components/VueAccomplissements";
 import { recupererProfilTriomphes } from "../lib/bungie/triomphes";
 import { EVENEMENT_SESSION_EXPIREE, redirigerVersAutorisation, deconnecter, etatSession, SessionExpiree, expirerSessionPourTest, estBureau, connecterViaBureau } from "../lib/bungie/oauth";   // ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : `expirerSessionPourTest` est RESTAURÉ dans l'import avec son bouton dev (revue #94 : la spec B4.3 ne le citait pas dans les retraits). / EN: dev-only expiry tool restored with its import (review #94).
 import {
@@ -77,7 +78,8 @@ import PageForge from "../components/PageForge";   // ⚠️ AJOUT (12/10/2026, 
 import { defilerVers } from "../lib/defilerVers";
 import TitreCategorie from "../components/TitreCategorie";
 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : `BoutonsVuesCompte` n'est PLUS importé ici (plus monté dans la page) — le FICHIER reste, réutilisé par l'espace Compte en B5. / EN: BoutonsViewsCompte no longer imported here; the file stays for B5.
-import InterrupteurModeDiagnostic from "../components/InterrupteurModeDiagnostic";
+// FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : `InterrupteurModeDiagnostic` n'est PLUS importé ici — il quitte le pied de page et rejoint la rubrique Connexion de PageCompte (le composant garde sa propre condition). / EN: diagnostic switch moved to PageCompte's Connection rubric (footer no longer renders it).
+import PageCompte, { type RubriqueCompte } from "../components/PageCompte";   // ⚠️ AJOUT (15/12/2026, lot B, B5.2) : espace « Compte » (5ᵉ onglet). / EN: Account space (5th tab).
 import Bibliotheque from "../components/Bibliotheque";
 import type { ProvenanceObjet } from "../lib/legendarium/types";   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : provenance transitoire (fiche Détails → page de Lore)
 import { EtatPonderations, lirePonderations, poidsActifsEnFractions } from "../lib/scoring/ponderations";
@@ -264,6 +266,14 @@ export default function DashboardPage() {
   // default on every launch (not remembered, user's choice).
   // FR : ⚠️ CHANGÉ (06/10/2026, v0.3.5) - troisième vue « Load-outs » (entre Build Analyzer et Bibliothèque, demande du 05/10/2026). / EN: ⚠️ CHANGED - third view "Load-outs".
   const [vue, setVue] = useState<VueApp>("analyseur");
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B5.2) : rubrique courante de l'espace Compte (défaut Carrière à l'ouverture de « Compte »). / EN: current Account rubric (defaults to Career).
+  const [rubriqueCompte, setRubriqueCompte] = useState<RubriqueCompte>("carriere");
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B5.2) : les anciennes valeurs « carriere »/« accomplissements » mènent à la vue « compte » avec la rubrique correspondante (aucun lien cassé, y compris depuis du code qui appelle encore setVue("carriere")). / EN: legacy "carriere"/"accomplissements" values route to "compte" with the matching rubric.
+  function changerVue(v: VueApp) {
+    if (v === "carriere") { setRubriqueCompte("carriere"); setVue("compte"); }
+    else if (v === "accomplissements") { setRubriqueCompte("accomplissements"); setVue("compte"); }
+    else setVue(v);
+  }
   // FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - objet visé par « Aller à » (recherche dans le Manifest → Mon Inventaire). / EN: ⚠️ ADDED - target of the "Go to" button.
   const [cibleInventaire, setCibleInventaire] = useState<CibleInventaire | null>(null);
   // FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - arme envoyée à la Forge par un bouton « Forge » des fenêtres Détails (Mon Inventaire, Coffre, Mon Build) ; la Forge part du roll RÉEL (`pieceReelle`), pas du roll simulé. Le Build Analyzer reste monté (caché) : le retour retrouve tout tel quel. / EN: a weapon sent to the Forge by a "Forge" button; the Forge starts from the REAL roll.
@@ -523,8 +533,7 @@ export default function DashboardPage() {
     setProfilTriomphes(null);
     setProfilComplet(null);
   }
-  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : `gererDeconnexion` n'a plus de bouton ici (bloc Connexion retiré) mais la fonction RESTE pour l'espace Compte (B5) — référencée ci-dessous pour rester compilable. / EN: no button here anymore, but the function STAYS for the Account space (B5) — referenced below to keep it compiling.
-  void gererDeconnexion;
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : `gererDeconnexion` est branchée sur le bouton « Déconnexion » de la rubrique Connexion de l'espace Compte (PageCompte, prop onDeconnexion). / EN: wired to the "Déconnexion" button of the Account space's Connection rubric.
 
   // FR : ⚠️ le `BlocsRepliablesProvider` est monté dans App.tsx (au-dessus de cette page) : appelé ici, `useBlocRepliable("connexion")` ci-dessous lirait le contexte AU-DESSUS de ce composant et planterait au rendu.
   // FR : ⚠️ AJOUT (12/12/2026, A3.3) - valeur du contexte des prérequis : compte (déconnecté / prêt / lecture / non lu), manifest remonté, et les TROIS actions-boutons.
@@ -622,7 +631,8 @@ export default function DashboardPage() {
       EN: ⚠️ ADDED - view selector: Build Analyzer (default) or Library.
       Same pill style as "Contexte du build". */}
       {/* FR : ⚠️ CHANGÉ (06/10/2026, v0.3.5) - NOUVEAUX BOUTONS (fournis par l'utilisateur) et troisième vue « Load-outs » : voir components/SelecteurVues.tsx. / EN: ⚠️ CHANGED - NEW BUTTONS and a third view. */}
-      <SelecteurVues vue={vue} onChanger={setVue} />
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.1) : 5ᵉ onglet « Compte » ; les valeurs legacy carriere/accomplissements s'affichent comme « compte » allumé (la rubrique est dans PageCompte). / EN: 5th "Compte" tab; legacy values show as lit "compte". */}
+      <SelecteurVues vue={vue === "carriere" || vue === "accomplissements" ? "compte" : vue} onChanger={changerVue} />
 
       {vue === "forge" && <PageForge db={db} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} demandeVoirSimulations={demandeVoirSimulations ?? undefined} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}
       {vue === "bibliotheque" && <Bibliotheque db={db} pageCible={cibleLegendarium?.pageId} provenance={cibleLegendarium?.provenance} onRetourObjet={cibleLegendarium ? retourDepuisLegendarium : undefined} />}   {/* ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : lien profond fiche Détails → page de Lore + retour vers l'objet */}
@@ -652,10 +662,24 @@ export default function DashboardPage() {
       {/* FR : ⚠️ CHANGÉ (22/10/2026, demande de l'utilisateur : « Enlève la partie affichant les niveaux de persos
       ainsi que les 10 dernières activités ») : la prop `personnages` est retirée (la section « Personnages » est
       supprimée avec la section « 10 dernières activités » — la page ne lit plus que le profil et les stats). */}
-      {vue === "carriere" && <VueCarriere membership={memberships[0] ?? null} profil={profilComplet} />}
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : les pages Carrière/Accomplissements vivent DANS l'espace « Compte » (PageCompte, rubrique courante) ; les anciennes valeurs de vue « carriere »/« accomplissements » y mènent aussi (changerVue + normalisation ci-dessus). VueCarriere/VueAccomplissements sont rendus PAR PageCompte, inchangés. / EN: Career/Achievements now live INSIDE the "Compte" space (PageCompte); legacy view values route there too. */}
+      {(vue === "compte" || vue === "carriere" || vue === "accomplissements") && (
+        <PageCompte
+          rubrique={vue === "accomplissements" ? "accomplissements" : rubriqueCompte}
+          onRubrique={setRubriqueCompte}
+          connecte={connecte}
+          membership={memberships[0] ?? null}
+          nomBungie={nomBungie}
+          personnages={personnages}
+          profilComplet={profilComplet}
+          profilTriomphes={profilTriomphes}
+          db={db}
+          onDeconnexion={gererDeconnexion}
+        />
+      )}
 
       {/* FR : ⚠️ AJOUT (22/10/2026, TODO §25) - vue « Accomplissements » : PAGE dédiée aux Triomphes du compte, ouverte par le bouton « Accomplissements » du bloc Connexion. ⚠️ CHANGÉ (22/10/2026, retour utilisateur) : la page n'affiche PAS la vitrine « Solo sans mourir » (elle reste dans le tiroir latéral du Build Analyzer). ⚠️ CHANGÉ (23/10/2026, TODO n°23) : la page reçoit le PROFIL DES TRIOMPHES (`profilTriomphes`, composant 900 → records du compte) et le MANIFEST (`db`) pour les noms/descriptions FR des triomphes et des sceaux. / EN: the Accomplishments page (no Solo Flawless showcase here). CHANGED - the page gets the TRIUMPHS PROFILE (`profilTriomphes`, component 900) and the Manifest (`db`) for the FR names/descriptions. */}
-      {vue === "accomplissements" && <VueAccomplissements profil={profilTriomphes} db={db} />}
+      {/* FR : (la page Accomplissements est rendue par PageCompte ci-dessus, rubrique « accomplissements ».) */}
 
       {/* FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - vue « optimiseur » : PAGE DÉDIÉE de
       l'optimiseur de build v2, ouverte par le bouton « ⚙️ Optimiser » de « Mon Build » (pas un onglet
@@ -980,8 +1004,7 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
-      {/* FR : ⚠️ AJOUT (06/10/2026) - réglage du MODE DIAGNOSTIC (aussi dans l'appli installée), discret, en pied de page : voir components/InterrupteurModeDiagnostic.tsx. EN: ⚠️ ADDED - diagnostic mode switch. */}
-      <InterrupteurModeDiagnostic />
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : l'interrupteur du MODE DIAGNOSTIC quitte le pied de page — il est rendu dans la rubrique Connexion de l'espace Compte (PageCompte), avec sa propre condition inchangée (propriétaire ou mode dev). / EN: the diagnostic switch leaves the footer — rendered in PageCompte's Connection rubric. */}
     </div>
     </InventairePartageProvider>
     </PrerequisContext.Provider>
