@@ -46,6 +46,7 @@ with sync_playwright() as p:
         # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : on lit le texte du body entier (toutes fenêtres ouvertes), plus fiable que inner_text d'un locator.
         m = pg.inner_text("body")
         messages.append(m)
+        print("DEBUG_MODAL_HTML:", pg.locator('div[role="dialog"].fa-encart--enjeu').last.evaluate("e => e.outerHTML.slice(0, 1500)"))
         pg.locator('div[role="dialog"].fa-encart--enjeu button:has-text("Annuler")').last.click()
         pg.wait_for_function("document.querySelectorAll('div[role=dialog].fa-encart--enjeu').length === 0", timeout=5000)
         pg.wait_for_timeout(150)
