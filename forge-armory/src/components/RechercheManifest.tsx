@@ -198,6 +198,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     controleurAnnulation.current = controleur;
     try {
       const resultatFr = await assurerManifestAJour((etape) => setEtapeChargement(etape), "fr", controleur.signal);
+      controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : après chaque chargement. / EN: after each load.
       const baseFr = resultatFr.db;
       // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : étapes en français simple. / EN: plain French steps.
       setEtapeChargement("Préparation de la recherche (français)…");
@@ -206,9 +207,11 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       const debutIndexationFr = maintenantMs();
       // FR : ⚠️ (14/11/2026, retour de test mobile) - progression PAR TABLE : sur téléphone, l'indexation prend des minutes ; le message doit AVANCER (« 12/25 ») au lieu de figer l'onglet. / EN: per-table progress.
       // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : plus de nom de table Bungie à l'écran. / EN: no Bungie table name on screen anymore.
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4, revue #92) : le signal est passé à indexerManifest, testé entre deux tables. / EN: signal passed to indexerManifest, checked between tables.
       await indexerManifest(baseFr, "fr", resultatFr.version, TABLES_RECHERCHE_PAR_DEFAUT, (p) =>
-        setEtapeChargement(`Préparation de la recherche (français) : ${p.fait} / ${p.total}`)
+        setEtapeChargement(`Préparation de la recherche (français) : ${p.fait} / ${p.total}`), controleur.signal
       );
+      controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : après l'indexation. / EN: after indexing.
       enregistrerDureeEtape("indexation (FR)", debutIndexationFr);
       // FR : ⚠️ AJOUT (03/08/2026) - construit l'index inversé perk ->
       // équipements ici, une seule fois, pour savoir sur quel objet se
@@ -217,6 +220,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       // EN: ⚠️ ADDED (2026-08-03) - builds the perk -> gear reverse index
       // here, once, to know which item a perk found in search belongs to
       // (user request: "I find Visage of Dread but no link to the item").
+      controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : avant l'étape des perks. / EN: before the perks step.
       // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Préparation des perks ». / EN: plain French step.
       setEtapeChargement("Préparation des perks…");
       await new Promise((r) => setTimeout(r, 0));
@@ -230,17 +234,21 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
         )
       );
       enregistrerDureeEtape("indexation des perks (FR)", debutIndexationPerks);
+      controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : SURTOUT avant de poser dbFr / onManifestCharge — une annulation à ce moment finit en « absent », l'étape ne réapparaît pas. / EN: especially before setDbFr / onManifestCharge — a cancel here ends in "absent", the step does not reappear.
       setDbFr(baseFr);
       onManifestCharge?.(baseFr);
 
       if (langues.includes("en")) {
+        controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : avant l'anglais. / EN: before English.
         const resultatEn = await assurerManifestAJour((etape) => setEtapeChargement(etape), "en", controleur.signal);   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4) : signal transmis. / EN: signal forwarded.
+        controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92)
         const baseEn = resultatEn.db;
         // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Préparation de la recherche (anglais)… ». / EN: plain French step.
         setEtapeChargement("Préparation de la recherche (anglais)…");
         await new Promise((r) => setTimeout(r, 0));
         const debutIndexationEn = maintenantMs();
-        await indexerManifest(baseEn, "en", resultatEn.version);
+        await indexerManifest(baseEn, "en", resultatEn.version, undefined, undefined, controleur.signal);   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4, revue #92) : signal transmis. / EN: signal forwarded.
+        controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92)
         enregistrerDureeEtape("indexation (EN)", debutIndexationEn);
         setDbEn(baseEn);
       }

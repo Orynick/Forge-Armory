@@ -414,11 +414,14 @@ export async function indexerManifest(
   version: string,
   tables: string[] = TABLES_RECHERCHE_PAR_DEFAUT,
   // FR : ⚠️ AJOUT (14/11/2026, retour de test mobile) - progression par table : sur un téléphone, l'indexation prend des minutes ; le message doit AVANCER au lieu de figer l'onglet. / EN: per-table progress callback.
-  onProgress?: (info: { table: string; fait: number; total: number }) => void
+  onProgress?: (info: { table: string; fait: number; total: number }) => void,
+  signal?: AbortSignal   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : testé ENTRE LES TABLES (et avant toute lecture) — une annulation arrête l'indexation, rien n'est posé comme prêt. / EN: checked between tables (and before any read) — a cancel stops indexing.
 ): Promise<void> {
+  signal?.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92)
   const idbDb = await ouvrirDB();
   let fait = 0;
   for (const table of tables) {
+    signal?.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : entre deux tables. / EN: between two tables.
     if (onProgress) onProgress({ table, fait, total: tables.length });
     const cle = `search_${VERSION_INDEX_RECHERCHE}_${table}_${langue}_${version}`;
     try {

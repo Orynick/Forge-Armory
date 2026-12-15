@@ -2,8 +2,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { obtenirIndexTable, obtenirIndexTableParTranches, LigneIndexee } from "../../src/lib/manifest/search";
-import { creerGardeLancementAuto, estAnnulation, lireCorpsReponse } from "../../src/lib/manifest/download";
+import { obtenirIndexTable, obtenirIndexTableParTranches, indexerManifest, indexTableDisponible, LigneIndexee } from "../../src/lib/manifest/search";
+import { assurerManifestAJour, creerGardeLancementAuto, estAnnulation, lireCorpsReponse, DependancesChargement } from "../../src/lib/manifest/download";
 import { creerFausseDb, manifestArmesDeTest, T_OBJET } from "./fixtures/fauxManifest";
 
 const res: boolean[] = [];
@@ -140,5 +140,52 @@ const rm = readFileSync("src/components/RechercheManifest.tsx", "utf-8");
 ok("textes B2.2 en place : « Téléchargement des données du jeu (…)… », « Décompression… », « Mise en cache sur cet appareil… », erreur « Le téléchargement des données du jeu a échoué (…) »", dl.includes("Téléchargement des données du jeu (") && dl.includes("Décompression…") && dl.includes("Mise en cache sur cet appareil…") && dl.includes("Le téléchargement des données du jeu a échoué ("));
 ok("textes B2.2 en place dans RechercheManifest : « Préparation de la recherche (français) », « Préparation des perks : », « Vérification des données du jeu… »", rm.includes("Préparation de la recherche (français)") && rm.includes("Préparation des perks :") && rm.includes("Vérification des données du jeu…"));
 ok("plus aucun « Indexation » ni « Manifest » passé à setEtapeChargement / onProgress", !/setEtapeChargement\([`"']?Indexation/.test(rm) && !/setEtapeChargement\([`"']Manifest/.test(rm) && !/onProgress\?\.\([`"']Manifest/.test(dl));
+
+// ---------- 8. annulation (B2.4, revue #92) : APRÈS le téléchargement, AVANT db.put → rien en cache ----------
+const cA = new AbortController();
+const putsA: string[] = [];
+let fetchAppeleA = 0;
+const depsA: DependancesChargement = {
+  recupererMeta: async () => ({ version: "V1", mobileWorldContentPaths: { fr: "/fr.zip" } }) as never,
+  ouvrirDB: async () => ({
+    get: async () => undefined,
+    getKey: async () => undefined,
+    put: async (magasin: string, _v: unknown, cle: string) => { putsA.push(`${magasin}:${cle}`); },
+  }),
+  fetchGlobal: (async () => {
+    fetchAppeleA++;
+    return {
+      ok: true, status: 200,
+      headers: { get: () => null },   // pas de Content-Length → chemin arrayBuffer()
+      body: null,
+      arrayBuffer: async () => { cA.abort(); return new Uint8Array([80, 75, 3, 4]).buffer; },   // annulation APRÈS téléchargement complet
+    } as unknown as Response;
+  }) as unknown as typeof fetch,
+};
+let rejetA: unknown = null;
+try { await assurerManifestAJour(undefined, "fr", cA.signal, depsA); } catch (e) { rejetA = e; }
+ok("annulation après téléchargement complet mais avant mise en cache : rejet AbortError", estAnnulation(cA.signal, rejetA), String(rejetA));
+ok("… et AUCUN db.put (rien en cache, aucune donnée partielle)", fetchAppeleA === 1 && putsA.length === 0, { fetchAppeleA, putsA });
+
+// ---------- 9. annulation AVANT tout (signal déjà aborté) : fetch jamais appelé, rien écrit ----------
+const cB = new AbortController(); cB.abort();
+const putsB: string[] = [];
+let fetchAppeleB = 0;
+const depsB: DependancesChargement = {
+  recupererMeta: async () => { fetchAppeleB++; return { version: "V1", mobileWorldContentPaths: { fr: "/fr.zip" } } as never; },
+  ouvrirDB: async () => ({ get: async () => undefined, getKey: async () => undefined, put: async (m: string, _v: unknown, k: string) => { putsB.push(`${m}:${k}`); } }),
+  fetchGlobal: (async () => { throw new Error("fetch ne doit pas être appelé"); }) as unknown as typeof fetch,
+};
+let rejetB: unknown = null;
+try { await assurerManifestAJour(undefined, "fr", cB.signal, depsB); } catch (e) { rejetB = e; }
+ok("signal déjà aborté : rejet AbortError avant même la lecture de la version", estAnnulation(cB.signal, rejetB) && putsB.length === 0, { rejetB: String(rejetB), putsB });
+
+// ---------- 10. annulation pendant l'indexation : indexerManifest s'arrête, rien n'est posé ----------
+const { db: dbD } = creerFausseDb(defs);
+const cC = new AbortController(); cC.abort();
+let rejetC: unknown = null;
+try { await indexerManifest(dbD as never, "fr", "V1", [T_OBJET], undefined, cC.signal); } catch (e) { rejetC = e; }
+ok("indexerManifest avec signal aborté : rejet AbortError", estAnnulation(cC.signal, rejetC), String(rejetC));
+ok("… et aucun index posé en cache (indexTableDisponible === false, rien de « prêt »)", !indexTableDisponible(dbD as never, T_OBJET));
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`); process.exit(res.every(Boolean) ? 0 : 1);

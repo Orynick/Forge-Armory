@@ -264,15 +264,23 @@ export function creerGardeLancementAuto(): (connecte: boolean, etat: string) => 
   };
 }
 
+/** FR : ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) - dépendances injectables (tests uniquement) : meta, base locale, fetch. / EN: injectable dependencies (tests only). */
+export interface DependancesChargement {
+  recupererMeta?: typeof recupererMeta;
+  ouvrirDB?: DependancesCacheManifest["ouvrirDB"];
+  fetchGlobal?: typeof fetch;
+}
+
 export function assurerManifestAJour(
   onProgress?: (etape: string) => void,
   langue: string = "fr",
-  signal?: AbortSignal   // ⚠️ AJOUT (15/12/2026, lot B, B2.4) : transmis à fetch ; l'annulation arrive avant tout `db.put` (aucune donnée partielle en cache). / EN: forwarded to fetch.
+  signal?: AbortSignal,   // ⚠️ AJOUT (15/12/2026, lot B, B2.4) : transmis à fetch ; l'annulation arrive avant tout `db.put` (aucune donnée partielle en cache). / EN: forwarded to fetch.
+  dependances?: DependancesChargement   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : tests uniquement. / EN: tests only.
 ): Promise<ResultatManifest> {
   const dejaEnCours = chargementsEnCours.get(langue);
   if (dejaEnCours) return dejaEnCours;
 
-  const promesse = assurerManifestAJourInterne(onProgress, langue, signal);
+  const promesse = assurerManifestAJourInterne(onProgress, langue, signal, dependances);
   chargementsEnCours.set(langue, promesse);
   return promesse.finally(() => {
     if (chargementsEnCours.get(langue) === promesse) chargementsEnCours.delete(langue);
@@ -282,9 +290,14 @@ export function assurerManifestAJour(
 async function assurerManifestAJourInterne(
   onProgress?: (etape: string) => void,
   langue: string = "fr",
-  signal?: AbortSignal   // ⚠️ AJOUT (15/12/2026, lot B, B2.4)
+  signal?: AbortSignal,   // ⚠️ AJOUT (15/12/2026, lot B, B2.4)
+  dependances?: DependancesChargement   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : tests uniquement. / EN: tests only.
 ): Promise<ResultatManifest> {
-  const meta = await recupererMeta(signal);
+  const lireMeta = dependances?.recupererMeta ?? recupererMeta;
+  const ouvrir = dependances?.ouvrirDB ?? (ouvrirDB as unknown as DependancesCacheManifest["ouvrirDB"]);
+  const leFetch = dependances?.fetchGlobal ?? fetch;
+  const meta = await lireMeta(signal);
+  signal?.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : point d'arrêt — une annulation n'écrit JAMAIS rien en cache. / EN: checkpoint — a cancel never writes anything to the cache.
   const label = labelLangue(langue);   // ⚠️ AJOUT (15/12/2026, lot B, B2.2) : libellé français simple (plus de « FR »/« EN » ni de nom de table). / EN: simple French label.
 
   // FR : court-circuit le plus rapide — instance déjà en mémoire pour cette
@@ -297,12 +310,12 @@ async function assurerManifestAJourInterne(
     return { db: dejaOuverte.db, version: meta.version };
   }
 
-  const db = await ouvrirDB();
+  const db = await ouvrir();
   const cleVersion = `manifestVersion_${langue}_${VERSION_FORMAT_CACHE}`;
   const cleSqlite = `sqlite_${langue}_${VERSION_FORMAT_CACHE}`;
   const versionActuelle = await db.get("meta", cleVersion);
 
-  const cacheBrut = await db.get("manifest", cleSqlite);
+  const cacheBrut = (await db.get("manifest", cleSqlite)) as ArrayBuffer | undefined;   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4, revue #92) : typage explicite (l'injection de dépendances rendait `unknown`). / EN: explicit type.
 
   if (versionActuelle === meta.version && cacheBrut) {
     // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Données du jeu à jour (…) ». / EN: plain French step.
@@ -323,10 +336,11 @@ async function assurerManifestAJourInterne(
   // FR : ⚠️ durées (spec mobile-phase-0 §2.5) : téléchargement, puis décompression, puis ouverture. / EN: step durations.
   let debut = maintenantMs();
   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4) : `signal` transmis à fetch (annulation possible avant toute écriture en cache). / EN: signal forwarded to fetch.
-  const reponse = await fetch(`${BUNGIE_ROOT}${chemin}`, { signal });
+  const reponse = await leFetch(`${BUNGIE_ROOT}${chemin}`, { signal });
   if (!reponse.ok) throw new Error(`Le téléchargement des données du jeu a échoué (${reponse.status}).`);   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : message d'erreur en français simple. / EN: plain French error.
   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.3) : lecture par morceaux quand la taille est connue (progression en Mo), octets identiques sinon. / EN: chunked read when size known, identical bytes otherwise.
   const arrayBufferZip = await lireCorpsReponse(reponse, texteTelechargement, onProgress);
+  signal?.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : après la lecture du corps. / EN: after reading the body.
   enregistrerDureeEtape(`téléchargement (${langue.toUpperCase()})`, debut);
 
   // FR : ⚠️ BUG TROUVÉ ET CORRIGÉ (02/08/2026) : le fichier téléchargé par
@@ -357,10 +371,12 @@ async function assurerManifestAJourInterne(
     fichiers[nom].length > fichiers[plusGros].length ? nom : plusGros
   );
   const arrayBuffer = fichiers[nomFichierSqlite].slice().buffer;
+  signal?.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : après unzipSync. / EN: after unzipSync.
   enregistrerDureeEtape(`décompression (${langue.toUpperCase()})`, debut);
 
   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Mise en cache sur cet appareil… ». / EN: plain French step.
   onProgress?.("Mise en cache sur cet appareil…");
+  signal?.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : JUSTE AVANT le premier db.put — une annulation n'écrit aucune donnée partielle en cache (une fois les db.put faits, le cache est complet et on ne le défait pas). / EN: right before the first db.put — a cancel never writes partial data (once the puts are done, the cache is complete and stays).
   await db.put("manifest", arrayBuffer, cleSqlite);
   await db.put("meta", meta.version, cleVersion);
 
