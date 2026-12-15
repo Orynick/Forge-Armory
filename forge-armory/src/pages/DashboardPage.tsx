@@ -8,6 +8,9 @@
 // way to visually confirm the connection actually works.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";   // ⚠️ AJOUT (15/12/2026, ergonomie lot B, B6.1) : la vue et la rubrique sont DÉRIVÉES du chemin (useLocation) ; tout changement de vue passe par useNavigate(). / EN: view and rubric are DERIVED from the path (useLocation); every view change goes through useNavigate().
+import { cheminDeVue, estCheminConnu, memoriserCheminRetour, vueDeChemin } from "../lib/adresses";   // ⚠️ AJOUT (15/12/2026, lot B, B6.1/B6.3) : table vue ↔ chemin + retour après connexion. / EN: view ↔ path table + post-login return.
+import { effacerBrouillonMonBuild, lireBrouillonMonBuild, programmerEcritureAntiRebond } from "../lib/brouillonMonBuild";   // ⚠️ AJOUT (15/12/2026, lot B, B6.2) : brouillon de « Mon Build » (anti-rebond 500 ms). / EN: "My Build" draft (500 ms debounce).
 import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : fenêtres au clavier. / EN: keyboard dialogs.
 import { Database } from "sql.js";
 import { evaluerBuild } from "../lib/scoring/pillars";
@@ -77,7 +80,7 @@ import { defilerVers } from "../lib/defilerVers";
 import TitreCategorie from "../components/TitreCategorie";
 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : `BoutonsVuesCompte` n'est PLUS importé ici (plus monté dans la page) — le FICHIER reste, réutilisé par l'espace Compte en B5. / EN: BoutonsViewsCompte no longer imported here; the file stays for B5.
 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : `InterrupteurModeDiagnostic` n'est PLUS importé ici — il quitte le pied de page et rejoint la rubrique Connexion de PageCompte (le composant garde sa propre condition). / EN: diagnostic switch moved to PageCompte's Connection rubric (footer no longer renders it).
-import PageCompte, { type RubriqueCompte } from "../components/PageCompte";   // ⚠️ AJOUT (15/12/2026, lot B, B5.2) : espace « Compte » (5ᵉ onglet). / EN: Account space (5th tab).
+import PageCompte from "../components/PageCompte";   // ⚠️ AJOUT (15/12/2026, lot B, B5.2) : espace « Compte » (5ᵉ onglet). ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : le type RubriqueCompte n'est plus importé ici (la rubrique est dérivée du chemin via vueDeChemin). / EN: Account space (5th tab); the RubriqueCompte type is no longer imported (rubric derived from the path).
 import Bibliotheque from "../components/Bibliotheque";
 import type { ProvenanceObjet } from "../lib/legendarium/types";   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : provenance transitoire (fiche Détails → page de Lore)
 import { EtatPonderations, lirePonderations, poidsActifsEnFractions } from "../lib/scoring/ponderations";
@@ -94,7 +97,17 @@ export default function DashboardPage() {
   // copy in state, so the class selector (pillar 1) has a real effect on
   // the displayed score. This is a first step; real item selection from
   // inventory/search still needs to be built.
-  const [monBuild, setMonBuild] = useState<BuildDraft>(demoBuild);
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.2) : le build courant démarre du BROUILLON relu au démarrage (sinon `demoBuild`). / EN: the current build starts from the DRAFT read at startup (else `demoBuild`).
+  const [monBuild, setMonBuild] = useState<BuildDraft>(() => lireBrouillonMonBuild());
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B6.2) : le brouillon est écrit 500 ms après le DERNIER changement de `monBuild` (anti-rebond : le nettoyage de l'effet annule l'écriture précédente). Le ref `ignorerProchaineEcriture` sert à « Réinitialiser » : la clé est effacée et ne doit PAS être réécrite. / EN: the draft is written 500 ms after the LAST `monBuild` change (debounce: the effect cleanup cancels the previous write). The `ignorerProchaineEcriture` ref serves "Reset": the key is cleared and must NOT be rewritten.
+  const ignorerProchaineEcritureBrouillon = useRef(false);
+  useEffect(() => {
+    if (ignorerProchaineEcritureBrouillon.current) {
+      ignorerProchaineEcritureBrouillon.current = false;
+      return;
+    }
+    return programmerEcritureAntiRebond(monBuild);
+  }, [monBuild]);
   // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - ouverture du pop-up « Crédits » du pied de page. / EN: credits pop-up state.
   const [creditsOuverts, setCreditsOuverts] = useState(false);
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - fenêtre Crédits au clavier (Échap ferme, boucle Tab, focus rendu) : hook appelé sans condition, piloté par `actif = creditsOuverts`. / EN: keyboard handling of the Credits window (hook unconditional, driven by `actif`).
@@ -246,6 +259,9 @@ export default function DashboardPage() {
       libelleConfirmer: "Réinitialiser",
     });
     if (!confirme) return;
+    // FR : ⚠️ AJOUT (15/12/2026, lot B, B6.2) : « Réinitialiser Mon Build » efface AUSSI la clé du brouillon (et l'écriture anti-rebond de ce changement est ignorée : la clé reste effacée). Annulé → la clé reste telle quelle. / EN: "Reset My Build" also clears the draft key (and the debounced write of this change is skipped: the key stays cleared). Cancelled → the key stays as is.
+    ignorerProchaineEcritureBrouillon.current = true;
+    effacerBrouillonMonBuild();
     setMonBuild(structuredClone(demoBuild));
   }
 
@@ -263,14 +279,17 @@ export default function DashboardPage() {
   // EN: ⚠️ ADDED - view shown under the Connection block; Build Analyzer by
   // default on every launch (not remembered, user's choice).
   // FR : ⚠️ CHANGÉ (06/10/2026, v0.3.5) - troisième vue « Load-outs » (entre Build Analyzer et Bibliothèque, demande du 05/10/2026). / EN: ⚠️ CHANGED - third view "Load-outs".
-  const [vue, setVue] = useState<VueApp>("analyseur");
-  // FR : ⚠️ AJOUT (15/12/2026, lot B, B5.2) : rubrique courante de l'espace Compte (défaut Carrière à l'ouverture de « Compte »). / EN: current Account rubric (defaults to Career).
-  const [rubriqueCompte, setRubriqueCompte] = useState<RubriqueCompte>("carriere");
-  // FR : ⚠️ AJOUT (15/12/2026, lot B, B5.2) : les anciennes valeurs « carriere »/« accomplissements » mènent à la vue « compte » avec la rubrique correspondante (aucun lien cassé, y compris depuis du code qui appelle encore setVue("carriere")). / EN: legacy "carriere"/"accomplissements" values route to "compte" with the matching rubric.
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : les états locaux `vue` et `rubriqueCompte` (B5) sont SUPPRIMÉS : la vue ET la rubrique de Compte sont DÉRIVÉES du chemin (useLocation) ; tout changement de vue passe par useNavigate() (changerVue ci-dessous). Chemin inconnu → « / » (vueDeChemin). « Précédent » du navigateur revient à la vue d'avant. / EN: the local `vue` and `rubriqueCompte` states (B5) are REMOVED: view AND Account rubric are DERIVED from the path (useLocation); every view change goes through useNavigate(). Unknown path → "/".
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { vue, rubrique: rubriqueCompte } = useMemo(() => vueDeChemin(location.pathname), [location.pathname]);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B6.1, revue #96) - chemin INCONNU → « / » DANS LA BARRE D'ADRESSE (la vue analyseur s'affichait déjà via vueDeChemin, mais l'adresse restait /truc) : navigate("/", { replace: true }) — replace pour ne pas laisser l'adresse inconnue dans l'historique (« Précédent » ne doit pas y revenir). « /compte/ » (barre finale) reste accepté (estCheminConnu tolère la barre finale). / EN: unknown path → "/" in the ADDRESS BAR (replace, so browser Back never returns to it); trailing slash still accepted.
+  useEffect(() => {
+    if (!estCheminConnu(location.pathname)) navigate("/", { replace: true });
+  }, [location.pathname, navigate]);
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : changerVue NAVIGUE vers cheminDeVue(...) — les anciennes valeurs « carriere »/« accomplissements » mènent à /compte/carriere et /compte/accomplissements (aucun lien cassé). / EN: changerVue NAVIGATES to cheminDeVue(...) — legacy values route to /compte/carriere and /compte/accomplissements.
   function changerVue(v: VueApp) {
-    if (v === "carriere") { setRubriqueCompte("carriere"); setVue("compte"); }
-    else if (v === "accomplissements") { setRubriqueCompte("accomplissements"); setVue("compte"); }
-    else setVue(v);
+    navigate(cheminDeVue(v));
   }
   // FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - objet visé par « Aller à » (recherche dans le Manifest → Mon Inventaire). / EN: ⚠️ ADDED - target of the "Go to" button.
   const [cibleInventaire, setCibleInventaire] = useState<CibleInventaire | null>(null);
@@ -285,20 +304,20 @@ export default function DashboardPage() {
   function ouvrirOptimiseur() {
     setCibleForge(null);
     setDemandeOptimiseur(true);
-    setVue("forge");
+    navigate(cheminDeVue("forge"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("forge") → navigation. / EN: setVue → navigate.
   }
   function ouvrirForge(piece: GearPiece) {
     setCibleForge({ piece: pieceReelle(piece), origine: "analyseur", demande: Date.now() });
-    setVue("forge");
+    navigate(cheminDeVue("forge"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("forge") → navigation. / EN: setVue → navigate.
     window.scrollTo({ top: 0 });
   }
   function retourDepuisForge() {
-    setVue(cibleForge?.origine ?? "analyseur");
+    navigate(cheminDeVue(cibleForge?.origine ?? "analyseur"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue(...) → navigation. / EN: setVue → navigate.
     setCibleForge(null);
   }
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Voir les simulations » : ouvre la Forge sur la partie qui contient des simulations (les armes d'abord). / EN: opens the Forge on the part that has simulations (weapons first).
   function voirSimulations() {
-    setVue("forge");
+    navigate(cheminDeVue("forge"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("forge") → navigation. / EN: setVue → navigate.
     setDemandeVoirSimulations({ objet: nbSimulees > 0 ? "armes" : "armures", demande: Date.now() });
   }
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Revenir au réel » : efface perks et mods simulés par le magasin existant (aucune nouvelle clé de stockage) ; « Annuler » les remet. / EN: clears simulated perks/mods via the existing store only; "Undo" restores them.
@@ -322,11 +341,11 @@ export default function DashboardPage() {
   const [cibleLegendarium, setCibleLegendarium] = useState<{ pageId: string; provenance: ProvenanceObjet } | null>(null);
   function ouvrirLoreDepuisObjet(itemHash: number, nomObjet: string) {
     setCibleLegendarium({ pageId: `item:${itemHash}`, provenance: { itemHash, nomObjet, origine: vue === "forge" ? "forge" : vue === "loadouts" ? "loadouts" : "analyseur" } });
-    setVue("bibliotheque");
+    navigate(cheminDeVue("bibliotheque"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("bibliotheque") → navigation (/legendarium). / EN: setVue → navigate.
     window.scrollTo({ top: 0 });
   }
   function retourDepuisLegendarium() {
-    setVue(cibleLegendarium?.provenance.origine ?? "analyseur");
+    navigate(cheminDeVue(cibleLegendarium?.provenance.origine ?? "analyseur"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue(...) → navigation. / EN: setVue → navigate.
     setCibleLegendarium(null);
   }
   // FR : ⚠️ AJOUT (07/10/2026, v0.3.7) - après « Charger » dans l'onglet « Load-outs », la page revient au Build Analyzer ET amène le bloc « Mon Build » à l'écran : sans cela, l'utilisateur se retrouvait en haut d'une longue
@@ -462,6 +481,8 @@ export default function DashboardPage() {
         setConnecte(true);
         await testerConnexion();
       } else {
+        // FR : ⚠️ AJOUT (15/12/2026, lot B, B6.3) : branche WEB uniquement (pas connecterViaBureau du .exe) — juste avant de partir chez Bungie, le chemin courant est écrit dans sessionStorage (clé `forge-armory.retour-connexion.v1`) ; AuthCallbackPage y renvoie après connexion réussie. / EN: WEB branch only — just before leaving for Bungie, the current path is stored in sessionStorage; AuthCallbackPage returns there after a successful login.
+        memoriserCheminRetour(location.pathname);
         redirigerVersAutorisation();
       }
     } catch (e) {
@@ -629,8 +650,8 @@ export default function DashboardPage() {
       EN: ⚠️ ADDED - view selector: Build Analyzer (default) or Library.
       Same pill style as "Contexte du build". */}
       {/* FR : ⚠️ CHANGÉ (06/10/2026, v0.3.5) - NOUVEAUX BOUTONS (fournis par l'utilisateur) et troisième vue « Load-outs » : voir components/SelecteurVues.tsx. / EN: ⚠️ CHANGED - NEW BUTTONS and a third view. */}
-      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.1) : 5ᵉ onglet « Compte » ; les valeurs legacy carriere/accomplissements s'affichent comme « compte » allumé (la rubrique est dans PageCompte). / EN: 5th "Compte" tab; legacy values show as lit "compte". */}
-      <SelecteurVues vue={vue === "carriere" || vue === "accomplissements" ? "compte" : vue} onChanger={changerVue} />
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : `vue` est dérivée du chemin (plus d'état local) — plus besoin de normaliser les valeurs legacy ici (vueDeChemin ne renvoie jamais « carriere »/« accomplissements »). / EN: `vue` is derived from the path — no more legacy normalization needed here. */}
+      <SelecteurVues vue={vue} onChanger={changerVue} />
 
       {vue === "forge" && <PageForge db={db} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} demandeVoirSimulations={demandeVoirSimulations ?? undefined} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}
       {vue === "bibliotheque" && <Bibliotheque db={db} pageCible={cibleLegendarium?.pageId} provenance={cibleLegendarium?.provenance} onRetourObjet={cibleLegendarium ? retourDepuisLegendarium : undefined} />}   {/* ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : lien profond fiche Détails → page de Lore + retour vers l'objet */}
@@ -644,7 +665,7 @@ export default function DashboardPage() {
           objetsPossedes={objetsPossedes}
           onChargerLoadout={(build) => setMonBuild(build)}
           onApresCharger={() => {
-            setVue("analyseur");
+            navigate(cheminDeVue("analyseur"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("analyseur") → navigation (/). / EN: setVue → navigate.
             setDefilementMonBuild((n) => n + 1);
           }}
           membership={memberships[0] ?? null}
@@ -660,12 +681,11 @@ export default function DashboardPage() {
       {/* FR : ⚠️ CHANGÉ (22/10/2026, demande de l'utilisateur : « Enlève la partie affichant les niveaux de persos
       ainsi que les 10 dernières activités ») : la prop `personnages` est retirée (la section « Personnages » est
       supprimée avec la section « 10 dernières activités » — la page ne lit plus que le profil et les stats). */}
-      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : les pages Carrière/Accomplissements vivent DANS l'espace « Compte » (PageCompte, rubrique courante) ; les anciennes valeurs de vue « carriere »/« accomplissements » y mènent aussi (changerVue + normalisation ci-dessus). VueCarriere/VueAccomplissements sont rendus PAR PageCompte, inchangés. / EN: Career/Achievements now live INSIDE the "Compte" space (PageCompte); legacy view values route there too. */}
-      {(vue === "compte" || vue === "carriere" || vue === "accomplissements") && (
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : la rubrique vient du CHEMIN (rubrique={rubriqueCompte ?? "carriere"}) et onRubrique NAVIGUE vers /compte/<rubrique> — « Précédent » revient aussi d'une rubrique à l'autre. / EN: the rubric comes from the PATH and onRubrique NAVIGATES to /compte/<rubrique> — browser "Back" also works between rubrics. */}
+      {vue === "compte" && (
         <PageCompte
-          // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2, revue #95) : rubrique={rubriqueCompte} — l'ancienne expression bloquait la rubrique si la vue valait encore "accomplissements" ; changerVue règle déjà la rubrique en passant à « compte ». / EN: rubrique={rubriqueCompte} — changerVue already sets the rubric when routing to "compte".
-          rubrique={rubriqueCompte}
-          onRubrique={setRubriqueCompte}
+          rubrique={rubriqueCompte ?? "carriere"}
+          onRubrique={(r) => navigate(cheminDeVue("compte", r))}
           connecte={connecte}
           membership={memberships[0] ?? null}
           nomBungie={nomBungie}
@@ -693,7 +713,7 @@ export default function DashboardPage() {
           membership={memberships[0] ?? null}
           db={db}
           auteur={connecte ? (nomBungie ?? resume?.compte ?? null) : null}
-          onRetour={() => setVue("analyseur")}
+          onRetour={() => navigate(cheminDeVue("analyseur"))}   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("analyseur") → navigation. / EN: setVue → navigate.
         />
       )}
 
@@ -778,7 +798,7 @@ export default function DashboardPage() {
           build={buildEffectif}
           onOuvrirForge={ouvrirForge}
           onOuvrirOptimiseur={ouvrirOptimiseur}   // ⚠️ bouton « Optimiseur » sous les stats (main) : ouvre la Forge sur l'optimiseur d'armures
-          onOuvrirOptimiseurBuild={() => setVue("optimiseur")}   // ⚠️ 23/10/2026 (draft-optimiseur) : bouton « ⚙️ Optimiser le build » → page dédiée optimiseur de build v2 (vue « optimiseur »)
+          onOuvrirOptimiseurBuild={() => navigate(cheminDeVue("optimiseur"))}   // ⚠️ 23/10/2026 (draft-optimiseur) : bouton « ⚙️ Optimiser le build » → page dédiée optimiseur de build v2 (vue « optimiseur ») ; ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue → navigation (/optimiseur).
           onLireLore={ouvrirLoreDepuisObjet}   // ⚠️ AJOUT (30/10/2026) : « Lire le Lore » aussi dans la fenêtre Détails de Mon Build
           membership={memberships[0] ?? null}
           personnages={personnages}
@@ -807,7 +827,7 @@ export default function DashboardPage() {
         build={monBuild}
         db={db}
         auteur={connecte ? (nomBungie ?? resume?.compte ?? null) : null}
-        onVoirLoadouts={() => setVue("loadouts")}
+        onVoirLoadouts={() => navigate(cheminDeVue("loadouts"))}   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("loadouts") → navigation (/load-outs). / EN: setVue → navigate.
         // FR : ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) - le build reçu ici est le build RÉEL
         // (sans simulation appliquée) : on passe explicitement s'il porte des perks simulés, pour que
         // l'enregistrement depuis ce bloc soit marqué « simulation ». / EN: the build received here is

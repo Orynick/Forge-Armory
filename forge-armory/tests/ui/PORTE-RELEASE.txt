@@ -9,6 +9,8 @@ barre-pret
 connexion-boutons
 # ⚠️ AJOUT (15/12/2026, lot B, B5.4) : espace « Compte » (5ᵉ onglet, rubriques, Connexion, Déconnexion). / EN: Account space (5th tab).
 compte
+# ⚠️ AJOUT (15/12/2026, lot B, B6.4) : adresses (une adresse par vue, brouillon Mon Build, retour après connexion). / EN: addresses (one per view, My Build draft, post-login return).
+adresses
 # ⚠️ AJOUT (15/12/2026, lot B, B0.6) : confirmation maison (fenêtre à équerres) rejoint la porte de release
 confirmation
 detail-popup

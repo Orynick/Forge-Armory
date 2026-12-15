@@ -4,6 +4,7 @@
 //   `window.__simulerPerk` : écrit la simulation d'une perk de « w1 » par le MÊME magasin que le clic dans Détails (`mettreAJourSimulations`) ; `window.__sims` : sonde du magasin (composant `SondeSims`).
 // EN: common page of the 5 interface parcours, parameterized by URL.
 import { createRoot } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";   // ⚠️ AJOUT (15/12/2026, ergonomie lot B, B6.1) : DashboardPage lit la vue dans le chemin (useLocation/useNavigate) — il faut un routeur autour, même en page de test. / EN: DashboardPage reads the view from the path (useLocation/useNavigate) — it needs a router around it, even in a test page.
 import DashboardPage from "../../src/pages/DashboardPage";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1) : les parcours passent par la confirmation maison (plus de window.confirm). / EN: parcours go through the in-app confirmation.   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : comme dans App.tsx — DashboardPage consomme lui-même useBlocRepliable, le provider doit l'englober.
@@ -61,6 +62,7 @@ if (parcours === "equiper") {
   ajouterArmeRevisionAPaliers(defsC);
   (w as unknown as { __manifest?: unknown }).__manifest = { etat: { fr: "a-jour", en: "a-jour" }, appels: [], simulations: [], db: creerFausseDb(defsC).db };   // ⚠️ CHANGÉ (12/12/2026, lot A, revue #76) : "a-jour" = chargement auto depuis le cache au démarrage
   // ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : un seul ConfirmationProvider (le doublon venait d'une édition ; le provider interne suffisait). / EN: single ConfirmationProvider (the duplicate came from an edit; the inner one was enough).
-  createRoot(document.getElementById("racine")!).render(<ConfirmationProvider><BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider></ConfirmationProvider>);
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : MemoryRouter autour de DashboardPage (comme BrowserRouter/HashRouter dans main.tsx). / EN: MemoryRouter around DashboardPage (like BrowserRouter/HashRouter in main.tsx).
+  createRoot(document.getElementById("racine")!).render(<MemoryRouter><ConfirmationProvider><BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider></ConfirmationProvider></MemoryRouter>);
 }
 w.__pret = true;
