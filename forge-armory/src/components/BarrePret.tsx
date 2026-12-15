@@ -48,6 +48,8 @@ export default function BarrePret(props: PropsBarrePret): ReactElement {
   const partage = useInventairePartage();
   const [ouvert, setOuvert] = useState(false);
   const [annule, setAnnule] = useState(false);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B4.1, revue #94) : « Actualiser » grisé pendant TOUTE l'opération (compte PUIS inventaire, en séquentiel). / EN: "Refresh" disabled during the whole operation (account THEN inventory, sequential).
+  const [enCoursActualisation, setEnCoursActualisation] = useState(false);
 
   // FR : le détail s'ouvre DE LUI-MÊME quand un TÉLÉCHARGEMENT commence (étape « Téléchargement… »), pas à une simple lecture du cache (« Vérification… ») ; une seule fois par téléchargement. / EN: the details open BY THEMSELVES when a DOWNLOAD starts ("Téléchargement…" step), not on a plain cache read ("Vérification…"); once per download.
   const etape = etatManifest.etape;
@@ -115,9 +117,18 @@ export default function BarrePret(props: PropsBarrePret): ReactElement {
               <BoutonEquerre onClick={onVoirSimulations} data-voir-simulations-barre="">Voir</BoutonEquerre>
             </>
           )}
+          {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.1, revue #94) : « Actualiser » en SÉQUENTIEL — d'abord onActualiser() (testerConnexion, relit le compte), PUIS partage?.charger() (inventaire) — et grisé pendant toute l'opération. / EN: "Refresh" is SEQUENTIAL — onActualiser() first, then partage?.charger() — and disabled during the whole operation. */}
           <BoutonEquerre
-            onClick={() => { void onActualiser(); void partage?.charger(); }}
-            disabled={enCours}
+            onClick={async () => {
+              setEnCoursActualisation(true);
+              try {
+                await onActualiser();
+                await partage?.charger();
+              } finally {
+                setEnCoursActualisation(false);
+              }
+            }}
+            disabled={enCours || enCoursActualisation}
             data-actualiser-barre=""
           >
             Actualiser
@@ -156,11 +167,12 @@ export default function BarrePret(props: PropsBarrePret): ReactElement {
           <BoutonEquerre onClick={onDemanderChargement} data-charger-donnees="">Charger les données du jeu</BoutonEquerre>
         </div>
       )}
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.2, revue #94) : verticalAlign "top" sur tous les <th>/<td> du tableau, pour que l'en-tête de ligne reste en face de sa pastille quand la liste « ✓ » s'affiche. / EN: verticalAlign "top" on all table cells so row headers stay aligned with their pill. */}
       <table style={{ borderCollapse: "collapse" }}>
         <tbody>
           <tr>
-            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600 }}>Compte</th>
-            <td>
+            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600, verticalAlign: "top" }}>Compte</th>
+            <td style={{ verticalAlign: "top" }}>
               {enCours
                 ? <PastilleEtat etat="en-cours">Lecture du compte…</PastilleEtat>
                 : <PastilleEtat etat="pret">{nomBungie ?? "Compte"} · connecté</PastilleEtat>}
@@ -168,32 +180,33 @@ export default function BarrePret(props: PropsBarrePret): ReactElement {
             </td>
           </tr>
           <tr>
-            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600 }}>Données du jeu</th>
-            <td>
+            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600, verticalAlign: "top" }}>Données du jeu</th>
+            <td style={{ verticalAlign: "top" }}>
               {etatManifest.etat === "absent" && <PastilleEtat etat="attente">Données du jeu absentes</PastilleEtat>}
               {etatManifest.etat === "en-cours" && <PastilleEtat etat="en-cours">Données du jeu · {etape ?? "…"}</PastilleEtat>}
               {etatManifest.etat === "pret" && <PastilleEtat etat="pret">Données du jeu prêtes</PastilleEtat>}
               {etatManifest.etat === "erreur" && <PastilleEtat etat="erreur">Données du jeu : échec</PastilleEtat>}
               {etatManifest.etat === "en-cours" && etapesPassees.length > 0 && (
-                <ul style={{ margin: "0.25rem 0 0", paddingLeft: "1.25rem" }} data-etapes-passees="">
+                // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.2, revue #94) : plus de puce devant la coche — listStyle "none" et paddingLeft 0, on n'affiche que « ✓ … ». / EN: no bullet before the checkmark anymore — only « ✓ … ».
+                <ul style={{ margin: "0.25rem 0 0", paddingLeft: 0, listStyle: "none" }} data-etapes-passees="">
                   {etapesPassees.map((e) => <li key={e}>✓ {e}</li>)}
                 </ul>
               )}
             </td>
           </tr>
           <tr>
-            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600 }}>Inventaire</th>
-            <td>{partage ? pastilleInventaire(partage.etat, partage.chargeA) : <PastilleEtat etat="attente">Inventaire en attente</PastilleEtat>}</td>
+            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600, verticalAlign: "top" }}>Inventaire</th>
+            <td style={{ verticalAlign: "top" }}>{partage ? pastilleInventaire(partage.etat, partage.chargeA) : <PastilleEtat etat="attente">Inventaire en attente</PastilleEtat>}</td>
           </tr>
           <tr>
-            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600 }}>Collections</th>
-            <td>{etatManifest.etat === "pret"
+            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600, verticalAlign: "top" }}>Collections</th>
+            <td style={{ verticalAlign: "top" }}>{etatManifest.etat === "pret"
               ? <PastilleEtat etat="pret">Collections prêtes</PastilleEtat>
               : <PastilleEtat etat="attente">Collections en attente</PastilleEtat>}</td>
           </tr>
           <tr>
-            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600 }}>Index des perks</th>
-            <td>{etatManifest.etat === "pret"
+            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600, verticalAlign: "top" }}>Index des perks</th>
+            <td style={{ verticalAlign: "top" }}>{etatManifest.etat === "pret"
               ? <PastilleEtat etat="pret">Index des perks prêt</PastilleEtat>
               : perksEnCours
                 ? <PastilleEtat etat="en-cours">Préparation des perks…</PastilleEtat>

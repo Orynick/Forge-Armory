@@ -32,7 +32,7 @@ import BlocContexte from "../components/BlocContexte";
 import VueCarriere from "../components/VueCarriere";   // ⚠️ CHANGÉ (22/10/2026, TODO §25) : page « Carrière » du compte (remplace l'ancienne modale du compte)
 import VueAccomplissements from "../components/VueAccomplissements";   // ⚠️ AJOUT (22/10/2026, TODO §25) : page « Accomplissements » du compte
 import { recupererProfilTriomphes } from "../lib/bungie/triomphes";
-import { EVENEMENT_SESSION_EXPIREE, redirigerVersAutorisation, deconnecter, etatSession, SessionExpiree, estBureau, connecterViaBureau } from "../lib/bungie/oauth";   // ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : `expirerSessionPourTest` retiré de l'import (son bouton dev était dans le bloc Connexion supprimé) ; la fonction reste dans oauth.ts. / EN: dev-only expiry button was in the removed Connection block.
+import { EVENEMENT_SESSION_EXPIREE, redirigerVersAutorisation, deconnecter, etatSession, SessionExpiree, expirerSessionPourTest, estBureau, connecterViaBureau } from "../lib/bungie/oauth";   // ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : `expirerSessionPourTest` est RESTAURÉ dans l'import avec son bouton dev (revue #94 : la spec B4.3 ne le citait pas dans les retraits). / EN: dev-only expiry tool restored with its import (review #94).
 import {
   recupererComptesBungie,
   recupererResumeEtPersonnages,
@@ -353,8 +353,8 @@ export default function DashboardPage() {
   // rafraîchissement possible, la reconnexion est la seule issue).
   // EN: ⚠️ ADDED - expired session (public client: reconnecting is the
   // only way back).
-  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : la bannière d'expiration partait avec le bloc Connexion ; seul le setter reste (B7 réaffichera le message FA-CNX-01). / EN: the expiry banner left with the block; only the setter remains (B7 re-adds the FA-CNX-01 message).
-  const [, setSessionExpiree] = useState(false);
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : la bannière d'expiration et l'outil dev sont RESTAURÉS à l'identique (edec349) et rendus juste sous <BarrePret> ; le lecteur `sessionExpiree` est rétabli. B7 remplacera le tout par le message FA-CNX-01. / EN: the expiry banner and dev tool are RESTORED verbatim and rendered just below <BarrePret>; the `sessionExpiree` reader is back. B7 will replace them with the FA-CNX-01 message.
+  const [sessionExpiree, setSessionExpiree] = useState(false);
 
   useEffect(() => {
     // FR : ⚠️ CORRIGÉ (03/08/2026) - le bouton "Charger mon inventaire"
@@ -553,7 +553,7 @@ export default function DashboardPage() {
         <BadgeVersionJeu />
       </div>
 
-      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : le bloc Connexion ENTIER (BlocRepliable id="connexion" : pastille, compte, « Déconnexion », « Tester la connexion », BoutonsVuesCompte, RappelAppliPC, bannière de session expirée) est RETIRÉ — remplacé par la barre « Prêt » juste au-dessus du sélecteur de vues. Les fonctions lancerConnexion / testerConnexion / gererDeconnexion RESTENT (barre + espace Compte B5) ; `lireCompte` du PrerequisContext reste branché sur testerConnexion. BoutonsVuesCompte.tsx n'est plus monté ici (le fichier RESTE pour B5) ; les clés de stockage du bloc « connexion » ne sont pas touchées (Article X). / EN: the whole Connection block is REMOVED — replaced by the "Ready" bar. */}
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : le bloc Connexion ENTIER (BlocRepliable id="connexion" : pastille, compte, « Déconnexion », « Tester la connexion », BoutonsVuesCompte, RappelAppliPC) est RETIRÉ — remplacé par la barre « Prêt » juste au-dessus du sélecteur de vues. Revue #94 : la bannière de session expirée et l'outil dev « ⏳ Simuler l'expiration (dev) », retirés avec le bloc, sont RESTAURÉS à l'identique juste sous <BarrePret> (la spec B4.3 ne les citait pas dans les retraits ; B7 les remplacera par FA-CNX-01). Les fonctions lancerConnexion / testerConnexion / gererDeconnexion RESTENT (barre + espace Compte B5) ; `lireCompte` du PrerequisContext reste branché sur testerConnexion. BoutonsVuesCompte.tsx n'est plus monté ici (le fichier RESTE pour B5) ; les clés de stockage du bloc « connexion » ne sont pas touchées (Article X). / EN: the whole Connection block is REMOVED — replaced by the "Ready" bar. Review #94: the expiry banner and dev tool are RESTORED just below <BarrePret>. */}
       {/* FR : ⚠️ AJOUT (15/12/2026, lot B, B4.1) : barre « Prêt » sur toutes les vues, juste au-dessus de <SelecteurViews>, À L'INTÉRIEUR de <InventairePartageProvider>. / EN: "Ready" bar on every view, just above <SelecteurViews>, INSIDE <InventairePartageProvider>. */}
       <BarrePret
         connecte={connecte}
@@ -570,6 +570,51 @@ export default function DashboardPage() {
         nbSimulations={nbSimulees + nbArmuresSim}
         onVoirSimulations={voirSimulations}
       />
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : la bannière de session expirée et l'outil dev « ⏳ Simuler l'expiration (dev) » sont RESTAURÉS à l'identique de draft-ergonomie (edec349, lignes copiées telles quelles), rendus JUSTE SOUS <BarrePret> — la spec B4.3 ne les citait PAS dans les retraits. B7 les remplacera par le message FA-CNX-01. / EN: the expiry banner and the dev tool are RESTORED verbatim from draft-ergonomie, rendered JUST BELOW <BarrePret> — spec B4.3 did not list them among the removals; B7 will replace them with the FA-CNX-01 message. */}
+
+      {sessionExpiree && (
+        <p
+          style={{
+            background: "#2a2418",
+            border: "1px solid #6b5a2a",
+            borderRadius: 6,
+            padding: "0.5rem 0.7rem",
+            fontSize: "0.85rem",
+            margin: "0 0 0.5rem",
+          }}
+        >
+          ⏳ <strong>Votre session Bungie a expiré.</strong> C'est normal : elle dure environ une heure, et
+          cette application ne peut pas la prolonger toute seule. Cliquez sur « Connexion Bungie.net » pour
+          reprendre — vos builds enregistrés ne sont pas affectés.
+        </p>
+      )}
+
+      {connecte && (
+        <>
+        {/* FR : ⚠️ AJOUT (24/09/2026) - outil de test : vérifier la
+        bannière d'expiration sans attendre ~1 h. Mode dev seulement.
+        EN: ⚠️ ADDED - test tool: check the expiry banner without
+        waiting ~1 h. Dev mode only. */}
+        {import.meta.env.DEV && DIAGNOSTICS_ACTIFS.simulerExpirationSession && (
+          <button
+            // FR : ⚠️ CHANGÉ (30/09/2026, v0.3.0) - le bouton ne fait plus
+            // basculer l'interface lui-même : il EXPIRE seulement le
+            // jeton, et la bannière doit apparaître TOUTE SEULE (sous 15 s
+            // au plus) par la détection en cours d'usage. Sinon il
+            // masquait justement l'absence de cette détection.
+            // EN: ⚠️ CHANGED - the button only EXPIRES the token; the
+            // banner must appear BY ITSELF via the in-use detection.
+            onClick={() => {
+              expirerSessionPourTest();
+            }}
+            title="Expire le jeton ; la bannière doit apparaître toute seule sous 15 secondes"
+            style={{ fontSize: "0.75rem" }}
+          >
+            ⏳ Simuler l'expiration (dev)
+          </button>
+        )}
+        </>
+      )}
 
       {/* FR : ⚠️ AJOUT (28/09/2026, v0.2.8) - sélecteur de vue, demande de
       l'utilisateur : bascule entre Build Analyzer (par défaut) et la
