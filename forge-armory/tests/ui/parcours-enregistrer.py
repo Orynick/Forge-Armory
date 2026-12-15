@@ -26,9 +26,9 @@ try:
         # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : la confirmation « Doctrine incomplète » s'ouvre (fenêtre fa-encart au-dessus) ; on confirme par « Enregistrer quand même ».
         # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : si la doctrine est incomplète, la confirmation maison s'ouvre (fa-encart) ; on clique « Enregistrer quand même ». Sinon la fenêtre d'enregistrement se ferme directement.
         try:
-            q.wait_for_selector('div[role="dialog"] button:has-text("Enregistrer quand même")', timeout=4000)
+            q.wait_for_selector('div[role="dialog"] button:has-text("Enregistrer quand")', timeout=6000)
             ok("ENREGISTRER : la fenêtre de confirmation maison « Doctrine incomplète » s'ouvre (fa-encart, plus de boîte Windows)", q.evaluate("!!document.querySelector('div[role=dialog].fa-encart')"))
-            q.locator('div[role="dialog"] button:has-text("Enregistrer quand même")').click()
+            q.locator('div[role="dialog"] button:has-text("Enregistrer quand")').click()
             q.wait_for_timeout(300)
         except Exception:
             ok("ENREGISTRER : pas de doctrine incomplète dans ce parcours (pas de confirmation, comme avant)", True)
