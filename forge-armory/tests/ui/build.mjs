@@ -44,9 +44,13 @@ await esbuild.build({
   plugins: [substitutions],
   entryPoints: [path.join(racine, `tests/ui/entree-${nom}.tsx`)], bundle: true, format: "iife", outfile: path.join(sortie, `${nomSortie}.js`), jsx: "automatic", nodePaths, logLevel: "error",
   // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A12) - `__VERSION_APP__` ajouté : les pages qui montent `DashboardPage` (ex. entree-parcours) l'utilisent (pied de page Crédits) ; sans define, le bundle plante au rendu. / EN: `__VERSION_APP__` added: pages mounting `DashboardPage` use it (Credits footer).
-  define: { "import.meta.env": JSON.stringify({ BASE_URL: `file://${racine}/public/`, DEV: modeDev, MODE: "test" }), "__VERSION_APP__": JSON.stringify(JSON.parse(fs.readFileSync(path.join(racine, "package.json"), "utf8")).version ?? "0.0.0") },
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.4) : VITE_LIEN_TELECHARGEMENT_PC ajouté à l'env de test (lien https factice) — permet de tester le rappel « Télécharger l'application » quand la page pose __WEB__=true. / EN: fake https download link in the test env.
+  define: { "import.meta.env": JSON.stringify({ BASE_URL: `file://${racine}/public/`, DEV: modeDev, MODE: "test", VITE_LIEN_TELECHARGEMENT_PC: "https://exemple.org/forge-armory-setup.exe" }), "__VERSION_APP__": JSON.stringify(JSON.parse(fs.readFileSync(path.join(racine, "package.json"), "utf8")).version ?? "0.0.0") },
   loader: { ".svg": "dataurl" },
 });
 const css = fs.readFileSync(path.join(racine, "src/index.css"), "utf-8");
-fs.writeFileSync(path.join(sortie, `${nomSortie}.html`), `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style></head><body><div id="racine"></div><script src="${nomSortie}.js"></script></body></html>`);
+// FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.4) : si la page d'entrée importe charte.css (ex. barre-pret), la feuille de la charte est AUSSI embarquée dans le HTML (les composants B0 en ont besoin pour le vrai rendu). / EN: if the entry imports charte.css, the charter stylesheet is also inlined.
+const entreeSrc = fs.readFileSync(path.join(racine, `tests/ui/entree-${nom}.tsx`), "utf-8");
+const charte = entreeSrc.includes("charte.css") ? `<style>${fs.readFileSync(path.join(racine, "src/styles/charte.css"), "utf-8")}</style>` : "";
+fs.writeFileSync(path.join(sortie, `${nomSortie}.html`), `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style>${charte}</head><body><div id="racine"></div><script src="${nomSortie}.js"></script></body></html>`);
 console.log(`construit : tests/ui/_sortie/${nomSortie}.html`);

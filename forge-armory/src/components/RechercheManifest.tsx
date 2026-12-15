@@ -81,15 +81,32 @@ interface Props {
   demandeChargement?: number;
   /** FR : ⚠️ AJOUT (15/12/2026, lot B, B2.4) - demande d'ANNULATION à distance : > 0 appelle annulerChargement() (même principe que demandeChargement). Le bouton visible arrive avec la barre « Prêt » en B4. / EN: remote cancel request (same principle as demandeChargement). */
   demandeAnnulation?: number;
+  /** FR : ⚠️ AJOUT (15/12/2026, lot B, B4.2) - étapes de chargement DÉJÀ PASSÉES (libellé normalisé, sans la progression), remontées pour le détail de la barre « Prêt » (suivies de « ✓ »). / EN: steps ALREADY DONE (normalized label, no progress), reported for the "Ready" bar's details (shown with "✓"). */
+  onEtapesPassees?: (etapes: string[]) => void;
   onAjouterObjet?: (piece: GearPiece) => void;
   /** FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - bouton « Aller à » : fait glisser la page sur « Mon Inventaire » et le filtre sur cet objet (demande de l'utilisateur). Facultatif : sans lui, le bouton n'est pas affiché. / EN: ⚠️ ADDED - "Go to" button. */
   onAllerA?: (hash: number, nom: string) => void;
 }
 
-export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA, onEtatChargement, demandeChargement, demandeAnnulation }: Props) {
+export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA, onEtatChargement, demandeChargement, demandeAnnulation, onEtapesPassees }: Props) {
   const [dbFr, setDbFr] = useState<Database | null>(null);
   const [dbEn, setDbEn] = useState<Database | null>(null);
   const [etapeChargement, setEtapeChargement] = useState<string | null>(null);
+
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B4.2) - étapes déjà passées : quand l'étape change, la précédente (libellé sans la progression « : x / y » / « · x / y Mo ») est archivée ; remise à zéro à chaque nouvelle demande de chargement. / EN: past steps: when the step changes, the previous one (label without progress) is archived; reset on each new load request.
+  const [etapesPassees, setEtapesPassees] = useState<string[]>([]);
+  const refEtapePrecedente = useRef<string | null>(null);
+  useEffect(() => {
+    const precedente = refEtapePrecedente.current;
+    refEtapePrecedente.current = etapeChargement;
+    if (precedente && precedente !== etapeChargement) {
+      const base = precedente.replace(/ [:·].*$/, "").replace(/[^.…]$/, "$&…");
+      setEtapesPassees((p) => (p.includes(base) ? p : [...p, base]));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etapeChargement]);
+  useEffect(() => { onEtapesPassees?.(etapesPassees); }, [etapesPassees, onEtapesPassees]);
+  useEffect(() => { setEtapesPassees([]); refEtapePrecedente.current = null; }, [demandeChargement]);
   const [erreurChargement, setErreurChargement] = useState<string | null>(null);
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.2) - état du Manifest dérivé des états internes (primitive, pour les effets) : « pret » si chargé, sinon « en-cours », sinon « erreur », sinon « absent ».
   const etatManifest: EtatManifest["etat"] = dbFr !== null ? "pret" : etapeChargement !== null ? "en-cours" : erreurChargement !== null ? "erreur" : "absent";

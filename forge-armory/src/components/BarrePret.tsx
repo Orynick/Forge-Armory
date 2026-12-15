@@ -1,0 +1,213 @@
+// FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B4.1) - BARRE « PRÊT » : rendue par DashboardPage juste au-dessus de <SelecteurViews>, sur toutes les vues, À L'INTÉRIEUR de <InventairePartageProvider> (elle lit useInventairePartage()). Non connectée : bouton charte « Connexion à Bungie » + texte gris + <RappelAppliPC /> poussé à droite. Connectée : pastilles PastilleEtat (Compte, Données du jeu, Inventaire, Simulations — textes exacts de la spec §3 B4.1), « Actualiser » (testerConnexion puis partage.charger()), espace flexible, « Détail » (aria-expanded / aria-controls="detail-barre-pret"). Le détail (B4.2, div.fa-encart) : tableau de 5 lignes, paragraphe exact pendant un téléchargement + « Annuler le chargement » (demandeAnnulation de RechercheManifest), paragraphe « Chargement annulé… » après annulation, étapes déjà passées suivies de « ✓ », et s'ouvre DE LUI-MÊME quand un TÉLÉCHARGEMENT commence (pas une simple lecture du cache). Uniquement les composants de B0 (BoutonEquerre, PastilleEtat, BoutonAction) et les classes de charte.css.
+// EN: ⚠️ ADDED - "READY" BAR: rendered by DashboardPage just above <SelecteurViews>, on every view, INSIDE <InventairePartageProvider>. Not connected: charter "Connect to Bungie" button + grey text + <RappelAppliPC /> pushed right. Connected: PastilleEtat pills (Account, Game data, Inventory, Simulations — exact spec texts), "Refresh", flexible space, "Details" toggle. The details panel (B4.2) opens by itself when a DOWNLOAD starts.
+import { useEffect, useRef, useState, type ReactElement } from "react";
+import BoutonAction from "./BoutonAction";
+import BoutonEquerre from "./charte/BoutonEquerre";
+import PastilleEtat from "./charte/PastilleEtat";
+import RappelAppliPC from "./RappelAppliPC";
+import { useInventairePartage, type EtatInventaire } from "../lib/inventairePartage";
+import type { EtatManifest } from "./MessagePrerequis";
+
+export interface PropsBarrePret {
+  connecte: boolean;
+  /** FR : nom Bungie (pseudo#1234) ; null tant que le compte n'est pas lu. / EN: Bungie name; null until the account is read. */
+  nomBungie: string | null;
+  /** FR : lecture du compte en cours (« Tester la connexion » / « Actualiser »). / EN: account being read. */
+  enCours: boolean;
+  erreurTest: string | null;
+  etatManifest: EtatManifest;
+  /** FR : ⚠️ AJOUT (15/12/2026, lot B, B4.2) - étapes de chargement DÉJÀ PASSÉES (exposées par RechercheManifest pour le détail, suivies de « ✓ »). / EN: steps ALREADY DONE (exposed by RechercheManifest for the details, shown with "✓"). */
+  etapesPassees: string[];
+  onLancerConnexion: () => void;
+  onDemanderChargement: () => void;
+  onDemanderAnnulation: () => void;
+  onActualiser: () => void | Promise<void>;
+  simulationActive: boolean;
+  nbSimulations: number;
+  onVoirSimulations: () => void;
+}
+
+/** FR : heure locale « HH:MM » (2 chiffres) de la dernière lecture. / EN: local time "HH:MM". */
+function hhmm(d: Date): string {
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+/** FR : pastille de l'inventaire partagé, textes exacts de la spec B4.1. / EN: shared-inventory pill, exact spec texts. */
+function pastilleInventaire(etat: EtatInventaire, chargeA: Date | null): ReactElement {
+  switch (etat) {
+    case "en-cours": return <PastilleEtat etat="en-cours">Lecture de l'inventaire…</PastilleEtat>;
+    case "pret": return <PastilleEtat etat="pret">Inventaire chargé à {chargeA ? hhmm(chargeA) : "--:--"}</PastilleEtat>;
+    case "perime": return <PastilleEtat etat="perime">Inventaire à relire…</PastilleEtat>;
+    case "erreur": return <PastilleEtat etat="erreur">Inventaire : échec</PastilleEtat>;
+    default: return <PastilleEtat etat="attente">Inventaire en attente</PastilleEtat>;
+  }
+}
+
+export default function BarrePret(props: PropsBarrePret): ReactElement {
+  const { connecte, nomBungie, enCours, erreurTest, etatManifest, etapesPassees, onLancerConnexion, onDemanderChargement, onDemanderAnnulation, onActualiser, simulationActive, nbSimulations, onVoirSimulations } = props;
+  const partage = useInventairePartage();
+  const [ouvert, setOuvert] = useState(false);
+  const [annule, setAnnule] = useState(false);
+
+  // FR : le détail s'ouvre DE LUI-MÊME quand un TÉLÉCHARGEMENT commence (étape « Téléchargement… »), pas à une simple lecture du cache (« Vérification… ») ; une seule fois par téléchargement. / EN: the details open BY THEMSELVES when a DOWNLOAD starts ("Téléchargement…" step), not on a plain cache read ("Vérification…"); once per download.
+  const etape = etatManifest.etape;
+  const baseEtape = etape ? etape.replace(/ [:·].*$/, "") : null;
+  const telechargement = !!baseEtape && baseEtape.startsWith("Téléchargement");
+  const dernierTelechargementOuvert = useRef<string | null>(null);
+  useEffect(() => {
+    if (telechargement && baseEtape && dernierTelechargementOuvert.current !== baseEtape) {
+      dernierTelechargementOuvert.current = baseEtape;
+      setOuvert(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [telechargement, baseEtape]);
+  // FR : une annulation affichée reste jusqu'au prochain chargement ; un nouveau chargement la fait disparaître. / EN: a shown cancel stays until the next load; a new load clears it.
+  useEffect(() => { if (etape !== null) setAnnule(false); }, [etape]);
+
+  const barre = (
+    <div
+      role="region"
+      aria-label="État de l'appli"
+      data-barre-pret=""
+      style={{
+        background: "var(--fa-plaque)",
+        borderTop: "1px solid rgb(217 221 226 / .18)",
+        borderBottom: "1px solid rgb(217 221 226 / .35)",
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "0.625rem",
+        alignItems: "center",
+        padding: "0.625rem 0.75rem",
+      }}
+    >
+      {!connecte && (
+        <>
+          <BoutonAction id="actions.connexion-bungie" libelle="Connexion à Bungie" onClick={onLancerConnexion} />
+          <span style={{ color: "var(--fa-texte-2)" }}>pour lire vos personnages, votre inventaire et équiper vos builds.</span>
+          <span style={{ marginLeft: "auto" }}><RappelAppliPC /></span>
+        </>
+      )}
+      {connecte && (
+        <>
+          {enCours
+            ? <PastilleEtat etat="en-cours">Lecture du compte…</PastilleEtat>
+            : <PastilleEtat etat="pret">{nomBungie ?? "Compte"} · connecté</PastilleEtat>}
+          {etatManifest.etat === "absent" && (
+            <>
+              <PastilleEtat etat="attente">Données du jeu absentes</PastilleEtat>
+              <BoutonEquerre onClick={onDemanderChargement} data-charger-donnees="">Charger les données du jeu</BoutonEquerre>
+            </>
+          )}
+          {etatManifest.etat === "en-cours" && (
+            <PastilleEtat etat="en-cours">Données du jeu · {etape ?? "…"}</PastilleEtat>
+          )}
+          {etatManifest.etat === "pret" && <PastilleEtat etat="pret">Données du jeu prêtes</PastilleEtat>}
+          {etatManifest.etat === "erreur" && (
+            <>
+              <PastilleEtat etat="erreur">Données du jeu : échec</PastilleEtat>
+              <BoutonEquerre onClick={onDemanderChargement} data-reessayer-donnees="">Réessayer</BoutonEquerre>
+            </>
+          )}
+          {partage && pastilleInventaire(partage.etat, partage.chargeA)}
+          {simulationActive && (
+            <>
+              <PastilleEtat etat="simule">{nbSimulations} simulation(s) active(s)</PastilleEtat>
+              <BoutonEquerre onClick={onVoirSimulations} data-voir-simulations-barre="">Voir</BoutonEquerre>
+            </>
+          )}
+          <BoutonEquerre
+            onClick={() => { void onActualiser(); void partage?.charger(); }}
+            disabled={enCours}
+            data-actualiser-barre=""
+          >
+            Actualiser
+          </BoutonEquerre>
+          <span style={{ flex: 1 }} />
+          <BoutonEquerre
+            aria-expanded={ouvert}
+            aria-controls="detail-barre-pret"
+            onClick={() => setOuvert((o) => !o)}
+            data-detail-barre=""
+          >
+            Détail
+          </BoutonEquerre>
+        </>
+      )}
+    </div>
+  );
+
+  // FR : pastilles du DÉTAIL (5 lignes) — Collections et Index des perks déduits du Manifest (textes non imposés par la spec pour ces deux lignes). / EN: DETAIL pills (5 rows) — Collections and Perks index derived from the Manifest.
+  const perksEnCours = !!baseEtape && baseEtape.startsWith("Préparation des perks");
+  const detail = (
+    <div className="fa-encart" id="detail-barre-pret" data-detail-barre-pret="" style={{ marginTop: "0.5rem", padding: "0.75rem 1rem" }}>
+      {telechargement && (
+        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap", marginBottom: "0.5rem" }}>
+          <p style={{ margin: 0, flex: "1 1 30rem" }} data-paragraphe-telechargement="">
+            Les données du jeu (environ 200 Mo la première fois, puis seulement les mises à jour) se chargent maintenant. Sans elles, l'appli ne peut pas afficher correctement vos objets : noms, icônes, perks et scores.
+          </p>
+          <BoutonEquerre onClick={() => { setAnnule(true); onDemanderAnnulation(); }} data-annuler-chargement="">Annuler le chargement</BoutonEquerre>
+        </div>
+      )}
+      {annule && etatManifest.etat === "absent" && (
+        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap", marginBottom: "0.5rem" }}>
+          <p style={{ margin: 0, flex: "1 1 30rem" }} data-paragraphe-annule="">
+            Chargement annulé. Sans les données du jeu, l'appli ne peut pas afficher correctement vos objets.
+          </p>
+          <BoutonEquerre onClick={onDemanderChargement} data-charger-donnees="">Charger les données du jeu</BoutonEquerre>
+        </div>
+      )}
+      <table style={{ borderCollapse: "collapse" }}>
+        <tbody>
+          <tr>
+            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600 }}>Compte</th>
+            <td>
+              {enCours
+                ? <PastilleEtat etat="en-cours">Lecture du compte…</PastilleEtat>
+                : <PastilleEtat etat="pret">{nomBungie ?? "Compte"} · connecté</PastilleEtat>}
+              {erreurTest && <span style={{ marginLeft: "0.5rem", color: "#e08080", fontSize: "0.85rem" }}>⚠️ {erreurTest}</span>}
+            </td>
+          </tr>
+          <tr>
+            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600 }}>Données du jeu</th>
+            <td>
+              {etatManifest.etat === "absent" && <PastilleEtat etat="attente">Données du jeu absentes</PastilleEtat>}
+              {etatManifest.etat === "en-cours" && <PastilleEtat etat="en-cours">Données du jeu · {etape ?? "…"}</PastilleEtat>}
+              {etatManifest.etat === "pret" && <PastilleEtat etat="pret">Données du jeu prêtes</PastilleEtat>}
+              {etatManifest.etat === "erreur" && <PastilleEtat etat="erreur">Données du jeu : échec</PastilleEtat>}
+              {etatManifest.etat === "en-cours" && etapesPassees.length > 0 && (
+                <ul style={{ margin: "0.25rem 0 0", paddingLeft: "1.25rem" }} data-etapes-passees="">
+                  {etapesPassees.map((e) => <li key={e}>✓ {e}</li>)}
+                </ul>
+              )}
+            </td>
+          </tr>
+          <tr>
+            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600 }}>Inventaire</th>
+            <td>{partage ? pastilleInventaire(partage.etat, partage.chargeA) : <PastilleEtat etat="attente">Inventaire en attente</PastilleEtat>}</td>
+          </tr>
+          <tr>
+            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600 }}>Collections</th>
+            <td>{etatManifest.etat === "pret"
+              ? <PastilleEtat etat="pret">Collections prêtes</PastilleEtat>
+              : <PastilleEtat etat="attente">Collections en attente</PastilleEtat>}</td>
+          </tr>
+          <tr>
+            <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600 }}>Index des perks</th>
+            <td>{etatManifest.etat === "pret"
+              ? <PastilleEtat etat="pret">Index des perks prêt</PastilleEtat>
+              : perksEnCours
+                ? <PastilleEtat etat="en-cours">Préparation des perks…</PastilleEtat>
+                : <PastilleEtat etat="attente">Index des perks en attente</PastilleEtat>}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+
+  return (
+    <>
+      {barre}
+      {ouvert && connecte && detail}
+    </>
+  );
+}
