@@ -60,6 +60,7 @@ if (parcours === "equiper") {
   const defsC = manifestArmesDeTest();
   ajouterArmeRevisionAPaliers(defsC);
   (w as unknown as { __manifest?: unknown }).__manifest = { etat: { fr: "a-jour", en: "a-jour" }, appels: [], simulations: [], db: creerFausseDb(defsC).db };   // ⚠️ CHANGÉ (12/12/2026, lot A, revue #76) : "a-jour" = chargement auto depuis le cache au démarrage
-  createRoot(document.getElementById("racine")!).render(<ConfirmationProvider><ConfirmationProvider><BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider></ConfirmationProvider></ConfirmationProvider>);
+  // ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : un seul ConfirmationProvider (le doublon venait d'une édition ; le provider interne suffisait). / EN: single ConfirmationProvider (the duplicate came from an edit; the inner one was enough).
+  createRoot(document.getElementById("racine")!).render(<ConfirmationProvider><BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider></ConfirmationProvider>);
 }
 w.__pret = true;

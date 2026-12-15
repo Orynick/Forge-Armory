@@ -23,11 +23,21 @@ try:
         ok("ENREGISTRER : la fenêtre « Enregistrer le build » affiche « Donnez un nom à ce build… » (vouvoiement A1)", "Donnez un nom à ce build" in q.locator('div[role="dialog"]').inner_text(), q.locator('div[role="dialog"]').inner_text()[:200])
         q.fill("#loadout-nom", "Parcours Test")
         q.press("#loadout-nom", "Enter")   # ⚠️ A12 : Entrée valide (onKeyDown du champ nom)
-        # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : la confirmation « Doctrine incomplète » s'ouvre (fenêtre fa-encart au-dessus) ; on confirme par « Enregistrer quand même ».
-        # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : si la doctrine est incomplète, la confirmation maison s'ouvre (fa-encart) ; on clique « Enregistrer quand même ». Sinon la fenêtre d'enregistrement se ferme directement.
-        # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : plus de boîte navigateur — si la doctrine est incomplète, la confirmation maison (fa-encart) s'ouvre au-dessus ; on clique « Enregistrer quand » (boucle anti-flake), sinon la fenêtre d'enregistrement se ferme seule.
-        confirmation_vue = False
+        # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : anti-flake — le keydown injecté par CDP n'atteint pas toujours le onKeyDown de React
+        # (reproduit en local : la fenêtre reste ouverte) ; si après 2 s la fenêtre est toujours seule (ni confirmation ouverte, ni
+        # fenêtre fermée), on rejoue l'Entrée par un KeyboardEvent synthétique, qui passe par le MÊME onKeyDown. / EN: anti-flake —
+        # the CDP-injected keydown does not always reach React's onKeyDown; if the window is still alone after 2 s, replay Enter via a
+        # synthetic KeyboardEvent, which goes through the SAME onKeyDown.
         for _ in range(4):
+            q.wait_for_timeout(500)
+            if q.evaluate("document.querySelectorAll('div[role=\"dialog\"]').length") != 1: break
+        if q.evaluate("document.querySelectorAll('div[role=\"dialog\"]').length") == 1:
+            q.evaluate("document.querySelector('#loadout-nom').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }))")
+            q.wait_for_timeout(500)
+        # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : plus de boîte navigateur — si la doctrine est incomplète, la confirmation maison
+        # (fa-encart) s'ouvre au-dessus ; on clique « Enregistrer quand » (boucle anti-flake), sinon la fenêtre se ferme seule.
+        confirmation_vue = False
+        for _ in range(8):
             if q.evaluate("document.querySelectorAll('div[role=\"dialog\"]').length") == 0: break
             btn = q.locator('div[role="dialog"] button:has-text("Enregistrer quand")')
             if btn.count() > 0:
@@ -35,16 +45,17 @@ try:
                     ok("ENREGISTRER : la fenêtre de confirmation maison « Doctrine incomplète » s'ouvre (fa-encart, plus de boîte Windows)", q.evaluate("!!document.querySelector('div[role=dialog].fa-encart')"))
                     confirmation_vue = True
                 btn.first.click()
-                q.wait_for_timeout(500)
+                q.wait_for_timeout(400)
             else:
-                q.wait_for_timeout(500)
+                q.wait_for_timeout(400)
         if not confirmation_vue:
             ok("ENREGISTRER : pas de doctrine incomplète dans ce parcours (pas de confirmation, comme avant)", True)
         try:
-            q.wait_for_function("document.querySelectorAll('div[role=\"dialog\"]').length === 0", timeout=8000)
+            q.wait_for_function("document.querySelectorAll('div[role=\"dialog\"]').length === 0", timeout=15000)
         except Exception:
-            print('DEBUG_DIALOGS:', q.evaluate("[...document.querySelectorAll('div[role=dialog]')].map(d => d.className + ' | ' + (d.textContent||'').slice(0,150))"))
-            raise
+            # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : le dump des dialogues restants va dans le MESSAGE de l'exception (visible dans la trace CI). / EN: the remaining-dialogs dump goes into the exception message (visible in the CI trace).
+            dump = q.evaluate("JSON.stringify([...document.querySelectorAll('div[role=dialog]')].map(d => ({ cls: d.className, txt: (d.textContent || '').slice(0, 200) })))")
+            raise Exception("DIALOGUES RESTANTS après confirmation : " + dump)
         ok("ENREGISTRER : le build « Parcours Test » est enregistré (fenêtre fermée)", True)
         # ---------- rechargement : le loadout est retrouvé dans l'onglet Load-outs ----------
         q.goto(url); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(400)
