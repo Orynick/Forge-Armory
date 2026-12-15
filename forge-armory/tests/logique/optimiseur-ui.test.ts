@@ -68,7 +68,8 @@ ok("INFOGRAPHIE : `ficheVersHtml` affiche le badge « 🔨 simulé » dans l'en-
 ok("INFOGRAPHIE : le badge a les MÊMES couleurs que celui de l'appli (#e8c547)", /\.badge-simule\{[^}]*color:#e8c547[^}]*border:1px solid #e8c547/.test(exportFiche));
 
 // ---------- 6. le CÂBLAGE ----------
-ok("CÂBLAGE : « Mon Build » ouvre la page v2 par SON bouton dédié (« ⚙️ Optimiser le build », prop `onOuvrirOptimiseurBuild` → vue « optimiseur »), distinct du bouton « Optimiseur » → Forge (`onOuvrirOptimiseur`)", /data-bouton-optimiseur-build/.test(resume) && /onOuvrirOptimiseurBuild\?: \(\) => void/.test(resume) && /<ResumeBuild[\s\S]{0,1200}onOuvrirOptimiseurBuild=\{\(\) => setVue\("optimiseur"\)\}/.test(P) && /onOuvrirOptimiseur=\{ouvrirOptimiseur\}/.test(P));
+// ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : assertion adaptée — setVue("optimiseur") → navigate(cheminDeVue("optimiseur")).
+ok("CÂBLAGE : « Mon Build » ouvre la page v2 par SON bouton dédié (« ⚙️ Optimiser le build », prop `onOuvrirOptimiseurBuild` → vue « optimiseur »), distinct du bouton « Optimiseur » → Forge (`onOuvrirOptimiseur`)", /data-bouton-optimiseur-build/.test(resume) && /onOuvrirOptimiseurBuild\?: \(\) => void/.test(resume) && /<ResumeBuild[\s\S]{0,1200}onOuvrirOptimiseurBuild=\{\(\) => navigate\(cheminDeVue\("optimiseur"\)\)\}/.test(P) && /onOuvrirOptimiseur=\{ouvrirOptimiseur\}/.test(P));
 ok("CÂBLAGE : la page est une VUE (`VueApp` contient « optimiseur »)", /export type VueApp = [^;]*"optimiseur"/.test(selecteur));
 // ⚠️ CHANGÉ (15/12/2026, lot B, B5.1) : le sélecteur a CINQ onglets depuis B5 (« Compte » en dernier) — l'optimiseur n'en fait toujours pas partie.
 ok("CÂBLAGE : la page N'EST PAS un onglet du sélecteur (pas dans `VUES`, pas de doublon)", !/valeur: "optimiseur"/.test(selecteur) && (selecteur.match(/\{ valeur: "/g) ?? []).length === 5);

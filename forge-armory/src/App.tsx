@@ -86,8 +86,9 @@ export default function App() {
         {/* ⚠️ AJOUT (15/12/2026, ergonomie lot B, B0.5) : ConfirmationProvider à l'intérieur de BlocsRepliablesProvider, autour de tout le rendu normal. / EN: ConfirmationProvider inside BlocsRepliablesProvider, around the normal render. */}
         <ConfirmationProvider>
           <Routes>
-            <Route path="/" element={<BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider>} />
+            {/* FR : ⚠️ CHANGÉ (15/12/2026, ergonomie lot B, B6.1) : la route du tableau de bord devient `path="/*"` (une adresse par vue, lues par DashboardPage via useLocation) ; la route `/auth/callback` RESTE avant. Le choix BrowserRouter (site) / HashRouter (.exe) est inchangé (main.tsx). / EN: dashboard route becomes `path="/*"` (one address per view, read by DashboardPage via useLocation); `/auth/callback` stays first. Router choice unchanged (main.tsx). */}
             <Route path="/auth/callback" element={<AuthCallbackPage />} />
+            <Route path="/*" element={<BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider>} />
           </Routes>
         </ConfirmationProvider>
       </div>

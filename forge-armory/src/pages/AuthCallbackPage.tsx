@@ -23,6 +23,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { echangerCodeContreTokens, redirigerVersAutorisation, validerEtatOAuth } from "../lib/bungie/oauth";
+// FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B6.3) : retour après connexion — après un échange RÉUSSI, on renvoie vers le chemin mémorisé (sessionStorage, clé effacée à la lecture, filtre de sécurité : chemin interne connu uniquement, sinon « / »). Sur échec : la clé est effacée et le comportement actuel est inchangé. Ni l'échange du code OAuth, ni les jetons, ni les clés de session ne changent. / EN: post-login return — after a SUCCESSFUL exchange, navigate to the remembered path (sessionStorage, key removed on read, security filter); on failure the key is cleared and behavior is unchanged. OAuth exchange, tokens and session keys untouched.
+import { effacerCheminRetour, preleverCheminRetour } from "../lib/adresses";
 
 export default function AuthCallbackPage() {
   const [erreur, setErreur] = useState<string | null>(null);
@@ -53,8 +55,13 @@ export default function AuthCallbackPage() {
       return;
     }
     echangerCodeContreTokens(code)
-      .then(() => navigate("/"))
-      .catch((e) => setErreur(e.message));
+      // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.3) : après connexion RÉUSSIE, on renvoie vers le chemin mémorisé avant le départ chez Bungie (la clé est effacée à la lecture ; chemin interne connu seulement, sinon « / »). / EN: after a SUCCESSFUL login, go back to the path remembered before leaving for Bungie (key cleared on read; known internal path only, else "/").
+      .then(() => navigate(preleverCheminRetour()))
+      .catch((e) => {
+        // FR : ⚠️ AJOUT (15/12/2026, lot B, B6.3) : échec de connexion → on efface la clé, le reste du comportement est inchangé. / EN: login failure → clear the key, behavior otherwise unchanged.
+        effacerCheminRetour();
+        setErreur(e.message);
+      });
   }, [navigate]);
 
   if (erreur) {
