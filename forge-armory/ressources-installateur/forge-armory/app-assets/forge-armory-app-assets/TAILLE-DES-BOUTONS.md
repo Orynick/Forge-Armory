@@ -3,7 +3,7 @@
 (Note autonome, à donner telle quelle à un assistant qui n'a pas l'historique.)
 
 ## Principe
-Tous les boutons SVG de ce paquet (sélecteur, profils, boutons d'action, blocs repliables, titres) ont :
+Tous les boutons SVG de ce paquet (sélecteur, profils, classes, boutons d'action, blocs repliables, titres) ont :
 - un **cadre de 1024 unités de haut** (`viewBox="0 0 <largeur> 1024"`) ;
 - le **même cercle** : rayon 436, trait 22 (diamètre extérieur 894), centre à mi-hauteur ;
 - la **même plaque** : 524 de haut, biseau de 82 à droite, bordure de 11.

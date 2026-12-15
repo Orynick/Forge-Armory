@@ -1,5 +1,19 @@
 # DEVLOG — Forge Armory
 
+## 15/12/2026 — VISUELS : archive `forge-armory-app-assets-v26` intégrée (préparation du lot B)
+
+**Demande d'Ory (15/12/2026)** : visuels du lot B d'ergonomie (spec `SPEC-ERGONOMIE-LOT-B-2026-12-15.md`, §5.1). Archive v25 reçue puis corrigée en **v26** : « Équiper en jeu » redessiné en doré (losange doré plein, coche cyan, validé par Ory), et famille `classes` ajoutée au type `ForgeFamille` du catalogue généré (la v25 ne compilait pas : TS2322).
+
+**Nouveaux visuels** (20) : `selecteur.compte` et `selecteur.connexion-large` (repos / sélectionné), `blocs-repliables.connexion-compte` (replié / déplié), `actions.equiper-en-jeu`, `actions.transferer`, `icones.compte`, `icones.equiper-en-jeu`, `icones.transferer`, et les 9 visuels `classes.*` (cadres Chasseur, Arcaniste, Titan et leurs icônes, pas encore utilisés). Aucun visuel existant ne change.
+
+**Procédure** (`documentation/identite-visuelle/SCRIPTS-VISUELS.md`) : ancienne archive (v21) déplacée dans `ressources-installateur/forge-armory/app-assets/archives-precedentes/forge-armory-app-assets-v21/` ; archive v26 dans `app-assets/forge-armory-app-assets/` ; copie dans `public/assets/` ; `node scripts/retoucher-visuels.mjs` (33 retouches réappliquées : soulignages et titres recomposés, comme à chaque livraison) ; `--verifier` : 0 retouche manquante ; `node scripts/generer-logos-export.mjs` : `logosExport.ts` inchangé ; catalogue généré recopié dans `src/data/forge/forgeAssets.ts` (144 entrées, au lieu de 124).
+
+**Vérifications** : reconstruction de `public/assets/` depuis l'archive (étapes du test `reproductibilite-visuels`) : 148 fichiers identiques octet pour octet, 0 absent ; seuls fichiers hors archive : les 5 fabriqués (onglet Forge, bouton Inventaire), comme avant. Catalogue v26 compilé seul avec `tsc --strict` : 0 erreur. Logo et bouton Carrière source identiques à la v21. Batterie complète : CI de la PR.
+
+**Aucun code de l'appli ne change** : les visuels seront branchés par les sous-lots B1 (Équiper en jeu) et B5 (Compte, Connexion).
+
+---
+
 ## 15/12/2026 — LIVRAISON : ergonomie lot A → version 0.9.0 (PR finale `draft-ergonomie` → `main`)
 
 **Décision d'Ory (15/12/2026)** : livrer le lot A seul en **0.9.0**, sans attendre les lots B et C (« OK go ! »). Raisons : le lot A est un ensemble complet et testé qui ne dépend pas des lots suivants ; les lots B et C prendront plusieurs semaines (site public et `.exe` restés en 0.8.0 pendant ce temps) ; une branche d'intégration longue augmente le risque de fusion ; l'exception Netlify de préversion doit être retirée au plus tôt ; les cases `.exe` de la recette demandent un `.exe` 0.9.0. Lots suivants : B en 0.10.0, C en 0.11.0 (un chantier majeur par version).
