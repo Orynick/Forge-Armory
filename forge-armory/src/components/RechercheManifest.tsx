@@ -28,7 +28,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { obtenirElementFiltre, ELEMENTS_FILTRE, ElementFiltre } from "../lib/manifest/doctrine";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : filtre d'élément
 import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";
 import { Database } from "sql.js";
-import { assurerManifestAJour, etatCachesManifests, simulerManifestPerime, telechargerManifestsEnFichiers, DUREES_DERNIER_CHARGEMENT, enregistrerDureeEtape, maintenantMs } from "../lib/manifest/download";
+import { assurerManifestAJour, etatCachesManifests, simulerManifestPerime, telechargerManifestsEnFichiers, DUREES_DERNIER_CHARGEMENT, enregistrerDureeEtape, maintenantMs, estAnnulation } from "../lib/manifest/download";   // ⚠️ AJOUT (15/12/2026, lot B, B2.4) : estAnnulation pour distinguer une annulation d'une vraie erreur. / EN: abort detection.
 // FR : ⚠️ AJOUT (05/11/2026, spec mobile-phase-0 §2.4) - sur un TÉLÉPHONE, le Manifest est chargé en FRANÇAIS SEUL (l'anglais n'y est jamais téléchargé ni proposé) ; la détection vit dans lib/appareil.ts (testable seule). / EN: on a phone the Manifest loads in French only.
 import { estTelephone, largeurEcran } from "../lib/appareil";
 import type { EtatManifest } from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : état du Manifest remonté vers la page
@@ -79,12 +79,14 @@ interface Props {
   onEtatChargement?: (e: EtatManifest) => void;
   /** FR : ⚠️ AJOUT (12/12/2026, A3) - demande de chargement à distance : > 0 déclenche chargerManifests() si rien n'est en cours ni chargé. / EN: remote load request. */
   demandeChargement?: number;
+  /** FR : ⚠️ AJOUT (15/12/2026, lot B, B2.4) - demande d'ANNULATION à distance : > 0 appelle annulerChargement() (même principe que demandeChargement). Le bouton visible arrive avec la barre « Prêt » en B4. / EN: remote cancel request (same principle as demandeChargement). */
+  demandeAnnulation?: number;
   onAjouterObjet?: (piece: GearPiece) => void;
   /** FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - bouton « Aller à » : fait glisser la page sur « Mon Inventaire » et le filtre sur cet objet (demande de l'utilisateur). Facultatif : sans lui, le bouton n'est pas affiché. / EN: ⚠️ ADDED - "Go to" button. */
   onAllerA?: (hash: number, nom: string) => void;
 }
 
-export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA, onEtatChargement, demandeChargement }: Props) {
+export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA, onEtatChargement, demandeChargement, demandeAnnulation }: Props) {
   const [dbFr, setDbFr] = useState<Database | null>(null);
   const [dbEn, setDbEn] = useState<Database | null>(null);
   const [etapeChargement, setEtapeChargement] = useState<string | null>(null);
@@ -103,6 +105,18 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché seulement par demandeChargement
   }, [demandeChargement]);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B2.4) - annulation du chargement en cours : aborte le fetch (aucune donnée partielle en cache, l'annulation arrive avant db.put) et retour à l'état « absent » SANS erreur affichée. / EN: cancel the ongoing load: aborts the fetch (nothing partial cached) and returns to "absent" with NO error shown.
+  const controleurAnnulation = useRef<AbortController | null>(null);
+  function annulerChargement() {
+    controleurAnnulation.current?.abort();
+    controleurAnnulation.current = null;
+    setErreurChargement(null);
+    setEtapeChargement(null);
+  }
+  useEffect(() => {
+    if (typeof demandeAnnulation === "number" && demandeAnnulation > 0) annulerChargement();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché seulement par demandeAnnulation
+  }, [demandeAnnulation]);
   // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - message de la mise à jour AUTOMATIQUE d'un Manifest périmé (annonce, réussite ou échec). / EN: ⚠️ ADDED - message of the automatic refresh of an outdated Manifest.
   const [messageMiseAJourAuto, setMessageMiseAJourAuto] = useState<string | null>(null);
 
@@ -179,16 +193,21 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
   // EN: ⚠️ CHANGED - loading takes the list of languages (French is always loaded) and reports success; the parameterless `chargerManifests` keeps its role for the button.
   async function chargerLangues(langues: LangueManifest[]): Promise<boolean> {
     setErreurChargement(null);
+    // ⚠️ AJOUT (15/12/2026, lot B, B2.4) : contrôleur d'annulation, transmis à assurerManifestAJour (fetch). / EN: abort controller, forwarded to assurerManifestAJour (fetch).
+    const controleur = new AbortController();
+    controleurAnnulation.current = controleur;
     try {
-      const resultatFr = await assurerManifestAJour((etape) => setEtapeChargement(etape), "fr");
+      const resultatFr = await assurerManifestAJour((etape) => setEtapeChargement(etape), "fr", controleur.signal);
       const baseFr = resultatFr.db;
-      setEtapeChargement("Indexation (français)...");
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : étapes en français simple. / EN: plain French steps.
+      setEtapeChargement("Préparation de la recherche (français)…");
       await new Promise((r) => setTimeout(r, 0)); // laisse React afficher le message avant le travail bloquant
       // FR : ⚠️ durée d'indexation (spec mobile-phase-0 §2.5), relevée avec les autres étapes (lib/manifest/download.ts). / EN: indexing duration.
       const debutIndexationFr = maintenantMs();
       // FR : ⚠️ (14/11/2026, retour de test mobile) - progression PAR TABLE : sur téléphone, l'indexation prend des minutes ; le message doit AVANCER (« 12/25 ») au lieu de figer l'onglet. / EN: per-table progress.
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : plus de nom de table Bungie à l'écran. / EN: no Bungie table name on screen anymore.
       await indexerManifest(baseFr, "fr", resultatFr.version, TABLES_RECHERCHE_PAR_DEFAUT, (p) =>
-        setEtapeChargement(`Indexation (français) : ${p.fait}/${p.total} tables (${p.table})...`)
+        setEtapeChargement(`Préparation de la recherche (français) : ${p.fait} / ${p.total}`)
       );
       enregistrerDureeEtape("indexation (FR)", debutIndexationFr);
       // FR : ⚠️ AJOUT (03/08/2026) - construit l'index inversé perk ->
@@ -198,15 +217,16 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       // EN: ⚠️ ADDED (2026-08-03) - builds the perk -> gear reverse index
       // here, once, to know which item a perk found in search belongs to
       // (user request: "I find Visage of Dread but no link to the item").
-      setEtapeChargement("Indexation des sources de perks...");
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Préparation des perks ». / EN: plain French step.
+      setEtapeChargement("Préparation des perks…");
       await new Promise((r) => setTimeout(r, 0));
       const debutIndexationPerks = maintenantMs();
       // FR : ⚠️ (14/11/2026) - progression de l'étape la PLUS LOURDE (parcours de ~100 000 objets) : pourcentage affiché, onglet gardé réactif par tranches. / EN: percentage progress for the heaviest step.
       await construireIndexInversePerks(baseFr, "fr", resultatFr.version, (p) =>
         setEtapeChargement(
           p.total > 0
-            ? `Indexation des sources de perks... ${Math.floor((p.fait / p.total) * 100)} % (${p.fait}/${p.total})`
-            : `Indexation des sources de perks... ${p.fait} objets`
+            ? `Préparation des perks : ${Math.floor((p.fait / p.total) * 100)} %`
+            : `Préparation des perks… ${p.fait} objets`
         )
       );
       enregistrerDureeEtape("indexation des perks (FR)", debutIndexationPerks);
@@ -214,9 +234,10 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       onManifestCharge?.(baseFr);
 
       if (langues.includes("en")) {
-        const resultatEn = await assurerManifestAJour((etape) => setEtapeChargement(etape), "en");
+        const resultatEn = await assurerManifestAJour((etape) => setEtapeChargement(etape), "en", controleur.signal);   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4) : signal transmis. / EN: signal forwarded.
         const baseEn = resultatEn.db;
-        setEtapeChargement("Indexation (anglais)...");
+        // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Préparation de la recherche (anglais)… ». / EN: plain French step.
+        setEtapeChargement("Préparation de la recherche (anglais)…");
         await new Promise((r) => setTimeout(r, 0));
         const debutIndexationEn = maintenantMs();
         await indexerManifest(baseEn, "en", resultatEn.version);
@@ -227,9 +248,13 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       setEtapeChargement(null);
       return true;
     } catch (e) {
-      setErreurChargement((e as Error).message);
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4) : une ANNULATION n'est pas une erreur — retour à « absent », erreurChargement = null. / EN: a cancel is not an error — back to "absent", erreurChargement = null.
+      if (estAnnulation(controleur.signal, e)) setErreurChargement(null);
+      else setErreurChargement((e as Error).message);
       setEtapeChargement(null);
       return false;
+    } finally {
+      if (controleurAnnulation.current === controleur) controleurAnnulation.current = null;
     }
   }
 
@@ -387,7 +412,8 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     if (verificationDemarrageFaite.current) return;
     verificationDemarrageFaite.current = true;
     (async () => {
-      setEtapeChargement("Vérification de la version du Manifest...");
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Vérification des données du jeu… ». / EN: plain French step.
+      setEtapeChargement("Vérification des données du jeu…");
       const decision = await demarrerManifests({
         lireEtat: () => etatCachesManifests(["fr", "en"]),
         charger: (langues) => chargerLangues(langues),

@@ -18,9 +18,10 @@ interface ManifestMeta {
   mobileWorldContentPaths: Record<string, string>; // cle = code langue, "fr", "en"...
 }
 
-async function recupererMeta(): Promise<ManifestMeta> {
+async function recupererMeta(signal?: AbortSignal): Promise<ManifestMeta> {
   const reponse = await fetch(`${BUNGIE_API_ROOT}/Destiny2/Manifest/`, {
     headers: { "X-API-Key": bungieConfig.apiKey },
+    signal,
   });
   if (!reponse.ok) {
     throw new Error(
@@ -194,14 +195,84 @@ export async function simulerManifestPerime(
   return marquees;
 }
 
+// FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B2.4) - libellé français simple d'une langue pour les étapes affichées. / EN: simple French label of a language for displayed steps.
+export function labelLangue(langue: string): string {
+  return langue === "fr" ? "français" : "anglais";
+}
+
+/**
+ * FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B2.3) - lit le corps de la réponse PAR MORCEAUX
+ * quand Content-Length est un nombre et que `reponse.body` existe : cumul des octets, `onProgress`
+ * au plus toutes les 500 ms avec le texte de base suivi de ` · {reçu} / {total} Mo` (Mo arrondis
+ * à l'unité). Sinon `arrayBuffer()` comme avant. Les octets obtenus sont IDENTIQUES dans les
+ * deux cas. / EN: reads the response body IN CHUNKS when Content-Length is a number and
+ * `reponse.body` exists (progress in MB, at most every 500 ms); otherwise arrayBuffer() as
+ * before. The resulting bytes are IDENTICAL in both cases.
+ */
+export async function lireCorpsReponse(
+  reponse: Response,
+  texteBase: string,
+  onProgress?: (etape: string) => void
+): Promise<ArrayBuffer> {
+  const enTete = reponse.headers.get("Content-Length");
+  const total = enTete !== null ? Number(enTete) : NaN;
+  if (reponse.body && Number.isFinite(total)) {
+    const lecteur = reponse.body.getReader();
+    const morceaux: Uint8Array[] = [];
+    let recus = 0;
+    let dernierProgress = -Infinity;
+    for (;;) {
+      const { done, value } = await lecteur.read();
+      if (done) break;
+      morceaux.push(value);
+      recus += value.byteLength;
+      const t = maintenantMs();
+      if (t - dernierProgress >= 500) {
+        dernierProgress = t;
+        onProgress?.(`${texteBase} · ${Math.round(recus / 1048576)} / ${Math.round(total / 1048576)} Mo`);
+      }
+    }
+    const complet = new Uint8Array(recus);
+    let off = 0;
+    for (const m of morceaux) {
+      complet.set(m, off);
+      off += m.byteLength;
+    }
+    return complet.buffer;
+  }
+  return reponse.arrayBuffer();
+}
+
+/** FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B2.4) - vrai si l'erreur vient d'une annulation (signal aborté). / EN: true when the error is an abort. */
+export function estAnnulation(signal: AbortSignal | undefined, e: unknown): boolean {
+  return !!signal?.aborted || (typeof DOMException !== "undefined" && e instanceof DOMException && e.name === "AbortError");
+}
+
+/**
+ * FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B2.1) - garde du LANCEMENT AUTOMATIQUE : une seule
+ * fois par session, seulement si connecté ET état « absent » ; après une annulation (retour à
+ * « absent »), plus aucun essai automatique dans la session. / EN: auto-launch guard: once per
+ * session, only when connected and state "absent"; after a cancel (back to "absent"), no retry.
+ */
+export function creerGardeLancementAuto(): (connecte: boolean, etat: string) => boolean {
+  let lance = false;
+  return (connecte: boolean, etat: string) => {
+    if (lance) return false;
+    if (!connecte || etat !== "absent") return false;
+    lance = true;
+    return true;
+  };
+}
+
 export function assurerManifestAJour(
   onProgress?: (etape: string) => void,
-  langue: string = "fr"
+  langue: string = "fr",
+  signal?: AbortSignal   // ⚠️ AJOUT (15/12/2026, lot B, B2.4) : transmis à fetch ; l'annulation arrive avant tout `db.put` (aucune donnée partielle en cache). / EN: forwarded to fetch.
 ): Promise<ResultatManifest> {
   const dejaEnCours = chargementsEnCours.get(langue);
   if (dejaEnCours) return dejaEnCours;
 
-  const promesse = assurerManifestAJourInterne(onProgress, langue);
+  const promesse = assurerManifestAJourInterne(onProgress, langue, signal);
   chargementsEnCours.set(langue, promesse);
   return promesse.finally(() => {
     if (chargementsEnCours.get(langue) === promesse) chargementsEnCours.delete(langue);
@@ -210,16 +281,19 @@ export function assurerManifestAJour(
 
 async function assurerManifestAJourInterne(
   onProgress?: (etape: string) => void,
-  langue: string = "fr"
+  langue: string = "fr",
+  signal?: AbortSignal   // ⚠️ AJOUT (15/12/2026, lot B, B2.4)
 ): Promise<ResultatManifest> {
-  const meta = await recupererMeta();
+  const meta = await recupererMeta(signal);
+  const label = labelLangue(langue);   // ⚠️ AJOUT (15/12/2026, lot B, B2.2) : libellé français simple (plus de « FR »/« EN » ni de nom de table). / EN: simple French label.
 
   // FR : court-circuit le plus rapide — instance déjà en mémoire pour cette
   // langue ET cette version exacte : aucun accès IndexedDB, aucune
   // reconstruction d'index.
   const dejaOuverte = instancesOuvertes.get(langue);
   if (dejaOuverte && dejaOuverte.version === meta.version) {
-    onProgress?.(`Manifest (${langue.toUpperCase()}) déjà en mémoire — aucune reconstruction`);
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Données du jeu à jour (…) » au lieu du nom du Manifest. / EN: plain French step.
+    onProgress?.(`Données du jeu à jour (${label})`);
     return { db: dejaOuverte.db, version: meta.version };
   }
 
@@ -231,7 +305,8 @@ async function assurerManifestAJourInterne(
   const cacheBrut = await db.get("manifest", cleSqlite);
 
   if (versionActuelle === meta.version && cacheBrut) {
-    onProgress?.(`Manifest (${langue.toUpperCase()}) déjà à jour (cache local)`);
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Données du jeu à jour (…) ». / EN: plain French step.
+    onProgress?.(`Données du jeu à jour (${label})`);
     const debutOuverture = maintenantMs();
     const SQL = await obtenirModuleSql();
     const instance = new SQL.Database(new Uint8Array(cacheBrut));
@@ -240,14 +315,18 @@ async function assurerManifestAJourInterne(
     return { db: instance, version: meta.version };
   }
 
-  onProgress?.(`Téléchargement du Manifest (${langue.toUpperCase()})...`);
+  // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Téléchargement des données du jeu (…)… » (plus de nom de Manifest). / EN: plain French step.
+  const texteTelechargement = `Téléchargement des données du jeu (${label})…`;
+  onProgress?.(texteTelechargement);
   const chemin = meta.mobileWorldContentPaths[langue] ?? meta.mobileWorldContentPaths["en"];
   if (!chemin) throw new Error(`Aucun chemin de Manifest disponible pour la langue "${langue}".`);
   // FR : ⚠️ durées (spec mobile-phase-0 §2.5) : téléchargement, puis décompression, puis ouverture. / EN: step durations.
   let debut = maintenantMs();
-  const reponse = await fetch(`${BUNGIE_ROOT}${chemin}`);
-  if (!reponse.ok) throw new Error(`Téléchargement du Manifest échoué (${reponse.status}).`);
-  const arrayBufferZip = await reponse.arrayBuffer();
+  // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4) : `signal` transmis à fetch (annulation possible avant toute écriture en cache). / EN: signal forwarded to fetch.
+  const reponse = await fetch(`${BUNGIE_ROOT}${chemin}`, { signal });
+  if (!reponse.ok) throw new Error(`Le téléchargement des données du jeu a échoué (${reponse.status}).`);   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : message d'erreur en français simple. / EN: plain French error.
+  // ⚠️ CHANGÉ (15/12/2026, lot B, B2.3) : lecture par morceaux quand la taille est connue (progression en Mo), octets identiques sinon. / EN: chunked read when size known, identical bytes otherwise.
+  const arrayBufferZip = await lireCorpsReponse(reponse, texteTelechargement, onProgress);
   enregistrerDureeEtape(`téléchargement (${langue.toUpperCase()})`, debut);
 
   // FR : ⚠️ BUG TROUVÉ ET CORRIGÉ (02/08/2026) : le fichier téléchargé par
@@ -262,7 +341,8 @@ async function assurerManifestAJourInterne(
   // Opening it as-is with sql.js caused the "file is not a database" error
   // (ZIP bytes don't match the SQLite format). We now unzip before
   // caching / opening.
-  onProgress?.("Décompression du Manifest...");
+  // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Décompression… ». / EN: plain French step.
+  onProgress?.("Décompression…");
   debut = maintenantMs();
   const fichiers = unzipSync(new Uint8Array(arrayBufferZip));
   const nomsFichiers = Object.keys(fichiers);
@@ -279,7 +359,8 @@ async function assurerManifestAJourInterne(
   const arrayBuffer = fichiers[nomFichierSqlite].slice().buffer;
   enregistrerDureeEtape(`décompression (${langue.toUpperCase()})`, debut);
 
-  onProgress?.("Mise en cache locale (IndexedDB)...");
+  // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Mise en cache sur cet appareil… ». / EN: plain French step.
+  onProgress?.("Mise en cache sur cet appareil…");
   await db.put("manifest", arrayBuffer, cleSqlite);
   await db.put("meta", meta.version, cleVersion);
 

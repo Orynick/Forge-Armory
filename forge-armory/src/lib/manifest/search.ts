@@ -331,6 +331,41 @@ export function obtenirIndexTable(db: Database, table: string): LigneIndexee[] {
 }
 
 /**
+ * FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B2.5) - variante ASYNCHRONE d'`obtenirIndexTable` :
+ * MÊME résultat (mêmes id, mêmes jsonNormalise, même ordre) et MÊME cache `CACHE_INDEX`,
+ * mais rend la main (`await new Promise((r) => setTimeout(r, 0))`) toutes les `tailleTranche`
+ * lignes, pour ne pas figer la page pendant la préparation de la recherche.
+ * `obtenirIndexTable` reste inchangée pour ses autres appelants (synchrone).
+ * EN: ASYNC variant of `obtenirIndexTable`: SAME result and SAME `CACHE_INDEX` cache, but yields
+ * to the event loop every `tailleTranche` rows so the page stays responsive.
+ */
+export async function obtenirIndexTableParTranches(db: Database, table: string, tailleTranche = 2000): Promise<LigneIndexee[]> {
+  let parTable = CACHE_INDEX.get(db);
+  if (!parTable) {
+    parTable = new Map();
+    CACHE_INDEX.set(db, parTable);
+  }
+  const enCache = parTable.get(table);
+  if (enCache) return enCache;
+  const index: LigneIndexee[] = [];
+  const stmt = db.prepare(`SELECT id, json FROM ${table}`);
+  let depuisRendu = 0;
+  while (stmt.step()) {
+    const row = stmt.getAsObject();
+    const json = row.json as string;
+    index.push({ id: Number(row.id), json, jsonNormalise: normaliserRecherche(json) });
+    depuisRendu++;
+    if (depuisRendu >= tailleTranche) {
+      depuisRendu = 0;
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  stmt.free();
+  parTable.set(table, index);
+  return index;
+}
+
+/**
  * FR : ⚠️ AJOUT (27/09/2026, v0.2.7) - miniatures des perks d'artefact,
  * pour l'export d'une fiche (demande de l'utilisateur : « si tu les trouves »).
  *
@@ -403,7 +438,8 @@ export async function indexerManifest(
     } catch {
       // FR : lecture échouée (quota, corruption...) - on reconstruit normalement, sans bloquer.
     }
-    const lignes = obtenirIndexTable(db, table); // construit + met en cache mémoire (coûteux, une fois)
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B2.5) : variante par tranches — même résultat et même cache, mais la page ne fige plus pendant la construction. / EN: chunked variant — same result and cache, the page no longer freezes.
+    const lignes = await obtenirIndexTableParTranches(db, table); // construit + met en cache mémoire (coûteux, une fois)
     // FR : ne persiste que l'id + le texte normalisé. La copie complète du
     // JSON faisait doublon avec SQLite et gonflait fortement IndexedDB.
     // EN: persist only id + normalized text. Keeping the full JSON duplicated
