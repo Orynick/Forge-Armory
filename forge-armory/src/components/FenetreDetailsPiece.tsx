@@ -7,8 +7,9 @@ import type { DestinyMembership } from "../lib/bungie/api";   // ⚠️ AJOUT (0
 import type { GearPiece } from "../types/build";
 import BoutonLireLore from "./BoutonLireLore";
 import BoutonAction from "./BoutonAction";
-import AppliquerEnJeu from "./AppliquerEnJeu";
-import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : « ★ Ajouter aux Souhaits » en bouton à équerres. / EN: corner button.   // ⚠️ AJOUT (03/11/2026, mods-phase-2, retour utilisateur) : bouton « Appliquer en jeu » (armures, variante A) dans la fenêtre Détails
+import AppliquerEnJeu from "./AppliquerEnJeu";   // ⚠️ AJOUT (03/11/2026, mods-phase-2, retour utilisateur) : bouton « Appliquer en jeu » (armures, variante A) dans la fenêtre Détails
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : « ★ Ajouter aux Souhaits » en bouton à équerres. / EN: corner button.
+// ⚠️ CHANGÉ (15/12/2026, lot B, B1.2, revue #91) : commentaire mods-phase-2 remis sur l'import AppliquerEnJeu (sa ligne d'origine). / EN: comment restored to its original line.
 import IconeSaison from "./IconeSaison";
 import IconeTitreFaconnee from "./IconeTitreFaconnee";
 import IconesArme from "./IconesArme";

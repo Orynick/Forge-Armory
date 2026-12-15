@@ -29,8 +29,9 @@ import BarreRechercheLoadouts from "./BarreRechercheLoadouts";
 import BadgeSimule from "./BadgeSimule";   // ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) : badge « simulé » d'un loadout issu d'une simulation
 import ZoneEnregistrement from "./ZoneEnregistrement";
 import BoutonAction from "./BoutonAction";
-import { BoutonTiroir } from "./SelecteurVues";
-import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.   // ⚠️ AJOUT (pack v19) : onglet vertical du tiroir en bouton charte (`selecteur.tiroir-loadouts`)   // ⚠️ AJOUT : boutons charte réutilisés — « Fermer » (✕ du tiroir), « Modifier » (carte), icône « Appliquer en jeu » (carte)
+import { BoutonTiroir } from "./SelecteurVues";   // ⚠️ AJOUT (pack v19) : onglet vertical du tiroir en bouton charte (`selecteur.tiroir-loadouts`)   // ⚠️ AJOUT : boutons charte réutilisés — « Fermer » (✕ du tiroir), « Modifier » (carte), icône « Appliquer en jeu » (carte)
+// ⚠️ CHANGÉ (15/12/2026, lot B, B1.1, revue #91) : commentaire remis sur sa ligne d'origine (il était collé sur l'import useConfirmation). / EN: comment restored to its original line.
+import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.
 import { urlVisuel } from "../lib/visuelsForge";
 // FR : ⚠️ AJOUT (01/12/2026, pack v20) puis CHANGÉ (01/12/2026, demande utilisateur + capture) - boutons-ICÔNES des CARTES
 // de load-out (décision : « icône seule », pas de plaque) : `icones.charger` / `icones.voir` / `icones.modifier` /
@@ -414,6 +415,8 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
   return (
     <div
       data-loadouts-page={enPage ? "" : undefined}
+      // ⚠️ AJOUT (15/12/2026, lot B, B1.2, revue #91) : marque le mode tiroir pour la règle charte.css (séparateur masqué sous 377 px UNIQUEMENT dans le tiroir). / EN: marks drawer mode for the charte.css rule (separator hidden below 377 px ONLY in the drawer).
+      data-tiroir-loadouts={!enPage ? "" : undefined}
       style={
         enPage
           ? // FR : onglet « Load-out » : dans le flux de la page, sur toute la largeur, sans fond opaque ni volet fixe.

@@ -16,9 +16,10 @@ import { estFaconnee } from "../lib/forge/faconnee";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
 import PastilleContexte, { ECHELLE_CONTEXTE_RANGEE } from "./PastilleContexte";
-import BoutonAction from "./BoutonAction";
+import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : « Équiper le build en jeu » en bouton charte (réutilise `actions.appliquer-en-jeu`, comme la fenêtre Détails)
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : « Équiper » doré à équerres. / EN: gold corner button.
-import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.   // ⚠️ AJOUT : « Équiper le build en jeu » en bouton charte (réutilise `actions.appliquer-en-jeu`, comme la fenêtre Détails)
+// ⚠️ CHANGÉ (15/12/2026, lot B, B1.1, revue #91) : commentaire « Équiper le build en jeu » remis sur l'import BoutonAction (sa ligne d'origine). / EN: comment restored to its original line.
+import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.
 import { LIBELLES_CONTEXTE, ORDRE_CONTEXTES } from "./icones/BadgeContexte";
 import type { ContexteBuild } from "../lib/scoring/stats";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -495,9 +496,9 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
             {piece.itemInstanceId ? (
               <>
                 <span className="fa-separateur" aria-hidden="true" />
+                {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2, revue #91) : style inline retiré — la spec demande <BoutonEquerre variante="enjeu"> sans surcharge (le style écrasait la taille de la charte et collait les équerres). / EN: inline style removed — spec wants the bare charter button. */}
                 <BoutonEquerre
                   variante="enjeu"
-                  style={{ fontSize: "0.75rem", padding: "0.15rem 0.5rem", minHeight: "1.5rem" }}
                   disabled={!membership || !personnageCible || !!enCours}
                   onClick={() => gererEquiper(piece)}
                 >
