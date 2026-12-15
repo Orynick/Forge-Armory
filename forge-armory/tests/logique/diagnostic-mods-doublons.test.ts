@@ -84,7 +84,7 @@ ok("LES PIÈCES FOURNIES NE SONT PAS MODIFIÉES par le diagnostic", JSON.stringi
 const fenetre = readFileSync("src/components/InventaireArmures.tsx", "utf-8");
 const registre = readFileSync("src/lib/diagnosticsArchives.ts", "utf-8");
 const sansCommentaires = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
-ok("BRANCHEMENT : le bouton « mods en double » n'existe qu'en MODE DÉVELOPPEMENT et tant que le drapeau `modsEnDouble` du registre est vrai ; il passe TOUTES les pièces chargées (`pieces`), pas la liste filtrée", /import\.meta\.env\.DEV && DIAGNOSTICS_ACTIFS\.modsEnDouble && \(/.test(sansCommentaires(fenetre)) && /diagnosticModsEnDouble\(db, pieces\)/.test(sansCommentaires(fenetre)) && /modsEnDouble: true/.test(registre));
+ok("BRANCHEMENT : le bouton « mods en double » n'existe qu'en MODE DÉVELOPPEMENT et tant que le drapeau `modsEnDouble` du registre est vrai ; ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A10) : le drapeau est ARCHIVÉ (false, doublons identifiés) — le bouton reste câblé mais masqué ; il passe TOUTES les pièces chargées (`pieces`), pas la liste filtrée", /import\.meta\.env\.DEV && DIAGNOSTICS_ACTIFS\.modsEnDouble && \(/.test(sansCommentaires(fenetre)) && /diagnosticModsEnDouble\(db, pieces\)/.test(sansCommentaires(fenetre)) && /modsEnDouble: false/.test(registre));
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);

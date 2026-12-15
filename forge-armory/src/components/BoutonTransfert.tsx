@@ -33,7 +33,7 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
   const [etape, setEtape] = useState<"repos" | "choix" | "confirmation" | "encours">("repos");
   const [cible, setCible] = useState<Lieu | null>(null);
   if (!piece.itemInstanceId || !piece.origine) return null;   // sans identifiant d'instance ou sans lieu connu, le transfert est impossible
-  const style = { fontSize: "0.7rem", padding: "0.1rem 0.4rem", flexShrink: 0 } as const;
+  const style = { fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 } as const;
 
   if (piece.equipe) {
     return (
@@ -88,7 +88,7 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
               <span>
                 Transférer « {piece.nom} » : {LIBELLES_LIEU[source]} → {LIBELLES_LIEU[cible]} ?{viaCoffre ? " (en passant par le Coffre : deux opérations)" : ""}
               </span>
-              <button style={{ ...style, borderColor: "#d4af37" }} onClick={confirmer}>Confirmer</button>
+              <button style={{ ...style, borderColor: "#d4af37" , minHeight: "1.5rem"}} onClick={confirmer}>Confirmer</button>
               <button style={style} onClick={() => { setEtape("repos"); setCible(null); }}>Annuler</button>
             </>
           )}

@@ -20,7 +20,8 @@ export default function InterrupteurModeDiagnostic() {
   const actif = useModeDiagnostic();
   const idBungie = lireTokens()?.membership_id ?? "(non connecté)";
   return (
-    <p style={{ margin: "0.2rem 0 0", fontSize: "0.7rem", color: "#5a5f6b", textAlign: "center" }} data-pied-diagnostic="">
+    <p style={{ margin: "0.2rem 0 0", fontSize: "0.75rem", color: "#9a968a", textAlign: "center" }} data-pied-diagnostic="">
+      {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : texte 12 px min (0.75rem), gris secondaire lisible #9a968a (règles A11), cible 24 px sur le bouton. / EN: min 12 px text, readable secondary grey #9a968a (A11 rules), 24 px target on the button. */}
       {import.meta.env.DEV ? (
         <>
           🔧 Outils de diagnostic : toujours actifs en développement — ID compte Bungie : {idBungie}
@@ -30,7 +31,7 @@ export default function InterrupteurModeDiagnostic() {
           type="button"
           onClick={() => definirModeDiagnostic(!actif)}
           aria-pressed={actif}
-          style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: "inherit", color: actif ? "#d6a95a" : "inherit", textDecoration: "underline dotted" }}
+          style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: "inherit", color: actif ? "#d6a95a" : "inherit", textDecoration: "underline dotted", minHeight: "1.5rem" }}
           title="Active ou désactive les outils de diagnostic (contrôles, lignes « [dev] ») ; sert à comprendre un problème"
         >
           🔧 Outils de diagnostic : {actif ? "activés (cliquer pour désactiver)" : "désactivés (cliquer pour activer)"}

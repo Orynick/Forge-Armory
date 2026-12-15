@@ -31,6 +31,7 @@ import { Database } from "sql.js";
 import { assurerManifestAJour, etatCachesManifests, simulerManifestPerime, telechargerManifestsEnFichiers, DUREES_DERNIER_CHARGEMENT, enregistrerDureeEtape, maintenantMs } from "../lib/manifest/download";
 // FR : ⚠️ AJOUT (05/11/2026, spec mobile-phase-0 §2.4) - sur un TÉLÉPHONE, le Manifest est chargé en FRANÇAIS SEUL (l'anglais n'y est jamais téléchargé ni proposé) ; la détection vit dans lib/appareil.ts (testable seule). / EN: on a phone the Manifest loads in French only.
 import { estTelephone, largeurEcran } from "../lib/appareil";
+import type { EtatManifest } from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : état du Manifest remonté vers la page
 import { demarrerManifests, LangueManifest } from "../lib/manifest/demarrage";   // ⚠️ AJOUT (13/10/2026, v0.4.3) : mise à jour automatique d'un Manifest PÉRIMÉ
 import { rechercherBilingue, indexerManifest, ModeRecherche, ResultatRechercheBilingue, CategorieResultat, diagnostiquerCorrespondances, DiagnosticCorrespondance, TABLES_RECHERCHE_PAR_DEFAUT } from "../lib/manifest/search";
 // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - la catégorie de SOURCE d'un objet (d2-additional-info, MIT) affichée à côté de la chaîne brute, et le filtre `source:`.
@@ -74,16 +75,34 @@ const DELAI_DEBOUNCE_MS = 350;
 
 interface Props {
   onManifestCharge?: (dbFr: Database) => void;
+  /** FR : ⚠️ AJOUT (12/12/2026, A3) - état du chargement remonté à chaque changement (prérequis des vues). / EN: loading state reported upward. */
+  onEtatChargement?: (e: EtatManifest) => void;
+  /** FR : ⚠️ AJOUT (12/12/2026, A3) - demande de chargement à distance : > 0 déclenche chargerManifests() si rien n'est en cours ni chargé. / EN: remote load request. */
+  demandeChargement?: number;
   onAjouterObjet?: (piece: GearPiece) => void;
   /** FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - bouton « Aller à » : fait glisser la page sur « Mon Inventaire » et le filtre sur cet objet (demande de l'utilisateur). Facultatif : sans lui, le bouton n'est pas affiché. / EN: ⚠️ ADDED - "Go to" button. */
   onAllerA?: (hash: number, nom: string) => void;
 }
 
-export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA }: Props) {
+export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA, onEtatChargement, demandeChargement }: Props) {
   const [dbFr, setDbFr] = useState<Database | null>(null);
   const [dbEn, setDbEn] = useState<Database | null>(null);
   const [etapeChargement, setEtapeChargement] = useState<string | null>(null);
   const [erreurChargement, setErreurChargement] = useState<string | null>(null);
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.2) - état du Manifest dérivé des états internes (primitive, pour les effets) : « pret » si chargé, sinon « en-cours », sinon « erreur », sinon « absent ».
+  const etatManifest: EtatManifest["etat"] = dbFr !== null ? "pret" : etapeChargement !== null ? "en-cours" : erreurChargement !== null ? "erreur" : "absent";
+  // ⚠️ AJOUT (12/12/2026, A3.2) : émission vers le parent à chaque changement (valeurs primitives, pas d'objet recréé).
+  useEffect(() => {
+    onEtatChargement?.({ etat: etatManifest, etape: etapeChargement, erreur: erreurChargement });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onEtatChargement est un setter stable (setEtatManifest de la page)
+  }, [etatManifest, etapeChargement, erreurChargement]);
+  // ⚠️ AJOUT (12/12/2026, A3.2) : déclenchement à distance (bouton « Charger les données du jeu » d'un message de prérequis) — seulement si rien n'est en cours ni chargé, jamais au premier rendu (0/undefined).
+  useEffect(() => {
+    if (typeof demandeChargement === "number" && demandeChargement > 0 && etapeChargement === null && dbFr === null) {
+      void chargerManifests();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché seulement par demandeChargement
+  }, [demandeChargement]);
   // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - message de la mise à jour AUTOMATIQUE d'un Manifest périmé (annonce, réussite ou échec). / EN: ⚠️ ADDED - message of the automatic refresh of an outdated Manifest.
   const [messageMiseAJourAuto, setMessageMiseAJourAuto] = useState<string | null>(null);
 
@@ -462,7 +481,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               </>
             )}
           </p>
-          <button onClick={chargerManifests} disabled={!!etapeChargement}>
+          <button onClick={chargerManifests} disabled={!!etapeChargement} style={{ minHeight: "1.5rem" }}>   {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
             {etapeChargement && <span className="indicateur-chargement" />}
             {etapeChargement ?? (telephone ? "Charger le Manifest (français, environ 100 Mo)" : "Charger le Manifest (FR + EN)")}
           </button>
@@ -480,7 +499,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
 
       {dbFr && (
         <>
-          <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.5rem" }}>
+          <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
             {dbEn
               ? "Recherche bilingue active — tapez en français ou en anglais, l'affichage reste en français."
               : "Manifest anglais non chargé — recherche en français uniquement pour l'instant."}
@@ -500,8 +519,8 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               return propositions.length > 0 ? (
                 <div data-autocompletion-source="" style={{ position: "absolute", zIndex: 30, background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 8, padding: "0.3rem", maxHeight: "240px", overflowY: "auto", minWidth: "220px" }}>
                   {propositions.map((p) => (
-                    <button key={p.valeur} type="button" onClick={() => surChangementTexte(motCle.replace(/\bsource:[a-z0-9-]*$/i, "source:" + p.valeur) + " ")} data-suggestion-source={p.valeur} style={{ display: "block", width: "100%", textAlign: "left", padding: "0.25rem 0.5rem", fontSize: "0.8rem", background: "none", border: "none", color: "#e8e6df", cursor: "pointer" }}>
-                      <span style={{ color: p.genre === "categorie" ? "#9a8f6a" : "#7aa2f7" }}>{p.genre === "categorie" ? "catégorie" : "activité"}</span> · {p.libelle} <span style={{ color: "#7d7a70" }}>source:{p.valeur}</span>
+                    <button key={p.valeur} type="button" onClick={() => surChangementTexte(motCle.replace(/\bsource:[a-z0-9-]*$/i, "source:" + p.valeur) + " ")} data-suggestion-source={p.valeur} style={{ display: "block", width: "100%", textAlign: "left", padding: "0.25rem 0.5rem", fontSize: "0.8rem", background: "none", border: "none", color: "#e8e6df", cursor: "pointer" , minHeight: "1.5rem"}}>
+                      <span style={{ color: p.genre === "categorie" ? "#9a8f6a" : "#7aa2f7" }}>{p.genre === "categorie" ? "catégorie" : "activité"}</span> · {p.libelle} <span style={{ color: "#9a968a" }}>source:{p.valeur}</span>
                     </button>
                   ))}
                 </div>
@@ -537,7 +556,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
             <select
               value={categorie}
               onChange={(e) => surChangementCategorie(e.target.value as CategorieResultat | "toutes")}
-              style={{ fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               {(Object.keys(LIBELLES_CATEGORIE) as (CategorieResultat | "toutes")[]).map((c) => (
                 <option key={c} value={c}>{LIBELLES_CATEGORIE[c]}</option>
@@ -549,7 +568,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
             <select
               value={filtreChampion}
               onChange={(e) => setFiltreChampion(e.target.value as "tous" | TypeChampion)}
-              style={{ fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="tous">Tous anti-champions</option>
               <option value="implacable">Anti-Implacable</option>
@@ -561,7 +580,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               value={filtreElement}
               onChange={(e) => setFiltreElement(e.target.value as "tous" | ElementFiltre)}
               aria-label="Élément de dégâts"
-              style={{ fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="tous">Tous les éléments</option>
               {ELEMENTS_FILTRE.map((el) => (
@@ -574,7 +593,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               onChange={(e) => setFiltreSource(e.target.value === "toutes" ? null : e.target.value)}
               aria-label="Source de l'objet"
               data-filtre-source=""
-              style={{ fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="toutes">Toutes les sources</option>
               {SOURCE_FILTER_SUGGESTIONS.map((p) => (
@@ -584,7 +603,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
           </div>
 
           {motCle.length > 0 && motCle.trim().length < 2 && (
-            <p style={{ fontSize: "0.8rem", color: "#7d7a70" }}>Au moins 2 caractères pour lancer la recherche.</p>
+            <p style={{ fontSize: "0.8rem", color: "#9a968a" }}>Au moins 2 caractères pour lancer la recherche.</p>
           )}
 
           {rechercheEnCours && <p style={{ fontSize: "0.85rem" }}>🔎 Recherche en cours...</p>}
@@ -608,11 +627,11 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                     return ` · ${affiches} objet(s) affiché(s) dans la recherche sur ${objets.size} trouvé(s)`;
                   })()}
                 </strong>
-                <button onClick={() => setDiagnosticRecherche(null)} style={{ fontSize: "0.7rem" }}>
+                <button onClick={() => setDiagnosticRecherche(null)} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>
                   fermer
                 </button>
               </div>
-              <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.68rem", background: "#0d0f14", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem", maxHeight: "400px", overflow: "auto" }}>
+              <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.75rem", background: "#0d0f14", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem", maxHeight: "400px", overflow: "auto" }}>
                 {diagnosticRecherche.length === 0
                   ? "Aucune correspondance."
                   : diagnosticRecherche
@@ -657,13 +676,13 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                       // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - la catégorie de source (Raid, Donjon, activité précise) rejoint la chaîne brute : « — Raid — Source: "Last Wish" Raid ». Elle vient de d2-additional-info (MIT) ; absente si l'objet n'y figure pas (jamais estimée). / EN: the d2-additional-info source category joins the raw string; never estimated.
                       const categorieSource = (() => { try { return sourceObjetParHash(dbFr, r.hash); } catch { return undefined; } })();
                       return (
-                        <span style={{ fontSize: "0.8rem", color: "#7d7a70" }}>
+                        <span style={{ fontSize: "0.8rem", color: "#9a968a" }}>
                           {categorieSource && <>— <span data-source-categorie={categorieSource.cle} style={{ color: "#9a8f6a" }}>{categorieSource.libelle}</span>{" "}</>}
                           {source ? <>— {source}</> : <>— Source inconnue</>}
                         </span>
                       );
                     })()}{" "}
-                    <span style={{ fontSize: "0.75rem", color: "#7d7a70" }}>
+                    <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>
                       (correspondance : {r.champCorrespondant}
                       {r.trouveViaAnglais && " — trouvé via l'anglais"})
                     </span>
@@ -682,14 +701,14 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                       const table = numero != null ? saisonParNumero(numero) : undefined;
                       nom = nom ?? table?.nom;
                       if (!nom && numero == null) return null;
-                      return <span data-saison-sortie={numero ?? ""} style={{ fontSize: "0.75rem", color: "#7d7a70" }}> · Saison de sortie : {nom ?? "?"}{numero != null ? ` (saison ${numero})` : ""}{table?.debut ? ` — ${table.debut}${table.fin ? ` → ${table.fin}` : " → en cours"}` : ""}</span>;
+                      return <span data-saison-sortie={numero ?? ""} style={{ fontSize: "0.75rem", color: "#9a968a" }}> · Saison de sortie : {nom ?? "?"}{numero != null ? ` (saison ${numero})` : ""}{table?.debut ? ` — ${table.debut}${table.fin ? ` → ${table.fin}` : " → en cours"}` : ""}</span>;
                     })()}
                     {r.nomEn && r.nomEn !== r.nom && (
-                      <span style={{ fontSize: "0.75rem", color: "#7d7a70" }}> · EN: {r.nomEn}</span>
+                      <span style={{ fontSize: "0.75rem", color: "#9a968a" }}> · EN: {r.nomEn}</span>
                     )}
                     {r.slot && onAjouterObjet && (
                       <button
-                        style={{ marginLeft: "0.5rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" }}
+                        style={{ marginLeft: "0.5rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" , minHeight: "1.5rem"}}
                         onClick={() =>
                           onAjouterObjet({
                             itemHash: r.hash,
@@ -708,7 +727,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                     {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - « Aller à » : sur les armes et armures (celles qui ont aussi « + Ajouter au build »). / EN: ⚠️ ADDED - "Go to", on weapons and armor. */}
                     {r.slot && onAllerA && (
                       <button
-                        style={{ marginLeft: "0.4rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" }}
+                        style={{ marginLeft: "0.4rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" , minHeight: "1.5rem"}}
                         title="Afficher cet objet dans Mon Inventaire (vos exemplaires)"
                         onClick={() => onAllerA(r.hash, r.nom)}
                       >
@@ -722,7 +741,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                     catégories. Sert à comprendre pourquoi un résultat n'affiche pas l'icône attendue (voir « prioriteDoublon » dans search.ts) : copier cette
                     ligne dans le chat. / EN: ⚠️ ADDED (dev mode only) - what the app SEES for this item. */}
                     {modeDiagnostic && dbFr && r.table === "DestinyInventoryItemDefinition" && (
-                      <div style={{ fontSize: "0.66rem", color: "#5a5f6b", fontFamily: "monospace", wordBreak: "break-word" }}>
+                      <div style={{ fontSize: "0.75rem", color: "#9a968a", fontFamily: "monospace", wordBreak: "break-word" }}>
                         [dev] {obtenirSecoursTypeArme(dbFr, r.hash).infoObjet}
                         {r.factice ? " ; catégorie 3109687656" : ""} ; emplacement {r.slot ?? "—"}
                       </div>
@@ -745,7 +764,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
             </ul>
           )}
           {!rechercheEnCours && resultatsAffiches.length > 50 && (
-            <p style={{ fontSize: "0.8rem", color: "#7d7a70" }}>
+            <p style={{ fontSize: "0.8rem", color: "#9a968a" }}>
               {resultatsAffiches.length} résultats — seuls les 50 premiers sont affichés, affinez votre recherche.
             </p>
           )}

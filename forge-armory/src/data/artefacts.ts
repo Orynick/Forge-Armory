@@ -270,7 +270,7 @@ export const ARTEFACTS: Artefact[] = [
         { tier: 1, nom: "Profiter de l'avantage", description: "Briser le bouclier d'un combattant augmente la stabilité, le maniement et la vitesse de rechargement d'\"arme\". Les [icone épée] épées obtiennent une résistance de garde améliorée." },
         { tier: 1, nom: "Explosion entrelacée", description: "Détruire un \"Enchevêtrement\" avec des dégâts [icone filobscur] \"Filobscurs\" augmente le rayon de l'explosion et ses dégâts." },
         { tier: 1, nom: "Munitions incendiaires pour fusil", description: "Les tirs de précision réalisés avec un [icone fusil de précision][icone solaire] \"fusil de précision solaire\" infligent des \"Blessures solaires\" aux cibles." },
-        { tier: 1, nom: "Tirs soutenu", description: "Infliger des dégâts à des combattants ou soigner des alliés en continu avec un [icone fusil automatique] vous confère une résistance aux dégâts." },
+        { tier: 1, nom: "Tirs soutenu", description: "Infliger des dégâts à des combattants ou soigner des alliés en continu avec un [icone fusil automatique] \"fusil automatique\" vous confère une résistance aux dégâts." },
       ],
       2: [
         { tier: 2, nom: "Energie de contre", description: "Quand vous ou un membre de votre escouade \"étourdissez\" un Champion, vous gagnez de l'énergie pour votre compétence la moins chargée." },

@@ -84,7 +84,7 @@ export const COULEUR_VERBE = "#67e8f9";
 // to render. Deliberately TOLERANT of wording variants.
 const ELEMENTS: Record<string, DamageElement> = {
   solaire: "solaire", solaires: "solaire",
-  arc: "arc",
+  // FR : ⚠️ RETIRÉ (14/12/2026, lot A, A13) - l'entrée `arc: "arc",` est supprimée : en français, l'élément Arc s'appelle « Cryo-électrique » (entrées `cryo-électrique…` ci-dessous) ; « arc » désigne l'ARME. Le jeton `[icone arc] "arcs"` (perk « Rechargement à distance ») tombe désormais sur la table ARMES (`arc: "arc"`), qui affiche l'icône de l'arc (l'arme) et non celle de l'élément. / EN: REMOVED - entry `arc: "arc",`: in French the Arc element is called "Cryo-électrique" (see entries below); "arc" is the WEAPON. The `[icone arc]` token now falls through to the ARMES table.
   abyssal: "abyssal", abyssale: "abyssal", abyssales: "abyssal",
   // FR : ⚠️ CORRIGÉ (24/08/2026) - "cryo-électrique" pointait à tort vers
   // "stase". Signalé par l'utilisateur : icônes Filobscur/Stase confondues
@@ -154,7 +154,8 @@ const ARMES: Record<string, string> = {
  * bracketed text if nothing matches (better to show the source text than
  * silently drop it).
  */
-function rendreJeton(motCle: string, cle: string): ReactNode {
+// ⚠️ AJOUT (14/12/2026, lot A, A13) : paramètre facultatif `urlElement` — icône officielle Bungie de l'élément, passée à IconeElement (même rendu que les cartes d'armes). Absent = comportement d'avant. / EN: optional `urlElement` param — Bungie's official element icon, forwarded to IconeElement (same rendering as weapon cards). Absent = previous behaviour.
+function rendreJeton(motCle: string, cle: string, urlElement?: (element: DamageElement) => string | undefined): ReactNode {
   const normalise = motCle.trim().toLowerCase();
 
   // FR : ⚠️ CORRIGÉ (24/08/2026) - taille UNIFORME à 16px (au lieu de
@@ -186,7 +187,7 @@ function rendreJeton(motCle: string, cle: string): ReactNode {
   if (ELEMENTS[normalise]) {
     return (
       <span key={cle} style={styleAlignement}>
-        <IconeElement element={ELEMENTS[normalise]} taille={16} />
+        <IconeElement element={ELEMENTS[normalise]} taille={16} urlOfficielle={urlElement?.(ELEMENTS[normalise])} />
       </span>
     );
   }
@@ -207,7 +208,7 @@ function rendreJeton(motCle: string, cle: string): ReactNode {
 
   // FR : rien reconnu - on affiche le texte source plutôt que de le perdre.
   return (
-    <span key={cle} style={{ fontSize: "0.7rem", color: "#7d7a70" }}>
+    <span key={cle} style={{ fontSize: "0.75rem", color: "#9a968a" }}>
       [{motCle}]
     </span>
   );
@@ -334,7 +335,8 @@ export function surlignerVerbesConnus(texte: string): ReactNode {
  * convention. See `surlignerVerbesConnus` above for keyword-based
  * highlighting used everywhere else (Manifest-sourced text).
  */
-export function rendreTextePerk(texte: string): ReactNode {
+// ⚠️ AJOUT (14/12/2026, lot A, A13) : paramètre facultatif `urlElement`, transmis à chaque jeton. / EN: optional `urlElement` param, forwarded to each token.
+export function rendreTextePerk(texte: string, urlElement?: (element: DamageElement) => string | undefined): ReactNode {
   const motif = /(\[icone [^\]]+\]|"[^"]+"|«[^»]+»)/g;
   const morceaux = texte.split(motif).filter((m) => m !== "");
 
@@ -342,7 +344,7 @@ export function rendreTextePerk(texte: string): ReactNode {
     <>
       {morceaux.map((morceau, i) => {
         const jeton = morceau.match(/^\[icone ([^\]]+)\]$/i);
-        if (jeton) return <Fragment key={i}>{rendreJeton(jeton[1], `j${i}`)}</Fragment>;
+        if (jeton) return <Fragment key={i}>{rendreJeton(jeton[1], `j${i}`, urlElement)}</Fragment>;
 
         const guillemets = morceau.match(/^["«]([^"»]+)["»]$/);
         if (guillemets) {

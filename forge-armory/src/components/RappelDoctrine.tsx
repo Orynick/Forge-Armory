@@ -9,6 +9,7 @@
 
 import { Database } from "sql.js";
 import { SubclassConfig } from "../types/build";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { obtenirDefinition } from "../lib/manifest/download";
 
 function majuscule(texte: string): string {
@@ -112,13 +113,13 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
         <div style={{ fontSize: "0.8rem" }}>
           {lignes.filter((l) => l.valeur).map((l) => (
             <div key={l.libelle} style={{ display: "flex", gap: "0.5rem", marginBottom: "0.2rem" }}>
-              <span style={{ color: "#7d7a70", minWidth: "130px" }}>{l.libelle}</span>
+              <span style={{ color: "#9a968a", minWidth: "130px" }}>{l.libelle}</span>
               <span>{l.valeur}</span>
             </div>
           ))}
           {aspects.length > 0 && (
             <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.2rem" }}>
-              <span style={{ color: "#7d7a70", minWidth: "130px" }}>Aspects</span>
+              <span style={{ color: "#9a968a", minWidth: "130px" }}>Aspects</span>
               <span>
                 {aspects.map((a) => (
                   <div key={a}>{a}</div>
@@ -128,7 +129,7 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
           )}
           {fragments.length > 0 && (
             <div style={{ display: "flex", gap: "0.5rem" }}>
-              <span style={{ color: "#7d7a70", minWidth: "130px" }}>Fragments</span>
+              <span style={{ color: "#9a968a", minWidth: "130px" }}>Fragments</span>
               <span>
                 {fragments.map((f) => (
                   <div key={f}>{f}</div>
@@ -137,18 +138,20 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
             </div>
           )}
           {lignes.every((l) => !l.valeur) && aspects.length === 0 && fragments.length === 0 && (
-            <p style={{ color: "#7d7a70", margin: 0 }}>
-              {/* FR : ⚠️ CHANGÉ (01/10/2026) - sans Manifest, les noms ne se résolvent pas : le dire plutôt qu'affirmer que le build n'a pas de Doctrine. / EN: without the Manifest, names can't be resolved: say so. */}
-              {!db && doctrineAConfigurer(subclass)
-                ? "Chargez le Manifest pour afficher les noms de la Doctrine de ce build."
-                : "Ce build ne contient aucune configuration de Doctrine enregistrée."}
-            </p>
+            // ⚠️ CHANGÉ (12/12/2026, A3.4) : ternaire restructuré — sans Manifest, message de prérequis AVEC bouton
+            !db && doctrineAConfigurer(subclass) ? (
+              <MessagePrerequis manifestManquant quoi="afficher les noms de la Doctrine de ce build" style={{ margin: 0 }} />
+            ) : (
+            <p style={{ color: "#9a968a", margin: 0 }}>
+                Ce build ne contient aucune configuration de Doctrine enregistrée.
+              </p>
+            )
           )}
         </div>
 
         <button
           onClick={onFermer}
-          style={{ marginTop: "1rem", width: "100%", fontSize: "0.85rem", padding: "0.4rem" }}
+          style={{ marginTop: "1rem", width: "100%", fontSize: "0.85rem", padding: "0.4rem" , minHeight: "1.5rem"}}
         >
           ✅ C'est équipé
         </button>

@@ -36,17 +36,17 @@ export default function ChoixPersonnageEquipement({ nomBuild, cible, onChoisir, 
             <button
               key={p.characterId}
               onClick={() => onChoisir(p)}
-              style={{ display: "flex", alignItems: "center", gap: "0.6rem", width: "100%", textAlign: "left", padding: "0.45rem 0.7rem", fontSize: "0.85rem" }}
+              style={{ display: "flex", alignItems: "center", gap: "0.6rem", width: "100%", textAlign: "left", padding: "0.45rem 0.7rem", fontSize: "0.85rem" , minHeight: "1.5rem"}}
             >
               {classe && <IconeClasse classe={classe} taille={22} />}
               <span>{p.classe}</span>
-              <span style={{ marginLeft: "auto", fontSize: "0.72rem", opacity: 0.72 }}>lumière {p.lumiere}</span>
+              <span style={{ marginLeft: "auto", fontSize: "0.75rem", opacity: 0.72 }}>lumière {p.lumiere}</span>
             </button>
           );
         })}
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "0.9rem" }}>
-        <button onClick={onFermer} style={{ fontSize: "0.78rem" }}>
+        <button onClick={onFermer} style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}}>
           {cible.cas === "aucun" ? "Fermer" : "Annuler"}
         </button>
       </div>

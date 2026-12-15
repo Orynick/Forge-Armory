@@ -26,6 +26,9 @@ const substitutions = { name: "substitutions-de-test", setup(b) {
   b.onResolve({ filter: /^(sql\.js(\/.*)?|fflate|idb)$/ }, (a) => ({ path: a.path, namespace: "factice" }));
   b.onLoad({ filter: /.*/, namespace: "factice" }, () => ({ loader: "js", contents: "const indisponible = () => { throw new Error('module indisponible dans les tests'); }; export default indisponible; export const unzipSync = indisponible, openDB = indisponible;" }));
   b.onResolve({ filter: /lib\/bungie\/inventaire$/ }, () => ({ path: fauxInventaire }));
+  // FR : ⚠️ AJOUT (12/12/2026, rapatriement #57) - import `?raw` (CHANGELOG.md embarqué par FenetreChangelog) : servi comme texte. / EN: `?raw` imports served as text.
+  b.onResolve({ filter: /\?raw$/ }, (a) => ({ path: path.resolve(a.resolveDir, a.path.slice(0, -4)), namespace: "raw" }));
+  b.onLoad({ filter: /.*/, namespace: "raw" }, (a) => ({ loader: "text", contents: fs.readFileSync(a.path, "utf8") }));
   // FR : ⚠️ AJOUT (12/10/2026, v0.4.2) - faux module d'authentification (jeton fixe, session expirée simulable) : remplace `lib/bungie/oauth`, quel que soit le chemin relatif par lequel il est importé. EN: fake auth module.
   b.onResolve({ filter: /(^|\/)oauth$/ }, (a) => (path.resolve(a.resolveDir, a.path).endsWith(path.join("lib", "bungie", "oauth")) ? { path: path.join(racine, "tests/ui/faux/oauth.ts") } : undefined));
   // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - doubles de `download`, `search` et `perkSource` (réseau, disque, indexation) : ils RÉUTILISENT le vrai module et ne changent que ces points, et seulement si la page définit un scénario `window.__manifest`. Le double importe le vrai module par son chemin complet (avec `.ts`) : pas de boucle. EN: test doubles that re-export the real modules.
@@ -40,7 +43,8 @@ const substitutions = { name: "substitutions-de-test", setup(b) {
 await esbuild.build({
   plugins: [substitutions],
   entryPoints: [path.join(racine, `tests/ui/entree-${nom}.tsx`)], bundle: true, format: "iife", outfile: path.join(sortie, `${nomSortie}.js`), jsx: "automatic", nodePaths, logLevel: "error",
-  define: { "import.meta.env": JSON.stringify({ BASE_URL: `file://${racine}/public/`, DEV: modeDev, MODE: "test" }) },
+  // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A12) - `__VERSION_APP__` ajouté : les pages qui montent `DashboardPage` (ex. entree-parcours) l'utilisent (pied de page Crédits) ; sans define, le bundle plante au rendu. / EN: `__VERSION_APP__` added: pages mounting `DashboardPage` use it (Credits footer).
+  define: { "import.meta.env": JSON.stringify({ BASE_URL: `file://${racine}/public/`, DEV: modeDev, MODE: "test" }), "__VERSION_APP__": JSON.stringify(JSON.parse(fs.readFileSync(path.join(racine, "package.json"), "utf8")).version ?? "0.0.0") },
   loader: { ".svg": "dataurl" },
 });
 const css = fs.readFileSync(path.join(racine, "src/index.css"), "utf-8");

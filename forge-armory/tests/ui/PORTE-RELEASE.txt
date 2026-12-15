@@ -6,6 +6,8 @@
 badge-verbe-simule
 connexion-boutons
 detail-popup
+# ⚠️ AJOUT (12/12/2026, lot A) : A8 (clavier/Échap) rejoint la porte de release
+dialogue-clavier
 diagnostic-energie
 diagnostic-stats-base
 faconnee-listes
@@ -20,6 +22,12 @@ inventaire
 lien-score-affichage
 manifest-demarrage
 optimiseur-ecran
+# ⚠️ AJOUT (12/12/2026, lot A, A12, revue #76) : les 5 parcours d'interface sont aussi dans la porte (ils tournent avant chaque .exe)
+parcours-arme
+parcours-connexion
+parcours-enregistrer
+parcours-equiper
+parcours-perks
 rappel-appli-pc
 resumebuild
 saisons

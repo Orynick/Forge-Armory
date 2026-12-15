@@ -15,7 +15,7 @@ interface Props {
   couleur?: string;
 }
 
-export default function StatsArmure({ db, piece, stats, taille = "0.7rem", couleur = "#7d7a70" }: Props) {
+export default function StatsArmure({ db, piece, stats, taille = "0.75rem", couleur = "#9a968a" }: Props) {
   const plus = db ? statPlusDePiece(db, piece) : null;
   const valeurs = stats ?? piece.stats ?? {};
   const ligne = (cles: StatKey[]) => (

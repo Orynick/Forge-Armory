@@ -16,7 +16,7 @@ export const assurerManifestAJour: typeof reel.assurerManifestAJour = async (onP
   s.appels.push(langue); onProgress?.(`Téléchargement du Manifest (${langue.toUpperCase()})...`);
   await attendre(s.delai ?? 300);
   if (s.echec) throw new Error("Téléchargement du Manifest échoué (503).");
-  return { db: { faux: langue } as never, version: "V-test" };
+  return { db: ((s as unknown as { db?: unknown }).db ?? { faux: langue }) as never, version: "V-test" };   // ⚠️ CHANGÉ (12/12/2026, lot A, A12) : le scénario peut fournir un vrai faux db
 };
 export const simulerManifestPerime: typeof reel.simulerManifestPerime = async (...a) => {
   const s = scenario(); if (!s) return reel.simulerManifestPerime(...a);
