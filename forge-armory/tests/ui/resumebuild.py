@@ -43,6 +43,7 @@ with sync_playwright() as p:
     # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : chaque « Équiper » ouvre la fenêtre de confirmation DORÉE (fa-encart--enjeu) ; on lit son texte puis on clique « Annuler » (refus).
     def refuser_confirmation():
         pg.wait_for_selector('div[role="dialog"].fa-encart--enjeu', timeout=8000)
+        pg.wait_for_timeout(300)   # laisser React peindre le contenu de la fenêtre
         # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : on lit le texte du body entier (toutes fenêtres ouvertes), plus fiable que inner_text d'un locator.
         m = pg.inner_text("body")
         messages.append(m)
