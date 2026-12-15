@@ -43,6 +43,7 @@ import {
 import RechercheManifest from "../components/RechercheManifest";
 import SelecteurInventaire, { CibleInventaire } from "../components/SelecteurInventaire";
 import ResumeBuild from "../components/ResumeBuild";
+import { useConfirmation } from "../components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
 import PageOptimiseur from "../components/PageOptimiseur";   // ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) : page dédiée de l'optimiseur de build v2
 import GrilleDoctrine from "../components/GrilleDoctrine";
 // FR : ⚠️ AJOUT (31/08/2026) - diagnostic du Pilier 2 (voir verbes.ts).
@@ -226,12 +227,16 @@ export default function DashboardPage() {
   // FR : ⚠️ AJOUT (04/08/2026) - liste des objets possédés, remontée par
   // SelecteurInventaire, pour que le panneau Loadouts puisse signaler les
   // pièces démantelées depuis la sauvegarde.
+  const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
   const [objetsPossedes, setObjetsPossedes] = useState<GearPiece[] | null>(null);
 
-  function reinitialiserBuild() {
-    const confirme = window.confirm(
-      "Réinitialiser \"Mon Build\" ? Tous les équipements et la doctrine choisis seront effacés. Cette action ne touche pas votre personnage en jeu (seulement cette page)."
-    );
+  async function reinitialiserBuild() {   // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : async (await confirmer)
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison, texte d'origine mot pour mot. / EN: window.confirm → in-app confirmation, original text word for word.
+    const confirme = await confirmer({
+      titre: "Réinitialiser Mon Build",
+      message: <p>Réinitialiser "Mon Build" ? Tous les équipements et la doctrine choisis seront effacés. Cette action ne touche pas votre personnage en jeu (seulement cette page).</p>,
+      libelleConfirmer: "Réinitialiser",
+    });
     if (!confirme) return;
     setMonBuild(structuredClone(demoBuild));
   }

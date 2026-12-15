@@ -3,6 +3,7 @@
 // Le résultat (réussite ou échec) est affiché par un bandeau du parent, car la ligne disparaît de sa liste quand l'objet change d'endroit. EN: ⚠️ ADDED - "Transfer to" button of an item row: equipped items blocked, confirmation before each transfer, one at a time, armor only to its own class or the vault.
 
 import { useState } from "react";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : habillage des deux boutons de la confirmation en page. / EN: charter look for the in-page confirmation buttons.
 import type { GearPiece } from "../types/build";
 import { Lieu, LIBELLES_LIEU } from "../lib/bungie/deplacer";
 
@@ -88,8 +89,9 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
               <span>
                 Transférer « {piece.nom} » : {LIBELLES_LIEU[source]} → {LIBELLES_LIEU[cible]} ?{viaCoffre ? " (en passant par le Coffre : deux opérations)" : ""}
               </span>
-              <button style={{ ...style, borderColor: "#d4af37" , minHeight: "1.5rem"}} onClick={confirmer}>Confirmer</button>
-              <button style={style} onClick={() => { setEtape("repos"); setCible(null); }}>Annuler</button>
+              {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : on ne change que l'habillage — « Confirmer » doré à équerres, « Annuler » standard. / EN: look only — gold corner "Confirm", standard "Cancel". */}
+              <BoutonEquerre variante="enjeu" onClick={confirmer}>Confirmer</BoutonEquerre>
+              <BoutonEquerre onClick={() => { setEtape("repos"); setCible(null); }}>Annuler</BoutonEquerre>
             </>
           )}
           {etape === "encours" && <span>⏳ Transfert en cours…</span>}

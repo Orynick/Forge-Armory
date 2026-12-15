@@ -15,6 +15,8 @@
 
 import TitreCategorie from "./TitreCategorie";
 import { useState } from "react";
+import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
+
 import { ContexteBuild } from "../lib/scoring/stats";
 import { POIDS_PILIERS } from "../lib/scoring/pillars";
 import {
@@ -67,6 +69,7 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
   // FR : éditeur de réglage (ouvert par « Personnaliser »), prérempli avec
   // les poids affichés, pour partir de l'existant.
   // EN: setting editor, pre-filled with the displayed weights.
+  const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
   const [edition, setEdition] = useState<{ nom: string; poids: PoidsEnPourcent } | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -161,8 +164,14 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
         </button>
         {reglageActif && (
           <button
-            onClick={() => {
-              if (window.confirm(`Supprimer le réglage « ${reglageActif.nom} » ?`)) appliquer(supprimerPonderation(ponderations, reglageActif.id));
+            onClick={async () => {   // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : async (await confirmer)
+              // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison (visuel « actions.supprimer » livré). / EN: window.confirm → in-app confirmation.
+              if (await confirmer({
+                titre: `Supprimer le réglage « ${reglageActif.nom} »`,
+                message: <p>Supprimer le réglage « {reglageActif.nom} » ?</p>,
+                libelleConfirmer: "Supprimer",
+                visuelConfirmer: "actions.supprimer",
+              })) appliquer(supprimerPonderation(ponderations, reglageActif.id));
             }}
             style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
           >

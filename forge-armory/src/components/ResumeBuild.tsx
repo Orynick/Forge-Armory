@@ -17,6 +17,9 @@ import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026
 import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
 import PastilleContexte, { ECHELLE_CONTEXTE_RANGEE } from "./PastilleContexte";
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : « Équiper le build en jeu » en bouton charte (réutilise `actions.appliquer-en-jeu`, comme la fenêtre Détails)
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : « Équiper » doré à équerres. / EN: gold corner button.
+// ⚠️ CHANGÉ (15/12/2026, lot B, B1.1, revue #91) : commentaire « Équiper le build en jeu » remis sur l'import BoutonAction (sa ligne d'origine). / EN: comment restored to its original line.
+import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.
 import { LIBELLES_CONTEXTE, ORDRE_CONTEXTES } from "./icones/BadgeContexte";
 import type { ContexteBuild } from "../lib/scoring/stats";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -145,6 +148,9 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
   const setsAvecBonusActif = useMemo(() => db ? calculerSetsActifsResume(build, db) : [], [build, db]);
   const [personnageCible, setPersonnageCible] = useState<string>(personnages[0]?.characterId ?? "");
   const [enCours, setEnCours] = useState<string | null>(null);
+  const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
+  const [diagnosticObjet, setDiagnosticObjet] = useState<string | null>(null);   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace les window.alert du bouton de diagnostic (dev) par un <pre> sous le bouton.
+  const VISUEL_EQUIPER = "actions.equiper-en-jeu" as const;   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : visuel livré (archive v26).
   // FR : ⚠️ AJOUT (26/08/2026) - contrôle l'affichage de la pop-up
   // partagée RappelDoctrine, ouverte après un équipement global (demande
   // de cohérence avec PanneauLoadouts).
@@ -216,9 +222,22 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
     const noteSimulationArmure = piece.modsSimules
       ? `\n\n🔨 Cette armure a ${piece.nbModsSimules} mod(s) SIMULÉ(s) dans la Forge : ils ne sont PAS appliqués en jeu. L'armure sera équipée telle qu'elle est réellement (avec ses mods réels).`
       : "";
-    const confirme = window.confirm(
-      `Équiper "${piece.nom}" sur votre personnage en jeu maintenant ? Cette action est réelle et immédiate.${estExotique}${noteSimulation}${noteSimulationArmure}`
-    );
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison (variante « enjeu »). Le texte d'origine est repris MOT POUR MOT, découpé en <p> (les \n\n deviennent des paragraphes) ; dernière ligne ajoutée pour les variantes enjeu. / EN: window.confirm → in-app confirmation (enjeu variant); original text kept word for word as paragraphs.
+    const confirme = await confirmer({
+      titre: `Équiper « ${piece.nom} »`,
+      message: (
+        <>
+          <p>Équiper "{piece.nom}" sur votre personnage en jeu maintenant ? Cette action est réelle et immédiate.</p>
+          {estExotique !== "" && <p>{estExotique.replace(/^\n+/, "")}</p>}
+          {noteSimulation !== "" && <p>{noteSimulation.replace(/^\n+/, "")}</p>}
+          {noteSimulationArmure !== "" && <p>{noteSimulationArmure.replace(/^\n+/, "")}</p>}
+          <p style={{ color: "#fff3c4" }}>Ceci modifie votre personnage dans Destiny 2.</p>
+        </>
+      ),
+      libelleConfirmer: "Équiper en jeu",
+      variante: "enjeu",
+      visuelConfirmer: VISUEL_EQUIPER,
+    });
     if (!confirme) return;
 
     setEnCours(piece.itemInstanceId);
@@ -284,9 +303,21 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
     const noteSimulation = parties.length > 0
       ? `\n\n🔨 Ce build contient ${parties.join(" et ")} dans la Forge : ils ne sont PAS appliqués en jeu. Ces pièces seront équipées telles qu'elles sont réellement.`
       : "";
-    const confirme = window.confirm(
-      `Équiper les ${piecesEquipables.length} pièces possédées de ce build sur votre personnage en jeu maintenant ? Cette action est réelle et immédiate.${messageAvertissement}${noteSimulation}`
-    );
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : idem, variante « enjeu ». / EN: same, enjeu variant.
+    const confirme = await confirmer({
+      titre: "Équiper le build",
+      message: (
+        <>
+          <p>Équiper les {piecesEquipables.length} pièces possédées de ce build sur votre personnage en jeu maintenant ? Cette action est réelle et immédiate.</p>
+          {messageAvertissement !== "" && <p>{messageAvertissement.replace(/^\n+/, "")}</p>}
+          {noteSimulation !== "" && <p>{noteSimulation.replace(/^\n+/, "")}</p>}
+          <p style={{ color: "#fff3c4" }}>Ceci modifie votre personnage dans Destiny 2.</p>
+        </>
+      ),
+      libelleConfirmer: "Équiper en jeu",
+      variante: "enjeu",
+      visuelConfirmer: VISUEL_EQUIPER,
+    });
     if (!confirme) return;
 
     setEnCours("__tout__");
@@ -455,22 +486,27 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           {/* FR : ⚠️ CHANGÉ (04/08/2026) - "Détails" passe SOUS "Équiper"
           (demande explicite), colonne dédiée à droite pour un alignement
           propre entre les deux boutons (même largeur minimale). */}
+          {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : ordre « Détails », séparateur, puis « Équiper » en bouton doré à équerres (action en jeu, à part). / EN: order Details, separator, then gold corner "Equip". */}
           <div style={{ display: "flex", flexDirection: "column", gap: "3px", alignItems: "stretch", flexShrink: 0, minWidth: "140px" }}>
-            {piece.itemInstanceId ? (
-              <button
-                style={{ fontSize: "0.75rem", padding: "0.15rem 0.5rem" , minHeight: "1.5rem"}}
-                disabled={!membership || !personnageCible || !!enCours}
-                onClick={() => gererEquiper(piece)}
-              >
-                {enCours === piece.itemInstanceId ? "Équipement..." : "Équiper"}
-              </button>
-            ) : (
-              <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>(non possédé)</span>
-            )}
             {piece.itemInstanceId && (
               <button style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem" , minHeight: "1.5rem"}} onClick={() => setDetailsOuverts((v) => !v)}>
                 Détails
               </button>
+            )}
+            {piece.itemInstanceId ? (
+              <>
+                <span className="fa-separateur" aria-hidden="true" />
+                {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2, revue #91) : style inline retiré — la spec demande <BoutonEquerre variante="enjeu"> sans surcharge (le style écrasait la taille de la charte et collait les équerres). / EN: inline style removed — spec wants the bare charter button. */}
+                <BoutonEquerre
+                  variante="enjeu"
+                  disabled={!membership || !personnageCible || !!enCours}
+                  onClick={() => gererEquiper(piece)}
+                >
+                  {enCours === piece.itemInstanceId ? "Équipement..." : "Équiper"}
+                </BoutonEquerre>
+              </>
+            ) : (
+              <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>(non possédé)</span>
             )}
           </div>
         </div>
@@ -580,7 +616,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           // accessible garde le texte complet pour les lecteurs d'écran et les tests.
           // EN: text button becomes the charter "Apply in game" button; the accessible label is kept.
           <BoutonAction
-            id="actions.appliquer-en-jeu.repos"
+            id="actions.equiper-en-jeu"   // ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : visuel doré livré (archive v26)
             libelle={enCours === "__tout__" ? "Équipement en cours..." : `Équiper le build en jeu — ${piecesEquipables.length} pièce(s)`}
             onClick={gererEquiperTout}
             disabled={!membership || !personnageCible || !!enCours}
@@ -594,23 +630,25 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
         déjà écartées avec certitude par des tests réels (donnée périmée,
         corruption de précision) - celle-ci vérifie si Bungie reconnaît
         encore l'objet, indépendamment de mes propres requêtes. */}
-        {import.meta.env.DEV && membership && (
+        {import.meta.env.DEV && membership && (<>
           <button
             onClick={async () => {
               const id = window.prompt("itemInstanceId à vérifier :", "6917530198022312588");
               if (!id) return;
               try {
                 const resultat = await diagnostiquerExistenceObjet(membership, id);
-                window.alert(resultat);
+                setDiagnosticObjet(resultat);
               } catch (e) {
-                window.alert(`Diagnostic échoué : ${(e as Error).message}`);
+                setDiagnosticObjet(`Diagnostic échoué : ${(e as Error).message}`);
               }
             }}
             style={{ fontSize: "0.7rem" }}
           >
             🔍 Vérifier un objet chez Bungie (dev)
           </button>
-        )}
+          {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : plus de window.alert — le résultat du diagnostic s'affiche dans un <pre> sous le bouton (mode diagnostic seulement). / EN: no more window.alert — result shown in a <pre> below the button. */}
+          {diagnosticObjet && <pre data-diagnostic-objet="" style={{ fontSize: "0.7rem", color: "#9a968a", whiteSpace: "pre-wrap", margin: "0.3rem 0 0" }}>{diagnosticObjet}</pre>}
+        </>)}
         {onReinitialiser && (
           <button onClick={onReinitialiser} style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>
             ✕ Réinitialiser Mon Build

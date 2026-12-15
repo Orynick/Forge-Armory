@@ -35,6 +35,11 @@ try:
         ok("APPLIQUER EN JEU : le texte dit « s'appliquent à votre compte Destiny 2 » (vouvoiement A1)", "s'appliquent à votre compte Destiny 2" in modale.inner_text(), modale.inner_text()[:300])
         ok("SÉCURITÉ : AUCUNE écriture envoyée tant que la confirmation n'est pas cliquée (0 POST, window.__ecrituresBungie)", q.evaluate("window.__ecrituresBungie ?? 0") == 0, q.evaluate("window.__ecrituresBungie"))
         ok("la confirmation « Écrire ces prises en jeu » est bien présente (mais NON cliquée)", q.locator("[data-confirmer-en-jeu]").count() == 1)
+        # ⚠️ AJOUT (15/12/2026, lot B, B1.3) : la fenêtre est dorée (.fa-encart--enjeu) ; « Annuler » la ferme et toujours 0 écriture.
+        ok("APPLIQUER EN JEU : la fenêtre de confirmation est dorée (classe fa-encart--enjeu, plus de boîte Windows)", "fa-encart--enjeu" in (modale.get_attribute("class") or ""), modale.get_attribute("class"))
+        modale.locator('button:has-text("Annuler")').click()
+        q.wait_for_function("document.querySelectorAll('div[role=dialog].fa-encart--enjeu').length === 0", timeout=5000)
+        ok("ANNULER : la fenêtre dorée se ferme et toujours 0 écriture chez Bungie", q.evaluate("window.__ecrituresBungie ?? 0") == 0, q.evaluate("window.__ecrituresBungie"))
         ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
         b.close()
 except Exception:

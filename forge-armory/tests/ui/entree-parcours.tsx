@@ -5,7 +5,8 @@
 // EN: common page of the 5 interface parcours, parameterized by URL.
 import { createRoot } from "react-dom/client";
 import DashboardPage from "../../src/pages/DashboardPage";
-import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : comme dans App.tsx — DashboardPage consomme lui-même useBlocRepliable, le provider doit l'englober.
+import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
+import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1) : les parcours passent par la confirmation maison (plus de window.confirm). / EN: parcours go through the in-app confirmation.   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : comme dans App.tsx — DashboardPage consomme lui-même useBlocRepliable, le provider doit l'englober.
 import PageForge from "../../src/components/PageForge";
 import SelecteurInventaire from "../../src/components/SelecteurInventaire";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : pour le parcours equiper — SelecteurInventaire passe db + membership à la fenêtre Détails (bouton « Appliquer en jeu » a besoin des deux) ; la Forge (InventaireArmes) ne forward pas membership.
 import { installerFauxBungie } from "./faux/bungie";
@@ -36,12 +37,12 @@ if (parcours === "equiper") {
   ajouterArmeRevisionAPaliers(defs);
   const { db } = creerFausseDb(defs);
   createRoot(document.getElementById("racine")!).render(
-    <BlocsRepliablesProvider>
+    <ConfirmationProvider><BlocsRepliablesProvider>
       <div className="app-shell">
         <SelecteurInventaire membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} db={db} />
         <SondeSims />
       </div>
-    </BlocsRepliablesProvider>
+    </BlocsRepliablesProvider></ConfirmationProvider>
   );
 } else if (parcours === "arme" || parcours === "perks") {
   const defs = manifestArmesDeTest();
@@ -59,6 +60,7 @@ if (parcours === "equiper") {
   const defsC = manifestArmesDeTest();
   ajouterArmeRevisionAPaliers(defsC);
   (w as unknown as { __manifest?: unknown }).__manifest = { etat: { fr: "a-jour", en: "a-jour" }, appels: [], simulations: [], db: creerFausseDb(defsC).db };   // ⚠️ CHANGÉ (12/12/2026, lot A, revue #76) : "a-jour" = chargement auto depuis le cache au démarrage
-  createRoot(document.getElementById("racine")!).render(<BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider>);
+  // ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : un seul ConfirmationProvider (le doublon venait d'une édition ; le provider interne suffisait). / EN: single ConfirmationProvider (the duplicate came from an edit; the inner one was enough).
+  createRoot(document.getElementById("racine")!).render(<ConfirmationProvider><BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider></ConfirmationProvider>);
 }
 w.__pret = true;

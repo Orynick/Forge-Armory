@@ -233,3 +233,6 @@
 .fa-surlignage { background: #1f3a44; color: #e8fbff; border-radius: 2px; padding: 0 0.1em; }
 
 @media (prefers-reduced-motion: reduce) { .fa-eq { transition: none; } }
+
+/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2, revue #91) : la règle ne s'applique QUE dans le tiroir Load-outs (attribut data-tiroir-loadouts posé par PanneauLoadouts en mode tiroir) — avant, elle masquait tous les séparateurs de l'appli sous 377 px. Le tiroir fait min(90vw, 320px) : 90vw < 340 px donc fenêtre < ~378 px. / EN: drawer-only rule (data-tiroir-loadouts set by PanneauLoadouts in drawer mode) — it used to hide every separator app-wide below 377 px. */
+@media (max-width: 377px) { [data-tiroir-loadouts] .fa-separateur { display: none; } }
