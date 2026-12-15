@@ -67,12 +67,14 @@ ok("⚠️ 21/10 : `ouvrirLoreDepuisObjet` aiguille vers la vue `bibliotheque` a
   /function ouvrirLoreDepuisObjet\(itemHash: number, nomObjet: string\) \{[\s\S]{0,300}pageId: `item:\$\{itemHash\}`[\s\S]{0,200}setVue\("bibliotheque"\)/.test(P));
 ok("⚠️ CHANGÉ (15/12/2026, ergonomie lot B, B4.3, raison « bloc Connexion remplacé par la barre « Prêt », planche 20 ») : depuis B4, les boutons « Carrière » et « Accomplissements » ne sont PLUS montés dans DashboardPage (le bloc Connexion est retiré) — ils reviendront avec l'espace Compte (B5) ; le FICHIER BoutonsVuesCompte.tsx existe toujours",
   (P.match(/<BoutonsVuesCompte onCarriere=/g) ?? []).length === 0 && fs.existsSync("src/components/BoutonsVuesCompte.tsx"));
-ok("⚠️ 22/10 (TODO §25) : les deux pages du compte sont montées comme des VUES (`vue === \"carriere\"` / `vue === \"accomplissements\"`), hors du bloc Connexion masqué avec l'analyseur ; la modale `ModaleCarriere` et l'état `tiroirTriomphesOuvert` sont supprimés — ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A9) : le tiroir « Solo sans mourir » `PanneauTriomphes` n'est PLUS affiché dans DashboardPage (décision du 11/12/2026)",
+ok("⚠️ 22/10 (TODO §25) puis ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : les deux pages du compte vivent DANS l'espace « Compte » — `DashboardPage` monte `<PageCompte` pour la vue « compte » et aiguille les valeurs legacy « carriere »/« accomplissements » (changerVue → setVue(\"compte\")) ; PageCompte rend `VueCarriere` (profilComplet, SANS prop `personnages`) et `VueAccomplissements` (profilTriomphes + db) ; la modale `ModaleCarriere` et l'état `tiroirTriomphesOuvert` sont supprimés — ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A9) : le tiroir « Solo sans mourir » `PanneauTriomphes` n'est PLUS affiché dans DashboardPage (décision du 11/12/2026)",
   // ⚠️ 22/10 (retours utilisateur : « non disponible » pour le temps de jeu ; « Enlève la partie affichant les niveaux de
   // persos ainsi que les 10 dernières activités ») : la page Carrière reçoit le PROFIL COMPLET (`profilComplet`, composant
   // 200 → temps de jeu), pas `profilTriomphes` (composant 900 seul, sans temps de jeu), et N'A PLUS la prop
   // `personnages` (section « Personnages » supprimée avec « 10 dernières activités »).
-  /\{vue === "carriere" && <VueCarriere membership=\{memberships\[0\] \?\? null\} profil=\{profilComplet\} \/>\}/.test(P) && /\{vue === "accomplissements" && <VueAccomplissements profil=\{profilTriomphes\} db=\{db\} \/>\}/.test(P) && !/<ModaleCarriere|from "\.\.\/components\/ModaleCarriere"/.test(P) && !/tiroirTriomphesOuvert|setTiroirTriomphesOuvert|carriereOuverte|setCarriereOuverte/.test(P) && !/<PanneauTriomphes/.test(P) && /recupererResumeEtPersonnages\(comptes\[0\]\)/.test(P) && /setProfilComplet\(profil\)/.test(P));
+  /<PageCompte/.test(P) && /changerVue/.test(P) && /setVue\("compte"\)/.test(P) && /vue === "carriere" && <VueCarriere/.test(P) === false && /<VueAccomplissements profil=\{profilTriomphes\} db=\{db\} \/>/.test(fs.readFileSync("src/components/PageCompte.tsx", "utf-8")) && /<VueCarriere membership=\{membership\} profil=\{profilComplet\} \/>/.test(fs.readFileSync("src/components/PageCompte.tsx", "utf-8")) && !/<ModaleCarriere|from "\.\.\/components\/ModaleCarriere"/.test(P) && !/tiroirTriomphesOuvert|setTiroirTriomphesOuvert|carriereOuverte|setCarriereOuverte/.test(P) && !/<PanneauTriomphes/.test(P) && /recupererResumeEtPersonnages\(comptes\[0\]\)/.test(P) && /setProfilComplet\(profil\)/.test(P));
+ok("⚠️ AJOUT (15/12/2026, lot B, B5.2) : l'interrupteur de diagnostic QUITTE le pied de page de DashboardPage — il est rendu dans la rubrique Connexion de PageCompte (le composant garde sa propre condition, inchangée)",
+  !/<InterrupteurModeDiagnostic/.test(P.replace(/\/\/[^\n]*/g, "")) && !/import InterrupteurModeDiagnostic/.test(P.replace(/\/\/[^\n]*/g, "")) && /<InterrupteurModeDiagnostic \/>/.test(fs.readFileSync("src/components/PageCompte.tsx", "utf-8")));
 {
   const acc = fs.readFileSync("src/components/VueAccomplissements.tsx", "utf-8");
   const codeAcc = acc.replace(/\/\*.*?\*\//gs, "").replace(/\/\/[^\n]*/g, "");
@@ -81,8 +83,8 @@ ok("⚠️ 22/10 (TODO §25) : les deux pages du compte sont montées comme des 
 }
 {
   const sel = fs.readFileSync("src/components/SelecteurVues.tsx", "utf-8");
-  ok("⚠️ 22/10 (TODO §25, retour utilisateur « les boutons apparaissent en double ») : PAS DE DOUBLON — le sélecteur de vues garde ses QUATRE onglets : « Carrière » et « Accomplissements » n'y figurent PAS (ce sont des pages du compte, ouvertes par les boutons du bloc Connexion)",
-    (sel.match(/\{ valeur: "/g) ?? []).length === 4 && !/valeur: "carriere"|valeur: "accomplissements"/.test(sel));
+  ok("⚠️ 22/10 (TODO §25, retour utilisateur « les boutons apparaissent en double ») puis ⚠️ CHANGÉ (15/12/2026, lot B, B5.1) : PAS DE DOUBLON — le sélecteur a CINQ onglets : « Compte » ajouté EN DERNIER ; « Carrière »/« Accomplissements » n'y figurent PAS (ce sont des RUBRIQUES de l'espace Compte, dans PageCompte)",
+    (sel.match(/\{ valeur: "/g) ?? []).length === 5 && /valeur: "compte"/.test(sel) && !/valeur: "carriere"|valeur: "accomplissements"/.test(sel));
 }
 
 // FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - la simulation des stats se fait dans

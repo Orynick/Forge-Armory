@@ -10,12 +10,16 @@ interface Props {
   onAccomplissements: () => void;
 }
 
-/** FR : un bouton de vue à cadre 4897 x 1024. `hauteur` : 3,0625 rem dans le bloc Connexion ; la fenêtre « Carrière » le réutilise (2 rem) à droite de son titre. / EN: one view button; reused by the Career window. */
-export function BoutonVue({ cle, libelle, infobulle, onClick, hauteur = HAUTEUR_BOUTONS_VUES_COMPTE }: { cle: string; libelle: string; infobulle: string; onClick: () => void; hauteur?: string }) {
+/** FR : un bouton de vue à cadre 4897 x 1024. `hauteur` : 3,0625 rem dans le bloc Connexion ; la fenêtre « Carrière » le réutilise (2 rem) à droite de son titre. ⚠️ AJOUT (15/12/2026, lot B, B5.2) : `actif` + `roleOnglet` optionnels — PageCompte réutilise ce BoutonVue pour ses onglets de rubriques (`role="tab"` + `aria-selected`) ; sans eux, le rendu est inchangé. / EN: one view button; reused by the Career window. `actif`/`roleOnglet` added for PageCompte's rubric tabs (default: unchanged render). */
+export function BoutonVue({ cle, libelle, infobulle, onClick, hauteur = HAUTEUR_BOUTONS_VUES_COMPTE, actif = false, roleOnglet = false }: { cle: string; libelle: string; infobulle: string; onClick: () => void; hauteur?: string; actif?: boolean; roleOnglet?: boolean }) {
   return (
     <button
       type="button"
+      role={roleOnglet ? "tab" : undefined}
+      aria-selected={roleOnglet ? actif : undefined}
       className="bouton-vue bouton-vue--large"
+      data-actif={actif}
+      data-cle={cle}
       aria-label={libelle}
       title={infobulle}
       onClick={onClick}

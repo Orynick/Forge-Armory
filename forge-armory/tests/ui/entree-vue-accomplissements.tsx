@@ -2,11 +2,12 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Database } from "sql.js";
+import "../../src/styles/charte.css";   // ⚠️ AJOUT (15/12/2026, lot B, B5.4) : la page charge la charte (build.mjs l'embarque alors dans le HTML). / EN: the page loads the charter.
 import SelecteurVues, { VueApp } from "../../src/components/SelecteurVues";
-import TitreCategorie from "../../src/components/TitreCategorie";
-import BoutonsVuesCompte from "../../src/components/BoutonsVuesCompte";
-import VueAccomplissements from "../../src/components/VueAccomplissements";
+import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";   // ⚠️ AJOUT (15/12/2026, lot B, B5.2) : PageCompte consomme useBlocRepliable("connexion-compte"). / EN: PageCompte needs the blocks provider.
+import PageCompte, { type RubriqueCompte } from "../../src/components/PageCompte";   // ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : la page Accomplissements vit DANS l'espace Compte.
 import { creerFausseDb } from "../logique/fixtures/fauxManifest";
+const membership = { membershipId: "4611686018000000001", membershipType: 3, displayName: "Orygamer#4497" } as never;   // ⚠️ AJOUT (15/12/2026, lot B, B5.2) : compte simulé pour PageCompte. / EN: fake account for PageCompte.
 
 const params = new URLSearchParams(location.search);
 const w = window as unknown as { __clics: string[]; __pret: boolean };
@@ -65,22 +66,34 @@ const profilTriomphes = params.has("sans-profil")
 
 function App() {
   const [vue, setVue] = useState<VueApp>("analyseur");
+  const [rubrique, setRubrique] = useState<RubriqueCompte>("accomplissements");
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : navigation par l'espace Compte — 5ᵉ onglet « Compte » ; rubrique par défaut Accomplissements pour ce test. / EN: navigation via the Account space; default rubric Achievements for this test.
+  const changerVue = (v: VueApp) => {
+    if (v === "carriere") { w.__clics.push("carriere"); setRubrique("carriere"); setVue("compte"); }
+    else if (v === "accomplissements") { w.__clics.push("accomplissements"); setRubrique("accomplissements"); setVue("compte"); }
+    else { w.__clics.push(v); setVue(v); }
+  };
   return (
+    <BlocsRepliablesProvider>
     <div className="app-shell">
-      {/* FR : bloc Connexion avec le VRAI composant `BoutonsVuesCompte` (même rendu que dans `DashboardPage`). */}
-      <div className="pilier-carte pilier-carte--connexion">
-        <h3><TitreCategorie categorie="connexion" /><span>✅ connecté</span></h3>
-        <div className="connexion-compte" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
-          <span style={{ fontSize: "0.9rem", color: "#b7b3a8" }}>Compte : <strong style={{ color: "#e8e6df" }}>Orygamer#4497</strong></span>
-          <button>Se déconnecter</button>
-          <button>Tester la connexion</button>
-        </div>
-        <BoutonsVuesCompte onCarriere={() => { w.__clics.push("carriere"); setVue("carriere"); }} onAccomplissements={() => { w.__clics.push("accomplissements"); setVue("accomplissements"); }} />
-      </div>
-      <SelecteurVues vue={vue === "carriere" || vue === "accomplissements" ? "analyseur" : vue} onChanger={setVue} />
-      {vue === "accomplissements" && <VueAccomplissements profil={profilTriomphes} db={db} />}
-      {(vue === "analyseur" || vue === "loadouts" || vue === "forge" || vue === "bibliotheque" || vue === "carriere") && <p style={{ color: "#7d7a70" }}>vue « {vue} » (hors périmètre de ce test)</p>}
+      <SelecteurVues vue={vue === "carriere" || vue === "accomplissements" ? "compte" : vue} onChanger={changerVue} />
+      {vue === "compte" && (
+        <PageCompte
+          rubrique={rubrique}
+          onRubrique={(r) => { w.__clics.push(r); setRubrique(r); }}
+          connecte={true}
+          membership={membership}
+          nomBungie="Orygamer#4497"
+          personnages={[]}
+          profilComplet={null}
+          profilTriomphes={profilTriomphes}
+          db={db}
+          onDeconnexion={() => { w.__clics.push("deconnexion"); }}
+        />
+      )}
+      {vue !== "compte" && <p style={{ color: "#7d7a70" }}>vue « {vue} » (hors périmètre de ce test)</p>}
     </div>
+    </BlocsRepliablesProvider>
   );
 }
 createRoot(document.getElementById("racine")!).render(<App />);
