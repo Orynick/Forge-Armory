@@ -25,12 +25,20 @@ try:
         q.press("#loadout-nom", "Enter")   # ⚠️ A12 : Entrée valide (onKeyDown du champ nom)
         # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : la confirmation « Doctrine incomplète » s'ouvre (fenêtre fa-encart au-dessus) ; on confirme par « Enregistrer quand même ».
         # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : si la doctrine est incomplète, la confirmation maison s'ouvre (fa-encart) ; on clique « Enregistrer quand même ». Sinon la fenêtre d'enregistrement se ferme directement.
-        try:
-            q.wait_for_selector('div[role="dialog"] button:has-text("Enregistrer quand")', timeout=6000)
-            ok("ENREGISTRER : la fenêtre de confirmation maison « Doctrine incomplète » s'ouvre (fa-encart, plus de boîte Windows)", q.evaluate("!!document.querySelector('div[role=dialog].fa-encart')"))
-            q.locator('div[role="dialog"] button:has-text("Enregistrer quand")').click()
-            q.wait_for_timeout(300)
-        except Exception:
+        # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : plus de boîte navigateur — si la doctrine est incomplète, la confirmation maison (fa-encart) s'ouvre au-dessus ; on clique « Enregistrer quand » (boucle anti-flake), sinon la fenêtre d'enregistrement se ferme seule.
+        confirmation_vue = False
+        for _ in range(4):
+            if q.evaluate("document.querySelectorAll('div[role=\"dialog\"]').length") == 0: break
+            btn = q.locator('div[role="dialog"] button:has-text("Enregistrer quand")')
+            if btn.count() > 0:
+                if not confirmation_vue:
+                    ok("ENREGISTRER : la fenêtre de confirmation maison « Doctrine incomplète » s'ouvre (fa-encart, plus de boîte Windows)", q.evaluate("!!document.querySelector('div[role=dialog].fa-encart')"))
+                    confirmation_vue = True
+                btn.first.click()
+                q.wait_for_timeout(500)
+            else:
+                q.wait_for_timeout(500)
+        if not confirmation_vue:
             ok("ENREGISTRER : pas de doctrine incomplète dans ce parcours (pas de confirmation, comme avant)", True)
         q.wait_for_function("document.querySelectorAll('div[role=\"dialog\"]').length === 0", timeout=8000)
         ok("ENREGISTRER : le build « Parcours Test » est enregistré (fenêtre fermée)", True)
