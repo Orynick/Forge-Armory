@@ -8,6 +8,8 @@
 // EN: ⚠️ RESTORED, THEN CHANGED - the save area for the current build, back IN THE LOAD-OUTS TAB only. The NAME IS REQUIRED (button disabled while empty; message once the field was touched), as in the Build Analyzer window. Fields are cleared ONLY when saving succeeded.
 
 import { useState } from "react";
+import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
+
 import { BuildDraft } from "../types/build";
 import { ERREUR_NOM_VIDE, enregistrerLoadout } from "../lib/loadouts/stockage";
 // FR : ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) - détection d'une simulation (ajustements de
@@ -40,10 +42,16 @@ export default function ZoneEnregistrement({ build, auteur, onResultat, avecPerk
   const [nomTouche, setNomTouche] = useState(false);
   const nomVide = nomSaisi.trim() === "";
 
-  function gererEnregistrer() {
+  const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
+  async function gererEnregistrer() {   // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : async
     if (nomVide) return;
     const manquants = doctrineManquante(build);
-    if (manquants.length > 0 && !window.confirm(messageDoctrineIncomplete(manquants))) return;
+        // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison. / EN: window.confirm → in-app confirmation.
+    if (manquants.length > 0 && !(await confirmer({
+      titre: "Doctrine incomplète",
+      message: <p style={{ whiteSpace: "pre-line" }}>{messageDoctrineIncomplete(manquants)}</p>,
+      libelleConfirmer: "Enregistrer quand même",
+    }))) return;
     // FR : ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) - enregistrement marqué « simulation »
     // quand le build porte des ajustements de stats ou des perks simulés : le loadout enregistré garde
     // les ajustements (`ajustementsStats` dans le build) et porte le badge « simulé » dans la liste.

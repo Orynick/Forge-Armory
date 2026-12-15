@@ -1,5 +1,7 @@
 // FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B0.6) - tests de la charte : charte.css (4 « top left » par sélecteur à équerres, au moins 26 en tout), BoutonEquerre (classe fa-eq, variante enjeu + losange, raison de désactivation), PastilleEtat, Modale (encart fa-encart, titre h2.fa-encart__titre, bouton « Fermer » dessiné, plus aucun « ✕ »). Rendu statique par renderToStaticMarkup, comme legendarium-page.test.tsx. / EN: charter tests: charte.css, BoutonEquerre, PastilleEtat, Modale.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
 import { renderToStaticMarkup } from "react-dom/server";
 import BoutonEquerre from "../../src/components/charte/BoutonEquerre";
 import PastilleEtat from "../../src/components/charte/PastilleEtat";
@@ -33,6 +35,32 @@ ok("Modale : bouton « Fermer » dessiné (aria-label=\"Fermer\")", modale.inclu
 ok("Modale : plus aucun « ✕ »", !modale.includes("✕"));
 const modaleEnjeu = renderToStaticMarkup(<Modale titre="Équiper en jeu" variante="enjeu" onFermer={() => {}}>contenu</Modale>);
 ok("Modale variante enjeu : fa-encart--enjeu", modaleEnjeu.includes("fa-encart--enjeu"));
+
+// --- B1.3 : plus aucun window.confirm( / window.alert( dans src/ (sauf DepartagerIconesAmbigues.tsx) ---
+// ⚠️ AJOUT (15/12/2026, lot B, B1.3) : analyse TypeScript (pas de regex sur le brut : les commentaires fausseraient), comme vouvoiement.test.ts.
+const ts = createRequire(import.meta.url)("typescript") as typeof import("typescript");
+function* fichiersSrc(dir: string): Generator<string> {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) yield* fichiersSrc(p);
+    else if (/\.tsx?$/.test(e.name) && !e.name.endsWith(".d.ts")) yield p;
+  }
+}
+const INTERDITS = new Set(["window.confirm", "window.alert"]);
+const fautifs: string[] = [];
+for (const f of fichiersSrc(path.join(process.cwd(), "src"))) {
+  if (f.endsWith("DepartagerIconesAmbigues.tsx")) continue;   // exception explicite (outil de diagnostic)
+  const sf = ts.createSourceFile(f, readFileSync(f, "utf-8"), ts.ScriptTarget.Latest, true, f.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const visite = (n: ts.Node): void => {
+    if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && ts.isIdentifier(n.expression.expression) && n.expression.expression.text === "window" && INTERDITS.has(n.expression.name.text)) {
+      const { line } = ts.getLineAndCharacterOfPosition(sf, n.getStart());
+      fautifs.push(`${path.relative(process.cwd(), f)}:${line + 1} ${n.expression.getText(sf)}(`);
+    }
+    ts.forEachChild(n, visite);
+  };
+  visite(sf);
+}
+ok("B1.3 : aucun window.confirm( ni window.alert( dans src/ (hors DepartagerIconesAmbigues.tsx)", fautifs.length === 0, fautifs.join(" | "));
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);

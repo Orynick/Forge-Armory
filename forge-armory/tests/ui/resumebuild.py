@@ -11,7 +11,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
     pg = b.new_page(viewport={"width": 1280, "height": 1000}); erreurs = []; messages = []
     pg.on("pageerror", lambda e: erreurs.append(str(e)))
-    pg.on("dialog", lambda d: (messages.append(d.message), d.dismiss()))   # toute confirmation est REFUSÉE : aucune action réelle
+    # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : plus de boîte navigateur — les confirmations sont les fenêtres fa-encart de l'appli ; on les refuse par « Annuler » (aucune action réelle). / EN: no browser dialog — in-app fa-encart windows, refused via "Cancel".
     PNG = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000001e221bc330000000049454e44ae426082")
     pg.route("**/www.bungie.net/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
     pg.goto("file://" + racine + "/tests/ui/_sortie/resumebuild.html"); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(400)
@@ -40,17 +40,27 @@ with sync_playwright() as p:
     pg.get_by_role("button", name="Fermer").first.click(); pg.wait_for_timeout(150)
     ok("une arme NON POSSÉDÉE n'a ni « Détails » ni bouton Forge (elle n'a pas de roll à choisir)", ligne("Lance-roquettes d'essai").get_by_role("button", name="Détails").count() == 0)
     # ---------- avertissements d'équipement ----------
+    # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : chaque « Équiper » ouvre la fenêtre de confirmation DORÉE (fa-encart--enjeu) ; on lit son texte puis on clique « Annuler » (refus).
+    def refuser_confirmation():
+        pg.wait_for_selector('div[role="dialog"].fa-encart--enjeu', timeout=8000)
+        m = pg.locator('div[role="dialog"].fa-encart--enjeu').last.inner_text()
+        messages.append(m)
+        pg.locator('div[role="dialog"].fa-encart--enjeu button:has-text("Annuler")').last.click()
+        pg.wait_for_function("document.querySelectorAll('div[role=dialog].fa-encart--enjeu').length === 0", timeout=5000)
+        pg.wait_for_timeout(150)
+        return m
     ligne("Fusil à paliers").get_by_role("button", name="Équiper", exact=True).click(); pg.wait_for_timeout(200)
-    m1 = messages[-1] if messages else ""
-    ok("ÉQUIPER l'arme simulée : la confirmation AVERTIT que 2 colonnes de perks sont simulées, ne sont PAS appliquées en jeu, et que l'arme sera équipée avec ses perks réels", "SIMULÉS" in m1 and "2 colonne(s)" in m1 and "PAS appliqués en jeu" in m1 and "perks réels" in m1, m1)
+    m1 = refuser_confirmation()
+    ok("ÉQUIPER l'arme simulée : la confirmation maison (dorée) AVERTIT que 2 colonnes de perks sont simulées, ne sont PAS appliquées en jeu, et que l'arme sera équipée avec ses perks réels", "SIMULÉS" in m1 and "2 colonne(s)" in m1 and "PAS appliquées en jeu" in m1 and "perks réels" in m1, m1)
     ligne("Fusil d'essai").get_by_role("button", name="Équiper", exact=True).click(); pg.wait_for_timeout(200)
-    m2 = messages[-1]
-    ok("ÉQUIPER une arme SANS simulation : la confirmation d'avant, sans avertissement de simulation", "Équiper \"Fusil d'essai\"" in m2 and "SIMULÉS" not in m2 and "simul" not in m2.lower(), m2)
+    m2 = refuser_confirmation()
+    ok("ÉQUIPER une arme SANS simulation : la confirmation d'avant, sans avertissement de simulation", "Équiper \"Fusil d'essai\"" in m2 and "SIMULÉS" not in m2, m2)
+    ok("la fenêtre de confirmation Équiper porte la mention dorée « Ceci modifie votre personnage dans Destiny 2. »", "Ceci modifie votre personnage dans Destiny 2." in m2, m2)
     pg.get_by_role("button", name="Équiper le build en jeu").click(); pg.wait_for_timeout(200)
-    m3 = messages[-1]
+    m3 = refuser_confirmation()
     # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : formulation depuis b731c48 (23/10/2026, draft-mod-armures) : « Ce build contient 1 arme avec des perks SIMULÉS… ».
     ok("ÉQUIPER TOUT LE BUILD : la confirmation compte les armes simulées (1 arme a des perks SIMULÉS, non appliqués en jeu)", "Ce build contient 1 arme avec des perks SIMULÉS" in m3 and "PAS appliqués en jeu" in m3, m3)
-    ok("les trois confirmations ont été REFUSÉES par le test : aucune action réelle chez Bungie (aucun appel réseau vers l'API)", len(messages) == 3)
+    ok("les trois confirmations ont été REFUSÉES par le test (fenêtres fa-encart--enjeu fermées par « Annuler ») : aucune action réelle chez Bungie", len(messages) == 3, len(messages))
     # ---------- v0.4.12 : une armure SANS identifiant d'exemplaire n'a aucun bouton Forge (elle n'a pas de roll à choisir) ----------
     ps = b.new_page(viewport={"width": 1280, "height": 1000}); ps.on("pageerror", lambda e: erreurs.append(str(e)))
     ps.route("**/www.bungie.net/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))

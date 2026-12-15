@@ -24,6 +24,8 @@
 // score, and NEVER writes to the current build: the only gateway is the save button.
 
 import { useMemo, useState } from "react";
+import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
+
 import { Database } from "sql.js";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { BuildDraft, GearPiece, SlotArmure, StatKey } from "../types/build";
@@ -76,6 +78,7 @@ function buildDepuisResultat(build: BuildDraft, piecesParId: Map<string, GearPie
 export default function PageOptimiseur({ build, membership, db, auteur, onRetour }: Props) {
   const classe = build.subclass.classe;
   // --- état du formulaire ---
+  const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
   const [minimums, setMinimums] = useState<Partial<Record<StatKey, number>>>({});
   const [priorites, setPriorites] = useState<StatKey[]>([...ORDRE_STATS]);
   const [modeExotique, setModeExotique] = useState<ModeExotique>("tous");
@@ -154,7 +157,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
   // EN: "Save as simulated build" — the EXISTING save flow (enregistrerLoadout), flagged
   // estSimulation = true: the 🔨 simulated badge shows in the Load-outs list AND in the export
   // infographic. The current build is NOT modified.
-  function enregistrerSet(idsArmure: string[], exotiqueId: string | null) {
+  async function enregistrerSet(idsArmure: string[], exotiqueId: string | null) {
     if (!pieces) return;
     const nom = nomSaisie.trim();
     if (!nom) {
@@ -162,7 +165,12 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
       return;
     }
     const manquants = doctrineManquante(build);
-    if (manquants.length > 0 && !window.confirm(messageDoctrineIncomplete(manquants))) return;
+        // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison. / EN: window.confirm → in-app confirmation.
+    if (manquants.length > 0 && !(await confirmer({
+      titre: "Doctrine incomplète",
+      message: <p style={{ whiteSpace: "pre-line" }}>{messageDoctrineIncomplete(manquants)}</p>,
+      libelleConfirmer: "Enregistrer quand même",
+    }))) return;
     const piecesParId = new Map(pieces.map((p) => [p.itemInstanceId ?? `hash:${p.itemHash}`, p]));
     // FR : les armes du build courant sont reprises telles quelles (elles peuvent être sur les
     // personnages ou dans le coffre) ; seules les 5 armures viennent de l'optimiseur.

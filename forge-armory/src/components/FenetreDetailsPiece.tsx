@@ -7,7 +7,8 @@ import type { DestinyMembership } from "../lib/bungie/api";   // ⚠️ AJOUT (0
 import type { GearPiece } from "../types/build";
 import BoutonLireLore from "./BoutonLireLore";
 import BoutonAction from "./BoutonAction";
-import AppliquerEnJeu from "./AppliquerEnJeu";   // ⚠️ AJOUT (03/11/2026, mods-phase-2, retour utilisateur) : bouton « Appliquer en jeu » (armures, variante A) dans la fenêtre Détails
+import AppliquerEnJeu from "./AppliquerEnJeu";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : « ★ Ajouter aux Souhaits » en bouton à équerres. / EN: corner button.   // ⚠️ AJOUT (03/11/2026, mods-phase-2, retour utilisateur) : bouton « Appliquer en jeu » (armures, variante A) dans la fenêtre Détails
 import IconeSaison from "./IconeSaison";
 import IconeTitreFaconnee from "./IconeTitreFaconnee";
 import IconesArme from "./IconesArme";
@@ -215,9 +216,10 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
             {/* FR : ⚠️ AJOUT (02/12/2026, TODO §29, lot 3 partie 2) - « ★ Ajouter aux Souhaits » : ARMES uniquement, possédée ou simple modèle (Collection). Placeholder TEXTE en attendant le visuel de la charte (BoutonAction n'a pas de repli texte). / EN: the add-to-Souhaits button, weapons only. */}
             {estArme && (memeRollDejaSouhaite
               ? <span data-deja-souhaite='' style={{ fontSize: '0.8rem', color: '#7fd88f' }}>★ Déjà dans les Souhaits (ce roll)</span>
-              : <button data-ajouter-souhait='' onClick={gererAjouterSouhait} style={styleAction} title={armeDejaSouhaiteeAutreRoll ? 'Ajouter un AUTRE roll souhaité de cette arme (perks visées : le roll équipé de cet exemplaire)' : 'Ajouter cette arme à la liste de Souhaits (perks visées : le roll équipé de cet exemplaire)'}>
+              : <BoutonEquerre {...{ "data-ajouter-souhait": "" }} onClick={gererAjouterSouhait} title={armeDejaSouhaiteeAutreRoll ? 'Ajouter un AUTRE roll souhaité de cette arme (perks visées : le roll équipé de cet exemplaire)' : 'Ajouter cette arme à la liste de Souhaits (perks visées : le roll équipé de cet exemplaire)'}>
+                  {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : bouton texte → BoutonEquerre, même texte, même data-ajouter-souhait. / EN: text button → corner button, same text and data attr. */}
                   {armeDejaSouhaiteeAutreRoll ? '★ Ajouter ce roll aux Souhaits' : '★ Ajouter aux Souhaits'}
-                </button>)}
+                </BoutonEquerre>)}
             {messageSouhait && <span data-message-souhait='' style={{ fontSize: '0.75rem', color: messageSouhait.startsWith('✅') ? '#7fd88f' : '#e0c080' }}>{messageSouhait}</span>}
             {/* ⚠️ 30/10/2026 : visuel de la charte pour l'ARMURE (`boutons-action.forgemods`) ; ⚠️ 02/11/2026 (pack v11) : l'ARME a elle aussi son visuel (`boutons-action.forgeperks`, 8e bouton) — le bouton texte « 🔨 … » est supprimé. Les deux à hauteur "2.5rem" = barre Forge. */}
             {onOuvrirForge && instance && (
@@ -226,6 +228,8 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
                 : <BoutonAction id="actions.forge-mods-armure" libelle="Forge : choisir les mods de cette armure" onClick={() => onOuvrirForge(ouverte)} hauteur="2.5rem" donnees={{ "ouvrir-forge": true }} />
             )}
             {/* FR : ⚠️ AJOUT (03/11/2026, mods-phase-2, retour utilisateur) puis ⚠️ CHANGÉ (variante B, décision utilisateur du 03/11 : le chantier s'étend aux perks d'armes) - bouton « Appliquer en jeu » DANS la fenêtre Détails, peu importe d'où elle est ouverte (Forge, Mon Inventaire/Coffre, Mon Build), pour une ARMURE (mods) comme pour une ARME (perks) possédée dont la simulation diffère du réel. / EN: shared "Apply in game" button in the details window, armor mods AND weapon perks (variant B). */}
+            {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : « Appliquer en jeu » passe EN DERNIER, précédé d'un séparateur (action en jeu, à part). / EN: "Apply in game" goes last, after a separator. */}
+            <span className="fa-separateur" aria-hidden="true" />
             <AppliquerEnJeu db={db} membership={membership} piece={ouverte} onSucces={onAppliqueEnJeu} />
             {messageBuild && <span data-message-build="" role="status" style={{ fontSize: "0.75rem", color: "#7fd88f" }}>{messageBuild}</span>}
           </div>

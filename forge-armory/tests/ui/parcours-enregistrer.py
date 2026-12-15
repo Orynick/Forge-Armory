@@ -15,7 +15,7 @@ try:
         q = ctx.new_page()
         erreurs = []
         q.on("pageerror", lambda e: (erreurs.append(str(e)), print("PAGEERROR:", str(e)[:300])))
-        q.on("dialog", lambda d: d.accept())   # ⚠️ A12 : la confirmation « doctrine incomplète » est acceptée (auto-rejetée sinon en headless, la sauvegarde n'aurait pas lieu)
+        # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : plus de boîte navigateur — la confirmation « doctrine incomplète » est la fenêtre fa-encart de l'appli ; on clique « Enregistrer quand même » plus bas. / EN: no browser dialog anymore.
         url = "file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=enregistrer"
         q.goto(url); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(400)
         q.click("[data-enregistrer-build]")
@@ -23,8 +23,11 @@ try:
         ok("ENREGISTRER : la fenêtre « Enregistrer le build » affiche « Donnez un nom à ce build… » (vouvoiement A1)", "Donnez un nom à ce build" in q.locator('div[role="dialog"]').inner_text(), q.locator('div[role="dialog"]').inner_text()[:200])
         q.fill("#loadout-nom", "Parcours Test")
         q.press("#loadout-nom", "Enter")   # ⚠️ A12 : Entrée valide (onKeyDown du champ nom)
-        try: q.wait_for_function("document.querySelectorAll('div[role=\"dialog\"]').length === 0", timeout=2000)
-        except Exception: q.locator('div[role="dialog"] button:has-text("\U0001f4be Enregistrer")').click()   # repli : clic sur « 💾 Enregistrer »
+        # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : la confirmation « Doctrine incomplète » s'ouvre (fenêtre fa-encart au-dessus) ; on confirme par « Enregistrer quand même ».
+        q.wait_for_selector('div[role="dialog"] button:has-text("Enregistrer quand même")', timeout=8000)
+        ok("ENREGISTRER : la fenêtre de confirmation maison « Doctrine incomplète » s'ouvre (fa-encart, plus de boîte Windows)", q.evaluate("!!document.querySelector('div[role=dialog].fa-encart')"))
+        q.locator('div[role="dialog"] button:has-text("Enregistrer quand même")').click()
+        q.wait_for_timeout(300)
         q.wait_for_function("document.querySelectorAll('div[role=\"dialog\"]').length === 0", timeout=8000)
         ok("ENREGISTRER : le build « Parcours Test » est enregistré (fenêtre fermée)", True)
         # ---------- rechargement : le loadout est retrouvé dans l'onglet Load-outs ----------

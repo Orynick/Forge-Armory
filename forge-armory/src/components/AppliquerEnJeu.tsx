@@ -10,6 +10,7 @@ import { useSimulations, mettreAJourSimulations } from "../lib/forge/storeSimula
 import { insererPlug, lireProfilEquipement, localiserDansProfil } from "../lib/bungie/equiper";
 import { obtenirOptionsToutesColonnes } from "../lib/manifest/doctrine";   // ⚠️ AJOUT (03/11/2026, variante B) : colonnes de perks d’ARME (prises non masquées seulement)
 import Modale from "./Modale";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : boutons du pied de la fenêtre « Appliquer en jeu » en boutons à équerres. / EN: footer buttons as corner buttons.
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT (04/11/2026) : bouton charte « Appliquer en jeu » (archive forge-armory-app-assets)
 import { urlVisuel } from "../lib/visuelsForge";   // ⚠️ AJOUT (04/11/2026) : icône seule des cartes
 
@@ -131,8 +132,15 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
             <img src={urlVisuel("icones.appliquer-en-jeu")} alt="" width={24} height={24} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
           </button>
         : <BoutonAction id="actions.appliquer-en-jeu.repos" libelle={libelle} onClick={ouvrir} hauteur="2.5rem" title={libelle} donnees={{ "appliquer-en-jeu": piece.itemInstanceId ?? "" }} />}
+        {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : fenêtre dorée (variante="enjeu") ; les trois boutons d'action passent dans la prop `pied`, en BoutonEquerre (les deux premiers en variante « enjeu »), mêmes textes et mêmes data-… ; le focus initial va sur le bouton qui ferme. / EN: gold window (variante="enjeu"); the three action buttons move to the `pied` prop as corner buttons (first two enjeu), same texts and data attrs; initial focus on the closing button. */}
       {appli && (
-        <Modale titre="Appliquer en jeu" onFermer={() => setAppli(null)} largeur={560}>
+        <Modale titre="Appliquer en jeu" variante="enjeu" onFermer={() => setAppli(null)} largeur={560} pied={
+          <>
+            {!appli.termine && <BoutonEquerre variante="enjeu" onClick={() => ecrire(0)} {...{ "data-confirmer-en-jeu": "" }}>Écrire ces {appli.ecarts.length} prise{appli.ecarts.length > 1 ? "s" : ""} en jeu</BoutonEquerre>}
+            {appli.termine && appli.etats.some((e) => e === "enAttente") && <BoutonEquerre variante="enjeu" onClick={() => ecrire(appli.etats.findIndex((e) => e === "enAttente"))} {...{ "data-relancer-en-jeu": "" }}>Relancer les prises restantes ({appli.etats.filter((e) => e === "enAttente").length})</BoutonEquerre>}
+            <BoutonEquerre data-focus-initial="" onClick={() => setAppli(null)}>{appli.termine ? "Fermer" : "Annuler"}</BoutonEquerre>
+          </>
+        }>
           <p style={{ margin: "0 0 0.4rem", fontSize: "0.85rem" }}><strong>{piece.nom ?? `Armure ${piece.itemHash}`}</strong> — {LIEUX[piece.origine ?? ""] ?? "lieu inconnu"}{piece.equipe ? " · équipée" : ""}</p>
           {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement. */}
           <p style={{ margin: "0 0 0.6rem", fontSize: "0.78rem", color: "#e0a080" }}>⚠️ Ces changements s'appliquent à votre compte Destiny 2, pas seulement à l'appli. Chaque prise est écrite l'une après l'autre ; l'écriture s'arrête au premier refus du jeu.</p>
@@ -145,11 +153,6 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
             ))}
           </ul>
           {appli.message && <p role="alert" data-message-en-jeu="" style={{ fontSize: "0.78rem", color: appli.echec ? "#e0a080" : "#a0d080", margin: "0 0 0.6rem", whiteSpace: "pre-wrap" }}>{appli.message}</p>}
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            {!appli.termine && <button onClick={() => ecrire(0)} data-confirmer-en-jeu="" style={{ padding: "0.4rem 0.8rem", background: "#2a2412", color: "#f4e3a0", border: "1px solid #e8c547", borderRadius: 8, cursor: "pointer" , minHeight: "1.5rem"}}>Écrire ces {appli.ecarts.length} prise{appli.ecarts.length > 1 ? "s" : ""} en jeu</button>}
-            {appli.termine && appli.etats.some((e) => e === "enAttente") && <button onClick={() => ecrire(appli.etats.findIndex((e) => e === "enAttente"))} data-relancer-en-jeu="" style={{ padding: "0.4rem 0.8rem", background: "#2a2412", color: "#f4e3a0", border: "1px solid #e8c547", borderRadius: 8, cursor: "pointer" }}>Relancer les prises restantes ({appli.etats.filter((e) => e === "enAttente").length})</button>}
-            <button onClick={() => setAppli(null)} style={{ padding: "0.4rem 0.8rem", background: "#12151c", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 8, cursor: "pointer" }}>{appli.termine ? "Fermer" : "Annuler"}</button>
-          </div>
         </Modale>
       )}
     </>

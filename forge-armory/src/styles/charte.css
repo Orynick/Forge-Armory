@@ -233,3 +233,6 @@
 .fa-surlignage { background: #1f3a44; color: #e8fbff; border-radius: 2px; padding: 0 0.1em; }
 
 @media (prefers-reduced-motion: reduce) { .fa-eq { transition: none; } }
+
+/* ⚠️ AJOUT (15/12/2026, lot B, B1.2) : dans le tiroir Load-outs, si la rangée ne tient pas, « Équiper en jeu » passe seul à la ligne (flex-wrap) et le séparateur disparaît quand le tiroir fait moins de 340 px de large (90vw < 340 px, donc fenêtre < ~378 px). / EN: in the loadouts drawer, when the row wraps, the separator hides below a 340 px drawer. */
+@media (max-width: 377px) { .fa-separateur { display: none; } }
