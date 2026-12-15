@@ -32,7 +32,7 @@ import BlocContexte from "../components/BlocContexte";
 import VueCarriere from "../components/VueCarriere";   // ⚠️ CHANGÉ (22/10/2026, TODO §25) : page « Carrière » du compte (remplace l'ancienne modale du compte)
 import VueAccomplissements from "../components/VueAccomplissements";   // ⚠️ AJOUT (22/10/2026, TODO §25) : page « Accomplissements » du compte
 import { recupererProfilTriomphes } from "../lib/bungie/triomphes";
-import { EVENEMENT_SESSION_EXPIREE, redirigerVersAutorisation, deconnecter, etatSession, SessionExpiree, expirerSessionPourTest, estBureau, connecterViaBureau } from "../lib/bungie/oauth";
+import { EVENEMENT_SESSION_EXPIREE, redirigerVersAutorisation, deconnecter, etatSession, SessionExpiree, expirerSessionPourTest, estBureau, connecterViaBureau } from "../lib/bungie/oauth";   // ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : `expirerSessionPourTest` est RESTAURÉ dans l'import avec son bouton dev (revue #94 : la spec B4.3 ne le citait pas dans les retraits). / EN: dev-only expiry tool restored with its import (review #94).
 import {
   recupererComptesBungie,
   recupererResumeEtPersonnages,
@@ -65,9 +65,8 @@ import PanneauLoadouts from "../components/PanneauLoadouts";
 import SelecteurArtefact from "../components/SelecteurArtefact";
 import BlocPartage from "../components/BlocPartage";
 import EnTeteApp from "../components/EnTeteApp";
-import BoutonAction from "../components/BoutonAction";   // ⚠️ AJOUT (pack v19) : bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`)
+import BarrePret from "../components/BarrePret";   // ⚠️ AJOUT (15/12/2026, lot B, B4.1) : barre « Prêt » (remplace le bloc Connexion, B4.3). / EN: "Ready" bar (replaces the Connection block).
 import { PrerequisContext, ETAT_PREREQUIS_PAR_DEFAUT, type EtatManifest, type EtatPrerequis } from "../components/MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : contexte des prérequis (boutons d'action)
-import PastilleConnexion from "../components/PastilleConnexion";   // ⚠️ AJOUT (01/12/2026, pack v21) : pastille d'état du bloc Connexion (non connecté / connecté / session expirée)
 import BadgeVersionJeu from "../components/BadgeVersionJeu";
 import FenetreChangelog from "../components/FenetreChangelog";   // FR : AJOUT (04/12/2026, TODO §33) - fenêtre Changelog (bouton en bas de page).
 import ControleAntiChampionExotiques from "../components/ControleAntiChampionExotiques";
@@ -77,9 +76,7 @@ import SelecteurVues, { VueApp } from "../components/SelecteurVues";
 import PageForge from "../components/PageForge";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : onglet Forge
 import { defilerVers } from "../lib/defilerVers";
 import TitreCategorie from "../components/TitreCategorie";
-import BoutonsVuesCompte from "../components/BoutonsVuesCompte";
-import RappelAppliPC from "../components/RappelAppliPC";
-import { BlocRepliable, useBlocRepliable } from "../components/BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encarts à équerres du pack v14. ⚠️ CHANGÉ (correctif plantage) : le `BlocsRepliablesProvider` ne peut PAS être rendu ici — ce composant consomme lui-même `useBlocRepliable("connexion")` et un provider rendu PAR lui ne le couvre pas ; il est monté dans App.tsx, au-dessus de la route.   // FR : ⚠️f AJOUT (14/11/2026) - rappel « Télécharger l'application » en bas de la carte Connexion (site web seulement, conditions dans lib/rappelAppliPC.ts).   // ⚠️ CHANGÉ (21/10/2026) : les deux boutons du bloc Connexion (remplace l'import direct de la fonction des visuels)
+// FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : `BoutonsVuesCompte` n'est PLUS importé ici (plus monté dans la page) — le FICHIER reste, réutilisé par l'espace Compte en B5. / EN: BoutonsViewsCompte no longer imported here; the file stays for B5.
 import InterrupteurModeDiagnostic from "../components/InterrupteurModeDiagnostic";
 import Bibliotheque from "../components/Bibliotheque";
 import type { ProvenanceObjet } from "../lib/legendarium/types";   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : provenance transitoire (fiche Détails → page de Lore)
@@ -338,6 +335,9 @@ export default function DashboardPage() {
   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.3) : état du Manifest remonté par RechercheManifest + demande de chargement à distance (bouton « Charger les données du jeu »).
   const [etatManifest, setEtatManifest] = useState<EtatManifest>(ETAT_PREREQUIS_PAR_DEFAUT.manifest);
   const [demandeManifest, setDemandeManifest] = useState(0);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B4) : demande d'annulation transmise à RechercheManifest (bouton « Annuler le chargement » de la barre) + étapes déjà passées remontées pour le détail de la barre. / EN: cancel request forwarded to RechercheManifest (bar's cancel button) + past steps for the bar's details.
+  const [demandeAnnulation, setDemandeAnnulation] = useState(0);
+  const [etapesPassees, setEtapesPassees] = useState<string[]>([]);
   const connexionAutoLancee = useRef(false);
   // FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B2.1) - LANCEMENT AUTOMATIQUE des données du jeu :
   // une seule fois par session (garde useRef), dès que `connecte` est vrai ET etatManifest.etat === "absent".
@@ -353,6 +353,7 @@ export default function DashboardPage() {
   // rafraîchissement possible, la reconnexion est la seule issue).
   // EN: ⚠️ ADDED - expired session (public client: reconnecting is the
   // only way back).
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : la bannière d'expiration et l'outil dev sont RESTAURÉS à l'identique (edec349) et rendus juste sous <BarrePret> ; le lecteur `sessionExpiree` est rétabli. B7 remplacera le tout par le message FA-CNX-01. / EN: the expiry banner and dev tool are RESTORED verbatim and rendered just below <BarrePret>; the `sessionExpiree` reader is back. B7 will replace them with the FA-CNX-01 message.
   const [sessionExpiree, setSessionExpiree] = useState(false);
 
   useEffect(() => {
@@ -522,6 +523,8 @@ export default function DashboardPage() {
     setProfilTriomphes(null);
     setProfilComplet(null);
   }
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : `gererDeconnexion` n'a plus de bouton ici (bloc Connexion retiré) mais la fonction RESTE pour l'espace Compte (B5) — référencée ci-dessous pour rester compilable. / EN: no button here anymore, but the function STAYS for the Account space (B5) — referenced below to keep it compiling.
+  void gererDeconnexion;
 
   // FR : ⚠️ le `BlocsRepliablesProvider` est monté dans App.tsx (au-dessus de cette page) : appelé ici, `useBlocRepliable("connexion")` ci-dessous lirait le contexte AU-DESSUS de ce composant et planterait au rendu.
   // FR : ⚠️ AJOUT (12/12/2026, A3.3) - valeur du contexte des prérequis : compte (déconnecté / prêt / lecture / non lu), manifest remonté, et les TROIS actions-boutons.
@@ -550,134 +553,68 @@ export default function DashboardPage() {
         <BadgeVersionJeu />
       </div>
 
-      {/* FR : Bloc de connexion + test - c'est ici qu'on verifie que tout
-          fonctionne apres avoir autorise l'appli sur Bungie.net.
-          EN: Connection + test block - this is where you verify everything
-          works after authorizing the app on Bungie.net. */}
-      {/* FR : ⚠️ CHANGÉ (28/09/2026, v0.2.8) - bloc resserré, demande de
-      l'utilisateur : « Compte : » passe à GAUCHE des boutons, sur la même
-      ligne, suivi du nom Bungie (`pseudo#1234`) au lieu du nom de
-      plateforme ; la ligne de résumé (personnages, niveaux de lumière,
-      nombre d'objets du coffre) est supprimée. Les personnages restent
-      CHARGÉS (Mon Build et les Loadouts s'en servent), ils ne sont
-      simplement plus affichés ici. Le bouton de test perd sa mention
-      « (profil + coffre) », qui décrivait le résumé disparu. La bannière
-      d'expiration sort de la ligne des boutons (elle s'y glissait en
-      flex au milieu des boutons).
-      EN: ⚠️ CHANGED - tighter block: "Compte :" moves LEFT of the buttons on
-      the same row, followed by the Bungie name; the summary line
-      (characters, light levels, vault count) is removed. Characters are
-      still LOADED (used by Mon Build and Loadouts), just not shown here. */}
-      {/* FR : ⚠️ CHANGÉ (07/10/2026, v0.3.17) - le bloc « Connexion à Bungie » n'est PAS repliable (retour de l'utilisateur sur la 0.3.16) : retour à un bloc fixe (<div> + <h3>) avec la version SANS losange + / − du titre. L'essai de la 0.3.16 (bloc repliable) est abandonné. / EN: ⚠️ CHANGED - this block is NOT collapsible (user feedback): back to a fixed block with the no-diamond title. */}
-      {/* FR : ⚠️ CHANGÉ (21/10/2026, demande de l'utilisateur, capture annotée) - une fois CONNECTÉ, la carte passe en grille (classe `pilier-carte--connexion`, voir index.css) pour que les boutons « Carrière » et « Accomplissements » se placent entre le titre et le statut ; hors connexion, mise en page inchangée. / EN: ⚠️ CHANGED - once connected the card becomes a grid so the two buttons sit between the title and the status. */}
-      <BlocRepliable id="connexion" {...useBlocRepliable("connexion")}>
-        {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - la carte FIXE « Connexion à Bungie » devient un BlocRepliable du pack v14 (encart à équerres, 4 états, un seul bloc actif ; design : ENCARTS-BLOCS.md fait foi — les SVG repliables du bloc Connexion existent dans le pack, et l’historique « pas repliable » de la v0.3.17 est supersédé par la décision utilisateur du 22/11 : TOUS les blocs). Ouvert par défaut, comme avant. Le TITRE est rendu PAR le composant ; le STATUT de connexion passe DU titre au corps, EN PREMIÈRE LIGNE. La grille « pilier-carte--connexion » n’existe plus pour ce bloc : le contenu s’organise dans l’encart (les éléments « Carrière/Accomplissements » suivent, inchangés).
-        EN: the fixed Connection card becomes a v14 pack BlocRepliable (open by default); the connection status moves to the top of the body. */}
-        {/* FR : ⚠️f AJOUT (02/12/2026, retour d’aperçu de l’utilisateur, capture annotée) - RESTAURATION de la disposition DEUX COLONNES du 21/10 (« les boutons Carrière / Accomplissements ENTRE le titre et le statut », à CÔTÉ du statut et du compte) perdue au passage en encart (merge PR #53) : colonne gauche = statut + compte + boutons de connexion ; colonne droite = les boutons de vues du compte. / EN: restores the 21/10 two-column layout lost in the encart migration. */}
-        <div data-connexion-deux-colonnes="" style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "flex-start" }}>
-        <div style={{ flex: "1 1 240px", minWidth: 0 }}>
-        <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#b7b3a8", display: "flex", alignItems: "center", gap: "0.45rem" }}>
-          {/* FR : ⚠️ FUSION main (pack v21) : la pastille d’état du bloc Connexion est reprise DANS le corps du BlocRepliable (première ligne), devant le texte. */}
-          <PastilleConnexion etat={sessionExpiree ? "exp" : connecte ? "on" : "repos"} />
-          {/* FR : ⚠️ CHANGÉ (02/12/2026, retour d'aperçu de l'utilisateur : « il y a doublon pour l'indicateur de connexion — enlève celui qui est en texte, garde celui qui est en image avec le cristal ») - le TEXTE disparaît de l'affichage (la pastille cristal suffit) mais reste pour les LECTEURS D'ÉCRAN (texte masqué visuellement, même technique que ColonnesPerks). / EN: the duplicate TEXT indicator is visually gone; kept for screen readers only. */}
-          <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{connecte ? "connecté" : "non connecté"}</span>
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : le bloc Connexion ENTIER (BlocRepliable id="connexion" : pastille, compte, « Déconnexion », « Tester la connexion », BoutonsVuesCompte, RappelAppliPC) est RETIRÉ — remplacé par la barre « Prêt » juste au-dessus du sélecteur de vues. Revue #94 : la bannière de session expirée et l'outil dev « ⏳ Simuler l'expiration (dev) », retirés avec le bloc, sont RESTAURÉS à l'identique juste sous <BarrePret> (la spec B4.3 ne les citait pas dans les retraits ; B7 les remplacera par FA-CNX-01). Les fonctions lancerConnexion / testerConnexion / gererDeconnexion RESTENT (barre + espace Compte B5) ; `lireCompte` du PrerequisContext reste branché sur testerConnexion. BoutonsVuesCompte.tsx n'est plus monté ici (le fichier RESTE pour B5) ; les clés de stockage du bloc « connexion » ne sont pas touchées (Article X). / EN: the whole Connection block is REMOVED — replaced by the "Ready" bar. Review #94: the expiry banner and dev tool are RESTORED just below <BarrePret>. */}
+      {/* FR : ⚠️ AJOUT (15/12/2026, lot B, B4.1) : barre « Prêt » sur toutes les vues, juste au-dessus de <SelecteurViews>, À L'INTÉRIEUR de <InventairePartageProvider>. / EN: "Ready" bar on every view, just above <SelecteurViews>, INSIDE <InventairePartageProvider>. */}
+      <BarrePret
+        connecte={connecte}
+        nomBungie={nomBungie}
+        enCours={enCours}
+        erreurTest={erreurTest}
+        etatManifest={etatManifest}
+        etapesPassees={etapesPassees}
+        onLancerConnexion={lancerConnexion}
+        onDemanderChargement={() => setDemandeManifest((n) => n + 1)}
+        onDemanderAnnulation={() => setDemandeAnnulation((n) => n + 1)}
+        onActualiser={testerConnexion}
+        simulationActive={simulationActive}
+        nbSimulations={nbSimulees + nbArmuresSim}
+        onVoirSimulations={voirSimulations}
+      />
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : la bannière de session expirée et l'outil dev « ⏳ Simuler l'expiration (dev) » sont RESTAURÉS à l'identique de draft-ergonomie (edec349, lignes copiées telles quelles), rendus JUSTE SOUS <BarrePret> — la spec B4.3 ne les citait PAS dans les retraits. B7 les remplacera par le message FA-CNX-01. / EN: the expiry banner and the dev tool are RESTORED verbatim from draft-ergonomie, rendered JUST BELOW <BarrePret> — spec B4.3 did not list them among the removals; B7 will replace them with the FA-CNX-01 message. */}
+
+      {sessionExpiree && (
+        <p
+          style={{
+            background: "#2a2418",
+            border: "1px solid #6b5a2a",
+            borderRadius: 6,
+            padding: "0.5rem 0.7rem",
+            fontSize: "0.85rem",
+            margin: "0 0 0.5rem",
+          }}
+        >
+          ⏳ <strong>Votre session Bungie a expiré.</strong> C'est normal : elle dure environ une heure, et
+          cette application ne peut pas la prolonger toute seule. Cliquez sur « Connexion Bungie.net » pour
+          reprendre — vos builds enregistrés ne sont pas affectés.
         </p>
-        {!connecte && (
-          <p style={{ margin: "0 0 0.5rem" }}>Cliquez pour vous connecter — vous serez redirigé vers bungie.net.</p>
-        )}
-        {sessionExpiree && (
-          <p
-            style={{
-              background: "#2a2418",
-              border: "1px solid #6b5a2a",
-              borderRadius: 6,
-              padding: "0.5rem 0.7rem",
-              fontSize: "0.85rem",
-              margin: "0 0 0.5rem",
+      )}
+
+      {connecte && (
+        <>
+        {/* FR : ⚠️ AJOUT (24/09/2026) - outil de test : vérifier la
+        bannière d'expiration sans attendre ~1 h. Mode dev seulement.
+        EN: ⚠️ ADDED - test tool: check the expiry banner without
+        waiting ~1 h. Dev mode only. */}
+        {import.meta.env.DEV && DIAGNOSTICS_ACTIFS.simulerExpirationSession && (
+          <button
+            // FR : ⚠️ CHANGÉ (30/09/2026, v0.3.0) - le bouton ne fait plus
+            // basculer l'interface lui-même : il EXPIRE seulement le
+            // jeton, et la bannière doit apparaître TOUTE SEULE (sous 15 s
+            // au plus) par la détection en cours d'usage. Sinon il
+            // masquait justement l'absence de cette détection.
+            // EN: ⚠️ CHANGED - the button only EXPIRES the token; the
+            // banner must appear BY ITSELF via the in-use detection.
+            onClick={() => {
+              expirerSessionPourTest();
             }}
+            title="Expire le jeton ; la bannière doit apparaître toute seule sous 15 secondes"
+            style={{ fontSize: "0.75rem" }}
           >
-            ⏳ <strong>Votre session Bungie a expiré.</strong> C'est normal : elle dure environ une heure, et
-            cette application ne peut pas la prolonger toute seule. Cliquez sur « Connexion Bungie.net » pour
-            reprendre — vos builds enregistrés ne sont pas affectés.
-          </p>
+            ⏳ Simuler l'expiration (dev)
+          </button>
         )}
-        <div className="connexion-compte" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
-          {/* FR : nom Bungie si Bungie l'a fourni, sinon nom de plateforme
-          du premier compte Destiny (même valeur qu'avant ce changement).
-          EN: Bungie name when provided, else the platform name (as before). */}
-          {connecte && (nomBungie || resume) && (
-            <span style={{ fontSize: "0.9rem", color: "#b7b3a8" }}>
-              Compte : <strong style={{ color: "#e8e6df" }}>{nomBungie ?? resume?.compte}</strong>
-            </span>
-          )}
-          {/* FR : ⚠️ CHANGÉ (06/09/2026) - le clic appelait directement la
-          fonction : si elle levait une exception (cas de la régression
-          d'audit du 06/09), le bouton ne faisait RIEN de visible, sans
-          message ni redirection - impossible à diagnostiquer sans ouvrir la
-          console. On affiche désormais l'erreur.
-          EN: ⚠️ CHANGED - the click called the function directly: if it
-          threw, the button did nothing visible, with no message - hence the
-          errors surfaced now. */}
-          {!connecte && (
-            // FR : ⚠️ CHANGÉ (pack v19) - bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`).
-            // EN: charter "Connect to Bungie.net" button (v19 pack).
-            <BoutonAction
-              id="actions.connexion-bungie"
-              libelle="Connexion Bungie.net"
-              hauteur="2.5rem"
-              onClick={lancerConnexion}   // ⚠️ CHANGÉ (12/12/2026, A3.3) : gestionnaire extrait, contenu inchangé
-            />
-          )}
-          {connecte && (
-            <>
-              {/* ⚠️ CHANGÉ (01/12/2026, pack v21) : « Se déconnecter » en bouton charte `actions.deconnexion` (2.5rem comme les autres actions). */}
-              <BoutonAction id="actions.deconnexion" libelle="Se déconnecter" hauteur="2.5rem" onClick={gererDeconnexion} donnees={{ "deconnexion": true }} />
-              {/* FR : ⚠️ AJOUT (24/09/2026) - outil de test : vérifier la
-              bannière d'expiration sans attendre ~1 h. Mode dev seulement.
-              EN: ⚠️ ADDED - test tool: check the expiry banner without
-              waiting ~1 h. Dev mode only. */}
-              {import.meta.env.DEV && DIAGNOSTICS_ACTIFS.simulerExpirationSession && (
-                <button
-                  // FR : ⚠️ CHANGÉ (30/09/2026, v0.3.0) - le bouton ne fait plus
-                  // basculer l'interface lui-même : il EXPIRE seulement le
-                  // jeton, et la bannière doit apparaître TOUTE SEULE (sous 15 s
-                  // au plus) par la détection en cours d'usage. Sinon il
-                  // masquait justement l'absence de cette détection.
-                  // EN: ⚠️ CHANGED - the button only EXPIRES the token; the
-                  // banner must appear BY ITSELF via the in-use detection.
-                  onClick={() => {
-                    expirerSessionPourTest();
-                  }}
-                  title="Expire le jeton ; la bannière doit apparaître toute seule sous 15 secondes"
-                  style={{ fontSize: "0.75rem" }}
-                >
-                  ⏳ Simuler l'expiration (dev)
-                </button>
-              )}
-              <button onClick={testerConnexion} disabled={enCours} style={{ minHeight: "1.5rem" }}>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
-                {enCours && <span className="indicateur-chargement" />}
-                {enCours ? "Test en cours..." : "Tester la connexion"}
-              </button>
-            </>
-          )}
-        </div>
-
-        {erreurTest && <p style={{ color: "#e08080", margin: "0.5rem 0 0" }}>⚠️ {erreurTest}</p>}
-        {/* FR : ⚠️ CHANGÉ (22/10/2026, TODO §25) - « Carrière » (au-dessus) et « Accomplissements » ouvrent chacun une PAGE DÉDIÉE du compte (plus de pop-up ni de tiroir). Le bloc Connexion et le sélecteur de vues (4 onglets) restent affichés : le bug §25 (la pop-up ne s'ouvrait pas hors Build Analyzer) est résolu par construction. ⚠️ Les pages ne sont PAS des onglets du sélecteur (retour utilisateur : « les boutons apparaissent en double ») : elles n'y figurent pas, seul le bloc Connexion porte ces deux boutons. ⚠️ 21/10 (suite 8) : le déplacement hors du bloc Connexion (testé en suite 7) reste ANNULÉ — régression signalée par l'utilisateur. / EN: the two buttons now open dedicated pages; the Connection block and the selector stay visible; the pages are NOT selector tabs (no duplicates). */}
-        </div>
-        {connecte && <BoutonsVuesCompte onCarriere={() => setVue("carriere")} onAccomplissements={() => setVue("accomplissements")} />}
-        </div>
-
-        {memberships.length > 1 && (
-          <p style={{ fontSize: "0.8rem", color: "#b7b3a8", margin: "0.5rem 0 0" }}>
-            Note : {memberships.length} comptes Destiny liés détectés, l'appli utilise le premier (
-            {memberships[0].displayName}).
-          </p>
-        )}
-
-        {/* FR : ⚠️f AJOUT (14/11/2026) - rappel « Télécharger l'application » EN BAS de la carte Connexion, au même endroit connecté ou non (le composant décide seul de l'afficher : site web seulement, hors appli installée, hors petit écran, lien https réglé). / EN: "Download the app" reminder at the bottom of the connection card; the component decides visibility. */}
-        <RappelAppliPC />
-      </BlocRepliable>
+        </>
+      )}
 
       {/* FR : ⚠️ AJOUT (28/09/2026, v0.2.8) - sélecteur de vue, demande de
       l'utilisateur : bascule entre Build Analyzer (par défaut) et la
@@ -749,7 +686,7 @@ export default function DashboardPage() {
       inventory, the Doctrine grid, the current search... and the Manifest,
       loaded by the search block below and needed by the Library. */}
       <div style={{ display: vue === "analyseur" ? "block" : "none" }}>
-      <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} />   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
+      <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} demandeAnnulation={demandeAnnulation} onEtapesPassees={setEtapesPassees} />   {/* ⚠️ CHANGÉ (15/12/2026, lot B, B4.2) : annulation + étapes passées pour la barre « Prêt ». / EN: cancel + past steps for the Ready bar. */}   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
 
       {/* ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : `onObjetsCharges` retiré — setObjetsPossedes est alimenté par partage.objets via RelaisInventaire. / EN: `onObjetsCharges` removed — setObjetsPossedes is fed from partage.objets via RelaisInventaire. */}
       <RelaisInventaire onObjets={setObjetsPossedes} />

@@ -1,0 +1,86 @@
+# FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B4.4) - TEST D'INTERFACE de la barre « Prêt » (vrai composant BarrePret + vraie charte, page `barre-pret`) : états non connecté, chargement, prêt, erreur ; détail ouvert TOUT SEUL au téléchargement (et PAS à une simple lecture du cache) ; « Annuler le chargement » → paragraphe « Chargement annulé… » + pastille « Données du jeu absentes » ; pastilles aux textes exacts de la spec ; retour à la ligne à 800 px sans défilement horizontal. Aucun appel réseau réel. Depuis la racine : node tests/ui/build.mjs barre-pret && python3 tests/ui/barre-pret.py   (le test construit lui-même la page)
+# EN: UI test of the "Ready" bar: states signed-out, loading, ready, error; details auto-open on download (not on cache read); cancel paragraph; exact pill texts; wraps at 800 px without horizontal scroll.
+import glob, os, subprocess, sys, traceback
+from playwright.sync_api import sync_playwright
+racine = os.getcwd()
+if subprocess.run(["node", "tests/ui/build.mjs", "barre-pret"], capture_output=True).returncode != 0: print("❌ construction impossible"); sys.exit(1)
+chrome = os.environ.get("CHROME_PATH") or next(iter(sorted(glob.glob(os.path.expanduser("~/.cache/puppeteer/chrome/*/chrome-linux64/chrome")))), None)
+PAGE = "file://" + racine + "/tests/ui/_sortie/barre-pret.html"
+res = []
+def ok(nom, cond, detail=""):
+    res.append(bool(cond)); print(("✅" if cond else "❌"), nom, ("— " + str(detail)[:500]) if (detail and not cond) else "")
+def clics(q): return q.evaluate("window.__clics")
+def barre(q): return q.locator('[data-barre-pret]')
+def pastilles(q): return q.locator('[data-barre-pret] .fa-pastille').all_inner_texts()
+def pastille_texte(q, frag): return [t for t in pastilles(q) if frag in t]
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
+        def ouvrir(params, largeur=1150):
+            q = b.new_context(viewport={"width": largeur, "height": 700}).new_page()
+            err = []
+            q.on("pageerror", lambda e: (err.append(str(e)), print("PAGEERROR:", str(e)[:200])))
+            q.goto(PAGE + params); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
+            return q, err
+        # ---------- 1. non connecté ----------
+        q, err = ouvrir("?etat=deconnecte")
+        ok("NON CONNECTÉ : la barre est une région aria-label « État de l'appli », avec le bouton charte « Connexion à Bungie » et le texte gris exact", barre(q).get_attribute("role") == "region" and barre(q).get_attribute("aria-label") == "État de l'appli" and barre(q).locator('button[aria-label="Connexion à Bungie"]').count() == 1 and "pour lire vos personnages, votre inventaire et équiper vos builds." in barre(q).inner_text(), barre(q).inner_text()[:200])
+        ok("NON CONNECTÉ : <RappelAppliPC /> est DANS la barre, poussé à droite (dernier élément, margin-left auto en inline)", q.evaluate("() => { const b = document.querySelector('[data-barre-pret]'); const r = b.querySelector('[data-rappel-appli-pc]'); if (!r) return false; const w = r.parentElement; return b.lastElementChild === w && w.style.marginLeft === 'auto'; }"), q.locator('[data-rappel-appli-pc]').count())   # ⚠️ CHANGÉ (15/12/2026, lot B, B4.4) : margin-left:auto se résout en px au computed style — on teste le style inline. / EN: auto resolves to px in computed style — check the inline style.
+        barre(q).locator('button[aria-label="Connexion à Bungie"]').click()
+        ok("NON CONNECTÉ : le clic lance la connexion (lancerConnexion)", clics(q) == ["connexion"], clics(q))
+        ok("NON CONNECTÉ : pas de pastilles, pas de bouton « Détail »", q.locator('[data-barre-pret] .fa-pastille').count() == 0 and q.locator('[data-detail-barre]').count() == 0)
+        q.context.close()
+        # ---------- 2. connecté, tout prêt ----------
+        q, err = ouvrir("?etat=pret&inv=pret")
+        ok("PRÊT : pastilles exactes — « Test#1234 · connecté », « Données du jeu prêtes », « Inventaire chargé à 14:05 »", pastilles(q) == ["Test#1234 · connecté", "Données du jeu prêtes", "Inventaire chargé à 14:05"], pastilles(q))
+        ok("PRÊT : boutons « Actualiser » et « Détail » (aria-expanded=false, aria-controls=detail-barre-pret), détail fermé", barre(q).locator('[data-actualiser-barre]').count() == 1 and q.locator('[data-detail-barre]').get_attribute("aria-expanded") == "false" and q.locator('[data-detail-barre]').get_attribute("aria-controls") == "detail-barre-pret" and q.locator("#detail-barre-pret").count() == 0)
+        barre(q).locator('[data-actualiser-barre]').click(); q.wait_for_timeout(300)
+        ok("PRÊT : « Actualiser » appelle testerConnexion PUIS partage.charger()", clics(q) == ["actualiser", "charger-inventaire"], clics(q))
+        barre(q).locator('[data-detail-barre]').click(); q.wait_for_timeout(300)
+        ok("DÉTAIL : s'ouvre sur « Détail » — div.fa-encart #detail-barre-pret, tableau de 5 lignes (Compte, Données du jeu, Inventaire, Collections, Index des perks)", q.locator("#detail-barre-pret.fa-encart").count() == 1 and q.locator("#detail-barre-pret").get_attribute("class") == "fa-encart" and q.locator("#detail-barre-pret tr").count() == 5 and [r.locator("th").inner_text() for r in q.locator("#detail-barre-pret tr").all()] == ["Compte", "Données du jeu", "Inventaire", "Collections", "Index des perks"], q.locator("#detail-barre-pret").inner_text()[:200])   # ⚠️ CHANGÉ (15/12/2026, lot B, B4.4) : inner_text d'une ligne sépare les cellules par des tabulations — on lit le th. / EN: row inner_text separates cells with tabs — read the th.
+        q.context.close()
+        # ---------- 3. données absentes ----------
+        q, err = ouvrir("?etat=absent&inv=attente")
+        ok("ABSENT : pastilles « Données du jeu absentes » (attente) + « Inventaire en attente », bouton « Charger les données du jeu »", pastille_texte(q, "Données du jeu absentes") == ["Données du jeu absentes"] and pastille_texte(q, "Inventaire en attente") == ["Inventaire en attente"] and barre(q).locator('[data-charger-donnees]').count() == 1 and barre(q).locator('[data-charger-donnees]').inner_text() == "Charger les données du jeu", pastilles(q))
+        barre(q).locator('[data-charger-donnees]').click()
+        ok("ABSENT : « Charger les données du jeu » déclenche le chargement (setDemandeManifest)", clics(q) == ["charger-donnees"], clics(q))
+        q.context.close()
+        # ---------- 4. téléchargement en cours : détail OUVERT tout seul ----------
+        q, err = ouvrir("?etat=chargement&inv=pret")
+        ok("CHARGEMENT : pastille « Données du jeu · Téléchargement des données du jeu (français)… · 12 / 34 Mo »", pastille_texte(q, "Données du jeu · ") == ["Données du jeu · Téléchargement des données du jeu (français)… · 12 / 34 Mo"], pastilles(q))
+        ok("CHARGEMENT : le détail s'est OUVERT TOUT SEUL (aria-expanded=true, #detail-barre-pret visible)", q.locator('[data-detail-barre]').get_attribute("aria-expanded") == "true" and q.locator("#detail-barre-pret").is_visible())
+        ok("CHARGEMENT : paragraphe exact en tête du détail + « Annuler le chargement » à droite", q.locator("[data-paragraphe-telechargement]").count() == 1 and q.locator("[data-paragraphe-telechargement]").inner_text() == "Les données du jeu (environ 200 Mo la première fois, puis seulement les mises à jour) se chargent maintenant. Sans elles, l'appli ne peut pas afficher correctement vos objets : noms, icônes, perks et scores." and q.locator("[data-annuler-chargement]").count() == 1 and q.locator("[data-annuler-chargement]").inner_text() == "Annuler le chargement", q.locator("#detail-barre-pret").inner_text()[:300])
+        ok("CHARGEMENT : étapes déjà passées suivies de « ✓ » dans la ligne Données du jeu", q.locator("[data-etapes-passees] li").all_inner_texts() == ["✓ Vérification des données du jeu…"], q.locator("[data-etapes-passees]").all_inner_texts() if q.locator("[data-etapes-passees]").count() else [])
+        q.locator("[data-annuler-chargement]").click(); q.wait_for_timeout(200)
+        ok("ANNULER : clic transmis (demandeAnnulation)", clics(q) == ["annuler-chargement"], clics(q))
+        q.evaluate("window.__barre.maj({ etatManifest: { etat: 'absent', etape: null, erreur: null } })"); q.wait_for_timeout(300)
+        ok("APRÈS ANNULATION : paragraphe exact « Chargement annulé… » + « Charger les données du jeu », pastille « Données du jeu absentes »", q.locator("[data-paragraphe-annule]").count() == 1 and q.locator("[data-paragraphe-annule]").inner_text() == "Chargement annulé. Sans les données du jeu, l'appli ne peut pas afficher correctement vos objets." and q.locator("[data-paragraphe-annule]").locator("..").locator('[data-charger-donnees]').count() == 1 and pastille_texte(q, "Données du jeu absentes") == ["Données du jeu absentes"], q.locator("#detail-barre-pret").inner_text()[:300])
+        q.context.close()
+        # ---------- 5. simple lecture du cache : détail PAS ouvert tout seul ----------
+        q, err = ouvrir("?etat=cache&inv=pret")
+        ok("CACHE (étape « Vérification… », pas un téléchargement) : le détail NE s'ouvre PAS tout seul", q.locator('[data-detail-barre]').get_attribute("aria-expanded") == "false" and q.locator("#detail-barre-pret").count() == 0)
+        barre(q).locator('[data-detail-barre]').click(); q.wait_for_timeout(200)
+        ok("CACHE : « Détail » ouvre le détail manuellement", q.locator('[data-detail-barre]').get_attribute("aria-expanded") == "true" and q.locator("#detail-barre-pret").count() == 1)
+        q.context.close()
+        # ---------- 6. erreur ----------
+        q, err = ouvrir("?etat=erreur&inv=erreur")
+        ok("ERREUR : pastilles « Données du jeu : échec » + « Inventaire : échec », bouton « Réessayer »", pastille_texte(q, "Données du jeu : échec") == ["Données du jeu : échec"] and pastille_texte(q, "Inventaire : échec") == ["Inventaire : échec"] and barre(q).locator('[data-reessayer-donnees]').inner_text() == "Réessayer", pastilles(q))
+        barre(q).locator('[data-reessayer-donnees]').click()
+        ok("ERREUR : « Réessayer » relance le chargement", clics(q) == ["charger-donnees"], clics(q))
+        q.context.close()
+        # ---------- 7. simulations + inventaire périmé ----------
+        q, err = ouvrir("?etat=simulations&inv=perime")
+        ok("SIMULATIONS : pastille « 2 simulation(s) active(s) » + « Voir » ; inventaire périmé « Inventaire à relire… »", pastille_texte(q, "simulation(s) active(s)") == ["2 simulation(s) active(s)"] and pastille_texte(q, "Inventaire à relire…") == ["Inventaire à relire…"] and barre(q).locator('[data-voir-simulations-barre]').inner_text() == "Voir", pastilles(q))
+        barre(q).locator('[data-voir-simulations-barre]').click()
+        ok("SIMULATIONS : « Voir » appelle voirSimulations()", clics(q) == ["voir-simulations"], clics(q))
+        q.context.close()
+        # ---------- 8. retour à la ligne à 800 px ----------
+        q, err = ouvrir("?etat=pret&inv=pret", largeur=800)
+        q.wait_for_timeout(400)
+        ok("800 px : la barre passe à la ligne (flexWrap) sans défilement horizontal", q.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), q.evaluate("document.documentElement.scrollWidth"))
+        q.context.close()
+        ok("aucune erreur JavaScript", not any(err), err[:3])
+        b.close()
+except Exception:
+    traceback.print_exc(); res.append(False)
+print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)
