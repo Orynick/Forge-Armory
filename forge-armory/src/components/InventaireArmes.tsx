@@ -9,6 +9,7 @@ import type { DestinyMembership } from "../lib/bungie/api";
 import type { GearPiece } from "../types/build";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
 import { SessionExpiree } from "../lib/bungie/oauth";
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : inventaire partagé si fournisseur présent. / EN: shared inventory when a provider is present.
 import { ELEMENTS_FILTRE, obtenirElementFiltre } from "../lib/manifest/doctrine";
 import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";   // ⚠️ AJOUT (19/10/2026) : filtre par élément, comme la Collection
 import { normaliser } from "../lib/manifest/search";
@@ -60,9 +61,13 @@ interface Props {
 }
 
 export default function InventaireArmes({ db, membership, cible = null, onAjouterAuBuild, idsDansBuild, onRetour, libelleRetour = "la vue d'origine", onLireLore, filtreSimuleesDemande, actif = false }: Props) {
-  const [pieces, setPieces] = useState<GearPiece[] | null>(null);
-  const [enCours, setEnCours] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, liste/état/erreur viennent du partage. / EN: when not null, list/state/error come from the share.
+  const [piecesLocales, setPieces] = useState<GearPiece[] | null>(null);
+  const [enCoursLocal, setEnCours] = useState(false);
+  const [erreurLocal, setErreur] = useState<string | null>(null);
+  const pieces = partage ? (partage.objets ? partage.objets.filter(estArme) : null) : piecesLocales;
+  const enCours = partage ? partage.etat === "en-cours" || partage.etat === "perime" : enCoursLocal;
+  const erreur = partage ? (partage.erreur ? (partage.erreur instanceof SessionExpiree ? "Votre session Bungie a expiré : reconnectez-vous, puis réessayez." : String((partage.erreur as Error).message ?? partage.erreur)) : null) : erreurLocal;
   const [recherche, setRecherche] = useState("");
   const [lieu, setLieu] = useState("tous");
   // FR : ⚠️ AJOUT (19/10/2026, demande : « dans la Collection il y a un certain nombre de filtres ; mets les mêmes filtres pour l'Inventaire ») - type, emplacement, rareté et élément des armes POSSÉDÉES (l'archétype et la source/obtention de la Collection n'ont pas de sens ici : l'utilisateur possède déjà l'objet). / EN: same filters as the Collection where they make sense for owned weapons.
@@ -99,6 +104,7 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
   const tentativeAuto = useRef(false);
   useEffect(() => { tentativeAuto.current = false; }, [membership]);   // reconnexion : on retente une fois
   useEffect(() => {
+    if (partage) return;   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : avec fournisseur, le chargement auto est géré par le provider (une seule lecture). / EN: with a provider, auto-load is handled by the provider (one read).
     if (actif && membership && db && pieces === null && !enCours && !tentativeAuto.current) {
       tentativeAuto.current = true;
       void charger();
@@ -106,6 +112,8 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
     // eslint-disable-next-line react-hooks/exhaustive-deps -- charger est stable (fonction du composant)
   }, [actif, membership, db, pieces, enCours]);
   async function charger() {
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : avec fournisseur, le chargement passe par le partage. / EN: with a provider, loading goes through the share.
+    if (partage) { await partage.charger(); return; }
     if (!membership || !db) return;
     setEnCours(true); setErreur(null);
     try {
@@ -118,6 +126,8 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
     }
   }
 
+  // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : après une écriture RÉUSSIE en jeu (« Appliquer en jeu ») : relecture via le partage (marquerPerime), sinon rechargement local. / EN: after a SUCCESSFUL in-game write: re-read via the share (marquerPerime), else local reload.
+  const apresEcritureReussie = () => { if (partage) partage.marquerPerime(); else void charger(); };
   const nbSim = (p: GearPiece) => (p.itemInstanceId ? nbColonnesSimulees(simulations, p.itemInstanceId) : 0);
   // FR : ⚠️ AJOUT (14/10/2026, v0.4.10) - les armes FAÇONNÉES (« forgées ») : calculées une fois par chargement de l'inventaire (le repli par le nom interroge le Manifest), pas à chaque affichage. / EN: crafted weapons, computed once per inventory load.
   const faconnees = useMemo(() => new Set((pieces ?? []).filter((p) => p.itemInstanceId && estFaconnee(db, p.perkHashes)).map((p) => p.itemInstanceId as string)), [pieces, db]);
@@ -262,7 +272,7 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
                   </div>
                   {/* FR : ⚠️ AJOUT (04/11/2026, mods-phase-2 variante B) - icône seule « Appliquer en jeu » dans la CARTE d'arme (visible uniquement si la simulation diffère du réel) ; le clic ouvre l'écran de confirmation, sans ouvrir la fenêtre Détails. / EN: icon-only "Apply in game" inside the weapon card. */}
                   <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} style={{ display: "flex" }}>
-                    <AppliquerEnJeu db={db} membership={membership} piece={p} compact onSucces={charger} />
+                    <AppliquerEnJeu db={db} membership={membership} piece={p} compact onSucces={apresEcritureReussie} />
                   </div>
                 </div>
               </li>
@@ -274,7 +284,7 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
       {/* FR : ⚠️ CHANGÉ (30/10/2026) - la fenêtre est maintenant LA FENÊTRE UNIQUE `FenetreDetailsPiece` (même contenu, mêmes emplacements que dans Build Analyzer). / EN: ⚠️ CHANGED - the single shared details window. */}
       {/* FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0ter) - comme InventaireArmures : `membership` + `onAppliqueEnJeu` pour afficher « Appliquer en jeu » dans Détails. */}
       {ouverte && (
-        <FenetreDetailsPiece db={db} piece={ouverte} membership={membership} onAppliqueEnJeu={charger} onFermer={() => setOuverte(null)} onLireLore={onLireLore} onRetour={cible && onRetour ? onRetour : undefined} libelleRetour={libelleRetour} onAjouterAuBuild={onAjouterAuBuild} dejaDansBuild={!!(ouverte.itemInstanceId && idsDansBuild?.has(ouverte.itemInstanceId))} perksSurlignees={perksChoisis} />
+        <FenetreDetailsPiece db={db} piece={ouverte} membership={membership} onAppliqueEnJeu={apresEcritureReussie} onFermer={() => setOuverte(null)} onLireLore={onLireLore} onRetour={cible && onRetour ? onRetour : undefined} libelleRetour={libelleRetour} onAjouterAuBuild={onAjouterAuBuild} dejaDansBuild={!!(ouverte.itemInstanceId && idsDansBuild?.has(ouverte.itemInstanceId))} perksSurlignees={perksChoisis} />
       )}
     </div>
   );

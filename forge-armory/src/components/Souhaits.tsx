@@ -6,6 +6,7 @@ import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026
 import { DestinyMembership } from "../lib/bungie/api";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
 import { SessionExpiree } from "../lib/bungie/oauth";   // ⚠️ AJOUT (12/12/2026, A5) : message d'erreur inventaire (session expirée)
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : inventaire partagé si fournisseur présent. / EN: shared inventory when a provider is present.
 import { libelleColonne } from "../lib/manifest/colonnesArme";   // ⚠️ AJOUT (12/12/2026, A5) : numérotation des colonnes comme dans Détails
 import { obtenirDefinition } from "../lib/manifest/download";
 import { obtenirAntiChampion, obtenirElementArme, obtenirSource, type OptionSocket } from "../lib/manifest/doctrine";   // FR : AJOUT (02/12/2026, lot 4) - icônes/élément/champion/source de l'export infographique.
@@ -51,8 +52,11 @@ function nomPerk(db: Database | null, hash: number): string {
 
 export default function Souhaits({ membership, db }: Props) {
   const [souhaits, setSouhaits] = useState<Souhait[]>(() => listerSouhaits());
-  const [objets, setObjets] = useState<GearPiece[] | null>(null);
-  const [erreurInventaire, setErreurInventaire] = useState<string | null>(null);   // ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, affichée en haut de la liste
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, l'inventaire vient du partage (lecture unique). / EN: when not null, the inventory comes from the share (single read).
+  const [objetsLocaux, setObjets] = useState<GearPiece[] | null>(null);
+  const [erreurInventaireLocal, setErreurInventaire] = useState<string | null>(null);   // ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, affichée en haut de la liste   // ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : renommé `erreurInventaireLocal` (état local, sans fournisseur). / EN: renamed (local state, no provider).
+  const objets = partage ? partage.objets : objetsLocaux;
+  const erreurInventaire = partage ? (partage.erreur ? (partage.erreur instanceof SessionExpiree ? "Votre session Bungie a expiré : reconnectez-vous, puis rouvrez Souhaits." : "Impossible de lire votre inventaire : les pastilles « possédé » ne sont pas à jour.") : null) : erreurInventaireLocal;   // ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, affichée en haut de la liste
   const [nbColonnes, setNbColonnes] = useState(3);   // FR : ⚠️f CHANGÉ (02/12/2026, décision de l’utilisateur à l’aperçu) : 3 colonnes. / EN: 3 columns (user decision).   // FR : 2 par défaut, 3 à tester (décision à l'aperçu, spéc §6.2). / EN: 2 by default, 3 to test.
   const [message, setMessage] = useState<string | null>(null);
   // FR : AJOUT (02/12/2026, lot 3 partie 2, spec 6.3) - editeur des perks visees d'un souhait (un seul ouvert a la fois). / EN: one wish's perk editor open at a time.
@@ -76,13 +80,14 @@ export default function Souhaits({ membership, db }: Props) {
   // FR : inventaire possédé (personnages + Coffre), comme la vue Inventaire — les BADGES exigent les perks par exemplaire. / EN: owned inventory (the badges need per-instance perks).
   useEffect(() => {
     let annule = false;
+    if (partage) return;   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : avec fournisseur, plus de lecture ici (le provider lit une fois). / EN: with a provider, no read here (the provider reads once).
     if (!membership || !db) return;
     setErreurInventaire(null);   // ⚠️ AJOUT (12/12/2026, A5)
     listerObjetsPossedes(membership, db)
       .then((res) => { if (!annule) setObjets(res.pieces); })
       .catch((e) => { if (!annule) { setObjets([]); setErreurInventaire(e instanceof SessionExpiree ? "Votre session Bungie a expiré : reconnectez-vous, puis rouvrez Souhaits." : "Impossible de lire votre inventaire : les pastilles « possédé » ne sont pas à jour."); } });   // ⚠️ CHANGÉ (12/12/2026, A5) : l'erreur devient VISIBLE
     return () => { annule = true; };
-  }, [membership, db]);
+  }, [membership, db, partage]);
 
   /** FR : exemplaires possédés d'UN modèle d'arme, vus par le moteur de rapprochement. / EN: owned instances of one weapon model, as seen by the matcher. */
   const exemplairesDe = useMemo(() => {

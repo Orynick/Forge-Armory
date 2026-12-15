@@ -32,6 +32,7 @@ import { BuildDraft, GearPiece, SlotArmure, StatKey } from "../types/build";
 import { DestinyMembership } from "../lib/bungie/api";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
 import { SessionExpiree } from "../lib/bungie/oauth";
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : inventaire partagé si fournisseur présent. / EN: shared inventory when a provider is present.
 import {
   EntreePiece,
   ModeExotique,
@@ -85,9 +86,13 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
   const [exotiqueFixe, setExotiqueFixe] = useState<string>("");
   const [masterwork, setMasterwork] = useState<ModeMasterwork>("aucun");
   // --- état de l'inventaire et du calcul ---
-  const [pieces, setPieces] = useState<GearPiece[] | null>(null);
-  const [chargement, setChargement] = useState(false);
-  const [erreurChargement, setErreurChargement] = useState<string | null>(null);
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, liste/état/erreur viennent du partage. / EN: when not null, list/state/error come from the share.
+  const [piecesLocales, setPieces] = useState<GearPiece[] | null>(null);
+  const [chargementLocal, setChargement] = useState(false);
+  const [erreurChargementLocal, setErreurChargement] = useState<string | null>(null);
+  const pieces = partage ? partage.objets : piecesLocales;
+  const chargement = partage ? partage.etat === "en-cours" || partage.etat === "perime" : chargementLocal;
+  const erreurChargement = partage ? (partage.erreur ? (partage.erreur instanceof SessionExpiree ? "Votre session Bungie a expiré : reconnectez-vous, puis réessayez." : String((partage.erreur as Error).message ?? partage.erreur)) : null) : erreurChargementLocal;
   const [calculEnCours, setCalculEnCours] = useState(false);
   const [progression, setProgression] = useState(false); // vrai au-delà de 500 ms (indicateur)
   const [resultat, setResultat] = useState<ResultatOptimiseur | null>(null);
@@ -107,6 +112,8 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
   const classePrete = classe !== null;
 
   async function chargerInventaire() {
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : avec fournisseur, le chargement passe par le partage. / EN: with a provider, loading goes through the share.
+    if (partage) { await partage.charger(); return; }
     if (!membership || !db || !classePrete) return;
     setChargement(true);
     setErreurChargement(null);

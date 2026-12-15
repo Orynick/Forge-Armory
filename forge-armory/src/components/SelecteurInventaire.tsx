@@ -61,6 +61,7 @@ import MenuDerouantIcone from "./MenuDerouantIcone";
 import BoutonTransfert from "./BoutonTransfert";   // ⚠️ AJOUT (12/10/2026, v0.4.2) : « Transférer vers »
 import { deplacerObjet, Lieu } from "../lib/bungie/deplacer";
 import { SessionExpiree } from "../lib/bungie/oauth";
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : inventaire partagé quand un fournisseur est présent. / EN: shared inventory when a provider is present.
 import IconeElement from "./icones/IconeElement";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : filtre d'élément
 import { obtenirElementFiltre, obtenirIconeElementDoctrine, obtenirIconeCinetique, ELEMENTS_FILTRE, ElementFiltre } from "../lib/manifest/doctrine";
 import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";
@@ -503,7 +504,9 @@ function trierEtGrouperAvecVides(pieces: GearPiece[]): Array<{ slot: SlotArme | 
 }
 
 export default function SelecteurInventaire({ membership, db, onAjouterObjet, onObjetsCharges, cible, onEffacerCible, onOuvrirForge, onLireLore }: Props) {
-  const [objets, setObjets] = useState<GearPiece[] | null>(null);
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, la liste/état/erreur viennent du partage et « Charger » appelle partage.charger(). / EN: when not null, list/state/error come from the share and "Load" calls partage.charger().
+  const [objetsLocaux, setObjets] = useState<GearPiece[] | null>(null);
+  const objets = partage ? partage.objets : objetsLocaux;
   // FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - « Aller à » : à chaque demande, on ouvre le bloc s'il est replié puis on l'amène à l'écran. Petit délai pour que la page ait fini de se réorganiser (sections ouvertes) avant le défilement. / EN: open the block and scroll to it.
   const refBloc = useRef<HTMLDetailsElement>(null);
   // FR : ⚠️ AJOUT (12/10/2026, v0.4.2) - « TRANSFÉRER VERS » : un seul transfert à la fois (`transfertEnCours` = identifiant d'instance de l'objet), et un bandeau qui dit ce qui s'est passé (la ligne change de liste quand l'objet bouge : elle ne peut pas porter le message). Après l'opération, la liste affichée est mise à jour
@@ -517,7 +520,10 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
     setMessageTransfert(null);
     try {
       const r = await deplacerObjet(membership, piece, cible);
-      if (r.lieuFinal) setObjets((prec) => (prec ? prec.map((o) => (o.itemInstanceId === id ? { ...o, origine: r.lieuFinal, equipe: false } : o)) : prec));
+      if (r.lieuFinal) {
+        if (partage) partage.marquerPerime();   // ⚠️ CHANGÉ (15/12/2026, lot B, B3.4) : transfert réussi → relecture partagée (à la place de la mise à jour locale). / EN: successful transfer → shared re-read (instead of the local update).
+        else setObjets((prec) => (prec ? prec.map((o) => (o.itemInstanceId === id ? { ...o, origine: r.lieuFinal, equipe: false } : o)) : prec));
+      }
       setMessageTransfert({ ok: r.ok, texte: r.ok ? `✅ « ${piece.nom} » — ${r.message}` : `⚠️ « ${piece.nom} » — ${r.message}` });
     } catch (e) {
       setMessageTransfert({ ok: false, texte: e instanceof SessionExpiree ? "⚠️ Votre session Bungie a expiré : reconnectez-vous, puis réessayez. Rien n'a été déplacé." : `⚠️ « ${piece.nom} » — erreur inattendue : ${(e as Error).message}` });
@@ -549,8 +555,11 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
     armureSansDonneesStatsBrutes: number;
     armureAvecStatsBrutesTotal: number;
   } | null>(null);
-  const [enCours, setEnCours] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [enCoursLocal, setEnCours] = useState(false);
+  const [erreurLocal, setErreur] = useState<string | null>(null);
+  // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : en mode partagé, l'état et l'erreur viennent du fournisseur. / EN: in shared mode, state and error come from the provider.
+  const enCours = partage ? partage.etat === "en-cours" || partage.etat === "perime" : enCoursLocal;
+  const erreur = partage ? (partage.erreur ? (partage.erreur instanceof SessionExpiree ? "⚠️ Votre session Bungie a expiré : reconnectez-vous, puis réessayez." : String((partage.erreur as Error).message ?? partage.erreur)) : null) : erreurLocal;
 
   // FR : ⚠️ AJOUT (03/08/2026) - filtres + recherche limités au Coffre
   // (demande utilisateur : "800 objets dedans, c'est beaucoup"). La
@@ -598,6 +607,8 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
   const [filtreElementInv, setFiltreElementInv] = useState<"tous" | ElementFiltre>("tous");
 
   async function charger() {
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : avec fournisseur, le chargement passe par le partage (une seule lecture pour toutes les vues). / EN: with a provider, loading goes through the share (one read for all views).
+    if (partage) { await partage.charger(); return; }
     if (!membership || !db) return;
     setEnCours(true);
     setErreur(null);

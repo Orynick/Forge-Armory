@@ -32,6 +32,7 @@ import BoutonAction from "./BoutonAction";
 import { BoutonTiroir } from "./SelecteurVues";   // ⚠️ AJOUT (pack v19) : onglet vertical du tiroir en bouton charte (`selecteur.tiroir-loadouts`)   // ⚠️ AJOUT : boutons charte réutilisés — « Fermer » (✕ du tiroir), « Modifier » (carte), icône « Appliquer en jeu » (carte)
 // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1, revue #91) : commentaire remis sur sa ligne d'origine (il était collé sur l'import useConfirmation). / EN: comment restored to its original line.
 import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : relecture partagée après un équipement de loadout réussi. / EN: shared re-read after a successful loadout equip.
 import { urlVisuel } from "../lib/visuelsForge";
 // FR : ⚠️ AJOUT (01/12/2026, pack v20) puis CHANGÉ (01/12/2026, demande utilisateur + capture) - boutons-ICÔNES des CARTES
 // de load-out (décision : « icône seule », pas de plaque) : `icones.charger` / `icones.voir` / `icones.modifier` /
@@ -109,6 +110,7 @@ interface Props {
 /** FR : première lettre en majuscule. Les éléments sont stockés en minuscules ("abyssal") mais s'affichent capitalisés. / EN: capitalises the first letter. */
 export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, membership, personnages = [], db = null, auteur = null, build, buildAvecSimulation, mode = "tiroir", onApresCharger }: Props) {
   const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3/B3.4) : inventaire partagé. / EN: shared inventory.
   const [ouvert, setOuvert] = useState(false);
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - le tiroir se ferme par Échap SEULEMENT si aucune fenêtre modale (`[aria-modal="true"]`) n'est ouverte par-dessus (sinon c'est la fenêtre du dessus qui se ferme, via useDialogueClavier) ; à la fermeture par Échap, le focus revient au bouton d'onglet du tiroir. Pas de piège de focus : le tiroir n'est pas modal. / EN: the drawer closes on Escape ONLY when no modal window is on top; on Escape-close, focus returns to the drawer's tab button. No focus trap (the drawer is not modal).
   const refFermeParEchap = useRef(false);
@@ -335,6 +337,8 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       // signalés (l'appli doit toujours dire ce qu'elle a fait en plus).
       // EN: ⚠️ CHANGED - replacements on other characters are reported.
       const noteRemplacements = resultat.notes.length > 0 ? ` À noter : ${resultat.notes.join(" ; ")}.` : "";
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B3.4, revue #93) : dès qu’au moins UNE pièce a été équipée (succès partiel compris), l’inventaire a changé en jeu → UNE relecture de l’inventaire partagé ; rien si aucune. / EN: as soon as at least ONE piece was equipped (partial success included), the in-game inventory changed → ONE re-read of the shared inventory; nothing if none.
+      if (resultat.reussies > 0) partage?.marquerPerime();
       setMessage(
         (resultat.echecs.length === 0
           ? `✅ ${resultat.reussies} pièce(s) équipée(s) sur votre ${personnage.classe}.`

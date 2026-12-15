@@ -20,6 +20,7 @@ import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : « Équiper le bu
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : « Équiper » doré à équerres. / EN: gold corner button.
 // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1, revue #91) : commentaire « Équiper le build en jeu » remis sur l'import BoutonAction (sa ligne d'origine). / EN: comment restored to its original line.
 import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : relecture partagée après un équipement réussi. / EN: shared re-read after a successful equip.
 import { LIBELLES_CONTEXTE, ORDRE_CONTEXTES } from "./icones/BadgeContexte";
 import type { ContexteBuild } from "../lib/scoring/stats";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -149,6 +150,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
   const [personnageCible, setPersonnageCible] = useState<string>(personnages[0]?.characterId ?? "");
   const [enCours, setEnCours] = useState<string | null>(null);
   const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3/B3.4) : inventaire partagé. / EN: shared inventory.
   const [diagnosticObjet, setDiagnosticObjet] = useState<string | null>(null);   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace les window.alert du bouton de diagnostic (dev) par un <pre> sous le bouton.
   const VISUEL_EQUIPER = "actions.equiper-en-jeu" as const;   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : visuel livré (archive v26).
   // FR : ⚠️ AJOUT (26/08/2026) - contrôle l'affichage de la pop-up
@@ -249,6 +251,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       // EN: ⚠️ CHANGED - Manifest passed (automatic replacement), note shown.
       const note = await equiperObjet(membership, personnageCible, piece.itemInstanceId, piece.itemHash, db);
       setSucces(`"${piece.nom}" équipé avec succès.${note ? ` ${note}.` : ""}`);
+      partage?.marquerPerime();   // ⚠️ CHANGÉ (15/12/2026, lot B, B3.4, revue #93) : équipement réussi → UNE relecture de l'inventaire partagé (l'appel était pris DANS le gabarit de setSucces ; ligne dédiée). / EN: successful equip → ONE re-read of the shared inventory (the call was inside the setSucces template literal; dedicated line).
     } catch (e) {
       setErreur((e as Error).message);
     } finally {
@@ -346,6 +349,8 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
             resultat.echecs.map((e) => `${e.nom} — ${e.message}`).join(" ; ")
         );
       }
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B3.4, revue #93) : dès qu’au moins UNE pièce a été équipée (succès partiel compris), l’inventaire a changé en jeu → UNE relecture ; rien si aucune pièce équipée, ni après annulation. / EN: as soon as at least ONE piece was equipped (partial success included), the in-game inventory changed → ONE re-read; nothing if none equipped, nor after a cancel.
+      if (resultat.reussies > 0) partage?.marquerPerime();
       // FR : le rappel s'ouvre même en cas d'échec partiel : la doctrine
       // reste à configurer dans tous les cas.
       setRappelDoctrineOuvert(true);
