@@ -13,7 +13,7 @@ passages retirés ou condensés lors du nettoyage du 06/10/2026 dans
 `documentation/todo/ARCHIVE-TODO-2026-10-06.md`. Conception du scoring :
 section « Le scoring » de `NOTES-CONCEPTION.md`. Tests en cours :
 `A-TESTER-<version>.pdf` (le numéro de version de l'appli est dans le nom ;
-version courante : 0.7.0).
+version courante : 0.9.0).
 
 ---
 
@@ -85,6 +85,26 @@ doctrine, scoring des 5 piliers, partage et exports).
 ---
 
 ## 🟡 Important
+
+### 0. Chantier ergonomie — suite du lot A (0.9.0) : lots B et C
+
+Lot A livré en 0.9.0 (15/12/2026, DEVLOG). Le détail des lots B et C est sur le
+canevas « Forge Armory — audit ergonomique » (planche 6, Feuille de route) ; chaque
+lot aura sa spec avant tout code (Article VI).
+- 🟡 **Lot B** (0.10.0 visée) : panneau Résultat, barre « Prêt » et inventaire chargé
+  une seule fois, espace « Compte » (dont l'agencement du bloc Connexion), chargement
+  des données du jeu lancé seul dès la connexion réussie, étapes de chargement en
+  français simple.
+- 🟡 **Lot C** (0.11.0 visée) : recherche unique, optimiseur fusionné, Clarity dans
+  l'infobulle du perk (reprendre les PR #58 et #59, gardées en brouillon), présentation
+  au lancement, menu d'aide avec un champ « Chercher un mot ».
+- 🔵 **A-TESTER 0.9.0, cases restantes** : « Revenir au réel » (les −/+ des stats ne
+  bougent pas, effacement définitif au bout de 10 s) ; les 3 cases `.exe`, après le
+  tag `v0.9.0`.
+- 🔵 **Fermer la préversion Netlify** (GUIDE-MISE-EN-LIGNE §3.5, étapes 1 et 3) :
+  retirer `draft-ergonomie` des branch deploys et les valeurs « Branch » des
+  variables (accord d'Ory requis) ; garder ou supprimer l'application Bungie de
+  préversion.
 
 ### 1. Suites de l'audit externe du 26/09/2026
 
