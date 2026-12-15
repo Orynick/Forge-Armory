@@ -20,6 +20,7 @@ import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : « Équiper le bu
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : « Équiper » doré à équerres. / EN: gold corner button.
 // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1, revue #91) : commentaire « Équiper le build en jeu » remis sur l'import BoutonAction (sa ligne d'origine). / EN: comment restored to its original line.
 import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : relecture partagée après un équipement réussi. / EN: shared re-read after a successful equip.
 import { LIBELLES_CONTEXTE, ORDRE_CONTEXTES } from "./icones/BadgeContexte";
 import type { ContexteBuild } from "../lib/scoring/stats";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -149,6 +150,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
   const [personnageCible, setPersonnageCible] = useState<string>(personnages[0]?.characterId ?? "");
   const [enCours, setEnCours] = useState<string | null>(null);
   const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3/B3.4) : inventaire partagé. / EN: shared inventory.
   const [diagnosticObjet, setDiagnosticObjet] = useState<string | null>(null);   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace les window.alert du bouton de diagnostic (dev) par un <pre> sous le bouton.
   const VISUEL_EQUIPER = "actions.equiper-en-jeu" as const;   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : visuel livré (archive v26).
   // FR : ⚠️ AJOUT (26/08/2026) - contrôle l'affichage de la pop-up
@@ -248,7 +250,8 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       // automatique d'une arme équipée sur un autre personnage) et note affichée.
       // EN: ⚠️ CHANGED - Manifest passed (automatic replacement), note shown.
       const note = await equiperObjet(membership, personnageCible, piece.itemInstanceId, piece.itemHash, db);
-      setSucces(`"${piece.nom}" équipé avec succès.${note ? ` ${note}.` : ""}`);
+      setSucces(`"${piece.nom}" équipé avec succès.
+      partage?.marquerPerime();   // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : équipement réussi → UNE relecture de l'inventaire partagé. / EN: successful equip → ONE re-read of the shared inventory.${note ? ` ${note}.` : ""}`);
     } catch (e) {
       setErreur((e as Error).message);
     } finally {
@@ -339,6 +342,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
 
       if (resultat.echecs.length === 0) {
         setSucces(`${resultat.reussies} pièce(s) d'équipement équipée(s)${noteSecondePasse}.${noteRemplacements}`);
+        partage?.marquerPerime();   // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : build équipé SANS échec → UNE relecture. (échec partiel : rien) / EN: full equip success → ONE re-read. (partial failure: nothing)
       } else {
         setSucces(resultat.reussies > 0 ? `${resultat.reussies} pièce(s) équipée(s)${noteSecondePasse}.${noteRemplacements}` : null);
         setErreur(

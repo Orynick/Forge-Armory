@@ -42,6 +42,16 @@ import {
 } from "../lib/bungie/api";
 import RechercheManifest from "../components/RechercheManifest";
 import { creerGardeLancementAuto } from "../lib/manifest/download";   // ⚠️ AJOUT (15/12/2026, lot B, B2.1) : garde du lancement automatique du chargement des données du jeu. / EN: auto-launch guard for the game data load.
+import { InventairePartageProvider, useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.2) : inventaire partagé (lu une fois, relu après chaque action en jeu). / EN: shared inventory (read once, re-read after each in-game action).
+
+// FR : ⚠️ AJOUT (15/12/2026, lot B, B3.3) - relais interne au provider : alimente `setObjetsPossedes` depuis
+// `partage.objets` (et non plus depuis la remontée de SelecteurInventaire). / EN: relay inside the provider:
+// feeds `setObjetsPossedes` from `partage.objets` (no longer from SelecteurInventaire's callback).
+function RelaisInventaire({ onObjets }: { onObjets: (o: GearPiece[] | null) => void }) {
+  const partage = useInventairePartage();
+  useEffect(() => { onObjets(partage?.objets ?? null); }, [partage?.objets, onObjets]);
+  return null;
+}
 import SelecteurInventaire, { CibleInventaire } from "../components/SelecteurInventaire";
 import ResumeBuild from "../components/ResumeBuild";
 import { useConfirmation } from "../components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
@@ -525,6 +535,8 @@ export default function DashboardPage() {
 
   return (
     <PrerequisContext.Provider value={etatPrerequis}>
+    {/* ⚠️ AJOUT (15/12/2026, lot B, B3.2) : fournisseur d'inventaire partagé, À L'INTÉRIEUR du PrerequisContext.Provider. / EN: shared inventory provider, INSIDE the PrerequisContext.Provider. */}
+    <InventairePartageProvider membership={memberships[0] ?? null} db={db}>
     <div>
       {/* FR : ⚠️ CHANGÉ (01/10/2026, v0.3.0) - en-tête Forge Armory à l'essai
       (titre + sous-titre, logo aligné par mesure) : voir EnTeteApp.tsx. Ancien
@@ -739,11 +751,12 @@ export default function DashboardPage() {
       <div style={{ display: vue === "analyseur" ? "block" : "none" }}>
       <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} />   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
 
+      {/* ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : `onObjetsCharges` retiré — setObjetsPossedes est alimenté par partage.objets via RelaisInventaire. / EN: `onObjetsCharges` removed — setObjetsPossedes is fed from partage.objets via RelaisInventaire. */}
+      <RelaisInventaire onObjets={setObjetsPossedes} />
       <SelecteurInventaire
         membership={memberships[0] ?? null}
         db={db}
         onAjouterObjet={ajouterObjetAuBuild}
-        onObjetsCharges={setObjetsPossedes}
         cible={cibleInventaire}
         onEffacerCible={() => setCibleInventaire(null)}
         onOuvrirForge={ouvrirForge}   // ⚠️ AJOUT (14/10/2026, v0.4.9) : bouton « Forge » de la fenêtre Détails (Mon Inventaire et Coffre)
@@ -1033,6 +1046,7 @@ export default function DashboardPage() {
       {/* FR : ⚠️ AJOUT (06/10/2026) - réglage du MODE DIAGNOSTIC (aussi dans l'appli installée), discret, en pied de page : voir components/InterrupteurModeDiagnostic.tsx. EN: ⚠️ ADDED - diagnostic mode switch. */}
       <InterrupteurModeDiagnostic />
     </div>
+    </InventairePartageProvider>
     </PrerequisContext.Provider>
   );
 }

@@ -30,6 +30,8 @@ parcours-connexion
 parcours-enregistrer
 parcours-equiper
 parcours-perks
+# ⚠️ AJOUT (15/12/2026, lot B, B3.5) : parcours inventaire partagé (une seule lecture, relecture après écriture réussie). / EN: shared-inventory parcours.
+parcours-inventaire
 rappel-appli-pc
 resumebuild
 saisons

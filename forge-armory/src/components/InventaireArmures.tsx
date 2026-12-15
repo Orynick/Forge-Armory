@@ -7,6 +7,7 @@ import type { DestinyMembership } from "../lib/bungie/api";
 import type { GearPiece } from "../types/build";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
 import { SessionExpiree } from "../lib/bungie/oauth";
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : inventaire partagé si fournisseur présent. / EN: shared inventory when a provider is present.
 import { obtenirBonusSet } from "../lib/manifest/doctrine";
 import { normaliser } from "../lib/manifest/search";
 import { statsSimulees } from "../lib/forge/armure";
@@ -68,9 +69,13 @@ interface Props {
 // FR : ⚠️ RETIRÉ (30/10/2026) - la fenêtre de détails est devenue la fenêtre UNIQUE `FenetreDetailsPiece` ; ce style de bouton d'action ne sert plus ici. / EN: removed - the details window is now the shared one.
 
 export default function InventaireArmures({ db, membership, cible = null, onRetour, libelleRetour = "la vue d'origine", onLireLore, onAjouterAuBuild, idsDansBuild, prismatiqueDuBuild = false, classeDuBuild = null, vueOptimiseur = false, filtreSimuleesDemande, actif = false }: Props) {
-  const [pieces, setPieces] = useState<GearPiece[] | null>(null);
-  const [enCours, setEnCours] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, liste/état/erreur viennent du partage. / EN: when not null, list/state/error come from the share.
+  const [piecesLocales, setPieces] = useState<GearPiece[] | null>(null);
+  const [enCoursLocal, setEnCours] = useState(false);
+  const [erreurLocal, setErreur] = useState<string | null>(null);
+  const pieces = partage ? (partage.objets ? partage.objets.filter(estArmure) : null) : piecesLocales;
+  const enCours = partage ? partage.etat === "en-cours" || partage.etat === "perime" : enCoursLocal;
+  const erreur = partage ? (partage.erreur ? (partage.erreur instanceof SessionExpiree ? "Votre session Bungie a expiré : reconnectez-vous, puis réessayez." : String((partage.erreur as Error).message ?? partage.erreur)) : null) : erreurLocal;
   const [recherche, setRecherche] = useState("");
   const [classe, setClasse] = useState("toutes");
   const [emplacement, setEmplacement] = useState("tous");
@@ -97,6 +102,7 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
   const tentativeAuto = useRef(false);
   useEffect(() => { tentativeAuto.current = false; }, [membership]);   // reconnexion : on retente une fois
   useEffect(() => {
+    if (partage) return;   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : avec fournisseur, le chargement auto est géré par le provider (une seule lecture). / EN: with a provider, auto-load is handled by the provider (one read).
     if (actif && membership && db && pieces === null && !enCours && !tentativeAuto.current) {
       tentativeAuto.current = true;
       void charger();
@@ -104,6 +110,8 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
     // eslint-disable-next-line react-hooks/exhaustive-deps -- charger est stable (fonction du composant)
   }, [actif, membership, db, pieces, enCours]);
   async function charger() {
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : avec fournisseur, le chargement passe par le partage. / EN: with a provider, loading goes through the share.
+    if (partage) { await partage.charger(); return; }
     if (!membership || !db) return;
     setEnCours(true); setErreur(null);
     try {
@@ -116,6 +124,8 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
     }
   }
 
+  // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : après une écriture RÉUSSIE en jeu (« Appliquer en jeu ») : relecture via le partage (marquerPerime), sinon rechargement local. / EN: after a SUCCESSFUL in-game write: re-read via the share (marquerPerime), else local reload.
+  const apresEcritureReussie = () => { if (partage) partage.marquerPerime(); else void charger(); };
   const nbSim = (p: GearPiece) => (p.itemInstanceId ? nbColonnesSimulees(simulations, p.itemInstanceId, "armures") : 0);
   /** FR : nom de l'ensemble d'armure (Armor 3.0), lu une fois par armure. / EN: armor set name, read once per piece. */
   const ensembles = useMemo(() => {
@@ -249,7 +259,7 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
                   </div>
                   {/* FR : ⚠️ AJOUT (03/11/2026, mods-phase-2) puis ⚠️ DÉPLACÉ DANS LA CARTE (retour utilisateur du 03/11) - bouton « Appliquer en jeu » : UNIQUEMENT si la simulation diffère de l'état réel ; le clic ouvre l'écran de confirmation (rien n'est écrit avant), sans ouvrir la fenêtre Détails. / EN: "Apply in game" button INSIDE the card, only when the simulation differs from the real state. */}
                   <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} style={{ display: "flex" }}>
-                    <AppliquerEnJeu db={db} membership={membership} piece={p} compact onSucces={charger} />
+                    <AppliquerEnJeu db={db} membership={membership} piece={p} compact onSucces={apresEcritureReussie} />
                   </div>
                 </div>
               </li>
@@ -261,7 +271,7 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
       </div>
       {/* FR : ⚠️ CHANGÉ (30/10/2026) - la fenêtre est maintenant LA FENÊTRE UNIQUE `FenetreDetailsPiece` (même contenu, mêmes emplacements que dans Build Analyzer). / EN: the single shared details window. */}
       {ouverte && (
-        <FenetreDetailsPiece db={db} piece={ouverte} membership={membership} onAppliqueEnJeu={charger} onFermer={() => setOuverte(null)} onLireLore={onLireLore} onRetour={cible && onRetour ? onRetour : undefined} libelleRetour={libelleRetour} onAjouterAuBuild={onAjouterAuBuild} dejaDansBuild={!!(ouverte.itemInstanceId && idsDansBuild?.has(ouverte.itemInstanceId))} />
+        <FenetreDetailsPiece db={db} piece={ouverte} membership={membership} onAppliqueEnJeu={apresEcritureReussie} onFermer={() => setOuverte(null)} onLireLore={onLireLore} onRetour={cible && onRetour ? onRetour : undefined} libelleRetour={libelleRetour} onAjouterAuBuild={onAjouterAuBuild} dejaDansBuild={!!(ouverte.itemInstanceId && idsDansBuild?.has(ouverte.itemInstanceId))} />
       )}
     </div>
   );
