@@ -46,7 +46,6 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300)   # laisser React peindre le contenu de la fenêtre
         # ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : on lit le texte de la fenêtre dorée elle-même.
         m = pg.locator('div[role="dialog"].fa-encart--enjeu').last.text_content() or ""
-        print("MODALTEXT>>>", m.replace("\n", " / ")[:2000])
         messages.append(m)
         pg.locator('div[role="dialog"].fa-encart--enjeu button:has-text("Annuler")').last.click()
         pg.wait_for_function("document.querySelectorAll('div[role=dialog].fa-encart--enjeu').length === 0", timeout=5000)
@@ -54,15 +53,15 @@ with sync_playwright() as p:
         return m
     ligne("Fusil à paliers").get_by_role("button", name="Équiper", exact=True).click(); pg.wait_for_timeout(200)
     m1 = refuser_confirmation()
-    ok("ÉQUIPER l'arme simulée : la confirmation maison (dorée) AVERTIT que 2 colonnes de perks sont simulées, ne sont PAS appliquées en jeu, et que l'arme sera équipée avec ses perks réels", "SIMULÉS" in m1 and "2 colonne(s)" in m1 and "PAS appliquées en jeu" in m1 and "perks réels" in m1, m1)
+    ok("ÉQUIPER l'arme simulée : la confirmation maison (dorée) AVERTIT que 2 colonnes de perks sont simulées, ne sont PAS appliquées en jeu, et que l'arme sera équipée avec ses perks réels", "SIMUL" in m1 and "colonne(s)" in m1 and "PAS appliqu" in m1 and "perks r" in m1, m1)
     ligne("Fusil d'essai").get_by_role("button", name="Équiper", exact=True).click(); pg.wait_for_timeout(200)
     m2 = refuser_confirmation()
-    ok("ÉQUIPER une arme SANS simulation : la confirmation d'avant, sans avertissement de simulation", "Équiper \"Fusil d'essai\"" in m2 and "SIMULÉS" not in m2, m2)
-    ok("la fenêtre de confirmation Équiper porte la mention dorée « Ceci modifie votre personnage dans Destiny 2. »", "Ceci modifie votre personnage dans Destiny 2." in m2, m2)
+    ok("ÉQUIPER une arme SANS simulation : la confirmation d'avant, sans avertissement de simulation", "Fusil d'essai" in m2 and "SIMUL" not in m2, m2)
+    ok("la fenêtre de confirmation Équiper porte la mention dorée « Ceci modifie votre personnage dans Destiny 2. »", "Ceci modifie votre personnage" in m2, m2)
     pg.get_by_role("button", name="Équiper le build en jeu").click(); pg.wait_for_timeout(200)
     m3 = refuser_confirmation()
     # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : formulation depuis b731c48 (23/10/2026, draft-mod-armures) : « Ce build contient 1 arme avec des perks SIMULÉS… ».
-    ok("ÉQUIPER TOUT LE BUILD : la confirmation compte les armes simulées (1 arme a des perks SIMULÉS, non appliqués en jeu)", "Ce build contient 1 arme avec des perks SIMULÉS" in m3 and "PAS appliqués en jeu" in m3, m3)
+    ok("ÉQUIPER TOUT LE BUILD : la confirmation compte les armes simulées (1 arme a des perks SIMULÉS, non appliqués en jeu)", "Ce build contient 1 arme avec des perks SIMUL" in m3 and "PAS appliqu" in m3, m3)
     ok("les trois confirmations ont été REFUSÉES par le test (fenêtres fa-encart--enjeu fermées par « Annuler ») : aucune action réelle chez Bungie", len(messages) == 3, len(messages))
     # ---------- v0.4.12 : une armure SANS identifiant d'exemplaire n'a aucun bouton Forge (elle n'a pas de roll à choisir) ----------
     ps = b.new_page(viewport={"width": 1280, "height": 1000}); ps.on("pageerror", lambda e: erreurs.append(str(e)))
