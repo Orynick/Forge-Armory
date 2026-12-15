@@ -5,6 +5,8 @@ import { Database } from "sql.js";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { DestinyMembership } from "../lib/bungie/api";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : erreurs en codes FA-. / EN: errors as FA- codes.
+import { interpreterErreur, messageDeCode, type ErreurInterpretee } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : catalogue FA-. / EN: FA- catalogue.
 import { SessionExpiree } from "../lib/bungie/oauth";   // ⚠️ AJOUT (12/12/2026, A5) : message d'erreur inventaire (session expirée)
 import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : inventaire partagé si fournisseur présent. / EN: shared inventory when a provider is present.
 import { libelleColonne } from "../lib/manifest/colonnesArme";   // ⚠️ AJOUT (12/12/2026, A5) : numérotation des colonnes comme dans Détails
@@ -56,9 +58,14 @@ export default function Souhaits({ membership, db }: Props) {
   const [objetsLocaux, setObjets] = useState<GearPiece[] | null>(null);
   const [erreurInventaireLocal, setErreurInventaire] = useState<string | null>(null);   // ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, affichée en haut de la liste   // ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : renommé `erreurInventaireLocal` (état local, sans fournisseur). / EN: renamed (local state, no provider).
   const objets = partage ? partage.objets : objetsLocaux;
-  const erreurInventaire = partage ? (partage.erreur ? (partage.erreur instanceof SessionExpiree ? "Votre session Bungie a expiré : reconnectez-vous, puis rouvrez Souhaits." : "Impossible de lire votre inventaire : les pastilles « possédé » ne sont pas à jour.") : null) : erreurInventaireLocal;   // ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, affichée en haut de la liste
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : l'erreur d'inventaire est interprétée (catalogue FA-, contexte inventaire) et rendue par <MessageDefaut> ; le texte libre disparaît. / EN: the inventory error is interpreted (FA- catalogue) and rendered by <MessageDefaut>.
+  const erreurBrute = partage ? partage.erreur : (erreurInventaireLocal ? new Error(erreurInventaireLocal) : null);
+  const dInv = erreurBrute ? interpreterErreur(erreurBrute, "inventaire") : null;
+  const erreurInventaire = erreurBrute ? messageDeCode(dInv!.code) : null;   // ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, affichée en haut de la liste
   const [nbColonnes, setNbColonnes] = useState(3);   // FR : ⚠️f CHANGÉ (02/12/2026, décision de l’utilisateur à l’aperçu) : 3 colonnes. / EN: 3 columns (user decision).   // FR : 2 par défaut, 3 à tester (décision à l'aperçu, spéc §6.2). / EN: 2 by default, 3 to test.
   const [message, setMessage] = useState<string | null>(null);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : code FA- du message d'erreur (rendu par <MessageDefaut>). / EN: FA- code of the error message (rendered by <MessageDefaut>).
+  const [defautMessage, setDefautMessage] = useState<ErreurInterpretee | null>(null);
   // FR : AJOUT (02/12/2026, lot 3 partie 2, spec 6.3) - editeur des perks visees d'un souhait (un seul ouvert a la fois). / EN: one wish's perk editor open at a time.
   const [editionOuverte, setEditionOuverte] = useState<string | null>(null);
   /** FR : change une perk visee (colonne vers hash) ; hash absent : la colonne redevient sans souhait. / EN: set or clear one wished perk. */
@@ -200,7 +207,9 @@ export default function Souhaits({ membership, db }: Props) {
     evenement.target.value = "";
     if (!fichier) return;
     const resultat = importerSouhaits(await fichier.text());
-    setMessage(resultat.ok ? `✅ ${resultat.imports} souhait(s) importé(s).` : `⚠️ ${resultat.erreur}`);
+    // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : fichier invalide → FA-STO-03 ; succès inchangé. / EN: invalid file → FA-STO-03; success unchanged.
+    if (resultat.ok) { setMessage(`✅ ${resultat.imports} souhait(s) importé(s).`); setDefautMessage(null); }
+    else { setMessage(`⚠️ ${resultat.erreur}`); setDefautMessage({ code: "FA-STO-03", detail: resultat.erreur ?? "" }); }
   }
 
   return (
@@ -235,11 +244,20 @@ export default function Souhaits({ membership, db }: Props) {
           ⬆ Importer
           <input type="file" accept="application/json" onChange={importerFichier} style={{ display: "none" }} />
         </label>
-        {message && <span style={{ fontSize: "0.78rem", color: "#b7b3a8" }}>{message}</span>}
+        {message && defautMessage && (
+          // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : message d'erreur → <MessageDefaut>. / EN: error message → <MessageDefaut>.
+          <div style={{ margin: "0 0 0.6rem" }}><MessageDefaut code={defautMessage.code} detail={defautMessage.detail} /></div>
+        )}
+        {message && !defautMessage && <span style={{ fontSize: "0.78rem", color: "#b7b3a8" }}>{message}</span>}
       </div>
 
       {/* ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, visible en haut de la liste */}
-      {erreurInventaire && <p data-erreur-inventaire-souhaits="" style={{ color: "#e0c080", fontSize: "0.85rem" }}>⚠️ {erreurInventaire}</p>}
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : l'erreur d'inventaire des Souhaits → <MessageDefaut> (contexte inventaire ; FA-CNX-01 si session expirée). / EN: wishes inventory error → <MessageDefaut> (inventaire context). */}
+      {erreurInventaire && dInv && (
+        <div data-erreur-inventaire-souhaits="">
+          <MessageDefaut code={dInv.code} detail={dInv.detail} />
+        </div>
+      )}
 
       {souhaits.length === 0 && (
         <p style={{ fontSize: "0.85rem", color: "#b7b3a8" }}>

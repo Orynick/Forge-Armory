@@ -27,7 +27,8 @@ with sync_playwright() as p:
     pg = ouvrir({"etat": {"fr": "perime", "en": "absent"}}); pg.wait_for_timeout(100)
     ok("pendant la vérification : le bouton affiche « Vérification des données du jeu… » et est grisé", "Vérification des données du jeu" in bouton(pg).inner_text() and bouton(pg).is_disabled(), bouton(pg).inner_text())   # ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : nouveau texte. / EN: new text.
     pg.wait_for_selector("[data-maj-auto-manifest]", timeout=5000); texte = message(pg).inner_text()
-    ok("FRANÇAIS PÉRIMÉ : l'appli ANNONCE la mise à jour automatique (🔄) en nommant le français seul, sans clic de l'utilisateur", "🔄" in texte and "français" in texte and "anglais" not in texte, texte)
+    # ⚠️ CHANGÉ (15/12/2026, lot B, B7 + demande d'Ory) : l'annonce « en cours » est le message exact FA-MAN-05 (plus de 🔄, plus de mot « Manifest »).
+    ok("FRANÇAIS PÉRIMÉ : l'appli ANNONCE la mise à jour automatique (🔄) en nommant le français seul, sans clic de l'utilisateur", "Bungie a publié une mise à jour des données : téléchargement en cours." in texte and "Manifest" not in texte and "français" in texte and "anglais" not in texte, texte)
     attendre_fin(pg); pg.wait_for_function("document.querySelector('[data-maj-auto-manifest]').innerText.includes('✅')")
     ok("seul le français est téléchargé (l'anglais, jamais téléchargé, ne l'est PAS : « uniquement dans ce cas »), il est chargé, et l'annonce passe à « ✅ mis à jour automatiquement »", appels(pg) == ["fr"] and "FR chargé" in titre(pg) and "FR + EN" not in titre(pg) and "✅" in message(pg).inner_text() and pg.evaluate("window.__charges") == 1, [appels(pg), titre(pg)])
     ok("le bouton manuel a disparu une fois le Manifest chargé", pg.get_by_role("button", name=re.compile("Charger le Manifest")).count() == 0); pg.close()

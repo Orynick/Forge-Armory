@@ -1,6 +1,8 @@
 // FR : ⚠️ AJOUT (03/11/2026, chantier mods-phase-2, retour utilisateur : « le bouton devrait apparaître dans la carte ainsi que dans la pop-up Détails, peu importe d'où elle est ouverte ») - COMPOSANT PARTAGÉ « Appliquer en jeu » : le bouton (visible uniquement si la simulation d'armure diffère de l'état réel) et l'écran de confirmation avec progression, UN plug par appel, ARRÊT au premier refus (message exact de Bungie), relance des prises restantes uniquement, puis effacement de la simulation. Utilisé par la carte d'armure de la Forge (InventaireArmures) ET par la fenêtre Détails unique (FenetreDetailsPiece). ⚠️ CHANGÉ (03/11/2026, décision utilisateur : ordre 3 → 1 → 2) : VARIANTE B — le composant couvre AUSSI les perks d'ARMES (colonnes non masquées du Manifest, simulation du bloc « armes », plug visé = « effectif »). ⚠️ CORRECTIF du 03/11 (retour utilisateur en jeu) : le corps de requête utilise `itemId` (l'endpoint GRATUIT attend `itemId`, pas `itemInstanceId` — cf. DIM ; l'ancien champ provoquait ErrorCode 1663 « This action can only be done in-game »).
 // EN: shared "Apply in game" component: button + confirmation screen with per-socket progress; used by both the Forge armor card and the shared details window. Variant A: armor only. Request body uses `itemId` (not `itemInstanceId`).
 import { useMemo, useState } from "react";
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : refus Bungie en FA-JEU-03. / EN: Bungie refusal as FA-JEU-03.
+import type { ErreurInterpretee } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : type FA-. / EN: FA- type.
 import type { Database } from "sql.js";
 import type { DestinyMembership } from "../lib/bungie/api";
 import type { GearPiece } from "../types/build";
@@ -29,7 +31,7 @@ interface Props {
 
 export default function AppliquerEnJeu({ db, membership, piece, compact = false, onSucces }: Props) {
   const simulations = useSimulations();
-  const [appli, setAppli] = useState<{ ecarts: EcartSocket[]; etats: Array<"enAttente" | "enCours" | "reussi" | "echoue">; libelles: Record<number, { actuel: string; vise: string }>; message: string | null; echec: boolean; termine: boolean } | null>(null);
+  const [appli, setAppli] = useState<{ ecarts: EcartSocket[]; etats: Array<"enAttente" | "enCours" | "reussi" | "echoue">; libelles: Record<number, { actuel: string; vise: string }>; message: string | null; echec: boolean; termine: boolean; defaut?: ErreurInterpretee | null } | null>(null);
 
   // FR : les écarts applicables de CETTE pièce : une prise MODIFIABLE dont le choix simulé diffère du plug équipé. Vide (bouton absent) sans écart, sans exemplaire possédé, sans Manifest, sans connexion, ou pour une ARME (variante A). / EN: this piece's applicable differences; empty (no button) without any.
   const estArme = SLOTS_ARME.includes(piece.slot as string);
@@ -114,7 +116,7 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
       // FR : ARRÊT au premier échec : les prises suivantes restent « en attente », le message EXACT de Bungie est affiché avec un conseil, rien n'est annulé. / EN: stop on first failure; remaining sockets stay pending.
       etats[i] = "echoue";
       const conseil = r.statutHttp === 401 || r.statutHttp === 403 ? " (problème d'autorisation : reconnectez-vous)" : r.errorCode ? " (refus du jeu : ce plug n'est peut-être pas autorisé sur cette prise, ou l'action exige d'être en espace social / en orbite / hors ligne)" : " (réseau ou serveur Bungie : réessayez)";
-      setAppli({ ...appli, etats: [...etats], message: `Prise ${appli.ecarts[i].socketIndex} refusée par Bungie — HTTP ${r.statutHttp}${r.errorCode !== undefined ? `, ErrorCode ${r.errorCode}` : ""}${r.errorStatus ? ` (${r.errorStatus})` : ""} : ${r.message}${conseil}. Les prises restantes n'ont PAS été écrites.`, echec: true, termine: true });
+      setAppli({ ...appli, etats: [...etats], message: `Prise ${appli.ecarts[i].socketIndex} refusée par Bungie — HTTP ${r.statutHttp}${r.errorCode !== undefined ? `, ErrorCode ${r.errorCode}` : ""}${r.errorStatus ? ` (${r.errorStatus})` : ""} : ${r.message}${conseil}. Les prises restantes n'ont PAS été écrites.`, echec: true, termine: true, defaut: { code: "FA-JEU-03", detail: `[${r.errorCode ?? "?"}/${r.errorStatus ?? "?"}] ${r.message}`, valeurs: { raison: r.message ?? "" } } });   // ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : + defaut FA-JEU-03 (raison = Message de Bungie). / EN: + FA-JEU-03 defaut.
       return;
     }
     // FR : SUCCÈS COMPLET : la simulation est effacée (l'état réel vient d'être écrit), puis l'appelant recharge ce qu'il faut. / EN: full success: clear the simulation, then let the caller reload.
@@ -152,7 +154,13 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
               </li>
             ))}
           </ul>
-          {appli.message && <p role="alert" data-message-en-jeu="" style={{ fontSize: "0.78rem", color: appli.echec ? "#e0a080" : "#a0d080", margin: "0 0 0.6rem", whiteSpace: "pre-wrap" }}>{appli.message}</p>}
+          {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : échec avec code FA- → <MessageDefaut> (détail technique replié). / EN: failure with an FA- code → <MessageDefaut>. */}
+          {appli.message && appli.echec && appli.defaut && (
+            <div role="alert" data-message-en-jeu="" style={{ margin: "0 0 0.6rem" }}>
+              <MessageDefaut code={appli.defaut.code} detail={appli.defaut.detail} valeurs={appli.defaut.valeurs} />
+            </div>
+          )}
+          {appli.message && !(appli.echec && appli.defaut) && <p role="alert" data-message-en-jeu="" style={{ fontSize: "0.78rem", color: appli.echec ? "#e0a080" : "#a0d080", margin: "0 0 0.6rem", whiteSpace: "pre-wrap" }}>{appli.message}</p>}
         </Modale>
       )}
     </>

@@ -67,7 +67,8 @@ import PanneauLoadouts from "../components/PanneauLoadouts";
 import SelecteurArtefact from "../components/SelecteurArtefact";
 import BlocPartage from "../components/BlocPartage";
 import EnTeteApp from "../components/EnTeteApp";
-import BarrePret from "../components/BarrePret";   // ⚠️ AJOUT (15/12/2026, lot B, B4.1) : barre « Prêt » (remplace le bloc Connexion, B4.3). / EN: "Ready" bar (replaces the Connection block).
+import BarrePret from "../components/BarrePret";
+import MessageDefaut from "../components/MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : bannière de session expirée en FA-CNX-01. / EN: expiry banner as FA-CNX-01.   // ⚠️ AJOUT (15/12/2026, lot B, B4.1) : barre « Prêt » (remplace le bloc Connexion, B4.3). / EN: "Ready" bar (replaces the Connection block).
 import { PrerequisContext, ETAT_PREREQUIS_PAR_DEFAUT, type EtatManifest, type EtatPrerequis } from "../components/MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : contexte des prérequis (boutons d'action)
 import BadgeVersionJeu from "../components/BadgeVersionJeu";
 import FenetreChangelog from "../components/FenetreChangelog";   // FR : AJOUT (04/12/2026, TODO §33) - fenêtre Changelog (bouton en bas de page).
@@ -600,21 +601,11 @@ export default function DashboardPage() {
       />
       {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : la bannière de session expirée et l'outil dev « ⏳ Simuler l'expiration (dev) » sont RESTAURÉS à l'identique de draft-ergonomie (edec349, lignes copiées telles quelles), rendus JUSTE SOUS <BarrePret> — la spec B4.3 ne les citait PAS dans les retraits. B7 les remplacera par le message FA-CNX-01. / EN: the expiry banner and the dev tool are RESTORED verbatim from draft-ergonomie, rendered JUST BELOW <BarrePret> — spec B4.3 did not list them among the removals; B7 will replace them with the FA-CNX-01 message. */}
 
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : la bannière de session expirée (restaurée en revue #94) devient FA-CNX-01 (<MessageDefaut>, catalogue planche 10), action « Se reconnecter » → lancerConnexion. L'outil dev « ⏳ Simuler l'expiration (dev) » est GARDÉ tel quel. / EN: the expiry banner (restored in review #94) becomes FA-CNX-01 (<MessageDefaut>), action "Se reconnecter" → lancerConnexion. The dev tool is kept as is. */}
       {sessionExpiree && (
-        <p
-          style={{
-            background: "#2a2418",
-            border: "1px solid #6b5a2a",
-            borderRadius: 6,
-            padding: "0.5rem 0.7rem",
-            fontSize: "0.85rem",
-            margin: "0 0 0.5rem",
-          }}
-        >
-          ⏳ <strong>Votre session Bungie a expiré.</strong> C'est normal : elle dure environ une heure, et
-          cette application ne peut pas la prolonger toute seule. Cliquez sur « Connexion Bungie.net » pour
-          reprendre — vos builds enregistrés ne sont pas affectés.
-        </p>
+        <div style={{ margin: "0 0 0.5rem" }}>
+          <MessageDefaut code="FA-CNX-01" detail="SessionExpiree (détection au démarrage ou en cours d'usage)" actions={{ "Se reconnecter": lancerConnexion }} />
+        </div>
       )}
 
       {connecte && (
