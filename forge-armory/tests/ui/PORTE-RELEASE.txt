@@ -5,6 +5,8 @@
 # Décision d'Ory du 12/12/2026 (option A, spec ergonomie lot A, A0.4 bis).
 badge-verbe-simule
 connexion-boutons
+# ⚠️ AJOUT (15/12/2026, lot B, B0.6) : confirmation maison (fenêtre à équerres) rejoint la porte de release
+confirmation
 detail-popup
 # ⚠️ AJOUT (12/12/2026, lot A) : A8 (clavier/Échap) rejoint la porte de release
 dialogue-clavier

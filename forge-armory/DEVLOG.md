@@ -1,5 +1,9 @@
 # DEVLOG — Forge Armory
 
+## 15/12/2026 — ERGONOMIE LOT B, sous-lot B0 : composants de la charte (branche draft-ergo-b0-charte)
+
+Spec `SPEC-ERGONOMIE-LOT-B-2026-12-15.md` (validée par Ory le 15/12/2026, version visée 0.10.0). B0 livre les briques visuelles de la charte : `src/styles/charte.css` (boutons/pastilles/encarts à équerres, contenu exact de la planche 19), `BoutonEquerre`, `PastilleEtat`, `ConfirmationProvider`/`useConfirmation` (remplace `window.confirm`), `Modale` devient un encart à équerres (titre en capitales + filet, bouton « Fermer » dessiné — API inchangée sinon, `dialogue-clavier` reste vert sans modification), `App.tsx` enveloppe le rendu de `ConfirmationProvider`. Tests : `charte.test.tsx` (11/11) et `confirmation.py` + `entree-confirmation.tsx` (ajouté à PORTE-RELEASE.txt). Vérifs locales : tsc 0, 79/79 suites (1555/1555), build OK.
+
 ## 15/12/2026 — VISUELS : archive `forge-armory-app-assets-v26` intégrée (préparation du lot B)
 
 **Demande d'Ory (15/12/2026)** : visuels du lot B d'ergonomie (spec `SPEC-ERGONOMIE-LOT-B-2026-12-15.md`, §5.1). Archive v25 reçue puis corrigée en **v26** : « Équiper en jeu » redessiné en doré (losange doré plein, coche cyan, validé par Ory), et famille `classes` ajoutée au type `ForgeFamille` du catalogue généré (la v25 ne compilait pas : TS2322).
