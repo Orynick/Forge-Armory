@@ -40,7 +40,11 @@ try:
                 q.wait_for_timeout(500)
         if not confirmation_vue:
             ok("ENREGISTRER : pas de doctrine incomplète dans ce parcours (pas de confirmation, comme avant)", True)
-        q.wait_for_function("document.querySelectorAll('div[role=\"dialog\"]').length === 0", timeout=8000)
+        try:
+            q.wait_for_function("document.querySelectorAll('div[role=\"dialog\"]').length === 0", timeout=8000)
+        except Exception:
+            print('DEBUG_DIALOGS:', q.evaluate("[...document.querySelectorAll('div[role=dialog]')].map(d => d.className + ' | ' + (d.textContent||'').slice(0,150))"))
+            raise
         ok("ENREGISTRER : le build « Parcours Test » est enregistré (fenêtre fermée)", True)
         # ---------- rechargement : le loadout est retrouvé dans l'onglet Load-outs ----------
         q.goto(url); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(400)
