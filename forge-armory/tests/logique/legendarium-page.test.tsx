@@ -452,5 +452,31 @@ ok("page complète : aucun résidu de l'ancien panneau « en construction »",
     zoneCouvSansInv.slice(iNavBas, iNavBas + 200));
 }
 
+// --- ⚠️ AJOUT (16/12/2026, lot B, B10) : barre « Résultat i / N » + surlignage dans la page lue ---
+// EN: result bar + highlighting in the read page.
+{
+  const pageLue = page("lore:8003", "Le Voyageur", "Le voyageur erre; l'ombre du gardien passe.");
+  const livreLue = livre("legendes", "Tomes de Légendes", [pageLue]);
+  const ctx = { index: 1, total: 3, onPrecedent: () => {}, onSuivant: () => {}, onRetourResultats: () => {}, onEffacerRecherche: () => {} };
+  const html = renderToStaticMarkup(
+    <ZoneLecture section="legendes" livre={livreLue} page={pageLue} idPrecedente={null} idSuivante={null} onOuvrirPage={() => {}} motCle="voyageur" respecterCasse={false} contexteResultat={ctx} />
+  );
+  ok("B10 : barre « Résultat 2 / 3 pour « voyageur » » présente (data-barre-resultat + compteur)", html.includes('data-barre-resultat=""') && html.includes("Résultat 2 / 3 pour « voyageur »"), texte(html).match(/Résultat 2 \/ 3[^»]*»/)?.[0]);
+  ok("B10 : 4 BoutonEquerre (fa-eq) dans la barre : Précédent / Suivant / Retour aux résultats / Effacer la recherche", (html.match(/fa-eq/g) ?? []).length >= 4 && html.includes("Précédent") && html.includes("Suivant") && html.includes("Retour aux résultats") && html.includes("Effacer la recherche"));
+  ok("B10 : <mark class=\"fa-surlignage\"> présent sur le mot cherché (titre « Voyageur » + texte « voyageur »)", (html.match(/<mark class="fa-surlignage">/g) ?? []).length === 2 && html.includes('<mark class="fa-surlignage">Voyageur</mark>') && html.includes('<mark class="fa-surlignage">voyageur</mark>'), (html.match(/<mark[^>]*>[^<]*<\/mark>/g) ?? []).join(" | "));
+  const htmlExclu = renderToStaticMarkup(
+    <ZoneLecture section="legendes" livre={livreLue} page={pageLue} idPrecedente={null} idSuivante={null} onOuvrirPage={() => {}} motCle="voyageur -ombre" respecterCasse={false} contexteResultat={ctx} />
+  );
+  ok("B10 : terme exclu « -ombre » JAMAIS surligné (seuls « Voyageur »/« voyageur » le sont)", (htmlExclu.match(/<mark class="fa-surlignage">/g) ?? []).length === 2 && !htmlExclu.includes('<mark class="fa-surlignage">ombre</mark>') && !htmlExclu.includes('<mark class="fa-surlignage">Ombre</mark>') && !htmlExclu.includes('<mark class="fa-surlignage">ombre du gardien</mark>'), (htmlExclu.match(/<mark[^>]*>[^<]*<\/mark>/g) ?? []).join(" | "));
+  const htmlBouts = renderToStaticMarkup(
+    <ZoneLecture section="legendes" livre={livreLue} page={pageLue} idPrecedente={null} idSuivante={null} onOuvrirPage={() => {}} motCle="voyageur" respecterCasse={false} contexteResultat={{ ...ctx, index: 0 }} />
+  );
+  ok("B10 : 1er résultat → « Précédent » désactivé avec raisonDesactive « Premier résultat »", /data-resultat-precedent=""[^>]*disabled/.test(htmlBouts) && htmlBouts.includes("Premier résultat"), htmlBouts.match(/data-resultat-precedent[^>]*/)?.[0]);
+  const htmlSansRecherche = renderToStaticMarkup(
+    <ZoneLecture section="legendes" livre={livreLue} page={pageLue} idPrecedente={null} idSuivante={null} onOuvrirPage={() => {}} />
+  );
+  ok("B10 : sans recherche (motCle vide/absent) : aucun <mark>, aucune barre résultat, rendu identique à avant", !htmlSansRecherche.includes("fa-surlignage") && !htmlSansRecherche.includes("data-barre-resultat"));
+}
+
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
