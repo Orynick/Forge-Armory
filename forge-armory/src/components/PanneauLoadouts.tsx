@@ -32,6 +32,8 @@ import BoutonAction from "./BoutonAction";
 import { BoutonTiroir } from "./SelecteurVues";   // ⚠️ AJOUT (pack v19) : onglet vertical du tiroir en bouton charte (`selecteur.tiroir-loadouts`)   // ⚠️ AJOUT : boutons charte réutilisés — « Fermer » (✕ du tiroir), « Modifier » (carte), icône « Appliquer en jeu » (carte)
 // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1, revue #91) : commentaire remis sur sa ligne d'origine (il était collé sur l'import useConfirmation). / EN: comment restored to its original line.
 import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : messages d'erreur en codes FA-. / EN: error messages as FA- codes.
+import { interpreterErreur, type ContexteErreur, type ErreurInterpretee } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : catalogue FA-. / EN: FA- catalogue.
 import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : relecture partagée après un équipement de loadout réussi. / EN: shared re-read after a successful loadout equip.
 import { urlVisuel } from "../lib/visuelsForge";
 // FR : ⚠️ AJOUT (01/12/2026, pack v20) puis CHANGÉ (01/12/2026, demande utilisateur + capture) - boutons-ICÔNES des CARTES
@@ -203,6 +205,8 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
   }
 
   const [message, setMessage] = useState<string | null>(null);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : code FA- du message d'erreur (rendu par <MessageDefaut>). / EN: FA- code of the error message (rendered by <MessageDefaut>).
+  const [defautMessage, setDefautMessage] = useState<ErreurInterpretee | null>(null);
 
   useEffect(() => {
     setLoadouts(listerLoadouts());
@@ -252,12 +256,16 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
     if (index >= 0) rafraichir(placerLoadout(id, index), `« ${loadouts.find((x) => x.id === id)?.nom ?? "Loadout"} » déplacé.`);
   }
 
-  function rafraichir(resultat: { ok: boolean; erreur?: string }, messageSucces: string) {
+  function rafraichir(resultat: { ok: boolean; erreur?: string }, messageSucces: string, contexte: ContexteErreur = "equiper") {
     if (resultat.ok) {
       setLoadouts(listerLoadouts());
       setMessage(messageSucces);
+      setDefautMessage(null);
     } else {
+      // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : message d'erreur → code FA- (catalogue) + <MessageDefaut>. / EN: error message → FA- code + <MessageDefaut>.
+      const d = interpreterErreur(new Error(resultat.erreur ?? "échec"), contexte);
       setMessage(`⚠️ ${resultat.erreur}`);
+      setDefautMessage(d);
     }
   }
 
@@ -324,6 +332,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
 
     setEquipementEnCours(l.id);
     setMessage(null);
+    setDefautMessage(null);   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : reset avec le message. / EN: reset with the message.
     try {
       // FR : même mécanisme que "Mon Build" : seconde passe sur les conflits
       // d'unicité d'exotique, et mention explicite que la doctrine ne suit pas.
@@ -339,6 +348,15 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       const noteRemplacements = resultat.notes.length > 0 ? ` À noter : ${resultat.notes.join(" ; ")}.` : "";
       // ⚠️ CHANGÉ (15/12/2026, lot B, B3.4, revue #93) : dès qu’au moins UNE pièce a été équipée (succès partiel compris), l’inventaire a changé en jeu → UNE relecture de l’inventaire partagé ; rien si aucune. / EN: as soon as at least ONE piece was equipped (partial success included), the in-game inventory changed → ONE re-read of the shared inventory; nothing if none.
       if (resultat.reussies > 0) partage?.marquerPerime();
+      // FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : succès partiel → FA-JEU-01 ({N}/{M}) ; échec total → FA-JEU-03 (1er refus Bungie). / EN: partial success → FA-JEU-01; total failure → FA-JEU-03.
+      if (resultat.echecs.length > 0) {
+        if (resultat.reussies > 0) {
+          const total = resultat.reussies + resultat.echecs.length;
+          setDefautMessage({ code: "FA-JEU-01", detail: resultat.echecs.map((e) => `${e.nom} — ${e.message}`).join(" ; "), valeurs: { N: String(resultat.reussies), M: String(total) } });
+        } else {
+          setDefautMessage(interpreterErreur(new Error(resultat.echecs[0]?.message ?? "échec"), "equiper"));
+        }
+      } else setDefautMessage(null);
       setMessage(
         (resultat.echecs.length === 0
           ? `✅ ${resultat.reussies} pièce(s) équipée(s) sur votre ${personnage.classe}.`
@@ -354,6 +372,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       // Erreur globale (token, réseau, etc.) : ne pas laisser le bouton
       // bloqué indéfiniment si l'appel échoue avant le résultat par pièce.
       setMessage(`⚠️ Équipement impossible : ${(e as Error).message}`);
+      setDefautMessage(interpreterErreur(e, "equiper"));   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : code FA-. / EN: FA- code.
     } finally {
       setEquipementEnCours(null);
     }
@@ -395,7 +414,9 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
     if (!fichier) return;
     const texte = await fichier.text();
     const resultat = importerLoadouts(texte);
-    rafraichir(resultat, `${resultat.nombre} loadout(s) importé(s).`);
+    // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : fichier invalide → FA-STO-03. / EN: invalid file → FA-STO-03.
+    if (!resultat.ok) { setMessage(`⚠️ ${resultat.erreur}`); setDefautMessage({ code: "FA-STO-03", detail: resultat.erreur ?? "" }); }
+    else rafraichir(resultat, `${resultat.nombre} loadout(s) importé(s).`);
     evenement.target.value = "";
   }
 
@@ -483,7 +504,11 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       est déterminé par la classe du build, ou choisi dans une fenêtre si besoin.
       EN: ⚠️ REMOVED - the global "Equip on:" menu. */}
 
-      {message && (
+      {message && defautMessage && message.startsWith("⚠️") && (
+        // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : message d'erreur → <MessageDefaut>. / EN: error message → <MessageDefaut>.
+        <div style={{ margin: "0 0 0.6rem" }}><MessageDefaut code={defautMessage.code} detail={defautMessage.detail} valeurs={defautMessage.valeurs} /></div>
+      )}
+      {message && !(defautMessage && message.startsWith("⚠️")) && (
         <p style={{ fontSize: "0.75rem", color: message.startsWith("⚠️") ? "#e08080" : "#7fd88f", margin: "0 0 0.6rem" }}>
           {message}
         </p>

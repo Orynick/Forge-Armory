@@ -7,6 +7,8 @@ import PastilleEtat from "./charte/PastilleEtat";
 import RappelAppliPC from "./RappelAppliPC";
 import { useInventairePartage, type EtatInventaire } from "../lib/inventairePartage";
 import type { EtatManifest } from "./MessagePrerequis";
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : erreurs du détail en codes FA-. / EN: detail errors as FA- codes.
+import { interpreterErreur } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : catalogue FA-. / EN: FA- catalogue.
 
 export interface PropsBarrePret {
   connecte: boolean;
@@ -176,7 +178,8 @@ export default function BarrePret(props: PropsBarrePret): ReactElement {
               {enCours
                 ? <PastilleEtat etat="en-cours">Lecture du compte…</PastilleEtat>
                 : <PastilleEtat etat="pret">{nomBungie ?? "Compte"} · connecté</PastilleEtat>}
-              {erreurTest && <span style={{ marginLeft: "0.5rem", color: "#e08080", fontSize: "0.85rem" }}>⚠️ {erreurTest}</span>}
+              {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : erreur de compte → <MessageDefaut> (contexte connexion). / EN: account error → <MessageDefaut> (connexion context). */}
+              {erreurTest && <MessageDefaut code={interpreterErreur(new Error(erreurTest), "connexion").code} detail={interpreterErreur(new Error(erreurTest), "connexion").detail} />}
             </td>
           </tr>
           <tr>
@@ -186,6 +189,8 @@ export default function BarrePret(props: PropsBarrePret): ReactElement {
               {etatManifest.etat === "en-cours" && <PastilleEtat etat="en-cours">Données du jeu · {etape ?? "…"}</PastilleEtat>}
               {etatManifest.etat === "pret" && <PastilleEtat etat="pret">Données du jeu prêtes</PastilleEtat>}
               {etatManifest.etat === "erreur" && <PastilleEtat etat="erreur">Données du jeu : échec</PastilleEtat>}
+              {/* FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : l'erreur brute du chargement des données du jeu → <MessageDefaut> (contexte manifest) ; l'état « absent » garde son paragraphe exact de B4. / EN: raw game-data error → <MessageDefaut> (manifest context); the "absent" state keeps its exact B4 paragraph. */}
+              {etatManifest.etat === "erreur" && etatManifest.erreur && (() => { const d = interpreterErreur(new Error(etatManifest.erreur), "manifest"); return <MessageDefaut code={d.code} detail={d.detail} valeurs={d.valeurs} />; })()}
               {etatManifest.etat === "en-cours" && etapesPassees.length > 0 && (
                 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.2, revue #94) : plus de puce devant la coche — listStyle "none" et paddingLeft 0, on n'affiche que « ✓ … ». / EN: no bullet before the checkmark anymore — only « ✓ … ».
                 <ul style={{ margin: "0.25rem 0 0", paddingLeft: 0, listStyle: "none" }} data-etapes-passees="">
@@ -196,7 +201,11 @@ export default function BarrePret(props: PropsBarrePret): ReactElement {
           </tr>
           <tr>
             <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600, verticalAlign: "top" }}>Inventaire</th>
-            <td style={{ verticalAlign: "top" }}>{partage ? pastilleInventaire(partage.etat, partage.chargeA) : <PastilleEtat etat="attente">Inventaire en attente</PastilleEtat>}</td>
+            <td style={{ verticalAlign: "top" }}>
+              {partage ? pastilleInventaire(partage.etat, partage.chargeA) : <PastilleEtat etat="attente">Inventaire en attente</PastilleEtat>}
+              {/* FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : erreur brute de l'inventaire partagé → <MessageDefaut> (contexte inventaire), action « Actualiser l'inventaire » → partage.charger(). / EN: raw shared-inventory error → <MessageDefaut> (inventaire context), action "Actualiser l'inventaire" → partage.charger(). */}
+              {partage?.etat === "erreur" && partage.erreur != null && (() => { const d = interpreterErreur(partage.erreur, "inventaire"); return <MessageDefaut code={d.code} detail={d.detail} valeurs={d.valeurs} actions={{ "Actualiser l'inventaire": () => { void partage.charger(); } }} />; })()}
+            </td>
           </tr>
           <tr>
             <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600, verticalAlign: "top" }}>Collections</th>

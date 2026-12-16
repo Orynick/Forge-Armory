@@ -27,10 +27,10 @@ try:
         barre_bouton = q.locator('[data-barre-pret] button[aria-label="Connexion à Bungie"]')
         ok("DÉCONNECTÉ : la barre « Prêt » (toutes vues) affiche le bouton charte « Connexion à Bungie » (B4.1)", barre_bouton.count() == 1 and barre_bouton.first.is_visible(), q.locator('[data-barre-pret]').inner_text()[:150])
         # FR : ⚠️ AJOUT (15/12/2026, lot B, B4.3, revue #94) : session expirée simulée (`?deconnecte=1`) -> la bannière restaurée apparaît JUSTE SOUS la barre « Prêt », en même temps que le bouton « Connexion à Bungie ».
-        banniere = q.locator('p', has_text="Votre session Bungie a expiré")
+        banniere = q.locator('[role="alert"][data-code-defaut="FA-CNX-01"]')   # ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : la bannière d'expiration est un <MessageDefaut> FA-CNX-01 (plus un <p>). / EN: the expiry banner is now a FA-CNX-01 <MessageDefaut>.
         banniere_visible = banniere.count() == 1 and banniere.first.is_visible()
         sous_la_barre = banniere_visible and banniere.first.bounding_box()["y"] > q.locator("[data-barre-pret]").bounding_box()["y"]
-        ok("DÉCONNECTÉ : la bannière « ⏳ Votre session Bungie a expiré… » restaurée (revue #94) apparaît JUSTE SOUS la barre « Prêt » (B4.3)", sous_la_barre and barre_bouton.count() == 1, q.locator("body").inner_text()[:300])
+        ok("DÉCONNECTÉ : la bannière FA-CNX-01 « Votre session Bungie a expiré. » (revue #94, B7.3) apparaît JUSTE SOUS la barre « Prêt » avec l'action « Se reconnecter »", sous_la_barre and barre_bouton.count() == 1, q.locator("body").inner_text()[:300])
         # ---------- connexion simulée (jeton factice) : l'inventaire se charge tout seul ----------
         q.evaluate("window.__bungie.sessionExpiree = false")
         q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=connexion")

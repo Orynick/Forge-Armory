@@ -21,6 +21,8 @@ import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/202
 // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1, revue #91) : commentaire « Équiper le build en jeu » remis sur l'import BoutonAction (sa ligne d'origine). / EN: comment restored to its original line.
 import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.
 import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : relecture partagée après un équipement réussi. / EN: shared re-read after a successful equip.
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : erreur d'équipement en code FA-. / EN: equip error as FA- code.
+import { interpreterErreur, type ErreurInterpretee } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : catalogue FA-. / EN: FA- catalogue.
 import { LIBELLES_CONTEXTE, ORDRE_CONTEXTES } from "./icones/BadgeContexte";
 import type { ContexteBuild } from "../lib/scoring/stats";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -158,6 +160,8 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
   // de cohérence avec PanneauLoadouts).
   const [rappelDoctrineOuvert, setRappelDoctrineOuvert] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : code FA- de l'erreur d'équipement (rendu par <MessageDefaut>). / EN: FA- code of the equip error (rendered by <MessageDefaut>).
+  const [defautErreur, setDefautErreur] = useState<ErreurInterpretee | null>(null);
   const [succes, setSucces] = useState<string | null>(null);
   // FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - état ouvert/fermé du panneau
   // « Recommandation » d'archétype (affiché sous les stats, uniquement si simulation).
@@ -244,6 +248,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
 
     setEnCours(piece.itemInstanceId);
     setErreur(null);
+    setDefautErreur(null);   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : reset du code FA- avec le message. / EN: reset the FA- code with the message.
     setSucces(null);
     try {
       // FR : ⚠️ CHANGÉ (01/10/2026) - Manifest transmis (remplacement
@@ -253,7 +258,10 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       setSucces(`"${piece.nom}" équipé avec succès.${note ? ` ${note}.` : ""}`);
       partage?.marquerPerime();   // ⚠️ CHANGÉ (15/12/2026, lot B, B3.4, revue #93) : équipement réussi → UNE relecture de l'inventaire partagé (l'appel était pris DANS le gabarit de setSucces ; ligne dédiée). / EN: successful equip → ONE re-read of the shared inventory (the call was inside the setSucces template literal; dedicated line).
     } catch (e) {
+      // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : refus Bungie → FA-JEU-03 (raison = Message de Bungie) via le catalogue. / EN: Bungie refusal → FA-JEU-03 via the catalogue.
+      const d = interpreterErreur(e, "equiper");
       setErreur((e as Error).message);
+      setDefautErreur(d);
     } finally {
       setEnCours(null);
     }
@@ -325,6 +333,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
 
     setEnCours("__tout__");
     setErreur(null);
+    setDefautErreur(null);   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : reset du code FA- avec le message. / EN: reset the FA- code with the message.
     setSucces(null);
     try {
       const resultat = await equiperPlusieursObjets(
@@ -344,6 +353,14 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
         setSucces(`${resultat.reussies} pièce(s) d'équipement équipée(s)${noteSecondePasse}.${noteRemplacements}`);
       } else {
         setSucces(resultat.reussies > 0 ? `${resultat.reussies} pièce(s) équipée(s)${noteSecondePasse}.${noteRemplacements}` : null);
+        // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : succès PARTIEL → FA-JEU-01 ({N} équipées sur {M}) avec action « Voir le détail » ; échec total → FA-JEU-03 (raison = 1er message de refus Bungie). / EN: PARTIAL success → FA-JEU-01 ({N} equipped out of {M}) with action "Voir le détail"; total failure → FA-JEU-03.
+        if (resultat.reussies > 0) {
+          const total = resultat.reussies + resultat.echecs.length;
+          setDefautErreur({ code: "FA-JEU-01", detail: resultat.echecs.map((e) => `${e.nom} — ${e.message}`).join(" ; "), valeurs: { N: String(resultat.reussies), M: String(total) } });
+        } else {
+          const d = interpreterErreur(new Error(resultat.echecs[0]?.message ?? "échec"), "equiper");
+          setDefautErreur(d);
+        }
         setErreur(
           `Échec sur ${resultat.echecs.length} pièce(s) : ` +
             resultat.echecs.map((e) => `${e.nom} — ${e.message}`).join(" ; ")
@@ -355,7 +372,9 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       // reste à configurer dans tous les cas.
       setRappelDoctrineOuvert(true);
     } catch (e) {
+      const d = interpreterErreur(e, "equiper");
       setErreur(`Équipement impossible : ${(e as Error).message}`);
+      setDefautErreur(d);
     } finally {
       setEnCours(null);
     }
@@ -678,7 +697,11 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
         )}
       </div>
 
-      {erreur && <p style={{ color: "#e08080" }}>⚠️ {erreur}</p>}
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : l'erreur d'équipement est un <MessageDefaut> (code FA- du catalogue) ; « Voir le détail » ouvre le rappel de doctrine (ouvert de toute façon en cas de succès partiel). / EN: the equip error is a <MessageDefaut> (FA- code); "Voir le détail" opens the doctrine reminder. */}
+      {erreur && defautErreur && (
+        <MessageDefaut code={defautErreur.code} detail={defautErreur.detail} valeurs={defautErreur.valeurs} actions={defautErreur.code === "FA-JEU-01" ? { "Voir le détail": () => setRappelDoctrineOuvert(true) } : undefined} />
+      )}
+      {erreur && !defautErreur && <p style={{ color: "#e08080" }}>⚠️ {erreur}</p>}
       {succes && <p style={{ color: "#7fd88f" }}>✅ {succes}</p>}
 
       <div style={{ display: "flex", gap: "2rem", flexWrap: "wrap" }}>

@@ -1,4 +1,6 @@
 import { DIAGNOSTICS_ACTIFS } from "../lib/diagnosticsArchives";
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97) : bandeau FA-MAN-05 en <MessageDefaut>. / EN: FA-MAN-05 banner as <MessageDefaut>.
+import { messageDeCode } from "../lib/codesDefaut";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97). / EN: added.
 // FR : Champ de recherche dans le Manifest - trouve un objet precis par nom,
 // ou tout ce qui contient un mot (nom, description, perks, aspects,
 // fragments, perks d'artefact...). Charge les Manifests a la demande
@@ -506,9 +508,16 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
 
       {/* FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - annonce, réussite ou échec de la mise à jour AUTOMATIQUE d'un Manifest périmé. / EN: ⚠️ ADDED */}
       {messageMiseAJourAuto && (
+        messageMiseAJourAuto.startsWith(messageDeCode("FA-MAN-05")) ? (
+          // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B7, revue #97, demande d'Ory) : le bandeau « en cours » est un <MessageDefaut code="FA-MAN-05"> (role="status") ; la précision de langue/taille va dans `detail`, pas dans le message. / EN: the in-progress banner is a FA-MAN-05 <MessageDefaut>; language/size go into `detail`.
+          <div data-maj-auto-manifest="">
+            <MessageDefaut code="FA-MAN-05" detail={messageMiseAJourAuto} />
+          </div>
+        ) : (
         <p role="status" data-maj-auto-manifest="" style={{ fontSize: "0.8rem", color: "#b7b3a8", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem" }}>
           {messageMiseAJourAuto}
         </p>
+        )
       )}
 
       {!dbFr && (

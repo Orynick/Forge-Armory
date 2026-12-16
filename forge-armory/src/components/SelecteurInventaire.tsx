@@ -61,6 +61,8 @@ import MenuDerouantIcone from "./MenuDerouantIcone";
 import BoutonTransfert from "./BoutonTransfert";   // ⚠️ AJOUT (12/10/2026, v0.4.2) : « Transférer vers »
 import { deplacerObjet, Lieu } from "../lib/bungie/deplacer";
 import { SessionExpiree } from "../lib/bungie/oauth";
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : bandeau d'échec en code FA-. / EN: FA- failure banner.
+import { interpreterErreur, messageDeCode, type ErreurInterpretee } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : catalogue FA-. / EN: FA- catalogue.
 import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : inventaire partagé quand un fournisseur est présent. / EN: shared inventory when a provider is present.
 import IconeElement from "./icones/IconeElement";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : filtre d'élément
 import { obtenirElementFiltre, obtenirIconeElementDoctrine, obtenirIconeCinetique, ELEMENTS_FILTRE, ElementFiltre } from "../lib/manifest/doctrine";
@@ -512,7 +514,8 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
   // FR : ⚠️ AJOUT (12/10/2026, v0.4.2) - « TRANSFÉRER VERS » : un seul transfert à la fois (`transfertEnCours` = identifiant d'instance de l'objet), et un bandeau qui dit ce qui s'est passé (la ligne change de liste quand l'objet bouge : elle ne peut pas porter le message). Après l'opération, la liste affichée est mise à jour
   // d'après le lieu RÉEL rendu par `deplacerObjet` (succès, ou échec à la seconde étape : l'objet est alors au Coffre) ; sans lieu rendu (échec à la première étape), rien ne change à l'écran. Un objet équipé n'est jamais déplacé (règle de l'utilisateur). / EN: ⚠️ ADDED - "Transfer to": one at a time, a result banner, list updated from the REAL final location.
   const [transfertEnCours, setTransfertEnCours] = useState<string | null>(null);
-  const [messageTransfert, setMessageTransfert] = useState<{ ok: boolean; texte: string } | null>(null);
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : le bandeau d'échec porte un code FA- (`defaut`) rendu par <MessageDefaut>. / EN: the failure banner carries an FA- code (`defaut`) rendered by <MessageDefaut>.
+  const [messageTransfert, setMessageTransfert] = useState<{ ok: boolean; texte: string; defaut?: ErreurInterpretee } | null>(null);
   async function transferer(piece: GearPiece, cible: Lieu): Promise<void> {
     if (!membership || !piece.itemInstanceId || transfertEnCours) return;
     const id = piece.itemInstanceId;
@@ -524,9 +527,11 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
         if (partage) partage.marquerPerime();   // ⚠️ CHANGÉ (15/12/2026, lot B, B3.4) : transfert réussi → relecture partagée (à la place de la mise à jour locale). / EN: successful transfer → shared re-read (instead of the local update).
         else setObjets((prec) => (prec ? prec.map((o) => (o.itemInstanceId === id ? { ...o, origine: r.lieuFinal, equipe: false } : o)) : prec));
       }
-      setMessageTransfert({ ok: r.ok, texte: r.ok ? `✅ « ${piece.nom} » — ${r.message}` : `⚠️ « ${piece.nom} » — ${r.message}` });
+      setMessageTransfert({ ok: r.ok, texte: r.ok ? `✅ « ${piece.nom} » — ${r.message}` : `⚠️ « ${piece.nom} » — ${r.message}`, defaut: r.ok ? undefined : r.defaut });
     } catch (e) {
-      setMessageTransfert({ ok: false, texte: e instanceof SessionExpiree ? "⚠️ Votre session Bungie a expiré : reconnectez-vous, puis réessayez. Rien n'a été déplacé." : `⚠️ « ${piece.nom} » — erreur inattendue : ${(e as Error).message}` });
+      // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : session expirée → FA-CNX-01 ; autre erreur → catalogue FA- (contexte transfert). / EN: expired session → FA-CNX-01; other error → FA- catalogue (transfert context).
+      const d = e instanceof SessionExpiree ? { code: "FA-CNX-01" as const, detail: (e as Error).message } : interpreterErreur(e, "transfert");
+      setMessageTransfert({ ok: false, texte: `⚠️ « ${piece.nom} » — ${messageDeCode(d.code, d.valeurs)}`, defaut: d });
     } finally {
       setTransfertEnCours(null);
     }
@@ -873,10 +878,18 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
 
       {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.2) - résultat du dernier transfert (réussite ou échec), avec un bouton pour le fermer. / EN: ⚠️ ADDED - last transfer result banner. */}
       {messageTransfert && (
+        messageTransfert.defaut && !messageTransfert.ok ? (
+          // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : échec de transfert → <MessageDefaut> (catalogue FA-) + bouton fermer. / EN: transfer failure → <MessageDefaut> (FA- catalogue) + close button.
+          <div role="status" data-bandeau-transfert="" style={{ margin: "0 0 0.6rem" }}>
+            <MessageDefaut code={messageTransfert.defaut.code} detail={messageTransfert.defaut.detail} valeurs={messageTransfert.defaut.valeurs} />
+            <button onClick={() => setMessageTransfert(null)} style={{ fontSize: "0.75rem", marginTop: "0.3rem" }}>✕ Fermer</button>
+          </div>
+        ) : (
         <p role="status" data-bandeau-transfert="" style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", padding: "0.4rem 0.6rem", border: `1px solid ${messageTransfert.ok ? "#4a9e5c" : "#c08040"}`, borderRadius: 6, color: "#e8e6df" }}>
           {messageTransfert.texte}{" "}
           <button onClick={() => setMessageTransfert(null)} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" }}>✕ Fermer</button>
         </p>
+        )
       )}
 
       {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - bandeau « Aller à » : dit sur quoi l'inventaire est filtré, combien d'exemplaires (personnages + coffre) existent, et permet de retirer le filtre. Sans inventaire chargé, on explique quoi faire. / EN: "Go to" banner. */}

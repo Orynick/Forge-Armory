@@ -5,6 +5,7 @@
 // EN: common page of the 5 interface parcours, parameterized by URL.
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";   // ⚠️ AJOUT (15/12/2026, ergonomie lot B, B6.1) : DashboardPage lit la vue dans le chemin (useLocation/useNavigate) — il faut un routeur autour, même en page de test. / EN: DashboardPage reads the view from the path (useLocation/useNavigate) — it needs a router around it, even in a test page.
+import "../../src/styles/charte.css";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97) : la page charge la charte (build.mjs l'embarque alors dans le HTML) — captures avec encarts à équerres. / EN: the page loads the charter (inlined by build.mjs).
 import DashboardPage from "../../src/pages/DashboardPage";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1) : les parcours passent par la confirmation maison (plus de window.confirm). / EN: parcours go through the in-app confirmation.   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : comme dans App.tsx — DashboardPage consomme lui-même useBlocRepliable, le provider doit l'englober.
