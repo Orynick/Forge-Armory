@@ -34,7 +34,7 @@ function BarreProgression({ accomplis, total }: { accomplis: number; total: numb
       <span data-barre-piste="" style={{ display: "block", width: "100%", height: "5px", background: "#2a2e38", borderRadius: 3, overflow: "hidden" }}>
         <span style={{ display: "block", height: "100%", width: `${pct}%`, background: ratio >= 1 ? "#7fd88f" : "#c8a24a" }} />
       </span>
-      <span data-pourcentage-texte="" style={{ display: "block", fontSize: "0.75rem", color: "#b7b3a8", textAlign: "center", marginTop: "0.15rem" }}>
+      <span data-pourcentage-texte="" style={{ display: "block", fontSize: "0.75rem", color: "var(--fa-texte-2)", textAlign: "center", marginTop: "0.15rem" }}>
         {pct} %
       </span>
     </span>
@@ -51,7 +51,7 @@ function LigneTriomphe({ t }: { t: TriompheSceau }) {
       {t.icone && <img src={t.icone} alt="" width={24} height={24} style={{ borderRadius: 3, flexShrink: 0, filter: t.accompli ? "none" : "grayscale(1)" }} />}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", gap: "0.5rem", alignItems: "baseline", flexWrap: "wrap" }}>
-          <strong style={{ fontSize: "0.85rem", color: t.accompli ? "#e8e6df" : "#b7b3a8" }}>
+          <strong style={{ fontSize: "0.85rem", color: t.accompli ? "var(--fa-texte)" : "var(--fa-texte-2)" }}>
             {t.accompli ? "✅ " : "⬜ "}{t.nom}
           </strong>
           {t.score !== undefined && <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{formaterNombre(t.score)} pts</span>}
@@ -76,7 +76,7 @@ function BlocSceau({ sceau }: { sceau: Sceau }) {
         aria-expanded={ouvert}
         title={ouvert ? "Replier les triomphes" : "Déplier les triomphes"}
         onClick={() => setOuvert((v) => !v)}
-        style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: complet ? "#7fd88f" : "#e8e6df", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.35rem", background: "none", border: "none", cursor: "pointer", padding: "0.5rem", textAlign: "center", width: "100%", aspectRatio: "1 / 1", overflow: "hidden", boxSizing: "border-box" , minHeight: "1.5rem"}}
+        style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: complet ? "#7fd88f" : "var(--fa-texte)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.35rem", background: "none", border: "none", cursor: "pointer", padding: "0.5rem", textAlign: "center", width: "100%", aspectRatio: "1 / 1", overflow: "hidden", boxSizing: "border-box" , minHeight: "1.5rem"}}
       >
         {sceau.icone && <img src={sceau.icone} alt="" width={32} height={32} style={{ borderRadius: 4, flexShrink: 0 }} />}
         <span style={{ lineHeight: 1.25, maxWidth: "100%", overflow: "hidden" }}>
@@ -116,16 +116,16 @@ export default function VueAccomplissements({ profil, db }: Props) {
           Accomplissements
         </span>
       </h3>
-      <p style={{ fontSize: "0.8rem", color: "#b7b3a8", margin: "0 0 0.75rem" }}>
+      <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)", margin: "0 0 0.75rem" }}>
         Vos Triomphes de compte, par sceau.
       </p>
 
       {/* FR : ⚠️ AJOUT (23/10/2026, TODO n°23) - COMPTEUR GLOBAL en tête : « X / Y triomphes obtenus · score total ». Le score est la somme des points (`completionInfo.ScoreValue`) des triomphes OBTENUS ; « non disponible » s'il est inconnu (jamais estimé). / EN: global counter on top: "X / Y triumphs earned · total score". The score sums the EARNED triumphs' points; "non disponible" when unknown (never guessed). */}
       {sceaux.length > 0 && (
-        <p data-compteur-global="" style={{ fontSize: "0.85rem", color: "#b7b3a8", margin: "0 0 0.75rem" }}>
-          <strong style={{ color: "#e8e6df" }}>{formaterNombre(compteurs.obtenus)} / {formaterNombre(compteurs.total)}</strong> triomphes obtenus
+        <p data-compteur-global="" style={{ fontSize: "0.85rem", color: "var(--fa-texte-2)", margin: "0 0 0.75rem" }}>
+          <strong style={{ color: "var(--fa-texte)" }}>{formaterNombre(compteurs.obtenus)} / {formaterNombre(compteurs.total)}</strong> triomphes obtenus
           {" · "}
-          score total : <strong style={{ color: "#e8e6df" }}>{compteurs.score !== undefined ? formaterNombre(compteurs.score) : "non disponible"}</strong>
+          score total : <strong style={{ color: "var(--fa-texte)" }}>{compteurs.score !== undefined ? formaterNombre(compteurs.score) : "non disponible"}</strong>
         </p>
       )}
 

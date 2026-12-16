@@ -179,7 +179,7 @@ export default function VueCarriere({ membership, profil }: Props) {
     <div className="pilier-carte" role="region" aria-label="Carrière">
       <h3>
         <span>Carrière</span>
-        {membership && <span style={{ fontWeight: "normal", color: "#b7b3a8" }}>{membership.displayName}</span>}
+        {membership && <span style={{ fontWeight: "normal", color: "var(--fa-texte-2)" }}>{membership.displayName}</span>}
       </h3>
 
       {!membership && <MessagePrerequis compteManquant quoi="afficher les statistiques de votre compte" />}   {/* ⚠️ CHANGÉ (12/12/2026, A3.4) */}
@@ -245,8 +245,8 @@ function Section({ titre, children }: { titre: string; children: React.ReactNode
 function Ligne({ libelle, valeur, icone }: { libelle: string; valeur: string; icone?: React.ReactNode }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }}>
-      <span style={{ color: "#b7b3a8", display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>{icone}{libelle}</span>
-      <span style={{ color: "#e8e6df", textAlign: "right" }}>{valeur}</span>
+      <span style={{ color: "var(--fa-texte-2)", display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>{icone}{libelle}</span>
+      <span style={{ color: "var(--fa-texte)", textAlign: "right" }}>{valeur}</span>
     </div>
   );
 }

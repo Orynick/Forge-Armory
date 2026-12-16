@@ -24,8 +24,8 @@ const resultat = (section: ResultatRechercheLore["section"], livreCible: LivreLo
 
 // --- Bandeau (zone 1, spécification §4) ---
 const bandeau = renderToStaticMarkup(<BandeauLegendarium motCle="" onChangerMotCle={() => {}} dbPresent={true} nbResultats={0} respecterCasse={false} onChangerRespecterCasse={() => {}} />);
-ok("bandeau : titre « Legendarium » + champ de recherche accessible (aria-label) + indicateur de cache chargé",
-  bandeau.includes("Legendarium") && bandeau.includes('aria-label="Rechercher dans le Lore"') && bandeau.includes("Manifest chargé"), bandeau.slice(0, 300));
+ok("bandeau : titre « Legendarium » + champ de recherche accessible (aria-label) + indicateur « Données du jeu chargées » (décision d'Ory 16/12, ex-« Manifest chargé »)",
+  bandeau.includes("Legendarium") && bandeau.includes('aria-label="Rechercher dans le Lore"') && bandeau.includes("Données du jeu chargées"), bandeau.slice(0, 300));
 const bandeauSansDb = renderToStaticMarkup(<BandeauLegendarium motCle="" onChangerMotCle={() => {}} dbPresent={false} nbResultats={0} respecterCasse={false} onChangerRespecterCasse={() => {}} />);
 ok("bandeau : sans Manifest, l'indicateur le dit (et le champ de recherche reste accessible)",
   bandeauSansDb.includes("Manifest pas encore chargé") && bandeauSansDb.includes('aria-label="Rechercher dans le Lore"'));
@@ -462,7 +462,7 @@ ok("page complète : aucun résidu de l'ancien panneau « en construction »",
     <ZoneLecture section="legendes" livre={livreLue} page={pageLue} idPrecedente={null} idSuivante={null} onOuvrirPage={() => {}} motCle="voyageur" respecterCasse={false} contexteResultat={ctx} />
   );
   ok("B10 : barre « Résultat 2 / 3 pour « voyageur » » présente (data-barre-resultat + compteur)", html.includes('data-barre-resultat=""') && html.includes("Résultat 2 / 3 pour « voyageur »"), texte(html).match(/Résultat 2 \/ 3[^»]*»/)?.[0]);
-  ok("B10 : 4 BoutonEquerre (fa-eq) dans la barre : Précédent / Suivant / Retour aux résultats / Effacer la recherche", (html.match(/fa-eq/g) ?? []).length >= 4 && html.includes("Précédent") && html.includes("Suivant") && html.includes("Retour aux résultats") && html.includes("Effacer la recherche"));
+  ok("B10 (revu B11, décision d'Ory 16/12) : 4 BoutonEquerre (fa-eq) dans la barre : Résultat précédent / Résultat suivant / Retour aux résultats / Effacer la recherche", (html.match(/fa-eq/g) ?? []).length >= 4 && html.includes("Résultat précédent") && html.includes("Résultat suivant") && html.includes("Retour aux résultats") && html.includes("Effacer la recherche"));
   ok("B10 : <mark class=\"fa-surlignage\"> présent sur le mot cherché (titre « Voyageur » + texte « voyageur »)", (html.match(/<mark class="fa-surlignage">/g) ?? []).length === 2 && html.includes('<mark class="fa-surlignage">Voyageur</mark>') && html.includes('<mark class="fa-surlignage">voyageur</mark>'), (html.match(/<mark[^>]*>[^<]*<\/mark>/g) ?? []).join(" | "));
   const htmlExclu = renderToStaticMarkup(
     <ZoneLecture section="legendes" livre={livreLue} page={pageLue} idPrecedente={null} idSuivante={null} onOuvrirPage={() => {}} motCle="voyageur -ombre" respecterCasse={false} contexteResultat={ctx} />
@@ -471,11 +471,34 @@ ok("page complète : aucun résidu de l'ancien panneau « en construction »",
   const htmlBouts = renderToStaticMarkup(
     <ZoneLecture section="legendes" livre={livreLue} page={pageLue} idPrecedente={null} idSuivante={null} onOuvrirPage={() => {}} motCle="voyageur" respecterCasse={false} contexteResultat={{ ...ctx, index: 0 }} />
   );
-  ok("B10 : 1er résultat → « Précédent » désactivé avec raisonDesactive « Premier résultat »", /data-resultat-precedent=""[^>]*disabled/.test(htmlBouts) && htmlBouts.includes("Premier résultat"), htmlBouts.match(/data-resultat-precedent[^>]*/)?.[0]);
+  ok("B10 (revu B11) : 1er résultat → « Résultat précédent » désactivé avec raisonDesactive « Premier résultat »", /data-resultat-precedent=""[^>]*disabled/.test(htmlBouts) && htmlBouts.includes("Premier résultat"), htmlBouts.match(/data-resultat-precedent[^>]*/)?.[0]);
   const htmlSansRecherche = renderToStaticMarkup(
     <ZoneLecture section="legendes" livre={livreLue} page={pageLue} idPrecedente={null} idSuivante={null} onOuvrirPage={() => {}} />
   );
   ok("B10 : sans recherche (motCle vide/absent) : aucun <mark>, aucune barre résultat, rendu identique à avant", !htmlSansRecherche.includes("fa-surlignage") && !htmlSansRecherche.includes("data-barre-resultat"));
+}
+
+// --- ⚠️ AJOUT (16/12/2026, lot B, B11-legendarium-compte) : décision d'Ory 16/12 (renommage barre « Résultat i / N ») + boutons de lecture en BoutonEquerre ---
+// EN: Ory's 16/12 decision (rename of the result bar) + reading buttons as BoutonEquerre.
+{
+  const pageLue = page("lore:8003", "Le Voyageur", "Le voyageur erre; l'ombre du gardien passe.");
+  const livreLue = livre("legendes", "Tomes de Légendes", [pageLue]);
+  const ctx = { index: 1, total: 3, onPrecedent: () => {}, onSuivant: () => {}, onRetourResultats: () => {}, onEffacerRecherche: () => {} };
+  const html = renderToStaticMarkup(
+    <ZoneLecture section="legendes" livre={livreLue} page={pageLue} idPrecedente={null} idSuivante="lore:8004" onOuvrirPage={() => {}} motCle="voyageur" respecterCasse={false} contexteResultat={ctx}
+      provenance={{ itemHash: 6001, nomObjet: "Izanagi — Burden", origine: "analyseur" }} onRetourObjet={() => {}} avecExport={true} />
+  );
+  ok("B11 (décision d'Ory 16/12) : la barre de résultat porte « Résultat précédent » / « Résultat suivant », et la navigation de PAGE garde « ← Précédent » / « Suivant → » (2 barres)",
+    html.includes("Résultat précédent") && html.includes("Résultat suivant") && (html.match(/← Précédent/g) ?? []).length === 2 && (html.match(/Suivant →/g) ?? []).length === 2,
+    { precedent: (html.match(/← Précédent/g) ?? []).length, suivant: (html.match(/Suivant →/g) ?? []).length });
+  const balises = [...html.matchAll(/<button[^>]*>/g)].map((m) => m[0]);
+  const avec = (attr: string) => balises.filter((t) => t.includes(attr));
+  ok("B11 : data-nav-precedente / data-nav-suivante (x2 barres) / data-retour-objet / data-export-image sont des BoutonEquerre (classe fa-eq)",
+    avec('data-nav-precedente=""').length === 2 && avec('data-nav-suivante=""').length === 2 && avec('data-retour-objet=""').length === 1 && avec('data-export-image=""').length === 1
+    && [...avec('data-nav-precedente=""'), ...avec('data-nav-suivante=""'), ...avec('data-retour-objet=""'), ...avec('data-export-image=""')].every((t) => t.includes("fa-eq")),
+    balises.filter((t) => /data-(nav-|retour-objet|export-image)/.test(t)).map((t) => t.slice(0, 120)));
+  ok("B11 : « ← Précédent » / « Suivant → » gardent leur disabled (1ère page : Précédent désactivé, Suivant actif)",
+    /data-nav-precedente=""[^>]*disabled/.test(html) && !/data-nav-suivante=""[^>]*disabled/.test(html));
 }
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);

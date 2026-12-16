@@ -52,7 +52,7 @@ export function BandeauLegendarium({ motCle, onChangerMotCle, dbPresent, nbResul
       </div>
       {dbPresent ? (
         <p style={{ margin: "0.4rem 0 0.6rem", fontSize: "0.8rem", color: "#7fd88f" }}>
-          ✅ Manifest chargé : le Legendarium aura tout ce qu'il lui faut.
+          ✅ Données du jeu chargées : le Legendarium aura tout ce qu'il lui faut.
         </p>
       ) : (
         // ⚠️ CHANGÉ (12/12/2026, A3.4) : « ⚠️ Manifest pas encore chargé. Chargez-le… » → message de prérequis AVEC bouton « Charger les données du jeu ».
@@ -472,7 +472,6 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
   };
 }) {
   const ere = PALETTE[ereDeSection(section)];
-  const styleBoutonNav: React.CSSProperties = { background: "none", border: `1px solid ${ere.bordure}`, borderRadius: "4px", color: ere.couleurTitre, cursor: "pointer", padding: "0.3rem 0.8rem", fontSize: "0.85rem" };
   // FR : ⚠️ AJOUT (16/12/2026, lot B, B10) - rendu du texte avec surlignage des termes positifs
   // (fonction pure `segmentsSurlignes` : correspondance caractère par caractère, le texte d'origine
   // n'est JAMAIS modifié). / EN: text rendering with positive-term highlighting (pure function,
@@ -506,8 +505,8 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
       style={{ backgroundColor: ere.fondPage, border: `1px solid ${ere.bordure}`, boxShadow: ere.lueur ?? "none", borderRadius: "6px", padding: "1rem 1.2rem" }}
     >
       {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B10) - page lue DEPUIS un résultat : barre au-dessus de
-      la zone de lecture — « Résultat {i} / {N} pour « {motCle} » » + BoutonEquerre « Précédent » /
-      « Suivant » (désactivés aux bouts avec raisonDesactive « Premier résultat » / « Dernier résultat »),
+      la zone de lecture — « Résultat {i} / {N} pour « {motCle} » » + BoutonEquerre « Résultat précédent » /
+      « Résultat suivant » (désactivés aux bouts avec raisonDesactive « Premier résultat » / « Dernier résultat »),
       « Retour aux résultats » (réaffiche la liste, même recherche) et « Effacer la recherche »
       (vide motCle ; la page en cours reste ouverte). / EN: ⚠️ ADDED - page read FROM a result: bar
       above the reading zone with the counter and the four charter buttons. */}
@@ -516,8 +515,8 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
           <span data-compteur-resultat="" style={{ fontSize: "0.85rem", color: ere.couleurCorps }}>
             Résultat {contexteResultat.index + 1} / {contexteResultat.total} pour « {(motCle ?? "").trim()} »
           </span>
-          <BoutonEquerre data-resultat-precedent="" disabled={contexteResultat.index === 0} raisonDesactive="Premier résultat" onClick={contexteResultat.onPrecedent}>Précédent</BoutonEquerre>
-          <BoutonEquerre data-resultat-suivant="" disabled={contexteResultat.index >= contexteResultat.total - 1} raisonDesactive="Dernier résultat" onClick={contexteResultat.onSuivant}>Suivant</BoutonEquerre>
+          <BoutonEquerre data-resultat-precedent="" disabled={contexteResultat.index === 0} raisonDesactive="Premier résultat" onClick={contexteResultat.onPrecedent}>Résultat précédent</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11, décision d'Ory du 16/12) : « Précédent » → « Résultat précédent » (ne plus confondre avec la navigation de PAGE « ← Précédent »). / EN: renamed. */}
+          <BoutonEquerre data-resultat-suivant="" disabled={contexteResultat.index >= contexteResultat.total - 1} raisonDesactive="Dernier résultat" onClick={contexteResultat.onSuivant}>Résultat suivant</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11, décision d'Ory du 16/12) : « Suivant » → « Résultat suivant ». / EN: renamed. */}
           <BoutonEquerre data-retour-resultats="" onClick={contexteResultat.onRetourResultats}>Retour aux résultats</BoutonEquerre>
           <BoutonEquerre data-effacer-recherche="" onClick={contexteResultat.onEffacerRecherche}>Effacer la recherche</BoutonEquerre>
         </div>
@@ -526,30 +525,29 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.6rem", marginBottom: "0.6rem" }}>
         <span>
           {provenance && onRetourObjet && (
-            <button data-retour-objet="" onClick={onRetourObjet} style={{ ...styleBoutonNav, fontSize: "0.8rem" , minHeight: "1.5rem"}}>
+            <BoutonEquerre data-retour-objet="" onClick={onRetourObjet}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : bouton texte → BoutonEquerre standard (attributs conservés, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
               ← Retour vers {provenance.nomObjet}
-            </button>
+            </BoutonEquerre>
           )}
         </span>
         {avecExport && (
           <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
             {exportErreur && <span role="alert" style={{ fontSize: "0.75rem", color: "#e08080" }}>{exportErreur}</span>}
-            <button
+            <BoutonEquerre
               data-export-image=""
               onClick={gererExport}
               disabled={exportEnCours}
               title="Exporter cette page de Lore en image (PNG) — filigrane Forge Armory + crédit Bungie"
-              style={{ ...styleBoutonNav, fontSize: "0.8rem" }}
-            >
+            >   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : bouton texte → BoutonEquerre standard (`disabled`/`title` conservés, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
               {exportEnCours ? "Export…" : "⭳ Exporter en image"}
-            </button>
+            </BoutonEquerre>
           </span>
         )}
       </div>
       {/* FR : ⚠️ AJOUT (21/10/2026, demande de l'utilisateur) - barre de navigation AU-DESSUS de la page (la même existe EN-DESSOUS) : Précédent · Suivant, centrée, hors du texte de Lore. / EN: ADDED - navigation bar ABOVE the page (the same exists BELOW): Previous · Next, centered, outside the lore text. */}
       <div data-nav-haut="" style={{ display: "flex", justifyContent: "center", gap: "0.6rem", marginBottom: "0.9rem" , minHeight: "1.5rem"}}>
-        <button data-nav-precedente="" disabled={!idPrecedente} onClick={() => idPrecedente && onOuvrirPage(idPrecedente)} style={styleBoutonNav}>← Précédent</button>
-        <button data-nav-suivante="" disabled={!idSuivante} onClick={() => idSuivante && onOuvrirPage(idSuivante)} style={styleBoutonNav}>Suivant →</button>
+        <BoutonEquerre data-nav-precedente="" disabled={!idPrecedente} onClick={() => idPrecedente && onOuvrirPage(idPrecedente)}>← Précédent</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : bouton texte → BoutonEquerre standard (`disabled` conservé, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
+        <BoutonEquerre data-nav-suivante="" disabled={!idSuivante} onClick={() => idSuivante && onOuvrirPage(idSuivante)}>Suivant →</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : idem. / EN: same. */}
       </div>
       {/* FR : ⚠️ AJOUT (21/10/2026, suite 10) - quand le livre a une catégorie (section Légendes D2, hiérarchie en jeu), l'œilleton l'affiche : « La Lumière · La Frontière sans foi ni loi ». ⚠️ CHANGÉ (22/10/2026, suite 13, remarque utilisateur) : l'œilleton est une LIGNE FLEX — le titre du livre à gauche, et le COMPTEUR « page X/Y » JUSTIFIÉ À DROITE (quand la page est dans le livre). Ex: « La Lumière · La Frontière sans foi ni loi » … « page 1/14 ». / EN: ADDED - when the book has a category (D2 Légendes section, in-game hierarchy), the eyebrow shows it: "The Light · The Forsaken Shore". CHANGED - the eyebrow is a FLEX LINE — the book title on the left, and the "page X/Y" COUNTER JUSTIFIED RIGHT (when the page is in the book). E.g. "The Light · The Forsaken Shore" … "page 1/14". */}
       <p data-oeilleton="" style={{ color: ere.oeilleton, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", margin: "0 0 0.3rem", display: "flex", alignItems: "baseline", gap: "0.6rem" }}>
@@ -582,8 +580,8 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
       )}
       {/* ⚠️ AJOUT (22/10/2026, suite 12) : `clear: "both"` — la nav du bas ne remonte jamais à côté de la couverture flottante (quand la page n'a pas de parcours inverse). */}
       <div data-nav-bas="" style={{ clear: "both", display: "flex", justifyContent: "center", gap: "0.6rem", marginTop: "0.9rem" , minHeight: "1.5rem"}}>
-        <button data-nav-precedente="" disabled={!idPrecedente} onClick={() => idPrecedente && onOuvrirPage(idPrecedente)} style={styleBoutonNav}>← Précédent</button>
-        <button data-nav-suivante="" disabled={!idSuivante} onClick={() => idSuivante && onOuvrirPage(idSuivante)} style={styleBoutonNav}>Suivant →</button>
+        <BoutonEquerre data-nav-precedente="" disabled={!idPrecedente} onClick={() => idPrecedente && onOuvrirPage(idPrecedente)}>← Précédent</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : bouton texte → BoutonEquerre standard (`disabled` conservé, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
+        <BoutonEquerre data-nav-suivante="" disabled={!idSuivante} onClick={() => idSuivante && onOuvrirPage(idSuivante)}>Suivant →</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : idem. / EN: same. */}
       </div>
     </article>
   );
@@ -785,14 +783,14 @@ export default function Bibliotheque({ db, pageCible, provenance, onRetourObjet 
         </div>
       </div>
       {import.meta.env.DEV && diag && (
-        <details data-diagnostic-grimoire="" style={{ marginTop: "0.5rem", fontSize: "0.75rem", color: "#7d7a70" }} open={diagOuvert} onToggle={(e) => setDiagOuvert((e.target as HTMLDetailsElement).open)}>
+        <details data-diagnostic-grimoire="" style={{ marginTop: "0.5rem", fontSize: "0.75rem", color: "var(--fa-texte-2)" }} open={diagOuvert} onToggle={(e) => setDiagOuvert((e.target as HTMLDetailsElement).open)}>
           <summary style={{ cursor: "pointer" }}>🔍 Diagnostic Grimoire D1 (dev, à copier à Claude) — {diag.contenuVide ? `⚠️ API vide (HTTP ${diag.statutHttp}, clé OK) → repli statique : ${diag.repliLivres} livre(s), ${diag.repliCartes} carte(s)` : diag.ok ? `✅ ${diag.livres} livre(s), ${diag.cartes} carte(s) de l'API` : diag.erreurBungie ? `❌ ${diag.erreurBungie}` : diag.erreur ? `❌ ${diag.erreur}` : diag.clePresente ? `⏳ HTTP ${diag.statutHttp}` : "❌ aucune clé"}</summary>
           <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.68rem" }}>{JSON.stringify(diag, null, 2)}</pre>
         </details>
       )}
       {/* FR : ⚠️ AJOUT (21/10/2026, suite 8) - diagnostic dev des LORES D2 : le bouton « Lire le Lore » n'apparaît pas dans les fiches Détails de l'utilisateur. Ce panneau dit si la table `DestinyLoreDefinition` existe, combien de Lores elle contient, et combien d'objets portent un `lore` lisible. À copier à Claude. / EN: ADDED - dev diagnostic of D2 lores: the "Read the Lore" button doesn't show in the user's Details sheets. This panel tells whether the `DestinyLoreDefinition` table exists, how many lores it holds, and how many items carry a readable `lore`. Copy to Claude. */}
       {import.meta.env.DEV && diagLore && (
-        <details data-diagnostic-lore="" style={{ marginTop: "0.5rem", fontSize: "0.75rem", color: "#7d7a70" }}>
+        <details data-diagnostic-lore="" style={{ marginTop: "0.5rem", fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>
           <summary style={{ cursor: "pointer" }}>🔍 Diagnostic Lores D2 (dev, à copier à Claude) — {diagLore.erreur ? `❌ ${diagLore.erreur}` : !diagLore.tableLoreExiste ? `❌ table DestinyLoreDefinition ABSENTE` : diagLore.nbLores === 0 ? `⚠️ table DestinyLoreDefinition VIDE` : diagLore.nbObjetsAvecLoreLisible === 0 ? `⚠️ ${diagLore.nbLores} Lore(s) mais AUCUN objet avec un lore lisible (sur ${diagLore.nbObjets} objets)` : `✅ ${diagLore.nbLores} Lore(s) dont ${diagLore.nbLoresAvecCorps} avec corps ; ${diagLore.nbObjetsAvecLoreLisible} objet(s) avec un lore lisible`}</summary>
           <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.68rem" }}>{JSON.stringify(diagLore, null, 2)}</pre>
         </details>
