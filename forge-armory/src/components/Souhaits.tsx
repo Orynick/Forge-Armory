@@ -1,6 +1,7 @@
 // FR : ⚠️f AJOUT (02/12/2026, chantier draft-souhaits, TODO §29, spec SPEC-SOUHAITS-2026-12-02 VALIDÉE) - VUE « Souhaits » de la Forge (lot 2) : la liste d'armes recherchées, CLASSÉE par catégorie cinétiques → énergétiques → lourdes (spéc §3.2), armes sur 2 ou 3 colonnes (RÉGLABLE, décision à l'aperçu, spéc §6.2). Chaque carte : nom, perks visées (noms via Manifest, badge « ✔ » quand la perk se trouve sur un exemplaire possédé), pièce maîtresse (info affichée, hors badge), source de loot, ligne de possession LISTANT les exemplaires (« sur Titan », « au Coffre »…) avec le « ★ exemplaire complet » SUR l'emplacement de l'exemplaire qui coche toutes les perks (décision utilisateur du 02/12) — moteur `lib/souhaits/stockage.ts` (§3.6, testé). Persistance localStorage + export/import JSON. Le BOUTON de la barre de vues est un PLACEHOLDER TEXTE en attendant l'icône de l'utilisateur (décision §6.1).
 // EN: the Forge's "Souhaits" (wishlist) view: slot-ordered weapon wish list with per-perk and complete-instance badges (§3.6), 2/3 columns (preview decision), localStorage + JSON export/import.
 import { useEffect, useMemo, useState } from "react";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import { Database } from "sql.js";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { DestinyMembership } from "../lib/bungie/api";
@@ -218,8 +219,9 @@ export default function Souhaits({ membership, db }: Props) {
       <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", marginBottom: "0.8rem" }}>
         <span style={{ fontSize: "0.78rem", color: "#9a968a" }}>Colonnes :</span>
         {[2, 3].map((n) => (
-          <button key={n} type="button" data-colonnes-souhaits={n} onClick={() => setNbColonnes(n)}
-                  style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: nbColonnes === n ? "#2a2e38" : "transparent", color: nbColonnes === n ? "#e8ebef" : "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" , minHeight: "1.5rem"}}>
+          // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : aria-pressed ajouté sur les puces de colonnes (règle 3 inchangée sinon).
+          <button key={n} type="button" data-colonnes-souhaits={n} aria-pressed={nbColonnes === n} onClick={() => setNbColonnes(n)}
+                  style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: nbColonnes === n ? "#2a2e38" : "transparent", color: nbColonnes === n ? "#e8ebef" : "var(--fa-texte-2)", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" , minHeight: "1.5rem"}}>
             {n}
           </button>
         ))}
@@ -227,20 +229,18 @@ export default function Souhaits({ membership, db }: Props) {
           <>
             {/* FR : AJOUT (02/12/2026, lot 4, spec 3.5) - export INFOGRAPHIQUE (JPEG/PNG/PDF) : visible uniquement dans le logiciel install (mme regle que l export des builds, pont exporterFiche). / EN: the infographic export, desktop only. */}
             {(["jpeg", "png", "pdf"] as const).map((f) => (
-              <button key={f} type="button" data-exporter-infographie={f} onClick={() => exporterInfographie(f)}
-                      title={`Exporter la liste de Souhaits en image (${f.toUpperCase()})  mise en page infographique avec filigrane`}
-                      style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
+              <BoutonEquerre taille="compacte" key={f} type="button" data-exporter-infographie={f} onClick={() => exporterInfographie(f)} title={`Exporter la liste de Souhaits en image (${f.toUpperCase()}) mise en page infographique avec filigrane`}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>
                 ⬇ Infographie {f.toUpperCase()}
-              </button>
+              </BoutonEquerre>
             ))}
           </>
         ) : (
           <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>L'export infographique (JPEG/PNG/PDF) est disponible dans le logiciel installé.</span>
         )}
-        <button type="button" data-exporter-souhaits="" onClick={telechargerJson} style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", minHeight: "1.5rem", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}
+        <BoutonEquerre taille="compacte" type="button" data-exporter-souhaits="" onClick={telechargerJson}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}
           ⬇ Exporter (JSON)
-        </button>
-        <label style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", minHeight: "1.5rem", display: "inline-flex", alignItems: "center", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}
+        </BoutonEquerre>
+        <label className="fa-eq fa-eq--compacte">   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge) : « Importer » en équerres compactes (même aspect que les boutons voisins) ; <label> et <input type=file> inchangés, aucun changement de fonctionnement. / EN: compact bracket label; label+file input unchanged. */}   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}
           ⬆ Importer
           <input type="file" accept="application/json" onChange={importerFichier} style={{ display: "none" }} />
         </label>
@@ -248,7 +248,7 @@ export default function Souhaits({ membership, db }: Props) {
           // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : message d'erreur → <MessageDefaut>. / EN: error message → <MessageDefaut>.
           <div style={{ margin: "0 0 0.6rem" }}><MessageDefaut code={defautMessage.code} detail={defautMessage.detail} /></div>
         )}
-        {message && !defautMessage && <span style={{ fontSize: "0.78rem", color: "#b7b3a8" }}>{message}</span>}
+        {message && !defautMessage && <span style={{ fontSize: "0.78rem", color: "var(--fa-texte-2)" }}>{message}</span>}
       </div>
 
       {/* ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, visible en haut de la liste */}
@@ -260,7 +260,7 @@ export default function Souhaits({ membership, db }: Props) {
       )}
 
       {souhaits.length === 0 && (
-        <p style={{ fontSize: "0.85rem", color: "#b7b3a8" }}>
+        <p style={{ fontSize: "0.85rem", color: "var(--fa-texte-2)" }}>
           Aucun souhait pour l'instant. Ouvrez la fiche Détails d'un modèle d'arme dans la Collection et utilisez « ★ Ajouter aux Souhaits ».
         </p>
       )}
@@ -281,7 +281,7 @@ export default function Souhaits({ membership, db }: Props) {
                       <VignetteArme icone={infosArmeParHash[souhait.hashArme]?.icone} taille={44} reserverPlace db={db} itemHash={souhait.hashArme} />
                     </span>
                     <span style={{ minWidth: 0, flex: 1 }}>
-                      <strong style={{ display: "block", fontSize: "0.85rem", color: "#e8e6df" }}>{souhait.nomArme}</strong>
+                      <strong style={{ display: "block", fontSize: "0.85rem", color: "var(--fa-texte)" }}>{souhait.nomArme}</strong>
                       <IconesArme db={db} itemHash={souhait.hashArme} type={infosArmeParHash[souhait.hashArme]?.type} slot={souhait.categorie} texteAccessible={[infosArmeParHash[souhait.hashArme]?.type, LIBELLES_CATEGORIE[souhait.categorie]].filter(Boolean).join(", ")} />
                     </span>
                     <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits" onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }} style={{ background: "none", border: "none", color: "#9a968a", cursor: "pointer", fontSize: "0.8rem", alignSelf: "flex-start" , minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center"}}>
@@ -304,7 +304,7 @@ export default function Souhaits({ membership, db }: Props) {
                         if (!item && colonnesParSouhait[souhait.id] !== undefined) return null;   // FR : CORRIGÉ (02/12, 5e retour) - une perk visée sans colonne utile (prise cosmétique/données anciennes) n'est PAS affichée : elle ne résout ni icône ni nom, et le repli « perk hash » disparaît avec elle.
                         return (
                           <span key={colonne} data-perk-visee={hash} title={`${nom}${description ? `\n${description}` : ""}${trouvee ? "\n\n✔ obtenue sur un de vos exemplaires" : ""}`} style={{ position: "relative", display: "inline-flex" }}>
-                            {icone ? <img src={icone} alt="" width={18} height={18} draggable={false} style={{ borderRadius: 3 }} /> : <span style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>{nom}</span>}
+                            {icone ? <img src={icone} alt="" width={18} height={18} draggable={false} style={{ borderRadius: 3 }} /> : <span style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>{nom}</span>}
                             <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{nom}</span>
                             {trouvee && <span aria-hidden="true" style={{ position: "absolute", top: -5, right: -5, fontSize: "0.75rem", color: "#8ff3ff" }}>✔</span>}
                           </span>
@@ -319,9 +319,9 @@ export default function Souhaits({ membership, db }: Props) {
                   <p data-possession-souhait="" style={{ fontSize: "0.78rem", margin: 0 }}>
                     {emplacements.length === 0
                       ? <span style={{ color: "#9a968a" }}>jamais obtenue</span>
-                      : <span style={{ color: "#b7b3a8" }}>
+                      : <span style={{ color: "var(--fa-texte-2)" }}>
                           possédée : {emplacements.map((emp) => (
-                            <span key={emp} style={{ color: rapprochement.exemplaireComplet === emp ? "#e0c080" : "#b7b3a8", fontWeight: rapprochement.exemplaireComplet === emp ? 700 : 400 }}>
+                            <span key={emp} style={{ color: rapprochement.exemplaireComplet === emp ? "#e0c080" : "var(--fa-texte-2)", fontWeight: rapprochement.exemplaireComplet === emp ? 700 : 400 }}>
                               {rapprochement.exemplaireComplet === emp && "★ "}{emp}
                             </span>
                           )).reduce<React.ReactNode[]>((acc, n, i) => (i === 0 ? [n] : [...acc, ", ", n]), [])}
@@ -329,15 +329,15 @@ export default function Souhaits({ membership, db }: Props) {
                   </p>
 
                   <div style={{ marginTop: '0.4rem' }}>
-                    <button data-editer-souhait={souhait.id} onClick={() => setEditionOuverte(editionOuverte === souhait.id ? null : souhait.id)} style={{ background: 'none', border: 'none', color: '#7aa2f7', cursor: 'pointer', fontSize: '0.75rem', padding: 0, minHeight: '1.5rem', display: 'inline-flex', alignItems: 'center' }}>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue 3) : cible 24 px. */}
+                    <BoutonEquerre taille="compacte" data-editer-souhait={souhait.id} onClick={() => setEditionOuverte(editionOuverte === souhait.id ? null : souhait.id)} aria-expanded={editionOuverte === souhait.id}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue 3) : cible 24 px. */}
                       {editionOuverte === souhait.id ? '▾ Masquer les perks visées' : '▸ Régler les perks visées'}
-                    </button>
+                    </BoutonEquerre>
                     {editionOuverte === souhait.id && (db ? (
                       <div data-editeur-perks='' style={{ display: 'grid', gap: '0.35rem', marginTop: '0.4rem' }}>
                         {obtenirOptionsToutesColonnes(db, souhait.hashArme, [], { toutesSources: true }).map((colonne) => (
-                          <label key={colonne.socketIndex} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: '#b7b3a8', minWidth: 0 }}>   {/* ⚠️ CHANGÉ (12/12/2026, A5) : minWidth: 0 anti-débordement */}
+                          <label key={colonne.socketIndex} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: 'var(--fa-texte-2)', minWidth: 0 }}>   {/* ⚠️ CHANGÉ (12/12/2026, A5) : minWidth: 0 anti-débordement */}
                             <span style={{ minWidth: '4.5rem', flexShrink: 0, color: '#9a968a' }}>{libelleColonne(colonne)}</span>
-                            <select value={souhait.perksVisées[colonne.socketIndex] ?? ''} onChange={(e) => changerPerkVisee(souhait, colonne.socketIndex, e.target.value)} style={{ minHeight: "1.5rem", flex: 1, minWidth: 0, maxWidth: '100%', textOverflow: 'ellipsis', fontSize: '0.75rem', background: '#0d0f14', color: '#e8e6df', border: '1px solid #3a3f4b', borderRadius: 6, padding: '0.25rem 0.4rem' }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}   {/* ⚠️ CHANGÉ (12/12/2026, A5) : anti-débordement */}
+                            <select value={souhait.perksVisées[colonne.socketIndex] ?? ''} onChange={(e) => changerPerkVisee(souhait, colonne.socketIndex, e.target.value)} style={{ minHeight: "1.5rem", flex: 1, minWidth: 0, maxWidth: '100%', textOverflow: 'ellipsis', fontSize: '0.75rem', background: '#0d0f14', color: 'var(--fa-texte)', border: '1px solid #3a3f4b', borderRadius: 6, padding: '0.25rem 0.4rem' }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}   {/* ⚠️ CHANGÉ (12/12/2026, A5) : anti-débordement */}
                               <option value=''>— sans souhait —</option>
                               {colonne.options.map((o) => (
                                 <option key={o.hash} value={o.hash}>{o.nom}</option>

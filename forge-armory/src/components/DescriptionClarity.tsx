@@ -19,7 +19,7 @@ interface Props {
 function rendreLigne(ligne: LigneClarity, i: number) {
   if (ligne.separateur) return <hr key={i} style={{ border: "none", borderTop: "1px solid #2a2e38", margin: "0.3rem 0" }} />;
   return (
-    <p key={i} data-pve={ligne.pve ? "1" : undefined} data-pvp={ligne.pvp ? "1" : undefined} data-amelioree={ligne.amelioree ? "1" : undefined} style={{ margin: "0.15rem 0", fontSize: "0.75rem", color: "#b7b3a8" }}>
+    <p key={i} data-pve={ligne.pve ? "1" : undefined} data-pvp={ligne.pvp ? "1" : undefined} data-amelioree={ligne.amelioree ? "1" : undefined} style={{ margin: "0.15rem 0", fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>
       {/* FR : valeurs PvE/PvP séparées (marqueurs `pve`/`pvp` de Clarity) ; la flèche 👅 des versions améliorées est dans le texte. / EN: PvE/PvP values separated (Clarity's pve/pvp markers); the enhanced-version arrow is in the text. */}
       {ligne.pve && <span style={{ color: "#7aa2f7", fontSize: "0.75rem" }}>PvE </span>}
       {ligne.pvp && <span style={{ color: "#e0a080", fontSize: "0.75rem" }}>PvP </span>}
