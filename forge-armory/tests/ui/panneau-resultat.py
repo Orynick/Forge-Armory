@@ -54,13 +54,26 @@ try:
         q.locator('[data-ouvrir-pilier="verbes_element"]').click(); q.wait_for_timeout(700)
         r = q.locator('[data-pilier="verbes_element"]').bounding_box()
         ok("clic sur le pilier 4 du panneau : sa PilierCarte est amenée à l'écran", r is not None and r["y"] >= 0 and r["y"] < 800, r)
-        # ---------- 5. pas de doublon ----------
-        q.evaluate("window.__simulerPerk()"); q.wait_for_timeout(400)
+        # ---------- 5. écart simulé (revue #98) + pas de doublon ----------
+        ok("sans simulation : pas de data-ecart-simule", q.locator("[data-ecart-simule]").count() == 0)
+        q.evaluate("window.__simulerPerk()"); q.wait_for_timeout(300)
+        q.evaluate("window.__simulerMod()"); q.wait_for_timeout(400)   # mod d'armure simulé → les stats changent → écart non nul
+        comp = q.locator("[data-comparaison-score]")
+        delta = int(comp.get_attribute("data-delta")); reel = int(comp.get_attribute("data-reel")); simule = int(comp.get_attribute("data-simule"))
+        attendu = f"+{delta} simulé" if delta > 0 else (f"−{abs(delta)} simulé" if delta < 0 else None)
+        span = q.locator("[data-ecart-simule]")
+        ok("simulation active : un seul data-ecart-simule, texte = comparaisonScore.delta avec le bon signe", span.count() == 1 and (attendu is None or span.inner_text().strip() == attendu), f"span={span.inner_text()!r} delta={delta}")
+        ok("écart == score simulé − score réel affichés (panneau = simulé, comparaison réel→simulé)", panneau(q).locator(".score-global").inner_text().strip() == f"{simule}/100" and simule - reel == delta, f"panneau={panneau(q).locator('.score-global').inner_text().strip()} reel={reel} simule={simule} delta={delta}")
         ok("un seul data-pastille-simulation et un seul data-emplacements-vides dans la page", q.locator("[data-pastille-simulation]").count() == 1 and q.locator("[data-emplacements-vides]").count() == 1, f"pastille={q.locator('[data-pastille-simulation]').count()} vides={q.locator('[data-emplacements-vides]').count()}")
         q.context.close()
         # ---------- 6. à 1 000 px : barre du bas, Détail déplie, Échap referme ----------
         q, err = ouvrir(1000)
+        # ⚠️ CHANGÉ (16/12/2026, lot B, B8.4, revue #98) : attendre que le Manifest factice soit
+        # chargé (le score de la barre n'est le bon qu'après) — sinon lecture trop tôt.
+        # EN: wait for the fake Manifest to be loaded (the bar's score is only right after).
+        q.wait_for_function("document.querySelector('[data-score-barre]') && document.querySelector('[data-score-barre]').textContent.trim() === window.__attendu('neutre') + '/100'", timeout=15000)
         ok("1 000 px : la barre du bas est visible et le panneau de droite (encart sticky) ne l'est pas", q.locator("[data-barre-basse]").is_visible() and q.locator("[data-panneau-resultat].fa-encart").count() == 0)
+        ok("1 000 px : filet du haut de la barre = rgb(217 221 226 / .18) (revue #98, plus de var(--fa-filet) inexistante)", q.locator("[data-barre-basse]").evaluate("e => getComputedStyle(e).borderTopColor") == "rgba(217, 221, 226, 0.18)", q.locator("[data-barre-basse]").evaluate("e => getComputedStyle(e).borderTopColor"))
         barre_txt = q.locator("[data-barre-basse]").inner_text()
         attendu = q.evaluate("window.__attendu('neutre')")
         ok(f"1 000 px : la barre affiche le score ({attendu}/100) et le remplissage", f"{attendu}/100" in barre_txt and "Build rempli à" in barre_txt, barre_txt[:120])

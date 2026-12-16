@@ -618,6 +618,19 @@ export default function DashboardPage() {
       </div>
       <div style={{ display: "flex", alignItems: "baseline", gap: "1rem", flexWrap: "wrap" }}>
         <div className="score-global">{resultat.scoreGlobal}/100</div>
+        {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98) - écart simulé « +{n} simulé » /
+        « −{n} simulé » en #e8c547 à côté du score global (haut du panneau Résultat) ; n =
+        comparaisonScore.delta, valeur DÉJÀ calculée par la page pour ComparaisonScore (aucun
+        nouveau calcul de score, Article I) ; rien si n = 0 ou sans simulation.
+        EN: ⚠️ ADDED - simulated delta "+{n} simulé" / "−{n} simulé" in #e8c547 next to the global
+        score (top of the Result panel); n = comparaisonScore.delta, already computed by the page
+        for ComparaisonScore (no new score computation, Article I); nothing if n = 0 or no
+        simulation. */}
+        {comparaisonScore && comparaisonScore.delta !== 0 && (
+          <span data-ecart-simule="" style={{ color: "#e8c547", fontSize: "0.85rem" }}>
+            {comparaisonScore.delta > 0 ? `+${comparaisonScore.delta} simulé` : `−${Math.abs(comparaisonScore.delta)} simulé`}
+          </span>
+        )}
         {/* FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - dit clairement que le score tient compte de perks SIMULÉS dans la Forge, et que l'enregistrement et le partage restent sur les perks RÉELS. / EN: says that the score uses simulated perks. */}
         {nbSimulees > 0 && (
           <div data-score-simule="" title="Les perks choisis dans la Forge (vue Inventaire) remplacent ceux de vos armes pour le calcul du score. L'enregistrement, le partage et l'équipement en jeu gardent vos perks réels." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
@@ -1044,6 +1057,8 @@ export default function DashboardPage() {
         resultat={resultat}
         haut={blocScoreGlobal}
         nomContexte={nomContextePanneau}
+        // ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98) : écart simulé pour la barre du bas (< 1 100 px), valeur déjà calculée (comparaisonScore.delta). / EN: simulated delta for the bottom bar, already-computed value.
+        ecartSimule={comparaisonScore ? comparaisonScore.delta : null}
         onOuvrirPilier={ouvrirPilierDepuisPanneau}
         onOuvrirContexte={ouvrirContexteDepuisPanneau}
       />

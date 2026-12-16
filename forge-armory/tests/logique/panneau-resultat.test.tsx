@@ -52,6 +52,7 @@ const props = {
   resultat,
   haut,
   nomContexte: "Roaming",
+  ecartSimule: null as number | null,
   onOuvrirPilier: () => undefined,
   onOuvrirContexte: () => undefined,
 };
@@ -72,6 +73,16 @@ const etroit = renderToStaticMarkup(<PanneauResultat {...props} />);
 ok("< 1 100 px : barre basse fixed (data-barre-basse), PAS d'encart sticky", etroit.includes("data-barre-basse") && !etroit.includes("sticky"));
 ok("< 1 100 px : la barre affiche le score (73/100) et le remplissage (80% · 8/10)", etroit.includes("73/100") && etroit.includes("80%") && etroit.includes("8/10"));
 ok("< 1 100 px : bouton « Détail » replié (aria-expanded=\"false\"), panneau non déplié", etroit.includes('data-detail-panneau=""') && etroit.includes('aria-expanded="false"') && !etroit.includes("data-panneau-deplie"));
+ok("< 1 100 px : sans simulation (ecartSimule=null), pas de data-ecart-simule", !etroit.includes("data-ecart-simule"));
+
+// ---------- 3. écart simulé dans la barre du bas (revue #98) ----------
+(globalThis as unknown as { window: unknown }).window = { innerWidth: 900, addEventListener() {}, removeEventListener() {} };
+const avecPositif = renderToStaticMarkup(<PanneauResultat {...props} ecartSimule={3} />);
+ok("écart +3 → « +3 simulé » en data-ecart-simule, couleur #e8c547", avecPositif.includes('data-ecart-simule=""') && avecPositif.includes("+3 simulé") && avecPositif.includes("#e8c547"), avecPositif.match(/data-ecart-simule[^<]*<[^>]*>[^<]*/)?.[0]);
+const avecNegatif = renderToStaticMarkup(<PanneauResultat {...props} ecartSimule={-2} />);
+ok("écart −2 → « −2 simulé » (vrai signe moins U+2212)", avecNegatif.includes("−2 simulé") && !avecNegatif.includes("-2 simulé"));
+const avecZero = renderToStaticMarkup(<PanneauResultat {...props} ecartSimule={0} />);
+ok("écart 0 → rien", !avecZero.includes("data-ecart-simule"));
 
 delete (globalThis as unknown as { window?: unknown }).window;
 

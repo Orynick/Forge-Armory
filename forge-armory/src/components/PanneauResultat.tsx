@@ -60,11 +60,30 @@ interface Props {
   haut: ReactNode;
   /** FR : nom du réglage de contexte affiché dans la ligne « Contexte : {nom} ». / EN: context setting name shown in the "Context: {name}" line. */
   nomContexte: string;
+  /** FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98) - écart simulé (score simulé − score réel),
+  // pris dans `comparaisonScore.delta`, valeur DÉJÀ calculée par la page (aucun nouveau calcul,
+  // Article I) ; null sans simulation. Affiché à côté du score de la barre du bas.
+  // EN: ⚠️ ADDED - simulated delta (simulated − real score), taken from `comparaisonScore.delta`,
+  // already computed by the page (no new calculation, Article I); null without simulation.
+  // Shown next to the bottom bar's score. */
+  ecartSimule: number | null;
   onOuvrirPilier: (pilier: PillarScore["pilier"]) => void;
   onOuvrirContexte: () => void;
 }
 
-export default function PanneauResultat({ resultat, haut, nomContexte, onOuvrirPilier, onOuvrirContexte }: Props) {
+/** FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98) - pastille d'écart simulé « +{n} simulé » /
+ * « −{n} simulé » en #e8c547 (vrai signe moins « − »), rien si n = 0. / EN: ⚠️ ADDED - simulated-delta
+ * pill "+{n} simulé" / "−{n} simulé" in #e8c547 (real minus sign), nothing if n = 0. */
+function ecartSimuleSpan(ecart: number | null) {
+  if (ecart === null || ecart === 0) return null;
+  return (
+    <span data-ecart-simule="" style={{ color: "#e8c547", fontSize: "0.85rem" }}>
+      {ecart > 0 ? `+${ecart} simulé` : `−${Math.abs(ecart)} simulé`}
+    </span>
+  );
+}
+
+export default function PanneauResultat({ resultat, haut, nomContexte, ecartSimule, onOuvrirPilier, onOuvrirContexte }: Props) {
   const large = useAuDessusDe(LARGEUR_PANNEAU);
   const [vuePanneau, setVuePanneau] = useState<VuePanneau>(() => lireVuePanneau());
   const [ouvert, setOuvert] = useState(false);
@@ -145,12 +164,17 @@ export default function PanneauResultat({ resultat, haut, nomContexte, onOuvrirP
           ref={refBarre}
           data-panneau-resultat=""
           data-barre-basse=""
-          style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 800, background: "var(--fa-plaque)", borderTop: "1px solid var(--fa-filet, #2a2e38)" }}
+          // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.2, revue #98) - filet du haut : `var(--fa-filet)`
+          // n'existe pas dans charte.css (couleur en dur inventée) → même filet que le haut de la
+          // barre « Prêt » (B4). / EN: ⚠️ CHANGED - top border: `var(--fa-filet)` does not exist in
+          // charte.css (invented hard-coded color) → same border as the top of the "Ready" bar (B4).
+          style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 800, background: "var(--fa-plaque)", borderTop: "1px solid rgb(217 221 226 / .18)" }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", padding: "0.5rem 1rem", flexWrap: "wrap" }}>
             <div data-score-barre="" style={{ fontSize: "1.5rem", fontWeight: 700 }}>
               {resultat.scoreGlobal}/100
             </div>
+            {ecartSimuleSpan(ecartSimule)}
             <div style={{ fontSize: "0.8rem" }}>
               Build rempli à {resultat.completion.taux}% · {resultat.completion.remplis}/{resultat.completion.total}
             </div>
@@ -159,7 +183,10 @@ export default function PanneauResultat({ resultat, haut, nomContexte, onOuvrirP
             </BoutonEquerre>
           </div>
           {ouvert && (
-            <div data-panneau-deplie="" style={{ maxHeight: "60vh", overflowY: "auto", borderTop: "1px solid var(--fa-filet, #2a2e38)", padding: "0.75rem 1rem" }}>
+            // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.2, revue #98) - séparateur du détail déplié : même
+            // filet que le haut de la barre (voir ci-dessus). / EN: ⚠️ CHANGED - separator of the
+            // unfolded detail: same border as the top of the bar (see above).
+            <div data-panneau-deplie="" style={{ maxHeight: "60vh", overflowY: "auto", borderTop: "1px solid rgb(217 221 226 / .18)", padding: "0.75rem 1rem" }}>
               {contenu}
             </div>
           )}
