@@ -50,6 +50,13 @@ try:
         ok("1 150 px : le panneau Résultat ne va pas sous l'onglet (panneau.right <= onglet.left)", pan is not None and onglet is not None and pan["x"] + pan["width"] <= onglet["x"] + 1, (pan, onglet))
         ok("1 150 px : le contenu principal ne va pas sous l'onglet (marge droite 3rem de .app-shell)", contenu is not None and onglet is not None and contenu["x"] + contenu["width"] <= onglet["x"] + 1, (contenu, onglet))
         ok("1 150 px : .app-shell a bien un padding-right de 3rem (48 px)", q.locator(".app-shell").evaluate("e => getComputedStyle(e).paddingRight") == "48px", q.locator(".app-shell").evaluate("e => getComputedStyle(e).paddingRight"))
+        # ---------- revue #99 : la règle globale sur les tableaux est retirée ----------
+        t9 = q.evaluate("""() => { const t = [...document.querySelectorAll('table')].find((t) => (t.getAttribute('style')||'').includes('width: 100%')); if (!t) return null; const p = t.parentElement; const tr = t.getBoundingClientRect(); return { display: getComputedStyle(t).display, tableW: Math.round(tr.width), parentContentW: p.clientWidth - 40 }; }""")
+        ok("1 150 px (revue #99) : le tableau du bloc Contexte reste display:table et aussi large que son bloc (± 2 px)", t9 is not None and t9["display"] == "table" and abs(t9["tableW"] - t9["parentContentW"]) <= 2, t9)
+        # ---------- revue #99 : rangée de filtres de la recherche, même disposition qu'avant B9 ----------
+        # base 97fdc4c mesuré : rangée 688 px × 113 px à 1 150 px (select « Toutes catégories… » 576 px)
+        f9 = q.evaluate("""() => { const sel = [...document.querySelectorAll('select')].find((s) => (s.textContent||'').includes('catégories')); if (!sel) return null; const r = sel.parentElement.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; }""")
+        ok("1 150 px (revue #99) : rangée de filtres de la recherche = même disposition qu'avant B9 (688×113 sur 97fdc4c, ± 4 px)", f9 is not None and abs(f9["w"] - 688) <= 4 and abs(f9["h"] - 113) <= 4, f9)
         # ---------- 4. fond assombri derrière le tiroir ouvert ----------
         ok("tiroir fermé : aucun data-fond-tiroir", q.locator("[data-fond-tiroir]").count() == 0)
         q.locator('button[aria-label^="Loadouts"]').click(); q.wait_for_timeout(400)

@@ -362,30 +362,26 @@ summary > span {
   max-width: 100%;
   min-width: 0;
 }
-/* FR : les rangées de filtres/boutons des blocs repliables passent en retour à la ligne, et leurs
-   enfants flex peuvent rétrécir (min-width: 0). / EN: filter/button rows of collapsible blocks
-   wrap, and their flex children may shrink (min-width: 0). */
-.app-shell .bloc__contenu-int > div,
-.app-shell .bloc__contenu > div {
-  flex-wrap: wrap;
-  min-width: 0;
-}
-/* Les tableaux larges défilent DANS leur boîte, pas la page. / EN: wide tables scroll INSIDE their box, not the page. */
-.app-shell table {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
-}
-/* Les rangées de boutons et de filtres passent en retour à la ligne, MAIS SEULEMENT sous 1 100 px :
-   au-dessus, la mise en page validée (rangées sur UNE ligne, boutons qui rétrécissent) ne change pas.
-   ⚠️ PAS le sélecteur de vues : il garde SON comportement de B5 (nowrap, retour à la ligne sous
-   940 px via sa media query) — ne pas le modifier (spec B9).
-   EN: button and filter rows wrap, but ONLY below 1100px: above that, the validated layout (rows on
-   ONE line, shrinking buttons) is unchanged. ⚠️ NOT the view selector: it keeps its B5 behavior. */
+/* FR : ⚠️ RETIRÉ (16/12/2026, lot B, B9, revue #99) - la règle globale `.app-shell table { display:
+   block; max-width: 100%; overflow-x: auto }` est RETIRÉE : en display:block, les colonnes d'un
+   tableau width:100% (BlocContexte, détail de la barre « Prêt ») ne s'étalent plus sur la largeur,
+   même au-dessus de 1 150 px (mise en page validée) — et AUCUNE mesure ne montrait de tableau qui
+   déborde à 1 000/800 px. Si un tableau déborde réellement : l'envelopper DANS
+   <div style={{ maxWidth: "100%", overflowX: "auto" }}> dans son composant.
+   EN: ⚠️ REMOVED - the global table rule is REMOVED: display:block shrinks the columns of a
+   width:100% table even above 1150px, and no measurement showed an overflowing table. */
+/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B9, revue #99) - les rangées de filtres des blocs repliables
+   passent en retour à la ligne UNIQUEMENT sous 1 100 px (avec min-width: 0 pour que les enfants flex
+   rétrécissent) : au-dessus, la mise en page validée ne change pas. Plus de sélecteurs génériques
+   [class*="barre"] / [class*="rangée"] (ils visaient des composants non mesurés, ex. la barre du bas
+   de B8) : liste EXPLICITE (.barre-pret-ligne). Le sélecteur de vues garde SON comportement de B5.
+   EN: ⚠️ CHANGED - filter rows of collapsible blocks wrap ONLY below 1100px; no more generic attribute
+   selectors, explicit list only (.barre-pret-ligne). The view selector keeps its B5 behavior. */
 @media (max-width: 1100px) {
   .app-shell .barre-pret-ligne,
-  .app-shell [class*="rangée"],
-  .app-shell [class*="barre"] {
+  .app-shell .bloc__contenu-int > div,
+  .app-shell .bloc__contenu > div {
     flex-wrap: wrap;
+    min-width: 0;
   }
 }
