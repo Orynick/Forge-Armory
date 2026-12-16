@@ -36,7 +36,8 @@ export function BoutonInfoScore() {
   const [ouvert, setOuvert] = useState(false);
   const [survol, setSurvol] = useState(false);
   const [focus, setFocus] = useState(false);
-  const couleur = survol || focus ? "#4dd0e1" : "var(--fa-texte-2)";
+  // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - cyan de survol #4dd0e1 → cyan charte #8ff3ff (comme .fa-eq:hover), avec la même lueur. / EN: hover cyan → charter cyan #8ff3ff, same glow.
+  const couleur = survol || focus ? "#8ff3ff" : "var(--fa-texte-2)";
   const [t1, t2] = TEXTE_EXPLICATION_SCORE.split("cohérence théorique");
   return (
     <>
@@ -50,7 +51,7 @@ export function BoutonInfoScore() {
         onMouseLeave={() => setSurvol(false)}
         onFocus={() => setFocus(true)}
         onBlur={() => setFocus(false)}
-        style={{ fontSize: "var(--fa-t-normal)", color: couleur, background: "none", border: 0, cursor: "pointer", padding: 0 }}
+        style={{ fontSize: "var(--fa-t-normal)", color: couleur, background: "none", border: 0, cursor: "pointer", padding: 0, filter: survol || focus ? "drop-shadow(0 0 5px rgb(63 220 255 / .55))" : undefined }}
       >
         ⓘ
       </button>

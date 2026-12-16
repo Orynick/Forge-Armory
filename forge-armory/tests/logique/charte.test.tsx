@@ -22,6 +22,9 @@ const enjeu = renderToStaticMarkup(<BoutonEquerre variante="enjeu">Équiper en j
 ok("BoutonEquerre enjeu : fa-eq--enjeu + losange (svg.fa-eq__losange)", enjeu.includes("fa-eq--enjeu") && enjeu.includes('class="fa-eq__losange"'), enjeu.slice(0, 300));
 const desactive = renderToStaticMarkup(<BoutonEquerre disabled raisonDesactive="Aucune arme sélectionnée">Appliquer</BoutonEquerre>);
 ok("BoutonEquerre désactivé avec raison : fa-raison + texte", desactive.includes('class="fa-raison"') && desactive.includes("Aucune arme sélectionnée"), desactive.slice(0, 300));
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) : variante taille="compacte". / EN: "compact" size variant.
+const compacte = renderToStaticMarkup(<BoutonEquerre taille="compacte">+ Ajouter</BoutonEquerre>);
+ok("BoutonEquerre taille=\"compacte\" : classe fa-eq--compacte (fa-eq conservé)", compacte.includes("fa-eq--compacte") && compacte.includes('class="fa-eq '), compacte.slice(0, 300));
 
 // --- PastilleEtat ---
 const pastille = renderToStaticMarkup(<PastilleEtat etat="erreur">Échec</PastilleEtat>);
@@ -61,6 +64,96 @@ for (const f of fichiersSrc(path.join(process.cwd(), "src"))) {
   visite(sf);
 }
 ok("B1.3 : aucun window.confirm( ni window.alert( dans src/ (hors DepartagerIconesAmbigues.tsx)", fautifs.length === 0, fautifs.join(" | "));
+
+// --- B11-analyseur : plus aucun gris #b7b3a8 / #7d7a70 en COULEUR DE TEXTE dans les fichiers de la zone « analyseur » ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) - contrôle scopé à la zone (le contrôle global sur tout src/ viendra avec la dernière PR B11, -reste). DashboardPage.tsx : seule la partie Build Analyzer / barre « Prêt » / bannière est dans la zone, le pied de page (Crédits/Changelog) est exclu (on coupe au bouton « data-ouvrir-credits »). / EN: ADDED - zone-scoped check (global src/ check comes with the last B11 PR, -reste). DashboardPage.tsx: footer (Credits/Changelog) excluded.
+const FICHIERS_ZONE_ANALYSEUR = [
+  "src/pages/DashboardPage.tsx",
+  "src/components/ResumeBuild.tsx",
+  "src/components/GrilleDoctrine.tsx",
+  "src/components/RappelDoctrine.tsx",
+  "src/components/SelecteurArtefact.tsx",
+  "src/components/SimulationModsArmure.tsx",
+  "src/components/BlocContexte.tsx",
+  "src/components/PastilleContexte.tsx",
+  "src/components/RechercheManifest.tsx",
+  "src/components/SelecteurInventaire.tsx",
+  "src/components/PanneauResultat.tsx",
+  "src/components/PilierCarte.tsx",
+  "src/components/StatsBarChart.tsx",
+  "src/components/BarrePartage.tsx",
+  "src/components/FicheBuild.tsx",
+  "src/components/ZoneEnregistrement.tsx",
+  "src/components/EnregistrerBuild.tsx",
+  "src/components/MessagePrerequis.tsx",
+  "src/components/ComparaisonScore.tsx",
+  "src/components/FenetreDetailsPiece.tsx",
+  "src/components/BoutonTransfert.tsx",
+  "src/components/MenuDerouantIcone.tsx",
+];
+const RE_COULEUR_GRISE = /color:\s*"#(?:b7b3a8|7d7a70)"/i;
+const fautifsGris: string[] = [];
+for (const f of FICHIERS_ZONE_ANALYSEUR) {
+  let contenu = readFileSync(f, "utf-8");
+  if (f.endsWith("DashboardPage.tsx")) contenu = contenu.split("data-ouvrir-credits")[0];   // pied de page = zone -reste
+  contenu.split("\n").forEach((ligne, i) => {
+    if (RE_COULEUR_GRISE.test(ligne)) fautifsGris.push(`${f}:${i + 1} ${ligne.trim().slice(0, 80)}`);
+  });
+}
+ok("B11-analyseur : aucun #b7b3a8 / #7d7a70 en couleur de texte dans les fichiers de la zone analyseur", fautifsGris.length === 0, fautifsGris.join(" | "));
+
+// --- B11-analyseur, revue #101 : aucun <BoutonEquerre … style={{…}}> avec réglage de taille dans la zone ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101) - la charte .fa-eq fixe min-height/padding/bras : un style inline qui force padding, minHeight, height, fontSize, border, borderRadius ou background fait se toucher les équerres. Seules les propriétés de placement sont permises. / EN: charter .fa-eq owns size; inline sizing on a BoutonEquerre makes the corner arms overlap. Only layout properties allowed.
+const CLES_INTERDITES_STYLE_BOUTON = /\b(padding|paddingTop|paddingBottom|paddingLeft|paddingRight|minHeight|maxHeight|height|fontSize|border|borderTop|borderBottom|borderLeft|borderRight|borderRadius|background|backgroundColor)\s*:/;
+function baliseOuvrante(s: string, depuis: number): string {
+  // extrait la balise ouvrante d'un élément JSX (jusqu'au ">" de profondeur 0, hors chaînes)
+  let prof = 0, i = depuis, c = "";
+  while (i < s.length) {
+    const ch = s[i];
+    if (c === '"' || c === "'" || c === "`") { if (ch === c && s[i - 1] !== "\\") c = ""; }
+    else if (ch === '"' || ch === "'" || ch === "`") c = ch;
+    else if (ch === "{" || ch === "(" || ch === "[") prof++;
+    else if (ch === "}" || ch === ")" || ch === "]") prof--;
+    else if (ch === ">" && prof === 0) return s.slice(depuis, i + 1);
+    i++;
+  }
+  return s.slice(depuis);
+}
+const fautifsTaille: string[] = [];
+for (const f of FICHIERS_ZONE_ANALYSEUR) {
+  const contenu = readFileSync(f, "utf-8");
+  let idx = contenu.indexOf("<BoutonEquerre");
+  while (idx !== -1) {
+    const balise = baliseOuvrante(contenu, idx);
+    const mStyle = /style=\{\{([\s\S]*?)\}\}/.exec(balise);
+    if (mStyle && CLES_INTERDITES_STYLE_BOUTON.test(mStyle[1])) {
+      const ligne = contenu.slice(0, idx).split("\n").length;
+      fautifsTaille.push(`${f}:${ligne} style={{ … ${mStyle[1].match(CLES_INTERDITES_STYLE_BOUTON)?.[1]} … }}`);
+    }
+    idx = contenu.indexOf("<BoutonEquerre", idx + balise.length);
+  }
+}
+ok("B11-analyseur (revue #101) : aucun style inline de BoutonEquerre avec padding/minHeight/height/fontSize/border/borderRadius/background dans la zone", fautifsTaille.length === 0, fautifsTaille.join(" | "));
+
+// --- B11-analyseur, revue #101 2ᵉ vague : MenuDerouantIcone retombe en règle 3 (plus de BoutonEquerre) ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - le menu déroulant d'icônes est un menu maison : déclencheur et options restent des <button> natifs (règle 3), aucun BoutonEquerre. / EN: the icon dropdown is a custom menu: trigger and options stay native <button> (rule 3), no BoutonEquerre.
+const menuIcone = readFileSync("src/components/MenuDerouantIcone.tsx", "utf-8");
+ok("B11-analyseur (revue #101 2ᵉ vague, règle 3) : MenuDerouantIcone sans aucun BoutonEquerre (boutons natifs)", !menuIcone.includes("<BoutonEquerre") && !/import\s+BoutonEquerre/.test(menuIcone));
+
+// --- B11-analyseur, revue #101 3ᵉ vague : sections d'inventaire en encart compact + cartes de classe Doctrine en équerres ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague, décision d'Ory) - contrôles source : (1) les 3 <details> sections (classes ×1 boucle, Courrier, Coffre) de SelecteurInventaire ont la classe fa-encart fa-encart--compact et plus de borderRadius inline ; (2) les 3 rangées de .carte-classe de GrilleDoctrine portent fa-encart fa-carte. / EN: source checks: inventory <details> sections carry fa-encart fa-encart--compact without inline borderRadius; GrilleDoctrine .carte-classe rows carry fa-encart fa-carte.
+const inventaire = readFileSync("src/components/SelecteurInventaire.tsx", "utf-8");
+ok("B11-analyseur (revue #101 3ᵉ vague) : les 3 <details> sections de SelecteurInventaire ont « fa-encart fa-encart--compact » et plus de borderRadius inline", (inventaire.match(/className="fa-encart fa-encart--compact"/g) || []).length === 3 && !/<details[^>]*fa-encart--compact[^>]*borderRadius/.test(inventaire));
+const grilleDoctrine = readFileSync("src/components/GrilleDoctrine.tsx", "utf-8");
+ok("B11-analyseur (revue #101 3ᵉ vague) : les 3 rangées de .carte-classe de GrilleDoctrine portent « fa-encart fa-carte »", (grilleDoctrine.match(/carte-classe fa-encart fa-carte/g) || []).length === 3);
+
+// --- B11-analyseur, revue #101 3ᵉ vague : plus de cyan sur les blocs actifs (décision d'Ory) ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - contrôle source (le harnais UI n'embarque pas
+// BlocRepliable.css) : les règles `.bloc--actif .bloc__eq--cyan { opacity: 1 }` et `.bloc--actif .bloc__eq--argent { opacity: 0 }`
+// sont SUPPRIMÉES de BlocRepliable.css ; la base `.bloc__eq--cyan { opacity: 0 }` reste (équerres toujours argent).
+const blocCss = readFileSync("src/components/BlocRepliable.css", "utf-8").replace(/\/\*[\s\S]*?\*\//g, "");   // commentaires retirés : le commentaire de la revue cite les anciennes règles
+ok("B11-analyseur (revue #101 3ᵉ vague, décision d'Ory) : BlocRepliable.css sans règle `.bloc--actif … opacity: 1/0` (cyan actif supprimé), base `.bloc__eq--cyan { opacity: 0 }` conservée",
+  !/\.bloc--actif\s+\.bloc__eq--(cyan|argent)\s*\{[^}]*opacity/.test(blocCss) && /\.bloc__eq--cyan\s*\{[^}]*opacity:\s*0/.test(blocCss));
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);

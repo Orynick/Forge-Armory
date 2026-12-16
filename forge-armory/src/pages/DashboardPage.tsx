@@ -8,6 +8,7 @@
 // way to visually confirm the connection actually works.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import BoutonEquerre from "../components/charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons texte de la vue Build Analyzer en BoutonEquerre. / EN: text buttons of the Build Analyzer view as BoutonEquerre.
 import { useLocation, useNavigate } from "react-router-dom";   // ⚠️ AJOUT (15/12/2026, ergonomie lot B, B6.1) : la vue et la rubrique sont DÉRIVÉES du chemin (useLocation) ; tout changement de vue passe par useNavigate(). / EN: view and rubric are DERIVED from the path (useLocation); every view change goes through useNavigate().
 import { cheminDeVue, estCheminConnu, memoriserCheminRetour, vueDeChemin } from "../lib/adresses";   // ⚠️ AJOUT (15/12/2026, lot B, B6.1/B6.3) : table vue ↔ chemin + retour après connexion. / EN: view ↔ path table + post-login return.
 import { effacerBrouillonMonBuild, lireBrouillonMonBuild, programmerEcritureAntiRebond } from "../lib/brouillonMonBuild";   // ⚠️ AJOUT (15/12/2026, lot B, B6.2) : brouillon de « Mon Build » (anti-rebond 500 ms). / EN: "My Build" draft (500 ms debounce).
@@ -686,12 +687,12 @@ export default function DashboardPage() {
         {/* FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - pastille « Voir les simulations » / « Revenir au réel » quand une simulation est active ; à sa place, le message « Annuler » tant que rien n'a été resimulé après « Revenir au réel ». / EN: simulation pill, replaced by the undo message after "back to real". */}
         {retourReel !== null && simulations === retourReel.vide ? (
           <div data-annuler-retour-reel="">
-            Simulations effacées. <button type="button" onClick={annulerRetourReel}>Annuler</button>
+            Simulations effacées. <BoutonEquerre type="button" onClick={annulerRetourReel}>Annuler</BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
           </div>
         ) : simulationActive ? (
           <div data-pastille-simulation="" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-            <button type="button" data-voir-simulations="" onClick={voirSimulations}>Voir les simulations</button>
-            <button type="button" data-revenir-au-reel="" title="Efface les perks et mods simulés dans la Forge. Les ajustements de stats (boutons −/+) ne sont pas touchés." onClick={revenirAuReel}>Revenir au réel</button>
+            <BoutonEquerre type="button" data-voir-simulations="" onClick={voirSimulations}>Voir les simulations</BoutonEquerre>
+            <BoutonEquerre type="button" data-revenir-au-reel="" title="Efface les perks et mods simulés dans la Forge. Les ajustements de stats (boutons −/+) ne sont pas touchés." onClick={revenirAuReel}>Revenir au réel</BoutonEquerre>
           </div>
         ) : null}
         <div
@@ -760,7 +761,8 @@ export default function DashboardPage() {
 
       {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : la bannière de session expirée (restaurée en revue #94) devient FA-CNX-01 (<MessageDefaut>, catalogue planche 10), action « Se reconnecter » → lancerConnexion. L'outil dev « ⏳ Simuler l'expiration (dev) » est GARDÉ tel quel. / EN: the expiry banner (restored in review #94) becomes FA-CNX-01 (<MessageDefaut>), action "Se reconnecter" → lancerConnexion. The dev tool is kept as is. */}
       {sessionExpiree && (
-        <div style={{ margin: "0 0 0.5rem" }}>
+        // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - espacement sous la bannière FA-CNX-01 (collait au sélecteur). / EN: spacing below the FA-CNX-01 banner.
+        <div style={{ margin: "0 0 0.75rem" }}>
           <MessageDefaut code="FA-CNX-01" detail="SessionExpiree (détection au démarrage ou en cours d'usage)" actions={{ "Se reconnecter": lancerConnexion }} />
         </div>
       )}
@@ -911,7 +913,7 @@ export default function DashboardPage() {
       )}
 
       {diagPilier2 && (
-        <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.75rem" }}>
+        <details open style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginBottom: "0.75rem" }}>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - gris → var(--fa-texte-2). / EN: grey → charter. */}
           <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
             <span>🔍 Diagnostic Pilier 2 (à copier à Claude)</span>
             <button onClick={() => setDiagPilier2(null)} style={{ marginLeft: "0.5rem", fontSize: "0.75rem" }}>

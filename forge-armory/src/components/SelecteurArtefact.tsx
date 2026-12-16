@@ -370,7 +370,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
       </div>
 
       {diagArtefact && (
-        <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.6rem" }}>
+        <details open style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginBottom: "0.6rem" }}>
           <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
             <span>🔍 Artefacts dans le Manifest (à copier à Claude)</span>
             <button onClick={() => setDiagArtefact(null)} style={{ marginLeft: "0.5rem", fontSize: "0.75rem" }}>
@@ -419,7 +419,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                 borderRadius: 6,
                 border: selectionne ? "1px solid #7aa2f7" : "1px solid #3a3f4b",
                 background: selectionne ? "#1a2436" : "transparent",
-                color: selectionne ? "#e8e6df" : "#b7b3a8",
+                color: selectionne ? "var(--fa-texte)" : "var(--fa-texte-2)",  // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - gris/texte → variables charte. / EN: greys → charter variables.
                 textAlign: "left",
                 width: "100%",
                minHeight: "1.5rem"}}
@@ -481,7 +481,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
 
       {artefactChoisi && (
         <>
-          <p style={{ fontSize: "0.75rem", color: "#b7b3a8", margin: "0 0 0.5rem" }}>
+          <p style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", margin: "0 0 0.5rem" }}>
             <strong>Compatible avec</strong> — Éléments :{" "}
             {artefactChoisi.elements.map(libelleElement).join(", ")}
             {artefactChoisi.soutientCinetique ? ", Cinétique" : ""} · Armes :{" "}
@@ -501,7 +501,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
               {/* FR : ⚠️ CHANGÉ (26/08/2026) - "Emplacements équipés" mis en
               évidence (blanc, gras), demande de l'utilisateur — le reste de
               la phrase (instruction) reste discret. */}
-              <strong style={{ color: "#e8e6df" }}>Emplacements équipés</strong> — cliquez un perk plus bas pour le placer
+              <strong style={{ color: "var(--fa-texte)" }}>Emplacements équipés</strong> — cliquez un perk plus bas pour le placer
             </div>
             {/* FR : ⚠️ CHANGÉ (25/08/2026) - grille CSS à 7 colonnes plutôt
             que flex-wrap, demande de l'utilisateur (aligner les 7
@@ -531,7 +531,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                       fontSize: "0.75rem",
                       textAlign: "center",
                       cursor: perk ? "pointer" : "default",
-                      color: perk ? "#e8e6df" : "#9a968a",
+                      color: perk ? "var(--fa-texte)" : "#9a968a",
                     }}
                     onClick={() => {
                       if (!perk) return;
@@ -590,7 +590,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                         borderRadius: 6,
                         border: selectionne ? "1px solid #7aa2f7" : "1px solid #2a2e38",
                         background: selectionne ? "#1a2436" : "transparent",
-                        color: blocage ? "#4a4f5b" : "#e8e6df",
+                        color: blocage ? "#4a4f5b" : "var(--fa-texte)",
                         cursor: blocage ? "not-allowed" : "pointer",
                       }}
                     >
@@ -645,7 +645,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                 return (
                   <div key={tier} style={{ marginBottom: "0.5rem" }}>
                     {perksDeCetTier.map((perk) => (
-                      <p key={perk.nom} style={{ fontSize: "0.75rem", color: "#b7b3a8", margin: "0 0 0.3rem", lineHeight: 1.5 }}>
+                      <p key={perk.nom} style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", margin: "0 0 0.3rem", lineHeight: 1.5 }}>
                         <span style={{ color: "#9a968a" }}>{"◆".repeat(tier)}</span>{" "}
                         {/* FR : ⚠️ AJOUT (05/10/2026) - icône du perk devant son nom dans le récapitulatif. / EN: ⚠️ ADDED - perk icon before its name in the recap. */}
                         {iconeDuPerk(artefactChoisi.id, perk) && (
@@ -657,7 +657,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                             style={{ borderRadius: 2, verticalAlign: "-2px", marginRight: "3px" }}
                           />
                         )}
-                        <strong style={{ color: "#e8e6df" }}>{texteAffichable(perk.nom)}</strong>
+                        <strong style={{ color: "var(--fa-texte)" }}>{texteAffichable(perk.nom)}</strong>
                         {perk.description && (
                           <>
                             {" — "}

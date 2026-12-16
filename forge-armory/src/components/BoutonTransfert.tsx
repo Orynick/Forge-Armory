@@ -34,13 +34,15 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
   const [etape, setEtape] = useState<"repos" | "choix" | "confirmation" | "encours">("repos");
   const [cible, setCible] = useState<Lieu | null>(null);
   if (!piece.itemInstanceId || !piece.origine) return null;   // sans identifiant d'instance ou sans lieu connu, le transfert est impossible
-  const style = { fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 } as const;
+  // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - taille forcée retirée du style inline du BoutonEquerre (la charte .fa-eq fixe min-height/padding/bras ; on garde seulement le placement). / EN: forced sizing removed from the BoutonEquerre inline style (charter .fa-eq owns min-height/padding/arms; layout only kept).
+  const style = { flexShrink: 0 } as const;
 
   if (piece.equipe) {
     return (
-      <button style={style} disabled data-transfert-bouton={piece.itemInstanceId} title="Cet objet est équipé : il ne peut pas être transféré. Équipez un autre objet à sa place en jeu, puis réessayez.">
+      <BoutonEquerre taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - tous les boutons du transfert en compact (décision Ory). / EN: all transfer buttons compact. */
+        style={style} disabled data-transfert-bouton={piece.itemInstanceId} title="Cet objet est équipé : il ne peut pas être transféré. Équipez un autre objet à sa place en jeu, puis réessayez.">
         Transférer vers
-      </button>
+      </BoutonEquerre>
     );
   }
   // FR : ⚠️ AJOUT (24/10/2026, tests post-audit, point 5.8) - un objet au
@@ -54,9 +56,10 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
   // would all fail.
   if (piece.origine === "courrier") {
     return (
-      <button style={style} disabled data-transfert-bouton={piece.itemInstanceId} title="Cet objet est dans le courrier (récupération) : il ne peut pas être transféré d'ici. Récupérez-le d'abord en jeu, puis réessayez.">
+      <BoutonEquerre taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - tous les boutons du transfert en compact (décision Ory). / EN: all transfer buttons compact. */
+        style={style} disabled data-transfert-bouton={piece.itemInstanceId} title="Cet objet est dans le courrier (récupération) : il ne peut pas être transféré d'ici. Récupérez-le d'abord en jeu, puis réessayez.">
         Transférer vers
-      </button>
+      </BoutonEquerre>
     );
   }
   const source = piece.origine;
@@ -73,16 +76,18 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
   }
   return (
     <>
-      <button style={style} data-transfert-bouton={piece.itemInstanceId} disabled={bloque || etape === "encours"} aria-expanded={etape !== "repos"} title={bloque && etape === "repos" ? "Un transfert est déjà en cours : attendez qu'il se termine." : undefined} onClick={() => { setEtape(etape === "repos" ? "choix" : "repos"); setCible(null); }}>
+      <BoutonEquerre taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - tous les boutons du transfert en compact (décision Ory). / EN: all transfer buttons compact. */
+        style={style} data-transfert-bouton={piece.itemInstanceId} disabled={bloque || etape === "encours"} aria-expanded={etape !== "repos"} title={bloque && etape === "repos" ? "Un transfert est déjà en cours : attendez qu'il se termine." : undefined} onClick={() => { setEtape(etape === "repos" ? "choix" : "repos"); setCible(null); }}>
         Transférer vers {etape === "repos" ? "▾" : "▴"}
-      </button>
+      </BoutonEquerre>
       {etape !== "repos" && (
-        <span role="group" aria-label={`Transférer ${piece.nom}`} data-transfert="" style={{ flexBasis: "100%", display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center", fontSize: "0.75rem", color: "#e8e6df" }}>
+        <span role="group" aria-label={`Transférer ${piece.nom}`} data-transfert="" style={{ flexBasis: "100%", display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center", fontSize: "0.75rem", color: "var(--fa-texte)" }}>
           {etape === "choix" &&
             destinationsPossibles(piece).map((l) => (
-              <button key={l} style={style} onClick={() => { setCible(l); setEtape("confirmation"); }}>
+              <BoutonEquerre taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - tous les boutons du transfert en compact (décision Ory). / EN: all transfer buttons compact. */
+        key={l} style={style} onClick={() => { setCible(l); setEtape("confirmation"); }}>
                 {COURT[l]}
-              </button>
+              </BoutonEquerre>
             ))}
           {etape === "confirmation" && cible && (
             <>
@@ -90,8 +95,10 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
                 Transférer « {piece.nom} » : {LIBELLES_LIEU[source]} → {LIBELLES_LIEU[cible]} ?{viaCoffre ? " (en passant par le Coffre : deux opérations)" : ""}
               </span>
               {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : on ne change que l'habillage — « Confirmer » doré à équerres, « Annuler » standard. / EN: look only — gold corner "Confirm", standard "Cancel". */}
-              <BoutonEquerre variante="enjeu" onClick={confirmer}>Confirmer</BoutonEquerre>
-              <BoutonEquerre onClick={() => { setEtape("repos"); setCible(null); }}>Annuler</BoutonEquerre>
+              <BoutonEquerre taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - tous les boutons du transfert en compact (décision Ory). / EN: all transfer buttons compact. */
+        variante="enjeu" onClick={confirmer}>Confirmer</BoutonEquerre>
+              <BoutonEquerre taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - tous les boutons du transfert en compact (décision Ory). / EN: all transfer buttons compact. */
+        onClick={() => { setEtape("repos"); setCible(null); }}>Annuler</BoutonEquerre>
             </>
           )}
           {etape === "encours" && <span>⏳ Transfert en cours…</span>}

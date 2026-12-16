@@ -14,6 +14,8 @@
 // determines how every other pillar is weighted.
 
 import TitreCategorie from "./TitreCategorie";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons du bloc Contexte en BoutonEquerre. / EN: Context block buttons as BoutonEquerre.
 import { useState } from "react";
 import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
 
@@ -119,7 +121,7 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
         <tbody>
           {ORDRE_PILIERS.map((cle) => (
             <tr key={cle} style={{ borderTop: "1px solid #2a2e38" }}>
-              <td style={{ padding: "0.25rem 0.4rem 0.25rem 0", color: "#b7b3a8" }}>{LIBELLES_PILIER[cle]}</td>
+              <td style={{ padding: "0.25rem 0.4rem 0.25rem 0", color: "var(--fa-texte-2)" }}>{LIBELLES_PILIER[cle]}</td>
               <td style={{ padding: "0.25rem 0", textAlign: "right", width: "3.5rem" }}>
                 {Math.round(poidsActuels[cle] * 100)}%
               </td>
@@ -159,11 +161,11 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
             ))}
           </select>
         </label>
-        <button onClick={ouvrirEdition} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}} disabled={edition !== null}>
+        <BoutonEquerre onClick={ouvrirEdition} disabled={edition !== null}>
           ✏️ Personnaliser…
-        </button>
+        </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - boutons texte → BoutonEquerre (règle 2). / EN: text buttons → BoutonEquerre (rule 2). */}
         {reglageActif && (
-          <button
+          <BoutonEquerre
             onClick={async () => {   // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : async (await confirmer)
               // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison (visuel « actions.supprimer » livré). / EN: window.confirm → in-app confirmation.
               if (await confirmer({
@@ -173,10 +175,9 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
                 visuelConfirmer: "actions.supprimer",
               })) appliquer(supprimerPonderation(ponderations, reglageActif.id));
             }}
-            style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
           >
             🗑 Supprimer ce réglage
-          </button>
+          </BoutonEquerre>
         )}
       </div>
       {reglageActif && (
@@ -190,7 +191,7 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
         <div style={{ marginTop: "0.6rem", padding: "0.6rem", border: "1px solid #3a3f4b", borderRadius: 6, fontSize: "0.78rem" }}>
           {ORDRE_PILIERS.map((cle) => (
             <label key={cle} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", padding: "0.15rem 0" }}>
-              <span style={{ color: "#b7b3a8" }}>{LIBELLES_PILIER[cle]}</span>
+              <span style={{ color: "var(--fa-texte-2)" }}>{LIBELLES_PILIER[cle]}</span>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
                 <input
                   type="number"
@@ -223,12 +224,12 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
             />
           </label>
           <div style={{ display: "flex", gap: "0.4rem", marginTop: "0.5rem" }}>
-            <button onClick={enregistrer} disabled={erreurEdition !== null || !edition.nom.trim()} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>
+            <BoutonEquerre onClick={enregistrer} disabled={erreurEdition !== null || !edition.nom.trim()}>
               💾 Enregistrer et activer
-            </button>
-            <button onClick={() => { setEdition(null); setErreur(null); }} style={{ fontSize: "0.75rem" }}>
+            </BoutonEquerre>
+            <BoutonEquerre onClick={() => { setEdition(null); setErreur(null); }} >
               Annuler
-            </button>
+            </BoutonEquerre>
           </div>
           <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.4rem 0 0" }}>
             Un réglage portant le même nom qu'un réglage existant le remplace.

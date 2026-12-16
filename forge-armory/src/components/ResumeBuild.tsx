@@ -12,6 +12,7 @@
 // of the ONLY button that REALLY touches your account: "Equip".
 
 import VignetteArme from "./VignetteArme";   // ⚠️ AJOUT (14/10/2026, v0.4.10)
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import { estFaconnee } from "../lib/forge/faconnee";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
@@ -513,9 +514,9 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : ordre « Détails », séparateur, puis « Équiper » en bouton doré à équerres (action en jeu, à part). / EN: order Details, separator, then gold corner "Equip". */}
           <div style={{ display: "flex", flexDirection: "column", gap: "3px", alignItems: "stretch", flexShrink: 0, minWidth: "140px" }}>
             {piece.itemInstanceId && (
-              <button style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem" , minHeight: "1.5rem"}} onClick={() => setDetailsOuverts((v) => !v)}>
+              <BoutonEquerre onClick={() => setDetailsOuverts((v) => !v)}>
                 Détails
-              </button>
+              </BoutonEquerre>
             )}
             {piece.itemInstanceId ? (
               <>
@@ -588,7 +589,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       EN: ⚠️ MOVED - was in DashboardPage.tsx, just above this block. The
       build name text that preceded this sentence had gone stale and was
       removed, not moved. */}
-      <p style={{ fontSize: "0.8rem", color: "#b7b3a8", marginTop: "-0.25rem" }}>
+      <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)", marginTop: "-0.25rem" }}>
         Utilisez la recherche ou votre inventaire ci-dessus pour ajouter vos propres
         armes/armures ; la sélection de classe a un vrai effet sur le score.
       </p>
@@ -674,9 +675,9 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           {diagnosticObjet && <pre data-diagnostic-objet="" style={{ fontSize: "0.7rem", color: "#9a968a", whiteSpace: "pre-wrap", margin: "0.3rem 0 0" }}>{diagnosticObjet}</pre>}
         </>)}
         {onReinitialiser && (
-          <button onClick={onReinitialiser} style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>
+          <BoutonEquerre onClick={onReinitialiser}>
             ✕ Réinitialiser Mon Build
-          </button>
+          </BoutonEquerre>
         )}
         {/* FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - bouton « Optimiser » : ouvre la
         PAGE DÉDIÉE de l'optimiseur de build v2 (ensembles d'armures par paliers, hors scoring).
@@ -685,15 +686,14 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
         EN: the "Optimize" button: opens the DEDICATED build optimizer v2 page (tier-based armor
         sets, outside scoring). The optimizer does NOT touch the current build. */}
         {onOuvrirOptimiseurBuild && (
-          <button
+          <BoutonEquerre
             type="button"
             data-bouton-optimiseur-build=""
             onClick={onOuvrirOptimiseurBuild}
-            style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}
             title="Proposer les meilleurs ensembles d'armures (coffre + personnages) pour des minimums de stats — page dédiée hors scoring, le build courant n'est pas modifié"
           >
             ⚙️ Optimiser le build
-          </button>
+          </BoutonEquerre>
         )}
       </div>
 
@@ -844,7 +844,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                     return (
                       <div key={cle} style={{ marginBottom: "3px" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.4rem", fontSize: "0.75rem" }}>
-                          <span style={{ color: "#b7b3a8" }}>{LIBELLES[cle]}</span>
+                          <span style={{ color: "var(--fa-texte-2)" }}>{LIBELLES[cle]}</span>
                           {/* ⚠️ FUSION (28/10/2026, propagation v0.5.6) : les DEUX deltas coexistent —
                               ajustements manuels (boutons −/+, branche draft-optimiseur) ET delta dû
                               à la simulation des mods d'armure (main v0.5.6). */}
@@ -923,15 +923,14 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                 doctrine bonus, same as the bars) compared to TARGETS (the adjusted totals above). */}
                 {aDesAjustementsStats(build.ajustementsStats) && (
                   <div style={{ marginTop: "0.4rem" , minHeight: "1.5rem"}} data-bloc-recommandation="">
-                    <button
+                    <BoutonEquerre
                       type="button"
                       data-bouton-recommandation=""
                       aria-expanded={recoOuverte}
                       onClick={() => setRecoOuverte((v) => !v)}
-                      style={{ fontSize: "0.75rem", padding: "0.15rem 0.5rem" }}
                     >
                       Recommandation
-                    </button>
+                    </BoutonEquerre>
                     {recoOuverte && (() => {
                       // FR : mêmes totaux RÉELS que les barres (armure + bonus doctrine), puis
                       // CIBLES = totaux ajustés affichés (même clamp [0, 200] que les barres).
@@ -960,10 +959,10 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               </div>
               {/* FR : ⚠️ AJOUT (29/10/2026) - bouton « Optimiseur » JUSTE SOUS le cadre des statistiques, même colonne (même largeur) : ouvre la Forge sur l'optimiseur. Affiché seulement si la page principale fournit la fonction. / EN: ⚠️ ADDED - "Optimizer" button right under the stats frame, same column. */}
               {onOuvrirOptimiseur && (
-                <button type="button" data-ouvrir-optimiseur="" onClick={onOuvrirOptimiseur} style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", fontSize: "0.8rem", padding: "0.3rem 0.6rem", borderRadius: 8, border: "1px solid #3a3f4b", background: "#12151c", color: "#b7b3a8", cursor: "pointer", alignSelf: "stretch", justifyContent: "center" , minHeight: "1.5rem"}}>
+                <BoutonEquerre type="button" data-ouvrir-optimiseur="" onClick={onOuvrirOptimiseur} style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", alignSelf: "stretch", justifyContent: "center" }}>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - habillage retiré (BoutonEquerre), gris retiré. / EN: styling removed (BoutonEquerre), grey removed. */}
                   <img src={urlVisuel("icones.optimisation")} alt="" width={18} height={18} style={{ display: "block" }} draggable={false} />
                   Optimiseur
-                </button>
+                </BoutonEquerre>
               )}
             </div>
             </div>
@@ -1001,7 +1000,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                       <div style={{ fontSize: "0.75rem", color: "#7fd88f" }}>
                         ✓ {p.requiredSetCount}p — {p.nom}
                       </div>
-                      <div style={{ fontSize: "0.75rem", color: "#b7b3a8", marginLeft: "0.3rem" }}>
+                      <div style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginLeft: "0.3rem" }}>
                         {surlignerVerbesConnus(p.description)}
                       </div>
                     </div>
@@ -1051,18 +1050,18 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                 : { margin: "0.25rem 0 0", paddingLeft: 0, fontSize: "0.8rem" };
             return (
               <div style={{ flex: 1, minWidth: "160px" }}>
-                <span style={{ fontSize: "0.8rem", color: "#b7b3a8" }}>
+                <span style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
                   {groupe.categorie === "autre" ? groupe.nomReel : LIBELLES_CATEGORIE[groupe.categorie]} :
                 </span>
                 <ul style={styleListe}>
                   {groupe.options.map((opt) => {
                     const selectionne = estSelectionne(groupe.categorie, opt.hash);
                     return (
-                      <li key={opt.hash} style={{ color: selectionne ? "#e8e6df" : "#9a968a" }}>
+                      <li key={opt.hash} style={{ color: selectionne ? "var(--fa-texte)" : "#9a968a" }}>
                         {selectionne ? "✅ " : "◯ "}
                         <strong>{opt.nom}</strong>
                         {selectionne && opt.description && (
-                          <div style={{ fontSize: "0.75rem", color: "#b7b3a8", marginLeft: "1.2rem", whiteSpace: "pre-wrap" }}>
+                          <div style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginLeft: "1.2rem", whiteSpace: "pre-wrap" }}>
                             {surlignerVerbesConnus(formaterDescriptionAvecRetours(opt.description))}
                           </div>
                         )}

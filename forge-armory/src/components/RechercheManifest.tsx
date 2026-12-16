@@ -1,4 +1,6 @@
 import { DIAGNOSTICS_ACTIFS } from "../lib/diagnosticsArchives";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons texte de la recherche en BoutonEquerre. / EN: search text buttons as BoutonEquerre.
 import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97) : bandeau FA-MAN-05 en <MessageDefaut>. / EN: FA-MAN-05 banner as <MessageDefaut>.
 import { messageDeCode } from "../lib/codesDefaut";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97). / EN: added.
 // FR : Champ de recherche dans le Manifest - trouve un objet precis par nom,
@@ -501,7 +503,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       d'où la précision (l'utilisateur les cherchait dans les dossiers du
       jeu). */}
       {messageTelechargement && (
-        <p style={{ fontSize: "0.8rem", color: "#b7b3a8", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem" }}>
+        <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem" }}>
           {messageTelechargement}
         </p>
       )}
@@ -514,7 +516,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
             <MessageDefaut code="FA-MAN-05" detail={messageMiseAJourAuto} />
           </div>
         ) : (
-        <p role="status" data-maj-auto-manifest="" style={{ fontSize: "0.8rem", color: "#b7b3a8", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem" }}>
+        <p role="status" data-maj-auto-manifest="" style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem" }}>
           {messageMiseAJourAuto}
         </p>
         )
@@ -541,10 +543,10 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               </>
             )}
           </p>
-          <button onClick={chargerManifests} disabled={!!etapeChargement} style={{ minHeight: "1.5rem" }}>   {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
+          <BoutonEquerre onClick={chargerManifests} disabled={!!etapeChargement}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). */}
             {etapeChargement && <span className="indicateur-chargement" />}
             {etapeChargement ?? (telephone ? "Charger le Manifest (français, environ 100 Mo)" : "Charger le Manifest (FR + EN)")}
-          </button>
+          </BoutonEquerre>
           {erreurChargement && <p style={{ color: "#e08080" }}>⚠️ {erreurChargement}</p>}
         </>
       )}
@@ -579,9 +581,9 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               return propositions.length > 0 ? (
                 <div data-autocompletion-source="" style={{ position: "absolute", zIndex: 30, background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 8, padding: "0.3rem", maxHeight: "240px", overflowY: "auto", minWidth: "220px" }}>
                   {propositions.map((p) => (
-                    <button key={p.valeur} type="button" onClick={() => surChangementTexte(motCle.replace(/\bsource:[a-z0-9-]*$/i, "source:" + p.valeur) + " ")} data-suggestion-source={p.valeur} style={{ display: "block", width: "100%", textAlign: "left", padding: "0.25rem 0.5rem", fontSize: "0.8rem", background: "none", border: "none", color: "#e8e6df", cursor: "pointer" , minHeight: "1.5rem"}}>
+                    <BoutonEquerre key={p.valeur} type="button" onClick={() => surChangementTexte(motCle.replace(/\bsource:[a-z0-9-]*$/i, "source:" + p.valeur) + " ")} data-suggestion-source={p.valeur} style={{ display: "block", width: "100%", textAlign: "left" }}>
                       <span style={{ color: p.genre === "categorie" ? "#9a8f6a" : "#7aa2f7" }}>{p.genre === "categorie" ? "catégorie" : "activité"}</span> · {p.libelle} <span style={{ color: "#9a968a" }}>source:{p.valeur}</span>
-                    </button>
+                    </BoutonEquerre>
                   ))}
                 </div>
               ) : null;
@@ -616,7 +618,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
             <select
               value={categorie}
               onChange={(e) => surChangementCategorie(e.target.value as CategorieResultat | "toutes")}
-              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               {(Object.keys(LIBELLES_CATEGORIE) as (CategorieResultat | "toutes")[]).map((c) => (
                 <option key={c} value={c}>{LIBELLES_CATEGORIE[c]}</option>
@@ -628,7 +630,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
             <select
               value={filtreChampion}
               onChange={(e) => setFiltreChampion(e.target.value as "tous" | TypeChampion)}
-              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="tous">Tous anti-champions</option>
               <option value="implacable">Anti-Implacable</option>
@@ -640,7 +642,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               value={filtreElement}
               onChange={(e) => setFiltreElement(e.target.value as "tous" | ElementFiltre)}
               aria-label="Élément de dégâts"
-              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="tous">Tous les éléments</option>
               {ELEMENTS_FILTRE.map((el) => (
@@ -653,7 +655,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               onChange={(e) => setFiltreSource(e.target.value === "toutes" ? null : e.target.value)}
               aria-label="Source de l'objet"
               data-filtre-source=""
-              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="toutes">Toutes les sources</option>
               {SOURCE_FILTER_SUGGESTIONS.map((p) => (
@@ -767,8 +769,9 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                       <span style={{ fontSize: "0.75rem", color: "#9a968a" }}> · EN: {r.nomEn}</span>
                     )}
                     {r.slot && onAjouterObjet && (
-                      <button
-                        style={{ marginLeft: "0.5rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" , minHeight: "1.5rem"}}
+                      <BoutonEquerre
+                        taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - ligne de résultat dense. / EN: dense search-result row. */
+                        style={{ marginLeft: "0.5rem" }}
                         onClick={() =>
                           onAjouterObjet({
                             itemHash: r.hash,
@@ -782,20 +785,21 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                         }
                       >
                         + Ajouter au build
-                      </button>
+                      </BoutonEquerre>
                     )}
                     {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - « Aller à » : sur les armes et armures (celles qui ont aussi « + Ajouter au build »). / EN: ⚠️ ADDED - "Go to", on weapons and armor. */}
                     {r.slot && onAllerA && (
-                      <button
-                        style={{ marginLeft: "0.4rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" , minHeight: "1.5rem"}}
+                      <BoutonEquerre
+                        taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - ligne de résultat dense. / EN: dense search-result row. */
+                        style={{ marginLeft: "0.4rem" }}
                         title="Afficher cet objet dans Mon Inventaire (vos exemplaires)"
                         onClick={() => onAllerA(r.hash, r.nom)}
                       >
                         Aller à
-                      </button>
+                      </BoutonEquerre>
                     )}
                     {r.description && (
-                      <div style={{ fontSize: "0.8rem", color: "#b7b3a8" }}>{r.description}</div>
+                      <div style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>{r.description}</div>
                     )}
                     {/* FR : ⚠️ AJOUT (05/10/2026, mode développement seulement) - ce que l'appli VOIT pour cet objet : hash, type, sous-type, seau, rareté,
                     catégories. Sert à comprendre pourquoi un résultat n'affiche pas l'icône attendue (voir « prioriteDoublon » dans search.ts) : copier cette
@@ -896,7 +900,7 @@ function DiagnosticMobile({ telephone }: { telephone: boolean }) {
   const texte = `Diagnostic mobile Forge Armory — ${new Date().toISOString()}\n${lignes.join("\n")}`;
 
   return (
-    <div data-diagnostic-mobile="" style={{ fontSize: "0.75rem", color: "#b7b3a8", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem", margin: "0.5rem 0" }}>
+    <div data-diagnostic-mobile="" style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem", margin: "0.5rem 0" }}>
       <strong>Diagnostic mobile (relevé de mesure, phase 0)</strong>
       <ul style={{ margin: "0.25rem 0", paddingLeft: "1.1rem" }}>
         {lignes.map((l) => (<li key={l}>{l}</li>))}

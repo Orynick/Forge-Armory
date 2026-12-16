@@ -76,6 +76,11 @@ capture d'écran à l'appui). */
   gap: 0.75rem;
 }
 
+/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague, décision d'Ory) : les cartes de choix (classe,
+   sous-classe, options de la Doctrine) sont des encarts à équerres (`fa-encart fa-carte` posés par GrilleDoctrine,
+   styles dans charte.css) : border, border-radius, background et color retirés ici — gardés : flex, alignement,
+   gap, padding, taille/gras du texte, curseur, transition. / EN: choice cards are bracket cards (classes set by
+   GrilleDoctrine, styles in charte.css): border/radius/background/color removed here; layout kept. */
 .carte-classe {
   flex: 1;
   display: flex;
@@ -83,31 +88,16 @@ capture d'écran à l'appui). */
   justify-content: center;
   gap: 0.5rem;
   padding: 0.75rem 0.5rem;
-  border: 2px solid #2a2e38;
-  border-radius: 8px;
-  background: #161922;
-  color: #b7b3a8;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 
-.carte-classe:hover {
-  border-color: #3a3f4b;
-  background: #1c2029;
-}
-
-.carte-classe.selectionnee {
-  border-color: #7aa2f7;
-  background: #1a2436;
-  color: #e8e6df;
-}
-
 /* Coche visible uniquement sur la carte sélectionnée */
 .carte-classe .coche {
   visibility: hidden;
-  color: #7aa2f7;
+  color: #8ff3ff;
 }
 
 .carte-classe.selectionnee .coche {
@@ -384,4 +374,14 @@ summary > span {
     flex-wrap: wrap;
     min-width: 0;
   }
+}
+/* FR : ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - les rangées denses de la zone
+   analyseur (résultats de recherche, filtres) contenant des équerres compactes repassent à la ligne
+   proprement à toute largeur quand la fenêtre rétrécit (hors zone : règle app-wide, aucun autre
+   composant n'utilise fa-eq--compacte hors la zone analyseur). / EN: dense rows of the analyzer zone
+   (search results, filters) containing compact brackets wrap cleanly at any width (out-of-zone:
+   app-wide rule, no other component uses fa-eq--compacte outside the analyzer zone). */
+.app-shell span:has(> .fa-eq--compacte) {
+  flex-wrap: wrap;
+  min-width: 0;
 }
