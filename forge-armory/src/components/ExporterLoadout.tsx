@@ -8,6 +8,7 @@
 import { FicheBuild } from "../lib/loadouts/fiche";
 import Modale from "./Modale";
 import BarrePartage from "./BarrePartage";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 
 interface Props {
   fiche: FicheBuild;
@@ -18,12 +19,12 @@ interface Props {
 export default function ExporterLoadout({ fiche, onExporterJson, onFermer }: Props) {
   return (
     <Modale titre={`Exporter « ${fiche.nom} »`} onFermer={onFermer} largeur={400} fermerSurFond>
-      <div style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.7rem" }}>Choisissez comment partager ce build :</div>
+      <div style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginBottom: "0.7rem" }}>Choisissez comment partager ce build :</div>
       <BarrePartage fiche={fiche} onExporterJson={onExporterJson} disposition="liste" />
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "0.9rem" }}>
-        <button onClick={onFermer} style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}}>
+        <BoutonEquerre onClick={onFermer}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-loadouts, règle 2) : bouton texte → BoutonEquerre standard (attributs conservés, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
           Fermer
-        </button>
+        </BoutonEquerre>
       </div>
     </Modale>
   );

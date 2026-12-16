@@ -187,5 +187,31 @@ ok("B11-forge (décision d'Ory du 16/12) : data-classe et data-exotique en carte
   optArmures.includes('data-classe={c}') && optArmures.includes('fa-carte--compacte${classe === c ? " selectionnee" : ""}')
   && optArmures.includes('data-exotique={m}') && optArmures.includes('fa-carte--compacte${prefs.exotique === m ? " selectionnee" : ""}'));
 
+// --- B11-loadouts : plus aucun gris #b7b3a8 / #7d7a70 en COULEUR DE TEXTE dans les 6 fichiers de la zone « loadouts » ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) - contrôle scopé à la zone loadouts (le contrôle global sur tout src/ viendra avec la dernière PR B11, -reste). / EN: zone-scoped check (global src/ check comes with the last B11 PR, -reste).
+const FICHIERS_ZONE_LOADOUTS = [
+  "src/components/PanneauLoadouts.tsx",
+  "src/components/ModifierLoadout.tsx",
+  "src/components/BarreRechercheLoadouts.tsx",
+  "src/components/ExporterLoadout.tsx",
+  "src/components/ChoixPersonnageEquipement.tsx",
+  "src/components/SelecteurIconeLoadout.tsx",
+];
+const fautifsGrisLoadouts: string[] = [];
+for (const f of FICHIERS_ZONE_LOADOUTS) {
+  readFileSync(f, "utf-8").split("\n").forEach((ligne, i) => {
+    const s = ligne.trim();
+    if (s.startsWith("//") || s.startsWith("*") || s.startsWith("/*")) return;   // commentaires : inchangés
+    if (RE_COULEUR_GRISE.test(ligne)) fautifsGrisLoadouts.push(`${f}:${i + 1} ${s.slice(0, 80)}`);
+  });
+}
+ok("B11-loadouts : aucun #b7b3a8 / #7d7a70 en couleur de texte dans les 6 fichiers de la zone loadouts", fautifsGrisLoadouts.length === 0, fautifsGrisLoadouts.join(" | "));
+
+// --- B11-loadouts : cartes de personnage en « fa-encart fa-carte », PAS dorées (pas de fa-eq--enjeu) ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) - les cartes de la fenêtre « Choisir le personnage » sont des cartes à équerres comme celles de la Doctrine, mais PAS dorées : le clic ouvre la confirmation « Équiper en jeu » (variante enjeu), qui reste la seule étape qui écrit dans le jeu. / EN: character cards are bracket cards, NOT gold: the click opens the gold "Equip in game" confirmation, the only step that writes to the game.
+const choixPersonnage = readFileSync("src/components/ChoixPersonnageEquipement.tsx", "utf-8");
+ok("B11-loadouts : ChoixPersonnageEquipement en cartes « fa-encart fa-carte » et sans « fa-eq--enjeu » (pas doré)",
+  choixPersonnage.includes('className="fa-encart fa-carte"') && !choixPersonnage.includes("fa-eq--enjeu"));
+
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);

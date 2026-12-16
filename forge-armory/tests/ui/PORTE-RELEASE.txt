@@ -28,6 +28,8 @@ icone-faconnee
 identite-visuels
 inventaire
 lien-score-affichage
+# ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) : onglet Load-outs — boutons charte (compacte) alignés, ◀ ▶ natifs (règle 3). / EN: Load-outs tab — charter buttons, native arrows.
+loadouts
 # ⚠️ AJOUT (16/12/2026, lot B, B10.4) : Legendarium — recherche conservée pendant la lecture (« Résultat i / N », Précédent/Suivant) + surlignage du mot. / EN: search kept while reading + highlighting.
 legendarium-recherche
 manifest-demarrage

@@ -26,6 +26,7 @@ import { telechargerFichierTexte } from "../lib/telechargement";
 import { construireFiche } from "../lib/loadouts/fiche";
 import { obtenirIconeElementDoctrine, obtenirIconePerkDoctrine, obtenirNomPerkDoctrine } from "../lib/manifest/doctrine";
 import BarreRechercheLoadouts from "./BarreRechercheLoadouts";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import BadgeSimule from "./BadgeSimule";   // ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) : badge « simulé » d'un loadout issu d'une simulation
 import ZoneEnregistrement from "./ZoneEnregistrement";
 import BoutonAction from "./BoutonAction";
@@ -557,9 +558,9 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
         <p data-aucun-resultat="" style={{ fontSize: "0.78rem", color: "#c9b27a", margin: "0.4rem 0" }}>
           Aucun loadout ne correspond à ces critères ({loadouts.length} au total).{" "}
           {criteresActifs(criteres) && (
-            <button type="button" onClick={() => setCriteres(CRITERES_VIDES)} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>
+            <BoutonEquerre taille="compacte" type="button" onClick={() => setCriteres(CRITERES_VIDES)}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-loadouts, règle 2) : bouton texte → BoutonEquerre compacte (attributs conservés, style géré par la charte). / EN: text button → compact BoutonEquerre. */}
               ✕ Réinitialiser
-            </button>
+            </BoutonEquerre>
           )}
         </p>
       )}
@@ -648,7 +649,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                     ▶
                   </button>
                   <span style={{ flex: 1 }} />
-                  <label style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.75rem", color: "#b7b3a8", cursor: "pointer" }}>
+                  <label style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.75rem", color: "var(--fa-texte-2)", cursor: "pointer" }}>
                     <input style={{ }}
                       type="checkbox"
                       data-stocke=""
@@ -791,7 +792,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
               <div
                 style={{
                   fontSize: "0.75rem",
-                  color: "#b7b3a8",
+                  color: "var(--fa-texte-2)",
                   marginBottom: "0.35rem",
                   fontStyle: "italic",
                   // FR : ⚠️ AJOUT - préserve les retours à la ligne saisis dans
@@ -814,7 +815,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                 title={manquantes.map((m) => `${m.nom} (${m.slot})`).join("\n")}
               >
                 ⚠️ {manquantes.length} objet(s) introuvable(s) sur le compte
-                <div style={{ color: "#b7b3a8", fontSize: "0.75rem" }}>
+                <div style={{ color: "var(--fa-texte-2)", fontSize: "0.75rem" }}>
                   {manquantes.map((m) => m.nom).join(", ")}
                 </div>
                 {/* FR : ⚠️ CHANGÉ (24/08/2026) - remplace l'instruction
@@ -827,7 +828,8 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                 EN: ⚠️ CHANGED - replaces the manual instruction with REAL
                 automatic repair, following the user's valid point that
                 "just re-save manually" isn't a lasting fix. */}
-                <button
+                <BoutonEquerre
+                  taille="compacte"   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-loadouts, règle 2) : bouton texte → BoutonEquerre compacte. / EN: text button → compact BoutonEquerre. */
                   onClick={() => {
                     if (!objetsPossedes) return;
                     const resultat = repererEtSauvegarder(l.id, objetsPossedes);
@@ -842,10 +844,10 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                     rafraichir(resultat, message || "Rien à réparer.");
                     // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : plus de window.alert — le message est déjà passé à rafraichir(...). / EN: no more window.alert.
                   }}
-                  style={{ fontSize: "0.75rem", marginTop: "0.15rem" }}
+                  style={{ marginTop: "0.15rem" }}   /* placement gardé ; taille gérée par la charte. / EN: layout kept. */
                 >
                   🔧 Réparer automatiquement
-                </button>
+                </BoutonEquerre>
               </div>
             )}
 
@@ -1005,10 +1007,10 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       )}
 
       <div style={{ borderTop: "1px solid #2a2e38", marginTop: "0.6rem", paddingTop: "0.6rem", display: "flex", gap: "0.3rem", flexWrap: "wrap" }}>
-        <button onClick={gererExporter} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}} disabled={loadouts.length === 0}>
+        <BoutonEquerre taille="compacte" onClick={gererExporter} disabled={loadouts.length === 0}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-loadouts, règle 2) : bouton texte → BoutonEquerre compacte, `disabled` conservé. / EN: text button → compact BoutonEquerre, disabled kept. */}
           ⬇ Exporter tout
-        </button>
-        <label style={{ fontSize: "0.75rem", cursor: "pointer", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.15rem 0.5rem" }}>
+        </BoutonEquerre>
+        <label className="fa-eq fa-eq--compacte">   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-loadouts) : « Importer » en équerres compactes (même aspect que « Exporter tout ») ; <label> et <input type=file> inchangés, aucun changement de fonctionnement. / EN: compact bracket label; label+file input unchanged. */}
           ⬆ Importer
           <input type="file" accept="application/json,.json" onChange={gererImporter} style={{ display: "none" }} />
         </label>
