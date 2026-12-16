@@ -92,6 +92,13 @@
     linear-gradient(#11141a, #0a0c10);
 }
 
+/* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) : variante compacte pour les rangées denses (résultats de recherche, cartes d'inventaire, rangées de filtres) — mêmes équerres argent, bras plus courts, hauteur réduite. / EN: compact variant for dense rows — same silver brackets, shorter arms, reduced height. */
+.fa-eq--compacte {
+  --fa-bras: 9px;
+  min-height: 1.5rem; padding: 0.15rem 0.6rem; gap: 0.3rem;
+  font-size: var(--fa-t-petit); line-height: 1.2;
+}
+
 .fa-eq__losange { width: 0.75rem; height: 0.75rem; flex: 0 0 auto; }
 .fa-raison { font-size: var(--fa-t-petit); color: var(--fa-texte-2); margin-left: 0.5rem; }
 

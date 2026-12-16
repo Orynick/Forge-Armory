@@ -114,6 +114,13 @@
   /* 70 px (à 800 px de titre) à l'intérieur de l'encart, de chaque côté */
   padding: calc(290 * var(--u)) calc(85 * var(--u)) calc(600 * var(--u)) calc(748 * var(--u));
 }
+/* FR : ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - les équerres compactes des
+   rangées denses de la zone analyseur (cartes d'inventaire, filtres) ne rétrécissent jamais à
+   l'intérieur d'un bloc repliable : leurs bras gardent leur longueur (hors zone : règle scopée au
+   contenu des blocs). / EN: compact brackets of the analyzer zone's dense rows (inventory cards,
+   filters) never shrink inside a collapsible block: their arms keep their length (out-of-zone:
+   rule scoped to block content). */
+.bloc__contenu-int .fa-eq--compacte { flex-shrink: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .bloc, .bloc * { transition-duration: 0s !important; transition-delay: 0s !important; }

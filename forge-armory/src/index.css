@@ -385,3 +385,13 @@ summary > span {
     min-width: 0;
   }
 }
+/* FR : ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - les rangées denses de la zone
+   analyseur (résultats de recherche, filtres) contenant des équerres compactes repassent à la ligne
+   proprement à toute largeur quand la fenêtre rétrécit (hors zone : règle app-wide, aucun autre
+   composant n'utilise fa-eq--compacte hors la zone analyseur). / EN: dense rows of the analyzer zone
+   (search results, filters) containing compact brackets wrap cleanly at any width (out-of-zone:
+   app-wide rule, no other component uses fa-eq--compacte outside the analyzer zone). */
+.app-shell span:has(> .fa-eq--compacte) {
+  flex-wrap: wrap;
+  min-width: 0;
+}

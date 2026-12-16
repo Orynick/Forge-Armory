@@ -464,12 +464,13 @@ function LigneObjet({
             more need to reserve empty space for alignment: both item
             types now have the same button. */}
             <BoutonEquerre
+              taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - carte d'inventaire dense. / EN: dense inventory card. */
               style={{ flexShrink: 0 }}
               onClick={() => setDetailsOuverts((v) => !v)}
             >
               Détails
             </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
-            <BoutonEquerre style={{ flexShrink: 0 }} onClick={() => onAjouterObjet(piece)}>
+            <BoutonEquerre taille="compacte" style={{ flexShrink: 0 }} onClick={() => onAjouterObjet(piece)}>
               + Ajouter
             </BoutonEquerre>
             {onTransferer && <BoutonTransfert piece={piece} bloque={transfertBloque} onTransferer={onTransferer} />}   {/* ⚠️ AJOUT (12/10/2026, v0.4.2) */}
@@ -904,7 +905,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 const n = objets.filter((o) => o.itemHash === cible.hash).length;
                 return n === 0 ? "vous n'en possédez aucun exemplaire (personnages et coffre)." : `${n} exemplaire${n > 1 ? "s" : ""} (personnages et coffre).`;
               })()}{" "}
-          <BoutonEquerre onClick={() => onEffacerCible?.()} style={{ marginLeft: "0.3rem" }}>
+          <BoutonEquerre taille="compacte" onClick={() => onEffacerCible?.()} style={{ marginLeft: "0.3rem" }}>
             ✕ Retirer ce filtre
           </BoutonEquerre>
         </p>
@@ -1005,6 +1006,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
           </div>
           <span style={{ display: "inline-flex", gap: "0.4rem", marginBottom: "0.5rem", flexWrap: "wrap" }}>
             <BoutonEquerre
+              taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - rangée de filtres dense. / EN: dense filter row. */
               onClick={() => {
                 setRechercheInventaire("");
                 setFiltreRareteInv("toutes");
@@ -1240,6 +1242,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             est actif. */}
             <span style={{ display: "inline-flex", gap: "0.4rem", marginBottom: "0.5rem", flexWrap: "wrap" , minHeight: "1.5rem"}}>
               <BoutonEquerre
+                taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - rangée de filtres dense. / EN: dense filter row. */
                 onClick={() => {
                   setRechercheCoffre("");
                   setFiltreRarete("toutes");

@@ -770,6 +770,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                     )}
                     {r.slot && onAjouterObjet && (
                       <BoutonEquerre
+                        taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - ligne de résultat dense. / EN: dense search-result row. */
                         style={{ marginLeft: "0.5rem" }}
                         onClick={() =>
                           onAjouterObjet({
@@ -789,6 +790,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                     {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - « Aller à » : sur les armes et armures (celles qui ont aussi « + Ajouter au build »). / EN: ⚠️ ADDED - "Go to", on weapons and armor. */}
                     {r.slot && onAllerA && (
                       <BoutonEquerre
+                        taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - ligne de résultat dense. / EN: dense search-result row. */
                         style={{ marginLeft: "0.4rem" }}
                         title="Afficher cet objet dans Mon Inventaire (vos exemplaires)"
                         onClick={() => onAllerA(r.hash, r.nom)}

@@ -22,6 +22,9 @@ const enjeu = renderToStaticMarkup(<BoutonEquerre variante="enjeu">Équiper en j
 ok("BoutonEquerre enjeu : fa-eq--enjeu + losange (svg.fa-eq__losange)", enjeu.includes("fa-eq--enjeu") && enjeu.includes('class="fa-eq__losange"'), enjeu.slice(0, 300));
 const desactive = renderToStaticMarkup(<BoutonEquerre disabled raisonDesactive="Aucune arme sélectionnée">Appliquer</BoutonEquerre>);
 ok("BoutonEquerre désactivé avec raison : fa-raison + texte", desactive.includes('class="fa-raison"') && desactive.includes("Aucune arme sélectionnée"), desactive.slice(0, 300));
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) : variante taille="compacte". / EN: "compact" size variant.
+const compacte = renderToStaticMarkup(<BoutonEquerre taille="compacte">+ Ajouter</BoutonEquerre>);
+ok("BoutonEquerre taille=\"compacte\" : classe fa-eq--compacte (fa-eq conservé)", compacte.includes("fa-eq--compacte") && compacte.includes('class="fa-eq '), compacte.slice(0, 300));
 
 // --- PastilleEtat ---
 const pastille = renderToStaticMarkup(<PastilleEtat etat="erreur">Échec</PastilleEtat>);
@@ -131,6 +134,11 @@ for (const f of FICHIERS_ZONE_ANALYSEUR) {
   }
 }
 ok("B11-analyseur (revue #101) : aucun style inline de BoutonEquerre avec padding/minHeight/height/fontSize/border/borderRadius/background dans la zone", fautifsTaille.length === 0, fautifsTaille.join(" | "));
+
+// --- B11-analyseur, revue #101 2ᵉ vague : MenuDerouantIcone retombe en règle 3 (plus de BoutonEquerre) ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - le menu déroulant d'icônes est un menu maison : déclencheur et options restent des <button> natifs (règle 3), aucun BoutonEquerre. / EN: the icon dropdown is a custom menu: trigger and options stay native <button> (rule 3), no BoutonEquerre.
+const menuIcone = readFileSync("src/components/MenuDerouantIcone.tsx", "utf-8");
+ok("B11-analyseur (revue #101 2ᵉ vague, règle 3) : MenuDerouantIcone sans aucun BoutonEquerre (boutons natifs)", !menuIcone.includes("<BoutonEquerre") && !/import\s+BoutonEquerre/.test(menuIcone));
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
