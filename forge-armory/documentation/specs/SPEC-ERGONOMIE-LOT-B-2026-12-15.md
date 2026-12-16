@@ -536,7 +536,7 @@ et, à droite, `BoutonEquerre` « Annuler le chargement » (B2.4). Après annula
 | FA-CNX-06 | bloquant | Cette copie n'a pas ses réglages Bungie. | — | Télécharger la dernière version |
 | FA-RES-01 | attention | Pas de connexion Internet. | Vos builds enregistrés restent disponibles. | Réessayer |
 | FA-RES-02 | attention | Les serveurs de Bungie sont en maintenance. | — | Réessayer plus tard |
-| FA-RES-03 | info | Bungie demande de ralentir : nouvel essai automatique dans quelques secondes. | — | — |
+| FA-RES-03 | info | Bungie demande de ralentir : réessayez dans quelques secondes. | — | Réessayer |   <!-- ⚠️ CHANGÉ (16/12/2026, lot B, B7.1, revue #97, décision d'Ory du 16/12) : plus de « nouvel essai automatique » (faux) ; action « Réessayer » (fonction existante de l'appelant, pas de nouvelle logique de reprise). -->
 | FA-RES-04 | attention | Les serveurs de Destiny ne répondent pas pour l'instant. | — | Réessayer |
 | FA-RES-05 | attention | Bungie a répondu de façon inattendue. | — | Réessayer |
 | FA-MAN-01 | info | L'appli a besoin des données du jeu (environ 200 Mo, une seule fois). | — | Charger les données du jeu |

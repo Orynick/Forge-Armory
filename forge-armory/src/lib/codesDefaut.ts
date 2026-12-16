@@ -36,7 +36,7 @@ export const CATALOGUE_FA: EntreeDefaut[] = [
   { code: "FA-CNX-06", gravite: "bloquant", message: "Cette copie n'a pas ses réglages Bungie.", rienNaBouge: null, action: "Télécharger la dernière version" },
   { code: "FA-RES-01", gravite: "attention", message: "Pas de connexion Internet.", rienNaBouge: "Vos builds enregistrés restent disponibles.", action: "Réessayer" },
   { code: "FA-RES-02", gravite: "attention", message: "Les serveurs de Bungie sont en maintenance.", rienNaBouge: null, action: "Réessayer plus tard" },
-  { code: "FA-RES-03", gravite: "info", message: "Bungie demande de ralentir : nouvel essai automatique dans quelques secondes.", rienNaBouge: null, action: null },
+  { code: "FA-RES-03", gravite: "info", message: "Bungie demande de ralentir : réessayez dans quelques secondes.", rienNaBouge: null, action: "Réessayer" },   // ⚠️ CHANGÉ (16/12/2026, lot B, B7.1, revue #97, décision d'Ory du 16/12) : plus de « nouvel essai automatique » (faux) ; action « Réessayer » (fonction existante de l'appelant). / EN: no more "automatic retry"; action "Réessayer".
   { code: "FA-RES-04", gravite: "attention", message: "Les serveurs de Destiny ne répondent pas pour l'instant.", rienNaBouge: null, action: "Réessayer" },
   { code: "FA-RES-05", gravite: "attention", message: "Bungie a répondu de façon inattendue.", rienNaBouge: null, action: "Réessayer" },
   { code: "FA-MAN-01", gravite: "info", message: "L'appli a besoin des données du jeu (environ 200 Mo, une seule fois).", rienNaBouge: null, action: "Charger les données du jeu" },
@@ -94,11 +94,11 @@ export function interpreterErreur(e: unknown, contexte: ContexteErreur): ErreurI
   const detail = message || String(e);
   // FR : SessionExpiree (par nom, robuste aux doubles modules) → CNX-01. / EN: SessionExpiree (by name, robust to duplicated modules) → CNX-01.
   if (e instanceof Error && e.name === "SessionExpiree") return { code: "FA-CNX-01", detail };
-  // FR : TypeError de fetch, ou navigateur hors ligne → RES-01. / EN: fetch TypeError, or browser offline → RES-01.
-  if (e instanceof TypeError) return { code: "FA-RES-01", detail };
+  // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B7.1, revue #97) : TypeError DE FETCH uniquement (pas un bug de code « Cannot read properties… ») : message réseau de fetch. Navigateur hors ligne inchangé. / EN: fetch TypeError ONLY (not a code bug); offline browser unchanged.
+  if (e instanceof TypeError && /Failed to fetch|NetworkError|Load failed|fetch failed|Network request failed/i.test(message)) return { code: "FA-RES-01", detail };
   if (typeof navigator !== "undefined" && navigator.onLine === false) return { code: "FA-RES-01", detail };
   if (/SystemDisabled|UnderMaintenance/i.test(texte)) return { code: "FA-RES-02", detail };
-  if (/Throttle/i.test(texte)) return { code: "FA-RES-03", detail };
+  if (/Throttle(?!dByGameServer)/i.test(texte)) return { code: "FA-RES-03", detail };   // ⚠️ CHANGÉ (16/12/2026, lot B, B7.1, revue #97) : « ThrottledByGameServer » relève de RES-04 (règle suivante), pas de RES-03. / EN: ThrottledByGameServer belongs to RES-04.
   if (/DestinyServiceFailure|DestinyUnexpectedError|DestinyThrottledByGameServer|ServiceUnavailable/i.test(texte)) return { code: "FA-RES-04", detail };
   if (/NoRoomInDestination/i.test(texte)) return { code: "FA-INV-02", detail };
   if (/DestinyItemNotFound/i.test(texte)) return { code: "FA-INV-01", detail };

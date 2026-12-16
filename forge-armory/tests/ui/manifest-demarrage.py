@@ -26,14 +26,16 @@ with sync_playwright() as p:
     # ---------- A : français périmé, anglais jamais téléchargé ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "absent"}}); pg.wait_for_timeout(100)
     ok("pendant la vérification : le bouton affiche « Vérification des données du jeu… » et est grisé", "Vérification des données du jeu" in bouton(pg).inner_text() and bouton(pg).is_disabled(), bouton(pg).inner_text())   # ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : nouveau texte. / EN: new text.
-    pg.wait_for_selector("[data-maj-auto-manifest]", timeout=5000); texte = message(pg).inner_text()
+    pg.wait_for_selector("[data-maj-auto-manifest]", timeout=5000); texte = message(pg).text_content()   # ⚠️ CHANGÉ (16/12/2026, lot B, B7, revue #97) : bandeau en <MessageDefaut> FA-MAN-05 — les langues/taille sont dans le <details> (text_content), le message affiché reste le texte exact.
     # ⚠️ CHANGÉ (15/12/2026, lot B, B7 + demande d'Ory) : l'annonce « en cours » est le message exact FA-MAN-05 (plus de 🔄, plus de mot « Manifest »).
-    ok("FRANÇAIS PÉRIMÉ : l'appli ANNONCE la mise à jour automatique (🔄) en nommant le français seul, sans clic de l'utilisateur", "Bungie a publié une mise à jour des données : téléchargement en cours." in texte and "Manifest" not in texte and "français" in texte and "anglais" not in texte, texte)
+    # ⚠️ CHANGÉ (16/12/2026, revue #97) : le bandeau est un <MessageDefaut> FA-MAN-05 (role=status).
+    ok("FRANÇAIS PÉRIMÉ : l'appli ANNONCE la mise à jour automatique (🔄) en nommant le français seul, sans clic de l'utilisateur", "Bungie a publié une mise à jour des données : téléchargement en cours." in texte and "Manifest" not in texte and "français" in texte and "anglais" not in texte and message(pg).locator('[data-code-defaut="FA-MAN-05"][role="status"]').count() == 1, texte)
     attendre_fin(pg); pg.wait_for_function("document.querySelector('[data-maj-auto-manifest]').innerText.includes('✅')")
     ok("seul le français est téléchargé (l'anglais, jamais téléchargé, ne l'est PAS : « uniquement dans ce cas »), il est chargé, et l'annonce passe à « ✅ mis à jour automatiquement »", appels(pg) == ["fr"] and "FR chargé" in titre(pg) and "FR + EN" not in titre(pg) and "✅" in message(pg).inner_text() and pg.evaluate("window.__charges") == 1, [appels(pg), titre(pg)])
     ok("le bouton manuel a disparu une fois le Manifest chargé", pg.get_by_role("button", name=re.compile("Charger le Manifest")).count() == 0); pg.close()
     # ---------- G : les deux langues périmées ----------
-    pg = ouvrir({"etat": {"fr": "perime", "en": "perime"}}); pg.wait_for_selector("[data-maj-auto-manifest]", timeout=5000); t = message(pg).inner_text(); attendre_fin(pg); pg.wait_for_function("window.__manifest.appels.length===2"); pg.wait_for_timeout(500)
+    pg = ouvrir({"etat": {"fr": "perime", "en": "perime"}}); pg.wait_for_selector("[data-maj-auto-manifest]", timeout=5000); t = message(pg).text_content()
+    attendre_fin(pg); pg.wait_for_function("window.__manifest.appels.length===2"); pg.wait_for_timeout(500)   # ⚠️ CHANGÉ (16/12/2026, revue #97) : <details> dans text_content
     ok("FRANÇAIS ET ANGLAIS PÉRIMÉS : l'annonce nomme les deux, les deux sont téléchargés dans l'ordre (français puis anglais) et chargés", "français et anglais" in t and appels(pg) == ["fr", "en"] and "FR + EN chargés" in titre(pg), [t, appels(pg), titre(pg)]); pg.close()
     # ---------- B : tout est à jour ----------
     pg = ouvrir({"etat": {"fr": "a-jour", "en": "a-jour"}}); attendre_fin(pg); pg.wait_for_function("window.__manifest.appels.length===2"); pg.wait_for_timeout(300)

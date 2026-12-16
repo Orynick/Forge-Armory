@@ -24,6 +24,7 @@ const CODES_SPEC: CodeDefaut[] = [
 ok("catalogue : exactement les 34 codes de la spec, ni plus ni moins", CATALOGUE_FA.length === 34 && CODES_SPEC.every((c) => CATALOGUE_FA.some((e) => e.code === c)) && new Set(CATALOGUE_FA.map((e) => e.code)).size === 34, CATALOGUE_FA.map((e) => e.code).join(","));
 ok("chaque code a un message non vide, une gravité valide, et « — » = champ null", CATALOGUE_FA.every((e) => e.message.length > 0 && ["bloquant", "attention", "info"].includes(e.gravite)));
 ok("aucun « tu » dans les messages / « ce qui n'a pas bougé » / actions (règle vouvoiement)", CATALOGUE_FA.every((e) => !/\btu\b/i.test(e.message) && !(e.rienNaBouge && /\btu\b/i.test(e.rienNaBouge)) && !(e.action && /\btu\b/i.test(e.action))));
+ok("FA-RES-03 : texte exact corrigé (décision d'Ory 16/12) + action « Réessayer », gravité info", entreeDeCode("FA-RES-03").message === "Bungie demande de ralentir : réessayez dans quelques secondes." && entreeDeCode("FA-RES-03").action === "Réessayer" && entreeDeCode("FA-RES-03").gravite === "info");
 ok("messageDeCode remplace les {…} (FA-JEU-03 raison, FA-JEU-01 N/M)", messageDeCode("FA-JEU-03", { raison: "ItemNotFound" }) === "Bungie a refusé ce changement : ItemNotFound." && messageDeCode("FA-JEU-01", { N: "2", M: "5" }) === "2 pièces équipées sur 5.");
 ok("entreeDeCode lève sur un code inconnu", (() => { try { entreeDeCode("FA-XX-00" as CodeDefaut); return false; } catch { return true; } })());
 
@@ -32,7 +33,11 @@ class SessionExpiree extends Error { constructor(m: string) { super(m); this.nam
 const cas: [string, unknown, ContexteErreur, CodeDefaut][] = [
   ["SessionExpiree → CNX-01", new SessionExpiree("Votre session Bungie a expiré."), "autre", "FA-CNX-01"],
   ["SessionExpiree dont le texte contient « Throttle » → CNX-01 (ORDRE : la session passe avant Throttle)", new SessionExpiree("expiré Throttle"), "autre", "FA-CNX-01"],
-  ["TypeError de fetch → RES-01", new TypeError("Failed to fetch"), "inventaire", "FA-RES-01"],
+  ["TypeError DE FETCH (« Failed to fetch ») → RES-01", new TypeError("Failed to fetch"), "inventaire", "FA-RES-01"],
+  ["TypeError de fetch « Network request failed » → RES-01", new TypeError("Network request failed"), "inventaire", "FA-RES-01"],
+  ["TypeError de CODE (« Cannot read properties of undefined… ») → PAS RES-01, finit en APP-00 (revue #97)", new TypeError("Cannot read properties of undefined (reading 'x')"), "inventaire", "FA-APP-00"],
+  ["DestinyThrottledByGameServer → RES-04 (PAS RES-03, revue #97)", new Error("[1234/DestinyThrottledByGameServer] x"), "autre", "FA-RES-04"],
+  ["ThrottleLimitExceeded → RES-03 (revue #97)", new Error("[36/ThrottleLimitExceeded] x"), "autre", "FA-RES-03"],
   ["SystemDisabled → RES-02", new Error("[5/SystemDisabled] maintenance"), "autre", "FA-RES-02"],
   ["UnderMaintenance → RES-02", new Error("UnderMaintenance"), "autre", "FA-RES-02"],
   ["Throttle → RES-03", new Error("[36/ThrottleLimitExceeded] slow down"), "autre", "FA-RES-03"],
