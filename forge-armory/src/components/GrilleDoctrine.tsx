@@ -276,7 +276,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
               type="button"
               role="radio"
               aria-checked={selectionnee}
-              className={`carte-classe${selectionnee ? " selectionnee" : ""}`}
+              className={`carte-classe fa-encart fa-carte${selectionnee ? " selectionnee" : ""}`}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : carte de choix en équerres (décision Ory) — mêmes attributs/rôle/onClick. / EN: choice card as charter brackets. */
               onClick={() => onChangerClasse(classe)}
             >
               <IconeClasse classe={classe} />
@@ -464,7 +464,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
             diagnostic={modeDiagnostic}
             rendre={(sc, miseEnPage, niveau) => (
               <button
-                className={`carte-classe${subclass.element === sc.element ? " selectionnee" : ""}`}
+                className={`carte-classe fa-encart fa-carte${subclass.element === sc.element ? " selectionnee" : ""}`}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : sous-classe en équerres. / EN: subclass card as brackets. */
                 // FR : ⚠️ CHANGÉ (05/10/2026) - la ligne doit tenir sur UNE ligne (demande de l'utilisateur : « réduis l'espace entre
                 // l'icône de l'élément et le nom si besoin »). Écart icône-nom ramené de 0,5 rem à 0,3 rem, marges latérales de 0,5 à
                 // 0,4 rem, et la coche ✓ SORTIE de la ligne (en coin, `position: absolute`) : elle réservait ~19 px par bouton même
@@ -619,7 +619,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
                         <button
                           key={opt.hash}
                           title={opt.equipeEnJeu ? `${opt.description}\n\n🎮 Équipé en jeu en ce moment` : opt.description}
-                          className={`carte-classe${selectionne ? " selectionnee" : ""}`}
+                          className={`carte-classe fa-encart fa-carte${selectionne ? " selectionnee" : ""}`}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : options en équerres. / EN: option cards as brackets. */
                           style={{ flexDirection: "column", padding: "0.5rem 0.3rem", fontSize: "0.75rem", textAlign: "center", position: "relative" , minHeight: "1.5rem"}}
                           onClick={() => basculerOption(groupe.categorie, opt.hash, nbSlotsReels(groupe))}
                         >

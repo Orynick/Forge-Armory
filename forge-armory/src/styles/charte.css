@@ -92,12 +92,9 @@
     linear-gradient(#11141a, #0a0c10);
 }
 
-/* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) : variante compacte pour les rangées denses (résultats de recherche, cartes d'inventaire, rangées de filtres) — mêmes équerres argent, bras plus courts, hauteur réduite. / EN: compact variant for dense rows — same silver brackets, shorter arms, reduced height. */
-.fa-eq--compacte {
-  --fa-bras: 9px;
-  min-height: 1.5rem; padding: 0.15rem 0.6rem; gap: 0.3rem;
-  font-size: var(--fa-t-petit); line-height: 1.2;
-}
+/* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague, valeurs validées par Ory en 3ᵉ vague) : variante compacte pour les rangées denses (résultats de recherche, cartes d'inventaire, rangées de filtres, transferts, prérequis) — mêmes équerres argent, bras plus courts, hauteur réduite. Le sélecteur .fa-eq.fa-eq--compacte garantit la priorité sur .fa-eq quel que soit l'ordre. / EN: compact variant for dense rows — same silver brackets, shorter arms, reduced height. */
+.fa-eq.fa-eq--compacte { --fa-bras: 7px; --fa-trait: 2px; min-height: 1.5rem; padding: 0.125rem 0.5rem; font-size: var(--fa-t-petit); gap: 0.3rem; line-height: 1.2; }
+.fa-eq--compacte .fa-eq__losange { width: 0.625rem; height: 0.625rem; }
 
 .fa-eq__losange { width: 0.75rem; height: 0.75rem; flex: 0 0 auto; }
 .fa-raison { font-size: var(--fa-t-petit); color: var(--fa-texte-2); margin-left: 0.5rem; }
@@ -197,6 +194,27 @@
 .fa-encart {
   --fa-bras: 44px; --fa-trait: 3px;
   position: relative; padding: 1.5rem 1.625rem 1.75rem; box-sizing: border-box;
+}
+
+/* Encart à équerres compact : sections repliables de l'inventaire (décision d'Ory du 16/12/2026) */
+.fa-encart.fa-encart--compact { --fa-bras: 18px; --fa-trait: 2px; padding: 0.625rem 0.875rem 0.75rem; }
+
+/* Cartes de choix à équerres (classe, sous-classe, options de la Doctrine) — décision d'Ory du 16/12/2026 */
+.fa-encart.fa-carte { --fa-bras: 14px; --fa-trait: 2px; padding: 0.75rem 0.5rem; color: var(--fa-texte-2); }
+.fa-encart.fa-carte:hover { color: var(--fa-texte); }
+.fa-encart.fa-carte:focus-visible { outline: 2px solid #8ff3ff; outline-offset: 2px; }
+.fa-encart.fa-carte.selectionnee {
+  color: #e6fbff; filter: drop-shadow(0 0 5px rgb(63 220 255 / .55));
+  background:
+    linear-gradient(90deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(270deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(270deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(rgb(19 25 35 / .96), rgb(8 11 17 / .96));
 }
 
 .fa-encart {

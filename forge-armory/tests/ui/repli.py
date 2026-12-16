@@ -69,6 +69,27 @@ try:
         q.keyboard.press("Escape"); q.wait_for_timeout(400)
         ok("Échap : tiroir fermé + fond absent (comportement A8 inchangé)", q.locator("[data-fond-tiroir]").count() == 0 and q.locator('button[aria-label^="Loadouts"]').count() == 1)
         ok("pas d'erreur de page", not err, err[:2])
+        # ---------- 5. revue #101 3ᵉ vague : alignement des boutons compacts, cartes Doctrine en équerres, plus de cyan actif ----------
+        # 5a. ligne de résultat de recherche à 1 150 px : tous les boutons de la rangée ont le même top (± 2 px)
+        q.locator('input[placeholder*="dévoration"]').first.click(); q.locator('input[placeholder*="dévoration"]').first.fill("arme"); q.wait_for_timeout(1200)
+        tops = q.evaluate("""() => { const btns = [...document.querySelectorAll('button.fa-eq--compacte')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && b.textContent.includes('Ajouter au build') || b.textContent.includes('Aller à'); }); return btns.slice(0, 2).map(b => Math.round(b.getBoundingClientRect().top)); }""")
+        ok("1 150 px (revue #101 3ᵉ vague) : ligne de résultat de recherche, « + Ajouter au build » et « Aller à » ont le même top (± 2 px)", len(tops) == 2 and abs(tops[0] - tops[1]) <= 2, tops)
+        # 5b. cartes de classe Doctrine en équerres : une choisie = fa-carte + selectionnee, les autres fa-carte sans selectionnee, aucun border-radius, hauteur conservée (52 px sur 39bdf88, ± 2 px)
+        bloc_doc = q.locator('[data-bloc-repliable="doctrine"]')
+        bloc_doc.scroll_into_view_if_needed(); q.wait_for_timeout(300)
+        cartes = bloc_doc.locator(".carte-classe")
+        cartes.first.click(); q.wait_for_timeout(500)
+        info = q.evaluate("""() => [...document.querySelectorAll('[data-bloc-repliable="doctrine"] .carte-classe')].map(c => ({ cls: c.className, radius: getComputedStyle(c).borderRadius, h: Math.round(c.getBoundingClientRect().height) }))""")
+        sel = [c for c in info if "selectionnee" in c["cls"]]
+        ok("Doctrine (revue #101 3ᵉ vague) : les 3 cartes de classe ont fa-encart fa-carte, une seule a selectionnee, aucune n'a de border-radius, hauteur 52 px ± 2", len(info) == 3 and all("fa-encart" in c["cls"] and "fa-carte" in c["cls"] for c in info) and len(sel) == 1 and all(c["radius"] == "0px" for c in info) and all(abs(c["h"] - 52) <= 2 for c in info), info)
+        # 5c. plus de cyan sur les blocs actifs : bloc ouvert + clic dans le contenu -> classe bloc--actif toujours posée
+        # (l'opacité calculée des équerres cyan est couverte par le contrôle SOURCE dans charte.test.tsx : ce harnais
+        #  n'embarque que index.css + charte.css, pas BlocRepliable.css — getComputedStyle y serait aveugle.)
+        q.locator('[data-bloc-repliable="mon-build"] .bloc__titre').click(); q.wait_for_timeout(600)   # replie
+        q.locator('[data-bloc-repliable="mon-build"] .bloc__titre').click(); q.wait_for_timeout(800)   # redéplie
+        q.locator('[data-bloc-repliable="mon-build"] .bloc__corps').click(position={"x": 20, "y": 20}); q.wait_for_timeout(400)   # clic dans le contenu -> actif
+        etat = q.evaluate("""() => { const b = document.querySelector('[data-bloc-repliable="mon-build"]'); return { ouvert: b.classList.contains('bloc--ouvert'), actif: b.classList.contains('bloc--actif') }; }""")
+        ok("bloc actif (revue #101 3ᵉ vague, décision Ory) : après clic dans le contenu du bloc déplié, la classe bloc--actif est toujours posée (logique inchangée ; le cyan est retiré côté CSS, contrôlé dans charte.test.tsx)", etat["ouvert"] is True and etat["actif"] is True, etat)
         q.context.close()
         print(f"\n{sum(res)}/{len(res)} contrôles réussis")
         sys.exit(0 if all(res) else 1)

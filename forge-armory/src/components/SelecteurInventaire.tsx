@@ -1060,7 +1060,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             {(["chasseur", "titan", "arcaniste"] as const).map((classe) => {
               const { equipe, inventaire } = parPersonnage(classe);
               return (
-                <details key={classe} open={cible && (equipe.some((g) => g.items.length > 0) || inventaire.some((g) => g.items.length > 0)) ? true : undefined} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre les personnages qui possèdent l'objet */}
+                <details key={classe} open={cible && (equipe.some((g) => g.items.length > 0) || inventaire.some((g) => g.items.length > 0)) ? true : undefined} className="fa-encart fa-encart--compact" style={{ padding: "0.5rem" }}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre les personnages qui possèdent l'objet ; ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : section en encart à équerres compact (décision Ory) — border/borderRadius retirés du style inline. / EN: section as compact bracket card. */}
                   <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                       <IconeClasse classe={classe} taille={18} />
@@ -1121,7 +1121,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
           déplace pas d'ici (il faut d'abord le récupérer en jeu). Le bouton de
           transfert est grisé avec l'explication (voir BoutonTransfert). */}
           {courrierBrut.length > 0 && (
-            <details open style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem", marginBottom: "0.75rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
+            <details open className="fa-encart fa-encart--compact" style={{ padding: "0.5rem", marginBottom: "0.75rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : section Courrier en encart à équerres compact (décision Ory) — border/borderRadius retirés. / EN: Courrier section as compact bracket card. */}
               <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                   📨 Courrier ({courrierBrut.length} objet{courrierBrut.length > 1 ? "s" : ""})
@@ -1145,7 +1145,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             </details>
           )}
 
-          <details open={cible && coffre.some((g) => g.items.length > 0) ? true : undefined} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre le coffre s'il contient l'objet */}
+          <details open={cible && coffre.some((g) => g.items.length > 0) ? true : undefined} className="fa-encart fa-encart--compact" style={{ padding: "0.5rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre le coffre s'il contient l'objet ; ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : section Coffre en encart à équerres compact (décision Ory) — border/borderRadius retirés. / EN: vault section as compact bracket card. */}
             <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                 <IconeCoffre taille={16} />

@@ -140,5 +140,20 @@ ok("B11-analyseur (revue #101) : aucun style inline de BoutonEquerre avec paddin
 const menuIcone = readFileSync("src/components/MenuDerouantIcone.tsx", "utf-8");
 ok("B11-analyseur (revue #101 2ᵉ vague, règle 3) : MenuDerouantIcone sans aucun BoutonEquerre (boutons natifs)", !menuIcone.includes("<BoutonEquerre") && !/import\s+BoutonEquerre/.test(menuIcone));
 
+// --- B11-analyseur, revue #101 3ᵉ vague : sections d'inventaire en encart compact + cartes de classe Doctrine en équerres ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague, décision d'Ory) - contrôles source : (1) les 3 <details> sections (classes ×1 boucle, Courrier, Coffre) de SelecteurInventaire ont la classe fa-encart fa-encart--compact et plus de borderRadius inline ; (2) les 3 rangées de .carte-classe de GrilleDoctrine portent fa-encart fa-carte. / EN: source checks: inventory <details> sections carry fa-encart fa-encart--compact without inline borderRadius; GrilleDoctrine .carte-classe rows carry fa-encart fa-carte.
+const inventaire = readFileSync("src/components/SelecteurInventaire.tsx", "utf-8");
+ok("B11-analyseur (revue #101 3ᵉ vague) : les 3 <details> sections de SelecteurInventaire ont « fa-encart fa-encart--compact » et plus de borderRadius inline", (inventaire.match(/className="fa-encart fa-encart--compact"/g) || []).length === 3 && !/<details[^>]*fa-encart--compact[^>]*borderRadius/.test(inventaire));
+const grilleDoctrine = readFileSync("src/components/GrilleDoctrine.tsx", "utf-8");
+ok("B11-analyseur (revue #101 3ᵉ vague) : les 3 rangées de .carte-classe de GrilleDoctrine portent « fa-encart fa-carte »", (grilleDoctrine.match(/carte-classe fa-encart fa-carte/g) || []).length === 3);
+
+// --- B11-analyseur, revue #101 3ᵉ vague : plus de cyan sur les blocs actifs (décision d'Ory) ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - contrôle source (le harnais UI n'embarque pas
+// BlocRepliable.css) : les règles `.bloc--actif .bloc__eq--cyan { opacity: 1 }` et `.bloc--actif .bloc__eq--argent { opacity: 0 }`
+// sont SUPPRIMÉES de BlocRepliable.css ; la base `.bloc__eq--cyan { opacity: 0 }` reste (équerres toujours argent).
+const blocCss = readFileSync("src/components/BlocRepliable.css", "utf-8").replace(/\/\*[\s\S]*?\*\//g, "");   // commentaires retirés : le commentaire de la revue cite les anciennes règles
+ok("B11-analyseur (revue #101 3ᵉ vague, décision d'Ory) : BlocRepliable.css sans règle `.bloc--actif … opacity: 1/0` (cyan actif supprimé), base `.bloc__eq--cyan { opacity: 0 }` conservée",
+  !/\.bloc--actif\s+\.bloc__eq--(cyan|argent)\s*\{[^}]*opacity/.test(blocCss) && /\.bloc__eq--cyan\s*\{[^}]*opacity:\s*0/.test(blocCss));
+
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);

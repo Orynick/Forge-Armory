@@ -40,7 +40,7 @@ export default function MessagePrerequis(props: {
       lignes.push(
         <p key="compte" data-prerequis="compte" style={{ ...STYLE_LIGNE, color: COULEUR_ALERTE, ...props.style }}>
           ⚠️ Vous n'êtes pas connecté à Bungie. Connectez-vous pour {props.quoi}.
-          {etat.seConnecter && <BoutonEquerre type="button" data-prerequis-action="se-connecter" style={STYLE_BOUTON} onClick={etat.seConnecter}>Se connecter</BoutonEquerre>}
+          {etat.seConnecter && <BoutonEquerre taille="compacte" type="button"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - boutons en bout de phrase en compact (décision Ory). / EN: end-of-sentence buttons compact. */ data-prerequis-action="se-connecter" style={STYLE_BOUTON} onClick={etat.seConnecter}>Se connecter</BoutonEquerre>}
         </p>
       );
     } else if (c === "lecture") {
@@ -54,7 +54,7 @@ export default function MessagePrerequis(props: {
       lignes.push(
         <p key="compte" data-prerequis="compte" style={{ ...STYLE_LIGNE, color: COULEUR_ALERTE, ...props.style }}>
           ⚠️ Votre compte Bungie n'a pas encore été lu. Il faut le lire pour {props.quoi}.
-          {etat.lireCompte && <BoutonEquerre type="button" data-prerequis-action="lire-compte" style={STYLE_BOUTON} onClick={etat.lireCompte}>Lire mon compte</BoutonEquerre>}
+          {etat.lireCompte && <BoutonEquerre taille="compacte" type="button"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - boutons en bout de phrase en compact (décision Ory). / EN: end-of-sentence buttons compact. */ data-prerequis-action="lire-compte" style={STYLE_BOUTON} onClick={etat.lireCompte}>Lire mon compte</BoutonEquerre>}
         </p>
       );
     }
@@ -66,7 +66,7 @@ export default function MessagePrerequis(props: {
       lignes.push(
         <p key="manifest" data-prerequis="manifest" style={{ ...STYLE_LIGNE, color: COULEUR_ALERTE, ...props.style }}>
           ⚠️ Manifest pas encore chargé : ce sont les données du jeu, nécessaires pour {props.quoi}.
-          {etat.chargerManifest && <BoutonEquerre type="button" data-prerequis-action="charger-manifest" style={STYLE_BOUTON} onClick={etat.chargerManifest}>Charger les données du jeu</BoutonEquerre>}
+          {etat.chargerManifest && <BoutonEquerre taille="compacte" type="button"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - boutons en bout de phrase en compact (décision Ory). / EN: end-of-sentence buttons compact. */ data-prerequis-action="charger-manifest" style={STYLE_BOUTON} onClick={etat.chargerManifest}>Charger les données du jeu</BoutonEquerre>}
         </p>
       );
     } else if (m.etat === "en-cours" || m.etat === "pret") {
@@ -79,7 +79,7 @@ export default function MessagePrerequis(props: {
       lignes.push(
         <p key="manifest" data-prerequis="manifest" style={{ ...STYLE_LIGNE, color: COULEUR_ALERTE, ...props.style }}>
           ⚠️ Le chargement des données du jeu a échoué : {m.erreur}
-          {etat.chargerManifest && <BoutonEquerre type="button" data-prerequis-action="charger-manifest" style={STYLE_BOUTON} onClick={etat.chargerManifest}>Réessayer</BoutonEquerre>}
+          {etat.chargerManifest && <BoutonEquerre taille="compacte" type="button"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - boutons en bout de phrase en compact (décision Ory). / EN: end-of-sentence buttons compact. */ data-prerequis-action="charger-manifest" style={STYLE_BOUTON} onClick={etat.chargerManifest}>Réessayer</BoutonEquerre>}
         </p>
       );
     }
