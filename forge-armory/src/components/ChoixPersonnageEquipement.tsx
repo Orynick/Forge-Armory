@@ -7,7 +7,6 @@
 
 import IconeClasse from "./icones/IconeClasse";
 import Modale from "./Modale";
-import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import { CibleEquipement, NOMS_CLASSE, PersonnageCompte, classeDepuisNom } from "../lib/loadouts/classePersonnage";
 
 interface Props {
@@ -29,17 +28,15 @@ export default function ChoixPersonnageEquipement({ nomBuild, cible, onChoisir, 
 
   return (
     <Modale titre={cible.cas === "aucun" ? "Aucun personnage pour ce build" : "Choisir le personnage"} onFermer={onFermer} largeur={420} fermerSurFond>
-      <p style={{ fontSize: "0.78rem", color: "var(--fa-texte-2)", margin: "0 0 0.8rem" }}>{explication}</p>
+      <p style={{ fontSize: "0.78rem", color: "#b7b3a8", margin: "0 0 0.8rem" }}>{explication}</p>
       <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
         {candidats.map((p) => {
           const classe = classeDepuisNom(p.classe);
           return (
             <button
               key={p.characterId}
-              type="button"
               onClick={() => onChoisir(p)}
-              className="fa-encart fa-carte"   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-loadouts) : carte à équerres (même aspect que les cartes de Doctrine) ; PAS de « selectionnee » (un clic ouvre la confirmation dorée « Équiper en jeu », seule étape qui écrit dans le jeu) ; padding/fontSize/minHeight retirés (gérés par la charte), placement gardé. / EN: bracket card; no "selectionnee" (click opens the gold confirm). */
-              style={{ display: "flex", alignItems: "center", gap: "0.6rem", width: "100%", textAlign: "left", border: 0, background: undefined, fontFamily: "inherit", cursor: "pointer" }}
+              style={{ display: "flex", alignItems: "center", gap: "0.6rem", width: "100%", textAlign: "left", padding: "0.45rem 0.7rem", fontSize: "0.85rem" , minHeight: "1.5rem"}}
             >
               {classe && <IconeClasse classe={classe} taille={22} />}
               <span>{p.classe}</span>
@@ -49,9 +46,9 @@ export default function ChoixPersonnageEquipement({ nomBuild, cible, onChoisir, 
         })}
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "0.9rem" }}>
-        <BoutonEquerre onClick={onFermer}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-loadouts, règle 2) : bouton texte → BoutonEquerre standard. / EN: text button → standard BoutonEquerre. */}
+        <button onClick={onFermer} style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}}>
           {cible.cas === "aucun" ? "Fermer" : "Annuler"}
-        </BoutonEquerre>
+        </button>
       </div>
     </Modale>
   );
