@@ -438,6 +438,22 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
 
   const enPage = mode === "page";
   return (
+    <>
+      {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B9.4, décision d'Ory du 15/12/2026) - tiroir OUVERT :
+      fond assombri derrière lui, un clic sur ce fond ferme le tiroir (Échap le ferme déjà, A8).
+      Superposition : z-index 850 = JUSTE SOUS le tiroir (900), AU-DESSUS de la barre du bas de B8
+      (800) ; les fenêtres (Modale, 1100) restent au-dessus de tout. Tiroir fermé : aucun fond.
+      EN: ⚠️ ADDED - drawer OPEN: dimmed backdrop behind it, clicking it closes the drawer
+      (Escape already closes it, A8). Stacking: z-index 850 = just below the drawer (900), above the
+      B8 bottom bar (800); windows (Modal, 1100) stay on top. Drawer closed: no backdrop. */}
+      {mode === "tiroir" && ouvert && (
+        <div
+          data-fond-tiroir=""
+          aria-hidden="true"
+          onClick={() => setOuvert(false)}
+          style={{ position: "fixed", inset: 0, zIndex: 850, background: "rgba(13, 15, 20, 0.6)" }}
+        />
+      )}
     <div
       data-loadouts-page={enPage ? "" : undefined}
       // ⚠️ AJOUT (15/12/2026, lot B, B1.2, revue #91) : marque le mode tiroir pour la règle charte.css (séparateur masqué sous 377 px UNIQUEMENT dans le tiroir). / EN: marks drawer mode for the charte.css rule (separator hidden below 377 px ONLY in the drawer).
@@ -998,5 +1014,6 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
         </label>
       </div>
     </div>
+    </>
   );
 }

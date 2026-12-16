@@ -12,9 +12,19 @@ body {
 /* FR : ⚠️ CHANGÉ (12/10/2026, v0.4.0) - largeur maximale 960 → 1032 px : QUATRE boutons de 56 px de haut (236 px de large chacun) + trois espaces de 12 px demandent 980 px, alors que 960 px n'en offraient que 912 : ils passaient sur DEUX lignes à toutes les largeurs, même à 1920 px. Demande de l'utilisateur : les 4 boutons sur la même ligne.
    EN: ⚠️ CHANGED - max width 960 → 1032 px so that FOUR 56 px selector buttons fit on one line. */
 .app-shell {
-  max-width: 1032px;
+  /* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B9) - `min(1104px, 100%)` + `box-sizing: border-box` : le
+     conteneur ne dépasse JAMAIS la fenêtre. 1104 px (et pas 1032) pour PRÉSERVER la largeur de contenu
+     validée au-dessus de 1 150 px : avec `padding-right: 3rem` (B9, marge de l'onglet du tiroir), le
+     contenu fait 1104 − 72 = 1032 px, exactement comme avant (1032 − 48 en content-box).
+     `padding-right: 3rem` : marge droite réservée à l'onglet vertical du tiroir Load-outs
+     (BoutonTiroir, fixed right, z-index 900) à TOUTES les largeurs.
+     EN: ⚠️ CHANGED - `min(1104px, 100%)` + border-box: the container never exceeds the window. 1104 (not
+     1032) to PRESERVE the validated content width above 1150px: with the 3rem right padding, content
+     is 1104 − 72 = 1032 px, exactly as before (1032 − 48 in content-box). */
+  max-width: min(1104px, 100%);
+  box-sizing: border-box;
   margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
+  padding: 2rem 3rem 4rem 1.5rem;
 }
 
 .pilier-carte {
@@ -320,3 +330,58 @@ summary > span {
 .bouton-action:not(:disabled):hover img { filter: brightness(1.18); }
 .bouton-action:not(:disabled):active img { transform: translateY(1px); }
 .bouton-action:focus-visible { outline: 2px solid #7aa2f7; outline-offset: 2px; }
+
+/* ============================================================================================================================
+   FR : ⚠️ AJOUT (16/12/2026, ergonomie lot B, B9) - PAS DE DÉFILEMENT HORIZONTAL (critère 18) :
+   document.documentElement.scrollWidth <= window.innerWidth sur les écrans de contrôle. INTERDIT :
+   overflow-x hidden/clip sur html, body, #root ou .app-shell (ça masquerait du contenu au lieu de le
+   replier) — chaque élément qui déborde est corrigé À SA SOURCE.
+   EN: ⚠️ ADDED - NO HORIZONTAL SCROLL (criterion 18). FORBIDDEN: overflow-x hidden/clip on html, body,
+   #root or .app-shell (it would hide content instead of wrapping it) — every overflowing element is fixed
+   at its source.
+   ============================================================================================================================ */
+/* Lot B · B9 */
+.app-shell {
+  max-width: min(1104px, 100%);
+  box-sizing: border-box;
+}
+/* Les médias ne dépassent jamais leur conteneur. ⚠️ PAS de `height: auto` : les visuels de la
+   charte sont dimensionnés par attributs width/height (SVG sans taille intrinsèque → height:auto
+   les réduirait à 0). / EN: media never exceed their container. ⚠️ NO `height: auto`: charter artwork
+   is sized via width/height attributes (SVG without intrinsic size → height:auto would zero them). */
+.app-shell img,
+.app-shell video {
+  max-width: 100%;
+}
+/* FR : les champs de formulaire RÉTRÉCISSENT au lieu de forcer la largeur de leur rangée (un <select>
+   a une largeur intrinsèque = son option la plus longue). / EN: form fields SHRINK instead of
+   forcing their row's width (a <select>'s intrinsic width is its longest option). */
+.app-shell select,
+.app-shell input[type="text"],
+.app-shell input[type="search"] {
+  max-width: 100%;
+  min-width: 0;
+}
+/* FR : ⚠️ RETIRÉ (16/12/2026, lot B, B9, revue #99) - la règle globale `.app-shell table { display:
+   block; max-width: 100%; overflow-x: auto }` est RETIRÉE : en display:block, les colonnes d'un
+   tableau width:100% (BlocContexte, détail de la barre « Prêt ») ne s'étalent plus sur la largeur,
+   même au-dessus de 1 150 px (mise en page validée) — et AUCUNE mesure ne montrait de tableau qui
+   déborde à 1 000/800 px. Si un tableau déborde réellement : l'envelopper DANS
+   <div style={{ maxWidth: "100%", overflowX: "auto" }}> dans son composant.
+   EN: ⚠️ REMOVED - the global table rule is REMOVED: display:block shrinks the columns of a
+   width:100% table even above 1150px, and no measurement showed an overflowing table. */
+/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B9, revue #99) - les rangées de filtres des blocs repliables
+   passent en retour à la ligne UNIQUEMENT sous 1 100 px (avec min-width: 0 pour que les enfants flex
+   rétrécissent) : au-dessus, la mise en page validée ne change pas. Plus de sélecteurs génériques
+   [class*="barre"] / [class*="rangée"] (ils visaient des composants non mesurés, ex. la barre du bas
+   de B8) : liste EXPLICITE (.barre-pret-ligne). Le sélecteur de vues garde SON comportement de B5.
+   EN: ⚠️ CHANGED - filter rows of collapsible blocks wrap ONLY below 1100px; no more generic attribute
+   selectors, explicit list only (.barre-pret-ligne). The view selector keeps its B5 behavior. */
+@media (max-width: 1100px) {
+  .app-shell .barre-pret-ligne,
+  .app-shell .bloc__contenu-int > div,
+  .app-shell .bloc__contenu > div {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+}
