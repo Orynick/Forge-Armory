@@ -217,6 +217,9 @@
     linear-gradient(rgb(19 25 35 / .96), rgb(8 11 17 / .96));
 }
 
+/* ⚠️ AJOUT (lot B, B11-forge, décision d'Ory du 16/12/2026) : carte de choix compacte (classe et exotique de l'Optimiseur d'armures) — même aspect que les cartes de Doctrine, en plus petit. */
+.fa-encart.fa-carte.fa-carte--compacte { --fa-bras: 9px; --fa-trait: 2px; padding: 0.3rem 0.75rem; min-height: 1.5rem; font-size: 0.8rem; font-weight: 600; border: 0; font-family: inherit; cursor: pointer; }
+
 .fa-encart {
   background:
     linear-gradient(90deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,

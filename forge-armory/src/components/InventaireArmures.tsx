@@ -1,7 +1,8 @@
 // FR : ⚠️ AJOUT (15/10/2026, v0.4.12), demande de l'utilisateur : « Go les armures » - FORGE DES ARMURES, ÉTAPE 1 : tes armures possédées (personnages et Coffre) ; une fenêtre par armure avec ses EMPLACEMENTS (archétype, amélioration, mods, mods d'ajustement…), le plug équipé et les plugs DISPONIBLES sur l'exemplaire ; SIMULATION LOCALE des MODS, avec l'effet sur les six statistiques. Comme pour les armes (étape 0.4.6) : RIEN n'est modifié dans le jeu, et la simulation n'influence PAS encore le score ni Mon Build (étape suivante, quand les données réelles de l'utilisateur auront été vérifiées : voir le diagnostic en `npm run dev`).
 // ⚠️ HYPOTHÈSE de conception (voir `lib/forge/armure.ts`) : on ne peut changer que les MODS ; l'archétype, l'amélioration, le bonus d'ensemble et le perk exotique sont fixes. Le magasin de simulations est celui des armes (clé = identifiant d'exemplaire + index de prise) ; `appliquerSimulations` ne parcourt que les armes du build, donc une simulation d'armure est inerte pour le score. EN: ⚠️ ADDED - armor Forge step 1: owned armor list, a window per piece with its sockets, local simulation of mods with the stat effect; not linked to the score yet.
 import { useEffect, useMemo, useRef, useState } from "react";
-import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
+import MessagePrerequis from "./MessagePrerequis";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import type { Database } from "sql.js";
 import type { DestinyMembership } from "../lib/bungie/api";
 import type { GearPiece } from "../types/build";
@@ -162,7 +163,7 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
           {pieces === null ? (
             <div data-optimiseur-charger="" style={{ margin: "0 0 0.6rem" }}>
               <p style={{ fontSize: "0.85rem", color: "#e0c080", margin: "0 0 0.4rem" }}>⚠️ Chargez d'abord votre inventaire pour lancer l'optimiseur.</p>
-              <button onClick={charger} disabled={enCours} style={{ minHeight: "1.5rem" }}>{enCours ? "Chargement…" : "Charger mon inventaire"}</button>   {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur les deux boutons. / EN: 24 px target on both buttons. */}
+              <BoutonEquerre onClick={charger} disabled={enCours}>{enCours ? "Chargement…" : "Charger mon inventaire"}</BoutonEquerre>   {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur les deux boutons. / EN: 24 px target on both buttons. */}
             </div>
           ) : (
             <OptimiseurArmures db={db} pieces={pieces} prismatiqueDuBuild={prismatiqueDuBuild} classeDuBuild={classeDuBuild} onAjouterAuBuild={onAjouterAuBuild} />
@@ -176,9 +177,9 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
       <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap", marginBottom: "0.6rem" }}>
         {pieces
           ? <BoutonAction id="actions.actualisation-inventaire" libelle="Actualisation de l'inventaire : recharger mon inventaire" onClick={charger} disabled={enCours} hauteur="2.5rem" donnees={{ "actualiser-inventaire": true }} />
-          : <button onClick={charger} disabled={enCours} style={{ minHeight: "1.5rem" }}>{enCours ? "Chargement…" : "Charger mon inventaire"}</button>}   {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur les deux boutons. / EN: 24 px target on both buttons. */}
-        {idsAvecSimulation.length > 0 && <button onClick={() => appliquer((s) => idsAvecSimulation.reduce((acc, id) => reinitialiserArme(acc, id, "armures"), s))} data-effacer-simulations-armures="" style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>✕ Effacer les simulations d'armures ({idsAvecSimulation.length})</button>}
-        {nbArmuresSim > idsAvecSimulation.length && <button onClick={() => appliquer((s) => armuresSimulees(s).reduce((acc, id) => reinitialiserArme(acc, id, "armures"), s))} data-effacer-toutes-simulations-armures="" style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>✕ Effacer TOUTES les simulations d'armures ({nbArmuresSim})</button>}
+          : <BoutonEquerre onClick={charger} disabled={enCours}>{enCours ? "Chargement…" : "Charger mon inventaire"}</BoutonEquerre>}   {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur les deux boutons. / EN: 24 px target on both buttons. */}
+        {idsAvecSimulation.length > 0 && <BoutonEquerre taille="compacte" onClick={() => appliquer((s) => idsAvecSimulation.reduce((acc, id) => reinitialiserArme(acc, id, "armures"), s))} data-effacer-simulations-armures="">✕ Effacer les simulations d'armures ({idsAvecSimulation.length})</BoutonEquerre>}
+        {nbArmuresSim > idsAvecSimulation.length && <BoutonEquerre taille="compacte" onClick={() => appliquer((s) => armuresSimulees(s).reduce((acc, id) => reinitialiserArme(acc, id, "armures"), s))} data-effacer-toutes-simulations-armures="">✕ Effacer TOUTES les simulations d'armures ({nbArmuresSim})</BoutonEquerre>}
       </div>
       {erreur && <p role="alert" style={{ fontSize: "0.8rem", color: "#e0a080", margin: "0 0 0.5rem" }}>⚠️ {erreur}</p>}
       {pieces && (
@@ -240,12 +241,12 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
               <li key={p.itemInstanceId ?? `${p.itemHash}-${p.origine}`}>
                 {/* FR : ⚠️ CHANGÉ (03/11/2026, retour utilisateur : « le bouton devrait apparaître dans la carte ») - la carte devient un div role=button (un vrai <button> ne peut pas contenir le bouton « Appliquer en jeu » : HTML interdit les boutons imbriqués) ; même attributs data pour les tests. / EN: the card is now a div role=button so the apply button can live INSIDE it. */}
                 <div role="button" tabIndex={0} onClick={() => setOuverte(p)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setOuverte(p); }} data-armure-possedee={p.itemInstanceId ?? ""} data-lieu={p.origine ?? ""} data-simulee={nbSim(p) > 0 ? "1" : ""}
-                  style={{ textAlign: "left", display: "flex", flexDirection: "column", gap: "0.35rem", padding: "0.4rem", background: "#12151c", color: "#e8e6df", border: `1px solid ${couleurRarete(p)}`, borderRadius: 8, cursor: "pointer" }}>
+                  style={{ textAlign: "left", display: "flex", flexDirection: "column", gap: "0.35rem", padding: "0.4rem", background: "#12151c", color: "var(--fa-texte)", border: `1px solid ${couleurRarete(p)}`, borderRadius: 8, cursor: "pointer" }}>
                   <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
                   <VignetteArme icone={p.icone} taille={44} reserverPlace db={db} itemHash={p.itemHash} />
                   <span style={{ minWidth: 0 }}>
                     <strong style={{ fontSize: "0.85rem", display: "block" }}>{p.nom ?? `Armure ${p.itemHash}`}</strong>
-                    <span data-meta-armure="" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem", color: "#b7b3a8" }}>
+                    <span data-meta-armure="" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>
                       <IconeSlotArmure slot={p.slot as never} taille={16} />
                       <span>{LIBELLES_SLOT[p.slot]}</span>
                       {p.classeRequise && <><IconeClasse classe={p.classeRequise} taille={14} /><span>{CLASSES[p.classeRequise]}</span></>}
@@ -265,7 +266,7 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
               </li>
             ))}
           </ul>
-          {liste.length > affichees && <button onClick={() => setAffichees((n) => n + TAILLE_PAGE)} style={{ marginTop: "0.6rem", fontSize: "0.85rem" , minHeight: "1.5rem"}}>Afficher plus ({liste.length - affichees} restantes)</button>}
+          {liste.length > affichees && <BoutonEquerre onClick={() => setAffichees((n) => n + TAILLE_PAGE)} style={{ marginTop: "0.6rem" }}>Afficher plus ({liste.length - affichees} restantes)</BoutonEquerre>}
         </>
       )}
       </div>

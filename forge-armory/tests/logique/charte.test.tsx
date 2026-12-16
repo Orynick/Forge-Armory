@@ -155,5 +155,37 @@ const blocCss = readFileSync("src/components/BlocRepliable.css", "utf-8").replac
 ok("B11-analyseur (revue #101 3ᵉ vague, décision d'Ory) : BlocRepliable.css sans règle `.bloc--actif … opacity: 1/0` (cyan actif supprimé), base `.bloc__eq--cyan { opacity: 0 }` conservée",
   !/\.bloc--actif\s+\.bloc__eq--(cyan|argent)\s*\{[^}]*opacity/.test(blocCss) && /\.bloc__eq--cyan\s*\{[^}]*opacity:\s*0/.test(blocCss));
 
+// --- B11-forge : plus aucun gris #b7b3a8 / #7d7a70 en COULEUR DE TEXTE dans les 12 fichiers de la zone « forge » ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-forge) - contrôle scopé à la zone forge (le contrôle global sur tout src/ viendra avec la dernière PR B11, -reste). / EN: zone-scoped check (global src/ check comes with the last B11 PR, -reste).
+const FICHIERS_ZONE_FORGE = [
+  "src/components/PageForge.tsx",
+  "src/components/InventaireArmes.tsx",
+  "src/components/InventaireArmures.tsx",
+  "src/components/CollectionArmes.tsx",
+  "src/components/CollectionArmures.tsx",
+  "src/components/Souhaits.tsx",
+  "src/components/PageOptimiseur.tsx",
+  "src/components/OptimiseurArmures.tsx",
+  "src/components/StatsArme.tsx",
+  "src/components/DescriptionClarity.tsx",
+  "src/components/ColonnesPerks.tsx",
+  "src/components/AppliquerEnJeu.tsx",
+];
+const fautifsGrisForge: string[] = [];
+for (const f of FICHIERS_ZONE_FORGE) {
+  readFileSync(f, "utf-8").split("\n").forEach((ligne, i) => {
+    const s = ligne.trim();
+    if (s.startsWith("//") || s.startsWith("*") || s.startsWith("/*")) return;   // commentaires : inchangés
+    if (RE_COULEUR_GRISE.test(ligne)) fautifsGrisForge.push(`${f}:${i + 1} ${s.slice(0, 80)}`);
+  });
+}
+ok("B11-forge : aucun #b7b3a8 / #7d7a70 en couleur de texte dans les 12 fichiers de la zone forge", fautifsGrisForge.length === 0, fautifsGrisForge.join(" | "));
+
+// --- B11-forge : OptimiseurArmures utilise fa-carte--compacte pour data-classe et data-exotique (décision d'Ory du 16/12) ---
+const optArmures = readFileSync("src/components/OptimiseurArmures.tsx", "utf-8");
+ok("B11-forge (décision d'Ory du 16/12) : data-classe et data-exotique en cartes « fa-encart fa-carte fa-carte--compacte »",
+  optArmures.includes('data-classe={c}') && optArmures.includes('fa-carte--compacte${classe === c ? " selectionnee" : ""}')
+  && optArmures.includes('data-exotique={m}') && optArmures.includes('fa-carte--compacte${prefs.exotique === m ? " selectionnee" : ""}'));
+
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);

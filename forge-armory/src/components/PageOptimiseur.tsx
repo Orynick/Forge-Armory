@@ -24,7 +24,8 @@
 // score, and NEVER writes to the current build: the only gateway is the save button.
 
 import { useMemo, useState } from "react";
-import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
+import { useConfirmation } from "./charte/Confirmation";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
 
 import { Database } from "sql.js";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
@@ -208,7 +209,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
         {/* FR : ⚠️ CHANGÉ (pack v19) - retour vers la vue d'origine (Build Analyzer) en bouton charte. / EN: charter back button. */}
         <BoutonAction id="actions.retour-build-analyzer" libelle="Retour à Build Analyzer" onClick={onRetour} hauteur="2.5rem" />
       </h3>
-      <p style={{ fontSize: "0.8rem", color: "#b7b3a8" }}>
+      <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
         Propose les meilleurs ensembles d'armures de votre compte (coffre + tous les personnages) pour des
         minimums de stats. <strong>Hors scoring</strong> : cette page ne modifie ni le score ni votre build courant ;
         l'enregistrement se fait via « Enregistrer comme build simulé ».
@@ -216,9 +217,9 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
 
       {/* --- zone de chargement de l'inventaire (compte entier) --- */}
       <div style={{ marginBottom: "0.75rem", display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
-        <button type="button" data-bouton-charger-inventaire="" onClick={chargerInventaire} disabled={!membership || !db || !classePrete || chargement}>
+        <BoutonEquerre type="button" data-bouton-charger-inventaire="" onClick={chargerInventaire} disabled={!membership || !db || !classePrete || chargement}>
           {chargement ? "Chargement de l'inventaire…" : pieces ? "Recharger l'inventaire du compte" : "Charger l'inventaire du compte"}
-        </button>
+        </BoutonEquerre>
         {pieces && <span style={{ fontSize: "0.75rem", color: "#9a968a" }} data-nb-pieces={pieces.length}>{pieces.length} objets possédés (coffre + personnages)</span>}
         {!classePrete && <span style={{ fontSize: "0.75rem", color: "#e0c080" }}>Choisissez d'abord une classe dans « Mon Build » (pas d'armure « toute classe »).</span>}
         {/* ⚠️ CHANGÉ (12/12/2026, A3.4) : le parent est un conteneur flex — un paragraphe y est valide. */}
@@ -230,10 +231,10 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
         <>
           {/* --- formulaire --- */}
           <fieldset style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.6rem", marginBottom: "0.75rem" }}>
-            <legend style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>Objectifs (minimum par stat, 0 à 100)</legend>
+            <legend style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>Objectifs (minimum par stat, 0 à 100)</legend>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "0.4rem" }}>
               {ORDRE_STATS.map((cle) => (
-                <label key={cle} style={{ fontSize: "0.75rem", color: "#b7b3a8", display: "flex", alignItems: "center", gap: "0.3rem" }}>
+                <label key={cle} style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", display: "flex", alignItems: "center", gap: "0.3rem" }}>
                   {LIBELLES_STAT[cle]}
                   <input
                     type="number"
@@ -251,7 +252,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                         return next;
                       });
                     }}
-                    style={{ width: "4.5rem", fontSize: "0.75rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 4, padding: "0.15rem 0.3rem" }}
+                    style={{ width: "4.5rem", fontSize: "0.75rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 4, padding: "0.15rem 0.3rem" }}
                   />
                 </label>
               ))}
@@ -259,14 +260,14 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
           </fieldset>
 
           <fieldset style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.6rem", marginBottom: "0.75rem" }}>
-            <legend style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>Priorité des statistiques (la plus prioritaire en premier)</legend>
+            <legend style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>Priorité des statistiques (la plus prioritaire en premier)</legend>
             <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap" }} data-liste-priorites="">
               {priorites.map((cle, i) => (
                 <span key={cle} style={{ display: "inline-flex", alignItems: "center", gap: "0.15rem", fontSize: "0.75rem" }}>
                   <span style={{ color: "#e8c547" }}>{i + 1}.</span>
-                  <button type="button" data-priorite={cle} onClick={() => setPriorites((p) => p.filter((x) => x !== cle))} title={`Retirer ${LIBELLES_STAT[cle]} de la liste`}>
+                  <BoutonEquerre taille="compacte" type="button" data-priorite={cle} onClick={() => setPriorites((p) => p.filter((x) => x !== cle))} title={`Retirer ${LIBELLES_STAT[cle]} de la liste`}>
                     {LIBELLES_STAT[cle]} ✕
-                  </button>
+                  </BoutonEquerre>
                 </span>
               ))}
               <select
@@ -283,14 +284,14 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                   <option key={c} value={c}>{LIBELLES_STAT[c]}</option>
                 ))}
               </select>
-              <button type="button" onClick={() => setPriorites((p) => [...p].reverse())} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}} title="Inverser l'ordre des priorités">
+              <BoutonEquerre taille="compacte" type="button" onClick={() => setPriorites((p) => [...p].reverse())} title="Inverser l'ordre des priorités">
                 Inverser
-              </button>
+              </BoutonEquerre>
             </div>
           </fieldset>
 
           <fieldset style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.6rem", marginBottom: "0.75rem" }}>
-            <legend style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>Exotique et masterwork</legend>
+            <legend style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>Exotique et masterwork</legend>
             <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", fontSize: "0.75rem", alignItems: "center" }}>
               <label style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
                 Exotique :
@@ -382,19 +383,18 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                               value={nomSaisie}
                               data-nom-build-simule=""
                               onChange={(e) => { setNomSaisie(e.target.value); setNomTouche(true); }}
-                              style={{ flex: 1, minWidth: "10rem", fontSize: "0.75rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 4, padding: "0.2rem 0.4rem" }}
+                              style={{ flex: 1, minWidth: "10rem", fontSize: "0.75rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 4, padding: "0.2rem 0.4rem" }}
                             />
-                            <button
+                            <BoutonEquerre taille="compacte"
                               type="button"
                               data-enregistrer-simule=""
                               disabled={nomSaisie.trim() === ""}
                               onClick={() => enregistrerSet(set.pieces, g.exotiqueId)}
                               // ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement.
                               title="Enregistrez ce set comme load-out marqué « simulé » (badge 🔨). Le build courant n'est pas modifié."
-                              style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
                             >
                               💾 Enregistrer comme build simulé <BadgeSimule title="Ce load-out sera marqué « simulé » : fruit de l'optimiseur, les armures proposées doivent être réellement possédées et portées." />
-                            </button>
+                            </BoutonEquerre>
                           </div>
                         )}
                         {exotique && <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Exotique porté : {exotique.nom ?? exotique.itemHash}</span>}
