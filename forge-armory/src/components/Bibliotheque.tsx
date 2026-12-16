@@ -7,6 +7,8 @@ import { Database } from "sql.js";
 import { useEffect, useMemo, useState } from "react";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { SECTIONS, categoriesDeLegendes, livresDeSection, ordrePages, rechercherPages, trouverPage } from "../lib/legendarium/modele";
+import { segmentsSurlignes } from "../lib/legendarium/surlignage";   // ⚠️ AJOUT (16/12/2026, lot B, B10) : surlignage des termes positifs dans la page lue. / EN: highlighting of positive terms in the read page.
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B10) : barre « Résultat i / N » en boutons charte (Précédent/Suivant avec raisonDesactive). / EN: charter buttons for the "Result i / N" bar.
 import type { DiagnosticLore } from "../lib/legendarium/modele";   // ⚠️ AJOUT (21/10/2026, suite 8) : type du diagnostic dev des Lores (bouton « Lire le Lore » absent)
 import type { ResultatRechercheLore } from "../lib/legendarium/modele";
 import { PALETTE, ereDeSection } from "../lib/legendarium/palette";
@@ -437,7 +439,7 @@ export function ColonneSections({ section, livres, categories, pageId, grimoireE
 }
 
 /** FR : zone de lecture centrale (spécification §4 zone 3) : œilleton du livre, titre de la page, sous-titre, libellé chronologique, texte, parcours inverse (objets porteurs), navigation précédent/suivant, bouton de retour vers l'objet (si provenance). Palette verrouillée appliquée ici. / EN: central reading zone (spec §4 zone 3): book eyebrow, page title, subtitle, chronological label, text, reverse path (carrier items), previous/next navigation, back-to-item button (if origin). The locked palette is applied here. */
-export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, onOuvrirPage, provenance, onRetourObjet, indexPage, totalPages, avecExport = false }: {
+export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, onOuvrirPage, provenance, onRetourObjet, indexPage, totalPages, avecExport = false, motCle, respecterCasse, contexteResultat }: {
   section: SectionLegendarium;
   livre: LivreLore;
   page: PageLore;
@@ -451,9 +453,37 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
   /** FR : ⚠️ AJOUT (22/10/2026, suite 13, remarque utilisateur) - position de la page DANS LE LIVRE (0-based) et nombre total de pages du livre, pour le compteur « page X/Y » affiché au niveau du titre du livre (œilleton), justifié à droite. `undefined` = pas de compteur (ex: page hors livre). / EN: ADDED - the page's POSITION IN THE BOOK (0-based) and the book's total page count, for the "page X/Y" counter shown at the book title (eyebrow), justified right. `undefined` = no counter (e.g. page outside a book). */
   indexPage?: number;
   totalPages?: number;
+  /** FR : ⚠️ AJOUT (16/12/2026, lot B, B10) - mot-clé de recherche en cours + « Aa » : quand la page est
+   * lue DEPUIS un résultat, les termes positifs sont surlignés (<mark className="fa-surlignage">)
+   * dans le titre et le texte, SANS jamais modifier le texte affiché. / EN: current search keyword +
+   * "Aa": when the page is read FROM a result, positive terms are highlighted, displayed text never altered. */
+  motCle?: string;
+  respecterCasse?: boolean;
+  /** FR : ⚠️ AJOUT (16/12/2026, lot B, B10) - présent quand la page est lue DEPUIS un résultat :
+   * la barre « Résultat {i} / {N} pour « {motCle} » » s'affiche au-dessus de la zone de lecture.
+   * / EN: present when the page is read FROM a result: the "Result {i} / {N} for « {motCle} »" bar shows above the reading zone. */
+  contexteResultat?: {
+    index: number;
+    total: number;
+    onPrecedent: () => void;
+    onSuivant: () => void;
+    onRetourResultats: () => void;
+    onEffacerRecherche: () => void;
+  };
 }) {
   const ere = PALETTE[ereDeSection(section)];
   const styleBoutonNav: React.CSSProperties = { background: "none", border: `1px solid ${ere.bordure}`, borderRadius: "4px", color: ere.couleurTitre, cursor: "pointer", padding: "0.3rem 0.8rem", fontSize: "0.85rem" };
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B10) - rendu du texte avec surlignage des termes positifs
+  // (fonction pure `segmentsSurlignes` : correspondance caractère par caractère, le texte d'origine
+  // n'est JAMAIS modifié). / EN: text rendering with positive-term highlighting (pure function,
+  // original text never altered).
+  const motCleActif = (motCle ?? "").trim() !== "";
+  const rendreTexte = (texte: string) => {
+    if (!motCleActif) return texte;
+    return segmentsSurlignes(texte, motCle ?? "", Boolean(respecterCasse)).map((s, i) =>
+      s.surligne ? <mark key={i} className="fa-surlignage">{s.texte}</mark> : <span key={i}>{s.texte}</span>
+    );
+  };
   // FR : ⚠️ AJOUT (22/10/2026, bonus Legendarium) - export infographique : état « en cours » (le rendu canvas + le chargement des images prennent quelques centaines de ms) et gestionnaire du clic. Aucun état persistant (mémoire uniquement). / EN: ADDED - infographic export: "in progress" state (canvas rendering + image loading take a few hundred ms) and click handler. No persisted state (memory only).
   const [exportEnCours, setExportEnCours] = useState(false);
   const [exportErreur, setExportErreur] = useState<string | null>(null);
@@ -475,6 +505,23 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
       data-ere={ereDeSection(section)}
       style={{ backgroundColor: ere.fondPage, border: `1px solid ${ere.bordure}`, boxShadow: ere.lueur ?? "none", borderRadius: "6px", padding: "1rem 1.2rem" }}
     >
+      {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B10) - page lue DEPUIS un résultat : barre au-dessus de
+      la zone de lecture — « Résultat {i} / {N} pour « {motCle} » » + BoutonEquerre « Précédent » /
+      « Suivant » (désactivés aux bouts avec raisonDesactive « Premier résultat » / « Dernier résultat »),
+      « Retour aux résultats » (réaffiche la liste, même recherche) et « Effacer la recherche »
+      (vide motCle ; la page en cours reste ouverte). / EN: ⚠️ ADDED - page read FROM a result: bar
+      above the reading zone with the counter and the four charter buttons. */}
+      {contexteResultat && (
+        <div data-barre-resultat="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem", marginBottom: "0.6rem", padding: "0.4rem 0.6rem", border: `1px solid ${ere.bordure}`, borderRadius: 6 }}>
+          <span data-compteur-resultat="" style={{ fontSize: "0.85rem", color: ere.couleurCorps }}>
+            Résultat {contexteResultat.index + 1} / {contexteResultat.total} pour « {(motCle ?? "").trim()} »
+          </span>
+          <BoutonEquerre data-resultat-precedent="" disabled={contexteResultat.index === 0} raisonDesactive="Premier résultat" onClick={contexteResultat.onPrecedent}>Précédent</BoutonEquerre>
+          <BoutonEquerre data-resultat-suivant="" disabled={contexteResultat.index >= contexteResultat.total - 1} raisonDesactive="Dernier résultat" onClick={contexteResultat.onSuivant}>Suivant</BoutonEquerre>
+          <BoutonEquerre data-retour-resultats="" onClick={contexteResultat.onRetourResultats}>Retour aux résultats</BoutonEquerre>
+          <BoutonEquerre data-effacer-recherche="" onClick={contexteResultat.onEffacerRecherche}>Effacer la recherche</BoutonEquerre>
+        </div>
+      )}
       {/* FR : ⚠️ AJOUT (22/10/2026, bonus Legendarium) - ligne d'actions EN HAUT DE LA PAGE : le bouton de retour (s'il y a une provenance) à GAUCHE, et le bouton d'EXPORT INFOGRAPHIQUE (JPEG/PNG) à DROITE (« en haut à droite de la page », demande de l'utilisateur). / EN: ADDED - action row at the TOP of the page: the back button (if origin) on the LEFT, and the INFOGRAPHIC EXPORT (JPEG/PNG) button on the RIGHT ("at the top right of the page", user request). */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.6rem", marginBottom: "0.6rem" }}>
         <span>
@@ -515,10 +562,15 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
       {livre.couvertureUrl && (
         <img data-couverture-page="" src={livre.couvertureUrl} alt={livre.titre} style={{ float: "left", maxWidth: "45%", height: "auto", borderRadius: "4px", margin: "0 0.9rem 0.6rem 0" }} loading="lazy" />
       )}
-      <h4 style={{ fontFamily: ere.policeTitre, color: ere.couleurTitre, fontWeight: ere.graisseTitre, fontSize: "1.25rem", margin: "0 0 0.2rem" }}>{page.titre}</h4>
+      {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B10) - titre et texte rendus via `rendreTexte` :
+      quand la page est lue depuis un résultat, les termes positifs y sont entourés de
+      <mark className="fa-surlignage"> (mêmes règles de normalisation que la recherche). Sans recherche
+      active, le rendu est strictement identique à avant. / EN: ⚠️ CHANGED - title and text rendered via
+      `rendreTexte`: when read from a result, positive terms get <mark className="fa-surlignage">. */}
+      <h4 style={{ fontFamily: ere.policeTitre, color: ere.couleurTitre, fontWeight: ere.graisseTitre, fontSize: "1.25rem", margin: "0 0 0.2rem" }}>{rendreTexte(page.titre)}</h4>
       {page.sousTitre && <p style={{ color: ere.oeilleton, fontStyle: "italic", fontSize: "0.9rem", margin: "0 0 0.4rem" }}>{page.sousTitre}</p>}
       {page.libelleChrono && <p style={{ color: ere.oeilleton, fontSize: "0.75rem", margin: "0 0 0.6rem" }}>{page.libelleChrono}</p>}
-      <div data-texte-lore="" style={{ fontFamily: ere.policeCorps, color: ere.couleurCorps, lineHeight: 1.65, fontSize: "0.95rem", whiteSpace: "pre-wrap" }}>{page.texte}</div>
+      <div data-texte-lore="" style={{ fontFamily: ere.policeCorps, color: ere.couleurCorps, lineHeight: 1.65, fontSize: "0.95rem", whiteSpace: "pre-wrap" }}>{rendreTexte(page.texte)}</div>
       {page.porteurs && page.porteurs.length > 0 && (
         // ⚠️ AJOUT (22/10/2026, suite 12) : `clear: "both"` — le bloc ne remonte JAMAIS à côté de la couverture flottante (pas de superposition quand le texte est court).
         <div data-parcours-inverse="" style={{ clear: "both", marginTop: "0.8rem", borderTop: `1px solid ${ere.bordure}`, paddingTop: "0.5rem" }}>
@@ -538,7 +590,9 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
 }
 
 /** FR : résultats de la recherche par mots-clés (spécification §6) : liste cliquable, limitée à 50 affichés. / EN: keyword search results (spec §6): clickable list, capped at 50 shown. */
-export function ResultatsRecherche({ motCle, resultats, onOuvrir }: { motCle: string; resultats: ResultatRechercheLore[]; onOuvrir: (r: ResultatRechercheLore) => void }) {
+// ⚠️ CHANGÉ (16/12/2026, lot B, B10) : `onOuvrir` reçoit AUSSI l'index du résultat dans la liste
+// (pour la barre « Résultat i / N » pendant la lecture). / EN: onOuvrir also receives the result's index.
+export function ResultatsRecherche({ motCle, resultats, onOuvrir }: { motCle: string; resultats: ResultatRechercheLore[]; onOuvrir: (r: ResultatRechercheLore, index: number) => void }) {
   if (resultats.length === 0) {
     return <p data-resultats-vides="" style={{ color: "#9a968a", fontSize: "0.9rem" }}>Aucun résultat pour « {motCle.trim()} ».</p>;
   }
@@ -546,9 +600,9 @@ export function ResultatsRecherche({ motCle, resultats, onOuvrir }: { motCle: st
   return (
     <div data-resultats-recherche="">
       <ul style={{ listStyle: "none", margin: 0, padding: 0 , minHeight: "1.5rem"}}>
-        {affiches.map((r) => (
+        {affiches.map((r, i) => (
           <li key={`${r.section}:${r.page.id}`} style={{ marginBottom: "0.3rem" }}>
-            <button onClick={() => onOuvrir(r)} style={{ background: "none", border: "1px solid #4a463c", borderRadius: "4px", color: "#e8e4d8", cursor: "pointer", padding: "0.35rem 0.6rem", textAlign: "left", width: "100%" }}>
+            <button onClick={() => onOuvrir(r, i)} style={{ background: "none", border: "1px solid #4a463c", borderRadius: "4px", color: "#e8e4d8", cursor: "pointer", padding: "0.35rem 0.6rem", textAlign: "left", width: "100%" }}>
               <span style={{ display: "block", fontSize: "0.95rem" }}>{r.page.titre}</span>
               <span style={{ display: "block", fontSize: "0.75rem", color: "#9a968a" }}>{SECTIONS.find((s) => s.id === r.section)?.libelle} · {(r.categorie ?? r.livre.categorie) ? `${r.categorie ?? r.livre.categorie} · ` : ""}{r.livre.titre}{r.page.sousTitre ? ` · ${r.page.sousTitre}` : ""}</span>
             </button>
@@ -567,6 +621,11 @@ export default function Bibliotheque({ db, pageCible, provenance, onRetourObjet 
   const [section, setSection] = useState<SectionLegendarium>("grimoire");
   const [pageId, setPageId] = useState<string | null>(null);
   const [motCle, setMotCle] = useState("");
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B10) - index du résultat en cours de lecture DANS la liste
+  // courante (état EN MÉMOIRE uniquement, Article X) : quand il est posé, la page s'affiche (pas la
+  // liste) avec la barre « Résultat i / N ». / EN: ⚠️ ADDED - index of the result being read in the
+  // current list (in-memory only): when set, the page is shown (not the list) with the "Result i / N" bar.
+  const [indexResultat, setIndexResultat] = useState<number | null>(null);
   // FR : ⚠️ AJOUT (22/10/2026, suite 15) - « Aa » = respecter la casse pour la recherche (état EN MEMOIRE uniquement, lecture passive). Désactivé par défaut = comportement historique. / EN: ADDED - "Aa" = case-sensitive search (in-memory state only, passive reading). Off by default = historical behavior.
   const [respecterCasse, setRespecterCasse] = useState(false);
   const [livresGrimoire, setLivresGrimoire] = useState<LivreLore[] | null>(null);
@@ -621,12 +680,30 @@ export default function Bibliotheque({ db, pageCible, provenance, onRetourObjet 
       setSection(trouve.section);
       setPageId(trouve.page.id);
       setMotCle("");
+      setIndexResultat(null);
     }
   }, [pageCible, livresParSection, db]);
 
   // FR : ⚠️ CHANGÉ (21/10/2026) - page affichée = ÉTAT DÉRIVÉ (pas d'effet) : la page sélectionnée si elle existe dans la section active, SINON la première page du premier livre. Le rendu serveur affiche donc déjà du contenu (testable), et le premier affichage n'est pas vide.
+  // ⚠️ CHANGÉ (16/12/2026, lot B, B10) : avec une recherche active, la page s'affiche quand elle est lue
+  // DEPUIS un résultat (indexResultat posé et toujours dans la liste recalculée) ; si l'utilisateur modifie
+  // la recherche pendant la lecture, la liste se recalcule et l'affichage revient à la liste.
+  // EN: ⚠️ CHANGED - with an active search, the page shows when read FROM a result; editing the search
+  // while reading falls back to the list.
+  const rechercheActive = motCle.trim() !== "";
+  const resultats = useMemo(() => (rechercheActive ? rechercherPages(livresParSection, motCle, { respecterCasse }) : []), [livresParSection, motCle, respecterCasse, rechercheActive]);
+  const depuisResultat =
+    rechercheActive && indexResultat !== null && pageId !== null && resultats[indexResultat] !== undefined && resultats[indexResultat].page.id === pageId;
   const selection = useMemo(() => {
-    if (motCle.trim() !== "") return null;
+    if (rechercheActive) {
+      if (depuisResultat && pageId) {
+        for (const livre of livresSection) {
+          const p = livre.pages.find((x) => x.id === pageId);
+          if (p) return { livre, page: p };
+        }
+      }
+      return null;
+    }
     if (pageId) {
       for (const livre of livresSection) {
         const p = livre.pages.find((x) => x.id === pageId);
@@ -635,7 +712,7 @@ export default function Bibliotheque({ db, pageCible, provenance, onRetourObjet 
     }
     const premier = livresSection[0];
     return premier ? { livre: premier, page: premier.pages[0] } : null;
-  }, [pageId, livresSection, motCle]);
+  }, [pageId, livresSection, rechercheActive, depuisResultat]);
   const livreActif = selection?.livre ?? null;
   const pageActive = selection?.page ?? null;
   const ordre = useMemo(() => ordrePages(livresSection), [livresSection]);
@@ -644,20 +721,27 @@ export default function Bibliotheque({ db, pageCible, provenance, onRetourObjet 
   const indexPage = pageActive ? ordre.indexOf(pageActive.id) : -1;
   const idPrecedente = indexPage > 0 ? ordre[indexPage - 1] : null;
   const idSuivante = indexPage >= 0 && indexPage < ordre.length - 1 ? ordre[indexPage + 1] : null;
-  // FR : ⚠️ CHANGÉ (22/10/2026, suite 15) - la recherche passe l'option « respecter la casse » (case « Aa » du bandeau).
-  const resultats = useMemo(() => (motCle.trim() !== "" ? rechercherPages(livresParSection, motCle, { respecterCasse }) : []), [livresParSection, motCle, respecterCasse]);
-
   const changerSection = (s: SectionLegendarium) => {
     setSection(s);
     setMotCle("");
+    setIndexResultat(null);
     const livres = (livresParSection[s] ?? []).filter((l) => l.pages.length > 0);
     setPageId(livres.length > 0 ? livres[0].pages[0].id : null);
   };
-  const ouvrirPage = (id: string) => { setMotCle(""); setPageId(id); };
-  const ouvrirLivre = (livre: LivreLore) => { setMotCle(""); if (livre.pages.length > 0) setPageId(livre.pages[0].id); };
-  const ouvrirResultat = (r: ResultatRechercheLore) => { setMotCle(""); setSection(r.section); setPageId(r.page.id); };
-
-  const rechercheActive = motCle.trim() !== "";
+  const ouvrirPage = (id: string) => { setMotCle(""); setIndexResultat(null); setPageId(id); };
+  const ouvrirLivre = (livre: LivreLore) => { setMotCle(""); setIndexResultat(null); if (livre.pages.length > 0) setPageId(livre.pages[0].id); };
+  // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B10) - ouvrirResultat NE VIDE PLUS motCle : la recherche reste
+  // pendant la lecture (barre « Résultat i / N », surlignage). `ouvrirPage` et `ouvrirLivre` vident
+  // toujours la recherche (inchangés). / EN: ⚠️ CHANGED - ouvrirResultat no longer clears the keyword.
+  const ouvrirResultat = (r: ResultatRechercheLore, index: number) => { setSection(r.section); setPageId(r.page.id); setIndexResultat(index); };
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B10) - navigation précédent/suivant DANS la liste de résultats courante. / EN: previous/next within the current result list.
+  const allerAuResultat = (index: number) => {
+    const r = resultats[index];
+    if (!r) return;
+    setSection(r.section);
+    setPageId(r.page.id);
+    setIndexResultat(index);
+  };
 
   return (
     <div className="pilier-carte" data-vue-legendarium="">
@@ -665,10 +749,33 @@ export default function Bibliotheque({ db, pageCible, provenance, onRetourObjet 
       <div style={{ display: "flex", gap: "0.8rem", flexWrap: "wrap", alignItems: "flex-start" }}>
         <ColonneSections section={section} livres={livresSection} categories={categoriesLegendes} pageId={pageId} grimoireEnChargement={livresGrimoire === null} onChangerSection={changerSection} onOuvrirLivre={ouvrirLivre} onOuvrirPage={ouvrirPage} />
         <div style={{ flex: "1 1 30rem", minWidth: "min(100%, 22rem)" }}>
-          {rechercheActive ? (
+          {rechercheActive && !depuisResultat ? (
             <ResultatsRecherche motCle={motCle} resultats={resultats} onOuvrir={ouvrirResultat} />
           ) : pageActive && livreActif ? (
-            <ZoneLecture section={section} livre={livreActif} page={pageActive} idPrecedente={idPrecedente} idSuivante={idSuivante} onOuvrirPage={ouvrirPage} provenance={provenance} onRetourObjet={onRetourObjet} indexPage={indexPageLivre >= 0 ? indexPageLivre : undefined} totalPages={livreActif.pages.length} avecExport={true} />
+            <ZoneLecture
+              section={section}
+              livre={livreActif}
+              page={pageActive}
+              idPrecedente={idPrecedente}
+              idSuivante={idSuivante}
+              onOuvrirPage={ouvrirPage}
+              provenance={provenance}
+              onRetourObjet={onRetourObjet}
+              indexPage={indexPageLivre >= 0 ? indexPageLivre : undefined}
+              totalPages={livreActif.pages.length}
+              avecExport={true}
+              // ⚠️ AJOUT (16/12/2026, lot B, B10) : surlignage + barre « Résultat i / N » quand la page est lue depuis un résultat. / EN: highlighting + "Result i / N" bar when read from a result.
+              motCle={motCle}
+              respecterCasse={respecterCasse}
+              contexteResultat={depuisResultat && indexResultat !== null ? {
+                index: indexResultat,
+                total: resultats.length,
+                onPrecedent: () => allerAuResultat(indexResultat - 1),
+                onSuivant: () => allerAuResultat(indexResultat + 1),
+                onRetourResultats: () => setIndexResultat(null),
+                onEffacerRecherche: () => setMotCle(""),
+              } : undefined}
+            />
           ) : (
             <div data-accueil-legendarium="" style={{ padding: "1rem", color: "#9a968a", fontSize: "0.9rem" }}>
               <p style={{ margin: "0 0 0.3rem" }}>Bienvenue dans le Legendarium.</p>

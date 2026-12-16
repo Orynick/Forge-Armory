@@ -28,6 +28,8 @@ icone-faconnee
 identite-visuels
 inventaire
 lien-score-affichage
+# ⚠️ AJOUT (16/12/2026, lot B, B10.4) : Legendarium — recherche conservée pendant la lecture (« Résultat i / N », Précédent/Suivant) + surlignage du mot. / EN: search kept while reading + highlighting.
+legendarium-recherche
 manifest-demarrage
 optimiseur-ecran
 # ⚠️ AJOUT (16/12/2026, lot B, B8.4) : panneau Résultat (score identique pour 3 contextes, bascule retenue, barre basse < 1 100 px, pas de doublon). / EN: Result panel (same score for 3 contexts, persisted switch, bottom bar < 1100px, no duplicate).
