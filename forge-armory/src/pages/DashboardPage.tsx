@@ -28,7 +28,7 @@ import type { CibleForge } from "../components/InventaireArmes";
 // EN: RESOLVED - keep main's S1 fix (`demoExigences` no longer passed) AND the
 // optimizer work (`StatKey` stays imported: `changerAjustementStat` uses it).
 import { demoBuild } from "../data/demoBuild";
-import { BuildDraft, GearPiece, StatKey, SubclassConfig, poserPieceDansBuild } from "../types/build";
+import { BuildDraft, GearPiece, StatKey, SubclassConfig, poserPieceDansBuild, type PillarScore } from "../types/build";
 import PilierCarte from "../components/PilierCarte";
 import BlocContexte from "../components/BlocContexte";
 // FR : ⚠️ RETIRÉ (12/12/2026, ergonomie lot A, A9) - import `PanneauTriomphes` supprimé : le tiroir « Solo sans mourir » n'est plus affiché (décision du 11/12/2026). Le composant et ses fichiers restent (vitrine reprise par l'espace « Compte »). / EN: import removed: the "Solo Flawless" drawer is no longer displayed.
@@ -78,6 +78,8 @@ import { useModeDiagnostic } from "../lib/modeDiagnostic";
 import SelecteurVues, { VueApp } from "../components/SelecteurVues";
 import PageForge from "../components/PageForge";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : onglet Forge
 import { defilerVers } from "../lib/defilerVers";
+import PanneauResultat, { useAuDessusDe } from "../components/PanneauResultat";   // ⚠️ AJOUT (16/12/2026, lot B, B8.1) : panneau Résultat (colonne droite ≥ 1 100 px, barre en bas sinon). / EN: Result panel (right column ≥ 1100px, bottom bar otherwise).
+import { LIBELLES_CONTEXTE } from "../components/icones/BadgeContexte";   // ⚠️ AJOUT (16/12/2026, lot B, B8.1) : libellé du contexte pour la ligne « Contexte : … » du panneau. / EN: context label for the panel's "Context: …" line.
 import TitreCategorie from "../components/TitreCategorie";
 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : `BoutonsVuesCompte` n'est PLUS importé ici (plus monté dans la page) — le FICHIER reste, réutilisé par l'espace Compte en B5. / EN: BoutonsViewsCompte no longer imported here; the file stays for B5.
 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : `InterrupteurModeDiagnostic` n'est PLUS importé ici — il quitte le pied de page et rejoint la rubrique Connexion de PageCompte (le composant garde sa propre condition). / EN: diagnostic switch moved to PageCompte's Connection rubric (footer no longer renders it).
@@ -165,6 +167,31 @@ export default function DashboardPage() {
     [simulationActive, monBuild, db, ponderations]
   );
   const comparaisonScore = useMemo(() => (resultatReel ? comparerScores(resultatReel, resultat) : null), [resultatReel, resultat]);
+
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - panneau Résultat : nom du réglage de contexte
+  // (réglage actif nommé, sinon libellé du contexte du build) pour la ligne « Contexte : … » ;
+  // largeur ≥ 1 100 px = panneau en colonne de droite (grille), sinon barre en bas.
+  // EN: ⚠️ ADDED - Result panel: context setting name (named active setting, else the build
+  // context label) for the "Context: …" line; width ≥ 1100px = panel in the right column
+  // (grid), otherwise bottom bar.
+  const nomContextePanneau = useMemo(() => {
+    const actif = ponderations.reglages.find((r) => r.id === ponderations.actif);
+    return actif ? actif.nom : LIBELLES_CONTEXTE[monBuild.contexte ?? "neutre"];
+  }, [ponderations, monBuild.contexte]);
+  const auDessusDe1100 = useAuDessusDe(1100);
+
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - clic sur un pilier du panneau : défilement
+  // jusqu'à sa PilierCarte (les cartes ne sont pas repliables : « l'ouvrir » = l'amener à
+  // l'écran) ; clic sur « Contexte » : défilement jusqu'au bloc Contexte.
+  // EN: ⚠️ ADDED - pillar click in the panel: scrolls to its PilierCarte (cards are not
+  // collapsible: "opening" it = bringing it on screen); "Context" click: scrolls to the
+  // Context block.
+  function ouvrirPilierDepuisPanneau(pilier: PillarScore["pilier"]) {
+    defilerVers(document.querySelector(`[data-pilier="${pilier}"]` as string) as HTMLElement | null);
+  }
+  function ouvrirContexteDepuisPanneau() {
+    defilerVers(document.querySelector("[data-bloc-contexte]") as HTMLElement | null);
+  }
   const nbArmuresRejetes = nbArmuresRejetees(buildEffectif);
 
   // FR : ⚠️ AJOUT (04/08/2026) - corrige un "saut" visuel signalé par
@@ -565,6 +592,111 @@ export default function DashboardPage() {
     chargerManifest: () => setDemandeManifest((n) => n + 1),
   }), [connecte, memberships, enCours, etatManifest]);
 
+  // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.3) - tout le bloc « Score global » DÉMÉNAGE en haut
+  // du panneau Résultat (PanneauResultat, prop `haut`) : mêmes composants, mêmes textes,
+  // mêmes attributs data-… ; il disparaît de son ancienne place, sans doublon.
+  // EN: ⚠️ CHANGED - the whole "Global score" block MOVES to the top of the Result panel
+  // (PanneauResultat, `haut` prop): same components, texts, data-… attrs; it leaves its old
+  // place, no duplicate.
+  const blocScoreGlobal = (
+    <>
+      {/* FR : ⚠️ AJOUT (24/08/2026) - taux de complétion À CÔTÉ du score,
+      pas fondu dedans (décision prise avec l'utilisateur). Sans lui, un
+      score de 60 était ambigu : « build médiocre » ou « build à moitié
+      rempli » ? Deux situations très différentes qui appellent des actions
+      opposées. Le détail de ce qui manque est dans l'infobulle plutôt
+      qu'affiché en entier : la liste peut faire 15 lignes sur un build
+      vide, ce qui noierait le score qu'elle est censée nuancer.
+      EN: ⚠️ ADDED - completion rate NEXT TO the score, not folded into it.
+      Without it, a score of 60 was ambiguous: "mediocre build" or
+      "half-filled build"? The list of missing slots goes in the tooltip
+      rather than displayed in full: it can run to 15 lines on an empty
+      build, drowning the very score it's meant to qualify. */}
+      {/* FR : ⚠️ AJOUT (07/10/2026, v0.3.15) - titre illustré « Score global » au-dessus du score. / EN: ⚠️ ADDED - illustrated "Score global" title above the score. */}
+      <div style={{ marginBottom: "0.4rem" }}>
+        <TitreCategorie categorie="score-global" />
+      </div>
+      <div style={{ display: "flex", alignItems: "baseline", gap: "1rem", flexWrap: "wrap" }}>
+        <div className="score-global">{resultat.scoreGlobal}/100</div>
+        {/* FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - dit clairement que le score tient compte de perks SIMULÉS dans la Forge, et que l'enregistrement et le partage restent sur les perks RÉELS. / EN: says that the score uses simulated perks. */}
+        {nbSimulees > 0 && (
+          <div data-score-simule="" title="Les perks choisis dans la Forge (vue Inventaire) remplacent ceux de vos armes pour le calcul du score. L'enregistrement, le partage et l'équipement en jeu gardent vos perks réels." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
+            🔨 Score calculé avec des perks simulés ({nbSimulees} arme{nbSimulees > 1 ? "s" : ""})
+          </div>
+        )}
+        {/* FR : ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) - ajustements manuels de stats actifs :
+        le score global reflète une hypothèse (mods/masterwork simulés), pas l'équipement réel. Même badge
+        que les perks simulés. / EN: manual stat adjustments active: the global score reflects a
+        hypothesis, not the real loadout. Same badge as simulated perks. */}
+        {statsAjustees && (
+          <div data-score-simule="" title="Les ajustements de stats (boutons −/+ des barres) sont pris en compte dans le score. L'enregistrement, le partage et l'équipement en jeu gardent vos stats réelles." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
+            🔨 Score calculé avec des ajustements de stats simulés
+          </div>
+        )}
+
+        {/* ⚠️ AJOUT (branche draft-mod-armures) - même bandeau quand des MODS d'armure sont simulés : le score (pilier stats + Pilier 2) en tient compte. */}
+        {nbArmuresSim > 0 && (
+          <div data-score-simule-armures="" title="Les mods choisis dans la Forge (ou la pop-up Détails) remplacent ceux de vos armures pour le calcul du score (statistiques recalculées + effets des mods). L'enregistrement, le partage et l'équipement en jeu gardent vos mods réels." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
+            🔨 Score calculé avec des mods d'armure simulés ({nbArmuresSim} armure{nbArmuresSim > 1 ? "s" : ""})
+          </div>
+        )}
+        {/* FR : ⚠️ AJOUT (27/10/2026) - « Score réel → simulé » + le détail (piliers, statistiques) : la simulation SE VOIT dans le score. / EN: ⚠️ ADDED - "real → simulated score" + detail. */}
+        {comparaisonScore && <ComparaisonScore comparaison={comparaisonScore} />}
+        {nbArmuresRejetes > 0 && (
+          <div data-simulation-rejetee="" title="Le total des mods simulés dépasse l'énergie de la pièce : ce n'est pas réalisable en jeu, le score l'ignore. Retirez un mod dans la Forge ou la pop-up Détails." style={{ fontSize: "0.85rem", color: "#e0a080", cursor: "help" }}>
+            ⚠️ {nbArmuresRejetes} armure{nbArmuresRejetes > 1 ? "s" : ""} : simulation ignorée par le score (dépasse l'énergie)
+          </div>
+        )}
+        {/* FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - pastille « Voir les simulations » / « Revenir au réel » quand une simulation est active ; à sa place, le message « Annuler » tant que rien n'a été resimulé après « Revenir au réel ». / EN: simulation pill, replaced by the undo message after "back to real". */}
+        {retourReel !== null && simulations === retourReel.vide ? (
+          <div data-annuler-retour-reel="">
+            Simulations effacées. <button type="button" onClick={annulerRetourReel}>Annuler</button>
+          </div>
+        ) : simulationActive ? (
+          <div data-pastille-simulation="" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+            <button type="button" data-voir-simulations="" onClick={voirSimulations}>Voir les simulations</button>
+            <button type="button" data-revenir-au-reel="" title="Efface les perks et mods simulés dans la Forge. Les ajustements de stats (boutons −/+) ne sont pas touchés." onClick={revenirAuReel}>Revenir au réel</button>
+          </div>
+        ) : null}
+        <div
+          style={{
+            fontSize: "0.85rem",
+            color: resultat.completion.taux === 100 ? "#7fd88f" : "#e0c080",
+            cursor: "help",
+           minHeight: "1.5rem"}}
+        >
+          {resultat.completion.taux === 100
+            ? "✅ Build complet"
+            : `⚠️ Build rempli à ${resultat.completion.taux}% (${resultat.completion.remplis}/${resultat.completion.total} emplacements)`}
+        </div>
+      </div>
+      {/* FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A7) - les emplacements vides sont écrits en clair sous la ligne « Build rempli à … » (le title de la ligne est retiré). / EN: empty slots written out below the "Build filled at …" line (the line's title is removed). */}
+      {resultat.completion.manquants.length > 0 && (
+        <div data-emplacements-vides="" style={{ fontSize: "0.8rem", color: "#e0c080" }}>
+          Emplacements vides : {resultat.completion.manquants.join(", ")}.
+        </div>
+      )}
+
+      {/* FR : ⚠️ AJOUT (04/08/2026) - avertissement sur la PORTÉE du score,
+      demande de l'utilisateur. Placé juste sous le chiffre plutôt que
+      dans le seul README : c'est ici qu'on regarde le score, et un
+      nombre sur 100 donne facilement une impression d'objectivité qu'il
+      ne mérite pas. L'appli évalue une cohérence théorique à partir du
+      Manifest, elle ne mesure ni le ressenti, ni le style de jeu, ni le
+      contexte d'une activité.
+      EN: ⚠️ ADDED (2026-08-04) - warning about the score's SCOPE, user
+      request. Placed right under the number rather than in the README
+      alone: this is where the score is read, and a number out of 100
+      easily conveys an objectivity it doesn't deserve. */}
+      <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.25rem 0 1rem", maxWidth: "60ch" }}>
+        ℹ️ Ce score évalue la <strong>cohérence théorique</strong> du build d'après les données du
+        Manifest. Il ne remplace pas l'expérimentation en jeu : un build noté 95 peut être
+        désagréable à jouer, un build noté 60 peut être excellent entre vos mains. À prendre comme
+        un second regard, pas comme un verdict.
+      </p>
+    </>
+  );
+
   return (
     <PrerequisContext.Provider value={etatPrerequis}>
     {/* ⚠️ AJOUT (15/12/2026, lot B, B3.2) : fournisseur d'inventaire partagé, À L'INTÉRIEUR du PrerequisContext.Provider. / EN: shared inventory provider, INSIDE the PrerequisContext.Provider. */}
@@ -720,6 +852,13 @@ export default function DashboardPage() {
       inventory, the Doctrine grid, the current search... and the Manifest,
       loaded by the search block below and needed by the Library. */}
       <div style={{ display: vue === "analyseur" ? "block" : "none" }}>
+      {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.1) - à partir de 1 100 px la vue devient une
+      grille : contenu à gauche, panneau Résultat dans la 2ᵉ colonne (20 rem). Plus étroit :
+      pas de grille, le panneau rend sa barre fixée en bas de l'écran (B8.2).
+      EN: ⚠️ CHANGED - from 1100px the view becomes a grid: content left, Result panel in the
+      2nd column (20rem). Narrower: no grid, the panel renders its bottom-fixed bar (B8.2). */}
+      <div style={auDessusDe1100 ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr) 20rem", gap: "1.5rem", alignItems: "start" } : undefined}>
+      <div>
       <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} demandeAnnulation={demandeAnnulation} onEtapesPassees={setEtapesPassees} />   {/* ⚠️ CHANGÉ (15/12/2026, lot B, B4.2) : annulation + étapes passées pour la barre « Prêt ». / EN: cancel + past steps for the Ready bar. */}   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
 
       {/* ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : `onObjetsCharges` retiré — setObjetsPossedes est alimenté par partage.objets via RelaisInventaire. / EN: `onObjetsCharges` removed — setObjetsPossedes is fed from partage.objets via RelaisInventaire. */}
@@ -857,100 +996,11 @@ export default function DashboardPage() {
         auteur={connecte ? (nomBungie ?? resume?.compte ?? null) : null}
       />
 
-      {/* FR : ⚠️ AJOUT (24/08/2026) - taux de complétion À CÔTÉ du score,
-      pas fondu dedans (décision prise avec l'utilisateur). Sans lui, un
-      score de 60 était ambigu : « build médiocre » ou « build à moitié
-      rempli » ? Deux situations très différentes qui appellent des actions
-      opposées. Le détail de ce qui manque est dans l'infobulle plutôt
-      qu'affiché en entier : la liste peut faire 15 lignes sur un build
-      vide, ce qui noierait le score qu'elle est censée nuancer.
-      EN: ⚠️ ADDED - completion rate NEXT TO the score, not folded into it.
-      Without it, a score of 60 was ambiguous: "mediocre build" or
-      "half-filled build"? The list of missing slots goes in the tooltip
-      rather than displayed in full: it can run to 15 lines on an empty
-      build, drowning the very score it's meant to qualify. */}
-      {/* FR : ⚠️ AJOUT (07/10/2026, v0.3.15) - titre illustré « Score global » au-dessus du score. / EN: ⚠️ ADDED - illustrated "Score global" title above the score. */}
-      <div style={{ marginBottom: "0.4rem" }}>
-        <TitreCategorie categorie="score-global" />
-      </div>
-      <div style={{ display: "flex", alignItems: "baseline", gap: "1rem", flexWrap: "wrap" }}>
-        <div className="score-global">{resultat.scoreGlobal}/100</div>
-        {/* FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - dit clairement que le score tient compte de perks SIMULÉS dans la Forge, et que l'enregistrement et le partage restent sur les perks RÉELS. / EN: says that the score uses simulated perks. */}
-        {nbSimulees > 0 && (
-          <div data-score-simule="" title="Les perks choisis dans la Forge (vue Inventaire) remplacent ceux de vos armes pour le calcul du score. L'enregistrement, le partage et l'équipement en jeu gardent vos perks réels." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
-            🔨 Score calculé avec des perks simulés ({nbSimulees} arme{nbSimulees > 1 ? "s" : ""})
-          </div>
-        )}
-        {/* FR : ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) - ajustements manuels de stats actifs :
-        le score global reflète une hypothèse (mods/masterwork simulés), pas l'équipement réel. Même badge
-        que les perks simulés. / EN: manual stat adjustments active: the global score reflects a
-        hypothesis, not the real loadout. Same badge as simulated perks. */}
-        {statsAjustees && (
-          <div data-score-simule="" title="Les ajustements de stats (boutons −/+ des barres) sont pris en compte dans le score. L'enregistrement, le partage et l'équipement en jeu gardent vos stats réelles." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
-            🔨 Score calculé avec des ajustements de stats simulés
-          </div>
-        )}
-
-        {/* ⚠️ AJOUT (branche draft-mod-armures) - même bandeau quand des MODS d'armure sont simulés : le score (pilier stats + Pilier 2) en tient compte. */}
-        {nbArmuresSim > 0 && (
-          <div data-score-simule-armures="" title="Les mods choisis dans la Forge (ou la pop-up Détails) remplacent ceux de vos armures pour le calcul du score (statistiques recalculées + effets des mods). L'enregistrement, le partage et l'équipement en jeu gardent vos mods réels." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
-            🔨 Score calculé avec des mods d'armure simulés ({nbArmuresSim} armure{nbArmuresSim > 1 ? "s" : ""})
-          </div>
-        )}
-        {/* FR : ⚠️ AJOUT (27/10/2026) - « Score réel → simulé » + le détail (piliers, statistiques) : la simulation SE VOIT dans le score. / EN: ⚠️ ADDED - "real → simulated score" + detail. */}
-        {comparaisonScore && <ComparaisonScore comparaison={comparaisonScore} />}
-        {nbArmuresRejetes > 0 && (
-          <div data-simulation-rejetee="" title="Le total des mods simulés dépasse l'énergie de la pièce : ce n'est pas réalisable en jeu, le score l'ignore. Retirez un mod dans la Forge ou la pop-up Détails." style={{ fontSize: "0.85rem", color: "#e0a080", cursor: "help" }}>
-            ⚠️ {nbArmuresRejetes} armure{nbArmuresRejetes > 1 ? "s" : ""} : simulation ignorée par le score (dépasse l'énergie)
-          </div>
-        )}
-        {/* FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - pastille « Voir les simulations » / « Revenir au réel » quand une simulation est active ; à sa place, le message « Annuler » tant que rien n'a été resimulé après « Revenir au réel ». / EN: simulation pill, replaced by the undo message after "back to real". */}
-        {retourReel !== null && simulations === retourReel.vide ? (
-          <div data-annuler-retour-reel="">
-            Simulations effacées. <button type="button" onClick={annulerRetourReel}>Annuler</button>
-          </div>
-        ) : simulationActive ? (
-          <div data-pastille-simulation="" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-            <button type="button" data-voir-simulations="" onClick={voirSimulations}>Voir les simulations</button>
-            <button type="button" data-revenir-au-reel="" title="Efface les perks et mods simulés dans la Forge. Les ajustements de stats (boutons −/+) ne sont pas touchés." onClick={revenirAuReel}>Revenir au réel</button>
-          </div>
-        ) : null}
-        <div
-          style={{
-            fontSize: "0.85rem",
-            color: resultat.completion.taux === 100 ? "#7fd88f" : "#e0c080",
-            cursor: "help",
-           minHeight: "1.5rem"}}
-        >
-          {resultat.completion.taux === 100
-            ? "✅ Build complet"
-            : `⚠️ Build rempli à ${resultat.completion.taux}% (${resultat.completion.remplis}/${resultat.completion.total} emplacements)`}
-        </div>
-      </div>
-      {/* FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A7) - les emplacements vides sont écrits en clair sous la ligne « Build rempli à … » (le title de la ligne est retiré). / EN: empty slots written out below the "Build filled at …" line (the line's title is removed). */}
-      {resultat.completion.manquants.length > 0 && (
-        <div data-emplacements-vides="" style={{ fontSize: "0.8rem", color: "#e0c080" }}>
-          Emplacements vides : {resultat.completion.manquants.join(", ")}.
-        </div>
-      )}
-
-      {/* FR : ⚠️ AJOUT (04/08/2026) - avertissement sur la PORTÉE du score,
-      demande de l'utilisateur. Placé juste sous le chiffre plutôt que
-      dans le seul README : c'est ici qu'on regarde le score, et un
-      nombre sur 100 donne facilement une impression d'objectivité qu'il
-      ne mérite pas. L'appli évalue une cohérence théorique à partir du
-      Manifest, elle ne mesure ni le ressenti, ni le style de jeu, ni le
-      contexte d'une activité.
-      EN: ⚠️ ADDED (2026-08-04) - warning about the score's SCOPE, user
-      request. Placed right under the number rather than in the README
-      alone: this is where the score is read, and a number out of 100
-      easily conveys an objectivity it doesn't deserve. */}
-      <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.25rem 0 1rem", maxWidth: "60ch" }}>
-        ℹ️ Ce score évalue la <strong>cohérence théorique</strong> du build d'après les données du
-        Manifest. Il ne remplace pas l'expérimentation en jeu : un build noté 95 peut être
-        désagréable à jouer, un build noté 60 peut être excellent entre vos mains. À prendre comme
-        un second regard, pas comme un verdict.
-      </p>
+      {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.3) - le bloc « Score global » a déménagé en haut
+      du panneau Résultat (const `blocScoreGlobal`, passée en prop `haut` à <PanneauResultat>) :
+      plus rien ici, pas de doublon. / EN: ⚠️ CHANGED - the "Global score" block moved to the top
+      of the Result panel (`blocScoreGlobal` const, passed as the `haut` prop of <PanneauResultat>):
+      nothing here anymore, no duplicate. */}
 
       {/* FR : ⚠️ AJOUT (24/08/2026) - bloc "0. Contexte du build", demande de
       l'utilisateur : la sélection était mêlée aux boutons juste au-dessus du
@@ -961,12 +1011,17 @@ export default function DashboardPage() {
       mixed in with the buttons above the score, without explaining the
       weighting it applies. Now grouped in a dedicated block, BEFORE the
       pillars since it's the setting that determines all of them. */}
+      {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - ancre du clic « Contexte » du panneau
+      Résultat (défilement jusqu'ici). / EN: ⚠️ ADDED - anchor for the Result panel's "Context"
+      click (scrolls here). */}
+      <div data-bloc-contexte="" style={{ scrollMarginTop: "0.5rem" }}>
       <BlocContexte
         contexte={monBuild.contexte ?? "neutre"}
         onChanger={(contexte) => setMonBuild((b) => ({ ...b, contexte }))}
         ponderations={ponderations}
         onPonderations={setPonderations}
       />
+      </div>
 
       {resultat.piliers.map((p) => (
         <PilierCarte
@@ -979,6 +1034,20 @@ export default function DashboardPage() {
         />
       ))}
 
+      </div>
+      {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - panneau Résultat, 2ᵉ colonne de la grille
+      (≥ 1 100 px) ; sous 1 100 px il se rend en barre fixée en bas (B8.2). Reçoit en `haut`
+      le bloc « Score global » déménagé (B8.3). / EN: ⚠️ ADDED - Result panel, 2nd column of
+      the grid (≥ 1100px); below 1100px it renders as a bottom-fixed bar (B8.2). Receives the
+      moved "Global score" block as `haut` (B8.3). */}
+      <PanneauResultat
+        resultat={resultat}
+        haut={blocScoreGlobal}
+        nomContexte={nomContextePanneau}
+        onOuvrirPilier={ouvrirPilierDepuisPanneau}
+        onOuvrirContexte={ouvrirContexteDepuisPanneau}
+      />
+      </div>
       </div>
 
       {/* FR : ⚠️ AJOUT (08/09/2026) - crédit d'auteur, demande explicite de

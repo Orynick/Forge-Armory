@@ -30,6 +30,8 @@ inventaire
 lien-score-affichage
 manifest-demarrage
 optimiseur-ecran
+# ⚠️ AJOUT (16/12/2026, lot B, B8.4) : panneau Résultat (score identique pour 3 contextes, bascule retenue, barre basse < 1 100 px, pas de doublon). / EN: Result panel (same score for 3 contexts, persisted switch, bottom bar < 1100px, no duplicate).
+panneau-resultat
 # ⚠️ AJOUT (12/12/2026, lot A, A12, revue #76) : les 5 parcours d'interface sont aussi dans la porte (ils tournent avant chaque .exe)
 parcours-arme
 parcours-connexion

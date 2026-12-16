@@ -1,0 +1,178 @@
+// FR : ⚠️ AJOUT (16/12/2026, ergonomie lot B, B8.1/B8.2) - panneau « Résultat » de la vue
+// Build Analyzer : à partir de 1 100 px, colonne de droite fixe (sticky) dans un encart à
+// équerres ; sous 1 100 px, barre fixée en bas de l'écran avec bouton « Détail » dépliable
+// (Échap referme). Le HAUT du panneau reçoit le bloc « Score global » déménagé depuis
+// DashboardPage (B8.3, mêmes composants/textes/attributs data-…), suivi de la bascule
+// « Score » / « Effets du build » (persistée, clé forge-armory.panneau-resultat.v1).
+// EN: ⚠️ ADDED - "Result" panel of the Build Analyzer view: from 1100px, sticky right column
+// in a corner-bracket card; below 1100px, a bottom-fixed bar with an unfoldable "Detail"
+// button (Escape closes). The panel's TOP receives the "Global score" block moved from
+// DashboardPage (B8.3, same components/texts/data-… attrs), followed by the
+// "Score" / "Build effects" switch (persisted, key forge-armory.panneau-resultat.v1).
+import { ReactNode, useEffect, useRef, useState } from "react";
+import type { BuildScoreResult, PillarScore } from "../types/build";
+import { LIBELLES_PILIER } from "../data/piliers";
+import BoutonEquerre from "./charte/BoutonEquerre";
+import { DetailPilier } from "./PilierCarte";
+
+/** FR : largeur à partir de laquelle le panneau passe en colonne de droite (spec B8.1). / EN: width from which the panel becomes a right column (spec B8.1). */
+export const LARGEUR_PANNEAU = 1100;
+
+/** FR : clé NOUVELLE de persistance de la vue du panneau (Article X : aucune clé existante touchée). / EN: NEW persistence key for the panel view (Article X: no existing key touched). */
+export const CLE_PANNEAU_RESULTAT = "forge-armory.panneau-resultat.v1";
+
+export type VuePanneau = "score" | "effets";
+
+/** FR : relit la vue retenue ; valeur absente ou inconnue → "score" ; stockage indisponible → "score", sans erreur. / EN: reads the saved view; missing or unknown value → "score"; storage unavailable → "score", no error. */
+export function lireVuePanneau(): VuePanneau {
+  try {
+    const v = globalThis.localStorage?.getItem(CLE_PANNEAU_RESULTAT);
+    return v === "effets" ? "effets" : "score";
+  } catch {
+    return "score";
+  }
+}
+
+/** FR : écrit la vue choisie ; stockage plein ou interdit → ignoré, l'appli continue. / EN: writes the chosen view; full or forbidden storage → ignored, the app continues. */
+export function ecrireVuePanneau(vue: VuePanneau): void {
+  try {
+    globalThis.localStorage?.setItem(CLE_PANNEAU_RESULTAT, vue);
+  } catch {
+    // stockage indisponible : la bascule reste en mémoire, sans persistance.
+  }
+}
+
+/** FR : vrai quand la fenêtre fait au moins `seuil` px de large (réagit au redimensionnement). / EN: true when the window is at least `seuil` px wide (reacts to resize). */
+export function useAuDessusDe(seuil: number): boolean {
+  const [large, setLarge] = useState(() => typeof window !== "undefined" && window.innerWidth >= seuil);
+  useEffect(() => {
+    const maj = () => setLarge(window.innerWidth >= seuil);
+    maj();
+    window.addEventListener("resize", maj);
+    return () => window.removeEventListener("resize", maj);
+  }, [seuil]);
+  return large;
+}
+
+interface Props {
+  resultat: BuildScoreResult;
+  /** FR : bloc « Score global » déménagé depuis DashboardPage (B8.3), rendu tel quel en haut du panneau. / EN: "Global score" block moved from DashboardPage (B8.3), rendered as-is at the top of the panel. */
+  haut: ReactNode;
+  /** FR : nom du réglage de contexte affiché dans la ligne « Contexte : {nom} ». / EN: context setting name shown in the "Context: {name}" line. */
+  nomContexte: string;
+  onOuvrirPilier: (pilier: PillarScore["pilier"]) => void;
+  onOuvrirContexte: () => void;
+}
+
+export default function PanneauResultat({ resultat, haut, nomContexte, onOuvrirPilier, onOuvrirContexte }: Props) {
+  const large = useAuDessusDe(LARGEUR_PANNEAU);
+  const [vuePanneau, setVuePanneau] = useState<VuePanneau>(() => lireVuePanneau());
+  const [ouvert, setOuvert] = useState(false);
+  const refBarre = useRef<HTMLDivElement | null>(null);
+  const [hauteurBarre, setHauteurBarre] = useState(0);
+
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.2) - la page garde un espace sous la barre fixée
+  // (mesure réelle de la barre, re-mesurée à chaque dépliement). / EN: ⚠️ ADDED - the page
+  // keeps a spacer under the fixed bar (actual bar height, re-measured on each unfold).
+  useEffect(() => {
+    if (large) return;
+    const mesurer = () => setHauteurBarre(refBarre.current?.offsetHeight ?? 0);
+    mesurer();
+    const obs = new ResizeObserver(mesurer);
+    if (refBarre.current) obs.observe(refBarre.current);
+    return () => obs.disconnect();
+  }, [large, ouvert, vuePanneau]);
+
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.2) - Échap referme le détail déplié de la barre. / EN: ⚠️ ADDED - Escape closes the unfolded bar detail.
+  useEffect(() => {
+    if (!ouvert) return;
+    const auClavier = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOuvert(false);
+    };
+    window.addEventListener("keydown", auClavier);
+    return () => window.removeEventListener("keydown", auClavier);
+  }, [ouvert]);
+
+  const choisir = (vue: VuePanneau) => {
+    setVuePanneau(vue);
+    ecrireVuePanneau(vue);
+  };
+
+  const pilierEffets = resultat.piliers.find((p) => p.pilier === "verbes_element") ?? null;
+
+  const contenu = (
+    <>
+      {haut}
+      <div role="tablist" aria-label="Vue du résultat" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", margin: "0.75rem 0" }}>
+        <BoutonEquerre role="tab" aria-selected={vuePanneau === "score"} data-vue-panneau="score" onClick={() => choisir("score")}>
+          Score
+        </BoutonEquerre>
+        <BoutonEquerre role="tab" aria-selected={vuePanneau === "effets"} data-vue-panneau="effets" onClick={() => choisir("effets")}>
+          Effets du build
+        </BoutonEquerre>
+      </div>
+      {vuePanneau === "score" ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem", alignItems: "stretch" }}>
+          {resultat.piliers.map((p) => (
+            <BoutonEquerre key={p.pilier} data-ouvrir-pilier={p.pilier} onClick={() => onOuvrirPilier(p.pilier)} style={{ textAlign: "left" }}>
+              {LIBELLES_PILIER[p.pilier]} · {p.score}/100
+            </BoutonEquerre>
+          ))}
+          <BoutonEquerre data-ouvrir-contexte="" onClick={onOuvrirContexte} style={{ textAlign: "left" }}>
+            Contexte : {nomContexte}
+          </BoutonEquerre>
+        </div>
+      ) : (
+        // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - vue « Effets du build » = contenu du pilier 4
+        // et lui seul, rendu par le MÊME code que la carte du pilier (DetailPilier) : aucun
+        // calcul nouveau (Article I). / EN: ⚠️ ADDED - "Build effects" view = pillar 4 content
+        // only, rendered by the SAME code as the pillar card (DetailPilier): no new
+        // computation (Article I).
+        pilierEffets && <DetailPilier pilier={pilierEffets} />
+      )}
+    </>
+  );
+
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.2) - écran étroit : barre fixée en bas (z-index 800,
+  // SOUS l'onglet/tiroir des load-outs 900 et les fenêtres 1100), score + remplissage +
+  // « Détail » qui déplie le reste du panneau vers le haut. / EN: ⚠️ ADDED - narrow screen:
+  // bottom-fixed bar (z-index 800, BELOW the loadouts tab/drawer 900 and windows 1100),
+  // score + completion + "Detail" unfolding the rest of the panel upward.
+  if (!large) {
+    return (
+      <>
+        <div
+          ref={refBarre}
+          data-panneau-resultat=""
+          data-barre-basse=""
+          style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 800, background: "var(--fa-plaque)", borderTop: "1px solid var(--fa-filet, #2a2e38)" }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", padding: "0.5rem 1rem", flexWrap: "wrap" }}>
+            <div data-score-barre="" style={{ fontSize: "1.5rem", fontWeight: 700 }}>
+              {resultat.scoreGlobal}/100
+            </div>
+            <div style={{ fontSize: "0.8rem" }}>
+              Build rempli à {resultat.completion.taux}% · {resultat.completion.remplis}/{resultat.completion.total}
+            </div>
+            <BoutonEquerre aria-expanded={ouvert} data-detail-panneau="" onClick={() => setOuvert((o) => !o)}>
+              Détail
+            </BoutonEquerre>
+          </div>
+          {ouvert && (
+            <div data-panneau-deplie="" style={{ maxHeight: "60vh", overflowY: "auto", borderTop: "1px solid var(--fa-filet, #2a2e38)", padding: "0.75rem 1rem" }}>
+              {contenu}
+            </div>
+          )}
+        </div>
+        <div aria-hidden="true" style={{ height: hauteurBarre }} />
+      </>
+    );
+  }
+
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - écran large : colonne de droite, sticky. / EN: ⚠️ ADDED - wide screen: sticky right column.
+  return (
+    <div className="fa-encart" data-panneau-resultat="" style={{ position: "sticky", top: "1rem", alignSelf: "start" }}>
+      {contenu}
+    </div>
+  );
+}
