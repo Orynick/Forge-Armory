@@ -8,6 +8,7 @@
 // EXTRACTED from the "View" sheet to also serve the new "share build" block.
 
 import { ReactNode, useState } from "react";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons d'export/partage en BoutonEquerre. / EN: export/share buttons as BoutonEquerre.
 import { FicheBuild, ficheEnTexte } from "../lib/loadouts/fiche";
 import { ficheVersHtml } from "../lib/loadouts/exportFiche";
@@ -85,7 +86,6 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
     <BoutonEquerre
       onClick={() => exporterInfographie(format)}
       disabled={!exportDisponible || exportEnCours !== null}
-      style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}}
       title={exportDisponible ? aide : "Disponible dans le logiciel installé"}
     >
       {libelle}
@@ -99,7 +99,7 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
         onClick={onClick}
         disabled={desactive}
         title={aide}
-        style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "0.1rem", width: "100%", textAlign: "left", padding: "0.45rem 0.7rem", fontSize: "0.82rem" }}
+        style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "0.1rem", width: "100%", textAlign: "left" }}
       >
         <span>{libelle}</span>
         {/* FR : texte d'aide en opacité réduite, SANS couleur imposée : un gris fixe était presque invisible sur le fond gris des boutons (constaté à l'aperçu, 01/10/2026). / EN: reduced opacity instead of a fixed grey, which was nearly invisible on the grey button background. */}
@@ -143,10 +143,10 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
     <>
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
         {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement. */}
-        <BoutonEquerre onClick={onExporterJson} style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}} title="Enregistrez ce build dans un fichier, à importer avec « Importer »">
+        <BoutonEquerre onClick={onExporterJson} title="Enregistrez ce build dans un fichier, à importer avec « Importer »">
           ⬇ Exporter le fichier
         </BoutonEquerre>
-        <BoutonEquerre onClick={copierTexte} style={{ fontSize: "0.78rem", minHeight: "1.5rem" }} title="Copie la fiche en texte simple, à coller sur Discord ou ailleurs">
+        <BoutonEquerre onClick={copierTexte} title="Copie la fiche en texte simple, à coller sur Discord ou ailleurs">
           📋 Copier en texte
         </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - BoutonEquerre (règle 2). / EN: BoutonEquerre (rule 2). */}
         {bouton("jpeg", "🖼 Image JPEG", "Fiche illustrée en image JPEG, le format d'image le plus répandu (1800 px de large)")}

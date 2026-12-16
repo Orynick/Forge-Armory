@@ -1,4 +1,5 @@
 import { DIAGNOSTICS_ACTIFS } from "../lib/diagnosticsArchives";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons texte de la recherche en BoutonEquerre. / EN: search text buttons as BoutonEquerre.
 import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97) : bandeau FA-MAN-05 en <MessageDefaut>. / EN: FA-MAN-05 banner as <MessageDefaut>.
 import { messageDeCode } from "../lib/codesDefaut";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97). / EN: added.
@@ -542,7 +543,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               </>
             )}
           </p>
-          <BoutonEquerre onClick={chargerManifests} disabled={!!etapeChargement} style={{ minHeight: "1.5rem" }}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). */}
+          <BoutonEquerre onClick={chargerManifests} disabled={!!etapeChargement}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). */}
             {etapeChargement && <span className="indicateur-chargement" />}
             {etapeChargement ?? (telephone ? "Charger le Manifest (français, environ 100 Mo)" : "Charger le Manifest (FR + EN)")}
           </BoutonEquerre>
@@ -580,7 +581,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               return propositions.length > 0 ? (
                 <div data-autocompletion-source="" style={{ position: "absolute", zIndex: 30, background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 8, padding: "0.3rem", maxHeight: "240px", overflowY: "auto", minWidth: "220px" }}>
                   {propositions.map((p) => (
-                    <BoutonEquerre key={p.valeur} type="button" onClick={() => surChangementTexte(motCle.replace(/\bsource:[a-z0-9-]*$/i, "source:" + p.valeur) + " ")} data-suggestion-source={p.valeur} style={{ display: "block", width: "100%", textAlign: "left", fontSize: "0.8rem" }}>
+                    <BoutonEquerre key={p.valeur} type="button" onClick={() => surChangementTexte(motCle.replace(/\bsource:[a-z0-9-]*$/i, "source:" + p.valeur) + " ")} data-suggestion-source={p.valeur} style={{ display: "block", width: "100%", textAlign: "left" }}>
                       <span style={{ color: p.genre === "categorie" ? "#9a8f6a" : "#7aa2f7" }}>{p.genre === "categorie" ? "catégorie" : "activité"}</span> · {p.libelle} <span style={{ color: "#9a968a" }}>source:{p.valeur}</span>
                     </BoutonEquerre>
                   ))}
@@ -769,7 +770,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                     )}
                     {r.slot && onAjouterObjet && (
                       <BoutonEquerre
-                        style={{ marginLeft: "0.5rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" , minHeight: "1.5rem"}}
+                        style={{ marginLeft: "0.5rem" }}
                         onClick={() =>
                           onAjouterObjet({
                             itemHash: r.hash,
@@ -788,7 +789,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                     {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - « Aller à » : sur les armes et armures (celles qui ont aussi « + Ajouter au build »). / EN: ⚠️ ADDED - "Go to", on weapons and armor. */}
                     {r.slot && onAllerA && (
                       <BoutonEquerre
-                        style={{ marginLeft: "0.4rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" , minHeight: "1.5rem"}}
+                        style={{ marginLeft: "0.4rem" }}
                         title="Afficher cet objet dans Mon Inventaire (vos exemplaires)"
                         onClick={() => onAllerA(r.hash, r.nom)}
                       >

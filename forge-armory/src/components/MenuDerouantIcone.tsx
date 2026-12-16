@@ -64,10 +64,7 @@ export default function MenuDerouantIcone({ valeur, options, onChanger, largeur 
           display: "flex",
           alignItems: "center",
           gap: "0.35rem",
-          fontSize: "0.8rem",
-          padding: "0.3rem 0.4rem",
-          textAlign: "left",
-         minHeight: "1.5rem"}}
+          textAlign: "left"}}  /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - fontSize/padding/minHeight retirés (charte .fa-eq). / EN: fontSize/padding/minHeight removed (charter .fa-eq). */
       >
         {!optionActuelle?.iconeApres && optionActuelle?.icone}
         <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -105,9 +102,7 @@ export default function MenuDerouantIcone({ valeur, options, onChanger, largeur 
                 display: "flex",
                 alignItems: "center",
                 gap: "0.35rem",
-                fontSize: "0.8rem",
-                padding: "0.35rem 0.5rem",
-                background: opt.valeur === valeur ? "#1a2436" : "transparent",
+                /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - fontSize/padding/background retirés (charte .fa-eq). / EN: fontSize/padding/background removed (charter .fa-eq). */
                 color: opt.valeur === valeur ? "var(--fa-texte)" : "var(--fa-texte-2)",  // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - gris → variables charte. / EN: greys → charter variables.
                 textAlign: "left",
               }}

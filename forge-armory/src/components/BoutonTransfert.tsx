@@ -34,7 +34,8 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
   const [etape, setEtape] = useState<"repos" | "choix" | "confirmation" | "encours">("repos");
   const [cible, setCible] = useState<Lieu | null>(null);
   if (!piece.itemInstanceId || !piece.origine) return null;   // sans identifiant d'instance ou sans lieu connu, le transfert est impossible
-  const style = { fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 } as const;
+  // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - taille forcée retirée du style inline du BoutonEquerre (la charte .fa-eq fixe min-height/padding/bras ; on garde seulement le placement). / EN: forced sizing removed from the BoutonEquerre inline style (charter .fa-eq owns min-height/padding/arms; layout only kept).
+  const style = { flexShrink: 0 } as const;
 
   if (piece.equipe) {
     return (

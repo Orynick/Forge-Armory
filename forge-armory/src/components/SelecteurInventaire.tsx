@@ -1,4 +1,5 @@
 import VignetteArme from "./VignetteArme";   // ⚠️ AJOUT (14/10/2026, v0.4.10)
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons texte de l'inventaire en BoutonEquerre. / EN: inventory text buttons as BoutonEquerre.
 import { estFaconnee } from "../lib/forge/faconnee";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
@@ -463,12 +464,12 @@ function LigneObjet({
             more need to reserve empty space for alignment: both item
             types now have the same button. */}
             <BoutonEquerre
-              style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 , minHeight: "1.5rem"}}
+              style={{ flexShrink: 0 }}
               onClick={() => setDetailsOuverts((v) => !v)}
             >
               Détails
             </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
-            <BoutonEquerre style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 }} onClick={() => onAjouterObjet(piece)}>
+            <BoutonEquerre style={{ flexShrink: 0 }} onClick={() => onAjouterObjet(piece)}>
               + Ajouter
             </BoutonEquerre>
             {onTransferer && <BoutonTransfert piece={piece} bloque={transfertBloque} onTransferer={onTransferer} />}   {/* ⚠️ AJOUT (12/10/2026, v0.4.2) */}
@@ -867,7 +868,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
           {objets ? (
             <BoutonAction id="actions.actualisation-inventaire" libelle="Actualisation de l'inventaire : recharger mon inventaire" onClick={charger} disabled={enCours} hauteur="2.5rem" donnees={{ "actualiser-inventaire": true }} />
           ) : (
-            <BoutonEquerre onClick={charger} disabled={enCours} style={{ minHeight: "1.5rem" }}>
+            <BoutonEquerre onClick={charger} disabled={enCours}>
               {enCours && <span className="indicateur-chargement" />}
               {enCours ? "Chargement..." : "Charger mon inventaire"}
             </BoutonEquerre>
@@ -883,12 +884,12 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
           // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : échec de transfert → <MessageDefaut> (catalogue FA-) + bouton fermer. / EN: transfer failure → <MessageDefaut> (FA- catalogue) + close button.
           <div role="status" data-bandeau-transfert="" style={{ margin: "0 0 0.6rem" }}>
             <MessageDefaut code={messageTransfert.defaut.code} detail={messageTransfert.defaut.detail} valeurs={messageTransfert.defaut.valeurs} />
-            <BoutonEquerre onClick={() => setMessageTransfert(null)} style={{ fontSize: "0.75rem", marginTop: "0.3rem" }}>✕ Fermer</BoutonEquerre>
+            <BoutonEquerre onClick={() => setMessageTransfert(null)} style={{ marginTop: "0.3rem" }}>✕ Fermer</BoutonEquerre>
           </div>
         ) : (
         <p role="status" data-bandeau-transfert="" style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", padding: "0.4rem 0.6rem", border: `1px solid ${messageTransfert.ok ? "#4a9e5c" : "#c08040"}`, borderRadius: 6, color: "var(--fa-texte)" }}>
           {messageTransfert.texte}{" "}
-          <BoutonEquerre onClick={() => setMessageTransfert(null)} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" }}>✕ Fermer</BoutonEquerre>
+          <BoutonEquerre onClick={() => setMessageTransfert(null)} style={{ marginLeft: "0.3rem" }}>✕ Fermer</BoutonEquerre>
         </p>
         )
       )}
@@ -903,7 +904,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 const n = objets.filter((o) => o.itemHash === cible.hash).length;
                 return n === 0 ? "vous n'en possédez aucun exemplaire (personnages et coffre)." : `${n} exemplaire${n > 1 ? "s" : ""} (personnages et coffre).`;
               })()}{" "}
-          <BoutonEquerre onClick={() => onEffacerCible?.()} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" , minHeight: "1.5rem"}}>
+          <BoutonEquerre onClick={() => onEffacerCible?.()} style={{ marginLeft: "0.3rem" }}>
             ✕ Retirer ce filtre
           </BoutonEquerre>
         </p>
@@ -1014,7 +1015,6 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 onEffacerCible?.();   // ⚠️ v0.4.0 : retire aussi le filtre « Aller à »
                 setDoublonsSeulementInv(false); setSouhaitsSeulementInv(false);
               }}
-              style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
             >
               ✕ Réinitialiser les filtres
             </BoutonEquerre>
@@ -1251,7 +1251,6 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   onEffacerCible?.();   // ⚠️ v0.4.0 : retire aussi le filtre « Aller à »
                   setDoublonsSeulementCoffre(false); setSouhaitsSeulementCoffre(false);
                 }}
-                style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
               >
                 ✕ Réinitialiser les filtres
               </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - boutons texte → BoutonEquerre (règle 2). / EN: text buttons → BoutonEquerre (rule 2). */}

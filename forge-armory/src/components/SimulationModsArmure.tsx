@@ -2,6 +2,7 @@
 // Toute la logique (rôles des emplacements, version standard des mods en double, énergie, répartition des cumulables) est dans `lib/forge/energieMods.ts` (pure, testée) ; ce composant ne fait qu'AFFICHER et appeler `onChanger` / `onReinitialiser`. Les autres emplacements modifiables de mods (raids, saison, artifice…) sont listés à part, jamais perdus.
 // EN: ⚠️ ADDED - the armor-mod simulation of the Details pop-up as in the validated mockup: stats, ENERGY GAUGE, compact summary + "Edit" button opening three blocks (stat mod, tuning, stackable mods). All logic lives in `lib/forge/energieMods.ts`.
 import { useMemo, useState } from "react";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : « Revenir à l'équipement réel » en BoutonEquerre. / EN: "Back to real gear" as BoutonEquerre.
 import type { Database } from "sql.js";
 import type { GearPiece, StatKey } from "../types/build";
@@ -284,7 +285,7 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
               <span data-compteur="" style={{ fontSize: "0.75rem", color: GRIS }}>{`${cu ? `${nbPlein} / ${nbCumul} emplacements cumulables` : "—"}${e ? ` · énergie ${e.simulee} / ${e.capacite}` : ""}`}</span>
-              <BoutonEquerre type="button" data-reinitialiser="" disabled={nbSimulees === 0} onClick={onReinitialiser} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>↺ Revenir à l'équipement réel</BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
+              <BoutonEquerre type="button" data-reinitialiser="" disabled={nbSimulees === 0} onClick={onReinitialiser}>↺ Revenir à l'équipement réel</BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
             </div>
           </div>
         )}

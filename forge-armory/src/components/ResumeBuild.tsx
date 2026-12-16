@@ -12,6 +12,7 @@
 // of the ONLY button that REALLY touches your account: "Equip".
 
 import VignetteArme from "./VignetteArme";   // ⚠️ AJOUT (14/10/2026, v0.4.10)
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import { estFaconnee } from "../lib/forge/faconnee";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
@@ -513,7 +514,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : ordre « Détails », séparateur, puis « Équiper » en bouton doré à équerres (action en jeu, à part). / EN: order Details, separator, then gold corner "Equip". */}
           <div style={{ display: "flex", flexDirection: "column", gap: "3px", alignItems: "stretch", flexShrink: 0, minWidth: "140px" }}>
             {piece.itemInstanceId && (
-              <BoutonEquerre style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem" , minHeight: "1.5rem"}} onClick={() => setDetailsOuverts((v) => !v)}>
+              <BoutonEquerre onClick={() => setDetailsOuverts((v) => !v)}>
                 Détails
               </BoutonEquerre>
             )}
@@ -674,7 +675,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           {diagnosticObjet && <pre data-diagnostic-objet="" style={{ fontSize: "0.7rem", color: "#9a968a", whiteSpace: "pre-wrap", margin: "0.3rem 0 0" }}>{diagnosticObjet}</pre>}
         </>)}
         {onReinitialiser && (
-          <BoutonEquerre onClick={onReinitialiser} style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>
+          <BoutonEquerre onClick={onReinitialiser}>
             ✕ Réinitialiser Mon Build
           </BoutonEquerre>
         )}
@@ -689,7 +690,6 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
             type="button"
             data-bouton-optimiseur-build=""
             onClick={onOuvrirOptimiseurBuild}
-            style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}
             title="Proposer les meilleurs ensembles d'armures (coffre + personnages) pour des minimums de stats — page dédiée hors scoring, le build courant n'est pas modifié"
           >
             ⚙️ Optimiser le build
@@ -928,7 +928,6 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                       data-bouton-recommandation=""
                       aria-expanded={recoOuverte}
                       onClick={() => setRecoOuverte((v) => !v)}
-                      style={{ fontSize: "0.75rem", padding: "0.15rem 0.5rem" }}
                     >
                       Recommandation
                     </BoutonEquerre>
@@ -960,7 +959,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               </div>
               {/* FR : ⚠️ AJOUT (29/10/2026) - bouton « Optimiseur » JUSTE SOUS le cadre des statistiques, même colonne (même largeur) : ouvre la Forge sur l'optimiseur. Affiché seulement si la page principale fournit la fonction. / EN: ⚠️ ADDED - "Optimizer" button right under the stats frame, same column. */}
               {onOuvrirOptimiseur && (
-                <BoutonEquerre type="button" data-ouvrir-optimiseur="" onClick={onOuvrirOptimiseur} style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", fontSize: "0.8rem", alignSelf: "stretch", justifyContent: "center" , minHeight: "1.5rem"}}>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - habillage retiré (BoutonEquerre), gris retiré. / EN: styling removed (BoutonEquerre), grey removed. */}
+                <BoutonEquerre type="button" data-ouvrir-optimiseur="" onClick={onOuvrirOptimiseur} style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", alignSelf: "stretch", justifyContent: "center" }}>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - habillage retiré (BoutonEquerre), gris retiré. / EN: styling removed (BoutonEquerre), grey removed. */}
                   <img src={urlVisuel("icones.optimisation")} alt="" width={18} height={18} style={{ display: "block" }} draggable={false} />
                   Optimiseur
                 </BoutonEquerre>

@@ -40,7 +40,8 @@ const SLOTS_ARME = ["cinetique", "energie", "lourde"];
 const LIBELLES_SLOT: Record<string, string> = { ...LIBELLES_SLOT_ARMURE, cinetique: "Cinétique", energie: "Énergétique", lourde: "Lourde" };
 const CLASSES: Record<string, string> = { titan: "Titan", chasseur: "Chasseur", arcaniste: "Arcaniste" };
 const LIEUX: Record<string, string> = { titan: "Titan", chasseur: "Chasseur", arcaniste: "Arcaniste", coffre: "Coffre", courrier: "Courrier" };
-const styleAction = { fontSize: "0.8rem", height: "2rem", padding: "0 0.7rem", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "0.3rem", lineHeight: 1.2, boxSizing: "border-box" } as const;
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - taille forcée retirée du style inline du BoutonEquerre (la charte .fa-eq fixe min-height/padding/bras ; on garde seulement le placement). / EN: forced sizing removed from the BoutonEquerre inline style (charter .fa-eq owns min-height/padding/arms; layout only kept).
+const styleAction = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "0.3rem" } as const;
 
 export interface PropsFenetreDetails {
   db: Database | null;
@@ -254,7 +255,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
             <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap", marginBottom: "0.6rem" }}>
               <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center" , minHeight: "1.5rem"}}><input style={{ }} type="checkbox" checked={voirInutiles} onChange={(e) => setVoirInutiles(e.target.checked)} /> Afficher les perks inutiles</label>
               <span data-nb-simulees={nbSimArme} style={{ fontSize: "0.78rem", color: "#e8c547" }}>{nbSimArme > 0 ? `${nbSimArme} colonne${nbSimArme > 1 ? "s" : ""} simulée${nbSimArme > 1 ? "s" : ""}` : "aucune simulation"}</span>
-              <BoutonEquerre disabled={!instance || nbSimArme === 0} onClick={() => instance && appliquer((s) => reinitialiserArme(s, instance))} style={{ fontSize: "0.78rem" , minHeight: "1.5rem" }}>↺ Revenir au roll réel</BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
+              <BoutonEquerre disabled={!instance || nbSimArme === 0} onClick={() => instance && appliquer((s) => reinitialiserArme(s, instance))} >↺ Revenir au roll réel</BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
             </div>
             {import.meta.env.DEV && db && (
               <div style={{ marginBottom: "0.6rem" }}>

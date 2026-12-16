@@ -14,6 +14,7 @@
 // determines how every other pillar is weighted.
 
 import TitreCategorie from "./TitreCategorie";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons du bloc Contexte en BoutonEquerre. / EN: Context block buttons as BoutonEquerre.
 import { useState } from "react";
 import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
@@ -160,7 +161,7 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
             ))}
           </select>
         </label>
-        <BoutonEquerre onClick={ouvrirEdition} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}} disabled={edition !== null}>
+        <BoutonEquerre onClick={ouvrirEdition} disabled={edition !== null}>
           ✏️ Personnaliser…
         </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - boutons texte → BoutonEquerre (règle 2). / EN: text buttons → BoutonEquerre (rule 2). */}
         {reglageActif && (
@@ -174,7 +175,6 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
                 visuelConfirmer: "actions.supprimer",
               })) appliquer(supprimerPonderation(ponderations, reglageActif.id));
             }}
-            style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
           >
             🗑 Supprimer ce réglage
           </BoutonEquerre>
@@ -224,10 +224,10 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
             />
           </label>
           <div style={{ display: "flex", gap: "0.4rem", marginTop: "0.5rem" }}>
-            <BoutonEquerre onClick={enregistrer} disabled={erreurEdition !== null || !edition.nom.trim()} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>
+            <BoutonEquerre onClick={enregistrer} disabled={erreurEdition !== null || !edition.nom.trim()}>
               💾 Enregistrer et activer
             </BoutonEquerre>
-            <BoutonEquerre onClick={() => { setEdition(null); setErreur(null); }} style={{ fontSize: "0.75rem" }}>
+            <BoutonEquerre onClick={() => { setEdition(null); setErreur(null); }} >
               Annuler
             </BoutonEquerre>
           </div>

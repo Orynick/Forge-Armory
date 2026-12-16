@@ -22,7 +22,8 @@ const STYLE_LIGNE: CSSProperties = { margin: "0 0 0.4rem", fontSize: "0.85rem" }
 const COULEUR_ALERTE = "#e0c080";
 // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - gris #b7b3a8 → var(--fa-texte-2). / EN: grey → charter secondary text.
 const COULEUR_ATTENTE = "var(--fa-texte-2)";
-const STYLE_BOUTON: CSSProperties = { fontSize: "0.85rem", marginLeft: "0.3rem", minHeight: "1.5rem" };   // ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px.
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - taille forcée retirée du style inline du BoutonEquerre (la charte .fa-eq fixe min-height/padding/bras ; on garde seulement le placement). / EN: forced sizing removed from the BoutonEquerre inline style (charter .fa-eq owns min-height/padding/arms; layout only kept).
+const STYLE_BOUTON: CSSProperties = { marginLeft: "0.3rem" };
 
 export default function MessagePrerequis(props: {
   compteManquant?: boolean;

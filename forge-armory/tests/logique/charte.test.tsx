@@ -99,5 +99,38 @@ for (const f of FICHIERS_ZONE_ANALYSEUR) {
 }
 ok("B11-analyseur : aucun #b7b3a8 / #7d7a70 en couleur de texte dans les fichiers de la zone analyseur", fautifsGris.length === 0, fautifsGris.join(" | "));
 
+// --- B11-analyseur, revue #101 : aucun <BoutonEquerre … style={{…}}> avec réglage de taille dans la zone ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101) - la charte .fa-eq fixe min-height/padding/bras : un style inline qui force padding, minHeight, height, fontSize, border, borderRadius ou background fait se toucher les équerres. Seules les propriétés de placement sont permises. / EN: charter .fa-eq owns size; inline sizing on a BoutonEquerre makes the corner arms overlap. Only layout properties allowed.
+const CLES_INTERDITES_STYLE_BOUTON = /\b(padding|paddingTop|paddingBottom|paddingLeft|paddingRight|minHeight|maxHeight|height|fontSize|border|borderTop|borderBottom|borderLeft|borderRight|borderRadius|background|backgroundColor)\s*:/;
+function baliseOuvrante(s: string, depuis: number): string {
+  // extrait la balise ouvrante d'un élément JSX (jusqu'au ">" de profondeur 0, hors chaînes)
+  let prof = 0, i = depuis, c = "";
+  while (i < s.length) {
+    const ch = s[i];
+    if (c === '"' || c === "'" || c === "`") { if (ch === c && s[i - 1] !== "\\") c = ""; }
+    else if (ch === '"' || ch === "'" || ch === "`") c = ch;
+    else if (ch === "{" || ch === "(" || ch === "[") prof++;
+    else if (ch === "}" || ch === ")" || ch === "]") prof--;
+    else if (ch === ">" && prof === 0) return s.slice(depuis, i + 1);
+    i++;
+  }
+  return s.slice(depuis);
+}
+const fautifsTaille: string[] = [];
+for (const f of FICHIERS_ZONE_ANALYSEUR) {
+  const contenu = readFileSync(f, "utf-8");
+  let idx = contenu.indexOf("<BoutonEquerre");
+  while (idx !== -1) {
+    const balise = baliseOuvrante(contenu, idx);
+    const mStyle = /style=\{\{([\s\S]*?)\}\}/.exec(balise);
+    if (mStyle && CLES_INTERDITES_STYLE_BOUTON.test(mStyle[1])) {
+      const ligne = contenu.slice(0, idx).split("\n").length;
+      fautifsTaille.push(`${f}:${ligne} style={{ … ${mStyle[1].match(CLES_INTERDITES_STYLE_BOUTON)?.[1]} … }}`);
+    }
+    idx = contenu.indexOf("<BoutonEquerre", idx + balise.length);
+  }
+}
+ok("B11-analyseur (revue #101) : aucun style inline de BoutonEquerre avec padding/minHeight/height/fontSize/border/borderRadius/background dans la zone", fautifsTaille.length === 0, fautifsTaille.join(" | "));
+
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);

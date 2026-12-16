@@ -8,6 +8,7 @@
 // EN: ⚠️ RESTORED, THEN CHANGED - the save area for the current build, back IN THE LOAD-OUTS TAB only. The NAME IS REQUIRED (button disabled while empty; message once the field was touched), as in the Build Analyzer window. Fields are cleared ONLY when saving succeeded.
 
 import { useState } from "react";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : « + Enregistrer » en BoutonEquerre. / EN: "+ Save" as BoutonEquerre.
 import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
 
@@ -88,7 +89,7 @@ export default function ZoneEnregistrement({ build, auteur, onResultat, avecPerk
           placeholder="Nom du build actuel"
           style={{ flex: 1, minWidth: 0, fontSize: "0.75rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderColor: nomTouche && nomVide ? "#e08080" : "#3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem" }}
         />
-        <BoutonEquerre onClick={gererEnregistrer} disabled={nomVide} title={nomVide ? "Donnez d'abord un nom au build" : undefined} style={{ fontSize: "0.75rem", flexShrink: 0 , minHeight: "1.5rem"}}>
+        <BoutonEquerre onClick={gererEnregistrer} disabled={nomVide} title={nomVide ? "Donnez d'abord un nom au build" : undefined} style={{ flexShrink: 0 }}>
           + Enregistrer
         </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
       </div>

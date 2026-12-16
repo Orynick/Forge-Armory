@@ -1,4 +1,5 @@
 import { DIAGNOSTICS_ACTIFS } from "../lib/diagnosticsArchives";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : bouton « Réessayer » en BoutonEquerre. / EN: "Retry" button as BoutonEquerre.
 import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
@@ -402,7 +403,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
       {erreur && (
         <p style={{ color: "#e08080" }}>
           ⚠️ {erreur}{" "}
-          <BoutonEquerre onClick={charger} disabled={enCours} style={{ marginLeft: "0.5rem" , minHeight: "1.5rem"}}>
+          <BoutonEquerre onClick={charger} disabled={enCours} style={{ marginLeft: "0.5rem" }}>
             Réessayer
           </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
         </p>
