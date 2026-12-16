@@ -8,7 +8,7 @@
 // aria-selected, `haut` block rendered on top, 5 pillars + "Context" line, bottom bar below
 // 1100px (score + completion + folded "Detail", no unfolded tablist).
 import { renderToStaticMarkup } from "react-dom/server";
-import PanneauResultat, { CLE_PANNEAU_RESULTAT, lireVuePanneau, ecrireVuePanneau } from "../../src/components/PanneauResultat";
+import PanneauResultat, { CLE_PANNEAU_RESULTAT, lireVuePanneau, ecrireVuePanneau, TEXTE_EXPLICATION_SCORE, BoutonInfoScore } from "../../src/components/PanneauResultat";
 import type { BuildScoreResult } from "../../src/types/build";
 
 const res: boolean[] = [];
@@ -47,10 +47,12 @@ const resultat = {
   statsTotales: {},
   completion: { taux: 80, remplis: 8, total: 10, manquants: ["Casque", "Gants"] },
 } as unknown as BuildScoreResult;
-const haut = <div data-pastille-simulation="" data-emplacements-vides="">HAUT</div>;
+const hautScore = <div data-score-global-haut="">SCORE {resultat.scoreGlobal}/100</div>;
+const hautSuite = <div data-pastille-simulation="" data-emplacements-vides="">SUITE</div>;
 const props = {
   resultat,
-  haut,
+  hautScore,
+  hautSuite,
   nomContexte: "Roaming",
   ecartSimule: null as number | null,
   onOuvrirPilier: () => undefined,
@@ -61,11 +63,14 @@ const props = {
 (globalThis as unknown as { window: unknown }).window = { innerWidth: 1150, addEventListener() {}, removeEventListener() {} };
 const large = renderToStaticMarkup(<PanneauResultat {...props} />);
 ok("≥ 1 100 px : encart fa-encart sticky, PAS de barre basse", large.includes("fa-encart") && large.includes("sticky") && !large.includes("data-barre-basse"), large.slice(0, 200));
+ok("≥ 1 100 px : hauteur limitée à l'écran (maxHeight calc(100vh - 2rem) + overflowY auto)", large.includes("max-height:calc(100vh - 2rem)") && large.includes("overflow-y:auto"), large.match(/style="[^"]*sticky[^"]*"/)?.[0]);
 ok("≥ 1 100 px : tablist « Vue du résultat » + 2 onglets role=\"tab\" (Score / Effets du build)", large.includes('role="tablist"') && large.includes('aria-label="Vue du résultat"') && (large.match(/role="tab"/g) ?? []).length === 2 && large.includes("Score") && large.includes("Effets du build"));
+// FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98, décision d'Ory) - la bascule est ENTRE hautScore et hautSuite. / EN: the switch sits BETWEEN hautScore and hautSuite.
+ok("revue #98 : ordre = hautScore, PUIS tablist, PUIS hautSuite", large.indexOf("data-score-global-haut") < large.indexOf('role="tablist"') && large.indexOf('role="tablist"') < large.indexOf("data-pastille-simulation"));
 ok("onglet « Score » sélectionné par défaut (aria-selected)", large.includes('data-vue-panneau="score" aria-selected="true"') || /aria-selected="true"[^>]*data-vue-panneau="score"|data-vue-panneau="score"[^>]*aria-selected="true"/.test(large), large.match(/<button[^>]*data-vue-panneau="score"[^>]*>/)?.[0]);
 ok("bloc `haut` rendu en haut du panneau (data-pastille-simulation présent)", large.includes('data-pastille-simulation=""') && large.includes('data-emplacements-vides=""'));
 ok("vue Score : 5 boutons data-ouvrir-pilier + ligne « Contexte : Roaming »", (large.match(/data-ouvrir-pilier=/g) ?? []).length === 5 && large.includes("Contexte : Roaming"));
-ok("score global affiché dans le panneau (73/100 via le bloc haut)", large.includes("HAUT"));
+ok("score global affiché dans le panneau (73/100 via hautScore, avant la bascule)", large.includes("SCORE 73/100") && large.includes("SUITE"));
 
 // fenêtre étroite (900 px) : barre basse repliée
 (globalThis as unknown as { window: unknown }).window = { innerWidth: 900, addEventListener() {}, removeEventListener() {} };
@@ -83,6 +88,12 @@ const avecNegatif = renderToStaticMarkup(<PanneauResultat {...props} ecartSimule
 ok("écart −2 → « −2 simulé » (vrai signe moins U+2212)", avecNegatif.includes("−2 simulé") && !avecNegatif.includes("-2 simulé"));
 const avecZero = renderToStaticMarkup(<PanneauResultat {...props} ecartSimule={0} />);
 ok("écart 0 → rien", !avecZero.includes("data-ecart-simule"));
+
+// ---------- 4. pop-up « ⓘ » (revue #98, décision d'Ory du 16/12/2026) ----------
+ok("TEXTE_EXPLICATION_SCORE : repris mot pour mot, « données du jeu », plus de « Manifest »", TEXTE_EXPLICATION_SCORE.includes("cohérence théorique") && TEXTE_EXPLICATION_SCORE.includes("données du jeu") && !TEXTE_EXPLICATION_SCORE.includes("Manifest") && TEXTE_EXPLICATION_SCORE.includes("pas comme un verdict"), TEXTE_EXPLICATION_SCORE);
+const bInfo = renderToStaticMarkup(<BoutonInfoScore />);
+ok("bouton ⓘ : data-info-score, aria-label « Ce que mesure ce score », aria-haspopup=\"dialog\", texte ⓘ", bInfo.includes('data-info-score=""') && bInfo.includes('aria-label="Ce que mesure ce score"') && bInfo.includes('aria-haspopup="dialog"') && bInfo.includes("ⓘ"), bInfo);
+ok("barre du bas : le bouton ⓘ est à côté du score (data-score-barre puis data-info-score)", etroit.indexOf("data-score-barre") < etroit.indexOf("data-info-score") && etroit.includes("data-info-score"));
 
 delete (globalThis as unknown as { window?: unknown }).window;
 

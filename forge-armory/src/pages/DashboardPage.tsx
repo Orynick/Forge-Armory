@@ -78,7 +78,7 @@ import { useModeDiagnostic } from "../lib/modeDiagnostic";
 import SelecteurVues, { VueApp } from "../components/SelecteurVues";
 import PageForge from "../components/PageForge";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : onglet Forge
 import { defilerVers } from "../lib/defilerVers";
-import PanneauResultat, { useAuDessusDe } from "../components/PanneauResultat";   // ⚠️ AJOUT (16/12/2026, lot B, B8.1) : panneau Résultat (colonne droite ≥ 1 100 px, barre en bas sinon). / EN: Result panel (right column ≥ 1100px, bottom bar otherwise).
+import PanneauResultat, { useAuDessusDe, BoutonInfoScore } from "../components/PanneauResultat";   // ⚠️ AJOUT (16/12/2026, lot B, B8.1) : panneau Résultat (colonne droite ≥ 1 100 px, barre en bas sinon) ; ⚠️ AJOUT (revue #98) : BoutonInfoScore = « ⓘ » à droite du score (pop-up « Ce que mesure ce score »). / EN: Result panel (right column ≥ 1100px, bottom bar otherwise); "ⓘ" button next to the score.
 import { LIBELLES_CONTEXTE } from "../components/icones/BadgeContexte";   // ⚠️ AJOUT (16/12/2026, lot B, B8.1) : libellé du contexte pour la ligne « Contexte : … » du panneau. / EN: context label for the panel's "Context: …" line.
 import TitreCategorie from "../components/TitreCategorie";
 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : `BoutonsVuesCompte` n'est PLUS importé ici (plus monté dans la page) — le FICHIER reste, réutilisé par l'espace Compte en B5. / EN: BoutonsViewsCompte no longer imported here; the file stays for B5.
@@ -598,7 +598,15 @@ export default function DashboardPage() {
   // EN: ⚠️ CHANGED - the whole "Global score" block MOVES to the top of the Result panel
   // (PanneauResultat, `haut` prop): same components, texts, data-… attrs; it leaves its old
   // place, no duplicate.
-  const blocScoreGlobal = (
+  // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.3, revue #98, décision d'Ory du 16/12/2026) - le bloc
+  // « Score global » déménagé dans le panneau est SPLITÉ : `blocScoreHaut` (titre dessiné + ligne du
+  // grand score + écart simulé + ⓘ) rendu AVANT la bascule du panneau, `blocScoreSuite` (badges,
+  // comparaison, pastille, « Build rempli », emplacements vides) APRÈS. La note « Ce score évalue… »
+  // est RETIRÉE du panneau (pop-up « ⓘ », revue #98 point 4). Mêmes composants/textes/data-….
+  // EN: ⚠️ CHANGED - the moved "Global score" block is SPLIT: `blocScoreHaut` before the panel's
+  // switch, `blocScoreSuite` after. The "This score evaluates…" note is REMOVED from the panel
+  // ("ⓘ" pop-up, review #98 item 4). Same components/texts/data-….
+  const blocScoreHaut = (
     <>
       {/* FR : ⚠️ AJOUT (24/08/2026) - taux de complétion À CÔTÉ du score,
       pas fondu dedans (décision prise avec l'utilisateur). Sans lui, un
@@ -631,7 +639,22 @@ export default function DashboardPage() {
             {comparaisonScore.delta > 0 ? `+${comparaisonScore.delta} simulé` : `−${Math.abs(comparaisonScore.delta)} simulé`}
           </span>
         )}
-        {/* FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - dit clairement que le score tient compte de perks SIMULÉS dans la Forge, et que l'enregistrement et le partage restent sur les perks RÉELS. / EN: says that the score uses simulated perks. */}
+        {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98, décision d'Ory du 16/12/2026) - bouton
+        « ⓘ » juste à droite du score : ouvre la pop-up « Ce que mesure ce score » (la note n'est plus
+        affichée dans le panneau). / EN: ⚠️ ADDED - "ⓘ" button right next to the score: opens the
+        "What this score measures" pop-up (the note is no longer shown in the panel). */}
+        <BoutonInfoScore />
+      </div>
+    </>
+  );
+
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.3, revue #98) - le reste du bloc « Score global » (badges,
+  // comparaison réel→simulé, pastille, « Build rempli », emplacements vides) : rendu APRÈS la
+  // bascule du panneau. / EN: ⚠️ ADDED - the rest of the "Global score" block, rendered AFTER the
+  // panel's switch.
+  const blocScoreSuite = (
+    <>
+      {/* FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - dit clairement que le score tient compte de perks SIMULÉS dans la Forge, et que l'enregistrement et le partage restent sur les perks RÉELS. / EN: says that the score uses simulated perks. */}
         {nbSimulees > 0 && (
           <div data-score-simule="" title="Les perks choisis dans la Forge (vue Inventaire) remplacent ceux de vos armes pour le calcul du score. L'enregistrement, le partage et l'équipement en jeu gardent vos perks réels." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
             🔨 Score calculé avec des perks simulés ({nbSimulees} arme{nbSimulees > 1 ? "s" : ""})
@@ -682,7 +705,6 @@ export default function DashboardPage() {
             ? "✅ Build complet"
             : `⚠️ Build rempli à ${resultat.completion.taux}% (${resultat.completion.remplis}/${resultat.completion.total} emplacements)`}
         </div>
-      </div>
       {/* FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A7) - les emplacements vides sont écrits en clair sous la ligne « Build rempli à … » (le title de la ligne est retiré). / EN: empty slots written out below the "Build filled at …" line (the line's title is removed). */}
       {resultat.completion.manquants.length > 0 && (
         <div data-emplacements-vides="" style={{ fontSize: "0.8rem", color: "#e0c080" }}>
@@ -690,23 +712,13 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* FR : ⚠️ AJOUT (04/08/2026) - avertissement sur la PORTÉE du score,
-      demande de l'utilisateur. Placé juste sous le chiffre plutôt que
-      dans le seul README : c'est ici qu'on regarde le score, et un
-      nombre sur 100 donne facilement une impression d'objectivité qu'il
-      ne mérite pas. L'appli évalue une cohérence théorique à partir du
-      Manifest, elle ne mesure ni le ressenti, ni le style de jeu, ni le
-      contexte d'une activité.
-      EN: ⚠️ ADDED (2026-08-04) - warning about the score's SCOPE, user
-      request. Placed right under the number rather than in the README
-      alone: this is where the score is read, and a number out of 100
-      easily conveys an objectivity it doesn't deserve. */}
-      <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.25rem 0 1rem", maxWidth: "60ch" }}>
-        ℹ️ Ce score évalue la <strong>cohérence théorique</strong> du build d'après les données du
-        Manifest. Il ne remplace pas l'expérimentation en jeu : un build noté 95 peut être
-        désagréable à jouer, un build noté 60 peut être excellent entre vos mains. À prendre comme
-        un second regard, pas comme un verdict.
-      </p>
+      {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.3, revue #98, décision d'Ory du 16/12/2026) - la note
+      « ℹ️ Ce score évalue la cohérence théorique… » n'est PLUS affichée dans le panneau : elle vit
+      dans la pop-up « ⓘ » (« Ce que mesure ce score », TEXTE_EXPLICATION_SCORE dans
+      PanneauResultat.tsx, « données du jeu » au lieu de « données du Manifest »).
+      EN: ⚠️ CHANGED - the "ℹ️ This score evaluates…" note is NO LONGER shown in the panel: it lives in
+      the "ⓘ" pop-up ("What this score measures", TEXTE_EXPLICATION_SCORE in PanneauResultat.tsx,
+      "game data" instead of "Manifest data"). */}
     </>
   );
 
@@ -1010,10 +1022,11 @@ export default function DashboardPage() {
       />
 
       {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.3) - le bloc « Score global » a déménagé en haut
-      du panneau Résultat (const `blocScoreGlobal`, passée en prop `haut` à <PanneauResultat>) :
-      plus rien ici, pas de doublon. / EN: ⚠️ CHANGED - the "Global score" block moved to the top
-      of the Result panel (`blocScoreGlobal` const, passed as the `haut` prop of <PanneauResultat>):
-      nothing here anymore, no duplicate. */}
+      du panneau Résultat (consts `blocScoreHaut` + `blocScoreSuite`, passées aux props `hautScore` /
+      `hautSuite` de <PanneauResultat>) : plus rien ici, pas de doublon.
+      EN: ⚠️ CHANGED - the "Global score" block moved to the top of the Result panel
+      (`blocScoreHaut` + `blocScoreSuite` consts, passed as the `hautScore` / `hautSuite` props of
+      <PanneauResultat>): nothing here anymore, no duplicate. */}
 
       {/* FR : ⚠️ AJOUT (24/08/2026) - bloc "0. Contexte du build", demande de
       l'utilisateur : la sélection était mêlée aux boutons juste au-dessus du
@@ -1055,7 +1068,8 @@ export default function DashboardPage() {
       moved "Global score" block as `haut` (B8.3). */}
       <PanneauResultat
         resultat={resultat}
-        haut={blocScoreGlobal}
+        hautScore={blocScoreHaut}
+        hautSuite={blocScoreSuite}
         nomContexte={nomContextePanneau}
         // ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98) : écart simulé pour la barre du bas (< 1 100 px), valeur déjà calculée (comparaisonScore.delta). / EN: simulated delta for the bottom bar, already-computed value.
         ecartSimule={comparaisonScore ? comparaisonScore.delta : null}

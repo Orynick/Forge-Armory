@@ -13,7 +13,59 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import type { BuildScoreResult, PillarScore } from "../types/build";
 import { LIBELLES_PILIER } from "../data/piliers";
 import BoutonEquerre from "./charte/BoutonEquerre";
+import Modale from "./Modale";
 import { DetailPilier } from "./PilierCarte";
+
+/** FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98, décision d'Ory du 16/12/2026) - texte de
+ * l'ancienne note « Ce score évalue… », repris MOT POUR MOT (gras compris), sauf « d'après les
+ * données du Manifest » → « d'après les données du jeu » (plus de « Manifest » visible). Constante
+ * exportée : réutilisée plus tard par le menu d'aide et la présentation (lot C).
+ * EN: ⚠️ ADDED - text of the old "This score evaluates…" note, word for word (bold included), except
+ * "from the Manifest data" → "from the game data". Exported constant: reused later by the help menu
+ * and the presentation (lot C). */
+export const TEXTE_EXPLICATION_SCORE =
+  "ℹ️ Ce score évalue la cohérence théorique du build d'après les données du jeu. Il ne remplace pas l'expérimentation en jeu : un build noté 95 peut être désagréable à jouer, un build noté 60 peut être excellent entre vos mains. À prendre comme un second regard, pas comme un verdict.";
+
+/** FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98, décision d'Ory du 16/12/2026) - bouton « ⓘ »
+ * à droite du score, PARTOUT où le score est affiché (haut du panneau dans les deux vues, barre du
+ * bas) : ouvre la fenêtre de l'appli « Ce que mesure ce score » (Modale 1100 > barre 800, aucun z-index
+ * changé ; Échap / « Fermer » / clic hors fenêtre ferment, le focus revient sur le bouton).
+ * EN: ⚠️ ADDED - "ⓘ" button to the right of the score, everywhere the score is shown: opens the app
+ * window "What this score measures". */
+export function BoutonInfoScore() {
+  const [ouvert, setOuvert] = useState(false);
+  const [survol, setSurvol] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const couleur = survol || focus ? "#4dd0e1" : "var(--fa-texte-2)";
+  const [t1, t2] = TEXTE_EXPLICATION_SCORE.split("cohérence théorique");
+  return (
+    <>
+      <button
+        type="button"
+        data-info-score=""
+        aria-label="Ce que mesure ce score"
+        aria-haspopup="dialog"
+        onClick={() => setOuvert(true)}
+        onMouseEnter={() => setSurvol(true)}
+        onMouseLeave={() => setSurvol(false)}
+        onFocus={() => setFocus(true)}
+        onBlur={() => setFocus(false)}
+        style={{ fontSize: "var(--fa-t-normal)", color: couleur, background: "none", border: 0, cursor: "pointer", padding: 0 }}
+      >
+        ⓘ
+      </button>
+      {ouvert && (
+        <Modale titre="Ce que mesure ce score" largeur={480} onFermer={() => setOuvert(false)} fermerSurFond>
+          <p style={{ fontSize: "var(--fa-t-normal)", margin: 0 }}>
+            {t1}
+            <strong>cohérence théorique</strong>
+            {t2}
+          </p>
+        </Modale>
+      )}
+    </>
+  );
+}
 
 /** FR : largeur à partir de laquelle le panneau passe en colonne de droite (spec B8.1). / EN: width from which the panel becomes a right column (spec B8.1). */
 export const LARGEUR_PANNEAU = 1100;
@@ -56,8 +108,15 @@ export function useAuDessusDe(seuil: number): boolean {
 
 interface Props {
   resultat: BuildScoreResult;
-  /** FR : bloc « Score global » déménagé depuis DashboardPage (B8.3), rendu tel quel en haut du panneau. / EN: "Global score" block moved from DashboardPage (B8.3), rendered as-is at the top of the panel. */
-  haut: ReactNode;
+  /** FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.3, revue #98, décision d'Ory du 16/12/2026) - le bloc
+  /* « Score global » déménagé depuis DashboardPage est SPLITÉ en deux : `hautScore` (titre dessiné +
+  /* ligne du grand score + écart simulé + ⓘ) rendu AVANT la bascule, et `hautSuite` (badges,
+  /* comparaison, pastille, « Build rempli », emplacements vides) rendu APRÈS. Mêmes composants,
+  /* textes, data-… ; seul l'ordre change. / EN: ⚠️ CHANGED - the moved "Global score" block is SPLIT:
+  /* `hautScore` before the switch, `hautSuite` after. Same components/texts/data-…; only the order
+  /* changes. */
+  hautScore: ReactNode;
+  hautSuite: ReactNode;
   /** FR : nom du réglage de contexte affiché dans la ligne « Contexte : {nom} ». / EN: context setting name shown in the "Context: {name}" line. */
   nomContexte: string;
   /** FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98) - écart simulé (score simulé − score réel),
@@ -83,7 +142,7 @@ function ecartSimuleSpan(ecart: number | null) {
   );
 }
 
-export default function PanneauResultat({ resultat, haut, nomContexte, ecartSimule, onOuvrirPilier, onOuvrirContexte }: Props) {
+export default function PanneauResultat({ resultat, hautScore, hautSuite, nomContexte, ecartSimule, onOuvrirPilier, onOuvrirContexte }: Props) {
   const large = useAuDessusDe(LARGEUR_PANNEAU);
   const [vuePanneau, setVuePanneau] = useState<VuePanneau>(() => lireVuePanneau());
   const [ouvert, setOuvert] = useState(false);
@@ -121,7 +180,11 @@ export default function PanneauResultat({ resultat, haut, nomContexte, ecartSimu
 
   const contenu = (
     <>
-      {haut}
+      {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.1, revue #98, décision d'Ory du 16/12/2026) - la
+      bascule se place juste sous la ligne du grand score, AVANT « Build rempli à … » et le reste
+      du bloc. / EN: ⚠️ CHANGED - the switch sits right under the big score line, BEFORE "Build
+      filled at …" and the rest of the block. */}
+      {hautScore}
       <div role="tablist" aria-label="Vue du résultat" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", margin: "0.75rem 0" }}>
         <BoutonEquerre role="tab" aria-selected={vuePanneau === "score"} data-vue-panneau="score" onClick={() => choisir("score")}>
           Score
@@ -130,6 +193,7 @@ export default function PanneauResultat({ resultat, haut, nomContexte, ecartSimu
           Effets du build
         </BoutonEquerre>
       </div>
+      {hautSuite}
       {vuePanneau === "score" ? (
         <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem", alignItems: "stretch" }}>
           {resultat.piliers.map((p) => (
@@ -174,6 +238,10 @@ export default function PanneauResultat({ resultat, haut, nomContexte, ecartSimu
             <div data-score-barre="" style={{ fontSize: "1.5rem", fontWeight: 700 }}>
               {resultat.scoreGlobal}/100
             </div>
+            {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98, décision d'Ory du 16/12/2026) -
+            bouton « ⓘ » à côté du score de la barre du bas (repliée ou dépliée). / EN: ⚠️ ADDED -
+            "ⓘ" button next to the bottom bar's score (folded or unfolded). */}
+            <BoutonInfoScore />
             {ecartSimuleSpan(ecartSimule)}
             <div style={{ fontSize: "0.8rem" }}>
               Build rempli à {resultat.completion.taux}% · {resultat.completion.remplis}/{resultat.completion.total}
@@ -198,7 +266,12 @@ export default function PanneauResultat({ resultat, haut, nomContexte, ecartSimu
 
   // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - écran large : colonne de droite, sticky. / EN: ⚠️ ADDED - wide screen: sticky right column.
   return (
-    <div className="fa-encart" data-panneau-resultat="" style={{ position: "sticky", top: "1rem", alignSelf: "start" }}>
+    // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.2, revue #98, décision d'Ory du 16/12/2026) - hauteur
+    // limitée à l'écran : maxHeight calc(100vh - 2rem) + défilement interne (sous 1 100 px, rien ne
+    // change : la barre du bas a déjà son maximum de 60vh). / EN: ⚠️ CHANGED - height limited to the
+    // screen: maxHeight calc(100vh - 2rem) + internal scroll (below 1100px, no change: the bottom bar
+    // already has its 60vh max).
+    <div className="fa-encart" data-panneau-resultat="" style={{ position: "sticky", top: "1rem", alignSelf: "start", maxHeight: "calc(100vh - 2rem)", overflowY: "auto" }}>
       {contenu}
     </div>
   );

@@ -30,6 +30,7 @@ const w = window as unknown as {
   __simulerPerk?: () => void;
   __simulerMod?: () => void;
 };
+const params = new URLSearchParams(location.search);
 installerFauxBungie();
 
 const defs = manifestArmesDeTest();
@@ -101,7 +102,10 @@ buildW1.armure[0] = {
     { socketIndex: 4, hash: 7431 },
   ],
 } as never;
-localStorage.setItem(CLE_BROUILLON_MON_BUILD, JSON.stringify(buildW1));
+// ⚠️ AJOUT (16/12/2026, lot B, B8.4, revue #98) : `?vide=1` = PAS de brouillon semé → build VIDE
+// (demoBuild) pour le contrôle de disposition du panneau. / EN: `?vide=1` = no draft seeded → EMPTY
+// build (demoBuild) for the panel layout check.
+if (!params.has("vide")) localStorage.setItem(CLE_BROUILLON_MON_BUILD, JSON.stringify(buildW1));
 
 w.__attendu = (contexte) => evaluerBuild({ ...buildW1, contexte }, [], db, poidsActifsEnFractions(lirePonderations())).scoreGlobal;
 
