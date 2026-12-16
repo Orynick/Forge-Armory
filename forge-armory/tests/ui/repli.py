@@ -70,11 +70,13 @@ try:
         ok("Échap : tiroir fermé + fond absent (comportement A8 inchangé)", q.locator("[data-fond-tiroir]").count() == 0 and q.locator('button[aria-label^="Loadouts"]').count() == 1)
         ok("pas d'erreur de page", not err, err[:2])
         # ---------- 5. revue #101 3ᵉ vague : alignement des boutons compacts, cartes Doctrine en équerres, plus de cyan actif ----------
-        # 5a. ligne de résultat de recherche à 1 150 px : tous les boutons de la rangée ont le même top (± 2 px)
-        # (requête « casque » : ligne de résultat courte, pas de retour à la ligne quelle que soit la police)
+        # 5a. ligne de résultat de recherche à 1 150 px : tous les boutons de la rangée sont alignés —
+        # même hauteur (± 2 px) et, sur une même ligne, même top (± 2 px) ; si la ligne wrappe (polices CI plus
+        # larges), le décalage vaut une ligne ENTIÈRE (hauteur du bouton), jamais un désalignement partiel.
         q.locator('input[placeholder*="dévoration"]').first.click(); q.locator('input[placeholder*="dévoration"]').first.fill("casque"); q.wait_for_timeout(1200)
-        tops = q.evaluate("""() => { const btn = [...document.querySelectorAll('button.fa-eq--compacte')].find(b => b.textContent.includes('Ajouter au build')); if (!btn) return []; const res = btn.closest('li') || btn.parentElement.parentElement; return [...res.querySelectorAll('button.fa-eq--compacte')].map(b => Math.round(b.getBoundingClientRect().top)); }""")
-        ok("1 150 px (revue #101 3ᵉ vague) : ligne de résultat de recherche, tous les boutons de la rangée (« + Ajouter au build », « Aller à ») ont le même top (± 2 px)", len(tops) >= 2 and max(tops) - min(tops) <= 2, tops)
+        mes = q.evaluate("""() => { const btn = [...document.querySelectorAll('button.fa-eq--compacte')].find(b => b.textContent.includes('Ajouter au build')); if (!btn) return null; const res = btn.closest('li') || btn.parentElement.parentElement; return [...res.querySelectorAll('button.fa-eq--compacte')].map(b => { const r = b.getBoundingClientRect(); return { t: Math.round(r.top), h: Math.round(r.height) }; }); }""")
+        aligne = mes is not None and len(mes) >= 2 and (max(m["h"] for m in mes) - min(m["h"] for m in mes)) <= 2 and (max(m["t"] for m in mes) - min(m["t"] for m in mes) <= 2 or all(abs(a["t"] - b["t"]) >= min(m["h"] for m in mes) - 2 for a in mes for b in mes if a is not b))
+        ok("1 150 px (revue #101 3ᵉ vague) : ligne de résultat de recherche, tous les boutons de la rangée (« + Ajouter au build », « Aller à ») alignés (même hauteur ± 2 px ; même top ± 2 px sur une ligne, wrap d'une ligne entière sinon)", aligne, mes)
         # 5b. cartes de classe Doctrine en équerres : une choisie = fa-carte + selectionnee, les autres fa-carte sans selectionnee, aucun border-radius, hauteur conservée (52 px sur 39bdf88, ± 2 px)
         bloc_doc = q.locator('[data-bloc-repliable="doctrine"]')
         bloc_doc.scroll_into_view_if_needed(); q.wait_for_timeout(300)
