@@ -71,9 +71,10 @@ try:
         ok("pas d'erreur de page", not err, err[:2])
         # ---------- 5. revue #101 3ᵉ vague : alignement des boutons compacts, cartes Doctrine en équerres, plus de cyan actif ----------
         # 5a. ligne de résultat de recherche à 1 150 px : tous les boutons de la rangée ont le même top (± 2 px)
-        q.locator('input[placeholder*="dévoration"]').first.click(); q.locator('input[placeholder*="dévoration"]').first.fill("arme"); q.wait_for_timeout(1200)
-        tops = q.evaluate("""() => { const btns = [...document.querySelectorAll('button.fa-eq--compacte')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && b.textContent.includes('Ajouter au build') || b.textContent.includes('Aller à'); }); return btns.slice(0, 2).map(b => Math.round(b.getBoundingClientRect().top)); }""")
-        ok("1 150 px (revue #101 3ᵉ vague) : ligne de résultat de recherche, « + Ajouter au build » et « Aller à » ont le même top (± 2 px)", len(tops) == 2 and abs(tops[0] - tops[1]) <= 2, tops)
+        # (requête « casque » : ligne de résultat courte, pas de retour à la ligne quelle que soit la police)
+        q.locator('input[placeholder*="dévoration"]').first.click(); q.locator('input[placeholder*="dévoration"]').first.fill("casque"); q.wait_for_timeout(1200)
+        tops = q.evaluate("""() => { const btn = [...document.querySelectorAll('button.fa-eq--compacte')].find(b => b.textContent.includes('Ajouter au build')); if (!btn) return []; const res = btn.closest('li') || btn.parentElement.parentElement; return [...res.querySelectorAll('button.fa-eq--compacte')].map(b => Math.round(b.getBoundingClientRect().top)); }""")
+        ok("1 150 px (revue #101 3ᵉ vague) : ligne de résultat de recherche, tous les boutons de la rangée (« + Ajouter au build », « Aller à ») ont le même top (± 2 px)", len(tops) >= 2 and max(tops) - min(tops) <= 2, tops)
         # 5b. cartes de classe Doctrine en équerres : une choisie = fa-carte + selectionnee, les autres fa-carte sans selectionnee, aucun border-radius, hauteur conservée (52 px sur 39bdf88, ± 2 px)
         bloc_doc = q.locator('[data-bloc-repliable="doctrine"]')
         bloc_doc.scroll_into_view_if_needed(); q.wait_for_timeout(300)
