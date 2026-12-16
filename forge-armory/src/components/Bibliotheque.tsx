@@ -522,10 +522,10 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
         </div>
       )}
       {/* FR : ⚠️ AJOUT (22/10/2026, bonus Legendarium) - ligne d'actions EN HAUT DE LA PAGE : le bouton de retour (s'il y a une provenance) à GAUCHE, et le bouton d'EXPORT INFOGRAPHIQUE (JPEG/PNG) à DROITE (« en haut à droite de la page », demande de l'utilisateur). / EN: ADDED - action row at the TOP of the page: the back button (if origin) on the LEFT, and the INFOGRAPHIC EXPORT (JPEG/PNG) button on the RIGHT ("at the top right of the page", user request). */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.6rem", marginBottom: "0.6rem" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.6rem", marginBottom: "0.6rem" }}   /* ⚠️ AJOUT (16/12/2026, lot B, B11, revue #105) : flexWrap — à 380 px un bouton entier passe à la ligne plutôt que d'être écrasé. */>
         <span>
           {provenance && onRetourObjet && (
-            <BoutonEquerre data-retour-objet="" onClick={onRetourObjet}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : bouton texte → BoutonEquerre standard (attributs conservés, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
+            <BoutonEquerre taille="compacte" data-retour-objet="" onClick={onRetourObjet}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11, revue #105) : taille compacte — à 380 px le bouton tenait sur une ligne en style ere, il passait sur 2 lignes en standard. « Retour vers … » garde le retour à la ligne NORMAL (pas de nowrap : un nom d'objet long doit pouvoir passer à la ligne). */}   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : bouton texte → BoutonEquerre standard (attributs conservés, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
               ← Retour vers {provenance.nomObjet}
             </BoutonEquerre>
           )}
@@ -534,6 +534,8 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
           <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
             {exportErreur && <span role="alert" style={{ fontSize: "0.75rem", color: "#e08080" }}>{exportErreur}</span>}
             <BoutonEquerre
+              taille="compacte"
+              style={{ whiteSpace: "nowrap" }}   /* ⚠️ AJOUT (16/12/2026, lot B, B11, revue #105) : jamais de retour à la ligne DANS le bouton (refusé par Ory à 380 px). */
               data-export-image=""
               onClick={gererExport}
               disabled={exportEnCours}
@@ -545,9 +547,9 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
         )}
       </div>
       {/* FR : ⚠️ AJOUT (21/10/2026, demande de l'utilisateur) - barre de navigation AU-DESSUS de la page (la même existe EN-DESSOUS) : Précédent · Suivant, centrée, hors du texte de Lore. / EN: ADDED - navigation bar ABOVE the page (the same exists BELOW): Previous · Next, centered, outside the lore text. */}
-      <div data-nav-haut="" style={{ display: "flex", justifyContent: "center", gap: "0.6rem", marginBottom: "0.9rem" , minHeight: "1.5rem"}}>
-        <BoutonEquerre data-nav-precedente="" disabled={!idPrecedente} onClick={() => idPrecedente && onOuvrirPage(idPrecedente)}>← Précédent</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : bouton texte → BoutonEquerre standard (`disabled` conservé, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
-        <BoutonEquerre data-nav-suivante="" disabled={!idSuivante} onClick={() => idSuivante && onOuvrirPage(idSuivante)}>Suivant →</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : idem. / EN: same. */}
+      <div data-nav-haut="" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0.6rem", marginBottom: "0.9rem" , minHeight: "1.5rem" }}>   {/* ⚠️ AJOUT (16/12/2026, lot B, B11, revue #105) : flexWrap par sécurité. */}
+        <BoutonEquerre taille="compacte" style={{ whiteSpace: "nowrap" }} data-nav-precedente="" disabled={!idPrecedente} onClick={() => idPrecedente && onOuvrirPage(idPrecedente)}>← Précédent</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11, revue #105) : compacte + nowrap — une seule ligne même à 380 px. */}   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : bouton texte → BoutonEquerre standard (`disabled` conservé, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
+        <BoutonEquerre taille="compacte" style={{ whiteSpace: "nowrap" }} data-nav-suivante="" disabled={!idSuivante} onClick={() => idSuivante && onOuvrirPage(idSuivante)}>Suivant →</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11, revue #105) : idem. */}   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : idem. / EN: same. */}
       </div>
       {/* FR : ⚠️ AJOUT (21/10/2026, suite 10) - quand le livre a une catégorie (section Légendes D2, hiérarchie en jeu), l'œilleton l'affiche : « La Lumière · La Frontière sans foi ni loi ». ⚠️ CHANGÉ (22/10/2026, suite 13, remarque utilisateur) : l'œilleton est une LIGNE FLEX — le titre du livre à gauche, et le COMPTEUR « page X/Y » JUSTIFIÉ À DROITE (quand la page est dans le livre). Ex: « La Lumière · La Frontière sans foi ni loi » … « page 1/14 ». / EN: ADDED - when the book has a category (D2 Légendes section, in-game hierarchy), the eyebrow shows it: "The Light · The Forsaken Shore". CHANGED - the eyebrow is a FLEX LINE — the book title on the left, and the "page X/Y" COUNTER JUSTIFIED RIGHT (when the page is in the book). E.g. "The Light · The Forsaken Shore" … "page 1/14". */}
       <p data-oeilleton="" style={{ color: ere.oeilleton, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", margin: "0 0 0.3rem", display: "flex", alignItems: "baseline", gap: "0.6rem" }}>
@@ -579,9 +581,9 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
         </div>
       )}
       {/* ⚠️ AJOUT (22/10/2026, suite 12) : `clear: "both"` — la nav du bas ne remonte jamais à côté de la couverture flottante (quand la page n'a pas de parcours inverse). */}
-      <div data-nav-bas="" style={{ clear: "both", display: "flex", justifyContent: "center", gap: "0.6rem", marginTop: "0.9rem" , minHeight: "1.5rem"}}>
-        <BoutonEquerre data-nav-precedente="" disabled={!idPrecedente} onClick={() => idPrecedente && onOuvrirPage(idPrecedente)}>← Précédent</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : bouton texte → BoutonEquerre standard (`disabled` conservé, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
-        <BoutonEquerre data-nav-suivante="" disabled={!idSuivante} onClick={() => idSuivante && onOuvrirPage(idSuivante)}>Suivant →</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : idem. / EN: same. */}
+      <div data-nav-bas="" style={{ clear: "both", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0.6rem", marginTop: "0.9rem" , minHeight: "1.5rem" }}>   {/* ⚠️ AJOUT (16/12/2026, lot B, B11, revue #105) : flexWrap par sécurité. */}
+        <BoutonEquerre taille="compacte" style={{ whiteSpace: "nowrap" }} data-nav-precedente="" disabled={!idPrecedente} onClick={() => idPrecedente && onOuvrirPage(idPrecedente)}>← Précédent</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11, revue #105) : compacte + nowrap — une seule ligne même à 380 px. */}   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : bouton texte → BoutonEquerre standard (`disabled` conservé, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
+        <BoutonEquerre taille="compacte" style={{ whiteSpace: "nowrap" }} data-nav-suivante="" disabled={!idSuivante} onClick={() => idSuivante && onOuvrirPage(idSuivante)}>Suivant →</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11, revue #105) : idem. */}   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-legendarium-compte, règle 2) : idem. / EN: same. */}
       </div>
     </article>
   );

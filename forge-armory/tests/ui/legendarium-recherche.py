@@ -59,6 +59,9 @@ try:
         q.locator("[data-resultats-recherche] li button").nth(0).click(); q.wait_for_timeout(400)
         v = q.evaluate("({sw: document.documentElement.scrollWidth, iw: window.innerWidth})")
         ok("380 px : la barre « Résultat i / N » passe à la ligne, scrollWidth <= innerWidth", v["sw"] <= v["iw"], v)
+        # ⚠️ AJOUT (16/12/2026, lot B, B11, revue #105) : jamais de retour à la ligne DANS un bouton de nav (refusé par Ory) — taille compacte, une seule ligne.
+        hauteurs = [b.bounding_box()["height"] for b in list(q.locator("[data-nav-precedente]").all()) + list(q.locator("[data-nav-suivante]").all())]
+        ok("380 px (revue #105) : chaque bouton de nav de page tient sur UNE ligne (hauteur <= 30 px, fa-eq--compacte)", len(hauteurs) == 4 and all(h <= 30 for h in hauteurs), hauteurs)
         q.context.close()
         print(f"\n{sum(res)}/{len(res)} contrôles réussis")
         sys.exit(0 if all(res) else 1)

@@ -499,6 +499,13 @@ ok("page complète : aucun résidu de l'ancien panneau « en construction »",
     balises.filter((t) => /data-(nav-|retour-objet|export-image)/.test(t)).map((t) => t.slice(0, 120)));
   ok("B11 : « ← Précédent » / « Suivant → » gardent leur disabled (1ère page : Précédent désactivé, Suivant actif)",
     /data-nav-precedente=""[^>]*disabled/.test(html) && !/data-nav-suivante=""[^>]*disabled/.test(html));
+  // ⚠️ AJOUT (16/12/2026, lot B, B11, revue #105) : les 6 boutons de LECTURE passent en taille compacte (fa-eq--compacte) pour ne jamais couper leur texte à 380 px ; la barre « Résultat i / N » (B10) RESTE en standard.
+  const lecture = [...avec('data-nav-precedente=""'), ...avec('data-nav-suivante=""'), ...avec('data-retour-objet=""'), ...avec('data-export-image=""')];
+  const barreRes = [...avec('data-resultat-precedent=""'), ...avec('data-resultat-suivant=""'), ...avec('data-retour-resultats=""'), ...avec('data-effacer-recherche=""')];
+  ok("B11 (revue #105) : les 6 boutons de lecture (nav x2 barres, retour-objet, export-image) ont la classe fa-eq--compacte",
+    lecture.length === 6 && lecture.every((t) => t.includes("fa-eq--compacte")), lecture.map((t) => t.match(/class="[^"]*"/)?.[0]));
+  ok("B11 (revue #105) : les 4 boutons de la barre « Résultat i / N » restent en taille STANDARD (fa-eq sans fa-eq--compacte)",
+    barreRes.length === 4 && barreRes.every((t) => t.includes("fa-eq") && !t.includes("fa-eq--compacte")), barreRes.map((t) => t.match(/class="[^"]*"/)?.[0]));
 }
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
