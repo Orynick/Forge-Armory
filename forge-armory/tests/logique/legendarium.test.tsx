@@ -9,7 +9,7 @@ const ok = (nom: string, cond: unknown, detail?: unknown) => { res.push(!!cond);
 const texte = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();   // le rendu écrit l'apostrophe « &#x27; »
 const sans = texte(renderToStaticMarkup(<Bibliotheque db={null} />)), avec = texte(renderToStaticMarkup(<Bibliotheque db={{} as never} />));
 ok("la PAGE s'intitule « Legendarium » (Manifest non chargé comme chargé)", /^Legendarium\b/.test(sans) && /^Legendarium\b/.test(avec), [sans.slice(0, 60), avec.slice(0, 60)]);
-ok("le message du Manifest chargé parle du Legendarium", avec.includes("le Legendarium aura tout ce qu'il lui faut") && sans.includes("Manifest pas encore chargé"), avec);
+ok("le message des données du jeu chargées parle du Legendarium (décision B11 : « Manifest chargé » → « Données du jeu chargées », même vocabulaire que B2)", avec.includes("Données du jeu chargées : le Legendarium aura tout ce qu'il lui faut") && !avec.includes("Manifest chargé") && sans.includes("Manifest pas encore chargé"), avec);
 ok("plus aucune trace de « Bibliothèque » à l'écran (page avec ou sans Manifest)", !/biblioth/i.test(sans) && !/biblioth/i.test(avec), [sans, avec]);
 const sel = renderToStaticMarkup(<SelecteurVues vue="analyseur" onChanger={() => {}} />);
 const boutons = [...sel.matchAll(/<button[^>]*>/g)].map((m) => m[0]);

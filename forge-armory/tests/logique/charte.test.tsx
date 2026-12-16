@@ -213,5 +213,26 @@ const choixPersonnage = readFileSync("src/components/ChoixPersonnageEquipement.t
 ok("B11-loadouts : ChoixPersonnageEquipement en cartes « fa-encart fa-carte » et sans « fa-eq--enjeu » (pas doré)",
   choixPersonnage.includes('className="fa-encart fa-carte"') && !choixPersonnage.includes("fa-eq--enjeu"));
 
+// --- B11-legendarium-compte : plus aucun gris #b7b3a8 / #7d7a70 en COULEUR DE TEXTE dans les 7 fichiers de la zone ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-legendarium-compte) - contrôle scopé à la zone (le contrôle global sur tout src/ viendra avec la dernière PR B11, -reste). Les couleurs ere.* de la zone de lecture et #e8e4d8 / #9a968a du Legendarium ne sont PAS les deux gris visés : non touchées. / EN: zone-scoped check; era.* colors and Legendarium #e8e4d8/#9a968a are not the two target greys.
+const FICHIERS_ZONE_LEGENDARIUM_COMPTE = [
+  "src/components/Bibliotheque.tsx",
+  "src/components/PageCompte.tsx",
+  "src/components/BoutonsVuesCompte.tsx",
+  "src/components/VueAccomplissements.tsx",
+  "src/components/VueCarriere.tsx",
+  "src/components/InterrupteurModeDiagnostic.tsx",
+  "src/components/RappelAppliPC.tsx",
+];
+const fautifsGrisLegCompte: string[] = [];
+for (const f of FICHIERS_ZONE_LEGENDARIUM_COMPTE) {
+  readFileSync(f, "utf-8").split("\n").forEach((ligne, i) => {
+    const s = ligne.trim();
+    if (s.startsWith("//") || s.startsWith("*") || s.startsWith("/*")) return;   // commentaires : inchangés
+    if (RE_COULEUR_GRISE.test(ligne)) fautifsGrisLegCompte.push(`${f}:${i + 1} ${s.slice(0, 80)}`);
+  });
+}
+ok("B11-legendarium-compte : aucun #b7b3a8 / #7d7a70 en couleur de texte dans les 7 fichiers de la zone", fautifsGrisLegCompte.length === 0, fautifsGrisLegCompte.join(" | "));
+
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
