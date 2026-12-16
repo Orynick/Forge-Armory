@@ -62,5 +62,42 @@ for (const f of fichiersSrc(path.join(process.cwd(), "src"))) {
 }
 ok("B1.3 : aucun window.confirm( ni window.alert( dans src/ (hors DepartagerIconesAmbigues.tsx)", fautifs.length === 0, fautifs.join(" | "));
 
+// --- B11-analyseur : plus aucun gris #b7b3a8 / #7d7a70 en COULEUR DE TEXTE dans les fichiers de la zone « analyseur » ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) - contrôle scopé à la zone (le contrôle global sur tout src/ viendra avec la dernière PR B11, -reste). DashboardPage.tsx : seule la partie Build Analyzer / barre « Prêt » / bannière est dans la zone, le pied de page (Crédits/Changelog) est exclu (on coupe au bouton « data-ouvrir-credits »). / EN: ADDED - zone-scoped check (global src/ check comes with the last B11 PR, -reste). DashboardPage.tsx: footer (Credits/Changelog) excluded.
+const FICHIERS_ZONE_ANALYSEUR = [
+  "src/pages/DashboardPage.tsx",
+  "src/components/ResumeBuild.tsx",
+  "src/components/GrilleDoctrine.tsx",
+  "src/components/RappelDoctrine.tsx",
+  "src/components/SelecteurArtefact.tsx",
+  "src/components/SimulationModsArmure.tsx",
+  "src/components/BlocContexte.tsx",
+  "src/components/PastilleContexte.tsx",
+  "src/components/RechercheManifest.tsx",
+  "src/components/SelecteurInventaire.tsx",
+  "src/components/PanneauResultat.tsx",
+  "src/components/PilierCarte.tsx",
+  "src/components/StatsBarChart.tsx",
+  "src/components/BarrePartage.tsx",
+  "src/components/FicheBuild.tsx",
+  "src/components/ZoneEnregistrement.tsx",
+  "src/components/EnregistrerBuild.tsx",
+  "src/components/MessagePrerequis.tsx",
+  "src/components/ComparaisonScore.tsx",
+  "src/components/FenetreDetailsPiece.tsx",
+  "src/components/BoutonTransfert.tsx",
+  "src/components/MenuDerouantIcone.tsx",
+];
+const RE_COULEUR_GRISE = /color:\s*"#(?:b7b3a8|7d7a70)"/i;
+const fautifsGris: string[] = [];
+for (const f of FICHIERS_ZONE_ANALYSEUR) {
+  let contenu = readFileSync(f, "utf-8");
+  if (f.endsWith("DashboardPage.tsx")) contenu = contenu.split("data-ouvrir-credits")[0];   // pied de page = zone -reste
+  contenu.split("\n").forEach((ligne, i) => {
+    if (RE_COULEUR_GRISE.test(ligne)) fautifsGris.push(`${f}:${i + 1} ${ligne.trim().slice(0, 80)}`);
+  });
+}
+ok("B11-analyseur : aucun #b7b3a8 / #7d7a70 en couleur de texte dans les fichiers de la zone analyseur", fautifsGris.length === 0, fautifsGris.join(" | "));
+
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);

@@ -8,6 +8,7 @@
 // EXTRACTED from the "View" sheet to also serve the new "share build" block.
 
 import { ReactNode, useState } from "react";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons d'export/partage en BoutonEquerre. / EN: export/share buttons as BoutonEquerre.
 import { FicheBuild, ficheEnTexte } from "../lib/loadouts/fiche";
 import { ficheVersHtml } from "../lib/loadouts/exportFiche";
 import { nomFichierPropre } from "../lib/loadouts/stockage";
@@ -30,7 +31,8 @@ interface Props {
   disposition?: "rangee" | "liste";
 }
 
-const TEXTE_SECONDAIRE = "#b7b3a8";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - gris #b7b3a8 → var(--fa-texte-2). / EN: grey → charter secondary text.
+const TEXTE_SECONDAIRE = "var(--fa-texte-2)";
 
 export default function BarrePartage({ fiche, onExporterJson, fin, disposition = "rangee" }: Props) {
   const [messageCopie, setMessageCopie] = useState<string | null>(null);
@@ -80,19 +82,19 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
   }
 
   const bouton = (format: "jpeg" | "png" | "pdf", libelle: string, aide: string) => (
-    <button
+    <BoutonEquerre
       onClick={() => exporterInfographie(format)}
       disabled={!exportDisponible || exportEnCours !== null}
       style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}}
       title={exportDisponible ? aide : "Disponible dans le logiciel installé"}
     >
       {libelle}
-    </button>
+    </BoutonEquerre>
   );
 
   if (disposition === "liste") {
     const choix = (libelle: string, aide: string, onClick: () => void, desactive = false) => (
-      <button
+      <BoutonEquerre
         key={libelle}
         onClick={onClick}
         disabled={desactive}
@@ -102,7 +104,7 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
         <span>{libelle}</span>
         {/* FR : texte d'aide en opacité réduite, SANS couleur imposée : un gris fixe était presque invisible sur le fond gris des boutons (constaté à l'aperçu, 01/10/2026). / EN: reduced opacity instead of a fixed grey, which was nearly invisible on the grey button background. */}
         <span style={{ fontSize: "0.75rem", opacity: 0.72 }}>{aide}</span>
-      </button>
+      </BoutonEquerre>
     );
     const aideImage = (aide: string) => (exportDisponible ? aide : "Disponible dans le logiciel installé");
     const enCours = exportEnCours !== null;
@@ -130,7 +132,7 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
             readOnly
             value={texteManuel}
             ref={(zone) => zone?.select()}
-            style={{ width: "100%", minHeight: "160px", marginTop: "0.4rem", fontSize: "0.75rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #2a2e38", borderRadius: 6, boxSizing: "border-box" }}
+            style={{ width: "100%", minHeight: "160px", marginTop: "0.4rem", fontSize: "0.75rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #2a2e38", borderRadius: 6, boxSizing: "border-box" }}
           />
         )}
       </>
@@ -141,12 +143,12 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
     <>
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
         {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement. */}
-        <button onClick={onExporterJson} style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}} title="Enregistrez ce build dans un fichier, à importer avec « Importer »">
+        <BoutonEquerre onClick={onExporterJson} style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}} title="Enregistrez ce build dans un fichier, à importer avec « Importer »">
           ⬇ Exporter le fichier
-        </button>
-        <button onClick={copierTexte} style={{ fontSize: "0.78rem", minHeight: "1.5rem" }} title="Copie la fiche en texte simple, à coller sur Discord ou ailleurs">   {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) */}
+        </BoutonEquerre>
+        <BoutonEquerre onClick={copierTexte} style={{ fontSize: "0.78rem", minHeight: "1.5rem" }} title="Copie la fiche en texte simple, à coller sur Discord ou ailleurs">
           📋 Copier en texte
-        </button>
+        </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - BoutonEquerre (règle 2). / EN: BoutonEquerre (rule 2). */}
         {bouton("jpeg", "🖼 Image JPEG", "Fiche illustrée en image JPEG, le format d'image le plus répandu (1800 px de large)")}
         {bouton("png", "🖼 Image PNG", "Fiche illustrée en image PNG (1800 px de large)")}
         {bouton("pdf", "📄 PDF", "Fiche illustrée en PDF, même présentation que l'image")}
@@ -159,7 +161,7 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
           readOnly
           value={texteManuel}
           ref={(zone) => zone?.select()}
-          style={{ width: "100%", minHeight: "160px", marginTop: "0.4rem", fontSize: "0.75rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #2a2e38", borderRadius: 6 }}
+          style={{ width: "100%", minHeight: "160px", marginTop: "0.4rem", fontSize: "0.75rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #2a2e38", borderRadius: 6 }}
         />
       )}
     </>

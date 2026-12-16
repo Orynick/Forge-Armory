@@ -13,6 +13,7 @@
 // normal HTML per row, free to include an icon.
 
 import { useEffect, useRef, useState, ReactNode } from "react";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : menus déroulants d'icônes en BoutonEquerre. / EN: icon dropdowns as BoutonEquerre.
 
 export interface OptionMenuIcone {
   valeur: string;
@@ -56,7 +57,7 @@ export default function MenuDerouantIcone({ valeur, options, onChanger, largeur 
 
   return (
     <div ref={ref} style={{ position: "relative", width: largeur, flexShrink: 0 }}>
-      <button
+      <BoutonEquerre
         onClick={() => setOuvert((v) => !v)}
         style={{
           width: "100%",
@@ -64,13 +65,8 @@ export default function MenuDerouantIcone({ valeur, options, onChanger, largeur 
           alignItems: "center",
           gap: "0.35rem",
           fontSize: "0.8rem",
-          background: "#0d0f14",
-          color: "#e8e6df",
-          border: "1px solid #3a3f4b",
-          borderRadius: 6,
           padding: "0.3rem 0.4rem",
           textAlign: "left",
-          cursor: "pointer",
          minHeight: "1.5rem"}}
       >
         {!optionActuelle?.iconeApres && optionActuelle?.icone}
@@ -79,7 +75,7 @@ export default function MenuDerouantIcone({ valeur, options, onChanger, largeur 
         </span>
         {optionActuelle?.iconeApres && optionActuelle.icone}
         <span style={{ color: "#9a968a", fontSize: "0.75rem" }}>{ouvert ? "▲" : "▼"}</span>
-      </button>
+      </BoutonEquerre>
 
       {ouvert && (
         <div
@@ -98,7 +94,7 @@ export default function MenuDerouantIcone({ valeur, options, onChanger, largeur 
           }}
         >
           {options.map((opt) => (
-            <button
+            <BoutonEquerre
               key={opt.valeur}
               onClick={() => {
                 onChanger(opt.valeur);
@@ -112,16 +108,14 @@ export default function MenuDerouantIcone({ valeur, options, onChanger, largeur 
                 fontSize: "0.8rem",
                 padding: "0.35rem 0.5rem",
                 background: opt.valeur === valeur ? "#1a2436" : "transparent",
-                color: opt.valeur === valeur ? "#e8e6df" : "#b7b3a8",
-                border: "none",
+                color: opt.valeur === valeur ? "var(--fa-texte)" : "var(--fa-texte-2)",  // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - gris → variables charte. / EN: greys → charter variables.
                 textAlign: "left",
-                cursor: "pointer",
               }}
             >
               {!opt.iconeApres && opt.icone}
               <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{opt.libelle}</span>
               {opt.iconeApres && opt.icone}
-            </button>
+            </BoutonEquerre>
           ))}
         </div>
       )}

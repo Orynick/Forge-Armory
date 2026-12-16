@@ -8,6 +8,7 @@
 // ResumeBuild.tsx too, for consistency between the two equip buttons.
 
 import { Database } from "sql.js";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : bouton « C'est équipé » en BoutonEquerre. / EN: "It's equipped" button as BoutonEquerre.
 import { SubclassConfig } from "../types/build";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { obtenirDefinition } from "../lib/manifest/download";
@@ -104,7 +105,7 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
         }}
       >
         <strong style={{ fontSize: "0.95rem" }}>À configurer à la main en jeu</strong>
-        <p style={{ fontSize: "0.75rem", color: "#b7b3a8", marginTop: "0.4rem" }}>
+        <p style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginTop: "0.4rem" }}>
           L'équipement a été appliqué, mais l'API Bungie ne permet pas de changer la Doctrine
           depuis une application tierce. Voici ce qu'il reste à régler pour retrouver
           « {nomContexte} » :
@@ -149,12 +150,12 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
           )}
         </div>
 
-        <button
+        <BoutonEquerre
           onClick={onFermer}
-          style={{ marginTop: "1rem", width: "100%", fontSize: "0.85rem", padding: "0.4rem" , minHeight: "1.5rem"}}
+          style={{ marginTop: "1rem", width: "100%", fontSize: "0.85rem", minHeight: "1.5rem"}}
         >
           ✅ C'est équipé
-        </button>
+        </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
       </div>
     </div>
   );

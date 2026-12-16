@@ -8,6 +8,7 @@
 // "View" button. Data built by lib/loadouts/fiche.ts, shared with the text copy.
 
 import { ReactNode, useRef } from "react";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : bouton « Fermer » de la fiche en BoutonEquerre. / EN: sheet "Close" button as BoutonEquerre.
 import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
 import { ElementFiche, FicheBuild as DonneesFiche, PieceFiche } from "../lib/loadouts/fiche";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
@@ -25,7 +26,8 @@ interface Props {
 }
 
 const GRIS = "#9a968a";
-const TEXTE_SECONDAIRE = "#b7b3a8";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - gris #b7b3a8 → var(--fa-texte-2). / EN: grey → charter secondary text.
+const TEXTE_SECONDAIRE = "var(--fa-texte-2)";
 const BORDURE = "#2a2e38";
 const OR_EXOTIQUE = "#d4af37";
 
@@ -297,9 +299,9 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
             fiche={fiche}
             onExporterJson={onExporter}
             fin={
-              <button onClick={onFermer} style={{ fontSize: "0.78rem", marginLeft: "auto" , minHeight: "1.5rem"}}>
+              <BoutonEquerre onClick={onFermer} style={{ fontSize: "0.78rem", marginLeft: "auto" , minHeight: "1.5rem"}}>
                 Fermer
-              </button>
+              </BoutonEquerre>
             }
           />
         </div>

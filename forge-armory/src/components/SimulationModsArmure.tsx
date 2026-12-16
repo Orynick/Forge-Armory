@@ -2,6 +2,7 @@
 // Toute la logique (rôles des emplacements, version standard des mods en double, énergie, répartition des cumulables) est dans `lib/forge/energieMods.ts` (pure, testée) ; ce composant ne fait qu'AFFICHER et appeler `onChanger` / `onReinitialiser`. Les autres emplacements modifiables de mods (raids, saison, artifice…) sont listés à part, jamais perdus.
 // EN: ⚠️ ADDED - the armor-mod simulation of the Details pop-up as in the validated mockup: stats, ENERGY GAUGE, compact summary + "Edit" button opening three blocks (stat mod, tuning, stackable mods). All logic lives in `lib/forge/energieMods.ts`.
 import { useMemo, useState } from "react";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : « Revenir à l'équipement réel » en BoutonEquerre. / EN: "Back to real gear" as BoutonEquerre.
 import type { Database } from "sql.js";
 import type { GearPiece, StatKey } from "../types/build";
 import { LIBELLES_STAT, ORDRE_STATS } from "../data/libellesUI";
@@ -24,11 +25,12 @@ interface Props {
   onReinitialiser: () => void;
 }
 
-const OR = "#e8c547", BLEU = "#7aa2f7", VERT = "#7fd88f", ROUGE = "#e0a080", GRIS = "#9a968a", TEXTE = "#e8e6df";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - TEXTE #e8e6df → var(--fa-texte). / EN: TEXTE → charter text variable.
+const OR = "#e8c547", BLEU = "#7aa2f7", VERT = "#7fd88f", ROUGE = "#e0a080", GRIS = "#9a968a", TEXTE = "var(--fa-texte)";
 const style = {
-  puce: (actif: boolean, couleur: string, fond: string, bloque: boolean) => ({ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem", padding: "0.15rem 0.55rem", borderRadius: 999, border: `1px solid ${actif ? couleur : "#2a2e38"}`, background: actif ? fond : "transparent", color: actif ? TEXTE : bloque ? "#8a8678" : "#b7b3a8", cursor: bloque ? "not-allowed" : "pointer" } as const),
+  puce: (actif: boolean, couleur: string, fond: string, bloque: boolean) => ({ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem", padding: "0.15rem 0.55rem", borderRadius: 999, border: `1px solid ${actif ? couleur : "#2a2e38"}`, background: actif ? fond : "transparent", color: actif ? TEXTE : bloque ? "#8a8678" : "var(--fa-texte-2)", cursor: bloque ? "not-allowed" : "pointer" } as const),
   rond: { minWidth: 17, height: 17, boxSizing: "border-box", borderRadius: 999, border: "1px solid #3a3f4b", background: "#232733", color: TEXTE, fontSize: "0.75rem", display: "inline-flex", alignItems: "center", justifyContent: "center" } as const,
-  titreBloc: { fontSize: "0.78rem", color: "#b7b3a8" } as const,
+  titreBloc: { fontSize: "0.78rem", color: "var(--fa-texte-2)" } as const,
   note: { fontSize: "0.75rem", color: GRIS, margin: 0 } as const
 };
 
@@ -110,7 +112,7 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
           const reel = stats.reelles[cle] ?? 0, sim = stats.simulees[cle] ?? 0, d = stats.delta[cle] ?? 0;
           return (
             <span key={cle} data-stat={cle} data-reelle={reel} data-simulee={sim} data-delta={d} style={{ display: "flex", justifyContent: "space-between", gap: "0.4rem", borderBottom: "1px solid #232733", paddingBottom: "0.15rem" }}>
-              <span style={{ color: "#b7b3a8" }}>{m.ajustement?.plusPiece === cle && <span data-stat-plus={cle} title="« + » de l'ajustement de cette pièce (tiré au hasard, non modifiable)" style={{ marginRight: 4, color: VERT }}>⇅</span>}{LIBELLES_STAT[cle]}</span>
+              <span style={{ color: "var(--fa-texte-2)" }}>{m.ajustement?.plusPiece === cle && <span data-stat-plus={cle} title="« + » de l'ajustement de cette pièce (tiré au hasard, non modifiable)" style={{ marginRight: 4, color: VERT }}>⇅</span>}{LIBELLES_STAT[cle]}</span>
               <span>{d !== 0 ? <><span style={{ color: "#9a968a" }}>{reel} → </span><strong style={{ color: d > 0 ? VERT : ROUGE }}>{sim}</strong> <span style={{ color: d > 0 ? VERT : ROUGE, fontSize: "0.75rem" }}>({d > 0 ? `+${d}` : `−${Math.abs(d)}`})</span></> : <span>{sim}</span>}</span>
             </span>
           );
@@ -282,7 +284,7 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
               <span data-compteur="" style={{ fontSize: "0.75rem", color: GRIS }}>{`${cu ? `${nbPlein} / ${nbCumul} emplacements cumulables` : "—"}${e ? ` · énergie ${e.simulee} / ${e.capacite}` : ""}`}</span>
-              <button type="button" data-reinitialiser="" disabled={nbSimulees === 0} onClick={onReinitialiser} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>↺ Revenir à l'équipement réel</button>
+              <BoutonEquerre type="button" data-reinitialiser="" disabled={nbSimulees === 0} onClick={onReinitialiser} style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}>↺ Revenir à l'équipement réel</BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
             </div>
           </div>
         )}

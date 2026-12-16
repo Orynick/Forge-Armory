@@ -38,9 +38,9 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
 
   if (piece.equipe) {
     return (
-      <button style={style} disabled data-transfert-bouton={piece.itemInstanceId} title="Cet objet est équipé : il ne peut pas être transféré. Équipez un autre objet à sa place en jeu, puis réessayez.">
+      <BoutonEquerre style={style} disabled data-transfert-bouton={piece.itemInstanceId} title="Cet objet est équipé : il ne peut pas être transféré. Équipez un autre objet à sa place en jeu, puis réessayez.">
         Transférer vers
-      </button>
+      </BoutonEquerre>
     );
   }
   // FR : ⚠️ AJOUT (24/10/2026, tests post-audit, point 5.8) - un objet au
@@ -54,9 +54,9 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
   // would all fail.
   if (piece.origine === "courrier") {
     return (
-      <button style={style} disabled data-transfert-bouton={piece.itemInstanceId} title="Cet objet est dans le courrier (récupération) : il ne peut pas être transféré d'ici. Récupérez-le d'abord en jeu, puis réessayez.">
+      <BoutonEquerre style={style} disabled data-transfert-bouton={piece.itemInstanceId} title="Cet objet est dans le courrier (récupération) : il ne peut pas être transféré d'ici. Récupérez-le d'abord en jeu, puis réessayez.">
         Transférer vers
-      </button>
+      </BoutonEquerre>
     );
   }
   const source = piece.origine;
@@ -73,16 +73,16 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
   }
   return (
     <>
-      <button style={style} data-transfert-bouton={piece.itemInstanceId} disabled={bloque || etape === "encours"} aria-expanded={etape !== "repos"} title={bloque && etape === "repos" ? "Un transfert est déjà en cours : attendez qu'il se termine." : undefined} onClick={() => { setEtape(etape === "repos" ? "choix" : "repos"); setCible(null); }}>
+      <BoutonEquerre style={style} data-transfert-bouton={piece.itemInstanceId} disabled={bloque || etape === "encours"} aria-expanded={etape !== "repos"} title={bloque && etape === "repos" ? "Un transfert est déjà en cours : attendez qu'il se termine." : undefined} onClick={() => { setEtape(etape === "repos" ? "choix" : "repos"); setCible(null); }}>
         Transférer vers {etape === "repos" ? "▾" : "▴"}
-      </button>
+      </BoutonEquerre>
       {etape !== "repos" && (
-        <span role="group" aria-label={`Transférer ${piece.nom}`} data-transfert="" style={{ flexBasis: "100%", display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center", fontSize: "0.75rem", color: "#e8e6df" }}>
+        <span role="group" aria-label={`Transférer ${piece.nom}`} data-transfert="" style={{ flexBasis: "100%", display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center", fontSize: "0.75rem", color: "var(--fa-texte)" }}>
           {etape === "choix" &&
             destinationsPossibles(piece).map((l) => (
-              <button key={l} style={style} onClick={() => { setCible(l); setEtape("confirmation"); }}>
+              <BoutonEquerre key={l} style={style} onClick={() => { setCible(l); setEtape("confirmation"); }}>
                 {COURT[l]}
-              </button>
+              </BoutonEquerre>
             ))}
           {etape === "confirmation" && cible && (
             <>

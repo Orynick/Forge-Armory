@@ -1,4 +1,5 @@
 import VignetteArme from "./VignetteArme";   // ⚠️ AJOUT (14/10/2026, v0.4.10)
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons texte de l'inventaire en BoutonEquerre. / EN: inventory text buttons as BoutonEquerre.
 import { estFaconnee } from "../lib/forge/faconnee";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 // FR : Parcourt l'inventaire + coffre reels du joueur, affiche en 4
@@ -461,15 +462,15 @@ function LigneObjet({
             diagnostic button). Its popup shows the full set bonuses. No
             more need to reserve empty space for alignment: both item
             types now have the same button. */}
-            <button
+            <BoutonEquerre
               style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 , minHeight: "1.5rem"}}
               onClick={() => setDetailsOuverts((v) => !v)}
             >
               Détails
-            </button>
-            <button style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 }} onClick={() => onAjouterObjet(piece)}>
+            </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
+            <BoutonEquerre style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 }} onClick={() => onAjouterObjet(piece)}>
               + Ajouter
-            </button>
+            </BoutonEquerre>
             {onTransferer && <BoutonTransfert piece={piece} bloque={transfertBloque} onTransferer={onTransferer} />}   {/* ⚠️ AJOUT (12/10/2026, v0.4.2) */}
           </span>
         </div>
@@ -837,7 +838,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
 
       {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - le <details>/cadre pilier-carte est remplacé par le composant BlocRepliable du pack v14 (encart à équerres, 4 états, un seul bloc actif ; design : ENCARTS-BLOCS.md fait foi) ; ouvert par défaut comme avant ; la REF d’ancre (défilement « Aller à ») est transmise au composant ; le SOUS-TITRE « personnages + coffre + courrier » passe DU sommaire au corps, EN PREMIÈRE LIGNE (le titre est rendu PAR le composant).
       EN: old <details> card replaced by the v14 pack BlocRepliable (anchor ref preserved); the sub-title moves to the top of the body. */}
-      <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#b7b3a8" }}>
+      <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
         <span data-sous-titre-inventaire="" style={{ fontSize: "0.75rem", fontWeight: 400, color: "#9a968a" }}>personnages + coffre + courrier</span>
       </p>
 
@@ -866,10 +867,10 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
           {objets ? (
             <BoutonAction id="actions.actualisation-inventaire" libelle="Actualisation de l'inventaire : recharger mon inventaire" onClick={charger} disabled={enCours} hauteur="2.5rem" donnees={{ "actualiser-inventaire": true }} />
           ) : (
-            <button onClick={charger} disabled={enCours} style={{ minHeight: "1.5rem" }}>
+            <BoutonEquerre onClick={charger} disabled={enCours} style={{ minHeight: "1.5rem" }}>
               {enCours && <span className="indicateur-chargement" />}
               {enCours ? "Chargement..." : "Charger mon inventaire"}
-            </button>
+            </BoutonEquerre>
           )}
         </div>
       )}
@@ -882,19 +883,19 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
           // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : échec de transfert → <MessageDefaut> (catalogue FA-) + bouton fermer. / EN: transfer failure → <MessageDefaut> (FA- catalogue) + close button.
           <div role="status" data-bandeau-transfert="" style={{ margin: "0 0 0.6rem" }}>
             <MessageDefaut code={messageTransfert.defaut.code} detail={messageTransfert.defaut.detail} valeurs={messageTransfert.defaut.valeurs} />
-            <button onClick={() => setMessageTransfert(null)} style={{ fontSize: "0.75rem", marginTop: "0.3rem" }}>✕ Fermer</button>
+            <BoutonEquerre onClick={() => setMessageTransfert(null)} style={{ fontSize: "0.75rem", marginTop: "0.3rem" }}>✕ Fermer</BoutonEquerre>
           </div>
         ) : (
-        <p role="status" data-bandeau-transfert="" style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", padding: "0.4rem 0.6rem", border: `1px solid ${messageTransfert.ok ? "#4a9e5c" : "#c08040"}`, borderRadius: 6, color: "#e8e6df" }}>
+        <p role="status" data-bandeau-transfert="" style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", padding: "0.4rem 0.6rem", border: `1px solid ${messageTransfert.ok ? "#4a9e5c" : "#c08040"}`, borderRadius: 6, color: "var(--fa-texte)" }}>
           {messageTransfert.texte}{" "}
-          <button onClick={() => setMessageTransfert(null)} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" }}>✕ Fermer</button>
+          <BoutonEquerre onClick={() => setMessageTransfert(null)} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" }}>✕ Fermer</BoutonEquerre>
         </p>
         )
       )}
 
       {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - bandeau « Aller à » : dit sur quoi l'inventaire est filtré, combien d'exemplaires (personnages + coffre) existent, et permet de retirer le filtre. Sans inventaire chargé, on explique quoi faire. / EN: "Go to" banner. */}
       {cible && (
-        <p role="status" data-bandeau-aller-a="" style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", padding: "0.4rem 0.6rem", border: "1px solid #d4af37", borderRadius: 6, color: "#e8e6df" }}>
+        <p role="status" data-bandeau-aller-a="" style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", padding: "0.4rem 0.6rem", border: "1px solid #d4af37", borderRadius: 6, color: "var(--fa-texte)" }}>
           🎯 Filtré sur <strong>{cible.nom}</strong> —{" "}
           {!objets
             ? "chargez d'abord votre inventaire pour voir vos exemplaires."
@@ -902,9 +903,9 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 const n = objets.filter((o) => o.itemHash === cible.hash).length;
                 return n === 0 ? "vous n'en possédez aucun exemplaire (personnages et coffre)." : `${n} exemplaire${n > 1 ? "s" : ""} (personnages et coffre).`;
               })()}{" "}
-          <button onClick={() => onEffacerCible?.()} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" , minHeight: "1.5rem"}}>
+          <BoutonEquerre onClick={() => onEffacerCible?.()} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" , minHeight: "1.5rem"}}>
             ✕ Retirer ce filtre
-          </button>
+          </BoutonEquerre>
         </p>
       )}
 
@@ -932,12 +933,12 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
               value={rechercheInventaire}
               onChange={(e) => setRechercheInventaire(e.target.value)}
               placeholder="Rechercher dans Mon Inventaire (nom, perk, effet...)"
-              style={{ flex: "1 1 170px", fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem" }}
+              style={{ flex: "1 1 170px", fontSize: "0.8rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem" }}
             />
             <select
               value={filtreRareteInv}
               onChange={(e) => setFiltreRareteInv(e.target.value)}
-              style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="toutes">Toutes raretés</option>
               {raretesDisponiblesInv.map((r) => (
@@ -976,7 +977,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   onChange={(e) => setFiltreEnsembleInv(e.target.value)}
                   aria-label="Filtrer par ensemble d'armure (Mon Inventaire)"
                   title="Toutes les armures d'un ensemble précis (Armor 3.0)"
-                  style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+                  style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
                 >
                   <option value="tous">Tous les ensembles</option>
                   {ensemblesDisponiblesInv.map((ens) => (
@@ -1002,7 +1003,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             <MenuDerouantIcone valeur={filtreElementInv} onChanger={(v) => setFiltreElementInv(v as "tous" | ElementFiltre)} largeur="170px" options={optionsElement()} />
           </div>
           <span style={{ display: "inline-flex", gap: "0.4rem", marginBottom: "0.5rem", flexWrap: "wrap" }}>
-            <button
+            <BoutonEquerre
               onClick={() => {
                 setRechercheInventaire("");
                 setFiltreRareteInv("toutes");
@@ -1016,7 +1017,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
               style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
             >
               ✕ Réinitialiser les filtres
-            </button>
+            </BoutonEquerre>
             {/* FR : ⚠️ AJOUT (04/08/2026) - bouton "doublons", demande de
             l'utilisateur : n'affiche que les objets présents en plusieurs
             exemplaires (même itemHash). Bouton à bascule, état visuel
@@ -1088,7 +1089,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   )}
                   {inventaire.some((g) => g.items.length > 0) && (
                     <>
-                      <strong style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>Inventaire</strong>
+                      <strong style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>Inventaire</strong>
                       {inventaire.map((g) => (
                         <div key={g.slot} style={{ marginBottom: "0.3rem" }}>
                           <div style={{ fontSize: "0.75rem", color: "#9a968a" }}>{LIBELLES_SLOT[g.slot]}</div>
@@ -1157,12 +1158,12 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 placeholder="Rechercher dans le Coffre (nom, perk, effet...)"
                 value={rechercheCoffre}
                 onChange={(e) => setRechercheCoffre(e.target.value)}
-                style={{ flex: "1 1 170px", fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem" }}
+                style={{ flex: "1 1 170px", fontSize: "0.8rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem" }}
               />
               <select
                 value={filtreRarete}
                 onChange={(e) => setFiltreRarete(e.target.value)}
-                style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+                style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
               >
                 <option value="toutes">Toutes raretés</option>
                 {raretesDisponibles.map((r) => (
@@ -1204,7 +1205,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   onChange={(e) => setFiltreEnsemble(e.target.value)}
                   aria-label="Filtrer par ensemble d'armure (Coffre)"
                   title="Toutes les armures d'un ensemble précis (Armor 3.0)"
-                  style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+                  style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
                 >
                   <option value="tous">Tous les ensembles</option>
                   {ensemblesDisponiblesCoffre.map((ens) => (
@@ -1238,7 +1239,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             (demande de l'utilisateur), plus seulement quand un filtre
             est actif. */}
             <span style={{ display: "inline-flex", gap: "0.4rem", marginBottom: "0.5rem", flexWrap: "wrap" , minHeight: "1.5rem"}}>
-              <button
+              <BoutonEquerre
                 onClick={() => {
                   setRechercheCoffre("");
                   setFiltreRarete("toutes");
@@ -1253,7 +1254,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
               >
                 ✕ Réinitialiser les filtres
-              </button>
+              </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - boutons texte → BoutonEquerre (règle 2). / EN: text buttons → BoutonEquerre (rule 2). */}
               <button
                 onClick={() => setDoublonsSeulementCoffre((v) => !v)}
                 style={{
