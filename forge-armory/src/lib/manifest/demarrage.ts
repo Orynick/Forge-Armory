@@ -60,8 +60,8 @@ export async function demarrerManifests(dep: DependancesDemarrage, telephone = f
   const reussi = await dep.charger(decision.langues);
   dep.annoncer(
     reussi
-      ? "✅ Manifest mis à jour automatiquement (nouvelle version publiée par Bungie)."
-      : "⚠️ La mise à jour automatique du Manifest a échoué : le bouton « Charger le Manifest » permet de réessayer."
+      ? "✅ Données du jeu mises à jour automatiquement (nouvelle version publiée par Bungie)."
+      : "⚠️ La mise à jour automatique des données du jeu a échoué : le bouton « Charger les données du jeu » permet de réessayer."
   );
   return { ...decision, reussi };
 }
