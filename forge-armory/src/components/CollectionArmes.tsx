@@ -116,8 +116,8 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
   }, [colonnesAffichees]);
 
   if (!db) return <MessagePrerequis manifestManquant quoi="parcourir la collection d'armes" />;   // ⚠️ CHANGÉ (12/12/2026, A3.4)
-  if (erreur) return <p style={{ fontSize: "0.9rem", color: "#e08080" }}>⚠️ Impossible de lire les armes dans le Manifest : {erreur}</p>;
-  if (!armes) return <p role="status" style={{ fontSize: "0.9rem", color: "#9a968a" }}>Lecture des armes du Manifest… {lues > 0 ? `${lues} armes trouvées` : ""}</p>;
+  if (erreur) return <p style={{ fontSize: "0.9rem", color: "#e08080" }}>⚠️ Impossible de lire les armes dans les données du jeu : {erreur}</p>;
+  if (!armes) return <p role="status" style={{ fontSize: "0.9rem", color: "#9a968a" }}>Lecture des armes dans les données du jeu… {lues > 0 ? `${lues} armes trouvées` : ""}</p>;
 
   const menu = (nom: string, valeur: string, onChange: (v: string) => void, options: [string, string][], desactive = false) => (
     <select aria-label={nom} value={valeur} onChange={(e) => onChange(e.target.value)} disabled={desactive} style={styleChamp}>
