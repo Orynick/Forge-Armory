@@ -75,33 +75,58 @@ try:
         )
         ok("« ◀ » (data-reculer) et « ▶ » (data-avancer) : <button> natifs, aucune classe fa-eq (règle 3)", reculer.count() == 2 and avancer.count() == 2 and natifs, f"reculer={reculer.count()} avancer={avancer.count()}")
         ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
-        # ---------- CARTES DE LOAD-OUT : décision d'Ory 17/12 (revue PR #106) — plus de séparateur, « Équiper en jeu » EN PREMIER, UNE SEULE LIGNE ----------
-        # (i) aucune .fa-separateur dans les cartes ; (ii) ordre visuel x croissant : Équiper en jeu, Charger, Voir, Modifier, Exporter, Supprimer ;
-        # (iii) dans le tiroir à 380 px ET 360 px, les 6 boutons ont le même top ±2 px ; (iv) aucun bouton ne dépasse le bord droit de la carte ;
-        # (v) chaque libellé tient sur une ligne (hauteur ≤ 1,3 × line-height). Contrôlés dans l'onglet 1 150 px ET le tiroir 380/360 px.
-        ORDRE = ['[data-appliquer-en-jeu]', 'button[aria-label="Charger"]', 'button[aria-label="Voir"]', 'button[aria-label="Modifier..."]', 'button[aria-label="Exporter..."]', 'button[aria-label="Supprimer"]']
+        # ---------- CARTES DE LOAD-OUT : décision d'Ory 17/12, 2ᵉ passage (revue PR #106) — GRILLE 3 + 3, plus de séparateur ----------
+        # (a) aucune .fa-separateur dans les cartes ; (b) ordre de lecture (tri top puis x) : ligne 1 = Équiper en jeu, Charger, Voir ; ligne 2 = Modifier, Exporter, Supprimer ;
+        # (c) colonnes : centres horizontaux ±1 px (Équiper/Modifier, Charger/Exporter, Voir/Supprimer) ; (d) lignes : tops des boutons ET des icônes ±1 px ;
+        # (e) libellé sur une ligne (hauteur ≤ 1,3 × line-height) ; (f) pas de débordement (scrollWidth ≤ clientWidth carte et grille).
+        # Contrôlés dans l'onglet 1 150 px ET le tiroir 380/360 px ; (g) sans connexion à 380 px : 5 boutons, ligne 1 = Charger, Voir, Modifier, ligne 2 = Exporter, Supprimer (colonnes 1-2).
+        SEL = ['[data-appliquer-en-jeu]', 'button[aria-label="Charger"]', 'button[aria-label="Voir"]', 'button[aria-label="Modifier..."]', 'button[aria-label="Exporter..."]', 'button[aria-label="Supprimer"]']
         def rapport(pg, scope):
-            return pg.evaluate("""([scope, ordre]) => {
-              const rows = [...document.querySelectorAll(scope + ' [data-appliquer-en-jeu]')].map(b => b.parentElement);
+            return pg.evaluate("""([scope, sel]) => {
+              const ancres = [...document.querySelectorAll(scope + ' [data-appliquer-en-jeu], ' + scope + ' button[aria-label="Charger"]')];
+              const rows = [...new Set(ancres.map(b => b.parentElement))];
               const parCarte = rows.map((row) => {
-                const btns = ordre.map((s) => row.querySelector(s)).filter(Boolean).map((b) => { const r = b.getBoundingClientRect(); return { cle: b.getAttribute('aria-label') || 'appliquer', x: +r.x.toFixed(1), right: +r.right.toFixed(1), top: +r.top.toFixed(1) }; });
-                const carteRight = row.parentElement.getBoundingClientRect().right;
-                const libs = [...row.querySelectorAll('button span')].map((s) => { const r = s.getBoundingClientRect(); return { t: s.textContent, h: +r.height.toFixed(1), lh: parseFloat(getComputedStyle(s).lineHeight) }; });
-                return { btns, carteRight: +carteRight.toFixed(1), libs };
+                const carte = row.parentElement;
+                const btns = [...row.children].map((b) => {
+                  const r = b.getBoundingClientRect();
+                  const img = b.querySelector('img'); const ir = img ? img.getBoundingClientRect() : null;
+                  const lib = b.querySelector('span'); const lr = lib ? lib.getBoundingClientRect() : null;
+                  return { cle: b.getAttribute('aria-label') || 'Équiper en jeu', x: +r.x.toFixed(2), cx: +(r.x + r.width / 2).toFixed(2), top: +r.top.toFixed(2),
+                           icx: ir ? +(ir.x + ir.width / 2).toFixed(2) : null, itop: ir ? +ir.top.toFixed(2) : null,
+                           libH: lr ? +lr.height.toFixed(2) : null, libBottom: lr ? +lr.bottom.toFixed(2) : null, lh: lib ? parseFloat(getComputedStyle(lib).lineHeight) : null };
+                });
+                return { btns, scrollOk: carte.scrollWidth <= carte.clientWidth && row.scrollWidth <= row.clientWidth };
               });
               return { nbSep: document.querySelectorAll(scope + ' .fa-separateur').length, parCarte };
-            }""", [scope, ORDRE])
-        def controles_carte(pg, scope, tag):
+            }""", [scope, SEL])
+        def ligne(btns, cle):
+            return [b for b in btns if b["cle"] == cle]
+        def controles_carte(pg, scope, tag, connecte=True):
             r = rapport(pg, scope)
-            ok(f"{tag} : (i) aucune .fa-separateur dans les cartes de load-out (décision d'Ory 17/12)", r["nbSep"] == 0, r["nbSep"])
+            ok(f"{tag} : (a) aucune .fa-separateur dans les cartes de load-out (décision d'Ory 17/12)", r["nbSep"] == 0, r["nbSep"])
             for i, c in enumerate(r["parCarte"]):
-                xs = [b["x"] for b in c["btns"]]
-                ok(f"{tag} carte {i} : (ii) ordre visuel x croissant = Équiper en jeu, Charger, Voir, Modifier, Exporter, Supprimer (décision d'Ory 17/12)", len(xs) == 6 and all(xs[j] < xs[j + 1] for j in range(len(xs) - 1)), [(b["cle"], b["x"]) for b in c["btns"]])
-                tops = [b["top"] for b in c["btns"]]
-                ok(f"{tag} carte {i} : (iii) les 6 boutons ont le même top ±2 px (UNE seule ligne)", max(tops) - min(tops) <= 2, tops)
-                ok(f"{tag} carte {i} : (iv) aucun bouton ne dépasse le bord droit de la carte (carteRight={c['carteRight']})", all(b["right"] <= c["carteRight"] + 0.5 for b in c["btns"]), [(b["cle"], b["right"]) for b in c["btns"]])
-                ok(f"{tag} carte {i} : (v) chaque libellé tient sur une ligne (hauteur ≤ 1,3 × line-height)", all(l["h"] <= 1.3 * l["lh"] for l in c["libs"]), c["libs"])
-        controles_carte(q, "[data-liste-loadouts]", "onglet 1150 px")
+                btns = sorted(c["btns"], key=lambda b: (b["top"], b["x"]))
+                ordre_lu = [b["cle"] for b in btns]
+                attendu = (["Équiper en jeu", "Charger", "Voir", "Modifier...", "Exporter...", "Supprimer"] if connecte
+                           else ["Charger", "Voir", "Modifier...", "Exporter...", "Supprimer"])
+                ok(f"{tag} carte {i} : (b) ordre de lecture 3+3 = {attendu} (tri top puis x)", ordre_lu == attendu, ordre_lu)
+                lignes = [btns[0:3], btns[3:6]] if connecte else [btns[0:3], btns[3:5]]
+                for li, ligne_btns in enumerate(lignes):
+                    tops = [b["top"] for b in ligne_btns]; itops = [b["itop"] for b in ligne_btns if b["itop"] is not None]
+                    ok(f"{tag} carte {i} : (d) ligne {li+1} — tops des boutons ±1 px", max(tops) - min(tops) <= 1, tops)
+                    ok(f"{tag} carte {i} : (d) ligne {li+1} — tops des icônes ±1 px", max(itops) - min(itops) <= 1, itops)
+                    bottoms = [b["libBottom"] for b in ligne_btns if b["libBottom"] is not None]
+                    ok(f"{tag} carte {i} : (d) ligne {li+1} — lignes de base des libellés (bottom) ±1 px", max(bottoms) - min(bottoms) <= 1, bottoms)
+                if connecte:
+                    paires = [("Équiper en jeu", "Modifier..."), ("Charger", "Exporter..."), ("Voir", "Supprimer")]
+                else:
+                    paires = [("Charger", "Exporter..."), ("Voir", "Supprimer")]
+                for haut, bas in paires:
+                    ch, cb = ligne(c["btns"], haut)[0], ligne(c["btns"], bas)[0]
+                    ok(f"{tag} carte {i} : (c) colonne « {haut} » / « {bas} » — centres horizontaux ±1 px", abs(ch["cx"] - cb["cx"]) <= 1 and abs(ch["icx"] - cb["icx"]) <= 1, (ch["cx"], cb["cx"], ch["icx"], cb["icx"]))
+                ok(f"{tag} carte {i} : (e) chaque libellé tient sur une ligne (hauteur ≤ 1,3 × line-height)", all(b["libH"] is not None and b["libH"] <= 1.3 * b["lh"] for b in c["btns"]), [(b["cle"], b["libH"], b["lh"]) for b in c["btns"]])
+                ok(f"{tag} carte {i} : (f) pas de débordement (scrollWidth ≤ clientWidth sur carte et grille)", c["scrollOk"], c["scrollOk"])
+        controles_carte(q, "[data-liste-loadouts]", "onglet 1150 px", connecte=True)
         for W in (380, 360):
             ctx2 = b.new_context(viewport={"width": W, "height": 900})
             q2 = ctx2.new_page()
@@ -112,8 +137,21 @@ try:
             q2.wait_for_selector("[data-tiroir-loadouts] [data-appliquer-en-jeu]", timeout=10000)
             q2.wait_for_timeout(600)
             q2.evaluate("window.scrollTo(0, 0)")
-            controles_carte(q2, "[data-tiroir-loadouts]", f"tiroir {W} px")
+            controles_carte(q2, "[data-tiroir-loadouts]", f"tiroir {W} px", connecte=True)
             ctx2.close()
+        # (g) sans connexion à 380 px
+        ctx3 = b.new_context(viewport={"width": 380, "height": 900})
+        q3 = ctx3.new_page()
+        q3.add_init_script(SOUCRICE)
+        q3.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=connexion&deconnecte=1")
+        q3.wait_for_function("window.__pret===true"); q3.wait_for_timeout(600)
+        q3.click('button[aria-label^="Loadouts"]')
+        q3.wait_for_selector("[data-tiroir-loadouts] button[aria-label=\"Charger\"]", timeout=10000)
+        q3.wait_for_timeout(600)
+        q3.evaluate("window.scrollTo(0, 0)")
+        ok("tiroir 380 px sans connexion : aucun bouton « Équiper en jeu »", q3.locator("[data-tiroir-loadouts] [data-appliquer-en-jeu]").count() == 0)
+        controles_carte(q3, "[data-tiroir-loadouts]", "tiroir 380 px SANS connexion", connecte=False)
+        ctx3.close()
         b.close()
 except Exception:
     traceback.print_exc(); res.append(False)
