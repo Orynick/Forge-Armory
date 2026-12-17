@@ -28,22 +28,30 @@ try:
         panneau = lambda q: q.locator("[data-panneau-resultat]")
         # ---------- 1. score du panneau = score attendu, pour 3 contextes ----------
         q, err = ouvrir(1150)
+        # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attente d'ÉTAT (score du panneau = score attendu du contexte neutre = données factices chargées) au lieu d'une attente fixe — sinon lecture trop tôt sous charge (course avec le chargement du faux Manifest). / EN: state wait (panel score = expected neutral score = fake data loaded) instead of a fixed wait — otherwise read too early under load.
+        q.wait_for_function("() => { const e = document.querySelector('[data-panneau-resultat] .score-global'); return e && e.textContent.trim() === window.__attendu('neutre') + '/100'; }", timeout=15000)
         for contexte in ["neutre", "roaming", "dps"]:
-            q.locator(f'[data-contexte="{contexte}"]').first.click(); q.wait_for_timeout(300)
+            q.locator(f'[data-contexte="{contexte}"]').first.click()
             attendu = q.evaluate(f"window.__attendu('{contexte}')")
+            q.wait_for_function(f"() => {{ const e = document.querySelector('[data-panneau-resultat] .score-global'); return e && e.textContent.trim() === {attendu} + '/100'; }}", timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend que le score affiché soit CELUI du contexte cliqué (état réel), pas 300 ms. / EN: waits for the displayed score to BE the clicked context's (real state), not 300 ms.
             affiché = panneau(q).locator(".score-global").inner_text().strip()
             ok(f"score du panneau == resultat.scoreGlobal pour le contexte « {contexte} » ({attendu})", affiché == f"{attendu}/100", f"panneau={affiché} attendu={attendu}/100")
         ok("1 erreurs de page", not err, err[:2])
         # ---------- 2. bascule « Effets du build » retenue après rechargement ----------
-        q.locator('[data-vue-panneau="effets"]').click(); q.wait_for_timeout(200)
+        q.locator('[data-vue-panneau="effets"]').click()
+        q.wait_for_selector('[data-vue-panneau="effets"][aria-selected="true"]', timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attente d'état (aria-selected=true) au lieu de 200 ms. / EN: state wait instead of 200 ms.
         ok("bascule : onglet « Effets du build » sélectionné (aria-selected=true)", q.locator('[data-vue-panneau="effets"]').get_attribute("aria-selected") == "true")
-        q.reload(); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(400)
+        q.reload(); q.wait_for_function("window.__pret===true")
+        # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : après rechargement, attend que les données factices soient PRÊTES (panneau rendu, plus « Manifest non fourni », carte du pilier 4 remplie) — c'est LA course constatée en CI (contrôle « vue Effets = pilier 4 » lu trop tôt). / EN: after reload, waits for the fake data to be READY (panel rendered, no more "Manifest non fourni", pillar-4 card filled) — the CI race seen (control read too early).
+        q.wait_for_function("() => { const p = document.querySelector('[data-panneau-resultat]'); const c = document.querySelector('[data-pilier=\"verbes_element\"] ul'); return !!(p && c && !p.textContent.includes('Manifest non fourni') && c.textContent.trim().length > 0); }", timeout=15000)
+        q.wait_for_selector('[data-vue-panneau="effets"][aria-selected="true"]', timeout=15000)
         ok("après rechargement : la vue « Effets du build » est toujours retenue", q.locator('[data-vue-panneau="effets"]').get_attribute("aria-selected") == "true" and q.evaluate("localStorage.getItem('forge-armory.panneau-resultat.v1')") == "effets")
         # vue Effets = contenu du pilier 4, rendu par le même code
         texte_panneau = panneau(q).locator("ul").first.inner_text()
         texte_carte4 = q.locator('[data-pilier="verbes_element"] ul').first.inner_text()
         ok("vue « Effets du build » = contenu du pilier 4 (même texte que sa PilierCarte)", texte_panneau == texte_carte4 and len(texte_panneau) > 0, f"panneau={texte_panneau[:80]!r} carte={texte_carte4[:80]!r}")
-        q.locator('[data-vue-panneau="score"]').click(); q.wait_for_timeout(200)
+        q.locator('[data-vue-panneau="score"]').click()
+        q.wait_for_selector('[data-vue-panneau="score"][aria-selected="true"]', timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attente d'état. / EN: state wait.
         # ---------- 3. à 1 150 px : panneau à droite, sticky après défilement ----------
         box = panneau(q).bounding_box()
         ok("1 150 px : panneau visible, dans la colonne de droite (x > 60% de la largeur)", box is not None and box["x"] > 0.6 * 1150, box)
@@ -52,7 +60,8 @@ try:
         ok("1 150 px : après défilement de la page, le panneau est TOUJOURS visible (sticky)", box2 is not None and box2["y"] >= 0 and box2["y"] < 800, box2)
         # ---------- 3b. disposition (revue #98, décision d'Ory du 16/12/2026) : build VIDE à 1 150x850 ----------
         qv = b.new_context(viewport={"width": 1150, "height": 850}).new_page()
-        qv.goto(PAGE + "?vide=1"); qv.wait_for_function("window.__pret===true"); qv.wait_for_timeout(500)
+        qv.goto(PAGE + "?vide=1"); qv.wait_for_function("window.__pret===true")
+        qv.wait_for_selector('[data-panneau-resultat] [role="tablist"]', timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend que la bascule soit rendue (état réel) au lieu de 500 ms. / EN: waits for the tablist to be rendered instead of 500 ms.
         tab = qv.locator('[data-panneau-resultat] [role="tablist"]')
         box_tab = tab.bounding_box()
         ok("1 150x850 build vide : la bascule est visible SANS défiler", box_tab is not None and box_tab["y"] >= 0 and box_tab["y"] + box_tab["height"] <= 850, box_tab)
@@ -68,23 +77,30 @@ try:
         # ---------- 3c. pop-up « ⓘ » (revue #98, décision d'Ory du 16/12/2026) ----------
         ok("1 150 px : un seul bouton ⓘ dans le panneau (vue Score)", panneau(q).locator("[data-info-score]").count() == 1)
         ok("1 150 px : le mot « Manifest » n'apparaît plus dans le panneau", "Manifest" not in panneau(q).inner_text())
-        panneau(q).locator("[data-info-score]").click(); q.wait_for_timeout(300)
+        panneau(q).locator("[data-info-score]").click()
+        q.wait_for_selector('[role="dialog"]', timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend l'ouverture de la pop-up (état réel) au lieu de 300 ms. / EN: waits for the pop-up to open instead of 300 ms.
         modale = q.locator("[role=\"dialog\"]").first
         # ⚠️ le titre est rendu en capitales (CSS) : comparaison insensible à la casse. / EN: title is uppercased by CSS: case-insensitive compare.
         ok("clic ⓘ : fenêtre .fa-encart « Ce que mesure ce score » ouverte, avec le texte (gras « cohérence théorique », « données du jeu »)", modale.count() == 1 and "ce que mesure ce score" in modale.inner_text().lower() and "cohérence théorique" in modale.inner_text() and "données du jeu" in modale.inner_text(), modale.inner_text()[:200] if modale.count() else "absente")
-        q.keyboard.press("Escape"); q.wait_for_timeout(300)
+        q.keyboard.press("Escape")
+        q.wait_for_function("document.querySelectorAll('[role=\"dialog\"]').length === 0", timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend la fermeture réelle. / EN: waits for the real close.
         ok("Échap referme la pop-up ⓘ", q.locator("[role=\"dialog\"]").count() == 0)
-        q.locator('[data-vue-panneau="effets"]').click(); q.wait_for_timeout(200)
+        q.locator('[data-vue-panneau="effets"]').click()
+        q.wait_for_selector('[data-vue-panneau="effets"][aria-selected="true"]', timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c). / EN: state wait.
         ok("vue « Effets du build » : le bouton ⓘ est toujours là", panneau(q).locator("[data-info-score]").count() == 1)
-        q.locator('[data-vue-panneau="score"]').click(); q.wait_for_timeout(200)
+        q.locator('[data-vue-panneau="score"]').click()
+        q.wait_for_selector('[data-vue-panneau="score"][aria-selected="true"]', timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c). / EN: state wait.
         # ---------- 4. clic sur un pilier → sa PilierCarte à l'écran ----------
-        q.locator('[data-ouvrir-pilier="verbes_element"]').click(); q.wait_for_timeout(700)
+        q.locator('[data-ouvrir-pilier="verbes_element"]').click()
+        q.wait_for_function("() => { const e = document.querySelector('[data-pilier=\"verbes_element\"]'); if (!e) return false; const r = e.getBoundingClientRect(); return r.y >= 0 && r.y < 800; }", timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend que la carte soit réellement dans le viewport (état vérifié ensuite) au lieu de 700 ms. / EN: waits for the card to really be in the viewport (the checked state) instead of 700 ms.
         r = q.locator('[data-pilier="verbes_element"]').bounding_box()
         ok("clic sur le pilier 4 du panneau : sa PilierCarte est amenée à l'écran", r is not None and r["y"] >= 0 and r["y"] < 800, r)
         # ---------- 5. écart simulé (revue #98) + pas de doublon ----------
         ok("sans simulation : pas de data-ecart-simule", q.locator("[data-ecart-simule]").count() == 0)
-        q.evaluate("window.__simulerPerk()"); q.wait_for_timeout(300)
-        q.evaluate("window.__simulerMod()"); q.wait_for_timeout(400)   # mod d'armure simulé → les stats changent → écart non nul
+        q.evaluate("window.__simulerPerk()")
+        q.evaluate("window.__simulerMod()")   # mod d'armure simulé → les stats changent → écart non nul
+        # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend l'état réel de la simulation (comparaison rendue avec son delta, écart + pastille présents) au lieu de 300/400 ms — sinon lecture d'attributs absents sous charge. / EN: waits for the real simulation state (comparison rendered with its delta, pill + badge present) instead of 300/400 ms — otherwise reads missing attributes under load.
+        q.wait_for_function("() => { const c = document.querySelector('[data-comparaison-score]'); return !!(c && c.getAttribute('data-delta') !== null && document.querySelectorAll('[data-ecart-simule]').length === 1 && document.querySelectorAll('[data-pastille-simulation]').length === 1); }", timeout=15000)
         comp = q.locator("[data-comparaison-score]")
         delta = int(comp.get_attribute("data-delta")); reel = int(comp.get_attribute("data-reel")); simule = int(comp.get_attribute("data-simule"))
         attendu = f"+{delta} simulé" if delta > 0 else (f"−{abs(delta)} simulé" if delta < 0 else None)
@@ -102,16 +118,20 @@ try:
         ok("1 000 px : la barre du bas est visible et le panneau de droite (encart sticky) ne l'est pas", q.locator("[data-barre-basse]").is_visible() and q.locator("[data-panneau-resultat].fa-encart").count() == 0)
         ok("1 000 px : filet du haut de la barre = rgb(217 221 226 / .18) (revue #98, plus de var(--fa-filet) inexistante)", q.locator("[data-barre-basse]").evaluate("e => getComputedStyle(e).borderTopColor") == "rgba(217, 221, 226, 0.18)", q.locator("[data-barre-basse]").evaluate("e => getComputedStyle(e).borderTopColor"))
         ok("1 000 px : la barre du bas a son bouton ⓘ (repliée)", q.locator("[data-barre-basse] [data-info-score]").count() == 1)
-        q.locator("[data-barre-basse] [data-info-score]").click(); q.wait_for_timeout(300)
+        q.locator("[data-barre-basse] [data-info-score]").click()
+        q.wait_for_selector('[role="dialog"]', timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attente d'état (pop-up ouverte) au lieu de 300 ms. / EN: state wait instead of 300 ms.
         ok("1 000 px : clic ⓘ de la barre ouvre la pop-up « Ce que mesure ce score » (Modale 1100 > barre 800)", q.locator("[role=\"dialog\"]").count() == 1 and "ce que mesure ce score" in q.locator("[role=\"dialog\"]").inner_text().lower())
-        q.keyboard.press("Escape"); q.wait_for_timeout(300)
+        q.keyboard.press("Escape")
+        q.wait_for_function("document.querySelectorAll('[role=\"dialog\"]').length === 0", timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend la fermeture réelle. / EN: waits for the real close.
         ok("1 000 px : Échap referme la pop-up", q.locator("[role=\"dialog\"]").count() == 0)
         barre_txt = q.locator("[data-barre-basse]").inner_text()
         attendu = q.evaluate("window.__attendu('neutre')")
         ok(f"1 000 px : la barre affiche le score ({attendu}/100) et le remplissage", f"{attendu}/100" in barre_txt and "Build rempli à" in barre_txt, barre_txt[:120])
-        q.locator("[data-detail-panneau]").click(); q.wait_for_timeout(300)
+        q.locator("[data-detail-panneau]").click()
+        q.wait_for_function("() => document.querySelector('[data-detail-panneau]')?.getAttribute('aria-expanded') === 'true' && document.querySelectorAll('[data-panneau-deplie]').length === 1", timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend l'état déplié réel au lieu de 300 ms. / EN: waits for the real expanded state instead of 300 ms.
         ok("1 000 px : « Détail » déplie le panneau (aria-expanded=true, contenu déplié)", q.locator("[data-detail-panneau]").get_attribute("aria-expanded") == "true" and q.locator("[data-panneau-deplie]").count() == 1 and q.locator('[data-panneau-deplie] [role="tablist"]').count() == 1)
-        q.keyboard.press("Escape"); q.wait_for_timeout(300)
+        q.keyboard.press("Escape")
+        q.wait_for_function("() => document.querySelector('[data-detail-panneau]')?.getAttribute('aria-expanded') === 'false' && document.querySelectorAll('[data-panneau-deplie]').length === 0", timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend la fermeture réelle. / EN: waits for the real close.
         ok("1 000 px : Échap referme le détail", q.locator("[data-detail-panneau]").get_attribute("aria-expanded") == "false" and q.locator("[data-panneau-deplie]").count() == 0)
         ok("1 000 px : la page garde un espace sous la barre (dernier élément = espaceur de hauteur > 0)", q.evaluate("() => { const e = document.querySelector('[aria-hidden=\"true\"][style*=\"height\"]'); return e ? parseFloat(e.style.height) : -1; }") > 0)
         q.context.close()
