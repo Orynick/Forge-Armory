@@ -63,6 +63,48 @@ try:
         q.wait_for_selector("[data-carte-loadout]", timeout=8000)
         carte = q.locator("[data-carte-loadout]").filter(has_text="Parcours Test")
         ok("APRÈS RECHARGEMENT : « Parcours Test » est retrouvé dans l'onglet Load-outs (stockage local)", carte.count() == 1, q.locator("[data-carte-loadout]").all_inner_texts())
+        # ---------- 2ᵉ passage DÉTERMINISTE : Doctrine incomplète ----------
+        # ⚠️ AJOUT (17/12/2026, lot B, B12b) : un brouillon « Mon Build » SANS aucun choix de Doctrine (tous les hash à 0) est semé AVANT le chargement de la page
+        # (add_init_script) → la confirmation « Doctrine incomplète » est OBLIGATOIRE : (a) la fenêtre fa-encart s'ouvre, (b) « Annuler » ferme et AUCUN build
+        # n'est enregistré (stockage local inchangé), (c) on recommence et on confirme → le build est enregistré. Plus de « True » automatique dans ce passage. / EN: deterministic 2nd pass — incomplete-Doctrine draft seeded before page load; the confirmation MUST open; Cancel saves nothing; retry + confirm saves.
+        CLE_LOADOUTS = "d2-build-analyzer.loadouts.v1"
+        init2 = (
+            'localStorage.setItem("forge-armory.brouillon-mon-build.v1", JSON.stringify({'
+            'id: "b-doctrine-incomplete", nom: "Test doctrine incomplète", contexte: "neutre",'
+            'subclass: { classe: null, element: null, subclassItemHash: 0, superHash: 0, aspectHashes: [0, 0], fragmentHashes: [0, 0, 0], meleeHash: 0, grenadeHash: 0, classeHash: 0, sautHash: 0 },'
+            'artifact: { perkCles: [] }, armes: [], armure: [] }));'
+        )
+        def envoyer_nom(page):
+            # même anti-flake que le 1ᵉʳ passage : Entrée CDP puis, si la fenêtre est toujours seule, KeyboardEvent synthétique (même onKeyDown React)
+            page.press("#loadout-nom", "Enter")
+            for _ in range(4):
+                page.wait_for_timeout(500)
+                if page.evaluate("document.querySelectorAll('div[role=\"dialog\"]').length") != 1: break
+            if page.evaluate("document.querySelectorAll('div[role=\"dialog\"]').length") == 1:
+                page.evaluate("document.querySelector('#loadout-nom').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }))")
+                page.wait_for_timeout(500)
+        ctx2 = b.new_context(viewport={"width": 1150, "height": 1000})
+        q2 = ctx2.new_page()
+        q2.on("pageerror", lambda e: (erreurs.append(str(e)), print("PAGEERROR:", str(e)[:300])))
+        q2.add_init_script(init2)
+        q2.goto(url); q2.wait_for_function("window.__pret===true"); q2.wait_for_timeout(400)
+        stockage_avant = q2.evaluate(f'localStorage.getItem("{CLE_LOADOUTS}")')
+        q2.click("[data-enregistrer-build]")
+        q2.wait_for_selector('div[role="dialog"]', timeout=8000)
+        q2.fill("#loadout-nom", "Parcours Doctrine")
+        envoyer_nom(q2)
+        conf = q2.locator('div[role="dialog"].fa-encart').filter(has_text="Doctrine incomplète")
+        ok("2ᵉ PASSAGE (Doctrine incomplète, déterministe) : la fenêtre « Doctrine incomplète » (fa-encart) s'ouvre OBLIGATOIREMENT", conf.count() == 1 and "Enregistrer quand même" in conf.first.inner_text(), {"dialogues": q2.evaluate("document.querySelectorAll('div[role=dialog]').length"), "texte": q2.evaluate("[...document.querySelectorAll('div[role=dialog]')].map(d => d.textContent.slice(0, 120))")})
+        conf.first.locator('button:has-text("Annuler")').click()
+        q2.wait_for_timeout(700)
+        conf_fermee = q2.locator('div[role="dialog"].fa-encart').filter(has_text="Doctrine incomplète").count() == 0
+        ok("2ᵉ PASSAGE « Annuler » : la fenêtre de confirmation est fermée et AUCUN build n'est enregistré (stockage local inchangé)", conf_fermee and q2.evaluate(f'localStorage.getItem("{CLE_LOADOUTS}")') == stockage_avant, {"conf_fermee": conf_fermee, "apres": q2.evaluate(f'localStorage.getItem("{CLE_LOADOUTS}")')})
+        envoyer_nom(q2)   # la fenêtre d'enregistrement était restée ouverte, nom conservé → la confirmation se rouvre
+        conf2 = q2.locator('div[role="dialog"].fa-encart').filter(has_text="Doctrine incomplète")
+        conf2.first.locator('button:has-text("Enregistrer quand même")').click()
+        q2.wait_for_function("document.querySelectorAll('div[role=\"dialog\"]').length === 0", timeout=15000)
+        ok("2ᵉ PASSAGE « Enregistrer quand même » : le build « Parcours Doctrine » est enregistré (fenêtre fermée, stockage local écrit)", f'"Parcours Doctrine"' in (q2.evaluate(f'localStorage.getItem("{CLE_LOADOUTS}")') or ""), q2.evaluate(f'localStorage.getItem("{CLE_LOADOUTS}")'))
+        ctx2.close()
         ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
         b.close()
 except Exception:

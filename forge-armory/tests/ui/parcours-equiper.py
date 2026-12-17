@@ -40,6 +40,40 @@ try:
         modale.locator('button:has-text("Annuler")').click()
         q.wait_for_function("document.querySelectorAll('div[role=dialog].fa-encart--enjeu').length === 0", timeout=5000)
         ok("ANNULER : la fenêtre dorée se ferme et toujours 0 écriture chez Bungie", q.evaluate("window.__ecrituresBungie ?? 0") == 0, q.evaluate("window.__ecrituresBungie"))
+        # ---------- ⚠️ AJOUT (17/12/2026, lot B, B12b) : même contrôle pour « Équiper en jeu » d'une CARTE DE LOAD-OUT ----------
+        # (onglet Load-outs de l'appli complète `?parcours=connexion`) : un load-out SANS classe est semé dans le stockage local AVANT le chargement (add_init_script,
+        # comme tests/ui/loadouts.py) → « Équiper en jeu » (1ᵉʳ bouton de la grille 3 + 3, `data-appliquer-en-jeu`) ouvre le choix du personnage (cartes `fa-carte`) ;
+        # un clic sur un personnage ouvre la fenêtre dorée `fa-encart--enjeu` avec 0 écriture ; « Annuler » la ferme, toujours 0 écriture. La confirmation qui écrit N'EST JAMAIS cliquée. / EN: same check for a LOADOUT card's "Equip in game": seeded class-less loadout → character choice (fa-carte) → golden fa-encart--enjeu window with 0 writes; Cancel closes it, still 0 writes. The writing confirm is NEVER clicked.
+        init_lo = (
+            'const piece = { itemHash: 5010, itemInstanceId: "w1", nom: "Fusil à paliers", slot: "energie", stats: {}, perkHashes: [6901, 6912, 6921, 6931], isExotic: false, rarete: "Légendaire" };'
+            'const build = { id: "b-loadout-equiper", nom: "Loadout Équiper", contexte: "neutre", subclass: { classe: null, element: null, subclassItemHash: 0, superHash: 0, aspectHashes: [0, 0], fragmentHashes: [0, 0, 0], meleeHash: 0, grenadeHash: 0, classeHash: 0, sautHash: 0 }, artifact: { perkCles: [] }, armes: [piece], armure: [] };'
+            'localStorage.setItem("d2-build-analyzer.loadouts.v1", JSON.stringify([{ id: "l-equiper", nom: "Loadout Équiper", description: "", enregistreLe: "2026-12-17T10:00:00.000Z", build }]));'
+        )
+        ctx2 = b.new_context(viewport={"width": 1150, "height": 1000})
+        q2 = ctx2.new_page()
+        q2.on("pageerror", lambda e: (erreurs.append(str(e)), print("PAGEERROR:", str(e)[:300])))
+        q2.add_init_script(init_lo)
+        q2.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=connexion")
+        q2.wait_for_function("window.__pret===true"); q2.wait_for_timeout(400)
+        q2.wait_for_function("(window.__lecturesInventaire ?? 0) >= 1", timeout=20000)   # compte + inventaire lus → personnages chargés
+        q2.wait_for_timeout(800)
+        q2.click('[data-vue="loadouts"]')
+        q2.wait_for_selector("[data-carte-loadout]", timeout=10000); q2.wait_for_timeout(500)
+        bouton_lo = q2.locator('[data-carte-loadout] [data-appliquer-en-jeu]').first
+        ok("LOAD-OUT : la carte affiche « Équiper en jeu » (1ᵉʳ bouton de la grille, data-appliquer-en-jeu)", bouton_lo.count() == 1 and bouton_lo.is_visible(), q2.locator("[data-carte-loadout]").all_inner_texts())
+        bouton_lo.click()
+        q2.wait_for_selector('div[role="dialog"] .fa-carte', timeout=8000)
+        cartes = q2.locator('div[role="dialog"] .fa-carte')
+        ok("LOAD-OUT « Équiper en jeu » : le choix du personnage s'ouvre en cartes fa-carte (build sans classe)", cartes.count() >= 1, cartes.count())
+        cartes.first.click()
+        q2.wait_for_selector('div[role="dialog"].fa-encart--enjeu', timeout=8000)
+        modale_lo = q2.locator('div[role="dialog"].fa-encart--enjeu').last
+        ok("LOAD-OUT « Équiper en jeu » : la fenêtre dorée fa-encart--enjeu s'ouvre (bouton de confirmation aria-label=\"Équiper en jeu\" présent mais NON cliqué)", modale_lo.locator('button[aria-label="Équiper en jeu"]').count() == 1 and "Ceci modifie votre personnage dans Destiny 2" in modale_lo.inner_text(), modale_lo.inner_text()[:300])
+        ok("SÉCURITÉ (load-out) : 0 écriture Bungie avant confirmation (window.__ecrituresBungie)", q2.evaluate("window.__ecrituresBungie ?? 0") == 0, q2.evaluate("window.__ecrituresBungie"))
+        modale_lo.locator('button:has-text("Annuler")').click()
+        q2.wait_for_function("document.querySelectorAll('div[role=dialog].fa-encart--enjeu').length === 0", timeout=5000)
+        ok("ANNULER (load-out) : la fenêtre dorée se ferme et toujours 0 écriture chez Bungie", q2.evaluate("window.__ecrituresBungie ?? 0") == 0, q2.evaluate("window.__ecrituresBungie"))
+        ctx2.close()
         ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
         b.close()
 except Exception:

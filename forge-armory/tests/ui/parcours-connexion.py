@@ -31,6 +31,12 @@ try:
         banniere_visible = banniere.count() == 1 and banniere.first.is_visible()
         sous_la_barre = banniere_visible and banniere.first.bounding_box()["y"] > q.locator("[data-barre-pret]").bounding_box()["y"]
         ok("DÉCONNECTÉ : la bannière FA-CNX-01 « Votre session Bungie a expiré. » (revue #94, B7.3) apparaît JUSTE SOUS la barre « Prêt » avec l'action « Se reconnecter »", sous_la_barre and barre_bouton.count() == 1, q.locator("body").inner_text()[:300])
+        # ⚠️ AJOUT (17/12/2026, lot B, B12b) : le clic sur le bouton de la barre « Prêt » LANCE la connexion — la demande d'autorisation Bungie est émise (sonde `window.__redirigeOAuth` du faux module oauth, qui journalise au lieu de naviguer : aucune requête ne part). / EN: clicking the Ready-bar button STARTS the sign-in — the Bungie authorization request is issued (fake oauth's __redirigeOAuth probe; no request leaves).
+        avant_redir = q.evaluate("window.__redirigeOAuth ?? 0")
+        barre_bouton.first.click()
+        q.wait_for_timeout(600)
+        apres_redir = q.evaluate("window.__redirigeOAuth ?? 0")
+        ok("CONNEXION : un clic sur « Connexion à Bungie » (barre « Prêt ») lance la demande d'autorisation Bungie (sonde __redirigeOAuth +1, aucune navigation)", apres_redir == avant_redir + 1, {"avant": avant_redir, "apres": apres_redir})
         # ---------- connexion simulée (jeton factice) : l'inventaire se charge tout seul ----------
         q.evaluate("window.__bungie.sessionExpiree = false")
         q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=connexion")

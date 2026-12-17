@@ -1,4 +1,5 @@
-# FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) - PARCOURS « perks » : dans la Forge › Inventaire › Armes (faux Manifest), simuler un perk dans la fenêtre Détails de « Fusil à paliers » (w1) par un VRAI clic sur `button[data-perk]`, et vérifier que la simulation est enregistrée (sonde `window.__sims`), que la carte passe `data-simulee="1"` et que le bouton « ✕ Effacer toutes les simulations » apparaît. La page montée est la Forge seule (`?parcours=perks`) car le DashboardPage de test n'a pas de Manifest sql.js. NOTE (garde-fou A12) : la chaîne badge « 🔨 Score calculé avec des perks simulés » + pastille `data-pastille-simulation` + « Revenir au réel »/« Annuler » (A6) vit dans DashboardPage, dont le build de démo n'a aucune pièce possédée (pas d'itemInstanceId) dans l'environnement de test sans navigateur sql.js — ce chaînage est décrit dans la PR comme besoin de testabilité (aucune modification de src/ faite en A12). Aucun appel réseau réel. Depuis la racine : python3 tests/ui/parcours-perks.py   (le test construit lui-même la page)
+# FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) - PARCOURS « perks » : dans la Forge › Inventaire › Armes (faux Manifest), simuler un perk dans la fenêtre Détails de « Fusil à paliers » (w1) par un VRAI clic sur `button[data-perk]`, et vérifier que la simulation est enregistrée (sonde `window.__sims`), que la carte passe `data-simulee="1"` et que le bouton « ✕ Effacer toutes les simulations » apparaît.
+# ⚠️ CHANGÉ (17/12/2026, lot B, B12b) : la page montée est l'APPLI COMPLÈTE (`?parcours=perks` → DashboardPage, comme connexion/enregistrer) et l'entrée sème un brouillon « Mon Build » portant w1 — la pastille `data-pastille-simulation` du panneau Résultat (Mon Build) est ALORS vérifiée après la simulation (point de la spec B12). / EN: the page is now the full app and the entry seeds a w1 draft — the Result panel's simulation pill is then checked after the simulation. Aucun appel réseau réel. Depuis la racine : python3 tests/ui/parcours-perks.py   (le test construit lui-même la page)
 # EN: "perks" parcours: simulate a perk via a real click in the Details window, check the store, the card marker and the clear-simulations button.
 import glob, os, subprocess, sys, traceback
 from playwright.sync_api import sync_playwright
@@ -16,6 +17,7 @@ try:
         q.on("pageerror", lambda e: (erreurs.append(str(e)), print("PAGEERROR:", str(e)[:300])))
         q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=perks")
         q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
+        q.click('[data-vue="forge"]'); q.wait_for_timeout(300)   # ⚠️ AJOUT (17/12/2026, lot B, B12b) : appli complète — d'abord la vue Forge (comme parcours-connexion). / EN: full app — Forge view first.
         q.click('[data-sous-menu="inventaire"]'); q.click('[data-sous-menu="armes"]')
         q.wait_for_selector("[data-arme-possedee]", timeout=8000)   # ⚠️ CHANGÉ (12/12/2026, revue #76) : PAS de repli sur « Charger mon inventaire » — le contrôle A4 doit échouer si le chargement n'est pas automatique
         ok("INVENTAIRE : les armes possédées sont listées", q.locator("[data-arme-possedee]").count() >= 2, q.locator("[data-arme-possedee]").count())
@@ -29,6 +31,10 @@ try:
         q.keyboard.press("Escape")
         q.wait_for_function("document.querySelectorAll('div[role=\"dialog\"]').length === 0", timeout=8000)
         ok("ÉCHAP : la fenêtre Détails se ferme", True)
+        # ⚠️ AJOUT (17/12/2026, lot B, B12b) : point de la spec B12 — la simulation faite dans la Forge se voit dans le panneau Résultat de « Mon Build » : pastille `data-pastille-simulation` exactement 1, visible. / EN: spec B12 point — the Forge simulation shows in the Result panel of "My Build": exactly 1 visible simulation pill.
+        q.click('[data-vue="analyseur"]'); q.wait_for_timeout(700)
+        pastille = q.locator('[data-panneau-resultat] [data-pastille-simulation]')
+        ok("PANNEAU RÉSULTAT (Mon Build) : la pastille de simulation est affichée après la simulation (exactement 1, visible)", pastille.count() == 1 and pastille.first.is_visible(), {"count": pastille.count(), "panneau": q.locator("[data-panneau-resultat]").count(), "sims": q.evaluate("JSON.stringify(window.__sims?.armes ?? null)")})
         ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
         b.close()
 except Exception:
