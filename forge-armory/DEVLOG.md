@@ -1,5 +1,19 @@
 # DEVLOG — Forge Armory
 
+## 17/12/2026 — ERGONOMIE LOT B, sous-lot B12c (3/3, TESTS UNIQUEMENT) : `panneau-resultat` fiabilisé — attentes fixes → attentes d'état (branche `draft-ergo-b12c-panneau` vers `draft-ergonomie`)
+
+Exactly ce qui a été fait — un seul fichier de test modifié (`tests/ui/panneau-resultat.py`), aucun `src/`, aucune entrée modifiée. **Aucun contrôle changé** (ni condition ni libellé) : seules les attentes fixes qui précédaient les contrôles à risque ont été remplacées par des attentes d'état :
+- §1 : avant la boucle des contextes, `wait_for_function` « score du panneau == `__attendu('neutre')+'/100'` » (données factices chargées) ; après chaque clic de contexte, `wait_for_function` « score affiché == attendu du contexte » (au lieu de 300 ms).
+- §2 : bascule → `wait_for_selector('[data-vue-panneau="effets"][aria-selected="true"]')` ; après `reload()`, `wait_for_function` « panneau rendu sans « Manifest non fourni » ET carte du pilier 4 remplie » (la course constatée) + `wait_for_selector` aria-selected.
+- §3b : `wait_for_selector('[data-panneau-resultat] [role="tablist"]')` au lieu de 500 ms.
+- §3c/§6 : ouverture pop-up ⓘ → `wait_for_selector('[role="dialog"]')` ; Échap → `wait_for_function` « 0 dialogues » ; « Détail » → `wait_for_function` aria-expanded=true + `[data-panneau-deplie]` présent (et l'inverse à la fermeture).
+- §4 : clic pilier → `wait_for_function` « carte `[data-pilier="verbes_element"]` dans le viewport » (au lieu de 700 ms).
+- §5 : après `__simulerPerk()`/`__simulerMod()`, `wait_for_function` « `[data-comparaison-score]` rendu avec `data-delta` + 1 `data-ecart-simule` + 1 `data-pastille-simulation` » (au lieu de 300/400 ms).
+
+**Mesures** (`node tests/lancer-interface.mjs panneau-resultat`) : AVANT 20 lancers normaux **20/20**, 20 lancers avec processeur chargé (3 en parallèle) **19/20** — 1 échec : « vue « Effets du build » = contenu du pilier 4 (même texte que sa PilierCarte) » (panneau lu avec « Manifest non fourni », données factices pas encore prêtes). APRÈS : **20/20** normaux et **20/20** chargés. `npx tsc -b` 0 erreur. Porte complète `PORTE-RELEASE.txt` : voir PR. `git diff origin/draft-ergonomie...HEAD --stat` : `tests/ui/panneau-resultat.py` + ce DEVLOG uniquement.
+
+---
+
 ## 17/12/2026 — ERGONOMIE LOT B, sous-lot B12b (2/3, TESTS UNIQUEMENT) : les 5 parcours couvrent les 5 points de la spec B12 (branche `draft-ergo-b12b-parcours` vers `draft-ergonomie`)
 
 Exactly ce qui a été fait — **aucun fichier de `src/` touché**, uniquement `tests/ui/` :
