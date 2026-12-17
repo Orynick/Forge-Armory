@@ -1,5 +1,18 @@
 # DEVLOG — Forge Armory
 
+## 17/12/2026 — ERGONOMIE LOT B, sous-lot B12b (2/3, TESTS UNIQUEMENT) : les 5 parcours couvrent les 5 points de la spec B12 (branche `draft-ergo-b12b-parcours` vers `draft-ergonomie`)
+
+Exactly ce qui a été fait — **aucun fichier de `src/` touché**, uniquement `tests/ui/` :
+- **parcours-connexion.py** (+1 contrôle, 8/8) : un clic sur `[data-barre-pret] button[aria-label="Connexion à Bungie"]` LANCE la demande d'autorisation Bungie — sonde `window.__redirigeOAuth` du faux module oauth (+1, aucune navigation, aucune requête partie).
+- **parcours-arme.py** : rien (point « arme retrouvée » déjà couvert, 6/6).
+- **parcours-perks.py** (+1 contrôle, 7/7) : après la simulation dans la Forge, la pastille `[data-panneau-resultat] [data-pastille-simulation]` est vérifiée (exactement 1, visible) dans « Mon Build ». `entree-parcours.tsx` : `?parcours=perks` rejoint l'appli complète (DashboardPage) et sème un brouillon « Mon Build » portant w1 AVEC `perksParColonne` (sans elle, `appliquerSimulationPiece` rend la pièce inchangée et la pastille ne s'active pas) ; `<SondeSims />` monté aussi dans cette branche.
+- **parcours-enregistrer.py** (+3 contrôles, 8/8) : 2ᵉ passage DÉTERMINISTE — brouillon à Doctrine incomplète (tous hash à 0) semé par `add_init_script` avant le chargement : (a) la fenêtre `[role=dialog].fa-encart` « Doctrine incomplète » s'ouvre OBLIGATOIREMENT (échec sinon, plus de « True » automatique), (b) « Annuler » → fenêtre fermée et stockage local inchangé, (c) nouvel essai + « Enregistrer quand même » → « Parcours Doctrine » écrit dans `d2-build-analyzer.loadouts.v1`. Le 1ᵉʳ passage est conservé tel quel.
+- **parcours-equiper.py** (+5 contrôles, 14/14) : « Équiper en jeu » d'une CARTE DE LOAD-OUT (load-out sans classe semé dans le stockage local, comme `loadouts.py`) : `data-appliquer-en-jeu` (1ᵉʳ bouton de la grille 3+3) → choix du personnage en cartes `fa-carte` → fenêtre dorée `fa-encart--enjeu` avec bouton `aria-label="Équiper en jeu"` NON cliqué, `window.__ecrituresBungie` à 0 → « Annuler » → fermée, toujours 0 écriture.
+
+**Vérifications** : `npx tsc -b` 0 erreur ; `npm run build` OK ; les 5 parcours **3 fois de suite en local, 15/15 verts** (connexion 8/8 ×3, arme 6/6 ×3, perks 7/7 ×3, enregistrer 8/8 ×3, equiper 14/14 ×3) ; porte complète `PORTE-RELEASE.txt` : voir résultat dans la PR ; `git diff origin/draft-ergonomie...HEAD --stat` : uniquement `tests/ui/` (+ ce DEVLOG). CI sur la PR.
+
+---
+
 ## 17/12/2026 — ERGONOMIE LOT B, sous-lot B12a (1/3) : « Manifest » → « données du jeu » dans 9 textes visibles (demande d'Ory du 15/12, branche `draft-ergo-b12a-textes` vers `draft-ergonomie`)
 
 **9 textes changés**, rien d'autre (noms de code, commentaires, outils de diagnostic et titre « Recherche dans le Manifest » inchangés) :
