@@ -21,7 +21,7 @@ with sync_playwright() as p:
     titre = lambda pg: pg.locator("[data-actions-bloc] > span:last-child").first.inner_text()
     message = lambda pg: pg.locator("[data-maj-auto-manifest]")
     appels = lambda pg: pg.evaluate("window.__manifest.appels")
-    bouton = lambda pg: pg.get_by_role("button", name=re.compile("Charger le Manifest|Vérification des données"))   # ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : nouveau texte d’étape en français simple. / EN: new plain French step text.)
+    bouton = lambda pg: pg.get_by_role("button", name=re.compile("Charger les données du jeu \\(|Vérification des données"))   # ⚠️ CHANGÉ (16/12/2026, lot B, B11-reste, décision d'Ory) : « Charger le Manifest » → « Charger les données du jeu (FR + EN) » ; la parenthèse évite de confondre avec le bouton « Charger les données du jeu » de la barre « Prêt » (sans parenthèse). / EN: renamed button; parenthesis disambiguates from the Ready bar button.   # ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : nouveau texte d’étape en français simple. / EN: new plain French step text.)
     attendre_fin = lambda pg: pg.wait_for_function("(() => { const e = document.querySelector('[data-actions-bloc] > span:last-child'); return e && e.innerText.includes('chargé') && !e.innerText.includes('non chargé'); })()", timeout=10000)
     # ---------- A : français périmé, anglais jamais téléchargé ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "absent"}}); pg.wait_for_timeout(100)
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     ok("FRANÇAIS PÉRIMÉ : l'appli ANNONCE la mise à jour automatique (🔄) en nommant le français seul, sans clic de l'utilisateur", "Bungie a publié une mise à jour des données : téléchargement en cours." in texte and "Manifest" not in texte and "français" in texte and "anglais" not in texte and message(pg).locator('[data-code-defaut="FA-MAN-05"][role="status"]').count() == 1, texte)
     attendre_fin(pg); pg.wait_for_function("document.querySelector('[data-maj-auto-manifest]').innerText.includes('✅')")
     ok("seul le français est téléchargé (l'anglais, jamais téléchargé, ne l'est PAS : « uniquement dans ce cas »), il est chargé, et l'annonce passe à « ✅ mis à jour automatiquement »", appels(pg) == ["fr"] and "FR chargé" in titre(pg) and "FR + EN" not in titre(pg) and "✅" in message(pg).inner_text() and pg.evaluate("window.__charges") == 1, [appels(pg), titre(pg)])
-    ok("le bouton manuel a disparu une fois le Manifest chargé", pg.get_by_role("button", name=re.compile("Charger le Manifest")).count() == 0); pg.close()
+    ok("le bouton manuel a disparu une fois le Manifest chargé", pg.get_by_role("button", name=re.compile("Charger les données du jeu \\(")).count() == 0); pg.close()
     # ---------- G : les deux langues périmées ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "perime"}}); pg.wait_for_selector("[data-maj-auto-manifest]", timeout=5000); t = message(pg).text_content()
     attendre_fin(pg); pg.wait_for_function("window.__manifest.appels.length===2"); pg.wait_for_timeout(500)   # ⚠️ CHANGÉ (16/12/2026, revue #97) : <details> dans text_content
@@ -43,14 +43,14 @@ with sync_playwright() as p:
     ok("le bouton de simulation du mode développement n'existe PAS dans la version normale (ni dans le logiciel installé)", pg.get_by_role("button", name=re.compile("Manifest périmé")).count() == 0); pg.close()
     # ---------- C : premier lancement, rien en cache ----------
     pg = ouvrir({"etat": {"fr": "absent", "en": "absent"}}); pg.wait_for_timeout(1000)
-    ok("PREMIER LANCEMENT (rien en cache) : AUCUN téléchargement tout seul, le bouton « Charger le Manifest » reste affiché et actif, aucune annonce", appels(pg) == [] and "non chargé" in titre(pg) and bouton(pg).is_enabled() and "Charger le Manifest" in bouton(pg).inner_text() and message(pg).count() == 0, [appels(pg), titre(pg), bouton(pg).inner_text()])
+    ok("PREMIER LANCEMENT (rien en cache) : AUCUN téléchargement tout seul, le bouton « Charger les données du jeu » reste affiché et actif, aucune annonce", appels(pg) == [] and "non chargé" in titre(pg) and bouton(pg).is_enabled() and "Charger les données du jeu" in bouton(pg).inner_text() and message(pg).count() == 0, [appels(pg), titre(pg), bouton(pg).inner_text()])
     bouton(pg).click(); attendre_fin(pg); pg.wait_for_function("window.__manifest.appels.length===2"); pg.wait_for_timeout(300)
     ok("le clic sur le bouton (téléchargement manuel) charge les DEUX langues comme avant, sans annonce de mise à jour automatique", appels(pg) == ["fr", "en"] and "FR + EN chargés" in titre(pg) and message(pg).count() == 0, [appels(pg), titre(pg)]); pg.close()
     # ---------- D : état inconnu ; français à jour et anglais absent ----------
     pg = ouvrir({"etat": None}); pg.wait_for_timeout(1000)
-    ok("ÉTAT INCONNU (hors ligne, Bungie indisponible) : rien ne se lance, le bouton manuel reste affiché", appels(pg) == [] and "non chargé" in titre(pg) and "Charger le Manifest" in bouton(pg).inner_text() and message(pg).count() == 0); pg.close()
+    ok("ÉTAT INCONNU (hors ligne, Bungie indisponible) : rien ne se lance, le bouton manuel reste affiché", appels(pg) == [] and "non chargé" in titre(pg) and "Charger les données du jeu" in bouton(pg).inner_text() and message(pg).count() == 0); pg.close()
     pg = ouvrir({"etat": {"fr": "a-jour", "en": "absent"}}); pg.wait_for_timeout(1000)
-    ok("FRANÇAIS À JOUR et ANGLAIS ABSENT : rien n'est périmé, rien ne se lance seul, le bouton manuel reste (comme avant)", appels(pg) == [] and "Charger le Manifest" in bouton(pg).inner_text() and message(pg).count() == 0); pg.close()
+    ok("FRANÇAIS À JOUR et ANGLAIS ABSENT : rien n'est périmé, rien ne se lance seul, le bouton manuel reste (comme avant)", appels(pg) == [] and "Charger les données du jeu" in bouton(pg).inner_text() and message(pg).count() == 0); pg.close()
     # ---------- E : échec du téléchargement automatique, puis reprise manuelle ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "a-jour"}, "echec": True}); pg.wait_for_function("document.querySelector('[data-maj-auto-manifest]') && document.querySelector('[data-maj-auto-manifest]').innerText.includes('échoué')", timeout=8000); pg.wait_for_timeout(1200)
     ok("ÉCHEC du téléchargement automatique : le message dit qu'il a échoué et renvoie au bouton, la cause (503) est affichée, et il n'y a UN SEUL essai (aucune boucle de nouvelles tentatives)", "a échoué" in message(pg).inner_text() and "échoué (503)" in pg.locator("text=⚠️ Le téléchargement").first.inner_text() and appels(pg) == ["fr"], [message(pg).inner_text(), appels(pg)])   # ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : nouveau message d'erreur « Le téléchargement… ». / EN: new error message.

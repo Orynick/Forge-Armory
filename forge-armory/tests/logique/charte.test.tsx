@@ -42,11 +42,11 @@ ok("Modale variante enjeu : fa-encart--enjeu", modaleEnjeu.includes("fa-encart--
 // --- B1.3 : plus aucun window.confirm( / window.alert( dans src/ (sauf DepartagerIconesAmbigues.tsx) ---
 // ⚠️ AJOUT (15/12/2026, lot B, B1.3) : analyse TypeScript (pas de regex sur le brut : les commentaires fausseraient), comme vouvoiement.test.ts.
 const ts = createRequire(import.meta.url)("typescript") as typeof import("typescript");
-function* fichiersSrc(dir: string): Generator<string> {
+function* fichiersSrc(dir: string, filtre: (nom: string) => boolean = (n) => /\.tsx?$/.test(n) && !n.endsWith(".d.ts")): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) yield* fichiersSrc(p);
-    else if (/\.tsx?$/.test(e.name) && !e.name.endsWith(".d.ts")) yield p;
+    if (e.isDirectory()) yield* fichiersSrc(p, filtre);
+    else if (filtre(e.name)) yield p;
   }
 }
 const INTERDITS = new Set(["window.confirm", "window.alert"]);
@@ -233,6 +233,40 @@ for (const f of FICHIERS_ZONE_LEGENDARIUM_COMPTE) {
   });
 }
 ok("B11-legendarium-compte : aucun #b7b3a8 / #7d7a70 en couleur de texte dans les 7 fichiers de la zone", fautifsGrisLegCompte.length === 0, fautifsGrisLegCompte.join(" | "));
+
+// --- B11-reste : CONTRÔLE GLOBAL de fin de B11 — plus aucun #b7b3a8 / #7d7a70 en couleur de texte dans src/ ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-reste, dernière PR de B11) - la spec dit « plus aucune occurrence de #b7b3a8 dans src/ », à la lettre impossible sans casser l'export des Souhaits (critère 21) ni toucher aux icônes/graphiques (la règle ne vise que le TEXTE) : le contrôle précise donc la spec — commentaires retirés AVANT la recherche (// et /* */, y compris en fin de ligne), aucune ligne ne doit contenir à la fois `color` et #b7b3a8 (ni #7d7a70 hors charte.css). Exceptions écrites en clair : src/lib/souhaits/export.ts (code d'export, critère 21 — les couleurs y sont celles du HTML exporté, pas de l'interface) et charte.css (.fa-eq:disabled, exception prévue par la spec §B11 « deux gris de texte »). Les couleurs par défaut des icônes (`couleur = "#b7b3a8"`) ne contiennent pas le mot `color` : elles passent le contrôle sans être modifiées. / EN: global end-of-B11 check; it refines the spec as documented.
+{
+  const RE_BLOC = /\/\*[\s\S]*?\*\//g;
+  const RE_LIGNE = /(?<!:)\/\/.*$/;
+  const fautifsGlobal: string[] = [];
+  const EXCEPTIONS = new Set(["src/lib/souhaits/export.ts"]);   // code d'export, critère 21 : couleurs du HTML exporté, pas de l'interface
+  // ⚠️ CHANGÉ (17/12/2026, revue PR #106) : le contrôle global lit AUSSI les .css de src/ (filtre élargi), pas seulement .ts/.tsx. / EN: global check now reads .css too.
+  const tousFichiers = [...fichiersSrc(path.join(process.cwd(), "src"), (n) => (/\.tsx?$/.test(n) && !n.endsWith(".d.ts")) || /\.css$/.test(n))];
+  const fichiersCss = tousFichiers.filter((f) => f.endsWith(".css")).map((f) => path.relative(process.cwd(), f));
+  ok("B11-reste : le contrôle global a lu au moins 4 fichiers .css de src/ (nombre réel de .css dans src/)", fichiersCss.length >= 4, fichiersCss.join(", "));
+  for (const f of tousFichiers) {
+    const rel = path.relative(process.cwd(), f);
+    if (EXCEPTIONS.has(rel)) continue;
+    const sansCommentaires = readFileSync(f, "utf-8").replace(RE_BLOC, "").split("\n").map((l) => l.replace(RE_LIGNE, ""));
+    sansCommentaires.forEach((ligne, i) => {
+      if (/color/i.test(ligne) && /#(?:b7b3a8|7d7a70)/i.test(ligne)) {
+        if (rel === "src/styles/charte.css" && /#7d7a70/i.test(ligne)) return;   // .fa-eq:disabled : exception prévue par la spec
+        fautifsGlobal.push(`${rel}:${i + 1} ${ligne.trim().slice(0, 90)}`);
+      }
+    });
+  }
+  ok("B11-reste (FIN DU LOT B11) : aucune ligne `color` + #b7b3a8/#7d7a70 dans tous les .ts/.tsx/.css de src/ (commentaires retirés ; exceptions : src/lib/souhaits/export.ts code d'export critère 21, charte.css .fa-eq:disabled)", fautifsGlobal.length === 0, fautifsGlobal.join(" | "));
+}
+
+// --- B11-reste : « Fermer » de la fenêtre Crédits (DashboardPage) et « ⬇ Exporter en JSON » (AvertissementCacheWeb) en BoutonEquerre ---
+// ⚠️ AJOUT (16/12/2026, lot B, B11-reste) - contrôles source. / EN: source checks.
+const dashboard = readFileSync("src/pages/DashboardPage.tsx", "utf-8");
+ok("B11-reste : le bouton « Fermer » de la fenêtre Crédits (DashboardPage, data-credits) est un BoutonEquerre",
+  /<BoutonEquerre[^>]*onClick=\{\(\) => setCreditsOuverts\(false\)\}[^>]*>Fermer<\/BoutonEquerre>/.test(dashboard));
+const avertCache = readFileSync("src/components/AvertissementCacheWeb.tsx", "utf-8");
+ok("B11-reste : « ⬇ Exporter en JSON » (data-bouton-exporter-json, AvertissementCacheWeb) est un BoutonEquerre taille compacte",
+  /<BoutonEquerre taille="compacte"[^>]*data-bouton-exporter-json=""[^>]*>/.test(avertCache));
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);

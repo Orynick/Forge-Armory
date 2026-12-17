@@ -37,7 +37,7 @@ export default function DepartagerIconesAmbigues({ cas }: { cas: CasAmbigu[] }) 
       {cas.map((c) => (
         <div key={c.cle} style={{ padding: "0.4rem 0", borderTop: "1px solid #2a2e38" }} data-cas={c.cle}>
           <div style={{ marginBottom: "0.3rem" }}>
-            <strong>{c.nom}</strong> <span style={{ color: "#b7b3a8" }}>— {c.artefactNom} · palier {PALIERS[c.tier] ?? c.tier}</span>
+            <strong>{c.nom}</strong> <span style={{ color: "var(--fa-texte-2)" }}>— {c.artefactNom} · palier {PALIERS[c.tier] ?? c.tier}</span>
             {c.type === "nom-different" && <span style={{ color: "#d6a95a" }}> · nom différent dans le Manifest</span>}
           </div>
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "stretch" }}>
@@ -61,7 +61,7 @@ export default function DepartagerIconesAmbigues({ cas }: { cas: CasAmbigu[] }) 
                     background: actif ? "#1b2336" : "#161922",
                     borderRadius: 6,
                     cursor: "pointer",
-                    color: "#e8e6df",
+                    color: "var(--fa-texte)",
                    minHeight: "1.5rem"}}
                 >
                   <img src={urlIcone(o.icone)} alt={`Icône ${o.lettre}`} width={56} height={56} style={{ borderRadius: 4, background: "#0d0f14" }} />

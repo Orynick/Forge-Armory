@@ -74,7 +74,7 @@ export default function BlocPartage({ build, db, auteur = null, onVoirLoadouts, 
     <BlocRepliable id="sauvegarde" {...useBlocRepliable("sauvegarde")}>
       {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - le <details>/cadre pilier-carte est remplacé par le composant BlocRepliable du pack v14 : encart à équerres, 4 états, un seul bloc actif à la fois (spec SPEC-ENCARTS-EQUERRES-2026-11-22 ; design : ENCARTS-BLOCS.md fait foi). Le titre est rendu PAR le composant ; le contenu ci-dessous est inchangé.
       EN: the old <details> card is replaced by the v14 pack BlocRepliable (bracket encart); content unchanged. */}
-      <p style={{ fontSize: "0.75rem", color: "#b7b3a8", margin: "0 0 0.6rem" }}>
+      <p style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", margin: "0 0 0.6rem" }}>
       {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement. */}
         Enregistrez le build affiché dans Mon Build parmi vos Load-outs, ou partagez-le sans l'enregistrer.
       </p>
