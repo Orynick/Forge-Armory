@@ -1,5 +1,14 @@
 # DEVLOG — Forge Armory
 
+## 17/12/2026 — LIVRAISON : préversion de recette du lot B (branche `draft-ergo-preversion-b` vers `draft-ergonomie`)
+
+Spec lot B §3 B12, dernier point « Préversion » (accord d'Ory). **Aucun merge, aucune action sur Netlify** (ni connecteur, ni CLI, ni réglage) : seul le fichier `netlify.toml` du dépôt change.
+- **`netlify.toml`** : bloc de préversion de la PR #85 remis À LA FIN du fichier, après `[context.deploy-preview]` (inchangé), à l'identique sauf le commentaire (17/12/2026, recette du lot B, « v0.10.0-provisoire.ergonomie ») : `[context.draft-ergonomie]` (command `npm run build`, publish `dist`) + `[context.draft-ergonomie.environment]` (`FORGE_BRANCHE = "draft-ergonomie"`). Bloc TEMPORAIRE, à RETIRER avant la PR finale vers main (GUIDE-MISE-EN-LIGNE §3.2/§3.5).
+- **Version** : `forge-armory/package.json` « 0.9.0 » → « 0.10.0-provisoire » et `package-lock.json` (les deux champs `version` de la racine) via `npm version 0.10.0-provisoire --no-git-tag-version` — aucun autre changement dans ces fichiers.
+- **Vérifications** : `npx tsc -b` 0 erreur ; `npm run test:logique` **86/86 suites, 1750/1750 contrôles** ; `npm run build` OK, pied de page du build local : « v0.10.0-provisoire.ergo-preversion-b » (suffixe de la branche courante ; « v0.10.0-provisoire.ergonomie » avec FORGE_BRANCHE=draft-ergonomie sur Netlify) ; diff limité à `netlify.toml`, `package.json`, `package-lock.json`, ce DEVLOG. CI sur la PR.
+
+---
+
 ## 17/12/2026 — ERGONOMIE LOT B, sous-lot B12c (3/3, TESTS UNIQUEMENT) : `panneau-resultat` fiabilisé — attentes fixes → attentes d'état (branche `draft-ergo-b12c-panneau` vers `draft-ergonomie`)
 
 Exactly ce qui a été fait — un seul fichier de test modifié (`tests/ui/panneau-resultat.py`), aucun `src/`, aucune entrée modifiée. **Aucun contrôle changé** (ni condition ni libellé) : seules les attentes fixes qui précédaient les contrôles à risque ont été remplacées par des attentes d'état :
