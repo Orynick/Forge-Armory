@@ -761,7 +761,7 @@ téléphone** (détection `lib/appareil.ts`, démarrage `demarrage.ts`, bouton d
 navigateur (état OAuth introuvable = refus).
 
 **Reste** :
-- ✅ **Crédits Netlify (parade livrée le 15/12/2026, SPEC-NETLIFY-TAGS-2026-12-15, branche `draft-netlify-tags`)** : builds Netlify UNIQUEMENT sur les tags de version — garde `ignore` dans `netlify.toml` (SHA comparé aux `refs/tags/v*`, repli de disponibilité) + workflow `deploy-netlify-release.yml` qui appelle le build hook à la publication d'une release. Les ~200 commits de travail/mois ne coûtent plus rien ; 1 build (~2 min) par version. **Réglages une fois** : (1) build hook dans l'interface Netlify, (2) secret GitHub `BUILD_HOOK_NETLIFY`.
+- ⏳ **Crédits Netlify — en attente de validation d'Ory** (PR #111, SPEC-NETLIFY-TAGS-2026-12-15, branche `draft-netlify-tags`, corrigée le 17/12 d'après la relecture de Claude) : builds Netlify UNIQUEMENT sur les tags de version — `ignore = "exit 0"` dans `netlify.toml` (tout build de commit annulé ; les builds de HOOKS ne sont jamais soumis à `ignore`), build hook appelé à la DERNIÈRE ÉTAPE de `release.yml`, relance manuelle « Netlify — republier le site » (workflow_dispatch). **Reste à faire, par Ory, APRÈS validation** : (1) créer le build hook dans Netlify (Project configuration › Build & deploy › Continuous deployment › Build hooks) ; (2) secret GitHub `BUILD_HOOK_NETLIFY` = l'URL du hook. **Accord explicite d'Ory requis pour toute action Netlify.**
 - ⚠️ **Déploiement Netlify DIFFÉRÉ** : plus de crédits de build (cf. §26) —
   fusionner `draft-pwa` vers `main`, puis déployer à la recharge mensuelle ;
 - **Validation utilisateur** sur Android (`documentation/sources/A-TESTER-0.7.2.md`) :
