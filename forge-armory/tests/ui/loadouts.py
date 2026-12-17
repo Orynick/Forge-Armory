@@ -72,6 +72,23 @@ try:
         )
         ok("« ◀ » (data-reculer) et « ▶ » (data-avancer) : <button> natifs, aucune classe fa-eq (règle 3)", reculer.count() == 2 and avancer.count() == 2 and natifs, f"reculer={reculer.count()} avancer={avancer.count()}")
         ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
+        # ---------- 380 px, TIROIR (revue B11-reste, décision d'Ory 16/12) : séparateur + « Équiper en jeu » passent à la ligne ENSEMBLE ----------
+        ctx2 = b.new_context(viewport={"width": 380, "height": 900})
+        q2 = ctx2.new_page()
+        q2.add_init_script(SOUCRICE)
+        q2.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=enregistrer")
+        q2.wait_for_function("window.__pret===true"); q2.wait_for_timeout(600)
+        q2.click('button[aria-label^="Loadouts"]')
+        q2.wait_for_selector("[data-tiroir-loadouts]", timeout=10000)
+        q2.wait_for_timeout(600)
+        q2.evaluate("window.scrollTo(0, 0)")
+        sep = q2.locator("[data-tiroir-loadouts] .fa-separateur")
+        eq = q2.locator("[data-tiroir-loadouts] [data-appliquer-en-jeu]")
+        ok("380 px (tiroir) : séparateur et « Équiper en jeu » présents sur les cartes", sep.count() >= 1 and eq.count() >= 1, f"sep={sep.count()} eq={eq.count()}")
+        memes_tops = all(abs(a.bounding_box()["y"] - b.bounding_box()["y"]) <= 2 for a, b in zip(sep.all(), eq.all()))
+        ok("380 px (tiroir, décision d'Ory 16/12) : sur chaque carte, le séparateur et « Équiper en jeu » ont le même top ±2 px (ils passent à la ligne ensemble)", sep.count() == eq.count() and memes_tops,
+           [(a.bounding_box()["y"], b.bounding_box()["y"]) for a, b in zip(sep.all(), eq.all())])
+        ctx2.close()
         b.close()
 except Exception:
     traceback.print_exc(); res.append(False)

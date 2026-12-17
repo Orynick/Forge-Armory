@@ -6,7 +6,7 @@
 body {
   margin: 0;
   background: #0d0f14;
-  color: #e8e6df;
+  color: var(--fa-texte);
 }
 
 /* FR : ⚠️ CHANGÉ (12/10/2026, v0.4.0) - largeur maximale 960 → 1032 px : QUATRE boutons de 56 px de haut (236 px de large chacun) + trois espaces de 12 px demandent 980 px, alors que 960 px n'en offraient que 912 : ils passaient sur DEUX lignes à toutes les largeurs, même à 1920 px. Demande de l'utilisateur : les 4 boutons sur la même ligne.
@@ -52,7 +52,7 @@ body {
   margin: 0.5rem 0 0;
   padding-left: 1.1rem;
   font-size: 0.85rem;
-  color: #b7b3a8;
+  color: var(--fa-texte-2);
 }
 
 /* FR : sous-liste des verbes, en retrait sous leur titre. Puce en tiret
@@ -268,7 +268,7 @@ summary > span {
 /* FR : ⚠️f AJOUT (14/11/2026, chantier draft-avertissement-cache-web) - bandeau « Builds conservés dans le cache du navigateur » (web uniquement) : mêmes couleurs que le bandeau « session expirée » (fond #2a2418, bordure or sombre #6b5a2a), titre or clair #e0c080, texte gris chaud. / EN: web-only "browser cache" banner, same palette as the session-expiry banner. */
 .avertissement-cache-web { background: #2a2418; border: 1px solid #6b5a2a; border-radius: 6px; padding: 0.6rem 0.7rem; margin: 0 0 0.6rem; }
 .avertissement-cache-web__titre { margin: 0 0 0.3rem; font-size: 0.9rem; color: #e0c080; font-weight: 600; }
-.avertissement-cache-web__texte { margin: 0 0 0.5rem; font-size: 0.8rem; color: #b7b3a8; line-height: 1.45; }
+.avertissement-cache-web__texte { margin: 0 0 0.5rem; font-size: 0.8rem; color: var(--fa-texte-2); line-height: 1.45; }
 .avertissement-cache-web__actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .avertissement-cache-web__coche { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: #9a968a; cursor: pointer; }
 

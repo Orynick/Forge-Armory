@@ -545,7 +545,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
           </p>
           <BoutonEquerre onClick={chargerManifests} disabled={!!etapeChargement}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). */}
             {etapeChargement && <span className="indicateur-chargement" />}
-            {etapeChargement ?? (telephone ? "Charger le Manifest (français, environ 100 Mo)" : "Charger le Manifest (FR + EN)")}
+            {etapeChargement ?? (telephone ? "Charger les données du jeu (français, environ 100 Mo)" : "Charger les données du jeu (FR + EN)")}   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-reste, décision d'Ory du 16/12) : « Charger le Manifest » → « Charger les données du jeu » (même vocabulaire que B2). Rien d'autre changé dans ce fichier. */}
           </BoutonEquerre>
           {erreurChargement && <p style={{ color: "#e08080" }}>⚠️ {erreurChargement}</p>}
         </>

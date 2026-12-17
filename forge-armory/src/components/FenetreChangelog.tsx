@@ -27,7 +27,7 @@ export default function FenetreChangelog({ onFermer }: Props) {
   useDialogueClavier(refBoite, onFermer);
   return (
     <div onClick={onFermer} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 60 }}>
-      <div ref={refBoite} role="dialog" aria-modal="true" aria-label="Changelog" data-changelog="" onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 10, padding: "1rem 1.2rem", width: "min(40rem, 92vw)", maxHeight: "80vh", overflowY: "auto", color: "#e8e6df" }}>
+      <div ref={refBoite} role="dialog" aria-modal="true" aria-label="Changelog" data-changelog="" onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 10, padding: "1rem 1.2rem", width: "min(40rem, 92vw)", maxHeight: "80vh", overflowY: "auto", color: "var(--fa-texte)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
           <h2 style={{ fontSize: "1rem", margin: 0 }}>Changelog</h2>
           <button type="button" data-fermer-changelog="" onClick={onFermer} aria-label="Fermer le Changelog" style={{ fontSize: "0.8rem", background: "none", border: "none", color: "#9a968a", cursor: "pointer", minWidth: "1.5rem", minHeight: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>   {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3) : cible 24 px. */}✕</button>
@@ -37,8 +37,8 @@ export default function FenetreChangelog({ onFermer }: Props) {
             if (b.type === "titre") return <h3 key={i} style={{ fontSize: "0.95rem", margin: "0.2rem 0 0.5rem" }}><TexteAvecGras texte={b.texte} /></h3>;
             if (b.type === "section") return <h4 key={i} style={{ fontSize: "0.85rem", margin: "0.8rem 0 0.3rem", color: "#e8c547" }}><TexteAvecGras texte={b.texte} /></h4>;
             if (b.type === "citation") return <p key={i} style={{ fontSize: "0.8rem", color: "#9a968a", borderLeft: "2px solid #3a3f4b", paddingLeft: "0.6rem", margin: "0.3rem 0" }}>{b.lignes.map((l, j) => (<span key={j}><TexteAvecGras texte={l} />{j < b.lignes.length - 1 ? " " : ""}</span>))}</p>;
-            if (b.type === "liste") return <ul key={i} style={{ fontSize: "0.8rem", color: "#b7b3a8", margin: "0.3rem 0 0.6rem", paddingLeft: "1.2rem" }}>{b.items.map((item, j) => (<li key={j} style={{ marginBottom: "0.25rem" }}><TexteAvecGras texte={item} /></li>))}</ul>;
-            return <p key={i} style={{ fontSize: "0.8rem", color: "#b7b3a8", margin: "0.3rem 0" }}><TexteAvecGras texte={b.texte} /></p>;
+            if (b.type === "liste") return <ul key={i} style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)", margin: "0.3rem 0 0.6rem", paddingLeft: "1.2rem" }}>{b.items.map((item, j) => (<li key={j} style={{ marginBottom: "0.25rem" }}><TexteAvecGras texte={item} /></li>))}</ul>;
+            return <p key={i} style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)", margin: "0.3rem 0" }}><TexteAvecGras texte={b.texte} /></p>;
           })}
         </div>
       </div>

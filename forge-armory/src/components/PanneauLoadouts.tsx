@@ -923,6 +923,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                 }}
               />
               {/* ⚠️ AJOUT (15/12/2026, lot B, B1.2) : séparateur avant l'action en jeu — en dernier. Il disparaît sous 340 px de large du tiroir (règle dans charte.css). / EN: separator before the in-game action, last. */}
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-reste, décision d'Ory du 16/12) : le séparateur et « Équiper en jeu » passent à la ligne ENSEMBLE (à 380 px, le séparateur restait seul en bout de ligne). Bouton, onClick et règle charte.css (masqué sous 377 px) inchangés. / EN: separator + equip button wrap together. */}
               <span className="fa-separateur" aria-hidden="true" />
               {membership && (
                 // FR : ⚠️ CHANGÉ - « Équiper en jeu » sur la carte devient l'ICÔNE charte seule
@@ -948,6 +949,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                   <span style={{ fontSize: "var(--fa-t-petit)", color: "#e8c547", lineHeight: 1 }}>Équiper en jeu</span>
                 </button>
               )}
+              </span>
             </div>
           </div>
         );

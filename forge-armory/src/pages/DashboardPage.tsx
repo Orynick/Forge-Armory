@@ -1097,19 +1097,19 @@ export default function DashboardPage() {
       {changelogOuvert && <FenetreChangelog onFermer={() => setChangelogOuvert(false)} />}
       {creditsOuverts && (
         <div onClick={() => setCreditsOuverts(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 60 }}>
-          <div ref={refCredits} role="dialog" aria-modal="true" aria-label="Crédits" data-credits="" onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 10, padding: "1rem 1.2rem", width: "min(34rem, 92vw)", maxHeight: "80vh", overflowY: "auto", color: "#e8e6df" }}>
+          <div ref={refCredits} role="dialog" aria-modal="true" aria-label="Crédits" data-credits="" onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 10, padding: "1rem 1.2rem", width: "min(34rem, 92vw)", maxHeight: "80vh", overflowY: "auto", color: "var(--fa-texte)" }}>
             <h2 style={{ fontSize: "1rem", marginTop: 0 }}>Crédits</h2>
-            <p style={{ fontSize: "0.8rem", color: "#b7b3a8" }}>
+            <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
               Forge Armory est un projet de fan, non affilié à Bungie. Destiny 2 est une marque de Bungie, Inc. Les noms de saisons, descriptions de sources et autres données du jeu appartiennent à Bungie.
             </p>
-            <p style={{ fontSize: "0.8rem", color: "#b7b3a8" }}>
+            <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
               <strong>Données de saisons et de sources</strong> :{" "}
               <a href="https://github.com/DestinyItemManager/d2-additional-info" target="_blank" rel="noreferrer" style={{ color: "#7aa2f7" }}>d2-additional-info</a>{" "}
               — Destiny Item Manager, <a href="https://github.com/DestinyItemManager/d2-additional-info/blob/master/LICENSE" target="_blank" rel="noreferrer" style={{ color: "#7aa2f7" }}>licence MIT</a>.
               Les tables de correspondance (saisons, sources de loot) en sont dérivées et régénérées par <code>data/rebuild-source-filters.ts</code>.
             </p>
             <p style={{ textAlign: "right", margin: 0 }}>
-              <button type="button" onClick={() => setCreditsOuverts(false)} style={{ fontSize: "0.8rem" }}>Fermer</button>
+              <BoutonEquerre type="button" onClick={() => setCreditsOuverts(false)}>Fermer</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-reste, règle 2) : bouton texte → BoutonEquerre standard (attributs conservés, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
             </p>
           </div>
         </div>
