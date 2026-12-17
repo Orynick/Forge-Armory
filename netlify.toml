@@ -14,6 +14,9 @@
   # Le dossier où se trouve le projet (package.json, vite.config.ts, etc.)
   base = "forge-armory"
 
+  # FR : ⚠️ AJOUT (15/12/2026, décision de l'utilisateur : « builder Netlify uniquement sur les tags », SPEC-NETLIFY-TAGS-2026-12-15) - garde `ignore` : Netlify évalue cette commande AVANT chaque build ; code 0 = le build a lieu, code non nul = build IGNORÉ (consommation quasi nulle, aucun échec dans la liste des deploys). RÈGLE : un build n'a lieu QUE si le commit poussé porte un TAG de version (refs/tags/vX.Y.Z — les releases GitHub taguent la tête de `main` au moment de la livraison). Les ~200 commits de travail par mois ne coûtent donc plus RIEN ; le déclenchement vient du workflow `deploy-netlify-release.yml` qui appelle le BUILD HOOK à la publication d'une release (le push du tag ne déclenche pas Netlify tout seul). Repli : si la vérification des tags échoue (réseau), le build a lieu (disponibilité d'abord). / EN: builds only run on version-tagged commits; releases trigger the build hook.
+  ignore = 'SHA=$(git rev-parse HEAD 2>/dev/null || echo ""); if [ -z "$SHA" ]; then exit 0; fi; if ! git ls-remote https://github.com/Orynick/Forge-Armory.git "refs/tags/v*" >/dev/null 2>&1; then echo "Vérification des tags impossible : le build continue (disponibilité d'abord)."; exit 0; fi; if git ls-remote https://github.com/Orynick/Forge-Armory.git "refs/tags/v*" | grep -q "$SHA"; then echo "Release (tag) sur $SHA : build Netlify."; exit 0; else echo "Commit $SHA non tagué : build SKIPPÉ (seuls les tags vX.Y.Z déploient — économie de crédits Netlify, décision du 15/12/2026)."; exit 1; fi'
+
   # La commande pour construire le site (génère le dossier dist/)
   command = "npm run build"
 

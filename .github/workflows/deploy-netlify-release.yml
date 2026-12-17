@@ -1,0 +1,18 @@
+# FR : ⚠️f AJOUT (15/12/2026, décision de l'utilisateur « builder Netlify uniquement sur les tags », SPEC-NETLIFY-TAGS-2026-12-15) - à la publication d'une release GitHub (le tag vX.Y.Z pointe sur la tête de `main`), on appelle le BUILD HOOK Netlify : c'est LUI qui déclenche le (seul) build de la version — le garde `ignore` du netlify.toml laisse passer car le commit est tagué. Sans le secret BUILD_HOOK_NETLIFY (à créer : build hook dans l'interface Netlify → Site settings → Build hooks, puis secret GitHub du même nom), l'étape s'annule proprement avec un message. / EN: on release publish, call the Netlify build hook — the single per-version build.
+name: Netlify (déploiement des versions)
+on:
+  release:
+    types: [published]
+jobs:
+  declencher:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Déclencher le build Netlify de la version (build hook)
+        run: |
+          if [ -z "${{ secrets.BUILD_HOOK_NETLIFY }}" ]; then
+            echo "BUILD_HOOK_NETLIFY absent : déploiement Netlify non déclenché."
+            echo "À régler une fois : (1) app.netlify.com → Site settings → Build hooks → créer un hook ; (2) GitHub → Settings → Secrets → BUILD_HOOK_NETLIFY = l'URL du hook."
+            exit 0
+          fi
+          curl -fsS -X POST -d '{}' "${{ secrets.BUILD_HOOK_NETLIFY }}"
+          echo "Build hook appelé : Netlify construit la version (le garde ignore du netlify.toml vérifie le tag)."

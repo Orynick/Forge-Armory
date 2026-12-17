@@ -761,6 +761,7 @@ téléphone** (détection `lib/appareil.ts`, démarrage `demarrage.ts`, bouton d
 navigateur (état OAuth introuvable = refus).
 
 **Reste** :
+- ✅ **Crédits Netlify (parade livrée le 15/12/2026, SPEC-NETLIFY-TAGS-2026-12-15, branche `draft-netlify-tags`)** : builds Netlify UNIQUEMENT sur les tags de version — garde `ignore` dans `netlify.toml` (SHA comparé aux `refs/tags/v*`, repli de disponibilité) + workflow `deploy-netlify-release.yml` qui appelle le build hook à la publication d'une release. Les ~200 commits de travail/mois ne coûtent plus rien ; 1 build (~2 min) par version. **Réglages une fois** : (1) build hook dans l'interface Netlify, (2) secret GitHub `BUILD_HOOK_NETLIFY`.
 - ⚠️ **Déploiement Netlify DIFFÉRÉ** : plus de crédits de build (cf. §26) —
   fusionner `draft-pwa` vers `main`, puis déployer à la recharge mensuelle ;
 - **Validation utilisateur** sur Android (`documentation/sources/A-TESTER-0.7.2.md`) :

@@ -21,6 +21,20 @@
 
 ---
 
+## 15/12/2026 — CHANTIER « Netlify tags » (SPEC-NETLIFY-TAGS-2026-12-15) : builder uniquement sur les tags de version
+
+**Demande de l'utilisateur** (15/12, point sur les crédits : ~200 commits sur `main` en décembre, chaque push coûtant un build ; le plan gratuit de 300 min/mois ne tient pas la cadence).
+
+**Le piège résolu** : le tag arrive APRÈS le push du commit — un garde seul (« ne construis que si taggé ») sauterait tous les pushes et aucune version ne se déployerait jamais. **Solution à deux étages** :
+1. **Garde `ignore`** dans `netlify.toml` — évaluée avant chaque build : SHA du commit comparé aux tags `refs/tags/v*` du dépôt (via `git ls-remote`, dépôt public, aucun jeton) ; commit non tagué = build IGNORÉ (consommation quasi nulle, aucun échec affiché) ; **repli** : si la vérification échoue, le build a lieu (disponibilité d'abord) ;
+2. **Workflow `deploy-netlify-release.yml`** — sur `release: published`, appelle le **build hook Netlify** (secret `BUILD_HOOK_NETLIFY`) : c'est lui qui déclenche le seul build de la version ; sans le secret, l'étape s'annule proprement avec la marche à suivre.
+
+**Réglages à faire une fois (interface)** : créer un build hook (Site settings → Build hooks) et le secret GitHub `BUILD_HOOK_NETLIFY`. En attendant ces réglages, le comportement est déjà économe (plus aucun build automatique de commit de travail).
+
+**Vérifié** : suite `netlify-tags.test.ts` **11/11** (garde, repli, contexte économes conservés, workflow release-only, hook, annulation propre, spec) ; tsc 0 ; batterie **79/79 suites (1555/1555)** ; build OK.
+
+---
+
 ## 13/12/2026 — CHANTIER : ergonomie lot A intégré sur `draft-ergonomie` (A0ter, A1 → A12), en recette — version provisoire `0.9.0-provisoire`
 
 **Contexte** : les sous-lots du lot A (spec `SPEC-ERGONOMIE-LOT-A-2026-12-12.md`, validée le 12/12/2026) ont été codés par Vibe et fusionnés un par un dans la branche d'intégration `draft-ergonomie` (A0 et A0bis étaient déjà sur `main`, PR #63 et #64). Cette entrée trace l'intégration ; l'entrée « LIVRAISON » viendra avec la PR finale `draft-ergonomie` → `main`, après la recette d'Ory (liste A-TESTER 0.9.0). Le détail de chaque sous-lot est dans la description de sa PR.
