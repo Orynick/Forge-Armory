@@ -748,7 +748,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                   />
                 ) : (
                   <span
-                    title={`Super : ${nom ?? "inconnu"} — pas d'icône dans le Manifest pour cette définition`}
+                    title={`Super : ${nom ?? "inconnu"} — pas d'icône dans les données du jeu pour cette définition`}
                     style={{ fontSize: "0.8rem", color: "#9a968a", cursor: "help", flexShrink: 0 }}
                   >
                     ★

@@ -564,7 +564,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
           <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
             {dbEn
               ? "Recherche bilingue active — tapez en français ou en anglais, l'affichage reste en français."
-              : "Manifest anglais non chargé — recherche en français uniquement pour l'instant."}
+              : "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant."}
           </p>
           <div style={{ display: "flex", gap: "0.75rem", margin: "0.5rem 0", flexWrap: "wrap" }}>
             <input
