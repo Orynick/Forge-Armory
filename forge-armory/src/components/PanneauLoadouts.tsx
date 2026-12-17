@@ -47,13 +47,13 @@ import { urlVisuel } from "../lib/visuelsForge";
 const TAILLE_ICONE_CARTE = 30;
 const styleIconeCarte = { display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: "pointer", lineHeight: 0, borderRadius: 6, opacity: 1 } as const;
 // ⚠️ CHANGÉ (15/12/2026, lot B, B1.2, option A) : chaque bouton de carte affiche SON NOM sous l'icône de 30 px (le même texte que `label`, sans les « ... »), en petit gris secondaire de la charte. / EN: each card button shows its NAME under the 30 px icon (same text as `label` without "..."), small secondary grey.
-function BoutonIconeCarte({ icone, label, title, onClick, disabled, donnees = {}, nomCouleur }: { icone: string; label: string; title?: string; onClick: () => void; disabled?: boolean; donnees?: Record<string, string>; nomCouleur?: string }) {
+function BoutonIconeCarte({ icone, label, title, onClick, disabled, donnees = {}, nomCouleur, taille = TAILLE_ICONE_CARTE }: { icone: string; label: string; title?: string; onClick: () => void; disabled?: boolean; donnees?: Record<string, string>; nomCouleur?: string; taille?: number }) {
   const attributs: Record<string, string> = {};
   for (const [k, v] of Object.entries(donnees)) attributs[`data-${k}`] = v;
   const nom = label.replace(/[.…\s]*\.\.\.$/, "").replace(/…$/, "").trim();
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={title ?? label} {...attributs} style={{ ...styleIconeCarte, flexDirection: "column", gap: "2px", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.45 : 1 , minHeight: "1.5rem"}}>
-      <img src={urlVisuel(icone)} alt="" width={TAILLE_ICONE_CARTE} height={TAILLE_ICONE_CARTE} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
+      <img src={urlVisuel(icone)} alt="" width={taille} height={taille} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
       <span style={{ fontSize: "var(--fa-t-petit)", color: nomCouleur ?? "var(--fa-texte-2)", lineHeight: 1 }}>{nom}</span>
     </button>
   );
@@ -438,6 +438,8 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
   }
 
   const enPage = mode === "page";
+  // ⚠️ AJOUT (17/12/2026, revue PR #106, décision d'Ory) : dans le TIROIR seulement, les icônes des boutons d'action de carte passent à 24 px (jamais sous 24 px) pour tenir sur une ligne à 360/380 px. / EN: drawer only, card action icons at 24 px.
+  const tailleIconeCarte = enPage ? TAILLE_ICONE_CARTE : 24;
   return (
     <>
       {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B9.4, décision d'Ory du 15/12/2026) - tiroir OUVERT :
@@ -457,7 +459,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       )}
     <div
       data-loadouts-page={enPage ? "" : undefined}
-      // ⚠️ AJOUT (15/12/2026, lot B, B1.2, revue #91) : marque le mode tiroir pour la règle charte.css (séparateur masqué sous 377 px UNIQUEMENT dans le tiroir). / EN: marks drawer mode for the charte.css rule (separator hidden below 377 px ONLY in the drawer).
+      // ⚠️ CHANGÉ (17/12/2026, revue PR #106) : l'attribut data-tiroir-loadouts ne sert PLUS à aucune règle CSS (la règle « séparateur masqué sous 377 px » est supprimée avec le séparateur des cartes) ; il est GARDÉ comme repère de mode tiroir pour les tests UI (repli.py : zIndex 900 + fermeture ; loadouts.py). / EN: no longer a CSS hook, kept as a drawer-mode marker for UI tests.
       data-tiroir-loadouts={!enPage ? "" : undefined}
       style={
         enPage
@@ -851,7 +853,27 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
               </div>
             )}
 
-            <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap" }}>
+            {/* ⚠️ CHANGÉ (17/12/2026, revue PR #106, décision d'Ory du 17/12) : PLUS de séparateur (la règle charte.css du tiroir est supprimée avec), « Équiper en jeu » EN PREMIER — ordre : Équiper en jeu, Charger, Voir, Modifier, Exporter, Supprimer ; gap 0.3rem → 0.1rem et icônes d'action à 24 px dans le tiroir : les 6 actions tiennent sur UNE ligne à 360/380 px (mesuré : 296 px nécessaires pour 302 px disponibles). Boutons inchangés par ailleurs. / EN: no separator, equip first, gap 0.1rem, 24 px icons in drawer, one line at 360/380 px. */}
+            <div style={{ display: "flex", gap: "0.1rem", flexWrap: "wrap" }}>
+              {membership && (
+                // FR : « Équiper en jeu » sur la carte : icône charte (`icones.appliquer-en-jeu`) + libellé doré sous l'icône. Bouton, onClick et attributs INCHANGÉS (décision d'Ory 17/12 : seule sa position change — premier). / EN: equip button unchanged, moved first.
+                <button
+                  type="button"
+                  onClick={() => gererEquiper(l)}
+                  disabled={equipementEnCours !== null}
+                  data-appliquer-en-jeu={l.id}
+                  aria-label={equipementEnCours === l.id ? "Équipement..." : "Équiper en jeu"}
+                  title={
+                    l.classeFigee
+                      ? `Équiper ce loadout en jeu sur votre ${l.classeFigee.charAt(0).toUpperCase()}${l.classeFigee.slice(1)} (action réelle)`
+                      : "Équiper ce loadout en jeu : vous choisirez le personnage (action réelle)"
+                  }
+                  style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "2px", padding: 0, border: 0, background: "transparent", cursor: equipementEnCours !== null ? "default" : "pointer", lineHeight: 0, borderRadius: 6, opacity: equipementEnCours !== null ? 0.45 : 1 , minHeight: "1.5rem"}}
+                >
+                  <img src={urlVisuel("icones.appliquer-en-jeu")} alt="" width={tailleIconeCarte} height={tailleIconeCarte} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
+                  <span style={{ fontSize: "var(--fa-t-petit)", color: "#e8c547", lineHeight: 1 }}>Équiper en jeu</span>
+                </button>
+              )}
               {/* FR : ⚠️ CORRIGÉ (24/08/2026) - un loadout FIGE les `GearPiece`
               avec leurs stats telles que calculées au moment de la sauvegarde.
               Après la correction du masterwork, recharger un ancien loadout
@@ -874,13 +896,14 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                   onChargerLoadout(rafraichirStats(structuredClone(l.build)));
                   onApresCharger?.();
                 }}
+                taille={tailleIconeCarte}
               />
               {/* FR : ⚠️ AJOUT (27/09/2026, v0.2.3) - fiche complète du build en
               lecture seule, demande de l'utilisateur. Placé juste après
               « Charger » pour être repéré tout de suite.
               EN: ⚠️ ADDED - read-only full build sheet, right after "Load". */}
               {/* ⚠️ CHANGÉ (01/12/2026, pack v20) : « Voir » en icône charte seule (`icones.voir`). */}
-              <BoutonIconeCarte icone="icones.voir" label="Voir" title="Voir tout le contenu de ce build en une fois" onClick={() => setFicheOuverte(l)} />
+              <BoutonIconeCarte icone="icones.voir" label="Voir" title="Voir tout le contenu de ce build en une fois" onClick={() => setFicheOuverte(l)} taille={tailleIconeCarte} />
               {/* FR : ⚠️ CHANGÉ (01/10/2026, v0.3.0) - « Icône », « Décrire » et « Renommer » sont
               REGROUPÉS sous un seul bouton qui ouvre une fenêtre (nom, description et icône), demande
               de l'utilisateur. Libellé COURT (« Modifier... » et non « Modifier description... »), par
@@ -898,13 +921,14 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
               {/* FR : ⚠️ CHANGÉ (01/12/2026, pack v20 + demande utilisateur) : « Modifier... » sur la carte passe en ICÔNE seule
               `icones.modifier` à 24 px (taille harmonisée avec toutes les icônes de la carte) ; `data-modifier-loadout` et le
               libellé accessible sont conservés. La plaque `actions.modifier` reste utilisée dans la fenêtre Détails des mods. */}
-              <BoutonIconeCarte icone="icones.modifier" label="Modifier..." title="Modifier le nom, la description et l'icône de ce build" onClick={() => setModif(l)} donnees={{ "modifier-loadout": l.id }} />
+              <BoutonIconeCarte icone="icones.modifier" label="Modifier..." title="Modifier le nom, la description et l'icône de ce build" onClick={() => setModif(l)} donnees={{ "modifier-loadout": l.id }} taille={tailleIconeCarte} />
               {/* ⚠️ CHANGÉ (01/12/2026, pack v20) : « Supprimer » en icône charte seule (`icones.supprimer`). */}
               <BoutonIconeCarte
                 icone="icones.exporter"
                 label="Exporter..."
                 title="Exporter ce build pour le partager : copie texte, image JPEG ou PNG, PDF ou fichier JSON"
                 onClick={() => setExportEn(l)}
+                taille={tailleIconeCarte}
               />
               <BoutonIconeCarte
                 icone="icones.supprimer"
@@ -921,35 +945,8 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                   });
                   if (ok) rafraichir(supprimerLoadout(l.id), "Supprimé.");
                 }}
+                taille={tailleIconeCarte}
               />
-              {/* ⚠️ AJOUT (15/12/2026, lot B, B1.2) : séparateur avant l'action en jeu — en dernier. Il disparaît sous 340 px de large du tiroir (règle dans charte.css). / EN: separator before the in-game action, last. */}
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-reste, décision d'Ory du 16/12) : le séparateur et « Équiper en jeu » passent à la ligne ENSEMBLE (à 380 px, le séparateur restait seul en bout de ligne). Bouton, onClick et règle charte.css (masqué sous 377 px) inchangés. / EN: separator + equip button wrap together. */}
-              <span className="fa-separateur" aria-hidden="true" />
-              {membership && (
-                // FR : ⚠️ CHANGÉ - « Équiper en jeu » sur la carte devient l'ICÔNE charte seule
-                // (`icones.appliquer-en-jeu`, même repère que les cartes d'inventaire, la rangée
-                // de cartes restant compacte) ; le libellé accessible est conservé.
-                // EN: the card's "Equip in game" becomes the charter icon alone; accessible label kept.
-                <button
-                  type="button"
-                  onClick={() => gererEquiper(l)}
-                  disabled={equipementEnCours !== null}
-                  data-appliquer-en-jeu={l.id}
-                  aria-label={equipementEnCours === l.id ? "Équipement..." : "Équiper en jeu"}
-                  title={
-                    l.classeFigee
-                      ? `Équiper ce loadout en jeu sur votre ${l.classeFigee.charAt(0).toUpperCase()}${l.classeFigee.slice(1)} (action réelle)`
-                      : "Équiper ce loadout en jeu : vous choisirez le personnage (action réelle)"
-                  }
-                  style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "2px", padding: 0, border: 0, background: "transparent", cursor: equipementEnCours !== null ? "default" : "pointer", lineHeight: 0, borderRadius: 6, opacity: equipementEnCours !== null ? 0.45 : 1 , minHeight: "1.5rem"}}   // ⚠️ CHANGÉ (15/12/2026, lot B, B1.2, option A) : nom sous l'icône. / EN: name under the icon.
-                >
-                  {/* ⚠️ CHANGÉ (01/12/2026) : 30 px comme toutes les icônes de la carte (TAILLE_ICONE_CARTE). */}
-                  <img src={urlVisuel("icones.appliquer-en-jeu")} alt="" width={TAILLE_ICONE_CARTE} height={TAILLE_ICONE_CARTE} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
-                  {/* ⚠️ AJOUT (15/12/2026, lot B, B1.2, option A) : « Équiper en jeu » en doré sous l'icône. / EN: gold name under the icon. */}
-                  <span style={{ fontSize: "var(--fa-t-petit)", color: "#e8c547", lineHeight: 1 }}>Équiper en jeu</span>
-                </button>
-              )}
-              </span>
             </div>
           </div>
         );

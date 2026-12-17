@@ -42,11 +42,11 @@ ok("Modale variante enjeu : fa-encart--enjeu", modaleEnjeu.includes("fa-encart--
 // --- B1.3 : plus aucun window.confirm( / window.alert( dans src/ (sauf DepartagerIconesAmbigues.tsx) ---
 // ⚠️ AJOUT (15/12/2026, lot B, B1.3) : analyse TypeScript (pas de regex sur le brut : les commentaires fausseraient), comme vouvoiement.test.ts.
 const ts = createRequire(import.meta.url)("typescript") as typeof import("typescript");
-function* fichiersSrc(dir: string): Generator<string> {
+function* fichiersSrc(dir: string, filtre: (nom: string) => boolean = (n) => /\.tsx?$/.test(n) && !n.endsWith(".d.ts")): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) yield* fichiersSrc(p);
-    else if (/\.tsx?$/.test(e.name) && !e.name.endsWith(".d.ts")) yield p;
+    if (e.isDirectory()) yield* fichiersSrc(p, filtre);
+    else if (filtre(e.name)) yield p;
   }
 }
 const INTERDITS = new Set(["window.confirm", "window.alert"]);
@@ -241,7 +241,11 @@ ok("B11-legendarium-compte : aucun #b7b3a8 / #7d7a70 en couleur de texte dans le
   const RE_LIGNE = /(?<!:)\/\/.*$/;
   const fautifsGlobal: string[] = [];
   const EXCEPTIONS = new Set(["src/lib/souhaits/export.ts"]);   // code d'export, critère 21 : couleurs du HTML exporté, pas de l'interface
-  for (const f of fichiersSrc(path.join(process.cwd(), "src"))) {
+  // ⚠️ CHANGÉ (17/12/2026, revue PR #106) : le contrôle global lit AUSSI les .css de src/ (filtre élargi), pas seulement .ts/.tsx. / EN: global check now reads .css too.
+  const tousFichiers = [...fichiersSrc(path.join(process.cwd(), "src"), (n) => (/\.tsx?$/.test(n) && !n.endsWith(".d.ts")) || /\.css$/.test(n))];
+  const fichiersCss = tousFichiers.filter((f) => f.endsWith(".css")).map((f) => path.relative(process.cwd(), f));
+  ok("B11-reste : le contrôle global a lu au moins 4 fichiers .css de src/ (nombre réel de .css dans src/)", fichiersCss.length >= 4, fichiersCss.join(", "));
+  for (const f of tousFichiers) {
     const rel = path.relative(process.cwd(), f);
     if (EXCEPTIONS.has(rel)) continue;
     const sansCommentaires = readFileSync(f, "utf-8").replace(RE_BLOC, "").split("\n").map((l) => l.replace(RE_LIGNE, ""));
@@ -252,7 +256,7 @@ ok("B11-legendarium-compte : aucun #b7b3a8 / #7d7a70 en couleur de texte dans le
       }
     });
   }
-  ok("B11-reste (FIN DU LOT B11) : aucune ligne `color` + #b7b3a8/#7d7a70 dans src/ (commentaires retirés ; exceptions : src/lib/souhaits/export.ts code d'export critère 21, charte.css .fa-eq:disabled)", fautifsGlobal.length === 0, fautifsGlobal.join(" | "));
+  ok("B11-reste (FIN DU LOT B11) : aucune ligne `color` + #b7b3a8/#7d7a70 dans tous les .ts/.tsx/.css de src/ (commentaires retirés ; exceptions : src/lib/souhaits/export.ts code d'export critère 21, charte.css .fa-eq:disabled)", fautifsGlobal.length === 0, fautifsGlobal.join(" | "));
 }
 
 // --- B11-reste : « Fermer » de la fenêtre Crédits (DashboardPage) et « ⬇ Exporter en JSON » (AvertissementCacheWeb) en BoutonEquerre ---

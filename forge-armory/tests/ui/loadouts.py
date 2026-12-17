@@ -3,6 +3,9 @@
 # « ✕ Réinitialiser » de la barre de recherche et du message « Aucun loadout » en BoutonEquerre compacte (fa-eq--compacte),
 # « 🔧 Réparer automatiquement » (pièce introuvable) en compacte, « ⬇ Exporter tout » (fa-eq) et le <label> « ⬆ Importer »
 # (fa-eq fa-eq--compacte) au même top ±2 px, et « ◀ »/« ▶ » (data-reculer/data-avancer) restés des <button> natifs SANS fa-eq (règle 3).
+# ⚠️ AJOUT (17/12/2026, revue PR #106, décision d'Ory 17/12) : cartes de load-out — plus de .fa-separateur, « Équiper en jeu » EN PREMIER
+# (ordre : Équiper en jeu, Charger, Voir, Modifier, Exporter, Supprimer), les 6 actions sur UNE ligne dans le tiroir à 380 px ET 360 px
+# et dans l'onglet, aucun bouton hors de la carte, chaque libellé sur une ligne. Remplace les contrôles B1.2/16-12 (séparateur + même top).
 # Aucun appel réseau réel (faux Bungie). Depuis la racine : python3 tests/ui/loadouts.py   (le test construit lui-même la page `parcours`)
 # EN: UI checks of the Load-outs tab (loadouts zone): seeded loadouts, compact bracket buttons aligned, ◀ ▶ stay native (rule 3).
 import glob, os, subprocess, sys, traceback
@@ -72,23 +75,45 @@ try:
         )
         ok("« ◀ » (data-reculer) et « ▶ » (data-avancer) : <button> natifs, aucune classe fa-eq (règle 3)", reculer.count() == 2 and avancer.count() == 2 and natifs, f"reculer={reculer.count()} avancer={avancer.count()}")
         ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
-        # ---------- 380 px, TIROIR (revue B11-reste, décision d'Ory 16/12) : séparateur + « Équiper en jeu » passent à la ligne ENSEMBLE ----------
-        ctx2 = b.new_context(viewport={"width": 380, "height": 900})
-        q2 = ctx2.new_page()
-        q2.add_init_script(SOUCRICE)
-        q2.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=enregistrer")
-        q2.wait_for_function("window.__pret===true"); q2.wait_for_timeout(600)
-        q2.click('button[aria-label^="Loadouts"]')
-        q2.wait_for_selector("[data-tiroir-loadouts]", timeout=10000)
-        q2.wait_for_timeout(600)
-        q2.evaluate("window.scrollTo(0, 0)")
-        sep = q2.locator("[data-tiroir-loadouts] .fa-separateur")
-        eq = q2.locator("[data-tiroir-loadouts] [data-appliquer-en-jeu]")
-        ok("380 px (tiroir) : séparateur et « Équiper en jeu » présents sur les cartes", sep.count() >= 1 and eq.count() >= 1, f"sep={sep.count()} eq={eq.count()}")
-        memes_tops = all(abs(a.bounding_box()["y"] - b.bounding_box()["y"]) <= 2 for a, b in zip(sep.all(), eq.all()))
-        ok("380 px (tiroir, décision d'Ory 16/12) : sur chaque carte, le séparateur et « Équiper en jeu » ont le même top ±2 px (ils passent à la ligne ensemble)", sep.count() == eq.count() and memes_tops,
-           [(a.bounding_box()["y"], b.bounding_box()["y"]) for a, b in zip(sep.all(), eq.all())])
-        ctx2.close()
+        # ---------- CARTES DE LOAD-OUT : décision d'Ory 17/12 (revue PR #106) — plus de séparateur, « Équiper en jeu » EN PREMIER, UNE SEULE LIGNE ----------
+        # (i) aucune .fa-separateur dans les cartes ; (ii) ordre visuel x croissant : Équiper en jeu, Charger, Voir, Modifier, Exporter, Supprimer ;
+        # (iii) dans le tiroir à 380 px ET 360 px, les 6 boutons ont le même top ±2 px ; (iv) aucun bouton ne dépasse le bord droit de la carte ;
+        # (v) chaque libellé tient sur une ligne (hauteur ≤ 1,3 × line-height). Contrôlés dans l'onglet 1 150 px ET le tiroir 380/360 px.
+        ORDRE = ['[data-appliquer-en-jeu]', 'button[aria-label="Charger"]', 'button[aria-label="Voir"]', 'button[aria-label="Modifier..."]', 'button[aria-label="Exporter..."]', 'button[aria-label="Supprimer"]']
+        def rapport(pg, scope):
+            return pg.evaluate("""([scope, ordre]) => {
+              const rows = [...document.querySelectorAll(scope + ' [data-appliquer-en-jeu]')].map(b => b.parentElement);
+              const parCarte = rows.map((row) => {
+                const btns = ordre.map((s) => row.querySelector(s)).filter(Boolean).map((b) => { const r = b.getBoundingClientRect(); return { cle: b.getAttribute('aria-label') || 'appliquer', x: +r.x.toFixed(1), right: +r.right.toFixed(1), top: +r.top.toFixed(1) }; });
+                const carteRight = row.parentElement.getBoundingClientRect().right;
+                const libs = [...row.querySelectorAll('button span')].map((s) => { const r = s.getBoundingClientRect(); return { t: s.textContent, h: +r.height.toFixed(1), lh: parseFloat(getComputedStyle(s).lineHeight) }; });
+                return { btns, carteRight: +carteRight.toFixed(1), libs };
+              });
+              return { nbSep: document.querySelectorAll(scope + ' .fa-separateur').length, parCarte };
+            }""", [scope, ORDRE])
+        def controles_carte(pg, scope, tag):
+            r = rapport(pg, scope)
+            ok(f"{tag} : (i) aucune .fa-separateur dans les cartes de load-out (décision d'Ory 17/12)", r["nbSep"] == 0, r["nbSep"])
+            for i, c in enumerate(r["parCarte"]):
+                xs = [b["x"] for b in c["btns"]]
+                ok(f"{tag} carte {i} : (ii) ordre visuel x croissant = Équiper en jeu, Charger, Voir, Modifier, Exporter, Supprimer (décision d'Ory 17/12)", len(xs) == 6 and all(xs[j] < xs[j + 1] for j in range(len(xs) - 1)), [(b["cle"], b["x"]) for b in c["btns"]])
+                tops = [b["top"] for b in c["btns"]]
+                ok(f"{tag} carte {i} : (iii) les 6 boutons ont le même top ±2 px (UNE seule ligne)", max(tops) - min(tops) <= 2, tops)
+                ok(f"{tag} carte {i} : (iv) aucun bouton ne dépasse le bord droit de la carte (carteRight={c['carteRight']})", all(b["right"] <= c["carteRight"] + 0.5 for b in c["btns"]), [(b["cle"], b["right"]) for b in c["btns"]])
+                ok(f"{tag} carte {i} : (v) chaque libellé tient sur une ligne (hauteur ≤ 1,3 × line-height)", all(l["h"] <= 1.3 * l["lh"] for l in c["libs"]), c["libs"])
+        controles_carte(q, "[data-liste-loadouts]", "onglet 1150 px")
+        for W in (380, 360):
+            ctx2 = b.new_context(viewport={"width": W, "height": 900})
+            q2 = ctx2.new_page()
+            q2.add_init_script(SOUCRICE)
+            q2.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=enregistrer")
+            q2.wait_for_function("window.__pret===true"); q2.wait_for_timeout(600)
+            q2.click('button[aria-label^="Loadouts"]')
+            q2.wait_for_selector("[data-tiroir-loadouts] [data-appliquer-en-jeu]", timeout=10000)
+            q2.wait_for_timeout(600)
+            q2.evaluate("window.scrollTo(0, 0)")
+            controles_carte(q2, "[data-tiroir-loadouts]", f"tiroir {W} px")
+            ctx2.close()
         b.close()
 except Exception:
     traceback.print_exc(); res.append(False)
