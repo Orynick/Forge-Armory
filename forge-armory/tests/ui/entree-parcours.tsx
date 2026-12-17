@@ -68,11 +68,11 @@ if (parcours === "equiper") {
   // ⚠️ AJOUT (17/12/2026, lot B, B12b) : `?parcours=perks` — le brouillon « Mon Build » porte l'arme w1 (même construction que entree-panneau-resultat.tsx) : la simulation faite dans la Forge active ALORS la pastille du panneau Résultat (Mon Build). / EN: perks — the draft carries w1 so the Forge simulation activates the Result panel pill.
   if (parcours === "perks") {
     const b = structuredClone(demoBuild);
-    b.armes[0] = { ...b.armes[0], itemHash: 5010, itemInstanceId: "w1", slot: "energie", perkHashes: [6901, 6912, 6921, 6931] };
+    b.armes[0] = { ...b.armes[0], itemHash: 5010, itemInstanceId: "w1", slot: "energie", perkHashes: [6901, 6912, 6921, 6931], perksParColonne: [{ socketIndex: 1, hash: 6901 }, { socketIndex: 2, hash: 6912 }, { socketIndex: 3, hash: 6921 }, { socketIndex: 4, hash: 6931 }] };   // ⚠️ CHANGÉ (17/12/2026, lot B, B12b) : `perksParColonne` ajoutée — sans elle, `appliquerSimulationPiece` rend la pièce telle quelle et la pastille ne s'active pas. / EN: perksParColonne added — without it the piece is returned unchanged and the pill never activates.
     localStorage.setItem(CLE_BROUILLON_MON_BUILD, JSON.stringify(b));
   }
   // ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : un seul ConfirmationProvider (le doublon venait d'une édition ; le provider interne suffisait). / EN: single ConfirmationProvider (the duplicate came from an edit; the inner one was enough).
   // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : MemoryRouter autour de DashboardPage (comme BrowserRouter/HashRouter dans main.tsx). / EN: MemoryRouter around DashboardPage (like BrowserRouter/HashRouter in main.tsx).
-  createRoot(document.getElementById("racine")!).render(<MemoryRouter><ConfirmationProvider><BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider></ConfirmationProvider></MemoryRouter>);
+  createRoot(document.getElementById("racine")!).render(<MemoryRouter><ConfirmationProvider><BlocsRepliablesProvider><DashboardPage /><SondeSims /></BlocsRepliablesProvider></ConfirmationProvider></MemoryRouter>);   // ⚠️ CHANGÉ (17/12/2026, lot B, B12b) : `<SondeSims />` ajouté — la sonde `window.__sims` sert aussi à l'appli complète (parcours perks). / EN: SondeSims added — the __sims probe also serves the full app.
 }
 w.__pret = true;
