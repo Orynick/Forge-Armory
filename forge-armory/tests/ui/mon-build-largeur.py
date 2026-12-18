@@ -1,0 +1,49 @@
+# FR : ⚠️ AJOUT (18/12/2026, lot B, finitions b3, recette) - TEST D'INTERFACE de la LARGEUR des lignes de Mon Build (page `panneau-resultat` = appli complète, panneau Résultat à droite) : à 1 050 px ET 1 400 px, pour chaque ligne d'arme/armure, aucune icône de la rangée de perks ne recoupe la colonne des boutons « Détails »/« Équiper » (right de l'icône <= left de la colonne) ; « Détails » et « Équiper » gardent la même largeur entre elles. Contexte : à 1 387 px, la rangée d'icônes débordait sous la colonne (minWidth 140px) avant le correctif (minWidth 112px + flexWrap). Aucun appel réseau réel. Depuis la racine : node tests/ui/build.mjs panneau-resultat && python3 tests/ui/mon-build-largeur.py
+# EN: ⚠️ ADDED (18/12/2026, lot B, finitions b3) - WIDTH UI test of Mon Build rows (full-app page, Result panel on the right): at 1050px AND 1400px, no perk icon overlaps the "Details"/"Equip" buttons column (icon right <= column left); "Details" and "Equip" keep equal widths. No real network call.
+import glob, os, subprocess, sys, traceback
+from playwright.sync_api import sync_playwright
+racine = os.getcwd()
+if subprocess.run(["node", "tests/ui/build.mjs", "panneau-resultat"], capture_output=True).returncode != 0: print("❌ construction impossible"); sys.exit(1)
+chrome = os.environ.get("CHROME_PATH") or next(iter(sorted(glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome")))), None)
+PAGE = "file://" + racine + "/tests/ui/_sortie/panneau-resultat.html"
+res = []
+def ok(nom, cond, detail=""):
+    res.append(bool(cond)); print(("✅" if cond else "❌"), nom, ("— " + str(detail)[:500]) if (detail and not cond) else "")
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=chrome, args=["--no-sandbox", "--disable-dev-shm-usage"]) if chrome else p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
+        for largeur in (1050, 1400):
+            q = b.new_context(viewport={"width": largeur, "height": 950}).new_page()
+            err = []
+            q.on("pageerror", lambda e: (err.append(str(e)), print("PAGEERROR:", str(e)[:200])))
+            q.goto(PAGE); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(900)
+            # panneau bien à droite à ces largeurs (seuil 1 000 px depuis les finitions)
+            pan = q.locator("[data-panneau-resultat]").bounding_box()
+            ok(f"{largeur} px : panneau Résultat en colonne de droite (x > 60% de {largeur})", pan is not None and pan["x"] > 0.6 * largeur, pan)
+            r = q.evaluate("""() => {
+              const lignes = [];
+              // chaque ligne de pièce = la colonne de boutons (div flex colonne AVEC minWidth) contenant « Détails » — filtre les autres boutons « Détails » de la page
+              const cols = [...document.querySelectorAll('button')].filter(b => b.textContent.trim() === 'Détails')
+                .map(b => b.parentElement).filter(c => c && c.style.flexDirection === 'column' && c.style.minWidth !== '');
+              for (const col of cols) {
+                const row = col.parentElement;
+                const rc = col.getBoundingClientRect();
+                // rangée d'icônes : le span flex de la ligne qui contient des <img>
+                const span = [...row.querySelectorAll('span')].find(s => s.style.display === 'flex' && s.querySelector('img'));
+                if (!span) { lignes.push({ col: rc.left, aucuneIcone: true }); continue; }
+                const imgs = [...span.querySelectorAll('img')].map(im => { const r = im.getBoundingClientRect(); return { right: r.right, left: r.left, w: r.width }; });
+                // largeurs des boutons Détails / Équiper de la colonne
+                const btns = [...col.querySelectorAll('button')].map(b => b.getBoundingClientRect().width);
+                lignes.push({ colLeft: rc.left, colW: rc.width, nbIcones: imgs.length, maxRight: imgs.length ? Math.max(...imgs.map(i => i.right)) : null, btnWidths: btns });
+              }
+              return lignes;
+            }""")
+            ok(f"{largeur} px : au moins 2 lignes de pièces avec colonne de boutons trouvées (armes + armures)", len(r) >= 2, r)
+            ok(f"{largeur} px : aucune icône de perks ne recoupe la colonne des boutons (right max <= left colonne, ±0.5 px)", all(l.get("maxRight") is None or l["maxRight"] <= l["colLeft"] + 0.5 for l in r), [(l.get("maxRight"), l.get("colLeft")) for l in r])
+            ok(f"{largeur} px : « Détails » et « Équiper » ont la même largeur (±1 px) dans chaque colonne", all(len(l["btnWidths"]) >= 2 and max(l["btnWidths"]) - min(l["btnWidths"]) <= 1 for l in r), [l["btnWidths"] for l in r])
+            ok(f"{largeur} px : aucune erreur JavaScript", not err, err[:3])
+            q.context.close()
+        b.close()
+except Exception:
+    traceback.print_exc(); res.append(False)
+print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

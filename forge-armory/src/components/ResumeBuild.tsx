@@ -478,7 +478,8 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               const championArmure = !estArme && piece.isExotic ? obtenirAntiChampionArmure(db, piece.itemHash) : undefined;
               if (perksArme.colonnes.length === 0 && !perksArme.origine && !champion && !championArmure) return null;
               return (
-                <span style={{ display: "flex", gap: "2px", alignItems: "center" }}>
+                // ⚠️ CHANGÉ (18/12/2026, lot B, finitions b3, recette) : flexWrap "wrap" + rowGap "2px" — filet de sécurité si une arme a plus d'icônes (avant : la rangée débordait sous la colonne des boutons à 1 387 px). / EN: CHANGED - wrap + row gap as a safety net (the row used to overflow under the buttons column).
+                <span style={{ display: "flex", flexWrap: "wrap", gap: "2px", rowGap: "2px", alignItems: "center" }}>
                   {perksArme.colonnes.map((src, i) => (
                     <img key={i} src={src} alt="" width={16} height={16} style={{ borderRadius: 3 }} />
                   ))}
@@ -512,7 +513,8 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           (demande explicite), colonne dédiée à droite pour un alignement
           propre entre les deux boutons (même largeur minimale). */}
           {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : ordre « Détails », séparateur, puis « Équiper » en bouton doré à équerres (action en jeu, à part). / EN: order Details, separator, then gold corner "Equip". */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "3px", alignItems: "stretch", flexShrink: 0, minWidth: "140px" }}>
+          {/* ⚠️ CHANGÉ (18/12/2026, lot B, finitions b3, recette) : minWidth "140px" → "112px" — les .fa-eq sont compacts depuis #113 (« ◆ Équipement... » mesuré à 108 px) ; l'ancienne valeur faisait déborder la rangée d'icônes de perks sous cette colonne (constat à 1 387 px : 119 px restants pour ~140 px d'icônes). Vaut pour armes ET armures (même composant). / EN: CHANGED - minWidth 140px → 112px (compact .fa-eq since #113); the old value let the perk-icon row overflow under this column. Applies to weapons AND armor (same component). */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "3px", alignItems: "stretch", flexShrink: 0, minWidth: "112px" }}>
             {piece.itemInstanceId && (
               <BoutonEquerre onClick={() => setDetailsOuverts((v) => !v)}>
                 Détails
