@@ -32,6 +32,9 @@ function App() {
   const [etapesPassees, setEtapesPassees] = useState<string[]>(etatInitial === "chargement" ? ["Vérification des données du jeu…"] : []);
   const [inv, setInv] = useState<EtatInventaire>(connecte ? invInitial : "attente");
   const [simulations, setSimulations] = useState(etatInitial === "simulations" ? 2 : 0);
+  // ⚠️ AJOUT (18/12/2026, lot B, finitions) : erreur de lecture du compte pilotable (paramètre `erreur` ou maj) — pour tester le bouton d'action « Réessayer » de FA-RES-01. / EN: drivable account-read error.
+  const [erreurTest, setErreurTest] = useState<string | null>(sp.get("erreur"));
+  const majErreur = (v: unknown) => setErreurTest(v as string | null);
   const clics = (window as unknown as { __clics: string[] }).__clics;
   const partage: InventairePartage = {
     etat: inv,
@@ -48,6 +51,7 @@ function App() {
       if ("etapesPassees" in p) setEtapesPassees(p.etapesPassees as string[]);
       if ("inv" in p) setInv(p.inv as EtatInventaire);
       if ("simulations" in p) setSimulations(p.simulations as number);
+      if ("erreurTest" in p) majErreur(p.erreurTest);
     },
   };
   return (
@@ -57,7 +61,7 @@ function App() {
           connecte={connecte}
           nomBungie="Test#1234"
           enCours={false}
-          erreurTest={null}
+          erreurTest={erreurTest}
           etatManifest={etatManifest}
           etapesPassees={etapesPassees}
           onLancerConnexion={() => clics.push("connexion")}

@@ -74,7 +74,19 @@ try:
         barre(q).locator('[data-voir-simulations-barre]').click()
         ok("SIMULATIONS : « Voir » appelle voirSimulations()", clics(q) == ["voir-simulations"], clics(q))
         q.context.close()
-        # ---------- 8. retour à la ligne à 800 px ----------
+        # ---------- 8. erreur de lecture du compte : FA-RES-01 + bouton d'action « Réessayer » (finitions 18/12, défaut B7) ----------
+        # ⚠️ AJOUT (18/12/2026, lot B, finitions) : coupure réseau (fetch en échec) sur le chemin du compte → FA-RES-01 (et PAS FA-APP-00) avec le bouton « Réessayer » du catalogue ; le clic relance la même lecture que « Actualiser ». / EN: network cut on the account path → FA-RES-01 with the "Réessayer" action button; click re-runs the same read as "Actualiser".
+        q, err = ouvrir("?etat=pret&inv=pret")
+        q.evaluate("window.__barre.maj({ erreurTest: 'Failed to fetch' })"); q.wait_for_timeout(300)
+        barre(q).locator('[data-detail-barre]').click(); q.wait_for_timeout(300)
+        msg = q.locator('#detail-barre-pret [data-code-defaut="FA-RES-01"]')
+        ok("ERREUR COMPTE : le détail affiche FA-RES-01 « Pas de connexion Internet. » (pas FA-APP-00) avec « Détail technique » = Failed to fetch", msg.count() == 1 and "Pas de connexion Internet." in msg.inner_text() and "Failed to fetch" in (q.locator('#detail-barre-pret [data-detail-technique]').text_content() or ""), q.locator("#detail-barre-pret").inner_text()[:300] if q.locator("#detail-barre-pret").count() else "détail fermé")   # ⚠️ CHANGÉ (18/12/2026, finitions) : <details> fermée → inner_text vide, on lit text_content. / EN: closed <details> → inner_text empty, read text_content.
+        btn = msg.locator("button.fa-eq", has_text="Réessayer")
+        ok("ERREUR COMPTE : le bouton d'action « Réessayer » (BoutonEquerre) est affiché dans le message FA-RES-01", btn.count() == 1, msg.inner_text()[:200])
+        btn.click(); q.wait_for_timeout(300)
+        ok("ERREUR COMPTE : « Réessayer » relance la même lecture que « Actualiser » (onActualiser)", "actualiser" in clics(q), clics(q))
+        q.context.close()
+        # ---------- 9. retour à la ligne à 800 px ----------
         q, err = ouvrir("?etat=pret&inv=pret", largeur=800)
         q.wait_for_timeout(400)
         ok("800 px : la barre passe à la ligne (flexWrap) sans défilement horizontal", q.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), q.evaluate("document.documentElement.scrollWidth"))
