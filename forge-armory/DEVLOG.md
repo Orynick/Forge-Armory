@@ -1,5 +1,14 @@
 # DEVLOG — Forge Armory
 
+## 18/12/2026 — ERGONOMIE LOT B, FINITIONS b3 (correctif de recette après #114) — branche `draft-ergo-finitions-b3` vers `draft-ergonomie`
+
+Constat (recette, préversion, 1 387 px, panneau Résultat à droite) : dans Mon Build, colonne « Armes », la rangée d'icônes de perks déborde sous la colonne des boutons « Détails »/« Équiper » (colonne boutons `minWidth: "140px"` réglée du temps des boutons non compacts ; il restait 119 px pour ~140 px d'icônes ; le `<span>` des icônes était en flex sans retour à la ligne).
+- **1 seul fichier de code** : `src/components/ResumeBuild.tsx` — (1) colonne des boutons `minWidth: "140px"` → `"112px"` (armes ET armures, même composant ; « ◆ Équipement... » mesuré à 108 px avec les .fa-eq compacts de #113) ; (2) rangée d'icônes : `flexWrap: "wrap"` + `rowGap: "2px"` (filet de sécurité). Commentaires ⚠️ CHANGÉ (18/12/2026, lot B, finitions b3, recette) FR/EN sur les deux lignes. Rien d'autre touché.
+- **Test** : nouveau `tests/ui/mon-build-largeur.py` (page appli complète `panneau-resultat`, panneau à droite) ajouté à PORTE-RELEASE.txt — à 1 050 px ET 1 400 px : aucune icône de la rangée de perks ne recoupe la colonne des boutons (right icône <= left colonne), « Détails »/« Équiper » de même largeur (±1 px), colonne = 112 px (±1) → 12/12.
+- **Vérifications** : `npx tsc -b` 0 erreur ; `npm run test:logique` **86/86 suites, 1759/1759 contrôles** ; `npm run build` OK ; porte `PORTE-RELEASE.txt` en local **39/45 séries, 951/951 contrôles** (6 suites en échec = modules Python numpy/PIL/cv2 absents du bac uniquement ; `mon-build-largeur` 12/12) ; diff = ResumeBuild.tsx + tests (mon-build-largeur.py, PORTE-RELEASE.txt) + ce DEVLOG. Captures avant/après (Mon Build à 1 050 px) sur `vibe/finitions-b3-captures`, en commentaire de la PR. CI sur la PR.
+
+---
+
 ## 18/12/2026 — ERGONOMIE LOT B, FINITIONS b2 (correctif après PR #113, recette du 18/12 sur la préversion) — branche `draft-ergo-finitions-b2` vers `draft-ergonomie`
 
 Recette : coupure réseau simulée puis « Actualiser » dans la barre « Prêt » — le FA-RES-01 de la ligne **Inventaire** du détail n'avait aucun bouton d'action (seul « Actualiser l'inventaire » était branché, BarrePret.tsx l.207).
