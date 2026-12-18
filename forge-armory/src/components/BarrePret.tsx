@@ -203,8 +203,8 @@ export default function BarrePret(props: PropsBarrePret): ReactElement {
             <th scope="row" style={{ textAlign: "left", padding: "0.25rem 1rem 0.25rem 0", fontWeight: 600, verticalAlign: "top" }}>Inventaire</th>
             <td style={{ verticalAlign: "top" }}>
               {partage ? pastilleInventaire(partage.etat, partage.chargeA) : <PastilleEtat etat="attente">Inventaire en attente</PastilleEtat>}
-              {/* FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : erreur brute de l'inventaire partagé → <MessageDefaut> (contexte inventaire), action « Actualiser l'inventaire » → partage.charger(). / EN: raw shared-inventory error → <MessageDefaut> (inventaire context), action "Actualiser l'inventaire" → partage.charger(). */}
-              {partage?.etat === "erreur" && partage.erreur != null && (() => { const d = interpreterErreur(partage.erreur, "inventaire"); return <MessageDefaut code={d.code} detail={d.detail} valeurs={d.valeurs} actions={{ "Actualiser l'inventaire": () => { void partage.charger(); } }} />; })()}
+              {/* FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : erreur brute de l'inventaire partagé → <MessageDefaut> (contexte inventaire), action « Actualiser l'inventaire » → partage.charger(). ⚠️ CHANGÉ (18/12/2026, lot B, finitions b2, recette) : « Réessayer » (action du catalogue pour FA-RES-01/RES-03/RES-04/RES-05/INV-02…) est aussi branchée → partage.charger() — sinon le FA-RES-01 de la ligne Inventaire n'avait aucun bouton d'action. / EN: raw shared-inventory error → <MessageDefaut> (inventaire context), action "Actualiser l'inventaire" → partage.charger(). CHANGED (18/12/2026, finitions b2): "Réessayer" (catalogue action) also wired → partage.charger(). */}
+              {partage?.etat === "erreur" && partage.erreur != null && (() => { const d = interpreterErreur(partage.erreur, "inventaire"); return <MessageDefaut code={d.code} detail={d.detail} valeurs={d.valeurs} actions={{ "Actualiser l'inventaire": () => { void partage.charger(); }, "Réessayer": () => { void partage.charger(); } }} />; })()}
             </td>
           </tr>
           <tr>

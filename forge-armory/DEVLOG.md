@@ -1,5 +1,14 @@
 # DEVLOG — Forge Armory
 
+## 18/12/2026 — ERGONOMIE LOT B, FINITIONS b2 (correctif après PR #113, recette du 18/12 sur la préversion) — branche `draft-ergo-finitions-b2` vers `draft-ergonomie`
+
+Recette : coupure réseau simulée puis « Actualiser » dans la barre « Prêt » — le FA-RES-01 de la ligne **Inventaire** du détail n'avait aucun bouton d'action (seul « Actualiser l'inventaire » était branché, BarrePret.tsx l.207).
+- **Correctif (1 seul fichier de code)** : `src/components/BarrePret.tsx` l.207 — `"Réessayer": () => { void partage.charger(); }` ajouté dans `actions` de la ligne Inventaire (à côté de « Actualiser l'inventaire »), commentaire ⚠️ CHANGÉ (18/12/2026, lot B, finitions b2, recette). Rien d'autre touché (pas les autres `<MessageDefaut>`, pas la charte, pas la version, pas netlify.toml).
+- **Test** : `entree-barre-pret.tsx` — erreur de l'inventaire pilotable (`maj({ errInv: "Failed to fetch" })` → TypeError) ; `barre-pret.py` +3 contrôles : inventaire en erreur réseau → FA-RES-01 avec bouton « Réessayer » (`button.fa-eq`), clic → `partage.charger()` appelé. `barre-pret` : 30/30.
+- **Vérifications** : `npx tsc -b` 0 erreur ; `npm run test:logique` **86/86 suites, 1759/1759 contrôles** ; `npm run build` OK ; porte `PORTE-RELEASE.txt` en local (barre-pret vert) ; diff = BarrePret.tsx + tests (barre-pret.py, entree-barre-pret.tsx) + ce DEVLOG. CI sur la PR.
+
+---
+
 ## 18/12/2026 — ERGONOMIE LOT B, FINITIONS issues de la recette (décisions d'Ory du 18/12/2026) — branche `draft-ergo-finitions-b` vers `draft-ergonomie`
 
 Uniquement de l'apparence + le seuil du point 5 + les 2 défauts B7 (points 8/9). Aucun changement de comportement, aucun code d'export, aucune clé renommée, aucun appel Bungie, `netlify.toml` et version untouched.
