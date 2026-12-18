@@ -4,6 +4,8 @@
 # A0bis (12/12/2026) : liste complète visée ; chaque script remis à niveau y reste.
 # Décision d'Ory du 12/12/2026 (option A, spec ergonomie lot A, A0.4 bis).
 badge-verbe-simule
+# ⚠️ AJOUT (18/12/2026, lot B, finitions) : sélecteur d'artefact — icônes des perks au-dessus du nom, centrées, 20x20, texte centré dans les 4 grilles. / EN: artifact selector — perk icons above the name, centered, 20x20, centered text in all 4 grids.
+artefact
 # ⚠️ AJOUT (15/12/2026, lot B, B4.4) : barre « Prêt » (nouveau composant BarrePret + états + détail + annulation). / EN: "Ready" bar.
 barre-pret
 connexion-boutons

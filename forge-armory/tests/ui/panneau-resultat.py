@@ -2,7 +2,9 @@
 # (page `panneau-resultat`, vraie appli + charte) : le score du panneau est identique au
 # score attendu (evaluerBuild) pour 3 contextes ; la bascule « Effets du build » survit à un
 # rechargement ; à 1 150 px le panneau est à droite et reste visible après défilement ; à
-# 1 000 px la barre du bas est visible (pas le panneau de droite), « Détail » déplie puis
+# 990 px la barre du bas est visible (pas le panneau de droite), « Détail » déplie puis
+# ⚠️ CHANGÉ (18/12/2026, lot B, finitions) : seuil 1 100 → 1 000 px ; à 1 050 px le panneau est
+# sur le côté sans défilement horizontal, à 990 px la barre du bas est là.
 # Échap referme ; un clic sur un pilier amène sa PilierCarte à l'écran ; la vue « Effets du
 # build » rend le MÊME contenu que la carte du pilier 4 ; un seul data-pastille-simulation et
 # un seul data-emplacements-vides dans la page. Aucun appel réseau réel.
@@ -37,6 +39,12 @@ try:
             affiché = panneau(q).locator(".score-global").inner_text().strip()
             ok(f"score du panneau == resultat.scoreGlobal pour le contexte « {contexte} » ({attendu})", affiché == f"{attendu}/100", f"panneau={affiché} attendu={attendu}/100")
         ok("1 erreurs de page", not err, err[:2])
+        # ---------- 1b. choix actif en cyan (finitions 18/12) : onglet aria-selected=true en #8ff3ff, l'autre non ----------
+        # ⚠️ AJOUT (18/12/2026, lot B, finitions, décision d'Ory) : .fa-eq[aria-selected="true"] s'affiche comme au survol (texte #8ff3ff). / EN: active tab shown cyan.
+        q.wait_for_selector('[data-vue-panneau="score"][aria-selected="true"]', timeout=15000)
+        coul_actif = q.locator('[data-vue-panneau="score"]').evaluate("e => getComputedStyle(e).color")
+        coul_inactif = q.locator('[data-vue-panneau="effets"]').evaluate("e => getComputedStyle(e).color")
+        ok("panneau latéral : l'onglet actif « Score » (aria-selected=true) est cyan #8ff3ff, l'autre non", coul_actif == "rgb(143, 243, 255)" and coul_inactif != "rgb(143, 243, 255)", f"actif={coul_actif} inactif={coul_inactif}")
         # ---------- 2. bascule « Effets du build » retenue après rechargement ----------
         q.locator('[data-vue-panneau="effets"]').click()
         q.wait_for_selector('[data-vue-panneau="effets"][aria-selected="true"]', timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attente d'état (aria-selected=true) au lieu de 200 ms. / EN: state wait instead of 200 ms.
@@ -109,31 +117,44 @@ try:
         ok("écart == score simulé − score réel affichés (panneau = simulé, comparaison réel→simulé)", panneau(q).locator(".score-global").inner_text().strip() == f"{simule}/100" and simule - reel == delta, f"panneau={panneau(q).locator('.score-global').inner_text().strip()} reel={reel} simule={simule} delta={delta}")
         ok("un seul data-pastille-simulation et un seul data-emplacements-vides dans la page", q.locator("[data-pastille-simulation]").count() == 1 and q.locator("[data-emplacements-vides]").count() == 1, f"pastille={q.locator('[data-pastille-simulation]').count()} vides={q.locator('[data-emplacements-vides]').count()}")
         q.context.close()
-        # ---------- 6. à 1 000 px : barre du bas, Détail déplie, Échap referme ----------
-        q, err = ouvrir(1000)
+        # ---------- 6. à 990 px : barre du bas, Détail déplie, Échap referme ----------
+        # ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : seuil du panneau 1 100 → 1 000 px (LARGEUR_PANNEAU) : la barre du bas n'apparaît plus qu'EN DESSOUS de 1 000 px → 1 000 devient 990. / EN: panel threshold 1100 → 1000: bottom bar only below 1000 → 1000 becomes 990.
+        q, err = ouvrir(990)
         # ⚠️ CHANGÉ (16/12/2026, lot B, B8.4, revue #98) : attendre que le Manifest factice soit
         # chargé (le score de la barre n'est le bon qu'après) — sinon lecture trop tôt.
         # EN: wait for the fake Manifest to be loaded (the bar's score is only right after).
         q.wait_for_function("document.querySelector('[data-score-barre]') && document.querySelector('[data-score-barre]').textContent.trim() === window.__attendu('neutre') + '/100'", timeout=15000)
-        ok("1 000 px : la barre du bas est visible et le panneau de droite (encart sticky) ne l'est pas", q.locator("[data-barre-basse]").is_visible() and q.locator("[data-panneau-resultat].fa-encart").count() == 0)
-        ok("1 000 px : filet du haut de la barre = rgb(217 221 226 / .18) (revue #98, plus de var(--fa-filet) inexistante)", q.locator("[data-barre-basse]").evaluate("e => getComputedStyle(e).borderTopColor") == "rgba(217, 221, 226, 0.18)", q.locator("[data-barre-basse]").evaluate("e => getComputedStyle(e).borderTopColor"))
-        ok("1 000 px : la barre du bas a son bouton ⓘ (repliée)", q.locator("[data-barre-basse] [data-info-score]").count() == 1)
+        ok("990 px : la barre du bas est visible et le panneau de droite (encart sticky) ne l'est pas", q.locator("[data-barre-basse]").is_visible() and q.locator("[data-panneau-resultat].fa-encart").count() == 0)
+        ok("990 px : filet du haut de la barre = rgb(217 221 226 / .18) (revue #98, plus de var(--fa-filet) inexistante)", q.locator("[data-barre-basse]").evaluate("e => getComputedStyle(e).borderTopColor") == "rgba(217, 221, 226, 0.18)", q.locator("[data-barre-basse]").evaluate("e => getComputedStyle(e).borderTopColor"))
+        ok("990 px : la barre du bas a son bouton ⓘ (repliée)", q.locator("[data-barre-basse] [data-info-score]").count() == 1)
         q.locator("[data-barre-basse] [data-info-score]").click()
         q.wait_for_selector('[role="dialog"]', timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attente d'état (pop-up ouverte) au lieu de 300 ms. / EN: state wait instead of 300 ms.
-        ok("1 000 px : clic ⓘ de la barre ouvre la pop-up « Ce que mesure ce score » (Modale 1100 > barre 800)", q.locator("[role=\"dialog\"]").count() == 1 and "ce que mesure ce score" in q.locator("[role=\"dialog\"]").inner_text().lower())
+        ok("990 px : clic ⓘ de la barre ouvre la pop-up « Ce que mesure ce score » (Modale 1100 > barre 800)", q.locator("[role=\"dialog\"]").count() == 1 and "ce que mesure ce score" in q.locator("[role=\"dialog\"]").inner_text().lower())
         q.keyboard.press("Escape")
         q.wait_for_function("document.querySelectorAll('[role=\"dialog\"]').length === 0", timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend la fermeture réelle. / EN: waits for the real close.
-        ok("1 000 px : Échap referme la pop-up", q.locator("[role=\"dialog\"]").count() == 0)
+        ok("990 px : Échap referme la pop-up", q.locator("[role=\"dialog\"]").count() == 0)
         barre_txt = q.locator("[data-barre-basse]").inner_text()
         attendu = q.evaluate("window.__attendu('neutre')")
-        ok(f"1 000 px : la barre affiche le score ({attendu}/100) et le remplissage", f"{attendu}/100" in barre_txt and "Build rempli à" in barre_txt, barre_txt[:120])
+        ok(f"990 px : la barre affiche le score ({attendu}/100) et le remplissage", f"{attendu}/100" in barre_txt and "Build rempli à" in barre_txt, barre_txt[:120])
         q.locator("[data-detail-panneau]").click()
         q.wait_for_function("() => document.querySelector('[data-detail-panneau]')?.getAttribute('aria-expanded') === 'true' && document.querySelectorAll('[data-panneau-deplie]').length === 1", timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend l'état déplié réel au lieu de 300 ms. / EN: waits for the real expanded state instead of 300 ms.
-        ok("1 000 px : « Détail » déplie le panneau (aria-expanded=true, contenu déplié)", q.locator("[data-detail-panneau]").get_attribute("aria-expanded") == "true" and q.locator("[data-panneau-deplie]").count() == 1 and q.locator('[data-panneau-deplie] [role="tablist"]').count() == 1)
+        ok("990 px : « Détail » déplie le panneau (aria-expanded=true, contenu déplié)", q.locator("[data-detail-panneau]").get_attribute("aria-expanded") == "true" and q.locator("[data-panneau-deplie]").count() == 1 and q.locator('[data-panneau-deplie] [role="tablist"]').count() == 1)
+        # ⚠️ AJOUT (18/12/2026, lot B, finitions) : dans le détail de la barre, l'onglet actif est cyan, l'autre non. / EN: in the bar's detail, the active tab is cyan, the other not.
+        coul_actif_b = q.locator('[data-panneau-deplie] [data-vue-panneau="score"]').evaluate("e => getComputedStyle(e).color")
+        coul_inactif_b = q.locator('[data-panneau-deplie] [data-vue-panneau="effets"]').evaluate("e => getComputedStyle(e).color")
+        ok("990 px : dans le détail de la barre, l'onglet actif « Score » est cyan #8ff3ff, « Effets du build » non", coul_actif_b == "rgb(143, 243, 255)" and coul_inactif_b != "rgb(143, 243, 255)", f"actif={coul_actif_b} inactif={coul_inactif_b}")
         q.keyboard.press("Escape")
         q.wait_for_function("() => document.querySelector('[data-detail-panneau]')?.getAttribute('aria-expanded') === 'false' && document.querySelectorAll('[data-panneau-deplie]').length === 0", timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend la fermeture réelle. / EN: waits for the real close.
-        ok("1 000 px : Échap referme le détail", q.locator("[data-detail-panneau]").get_attribute("aria-expanded") == "false" and q.locator("[data-panneau-deplie]").count() == 0)
-        ok("1 000 px : la page garde un espace sous la barre (dernier élément = espaceur de hauteur > 0)", q.evaluate("() => { const e = document.querySelector('[aria-hidden=\"true\"][style*=\"height\"]'); return e ? parseFloat(e.style.height) : -1; }") > 0)
+        ok("990 px : Échap referme le détail", q.locator("[data-detail-panneau]").get_attribute("aria-expanded") == "false" and q.locator("[data-panneau-deplie]").count() == 0)
+        ok("990 px : la page garde un espace sous la barre (dernier élément = espaceur de hauteur > 0)", q.evaluate("() => { const e = document.querySelector('[aria-hidden=\"true\"][style*=\"height\"]'); return e ? parseFloat(e.style.height) : -1; }") > 0)
+        q.context.close()
+        # ---------- 7. à 1 050 px : panneau SUR LE CÔTÉ (seuil 1 000), pas de barre du bas, pas de défilement horizontal ----------
+        # ⚠️ AJOUT (18/12/2026, lot B, finitions, décision d'Ory) : LARGEUR_PANNEAU = 1 000 → à 1 050 px le panneau est en colonne de droite. / EN: at 1050px the panel is in the right column.
+        q, err = ouvrir(1050)
+        q.wait_for_function("() => { const e = document.querySelector('[data-panneau-resultat] .score-global'); return e && e.textContent.trim() === window.__attendu('neutre') + '/100'; }", timeout=15000)
+        box1050 = panneau(q).bounding_box()
+        ok("1 050 px : panneau visible dans la colonne de droite (x > 60% de 1050), barre du bas absente", box1050 is not None and box1050["x"] > 0.6 * 1050 and q.locator("[data-barre-basse]").count() == 0, box1050)
+        ok("1 050 px : aucune barre de défilement horizontale (scrollWidth <= innerWidth)", q.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), q.evaluate("({sw: document.documentElement.scrollWidth, iw: window.innerWidth})"))
         q.context.close()
         print(f"\n{sum(res)}/{len(res)} contrôles réussis")
         sys.exit(0 if all(res) else 1)

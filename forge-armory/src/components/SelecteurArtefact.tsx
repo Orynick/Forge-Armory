@@ -539,14 +539,14 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                     }}
                   >
                     <div style={{ color: "#9a968a", fontSize: "0.75rem" }}>{"◆".repeat(plafond)}</div>
-                    {/* FR : ⚠️ AJOUT (05/10/2026) - icône du perk placé dans l'emplacement (14 px, DANS la ligne du nom : la hauteur de l'emplacement ne change pas). / EN: ⚠️ ADDED - icon of the perk in the slot, inline so the slot height does not change. */}
+                    {/* FR : ⚠️ CHANGÉ (05/10/2026 ; 18/12/2026, lot B, finitions, décision d'Ory) - icône du perk placé AU-DESSUS du nom, centrée, 20×20 px (avant : 14 px dans la ligne du nom). La ligne des losanges ◆ ne change pas. / EN: CHANGED - perk icon ABOVE the name, centered, 20×20 px (was: 14 px inline). The ◆ line is unchanged. */}
                     {perk && iconeDuPerk(artefactChoisi.id, perk) && (
                       <img
                         src={urlIcone(iconeDuPerk(artefactChoisi.id, perk))}
                         alt=""
-                        width={14}
-                        height={14}
-                        style={{ borderRadius: 2, verticalAlign: "-2px", marginRight: "3px" }}
+                        width={20}
+                        height={20}
+                        style={{ display: "block", margin: "0.15rem auto 0.25rem", borderRadius: 2 }}
                       />
                     )}
                     {perk ? texteAffichable(perk.nom) : "vide"}
@@ -584,7 +584,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                       title={infobulleDePerk(perk.nom, perk.description, blocage)}
                       style={{
                         minHeight: 46,
-                        textAlign: "left",
+                        textAlign: "center",   // ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : "left" → "center" (texte centré dans les 4 grilles). / EN: centered text in all 4 grids.
                         fontSize: "0.75rem",
                         padding: "0.25rem 0.35rem",
                         borderRadius: 6,
@@ -597,15 +597,15 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                       {/* FR : ⚠️ AJOUT (25/08/2026) - icône du perk, si disponible. Repli silencieux : aucune icône affichée plutôt
                       qu'une image cassée. ⚠️ CHANGÉ (05/10/2026) : l'icône vient maintenant de `iconeDuPerk` (data/iconesPerksArtefact.ts : 125 des
                       147 perks, figées depuis le Manifest de l'utilisateur) ; le champ `perk.icone` des données, qui n'a jamais été rempli, reste
-                      prioritaire s'il existe un jour.
-                      EN: perk icon, if available; now resolved by `iconeDuPerk` (125 of 147 perks baked in). Silent fallback. */}
+                      prioritaire s'il existe un jour. ⚠️ CHANGÉ (18/12/2026, lot B, finitions) : icône AU-DESSUS du nom, centrée, 20×20 px (avant : 14 px en ligne) ; le « ✓ » devant le nom ne change pas.
+                      EN: perk icon, if available; now resolved by `iconeDuPerk` (125 of 147 perks baked in). Silent fallback. CHANGED (18/12/2026): icon ABOVE the name, centered, 20×20 px; the "✓" prefix is unchanged. */}
                       {iconeDuPerk(artefactChoisi.id, perk) && (
                         <img
                           src={urlIcone(iconeDuPerk(artefactChoisi.id, perk))}
                           alt=""
-                          width={14}
-                          height={14}
-                          style={{ borderRadius: 2, verticalAlign: "-2px", marginRight: "3px" }}
+                          width={20}
+                          height={20}
+                          style={{ display: "block", margin: "0.15rem auto 0.25rem", borderRadius: 2 }}
                         />
                       )}
                       {selectionne ? "✓ " : ""}

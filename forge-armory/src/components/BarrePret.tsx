@@ -178,8 +178,8 @@ export default function BarrePret(props: PropsBarrePret): ReactElement {
               {enCours
                 ? <PastilleEtat etat="en-cours">Lecture du compte…</PastilleEtat>
                 : <PastilleEtat etat="pret">{nomBungie ?? "Compte"} · connecté</PastilleEtat>}
-              {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : erreur de compte → <MessageDefaut> (contexte connexion). / EN: account error → <MessageDefaut> (connexion context). */}
-              {erreurTest && <MessageDefaut code={interpreterErreur(new Error(erreurTest), "connexion").code} detail={interpreterErreur(new Error(erreurTest), "connexion").detail} />}
+              {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3 ; 18/12/2026, lot B, finitions, défaut B7 de la recette) : erreur de compte → <MessageDefaut> (contexte connexion) AVEC le bouton d'action du catalogue : pour FA-RES-01, « Réessayer » relance la même lecture que « Actualiser » (onActualiser). / EN: account error → <MessageDefaut> (connexion context) WITH the catalogue action button: for FA-RES-01, "Réessayer" re-runs the same read as "Actualiser" (onActualiser). */}
+              {erreurTest && (() => { const d = interpreterErreur(new Error(erreurTest), "connexion"); return <MessageDefaut code={d.code} detail={d.detail} valeurs={d.valeurs} actions={{ "Réessayer": () => { void onActualiser(); } }} />; })()}
             </td>
           </tr>
           <tr>
@@ -189,8 +189,8 @@ export default function BarrePret(props: PropsBarrePret): ReactElement {
               {etatManifest.etat === "en-cours" && <PastilleEtat etat="en-cours">Données du jeu · {etape ?? "…"}</PastilleEtat>}
               {etatManifest.etat === "pret" && <PastilleEtat etat="pret">Données du jeu prêtes</PastilleEtat>}
               {etatManifest.etat === "erreur" && <PastilleEtat etat="erreur">Données du jeu : échec</PastilleEtat>}
-              {/* FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : l'erreur brute du chargement des données du jeu → <MessageDefaut> (contexte manifest) ; l'état « absent » garde son paragraphe exact de B4. / EN: raw game-data error → <MessageDefaut> (manifest context); the "absent" state keeps its exact B4 paragraph. */}
-              {etatManifest.etat === "erreur" && etatManifest.erreur && (() => { const d = interpreterErreur(new Error(etatManifest.erreur), "manifest"); return <MessageDefaut code={d.code} detail={d.detail} valeurs={d.valeurs} />; })()}
+              {/* FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3 ; 18/12/2026, finitions) : l'erreur brute du chargement des données du jeu → <MessageDefaut> (contexte manifest) AVEC ses boutons d'action du catalogue (« Charger les données du jeu », « Relancer », « Retélécharger », « Réessayer » → onDemanderChargement) ; l'état « absent » garde son paragraphe exact de B4. / EN: raw game-data error → <MessageDefaut> (manifest context) WITH its catalogue action buttons (→ onDemanderChargement); the "absent" state keeps its exact B4 paragraph. */}
+              {etatManifest.etat === "erreur" && etatManifest.erreur && (() => { const d = interpreterErreur(new Error(etatManifest.erreur), "manifest"); return <MessageDefaut code={d.code} detail={d.detail} valeurs={d.valeurs} actions={{ "Charger les données du jeu": onDemanderChargement, "Relancer": onDemanderChargement, "Retélécharger": onDemanderChargement, "Réessayer": onDemanderChargement }} />; })()}
               {etatManifest.etat === "en-cours" && etapesPassees.length > 0 && (
                 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.2, revue #94) : plus de puce devant la coche — listStyle "none" et paddingLeft 0, on n'affiche que « ✓ … ». / EN: no bullet before the checkmark anymore — only « ✓ … ».
                 <ul style={{ margin: "0.25rem 0 0", paddingLeft: 0, listStyle: "none" }} data-etapes-passees="">

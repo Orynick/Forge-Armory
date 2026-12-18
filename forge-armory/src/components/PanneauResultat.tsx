@@ -1,14 +1,15 @@
 // FR : ⚠️ AJOUT (16/12/2026, ergonomie lot B, B8.1/B8.2) - panneau « Résultat » de la vue
-// Build Analyzer : à partir de 1 100 px, colonne de droite fixe (sticky) dans un encart à
-// équerres ; sous 1 100 px, barre fixée en bas de l'écran avec bouton « Détail » dépliable
-// (Échap referme). Le HAUT du panneau reçoit le bloc « Score global » déménagé depuis
-// DashboardPage (B8.3, mêmes composants/textes/attributs data-…), suivi de la bascule
-// « Score » / « Effets du build » (persistée, clé forge-armory.panneau-resultat.v1).
-// EN: ⚠️ ADDED - "Result" panel of the Build Analyzer view: from 1100px, sticky right column
-// in a corner-bracket card; below 1100px, a bottom-fixed bar with an unfoldable "Detail"
-// button (Escape closes). The panel's TOP receives the "Global score" block moved from
-// DashboardPage (B8.3, same components/texts/data-… attrs), followed by the
-// "Score" / "Build effects" switch (persisted, key forge-armory.panneau-resultat.v1).
+// Build Analyzer : à partir de LARGEUR_PANNEAU px (1 000 depuis le 18/12/2026, finitions lot B),
+// colonne de droite fixe (sticky) dans un encart à équerres ; en dessous, barre fixée en bas de
+// l'écran avec bouton « Détail » dépliable (Échap referme). Le HAUT du panneau reçoit le bloc
+// « Score global » déménagé depuis DashboardPage (B8.3, mêmes composants/textes/attributs
+// data-…), suivi de la bascule « Score » / « Effets du build » (persistée, clé
+// forge-armory.panneau-resultat.v1).
+// EN: ⚠️ ADDED - "Result" panel of the Build Analyzer view: from LARGEUR_PANNEAU px (1000 since
+// 18/12/2026, lot B finitions), sticky right column in a corner-bracket card; below, a
+// bottom-fixed bar with an unfoldable "Detail" button (Escape closes). The panel's TOP receives
+// the "Global score" block moved from DashboardPage (B8.3, same components/texts/data-… attrs),
+// followed by the "Score" / "Build effects" switch (persisted, key forge-armory.panneau-resultat.v1).
 import { ReactNode, useEffect, useRef, useState } from "react";
 import type { BuildScoreResult, PillarScore } from "../types/build";
 import { LIBELLES_PILIER } from "../data/piliers";
@@ -68,8 +69,8 @@ export function BoutonInfoScore() {
   );
 }
 
-/** FR : largeur à partir de laquelle le panneau passe en colonne de droite (spec B8.1). / EN: width from which the panel becomes a right column (spec B8.1). */
-export const LARGEUR_PANNEAU = 1100;
+/** FR : largeur à partir de laquelle le panneau passe en colonne de droite (spec B8.1). ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : 1 100 → 1 000. / EN: width from which the panel becomes a right column (spec B8.1). ⚠️ CHANGED (18/12/2026, lot B, finitions, Ory's decision): 1100 → 1000. */
+export const LARGEUR_PANNEAU = 1000;
 
 /** FR : clé NOUVELLE de persistance de la vue du panneau (Article X : aucune clé existante touchée). / EN: NEW persistence key for the panel view (Article X: no existing key touched). */
 export const CLE_PANNEAU_RESULTAT = "forge-armory.panneau-resultat.v1";
@@ -267,10 +268,10 @@ export default function PanneauResultat({ resultat, hautScore, hautSuite, nomCon
 
   // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - écran large : colonne de droite, sticky. / EN: ⚠️ ADDED - wide screen: sticky right column.
   return (
-    // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.2, revue #98, décision d'Ory du 16/12/2026) - hauteur
-    // limitée à l'écran : maxHeight calc(100vh - 2rem) + défilement interne (sous 1 100 px, rien ne
+    // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.2, revue #98, décision d'Ory du 16/12/2026 ; seuil 1 100 → 1 000 le 18/12/2026, finitions) - hauteur
+    // limitée à l'écran : maxHeight calc(100vh - 2rem) + défilement interne (sous LARGEUR_PANNEAU, rien ne
     // change : la barre du bas a déjà son maximum de 60vh). / EN: ⚠️ CHANGED - height limited to the
-    // screen: maxHeight calc(100vh - 2rem) + internal scroll (below 1100px, no change: the bottom bar
+    // screen: maxHeight calc(100vh - 2rem) + internal scroll (below LARGEUR_PANNEAU, no change: the bottom bar
     // already has its 60vh max).
     <div className="fa-encart" data-panneau-resultat="" style={{ position: "sticky", top: "1rem", alignSelf: "start", maxHeight: "calc(100vh - 2rem)", overflowY: "auto" }}>
       {contenu}

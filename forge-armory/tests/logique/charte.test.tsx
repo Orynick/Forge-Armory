@@ -15,6 +15,20 @@ const css = readFileSync("src/styles/charte.css", "utf-8");
 ok("charte.css : au moins 26 occurrences de « top left » (4 coins par sélecteur à équerres)", css.split("top left").length - 1 >= 26, `${css.split("top left").length - 1} occurrences`);
 ok("charte.css : sélecteurs à équerres présents (fa-eq, fa-pastille, fa-encart)", css.includes(".fa-eq") && css.includes(".fa-pastille") && css.includes(".fa-encart"));
 
+// --- ⚠️ AJOUT (18/12/2026, lot B, finitions, décisions d'Ory) ---
+// (a) les équerres de .fa-eq n'utilisent plus #ffffff ni rgb(217 221 226 / .95) ; (b) chaque bloc background de .fa-eq a un trait top center ET bottom center ; (c) .fa-eq a les valeurs compactes ; (d) règle [aria-selected="true"]/[aria-pressed="true"] ; (e) .fa-encart inchangé.
+// EN: finitions — .fa-eq brackets no longer use #ffffff; each .fa-eq background block has top+center lines; compact values on .fa-eq; active rule; .fa-encart unchanged.
+const cssSansCommentaires = css.replace(/\/\*[\s\S]*?\*\//g, "");
+// blocs background des sélecteurs .fa-eq (états : base, hover/focus, --enjeu, --enjeu hover, :disabled) / EN: .fa-eq state blocks
+const blocsEq = cssSansCommentaires.match(/\.fa-eq[^{]*\{[^}]*background:[^}]*\}/g) ?? [];
+ok("finitions : 6 blocs background de .fa-eq (base, hover/focus, actif aria, enjeu, enjeu hover, disabled)", blocsEq.length === 6, blocsEq.length);
+ok("finitions (a) : aucun #ffffff ni rgb(217 221 226 / .95) dans les blocs background de .fa-eq (équerres adoucies)", blocsEq.every((b) => !/#ffffff/i.test(b) && !/rgb\(217 221 226 \/ \.95\)/.test(b)), blocsEq.filter((b) => /#ffffff|rgb\(217 221 226 \/ \.95\)/i.test(b)).map((b) => b.slice(0, 80)));
+ok("finitions (b) : chaque bloc background de .fa-eq contient un trait « top center » ET un trait « bottom center » (1px, calc(100% - 3 * var(--fa-bras)))", blocsEq.every((b) => /top center \/ calc\(100% - 3 \* var\(--fa-bras\)\) 1px/.test(b) && /bottom center \/ calc\(100% - 3 \* var\(--fa-bras\)\) 1px/.test(b)), blocsEq.map((b) => ({ top: /top center/.test(b), bottom: /bottom center/.test(b) })));
+ok("finitions (c) : .fa-eq a les valeurs compactes (--fa-bras 7px, --fa-trait 2px, min-height 1.5rem, padding 0.125rem 0.5rem, font-size var(--fa-t-petit), gap 0.3rem, line-height 1.2 ; anciennes valeurs 12px/2.125rem/0.375rem 1.125rem supprimées) et le losange 0.625rem", ["--fa-bras: 7px; --fa-trait: 2px;", "min-height: 1.5rem; padding: 0.125rem 0.5rem;", "font-size: var(--fa-t-petit);", "gap: 0.3rem;", "line-height: 1.2;"].every((m) => cssSansCommentaires.includes(m)) && !cssSansCommentaires.includes("--fa-bras: 12px") && !cssSansCommentaires.includes("min-height: 2.125rem") && !cssSansCommentaires.includes("padding: 0.375rem 1.125rem") && /\.fa-eq__losange \{ width: 0\.625rem; height: 0\.625rem;/.test(cssSansCommentaires));
+ok("finitions (d) : règle .fa-eq[aria-selected=\"true\"] et .fa-eq[aria-pressed=\"true\"] présente, texte #8ff3ff", /\.fa-eq\[aria-selected=\"true\"\][\s\S]*?\.fa-eq\[aria-pressed=\"true\"\]\s*\{[^}]*color: #8ff3ff/.test(cssSansCommentaires));
+const blocEncart = cssSansCommentaires.match(/\.fa-encart \{[^}]*background:[^}]*\}/g) ?? [];
+ok("finitions (e) : .fa-encart inchangé (toujours #ffffff / rgb(217 221 226 / .95), trait UNIQUEMENT en bottom center)", blocEncart.length >= 1 && blocEncart.every((b) => /#ffffff/.test(b) && /rgb\(217 221 226 \/ \.95\)/.test(b) && /bottom center/.test(b) && !/top center/.test(b)), blocEncart.length);
+
 // --- BoutonEquerre ---
 const std = renderToStaticMarkup(<BoutonEquerre>Enregistrer</BoutonEquerre>);
 ok("BoutonEquerre : rend class=\"fa-eq\"", std.includes('class="fa-eq"'), std.slice(0, 200));

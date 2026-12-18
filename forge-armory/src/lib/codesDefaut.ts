@@ -94,8 +94,10 @@ export function interpreterErreur(e: unknown, contexte: ContexteErreur): ErreurI
   const detail = message || String(e);
   // FR : SessionExpiree (par nom, robuste aux doubles modules) → CNX-01. / EN: SessionExpiree (by name, robust to duplicated modules) → CNX-01.
   if (e instanceof Error && e.name === "SessionExpiree") return { code: "FA-CNX-01", detail };
-  // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B7.1, revue #97) : TypeError DE FETCH uniquement (pas un bug de code « Cannot read properties… ») : message réseau de fetch. Navigateur hors ligne inchangé. / EN: fetch TypeError ONLY (not a code bug); offline browser unchanged.
-  if (e instanceof TypeError && /Failed to fetch|NetworkError|Load failed|fetch failed|Network request failed/i.test(message)) return { code: "FA-RES-01", detail };
+  // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B7.1, revue #97 ; 18/12/2026, lot B, finitions, défaut B7 de la recette) : une erreur de fetch est reconnue même RÉ-EMBALLÉE (message « Failed to fetch » ou `cause` réseau) — sinon une coupure réseau sur le chemin du compte donnait FA-APP-00 au lieu de FA-RES-01. Une erreur de code ordinaire (« Cannot read properties… ») ne correspond pas au motif réseau et reste FA-APP-00 (revue #97 inchangée). Navigateur hors ligne inchangé. / EN: fetch failure recognized even when RE-WRAPPED (network message or `cause`) — otherwise an account-path network cut gave FA-APP-00 instead of FA-RES-01. An ordinary code error ("Cannot read properties…") does not match the network pattern and stays FA-APP-00 (review #97 unchanged). Offline browser unchanged.
+  const EST_RESEAU = /Failed to fetch|NetworkError|Load failed|fetch failed|Network request failed/i;
+  const cause = e instanceof Error ? (e as { cause?: unknown }).cause : undefined;   // ⚠️ (18/12/2026, lot B, finitions) : cast — Error.cause exige lib es2022, non dispo ici. / EN: cast — Error.cause needs lib es2022, not available here.
+  if (EST_RESEAU.test(message) || (cause != null && EST_RESEAU.test(String(cause)))) return { code: "FA-RES-01", detail };
   if (typeof navigator !== "undefined" && navigator.onLine === false) return { code: "FA-RES-01", detail };
   if (/SystemDisabled|UnderMaintenance/i.test(texte)) return { code: "FA-RES-02", detail };
   if (/Throttle(?!dByGameServer)/i.test(texte)) return { code: "FA-RES-03", detail };   // ⚠️ CHANGÉ (16/12/2026, lot B, B7.1, revue #97) : « ThrottledByGameServer » relève de RES-04 (règle suivante), pas de RES-03. / EN: ThrottledByGameServer belongs to RES-04.

@@ -36,6 +36,10 @@ const cas: [string, unknown, ContexteErreur, CodeDefaut][] = [
   ["TypeError DE FETCH (« Failed to fetch ») → RES-01", new TypeError("Failed to fetch"), "inventaire", "FA-RES-01"],
   ["TypeError de fetch « Network request failed » → RES-01", new TypeError("Network request failed"), "inventaire", "FA-RES-01"],
   ["TypeError de CODE (« Cannot read properties of undefined… ») → PAS RES-01, finit en APP-00 (revue #97)", new TypeError("Cannot read properties of undefined (reading 'x')"), "inventaire", "FA-APP-00"],
+  // ⚠️ AJOUT (18/12/2026, lot B, finitions, défaut B7 de la recette) : une erreur de fetch RÉ-EMBALLÉE (chemin du compte) doit donner RES-01 aussi ; une erreur de code ordinaire reste APP-00. / EN: a RE-WRAPPED fetch error must also give RES-01; an ordinary code error stays APP-00.
+  ["Error ré-emballée « Failed to fetch » (chemin compte) → RES-01 (finitions 18/12)", new Error("Failed to fetch"), "connexion", "FA-RES-01"],
+  ["Error ré-emballée avec cause TypeError « Network request failed » → RES-01 (finitions 18/12)", (() => { const e = new Error("wrapper"); (e as { cause?: unknown }).cause = new TypeError("Network request failed"); return e; })(), "connexion", "FA-RES-01"],
+  ["Error ordinaire « Cannot read properties of undefined… » (non-TypeError) → APP-00, PAS RES-01 (revue #97 conservée)", new Error("Cannot read properties of undefined (reading 'x')"), "connexion", "FA-APP-00"],
   ["DestinyThrottledByGameServer → RES-04 (PAS RES-03, revue #97)", new Error("[1234/DestinyThrottledByGameServer] x"), "autre", "FA-RES-04"],
   ["ThrottleLimitExceeded → RES-03 (revue #97)", new Error("[36/ThrottleLimitExceeded] x"), "autre", "FA-RES-03"],
   ["SystemDisabled → RES-02", new Error("[5/SystemDisabled] maintenance"), "autre", "FA-RES-02"],
