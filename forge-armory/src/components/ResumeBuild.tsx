@@ -675,8 +675,9 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           {diagnosticObjet && <pre data-diagnostic-objet="" style={{ fontSize: "0.7rem", color: "#9a968a", whiteSpace: "pre-wrap", margin: "0.3rem 0 0" }}>{diagnosticObjet}</pre>}
         </>)}
         {onReinitialiser && (
+          // ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : « ✕ » retiré du texte affiché (« ✕ Réinitialiser Mon Build » → « Réinitialiser Mon Build »). / EN: "✕" removed from the label.
           <BoutonEquerre onClick={onReinitialiser}>
-            ✕ Réinitialiser Mon Build
+            Réinitialiser Mon Build
           </BoutonEquerre>
         )}
         {/* FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - bouton « Optimiser » : ouvre la
@@ -692,7 +693,8 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
             onClick={onOuvrirOptimiseurBuild}
             title="Proposer les meilleurs ensembles d'armures (coffre + personnages) pour des minimums de stats — page dédiée hors scoring, le build courant n'est pas modifié"
           >
-            ⚙️ Optimiser le build
+            {/* ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : « ⚙️ » retiré du texte affiché. / EN: "⚙️" removed from the label. */}
+            Optimiser le build
           </BoutonEquerre>
         )}
       </div>

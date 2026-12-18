@@ -79,7 +79,7 @@ import { useModeDiagnostic } from "../lib/modeDiagnostic";
 import SelecteurVues, { VueApp } from "../components/SelecteurVues";
 import PageForge from "../components/PageForge";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : onglet Forge
 import { defilerVers } from "../lib/defilerVers";
-import PanneauResultat, { useAuDessusDe, BoutonInfoScore } from "../components/PanneauResultat";   // ⚠️ AJOUT (16/12/2026, lot B, B8.1) : panneau Résultat (colonne droite ≥ 1 100 px, barre en bas sinon) ; ⚠️ AJOUT (revue #98) : BoutonInfoScore = « ⓘ » à droite du score (pop-up « Ce que mesure ce score »). / EN: Result panel (right column ≥ 1100px, bottom bar otherwise); "ⓘ" button next to the score.
+import PanneauResultat, { useAuDessusDe, BoutonInfoScore, LARGEUR_PANNEAU } from "../components/PanneauResultat";   // ⚠️ AJOUT (16/12/2026, lot B, B8.1) : panneau Résultat (colonne droite ≥ LARGEUR_PANNEAU, barre en bas sinon ; ⚠️ CHANGÉ 18/12/2026, finitions : LARGEUR_PANNEAU = 1 000 au lieu de 1 100 écrit en dur) ; ⚠️ AJOUT (revue #98) : BoutonInfoScore = « ⓘ » à droite du score (pop-up « Ce que mesure ce score »). / EN: Result panel (right column ≥ LARGEUR_PANNEAU, bottom bar otherwise; CHANGED 18/12/2026: LARGEUR_PANNEAU = 1000 instead of hard-coded 1100); "ⓘ" button next to the score.
 import { LIBELLES_CONTEXTE } from "../components/icones/BadgeContexte";   // ⚠️ AJOUT (16/12/2026, lot B, B8.1) : libellé du contexte pour la ligne « Contexte : … » du panneau. / EN: context label for the panel's "Context: …" line.
 import TitreCategorie from "../components/TitreCategorie";
 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : `BoutonsVuesCompte` n'est PLUS importé ici (plus monté dans la page) — le FICHIER reste, réutilisé par l'espace Compte en B5. / EN: BoutonsViewsCompte no longer imported here; the file stays for B5.
@@ -171,15 +171,17 @@ export default function DashboardPage() {
 
   // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - panneau Résultat : nom du réglage de contexte
   // (réglage actif nommé, sinon libellé du contexte du build) pour la ligne « Contexte : … » ;
-  // largeur ≥ 1 100 px = panneau en colonne de droite (grille), sinon barre en bas.
+  // largeur ≥ LARGEUR_PANNEAU (1 000 px depuis le 18/12/2026, finitions) = panneau en colonne de
+  // droite (grille), sinon barre en bas.
   // EN: ⚠️ ADDED - Result panel: context setting name (named active setting, else the build
-  // context label) for the "Context: …" line; width ≥ 1100px = panel in the right column
-  // (grid), otherwise bottom bar.
+  // context label) for the "Context: …" line; width ≥ LARGEUR_PANNEAU (1000px since 18/12/2026,
+  // finitions) = panel in the right column (grid), otherwise bottom bar.
   const nomContextePanneau = useMemo(() => {
     const actif = ponderations.reglages.find((r) => r.id === ponderations.actif);
     return actif ? actif.nom : LIBELLES_CONTEXTE[monBuild.contexte ?? "neutre"];
   }, [ponderations, monBuild.contexte]);
-  const auDessusDe1100 = useAuDessusDe(1100);
+  // ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : la constante LARGEUR_PANNEAU du panneau (1 000) remplace le 1 100 écrit en dur ; renommé auDessusDuSeuil. / EN: CHANGED - the panel's LARGEUR_PANNEAU constant (1000) replaces the hard-coded 1100; renamed auDessusDuSeuil.
+  const auDessusDuSeuil = useAuDessusDe(LARGEUR_PANNEAU);
 
   // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - clic sur un pilier du panneau : défilement
   // jusqu'à sa PilierCarte (les cartes ne sont pas repliables : « l'ouvrir » = l'amener à
@@ -879,12 +881,12 @@ export default function DashboardPage() {
       inventory, the Doctrine grid, the current search... and the Manifest,
       loaded by the search block below and needed by the Library. */}
       <div style={{ display: vue === "analyseur" ? "block" : "none" }}>
-      {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.1) - à partir de 1 100 px la vue devient une
+      {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.1 ; seuil 1 100 → 1 000 le 18/12/2026, finitions) - à partir de LARGEUR_PANNEAU la vue devient une
       grille : contenu à gauche, panneau Résultat dans la 2ᵉ colonne (20 rem). Plus étroit :
       pas de grille, le panneau rend sa barre fixée en bas de l'écran (B8.2).
-      EN: ⚠️ CHANGED - from 1100px the view becomes a grid: content left, Result panel in the
+      EN: ⚠️ CHANGED - from LARGEUR_PANNEAU the view becomes a grid: content left, Result panel in the
       2nd column (20rem). Narrower: no grid, the panel renders its bottom-fixed bar (B8.2). */}
-      <div style={auDessusDe1100 ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr) 20rem", gap: "1.5rem", alignItems: "start" } : undefined}>
+      <div style={auDessusDuSeuil ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr) 20rem", gap: "1.5rem", alignItems: "start" } : undefined}>
       <div>
       <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} demandeAnnulation={demandeAnnulation} onEtapesPassees={setEtapesPassees} />   {/* ⚠️ CHANGÉ (15/12/2026, lot B, B4.2) : annulation + étapes passées pour la barre « Prêt ». / EN: cancel + past steps for the Ready bar. */}   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
 
@@ -1063,17 +1065,17 @@ export default function DashboardPage() {
       ))}
 
       </div>
-      {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - panneau Résultat, 2ᵉ colonne de la grille
-      (≥ 1 100 px) ; sous 1 100 px il se rend en barre fixée en bas (B8.2). Reçoit en `haut`
+      {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1 ; seuil 1 100 → 1 000 le 18/12/2026, finitions) - panneau Résultat, 2ᵉ colonne de la grille
+      (≥ LARGEUR_PANNEAU) ; en dessous il se rend en barre fixée en bas (B8.2). Reçoit en `haut`
       le bloc « Score global » déménagé (B8.3). / EN: ⚠️ ADDED - Result panel, 2nd column of
-      the grid (≥ 1100px); below 1100px it renders as a bottom-fixed bar (B8.2). Receives the
+      the grid (≥ LARGEUR_PANNEAU); below it renders as a bottom-fixed bar (B8.2). Receives the
       moved "Global score" block as `haut` (B8.3). */}
       <PanneauResultat
         resultat={resultat}
         hautScore={blocScoreHaut}
         hautSuite={blocScoreSuite}
         nomContexte={nomContextePanneau}
-        // ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98) : écart simulé pour la barre du bas (< 1 100 px), valeur déjà calculée (comparaisonScore.delta). / EN: simulated delta for the bottom bar, already-computed value.
+        // ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98 ; seuil 1 100 → 1 000 le 18/12/2026) : écart simulé pour la barre du bas (< LARGEUR_PANNEAU), valeur déjà calculée (comparaisonScore.delta). / EN: simulated delta for the bottom bar (< LARGEUR_PANNEAU), already-computed value.
         ecartSimule={comparaisonScore ? comparaisonScore.delta : null}
         onOuvrirPilier={ouvrirPilierDepuisPanneau}
         onOuvrirContexte={ouvrirContexteDepuisPanneau}
