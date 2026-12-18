@@ -1,5 +1,14 @@
 # DEVLOG — Forge Armory
 
+## 19/12/2026 — ERGONOMIE LOT B, FINITIONS b4 (décision d'Ory du 19/12 : « Option A ») — branche `draft-ergo-finitions-b4` vers `draft-ergonomie`
+
+Constat (recette, préversion, panneau Résultat à droite) : dans Mon Build, colonne « Armure », les 2 lignes de stats (`<StatsArmure>`, 3 stats/ligne) étaient dans le bloc central de la ligne (147 px à côté de la colonne des boutons 112 px) → lignes coupées en 3-4 (une ligne de stats demande jusqu'à 172 px).
+- **1 seul fichier de code** : `src/components/ResumeBuild.tsx` — (1) `{!estArme && <StatsArmure …/>}` retiré du bloc central ; (2) remis JUSTE APRÈS la `<div>` de la ligne, avant `detailsOuverts`, dans `<div data-stats-armure-mon-build="" style={{ paddingLeft: "calc(35px + 0.5rem)", marginTop: "2px", whiteSpace: "nowrap" }}>` (aligné sur le nom, 2 lignes de 3 garanties sur une ligne chacune). `StatsArmure.tsx` inchangé (Inventaire/Forge gardent leur affichage) ; taille de texte, ⇅ vert et `data-stats-ligne`/`data-stat-ligne`/`data-stat-plus-ligne` inchangés. Commentaires ⚠️ CHANGÉ (19/12/2026, lot B, finitions b4, décision d'Ory « Option A ») aux deux endroits. Rien d'autre touché.
+- **Tests** : `simulation-mods-fenetres.py` reste vert SANS modification (37/37 — les stats restent dans le même `<li>`) ; `mon-build-largeur.py` étendu : à 1 050 px ET 1 400 px, par ligne d'armure — (a) exactement 2 `[data-stats-ligne]` sous `[data-stats-armure-mon-build]`, chacun sur une seule ligne visuelle (hauteur <= 1,6 x police) ; (b) sous la ligne de la pièce (top stats >= bottom ligne) ; (c) aligné sur le nom (±2 px) ; (d) bord droit dans la colonne Armure → 20/20.
+- **Vérifications** : `npx tsc -b` 0 erreur ; `npm run test:logique` **86/86 suites, 1759/1759 contrôles** ; `npm run build` OK ; porte `PORTE-RELEASE.txt` en local **39/45 séries, 959/959 contrôles** (6 suites en échec = modules Python numpy/PIL/cv2 absents du bac uniquement) ; diff = ResumeBuild.tsx + mon-build-largeur.py + ce DEVLOG. Captures avant/après (colonne Armure, 1 050 px) sur `vibe/finitions-b4-captures`, en commentaire de la PR. CI sur la PR.
+
+---
+
 ## 18/12/2026 — ERGONOMIE LOT B, FINITIONS b3 (correctif de recette après #114) — branche `draft-ergo-finitions-b3` vers `draft-ergonomie`
 
 Constat (recette, préversion, 1 387 px, panneau Résultat à droite) : dans Mon Build, colonne « Armes », la rangée d'icônes de perks déborde sous la colonne des boutons « Détails »/« Équiper » (colonne boutons `minWidth: "140px"` réglée du temps des boutons non compacts ; il restait 119 px pour ~140 px d'icônes ; le `<span>` des icônes était en flex sans retour à la ligne).
