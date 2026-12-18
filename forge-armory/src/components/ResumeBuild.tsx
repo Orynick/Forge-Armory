@@ -463,8 +463,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               comme dans l'Inventaire et le Coffre (demande de l'utilisateur).
               Les garder aux deux endroits aurait produit un doublon. */}
             </span>
-            {/* FR : ⚠️ AJOUT (27/10/2026, « Je veux aussi le ⇅ sur les armures portées. Partout sauf la Collection ») - les deux lignes de six statistiques de l'ARMURE (celles de la pièce telle que le build la porte : simulée si des mods sont simulés), avec le ⇅ vert devant la statistique « + » de l'ajustement. / EN: ⚠️ ADDED - the armor's two stat lines with the green ⇅. */}
-            {!estArme && <StatsArmure db={db} piece={piece} />}
+            {/* FR : ⚠️ CHANGÉ (27/10/2026 ; 19/12/2026, lot B, finitions b4, décision d'Ory « Option A ») - les deux lignes de stats de l'ARMURE quittent le bloc central de la ligne (trop étroit à côté de la colonne des boutons : chaque ligne se coupait en deux) et passent SOUS la ligne de la pièce, voir juste après la </div> de la ligne. Le ⇅ vert et les data-… sont inchangés. / EN: CHANGED - the armor's two stat lines move BELOW the piece row (see right after the row's </div>); the green ⇅ and data-… attrs are unchanged. */}
             {db && (() => {
               // FR : ⚠️ ALIGNÉ SUR L'INVENTAIRE (04/08/2026) - même présentation
               // exacte : 5 colonnes de perks, puis la particularité d'origine,
@@ -537,6 +536,13 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
             )}
           </div>
         </div>
+
+        {/* FR : ⚠️ CHANGÉ (19/12/2026, lot B, finitions b4, décision d'Ory « Option A », aperçu validé en direct) - les deux lignes de stats de l'ARMURE passent SOUS la ligne de la pièce, sur toute la largeur de la colonne, alignées sur le NOM (décalées de la colonne d'icône 35px + l'écart 0.5rem) ; whiteSpace nowrap : chaque ligne de 3 stats reste sur UNE ligne. StatsArmure.tsx inchangé (Inventaire/Forge gardent leur affichage). / EN: CHANGED - the armor's two stat lines move BELOW the piece row, full column width, aligned on the name (35px icon column + 0.5rem gap); nowrap keeps each 3-stat line on ONE line. StatsArmure.tsx unchanged. */}
+        {!estArme && (
+          <div data-stats-armure-mon-build="" style={{ paddingLeft: "calc(35px + 0.5rem)", marginTop: "2px", whiteSpace: "nowrap" }}>
+            <StatsArmure db={db} piece={piece} />
+          </div>
+        )}
 
         {/* FR : ⚠️ AJOUT (04/08/2026) - popup "Détails", même structure
         que dans l'Inventaire/Coffre (fond assombri, centrée, fermeture

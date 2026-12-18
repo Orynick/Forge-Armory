@@ -43,6 +43,35 @@ try:
             ok(f"{largeur} px : « Détails » et « Équiper » ont la même largeur (±1 px) dans chaque colonne", all(len(l["btnWidths"]) >= 2 and max(l["btnWidths"]) - min(l["btnWidths"]) <= 1 for l in r), [l["btnWidths"] for l in r])
             # ⚠️ AJOUT (18/12/2026, finitions b3) : la colonne elle-même fait 112 px (minWidth 112px depuis le correctif ; 140px avant) — rend le test rouge avant / vert après. / EN: the column is 112px wide (minWidth 112 since the fix; 140 before).
             ok(f"{largeur} px : la colonne des boutons fait 112 px (minWidth « 112px », boutons compacts depuis #113)", all(abs(l["colW"] - 112) <= 1 for l in r), [l["colW"] for l in r])
+            # ⚠️ AJOUT (19/12/2026, lot B, finitions b4, décision d'Ory « Option A ») : stats d'armure SOUS la ligne de la pièce, 2 lignes de 3 sur une seule ligne visuelle, alignées sur le nom, dans la colonne Armure. / EN: armor stats BELOW the piece row, 2 lines of 3 on one visual line, aligned on the name, within the Armor column.
+            rs = q.evaluate("""() => {
+              return [...document.querySelectorAll('[data-stats-armure-mon-build]')].map(cont => {
+                const li = cont.closest('li');
+                const row = li.querySelector(':scope > div[title]') ?? li.firstElementChild;   // la ligne de la pièce = div racine avec title, enfant DIRECT du li / EN: the piece row = root div with title, direct child of the li
+                const colBtn = [...li.querySelectorAll('button')].find(b => b.textContent.trim() === 'Détails');
+                const col = colBtn ? colBtn.parentElement : null;
+                const rc = cont.getBoundingClientRect();
+                const rowR = row.getBoundingClientRect();
+                const iconCol = [...li.querySelectorAll('div')].find(d => d.style.width === '35px');
+                const nameSpan = [...li.querySelectorAll('span')].find(s => s.style.fontSize === '0.85rem' && s.textContent.trim().length > 0);
+                const contenuLeft = rc.left + parseFloat(getComputedStyle(cont).paddingLeft);   // le padding décale le texte, pas le bord du conteneur / EN: padding shifts the text, not the container's edge
+                const lignes = [...cont.querySelectorAll('[data-stats-ligne]')].length;
+                const hauteurs = [...cont.querySelectorAll('[data-stats-ligne]')].map(l => { const b = l.getBoundingClientRect(); const fs = parseFloat(getComputedStyle(l).fontSize); return { h: b.height, fs }; });
+                const ulR = li.closest('ul').getBoundingClientRect();
+                return {
+                  lignes,
+                  uneSeuleLigneVisuelle: hauteurs.length === 2 && hauteurs.every(h => h.h <= 1.6 * h.fs),   // 1 ligne ≈ 17 px pour fs 12 px ; 2 lignes ≈ 34 px / EN: 1 line ≈ 17px at fs 12; 2 lines ≈ 34px
+                  sousLaLigne: rc.top >= rowR.bottom - 0.5,
+                  aligneSurLeNom: nameSpan ? Math.abs(contenuLeft - nameSpan.getBoundingClientRect().left) <= 2 : (iconCol ? Math.abs(contenuLeft - (iconCol.getBoundingClientRect().right + 8)) <= 2 : false),
+                  dansLaColonne: rc.right <= ulR.right + 0.5,
+                  rowBottom: rowR.bottom, statsTop: rc.top, left: contenuLeft, right: rc.right, ulRight: ulR.right,
+                };
+              });
+            }""")
+            ok(f"{largeur} px : chaque ligne d'ARMURE a exactement 2 [data-stats-ligne] sous [data-stats-armure-mon-build], chacune sur UNE ligne visuelle (hauteur <= 1,6 x police)", len(rs) >= 1 and all(s["lignes"] == 2 and s["uneSeuleLigneVisuelle"] for s in rs), rs)
+            ok(f"{largeur} px : les stats sont SOUS la ligne de la pièce (top stats >= bottom ligne)", all(s["sousLaLigne"] for s in rs), [(s["statsTop"], s["rowBottom"]) for s in rs])
+            ok(f"{largeur} px : les stats sont alignées sur le NOM de la pièce (±2 px)", all(s["aligneSurLeNom"] for s in rs), [(s["left"],) for s in rs])
+            ok(f"{largeur} px : le bord droit des stats ne dépasse pas la colonne Armure", all(s["dansLaColonne"] for s in rs), [(s["right"], s["ulRight"]) for s in rs])
             ok(f"{largeur} px : aucune erreur JavaScript", not err, err[:3])
             q.context.close()
         b.close()
