@@ -41,6 +41,8 @@ try:
             ok(f"{largeur} px : au moins 2 lignes de pièces avec colonne de boutons trouvées (armes + armures)", len(r) >= 2, r)
             ok(f"{largeur} px : aucune icône de perks ne recoupe la colonne des boutons (right max <= left colonne, ±0.5 px)", all(l.get("maxRight") is None or l["maxRight"] <= l["colLeft"] + 0.5 for l in r), [(l.get("maxRight"), l.get("colLeft")) for l in r])
             ok(f"{largeur} px : « Détails » et « Équiper » ont la même largeur (±1 px) dans chaque colonne", all(len(l["btnWidths"]) >= 2 and max(l["btnWidths"]) - min(l["btnWidths"]) <= 1 for l in r), [l["btnWidths"] for l in r])
+            # ⚠️ AJOUT (18/12/2026, finitions b3) : la colonne elle-même fait 112 px (minWidth 112px depuis le correctif ; 140px avant) — rend le test rouge avant / vert après. / EN: the column is 112px wide (minWidth 112 since the fix; 140 before).
+            ok(f"{largeur} px : la colonne des boutons fait 112 px (minWidth « 112px », boutons compacts depuis #113)", all(abs(l["colW"] - 112) <= 1 for l in r), [l["colW"] for l in r])
             ok(f"{largeur} px : aucune erreur JavaScript", not err, err[:3])
             q.context.close()
         b.close()
