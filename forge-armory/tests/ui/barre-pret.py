@@ -86,7 +86,20 @@ try:
         btn.click(); q.wait_for_timeout(300)
         ok("ERREUR COMPTE : « Réessayer » relance la même lecture que « Actualiser » (onActualiser)", "actualiser" in clics(q), clics(q))
         q.context.close()
-        # ---------- 9. retour à la ligne à 800 px ----------
+        # ---------- 9. inventaire en erreur réseau : FA-RES-01 + « Réessayer » (finitions b2, 18/12) ----------
+        # ⚠️ AJOUT (18/12/2026, lot B, finitions b2, recette) : partage en état « erreur » avec une TypeError « Failed to fetch » → ligne Inventaire du détail : FA-RES-01 AVEC le bouton d'action « Réessayer » (button.fa-eq) ; le clic appelle partage.charger(). / EN: inventory in network-error state → FA-RES-01 WITH the "Réessayer" action button; click calls partage.charger().
+        q, err = ouvrir("?etat=pret&inv=pret")
+        q.evaluate("window.__barre.maj({ inv: 'erreur', errInv: 'Failed to fetch' })"); q.wait_for_timeout(300)
+        barre(q).locator('[data-detail-barre]').click(); q.wait_for_timeout(300)
+        ligne_inv = q.locator("#detail-barre-pret tr", has_text="Inventaire")
+        msg_inv = ligne_inv.locator('[data-code-defaut="FA-RES-01"]')
+        ok("ERREUR RÉSEAU INVENTAIRE : la ligne Inventaire affiche FA-RES-01 « Pas de connexion Internet. »", msg_inv.count() == 1 and "Pas de connexion Internet." in msg_inv.inner_text(), ligne_inv.inner_text()[:300])
+        btn_inv = msg_inv.locator("button.fa-eq", has_text="Réessayer")
+        ok("ERREUR RÉSEAU INVENTAIRE : le bouton d'action « Réessayer » (BoutonEquerre) est présent dans le message FA-RES-01 de la ligne Inventaire", btn_inv.count() == 1, msg_inv.inner_text()[:200])
+        btn_inv.click(); q.wait_for_timeout(300)
+        ok("ERREUR RÉSEAU INVENTAIRE : « Réessayer » appelle partage.charger()", "charger-inventaire" in clics(q), clics(q))
+        q.context.close()
+        # ---------- 10. retour à la ligne à 800 px ----------
         q, err = ouvrir("?etat=pret&inv=pret", largeur=800)
         q.wait_for_timeout(400)
         ok("800 px : la barre passe à la ligne (flexWrap) sans défilement horizontal", q.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), q.evaluate("document.documentElement.scrollWidth"))

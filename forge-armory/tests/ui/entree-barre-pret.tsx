@@ -31,6 +31,8 @@ function App() {
   const [etatManifest, setEtatManifest] = useState<EtatManifest>(etatManifestInitial());
   const [etapesPassees, setEtapesPassees] = useState<string[]>(etatInitial === "chargement" ? ["Vérification des données du jeu…"] : []);
   const [inv, setInv] = useState<EtatInventaire>(connecte ? invInitial : "attente");
+  // ⚠️ AJOUT (18/12/2026, lot B, finitions b2) : erreur de l'inventaire pilotable (maj({ errInv: "Failed to fetch" }) → TypeError) — pour tester le bouton « Réessayer » de FA-RES-01 sur la ligne Inventaire. / EN: drivable inventory error.
+  const [errInv, setErrInv] = useState<string | null>(null);
   const [simulations, setSimulations] = useState(etatInitial === "simulations" ? 2 : 0);
   // ⚠️ AJOUT (18/12/2026, lot B, finitions) : erreur de lecture du compte pilotable (paramètre `erreur` ou maj) — pour tester le bouton d'action « Réessayer » de FA-RES-01. / EN: drivable account-read error.
   const [erreurTest, setErreurTest] = useState<string | null>(sp.get("erreur"));
@@ -40,7 +42,7 @@ function App() {
     etat: inv,
     objets: [],
     chargeA: inv === "pret" ? chargeAFixee : null,
-    erreur: null,
+    erreur: errInv ? new TypeError(errInv) : null,
     charger: async () => { clics.push("charger-inventaire"); },
     marquerPerime: () => { clics.push("marquer-perime"); },
   };
@@ -50,6 +52,7 @@ function App() {
       if ("etatManifest" in p) setEtatManifest(p.etatManifest as EtatManifest);
       if ("etapesPassees" in p) setEtapesPassees(p.etapesPassees as string[]);
       if ("inv" in p) setInv(p.inv as EtatInventaire);
+      if ("errInv" in p) setErrInv(p.errInv as string | null);
       if ("simulations" in p) setSimulations(p.simulations as number);
       if ("erreurTest" in p) majErreur(p.erreurTest);
     },
