@@ -20,6 +20,7 @@ import { ordonnerColonnesPourAffichage } from "../lib/manifest/colonnesArme";   
 import { apparierPerksAmeliores, typeEstAmeliore, type OptionJumelee } from "../lib/manifest/perksAmeliores";
 import { type ColonneAffichee } from "./ColonnesPerks";   // FR : CHANGÉ (02/12/2026, 3e retour : « présentation CALQUÉE sur Inventaire / Mon Build ») - le composant PARTAGÉ dessine les perks (mêmes puces icône+nom que partout).   // FR : CHANGÉ (02/12/2026, 2e retour d’aperçu : « uniquement les perks visées, en icônes ») - seul le TYPE reste utilisé.
 import IconesArme from "./IconesArme";
+import InfobullePerk from "./InfobullePerk";   // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-2) - l'infobulle de perk remplace le `title` des icônes de perks visées (spec §2.2 endroit 3). / EN: the perk tooltip replaces the wished-perk icons' `title` (spec §2.2 place 3).
 import VignetteArme from "./VignetteArme";   // FR : AJOUT (02/12/2026, 3e retour) - vignette de l'arme, MÊME composant que la vue Inventaire.   // FR : AJOUT (02/12/2026, retour d’utilisateur) - icônes d’élément, type d’arme, munitions, anti-champion sur les cartes.   // FR : AJOUT (02/12/2026, retour d’aperçu) - les perks des souhaits s’affichent comme dans Mon build / Inventaire (ICÔNES, jamais de numéro de hash).
 import { urlIcone } from "../lib/manifest/search";   // FR : AJOUT (02/12/2026, lot 4) - URL de l’icône du modèle (https://www.bungie.net/...).   // FR : AJOUT (02/12/2026, lot 3 partie 2) - options de perks PAR COLONNE du modele (meme source que la fenetre Details).
 import { GearPiece } from "../types/build";
@@ -302,12 +303,15 @@ export default function Souhaits({ membership, db }: Props) {
                         const description = ameliore?.description ?? opt?.description;
                         const trouvee = rapprochement.perksTrouvées[c] === true;
                         if (!item && colonnesParSouhait[souhait.id] !== undefined) return null;   // FR : CORRIGÉ (02/12, 5e retour) - une perk visée sans colonne utile (prise cosmétique/données anciennes) n'est PAS affichée : elle ne résout ni icône ni nom, et le repli « perk hash » disparaît avec elle.
+                        // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - l'icône de la perk VISÉE ouvre l'infobulle de perk (spec §2.2 endroit 3) : contenu standard du perk visé TEL QUEL (hash visé pour Clarity, nom, description — pas de rubrique « Version améliorée » : le hash visé peut être lui-même une version améliorée, voir Analyze C1-2 constat 3), mention « ✔ obtenue sur un de vos exemplaires » quand l'icône est marquée obtenue. Plus de `title` (critère 6) ; le nom masqué (lecteurs d'écran) et le badge ✔ visible sont conservés ; le clic ne change pas (critère 7). / EN: ⚠️ CHANGED - the wished perk's icon opens the perk tooltip (spec §2.2 place 3): standard content of the wished perk AS-IS (wished hash for Clarity, name, description — no "Enhanced version" section), "✔ obtenue…" mention when marked obtained. No more `title`; hidden name and visible ✔ badge kept; click unchanged.
                         return (
-                          <span key={colonne} data-perk-visee={hash} title={`${nom}${description ? `\n${description}` : ""}${trouvee ? "\n\n✔ obtenue sur un de vos exemplaires" : ""}`} style={{ position: "relative", display: "inline-flex" }}>
-                            {icone ? <img src={icone} alt="" width={18} height={18} draggable={false} style={{ borderRadius: 3 }} /> : <span style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>{nom}</span>}
-                            <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{nom}</span>
-                            {trouvee && <span aria-hidden="true" style={{ position: "absolute", top: -5, right: -5, fontSize: "0.75rem", color: "#8ff3ff" }}>✔</span>}
-                          </span>
+                          <InfobullePerk key={colonne} perk={{ hash: Number(hash), nom, description, mention: trouvee ? "✔ obtenue sur un de vos exemplaires" : undefined }}>
+                            <span data-perk-visee={hash} style={{ position: "relative", display: "inline-flex" }}>
+                              {icone ? <img src={icone} alt="" width={18} height={18} draggable={false} style={{ borderRadius: 3 }} /> : <span style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>{nom}</span>}
+                              <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{nom}</span>
+                              {trouvee && <span aria-hidden="true" style={{ position: "absolute", top: -5, right: -5, fontSize: "0.75rem", color: "#8ff3ff" }}>✔</span>}
+                            </span>
+                          </InfobullePerk>
                         );
                       })}
                     </div>
