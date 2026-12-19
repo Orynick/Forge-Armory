@@ -48,6 +48,9 @@ let fermeurBulleActive: (() => void) | null = null;
 // FR : écran tactile (`@media (hover: none)` — même requête que le CSS du « i ») : les minuteurs de SURVOL n'y ont pas de sens — les événements souris de compatibilité d'un tap (mousemove/mouseout) ne doivent ni ouvrir ni fermer la bulle ; au doigt, la bulle se pilote par le « i », le toucher ailleurs, Échap et la perte du focus (spec §2.1). / EN: touch screen (`@media (hover: none)` — same query as the "i" CSS): hover timers make no sense there — compatibility mouse events of a tap must neither open nor close the bubble; on touch, the bubble is driven by the "i", tapping elsewhere, Escape and blur (spec §2.1).
 const estEcranTactile = (): boolean => window.matchMedia("(hover: none)").matches;
 
+// FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1, relecture PR #121) - MODE D'OUVERTURE mémorisé (« souris », « clavier », « doigt ») : la fermeture ne dépend PLUS de l'heuristique `:focus-visible` du navigateur. Règles : ouverte À LA SOURIS → elle se ferme 150 ms après que la souris a quitté le perk ET la bulle, QUEL QUE SOIT le focus (un lien Clarity cliqué dans la bulle, qui garde le focus, ne la bloque plus — bug de la PR #121 : bulle coincée ouverte) ; ouverte AU CLAVIER → seule la perte du focus (ou Échap) la ferme ; ouverte AU DOIGT → le « i » ou un toucher ailleurs la ferme. / EN: ⚠️ CHANGED - open MODE memorized ("mouse", "keyboard", "touch"): closing no longer depends on the browser's `:focus-visible` heuristic. Rules: opened by MOUSE → closes 150 ms after the mouse leaves perk AND bubble, WHATEVER the focus (a clicked Clarity link keeping focus no longer blocks it — PR #121 bug: bubble stuck open); opened by KEYBOARD → only focus loss (or Escape) closes it; opened by TOUCH → the "i" or tapping elsewhere closes it.
+type ModeOuverture = "souris" | "clavier" | "doigt";
+
 /** FR : le contenu standard « perk » (ordre fixe de la spec §2.1, sections vides omises). S'abonne à la base Clarity : le bloc apparaît dès qu'elle est chargée. / EN: the standard "perk" content (fixed order of spec §2.1, empty sections omitted). Subscribes to the Clarity base. */
 function ContenuPerk({ perk }: { perk: ContenuPerkInfobulle }) {
   const [, setTick] = useState(0);
@@ -112,6 +115,7 @@ export default function InfobullePerk({ children, perk, texte }: PropsInfobulleP
   const refCadre = useRef<HTMLSpanElement | null>(null);
   const refBulle = useRef<HTMLDivElement | null>(null);
   const refOuverte = useRef(false);
+  const refMode = useRef<ModeOuverture | null>(null);
   const minuteurOuverture = useRef<number | null>(null);
   const minuteurFermeture = useRef<number | null>(null);
 
@@ -123,40 +127,35 @@ export default function InfobullePerk({ children, perk, texte }: PropsInfobulleP
   const fermer: () => void = useCallback(() => {
     annulerMinuteurs();
     refOuverte.current = false;
+    refMode.current = null;
     setOuverte(false);
     setPosition(null);
     if (fermeurBulleActive === fermer) fermeurBulleActive = null;
   }, [annulerMinuteurs]);
 
-  const ouvrirMaintenant = useCallback(() => {
+  const ouvrirMaintenant = useCallback((mode: ModeOuverture) => {
     if (minuteurFermeture.current !== null) { window.clearTimeout(minuteurFermeture.current); minuteurFermeture.current = null; }
     fermeurBulleActive?.();   // une seule bulle ouverte : fermer la précédente
     fermeurBulleActive = fermer;
     refOuverte.current = true;
+    refMode.current = mode;
     setOuverte(true);
   }, [fermer]);
-
-  // FR : le focus CLAVIER est dans le déclencheur ou la bulle (` :focus-visible` = clavier, pas clic ni doigt) : le survol ne doit alors pas fermer la bulle. / EN: keyboard focus is inside trigger or bubble.
-  const focusClavierDedans = useCallback((): boolean => {
-    const actif = document.activeElement as HTMLElement | null;
-    if (!actif) return false;
-    if (!refCadre.current?.contains(actif) && !refBulle.current?.contains(actif)) return false;
-    try { return actif.matches(":focus-visible"); } catch { return true; }
-  }, []);
 
   const programmerOuverture = useCallback(() => {
     if (estEcranTactile()) return;   // au doigt : c'est le « i » qui ouvre
     if (refOuverte.current || minuteurOuverture.current !== null) return;
-    minuteurOuverture.current = window.setTimeout(() => { minuteurOuverture.current = null; ouvrirMaintenant(); }, 300);
+    minuteurOuverture.current = window.setTimeout(() => { minuteurOuverture.current = null; ouvrirMaintenant("souris"); }, 300);
   }, [ouvrirMaintenant]);
 
   const programmerFermeture = useCallback(() => {
     if (estEcranTactile()) return;   // au doigt : pas de fermeture « au survol » (événements souris de compatibilité du tap)
+    // FR : seule une bulle ouverte À LA SOURIS se ferme par la souris — quel que soit le focus (un lien cliqué dans la bulle ne la bloque plus). Ouverte au clavier : seule la perte du focus (ou Échap) la ferme ; au doigt : le « i » ou un toucher ailleurs. / EN: only a MOUSE-opened bubble closes on mouse leave, whatever the focus.
+    if (refMode.current !== "souris") return;
     if (minuteurOuverture.current !== null) { window.clearTimeout(minuteurOuverture.current); minuteurOuverture.current = null; }
-    if (focusClavierDedans()) return;   // ouverte au clavier : seule la perte du focus la ferme
     if (minuteurFermeture.current !== null) return;
     minuteurFermeture.current = window.setTimeout(() => { minuteurFermeture.current = null; fermer(); }, 150);
-  }, [fermer, focusClavierDedans]);
+  }, [fermer]);
 
   const surFocus = useCallback((e: FocusEventReact) => {
     const cible = e.target as HTMLElement;
@@ -166,19 +165,20 @@ export default function InfobullePerk({ children, perk, texte }: PropsInfobulleP
     try { clavier = cible.matches(":focus-visible"); } catch { clavier = true; }
     if (!clavier) return;   // focus par clic ou par doigt : n'ouvre pas (le survol ou le « i » suffisent)
     annulerMinuteurs();
-    ouvrirMaintenant();
+    ouvrirMaintenant("clavier");
   }, [annulerMinuteurs, ouvrirMaintenant]);
 
   const surBlur = useCallback((e: FocusEventReact) => {
     const vers = e.relatedTarget as Node | null;
     if (vers && (refCadre.current?.contains(vers) || refBulle.current?.contains(vers))) return;
-    fermer();
+    // FR : seule une bulle ouverte AU CLAVIER se ferme à la perte du focus ; ouverte à la souris, elle suit la souris (150 ms après avoir quitté perk et bulle), quel que soit le focus. / EN: only a KEYBOARD-opened bubble closes on blur; a mouse-opened one follows the mouse, whatever the focus.
+    if (refMode.current === "clavier") fermer();
   }, [fermer]);
 
   // FR : bascule du « i » tactile — l'état est lu au POINTERDOWN (avant que le focus ou le clic ne le modifie) : le toucher ouvre ou ferme la bulle, de façon déterministe. / EN: touch "i" toggle — state read at POINTERDOWN (before focus or click could change it): tapping opens or closes the bubble, deterministically.
   const refOuverteAuPointeur = useRef(false);
   const basculer = useCallback(() => {
-    if (refOuverteAuPointeur.current) fermer(); else ouvrirMaintenant();
+    if (refOuverteAuPointeur.current) fermer(); else ouvrirMaintenant("doigt");
   }, [fermer, ouvrirMaintenant]);
 
   // FR : Échap intercepté en phase de CAPTURE (avant `useDialogueClavier`, écouteur en phase de bulle) et toucher/clic ailleurs ferment — SEULEMENT quand la bulle est ouverte. / EN: Escape intercepted in CAPTURE phase (before `useDialogueClavier`) and tap/click elsewhere close — ONLY while open.

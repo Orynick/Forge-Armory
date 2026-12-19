@@ -40,10 +40,17 @@
 
 | N° | Tâche | Fichiers | Bilan Converge d'origine | Fait |
 |---|---|---|---|---|
-| — | (aucune à ce stade) | — | — | — |
+| T14 | Diagnostiquer l'étape du `hover()` en échec en CI (contrôles explicites « aucune bulle ouverte » nommant l'étape avant chaque `hover()`, récupération par Échap) ; cause prouvée : bulle ouverte à la souris coincée si le lien Clarity cliqué garde le focus `:focus-visible` (reproduit localement) | `tests/ui/infobulle-perk.py` | CONVERGENCE tour n° 1 (19/12/2026), bloquant CI rouge | [x] |
+| T15 | Mémoriser le mode d'ouverture (`souris`/`clavier`/`doigt`) dans `InfobullePerk` : ouverte à la souris → ferme 150 ms après départ de la souris quel que soit le focus ; clavier → perte du focus ou Échap ; doigt → « i » ou toucher ailleurs ; supprimer `focusClavierDedans` (Article VIII) | `src/components/InfobullePerk.tsx` | CONVERGENCE tour n° 1, demandé | [x] |
+| T16 | Critère 4 sans viser une puce recouverte : preuve souris sur l'armature 6001 (colonne au-dessus) avec précondition `elementFromPoint` en `ok` explicite + preuve clavier (Tab d'une puce à la suivante) ; contrôles du cas (b) « bulle fermée après clic sur un lien Clarity » (dont variante `:focus-visible`) ; souris garée éloignée (re-ciblage du survol au défilement) | `tests/ui/infobulle-perk.py` | CONVERGENCE tour n° 1, demandé + décision d'Ory (bulle attrapable) | [x] |
+| T17 | Supprimer le code mort `texteClarityPourHash` (+ import `texteClarityPourInfobulle` inutile) — Article VIII | `src/lib/clarity/clarity.ts` | CONVERGENCE tour n° 1, petits points | [x] |
+| T18 | Reporter la décision d'Ory (bulle « attrapable ») dans la spec §2.1 et §9 mot pour mot ; créer `CONVERGENCE-ERGONOMIE-LOT-C1.md` (tour n° 1 + réponse du codeur) ; entrée DEVLOG des corrections ; régénérer les captures | `documentation/specs/SPEC-ERGONOMIE-LOT-C1-2026-12-19.md`, `documentation/specs/CONVERGENCE-ERGONOMIE-LOT-C1.md`, `DEVLOG.md`, `documentation/captures/c1-1-infobulle/` | CONVERGENCE tour n° 1, §2/§4/§5 de la demande | [x] |
 
 ## Exceptions de périmètre signalées (Article V, justifiées dans la PR)
 
 - `tests/ui/entree-infobulle-perk.tsx` (nouveau) : page d'entrée du test d'interface nouveau — chaque script `tests/ui/*.py` a son `entree-*.tsx` (`build.mjs`) ; la spec §3.1 ne liste que le `.py`. Sans elle, le critère 8 « avec une fausse base Clarity » est intrestable : aucune page de test n'appelle `demarrerClarity` (seul `src/main.tsx` le fait) et `idb` y est factice.
 - `tests/ui/forge.py` et `tests/ui/parcours-perks.py` (T11) : le critère 6 (plus de `title`) et le comportement Échap validé (le premier Échap ferme la bulle seule, critère 3) cassent leurs assertions actuelles ; les mettre à jour est la suite logique des critères validés, pas un changement de comportement.
 - `documentation/captures/c1-1-infobulle/` (3 captures PNG) : captures de la bulle demandées pour la description de PR (souris dans Détails, clavier, tactile avec le « i »), rangées comme les captures des lots précédents (`documentation/captures/a11`, `changelog`).
+- `src/lib/clarity/clarity.ts` (T17, tour Converge n° 1) : hors liste §3.1 « C1-1 » d'origine, modifié à la **demande explicite d'Ory** (relecture PR #121, petits points) pour supprimer le code mort `texteClarityPourHash` (Article VIII).
+- `documentation/specs/SPEC-ERGONOMIE-LOT-C1-2026-12-19.md` (T18) : §2.1 et §9 seulement, pour reporter la décision d'Ory du 19/12/2026 (relecture PR #121) mot pour mot, comme demandé.
+- `documentation/specs/CONVERGENCE-ERGONOMIE-LOT-C1.md` (nouveau, T18) : fichier de Converge du chantier C1 demandé par la relecture.
