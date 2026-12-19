@@ -1,7 +1,7 @@
 // FR : ⚠️ AJOUT (16/12/2026, ergonomie lot B, B8.1/B8.2) - panneau « Résultat » de la vue
 // Build Analyzer : à partir de LARGEUR_PANNEAU px (1 000 depuis le 18/12/2026, finitions lot B),
 // colonne de droite fixe (sticky) dans un encart à équerres ; en dessous, barre fixée en bas de
-// l'écran avec bouton « Détail » dépliable (Échap referme). Le HAUT du panneau reçoit le bloc
+// l'écran avec bouton « Détails » dépliable (Échap referme). Le HAUT du panneau reçoit le bloc
 // « Score global » déménagé depuis DashboardPage (B8.3, mêmes composants/textes/attributs
 // data-…), suivi de la bascule « Score » / « Effets du build » (persistée, clé
 // forge-armory.panneau-resultat.v1).
@@ -220,7 +220,7 @@ export default function PanneauResultat({ resultat, hautScore, hautSuite, nomCon
 
   // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.2) - écran étroit : barre fixée en bas (z-index 800,
   // SOUS l'onglet/tiroir des load-outs 900 et les fenêtres 1100), score + remplissage +
-  // « Détail » qui déplie le reste du panneau vers le haut. / EN: ⚠️ ADDED - narrow screen:
+  // « Détails » qui déplie le reste du panneau vers le haut. / EN: ⚠️ ADDED - narrow screen:
   // bottom-fixed bar (z-index 800, BELOW the loadouts tab/drawer 900 and windows 1100),
   // score + completion + "Detail" unfolding the rest of the panel upward.
   if (!large) {
@@ -248,8 +248,9 @@ export default function PanneauResultat({ resultat, hautScore, hautSuite, nomCon
             <div style={{ fontSize: "0.8rem" }}>
               Build rempli à {resultat.completion.taux}% · {resultat.completion.remplis}/{resultat.completion.total}
             </div>
+            {/* ⚠️ CHANGÉ (19/12/2026, lot B, finitions b5, demande d'Ory : « Détails » comme ailleurs) : texte « Détail » → « Détails » ; attributs data-detail-panneau / aria-* inchangés. / EN: CHANGED - label "Détail" → "Détails"; data-detail-panneau / aria-* unchanged. */}
             <BoutonEquerre aria-expanded={ouvert} data-detail-panneau="" onClick={() => setOuvert((o) => !o)}>
-              Détail
+              Détails
             </BoutonEquerre>
           </div>
           {ouvert && (

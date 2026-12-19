@@ -2,7 +2,7 @@
 // `forge-armory.panneau-resultat.v1` (lecture absente/inconnue/refusée, écriture, écriture
 // refusée) et du rendu de <PanneauResultat> (rendu statique) : onglets role="tab" +
 // aria-selected, bloc `haut` rendu en haut, 5 piliers + ligne « Contexte », barre basse
-// sous 1 100 px (score + remplissage + « Détail » replié, sans tablist déplié).
+// sous 1 100 px (score + remplissage + « Détails » replié, sans tablist déplié).
 // EN: tests of the NEW key `forge-armory.panneau-resultat.v1` (missing/unknown/refused read,
 // write, refused write) and of <PanneauResultat> rendering (static): role="tab" tabs +
 // aria-selected, `haut` block rendered on top, 5 pillars + "Context" line, bottom bar below
@@ -77,7 +77,7 @@ ok("score global affiché dans le panneau (73/100 via hautScore, avant la bascul
 const etroit = renderToStaticMarkup(<PanneauResultat {...props} />);
 ok("< 1 100 px : barre basse fixed (data-barre-basse), PAS d'encart sticky", etroit.includes("data-barre-basse") && !etroit.includes("sticky"));
 ok("< 1 100 px : la barre affiche le score (73/100) et le remplissage (80% · 8/10)", etroit.includes("73/100") && etroit.includes("80%") && etroit.includes("8/10"));
-ok("< 1 100 px : bouton « Détail » replié (aria-expanded=\"false\"), panneau non déplié", etroit.includes('data-detail-panneau=""') && etroit.includes('aria-expanded="false"') && !etroit.includes("data-panneau-deplie"));
+ok("< 1 100 px : bouton « Détails » replié (aria-expanded=\"false\"), panneau non déplié", etroit.includes('data-detail-panneau=""') && etroit.includes('aria-expanded="false"') && !etroit.includes("data-panneau-deplie"));
 ok("< 1 100 px : sans simulation (ecartSimule=null), pas de data-ecart-simule", !etroit.includes("data-ecart-simule"));
 
 // ---------- 3. écart simulé dans la barre du bas (revue #98) ----------

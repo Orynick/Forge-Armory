@@ -1,4 +1,4 @@
-// FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B4.1) - BARRE « PRÊT » : rendue par DashboardPage juste au-dessus de <SelecteurViews>, sur toutes les vues, À L'INTÉRIEUR de <InventairePartageProvider> (elle lit useInventairePartage()). Non connectée : bouton charte « Connexion à Bungie » + texte gris + <RappelAppliPC /> poussé à droite. Connectée : pastilles PastilleEtat (Compte, Données du jeu, Inventaire, Simulations — textes exacts de la spec §3 B4.1), « Actualiser » (testerConnexion puis partage.charger()), espace flexible, « Détail » (aria-expanded / aria-controls="detail-barre-pret"). Le détail (B4.2, div.fa-encart) : tableau de 5 lignes, paragraphe exact pendant un téléchargement + « Annuler le chargement » (demandeAnnulation de RechercheManifest), paragraphe « Chargement annulé… » après annulation, étapes déjà passées suivies de « ✓ », et s'ouvre DE LUI-MÊME quand un TÉLÉCHARGEMENT commence (pas une simple lecture du cache). Uniquement les composants de B0 (BoutonEquerre, PastilleEtat, BoutonAction) et les classes de charte.css.
+// FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B4.1) - BARRE « PRÊT » : rendue par DashboardPage juste au-dessus de <SelecteurViews>, sur toutes les vues, À L'INTÉRIEUR de <InventairePartageProvider> (elle lit useInventairePartage()). Non connectée : bouton charte « Connexion à Bungie » + texte gris + <RappelAppliPC /> poussé à droite. Connectée : pastilles PastilleEtat (Compte, Données du jeu, Inventaire, Simulations — textes exacts de la spec §3 B4.1), « Actualiser » (testerConnexion puis partage.charger()), espace flexible, « Détails » (aria-expanded / aria-controls="detail-barre-pret"). Le détail (B4.2, div.fa-encart) : tableau de 5 lignes, paragraphe exact pendant un téléchargement + « Annuler le chargement » (demandeAnnulation de RechercheManifest), paragraphe « Chargement annulé… » après annulation, étapes déjà passées suivies de « ✓ », et s'ouvre DE LUI-MÊME quand un TÉLÉCHARGEMENT commence (pas une simple lecture du cache). Uniquement les composants de B0 (BoutonEquerre, PastilleEtat, BoutonAction) et les classes de charte.css.
 // EN: ⚠️ ADDED - "READY" BAR: rendered by DashboardPage just above <SelecteurViews>, on every view, INSIDE <InventairePartageProvider>. Not connected: charter "Connect to Bungie" button + grey text + <RappelAppliPC /> pushed right. Connected: PastilleEtat pills (Account, Game data, Inventory, Simulations — exact spec texts), "Refresh", flexible space, "Details" toggle. The details panel (B4.2) opens by itself when a DOWNLOAD starts.
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import BoutonAction from "./BoutonAction";
@@ -136,13 +136,14 @@ export default function BarrePret(props: PropsBarrePret): ReactElement {
             Actualiser
           </BoutonEquerre>
           <span style={{ flex: 1 }} />
+          {/* ⚠️ CHANGÉ (19/12/2026, lot B, finitions b5, demande d'Ory : « Détails » comme ailleurs) : texte « Détail » → « Détails » ; data-detail-barre / aria-* / id inchangés. / EN: CHANGED - label "Détail" → "Détails"; data-detail-barre / aria-* / id unchanged. */}
           <BoutonEquerre
             aria-expanded={ouvert}
             aria-controls="detail-barre-pret"
             onClick={() => setOuvert((o) => !o)}
             data-detail-barre=""
           >
-            Détail
+            Détails
           </BoutonEquerre>
         </>
       )}

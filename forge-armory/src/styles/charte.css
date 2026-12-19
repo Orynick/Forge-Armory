@@ -228,7 +228,8 @@
 .fa-encart.fa-encart--compact { --fa-bras: 18px; --fa-trait: 2px; padding: 0.625rem 0.875rem 0.75rem; }
 
 /* Cartes de choix à équerres (classe, sous-classe, options de la Doctrine) — décision d'Ory du 16/12/2026 */
-.fa-encart.fa-carte { --fa-bras: 14px; --fa-trait: 2px; padding: 0.75rem 0.5rem; color: var(--fa-texte-2); }
+/* ⚠️ CHANGÉ (19/12/2026, lot B, finitions b5, recette d'Ory) : `border: 0; font-family: inherit;` ajoutés — sinon les <button class="… fa-carte"> gardaient la bordure rectangulaire par défaut du navigateur (1.6px outset) EN PLUS des équerres (constaté en recette sur les ~70 cartes de « Doctrine et Élément »). Seule la variante fa-carte--compacte avait border: 0. / EN: CHANGED - border reset + inherit font, otherwise <button> cards kept the browser's default rectangular border on top of the corner brackets. */
+.fa-encart.fa-carte { --fa-bras: 14px; --fa-trait: 2px; padding: 0.75rem 0.5rem; color: var(--fa-texte-2); border: 0; font-family: inherit; }
 .fa-encart.fa-carte:hover { color: var(--fa-texte); }
 .fa-encart.fa-carte:focus-visible { outline: 2px solid #8ff3ff; outline-offset: 2px; }
 .fa-encart.fa-carte.selectionnee {
