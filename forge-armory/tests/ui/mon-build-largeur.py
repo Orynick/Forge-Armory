@@ -47,7 +47,7 @@ try:
             rs = q.evaluate("""() => {
               return [...document.querySelectorAll('[data-stats-armure-mon-build]')].map(cont => {
                 const li = cont.closest('li');
-                const row = li.querySelector(':scope > div[title]') ?? li.firstElementChild;   // la ligne de la pièce = div racine avec title, enfant DIRECT du li / EN: the piece row = root div with title, direct child of the li
+                const row = li.querySelector(':scope > div');   // ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) : la ligne de la pièce = 1er <div> enfant DIRECT du li (le libellé d'emplacement est un <span>) — le `title` de ligne a été RETIRÉ par l'infobulle de perk (spec §2.2 endroit 6), l'ancien sélecteur `:scope > div[title]` ne trouve plus rien / EN: CHANGED - the piece row = first <div> direct child of the li (the slot label is a <span>); the row `title` was REMOVED by the perk tooltip, the old `:scope > div[title]` selector finds nothing
                 const colBtn = [...li.querySelectorAll('button')].find(b => b.textContent.trim() === 'Détails');
                 const col = colBtn ? colBtn.parentElement : null;
                 const rc = cont.getBoundingClientRect();

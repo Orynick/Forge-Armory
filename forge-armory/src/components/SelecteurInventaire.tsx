@@ -28,9 +28,10 @@ import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026
 import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
 import FenetreDetailsPiece from "./FenetreDetailsPiece";   // ⚠️ AJOUT (30/10/2026) : la fenêtre de détails UNIQUE (Build Analyzer et Forge)
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : bouton charte « Actualisation de l'inventaire » (même visuel que la Forge) quand l'inventaire est déjà chargé
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, type ReactNode } from "react";
+import InfobullePerk from "./InfobullePerk";   // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-2) - l'infobulle de perk remplace les `title` des icônes de perks, de l'origine et de la ligne (spec §2.2 endroits 4, 5, 6 → 7 pour Mon Inventaire). / EN: the perk tooltip replaces the `title`s of perk icons, origin and row (spec §2.2 places 4, 5, 6 → 7 for the Inventory).
 import { defilerVers } from "../lib/defilerVers";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : « Aller à »
-import { surlignerVerbesConnus, IconeMunitionArme } from "./RenduTextePerk";
+import { IconeMunitionArme } from "./RenduTextePerk";   // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - `surlignerVerbesConnus` retiré de l'import : son seul usage était le `title` de la particularité d'origine, remplacé par l'infobulle de perk (endroit 5/7). / EN: `surlignerVerbesConnus` removed from the import: its only use was the origin trait's `title`, replaced by the perk tooltip.
 import { Database } from "sql.js";
 import { DestinyMembership } from "../lib/bungie/api";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
@@ -239,6 +240,21 @@ export function texteSurvol(piece: GearPiece, db: Database): string {
   return lignes.join("\n");
 }
 
+// FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-2) - contenu TEXTE de la bulle « résumé de pièce » (spec §2.2 endroit 6, reprise en endroit 7) : option B décidée par Ory le 19/12/2026 (Analyze C1-2 constat 1) — le TITRE reprend la 1ʳᵉ ligne du texte actuel de `texteSurvol` (nom de la pièce, suffixe « — Anti-Champion » compris), puis le RESTE du texte est rendu inchangé, retours à la ligne gardés (`white-space: pre-line`). Aucun doublon du nom, texte total strictement identique à l'ancien `title`. Pas de bloc Clarity. Partagé avec Mon Build (`ResumeBuild` l'importe, comme `texteSurvol`).
+// EN: ⚠️ ADDED - TEXT content of the "piece summary" tooltip (spec §2.2 place 6, reused in place 7): option B decided by Ory on 2026-12-19 — the TITLE takes the first line of the current `texteSurvol` text (piece name, " — Anti-Champion" suffix included), then the REST of the text is rendered unchanged, line breaks kept (`white-space: pre-line`). No duplicated name, total text strictly identical to the old `title`. No Clarity block. Shared with Mon Build (`ResumeBuild` imports it, like `texteSurvol`).
+export function contenuResumePiece(piece: GearPiece, db: Database): ReactNode {
+  const texte = texteSurvol(piece, db);
+  const saut = texte.indexOf("\n");
+  const titre = saut >= 0 ? texte.slice(0, saut) : texte;
+  const reste = saut >= 0 ? texte.slice(saut + 1) : "";
+  return (
+    <>
+      <p data-infobulle-titre-piece="" className="fa-infobulle__titre"><strong>{titre}</strong></p>
+      {reste && <p data-infobulle-texte-piece="" className="fa-infobulle__texte" style={{ whiteSpace: "pre-line" }}>{reste}</p>}
+    </>
+  );
+}
+
 function LigneObjet({
   piece,
   db,
@@ -285,7 +301,9 @@ function LigneObjet({
   // FR : ⚠️ CHANGÉ (04/08/2026) - 5 colonnes au lieu de 4 (une colonne
   // manquait, signalé par l'utilisateur) et la particularité d'origine
   // séparée, pour l'afficher tout à droite.
-  const perksArme = afficherStats ? { colonnes: [], origine: undefined } : obtenirIconesPerksArme(db, piece.perkHashes, 5);
+  // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - le literal `afficherStats` reçoit `perks: []` (nouveau champ d'`IconesPerksArme`, T02) : le rendu lit désormais `perksArme.perks`.
+  // EN: ⚠️ CHANGED - the `afficherStats` literal gets `perks: []` (new `IconesPerksArme` field): rendering now reads `perksArme.perks`.
+  const perksArme = afficherStats ? { colonnes: [], perks: [], origine: undefined } : obtenirIconesPerksArme(db, piece.perkHashes, 5);
   const iconesPerks = perksArme.colonnes;
 
   // FR : ⚠️ CHANGÉ (27/10/2026, « Je veux aussi le ⇅ sur les armures portées. Partout sauf la Collection. D'ailleurs, affiche ⇅ devant le nom de la stat ») - les deux lignes de trois statistiques sont affichées pour TOUTES les armures de la liste (Coffre, portées par un personnage, équipées) et non plus seulement celles du Coffre ; le composant partagé `StatsArmure` marque, EN VERT et DEVANT son nom, la statistique « + » de l'ajustement d'une armure légendaire. / EN: ⚠️ CHANGED - stat lines for ALL armor rows (vault, carried, equipped), with the green ⇅ before the "+" stat name.
@@ -294,7 +312,8 @@ function LigneObjet({
 
   return (
     <li style={{ marginBottom: "0.4rem" }}>
-      <div title={texteSurvol(piece, db)} style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem", minWidth: 0 }}>
+      {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - le `title` de la ligne (texteSurvol) est RETIRÉ (critère 6) : le résumé de pièce s'ouvre désormais sur la VIGNETTE via l'infobulle (spec §2.2 endroit 6 → 7), contenu texte option B (`contenuResumePiece`). / EN: ⚠️ CHANGED - the row's `title` (texteSurvol) is REMOVED: the piece summary now opens on the THUMBNAIL via the tooltip, text content option B. */}
+      <div style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem", minWidth: 0 }}>
         {/* FR : ⚠️ CHANGÉ (04/08/2026) - colonne de gauche regroupant la
         miniature ET l'icône de catégorie (arme ou armure), proposition B
         validée par l'utilisateur via aperçu. Avantage : les noms
@@ -311,7 +330,13 @@ function LigneObjet({
         the text line). The anti-champion icon STAYS to the right of the
         name: it reads with the text, not with the image. */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", width: 35, flexShrink: 0 }}>
-          <VignetteArme icone={piece.icone} taille={31} faconnee={faconnee} db={db} itemHash={piece.itemHash} />
+          {/* FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-2) - la VIGNETTE ouvre la bulle « résumé de pièce » (endroit 6 → 7). `VignetteArme` ne transmet pas les props (Analyze constat 4) : une <span> déclencheur l'enveloppe (tabIndex/aria-describedby posés par InfobullePerk, aria-label = nom de la pièce). / EN: the THUMBNAIL opens the "piece summary" bubble. `VignetteArme` doesn't forward props: a wrapper <span> is the trigger. */}
+          <InfobullePerk texte={contenuResumePiece(piece, db)}>
+            {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2b, Converge tour n° 1) - role="img" ajouté : en ARIA 1.2 un aria-label sur un élément générique (span sans rôle) est interdit et ignoré par beaucoup de lecteurs d'écran ; avec role="img", le nom de la pièce est valide sur ce déclencheur focusable (l'image décorative à l'intérieur, alt="", reste ignorée). / EN: ⚠️ CHANGED - role="img" added: ARIA 1.2 forbids aria-label on a generic element; with role="img" the piece name is valid on this focusable trigger. */}
+            <span role="img" aria-label={piece.nom ?? "Pièce"} style={{ display: "block", lineHeight: 0 }}>
+              <VignetteArme icone={piece.icone} taille={31} faconnee={faconnee} db={db} itemHash={piece.itemHash} />
+            </span>
+          </InfobullePerk>
           {!estArme && <IconeSlotArmure slot={piece.slot as SlotArmure} taille={20} />}
           {estArme && <IconeTypeArme typeArme={piece.typeArme} slot={piece.slot} munition={db ? obtenirTypeMunition(db, piece.itemHash) : undefined} categories={db ? obtenirCategoriesObjet(db, piece.itemHash) : undefined} {...(db ? obtenirSecoursTypeArme(db, piece.itemHash) : {})} taille={35} />}
         </div>
@@ -365,8 +390,11 @@ function LigneObjet({
           wrapping on long names. */}
           {(iconesPerks.length > 0 || (estArme && db && obtenirAntiChampion(db, piece.itemHash)) || (!estArme && db && piece.isExotic && obtenirAntiChampionArmure(db, piece.itemHash))) && (
             <span style={{ display: "flex", gap: "2px", alignItems: "center" }}>
-              {iconesPerks.map((src, i) => (
-                <img key={i} src={src} alt="" width={16} height={16} style={{ borderRadius: 3 }} />
+              {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - chaque icône de perk/mod ouvre l'infobulle de perk (endroit 4 → 7) : perk réel TEL QUEL (hash, nom, description ; pas de rubrique « Version améliorée », pas d'appariement ici). `alt` = nom du perk (nom lisible par les lecteurs d'écran, exigé par la demande de sous-lot). / EN: ⚠️ CHANGED - each perk/mod icon opens the perk tooltip: real perk AS-IS; `alt` = perk name (screen-reader name). */}
+              {perksArme.perks.map((p, i) => (
+                <InfobullePerk key={i} perk={{ hash: p.hash, nom: p.nom, description: p.description }}>
+                  <img src={p.icone} alt={p.nom} width={16} height={16} style={{ borderRadius: 3 }} />
+                </InfobullePerk>
               ))}
               {/* FR : ⚠️ AJOUT (04/08/2026) - particularité d'origine, affichée
               TOUT À DROITE des perks de colonnes (demande de l'utilisateur).
@@ -374,16 +402,16 @@ function LigneObjet({
               autre nature : c'est un attribut lié à la SOURCE de l'arme, pas
               un perk de colonne. */}
               {perksArme.origine && (
-                <img
-                  src={perksArme.origine.icone}
-                  alt={perksArme.origine.nom}
-                  title={`${perksArme.origine.nom} (particularité d'origine)${
-                    perksArme.origine.description ? `\n\n${surlignerVerbesConnus(perksArme.origine.description)}` : ""
-                  }`}
-                  width={16}
-                  height={16}
-                  style={{ borderRadius: 3, marginLeft: "3px" }}
-                />
+                // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - la particularité d'origine ouvre l'infobulle de perk avec la mention « particularité d'origine » (endroit 5 → 7) ; plus de `title`. / EN: ⚠️ CHANGED - the origin trait opens the perk tooltip with the "particularité d'origine" mention; no more `title`.
+                <InfobullePerk perk={{ hash: perksArme.origine.hash, nom: perksArme.origine.nom, description: perksArme.origine.description, mention: "particularité d'origine" }}>
+                  <img
+                    src={perksArme.origine.icone}
+                    alt={perksArme.origine.nom}
+                    width={16}
+                    height={16}
+                    style={{ borderRadius: 3, marginLeft: "3px" }}
+                  />
+                </InfobullePerk>
               )}
               {/* FR : ⚠️ AJOUT (04/08/2026) - anti-champion des ARMURES
               exotiques, à côté des perks comme pour les armes (demande de

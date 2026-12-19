@@ -8,6 +8,27 @@
 
 ---
 
+## Tour n° 1 de C1-2 — 2026-12-19 — PR #122 (C1-2a, commit relu `c157f07`) et PR #123 (C1-2b, commit relu `6e4b36b`) — Converge par Claude, codeur Vibe.
+
+- **C1-2a — verdict : convergé.** `IconesPerksArme.perks` aligné sur `colonnes` (URLs inchangées), `origine.hash` ; Souhaits : bulle du perk visé avec « ✔ obtenue sur un de vos exemplaires », plus de `title` ; `icones-perks-arme.test.ts` 11/11 ; CI verte (porte 47/47 séries 1096/1096, `infobulle-build-analyzer` 9/9).
+- **C1-2b — verdict : non convergé.** Conforme : endroits 4 à 7, résumé de pièce selon la précision d'Ory (titre = 1ʳᵉ ligne, reste au caractère près), `alt` = nom du perk, `title` retirés, clics inchangés, `mon-build-largeur` 20/20 ; CI verte (porte 47/47 séries 1118/1118, `infobulle-build-analyzer` 31/31). Demandé : `role="img"` sur la `<span>` qui porte l'`aria-label` de la vignette (Mon Build, Mon Inventaire) + contrôle de test.
+
+### Réponse du codeur (Vibe) — correctif appliqué après re-ciblage de #123
+
+**Situation** : à la relecture, #122 était encore ouverte et #123 pas re-ciblée — le correctif a d'abord été préparé en local sans rien pousser (commentaire de statut sur #123), conformément à la consigne. **Depuis** : #122 fusionnée (`b097397`), #123 re-ciblée vers `draft-ergonomie` ; la branche `draft-ergo-c1-2b-build-inventaire` a été mise à jour sur `origin/draft-ergonomie` par **fusion** (`88b5117`, pas de force-push, Article XII), puis le correctif a été appliqué (cherry-pick) et poussé.
+
+**Correctif appliqué** (d'abord vérifié en local, puis sur la branche à jour) :
+1. **`ResumeBuild.tsx` et `SelecteurInventaire.tsx`** : `role="img"` ajouté sur les deux `<span>` qui portent l'`aria-label` de la vignette — en ARIA 1.2, un `aria-label` sur un élément générique est interdit et ignoré par beaucoup de lecteurs d'écran ; avec `role="img"`, le nom de la pièce (`aria-label={piece.nom ?? "Pièce"}` conservé) est valide sur ce déclencheur focusable au Tab, l'image décorative intérieure (`alt=""`) reste ignorée. `VignetteArme.tsx` non modifié (hors périmètre, Analyze constat 4). Rien d'autre ne change.
+2. **`tests/ui/infobulle-build-analyzer.py`** : deux contrôles `ok` nommés ajoutés — « ACCESSIBILITÉ (Mon Build) » et « ACCESSIBILITÉ (Mon Inventaire) » : le déclencheur de la vignette a `role="img"` et un `aria-label` égal au nom de la pièce. Script complet **33/33** en local (31/31 + 2).
+3. **Tâches** : T12 ajoutée (section « Ajoutées par Converge »), cochée.
+4. **DEVLOG** : entrée du correctif ajoutée (chiffres locaux ; compteurs CI complétés après le push).
+
+**Vérifications du correctif** : `npx tsc -b` 0 erreur ; `tests/ui/infobulle-build-analyzer.py` **33/33** ; `npm run test:logique` 89/89 suites, 1801/1801 contrôles ; `npm run build` OK. **CI GitHub verte sur #123 (base `draft-ergonomie`, head `c7b8a22`), les deux contrôles sur les deux événements** (runs `50548657884` + `50548661925`, journaux lus) : `infobulle-build-analyzer` **33/33 en CI**, porte **47/47 séries, 1120/1120 contrôles**, 5 parcours **5/5, 43/43**, logique **89/89 suites, 1801/1801**. Le job interface ne tournait pas en événement `pull_request` tant que la base était la branche C1-2a (condition `ci.yml`) ; il tourne désormais sur les deux événements.
+
+**Verdict du tour suivant :** appartient à Claude.
+
+---
+
 ## Tour n° 3 — 2026-12-19 — C1-1, PR #121, commit relu `2c41afc` (correctif dans `0d67179`) — Converge par Claude, codeur Vibe.
 
 **Verdict : convergé.**

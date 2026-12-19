@@ -65,6 +65,8 @@
 | 11 | **Artefact** — perks de la grille | chaque perk non bloqué | perk bloqué : `title` actuel gardé (exception §2.1) |
 | 12 | **Doctrine** — aspects, fragments, options (`GrilleDoctrine`) | chaque carte d'option | mention « 🎮 Équipé en jeu en ce moment » si équipé en jeu |
 
+> Précision d'Ory du 19/12/2026 (question du codeur, Analyze C1-2 constat 1) — **endroit 6** : le `texteSurvol` actuel commence par le nom de la pièce. Le **titre** de la bulle reprend la **première ligne** du texte actuel (nom de la pièce, suffixe « — Anti-Champion » compris), puis le **reste** du texte est rendu inchangé, retours à la ligne gardés (`white-space: pre-line`). Aucun doublon du nom ; le texte total de la bulle (titre + retour + reste) est strictement identique à l'ancien `title`.
+
 **Restent en infobulle du navigateur** (décisions d'Ory du 19/12, ou écart justifié) :
 - groupe 2 (raison d'un bouton grisé), groupes 4 à 6 (marques « simulé », icônes du jeu, compléments de boutons) : **inchangés** ;
 - `SimulationModsArmure` puces de **statistique**, « Équilibré » et « − sur » : leur `title` ne donne que le nom du mod, l'effet est déjà écrit (« Mod choisi : … (+10 Arme, 3 énergie) ») → **inchangées**. *Écart à l'inventaire, qui les rangeait au groupe 1 : rien n'y est caché.*
