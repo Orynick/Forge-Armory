@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+
+## 19/12/2026 — Décision : SPEC-NETLIFY-TAGS validée par Ory (PR #111)
+
+**Validation** : Ory a validé la SPEC-NETLIFY-TAGS-2026-12-15 le 19/12/2026, après la relecture (Converge) de Claude du 19/12 — fiche `documentation/specs/CONVERGENCE-NETLIFY-TAGS.md` (Converge par Claude, le codeur étant Vibe ; tour du 19/12 sur le commit `27eab61`, verdict **Convergé**). La solution technique ne change pas : `[build] ignore = "exit 0"` dans `netlify.toml` (docs.netlify.com « Ignore builds » : exit 0 = build ANNULÉ ; un build de build hook n'est jamais annulé par `ignore`), build hook appelé à la DERNIÈRE étape de `release.yml` (règle GITHUB_TOKEN : un événement créé par le token ne déclenche pas d'autre workflow), relance manuelle « Netlify — republier le site » (workflow_dispatch seul).
+
+**Appliqué pour la finalisation** : fusion de `origin/main` (63bce46 : lots A et B livrés en 0.10.0, méthode spec-kit mise en service — aucun conflit) ; note ajoutée à la spec §2 (« le hook construit le dernier état de `main`, pas le commit exact du tag » — acceptable car `main` ne reçoit que du validé, Article XII) ; coquille « ⚠️f » corrigée en « ⚠️ » (3 occurrences : netlify.toml, release.yml, deploy-netlify-release.yml) ; TODO (§0 : étape « Relire la PR #111 » retirée, lot C devient l'étape 1 ; ligne crédits Netlify = réglages à faire par Ory) ; INDEX (statut validée, test après les réglages) ; cette entrée.
+
+**Vérifications** : `npx tsc -b` 0 erreur ; `npm run test:logique` (chiffres dans la description de la PR) ; `npm run build` OK ; CI verte (les deux contrôles) ; `git diff origin/main...HEAD --stat` limité à netlify.toml, release.yml, deploy-netlify-release.yml, netlify-tags.test.ts, spec, CONVERGENCE, INDEX, TODO, GUIDE, DEVLOG.
+
+**Après la fusion (rappel)** : réglages par Ory (build hook Netlify → Project configuration › Build & deploy › Continuous deployment › Build hooks ; secret GitHub `BUILD_HOOK_NETLIFY`) ; **premier test** : un push sur `main` affiche un build ANNULÉ chez Netlify, puis la prochaine version publie le site.
+
+---
 ## 19/12/2026 — MÉTHODE : mise en service des sept étapes de spec-kit (PR #77, décision d'Ory du 19/12/2026)
 
 **Décision d'Ory du 19/12/2026** : fusionner la PR #77 dans `main` maintenant, juste après la livraison du lot B (0.10.0, `main` = be8191c) et **avant d'écrire la spec du lot C** — le lot C sera le **premier chantier mené avec cette méthode**. (Rappel : c'est Ory qui fusionne depuis l'interface GitHub, Article XII ; la PR touche la Constitution, Article XI.)

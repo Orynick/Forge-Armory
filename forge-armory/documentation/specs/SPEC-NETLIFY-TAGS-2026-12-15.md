@@ -1,6 +1,6 @@
 # SPEC-NETLIFY-TAGS-2026-12-15 — Builder Netlify uniquement sur les tags de version
 
-- **Statut** : **brouillon — en attente de validation d'Ory** (corrigée le 17/12/2026 après la relecture de Claude de la PR #111 ; première version du 15/12 écartée, cf. §6)
+- **Statut** : **validée (Ory, 19/12/2026)** (corrigée le 17/12/2026 après la relecture de Claude de la PR #111 ; première version du 15/12 écartée, cf. §6)
 - **Demande** : Ory, 15/12/2026 — « builder Netlify uniquement sur les tags » (à la suite du point sur les crédits : ~200 commits/mois sur `main`, chaque push coûtant un build).
 
 ## 1. Problème
@@ -18,6 +18,8 @@ Un build n'a lieu **qu'à la publication d'une version**, déclenché par un **b
 5. **Préversion** (ex. `draft-ergonomie`) : le bloc `[context.<branche>]` décrit dans GUIDE-MISE-EN-LIGNE §3.2 devra contenir **`ignore = "exit 1"`** (la branche de préversion doit continuer d'être construite) — le bloc vit sur la branche de chantier, jamais sur `main`.
 
 **Conséquence assumée** : un correctif fusionné dans `main` n'arrive sur le site public qu'**à la version suivante** (ou par la relance manuelle « Netlify — republier le site »).
+
+**Le hook construit le dernier état de `main`, pas le commit exact du tag** (un build hook Netlify construit la tête de la branche de production). Si `main` a reçu un commit entre la pose du tag et la fin de `release.yml`, le site publie ce `main`-là ; c'est acceptable puisque `main` ne reçoit que du validé (Article XII). Même chose pour une relance manuelle de `release.yml` sur un ancien tag ou pour « Netlify — republier le site ».
 
 ## 3. Réglages à faire une fois (accord explicite d'Ory requis pour toute action Netlify)
 
@@ -40,4 +42,5 @@ En attendant ces réglages, aucun push ne construit plus rien (économie immédi
 
 ## 6. Historique de la spec
 
+- **19/12/2026 — validée par Ory** après la relecture (Converge) de Claude ; ajout de la note sur le commit construit par le hook (§2).
 - **15/12/2026 — première version, ÉCARTÉE** : garde `ignore` comparant le SHA du commit aux tags (`git ls-remote`) + workflow déclenché par `release: published`. **Deux défauts bloquants, constatés par la relecture de Claude du 17/12** : (A) la sémantique était **inversée** — chez Netlify, exit 0 = build ANNULÉ, exit 1 = build continue (docs.netlify.com « Ignore builds ») : la première version construisait donc tous les commits non tagués et n'économisait rien, et ses replis « disponibilité » annulaient au contraire les builds ; (B) le workflow ne se serait **jamais déclenché** : un événement créé par `GITHUB_TOKEN` ne lance pas d'autre workflow (docs GitHub). La solution du §2 les corrige tous les deux.
