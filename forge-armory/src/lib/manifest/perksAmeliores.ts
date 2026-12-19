@@ -50,3 +50,14 @@ export function typeEstAmeliore(db: Database, itemHash: number): boolean {
   const def = obtenirDefinition<{ itemTypeDisplayName?: string }>(db, "DestinyInventoryItemDefinition", itemHash);
   return MOT_TYPE_AMELIORE.test(def?.itemTypeDisplayName ?? "");
 }
+
+// FR : ⚠️ AJOUT (19/12/2026, ergonomie lot C1, sous-lot C1-1) - « CE QUI CHANGE » dans une version améliorée, pour la rubrique « Version améliorée » de l'infobulle de perk (spec C1 §2.1 point 3) : les phrases de la description AMÉLIORÉE qui ne figurent pas dans la description de base. Découpe sur « . », « ! », « ? », « ; » SUIVIS d'un espace ou d'une fin de ligne (ainsi « d2clarity.com » ne se coupe pas) ; comparaison après `trim` (espaces de fin ignorés) ; ordre conservé. Choix de Claude (spec §2.1) : comparaison EXACTE phrase par phrase, sans interprétation — le seul calcul fiable sans inventer de texte. Fonction PURE, affichage seul (aucun usage dans le score, Article I). EN: ⚠️ ADDED - "what changes" in an enhanced version, for the tooltip's "Enhanced version" section: sentences of the ENHANCED description absent from the base description. Pure function, display only.
+export function ceQuiChangeAmelioree(base: string, amelioree: string): string[] {
+  const phrases = (texte: string): string[] =>
+    texte
+      .split(/(?<=[.!?;])(?=\s|$)\s*/)   // découpe APRÈS la ponctuation, seulement si un espace ou une fin de ligne suit
+      .map((p) => p.trim())
+      .filter((p) => p !== "");
+  const presentes = new Set(phrases(base));
+  return phrases(amelioree).filter((p) => !presentes.has(p));
+}

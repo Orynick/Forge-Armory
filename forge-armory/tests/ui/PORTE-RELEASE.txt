@@ -28,6 +28,8 @@ forge-collection-armures
 forge-inventaire
 icone-faconnee
 identite-visuels
+# ⚠️ AJOUT (19/12/2026, lot C1, C1-1) : infobulle de perk (composant InfobullePerk) dans les fenêtres Détails et Collection — survol/clavier/tactile, Échap, une seule bulle, retrait des title et de la section Clarity. / EN: perk tooltip in Details and Collection windows.
+infobulle-perk
 inventaire
 lien-score-affichage
 # ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) : onglet Load-outs — boutons charte (compacte) alignés, ◀ ▶ natifs (règle 3). / EN: Load-outs tab — charter buttons, native arrows.

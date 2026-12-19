@@ -28,6 +28,8 @@ try:
         q.wait_for_timeout(500)
         ok("SIMULATION : le magasin contient la perk simulée pour w1 (sonde window.__sims)", q.evaluate("!!(window.__sims && window.__sims.armes && window.__sims.armes.w1 && Object.keys(window.__sims.armes.w1).length > 0)"), q.evaluate("JSON.stringify(window.__sims?.armes ?? null)"))
         ok("SIMULATION : la carte de w1 porte data-simulee=\"1\" et le bouton « ✕ Effacer toutes les simulations (1) » apparaît", q.locator('[data-arme-possedee="w1"]').get_attribute("data-simulee") == "1" and q.locator("[data-effacer-simulations]").count() == 1 and "1" in q.locator("[data-effacer-simulations]").inner_text(), q.locator("[data-effacer-simulations]").all_inner_texts())
+        # ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) : le clic sur la puce laisse la souris dessus → l'infobulle de perk s'ouvre au survol (300 ms) ; Échap ferme D'ABORD la bulle seule (spec C1 §2.1, critère 3). On éloigne la souris (la bulle se ferme après 150 ms) pour que Échap ferme la fenêtre comme avant.
+        q.mouse.move(5, 5); q.wait_for_timeout(300)
         q.keyboard.press("Escape")
         q.wait_for_function("document.querySelectorAll('div[role=\"dialog\"]').length === 0", timeout=8000)
         ok("ÉCHAP : la fenêtre Détails se ferme", True)

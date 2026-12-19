@@ -1,5 +1,5 @@
-// FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme, LOT 4) - tests de la base de descriptions CLARITY (Live-Clarity-Database) : parsing tolérant du format réel (vérifié sur le dépôt le 30/11/2026), décision de retéléchargement via versions.json, orchestration avec dépendances factices (cache à jour / version changée / hors ligne / format cassé / détection au démarrage suivant), texte d'infobulle, et rendu du composant (encart repliable, crédit + liens visibles, perk inconnue = rien). Critères d'acceptation 13-15 de la spec.
-// EN: tests of the CLARITY descriptions base: tolerant parsing of the real format, download decision via versions.json, orchestration with fake deps, tooltip text, and component rendering.
+// FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme, LOT 4) - tests de la base de descriptions CLARITY (Live-Clarity-Database) : parsing tolérant du format réel (vérifié sur le dépôt le 30/11/2026), décision de retéléchargement via versions.json, orchestration avec dépendances factices (cache à jour / version changée / hors ligne / format cassé / détection au démarrage suivant), texte d'infobulle. ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) : plus de `SectionClarity` ni d'encart repliable (supprimés, spec §2.3) ; le rendu des lignes (`LignesClarity`, réutilisé par l'infobulle de perk) et la ligne de crédit des fenêtres (`LigneCreditClarity`) sont testés. Critères d'acceptation 13-15 de la spec d'origine, critère 8 de la spec C1.
+// EN: ⚠️ ADDED - tests of the CLARITY descriptions base: tolerant parsing of the real format, download decision via versions.json, orchestration with fake deps, tooltip text. ⚠️ CHANGED (2026-12-19, lot C1, C1-1): no more `SectionClarity` or collapsible box (removed, spec §2.3); the lines rendering (`LignesClarity`, reused by the perk tooltip) and the windows' credit line (`LigneCreditClarity`) are tested.
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   deciderTelechargement,
@@ -10,7 +10,7 @@ import {
   type CacheClarity,
   type DepsClarity,
 } from "../../src/lib/clarity/baseClarity";
-import DescriptionClarity, { SectionClarity } from "../../src/components/DescriptionClarity";
+import { LignesClarity, LigneCreditClarity } from "../../src/components/DescriptionClarity";
 
 const res: boolean[] = [];
 const ok = (nom: string, cond: unknown, detail?: unknown) => { res.push(!!cond); console.log(cond ? "✅" : "❌", nom); if (!cond && detail !== undefined) console.log("   détail :", String(typeof detail === "string" ? detail : JSON.stringify(detail)).slice(0, 500)); };
@@ -127,21 +127,21 @@ function faussesDeps(over: Partial<DepsClarity> & { cache?: CacheClarity | null;
 ok("infobulle : null si pas de description", texteClarityPourInfobulle(null) === null);
 ok("infobulle : lignes jointes par des sauts de ligne, séparateurs exclus", texteClarityPourInfobulle(desc) === desc!.lignes.filter((l) => !l.separateur).map((l) => l.texte).join("\n") && !texteClarityPourInfobulle(desc)!.includes("\n\n"), texteClarityPourInfobulle(desc)?.slice(0, 80));
 
-// ---------- 7. rendu du composant (critère 13 + 14 : crédit et liens visibles) ----------
-const html = renderToStaticMarkup(<DescriptionClarity hash={288411554} description={desc} />);
-ok("rendu : encart <details> replié par défaut (pas d'attribut open)", html.startsWith("<details") && !html.includes(" open"), html.slice(0, 80));
-ok("rendu : titre « Community Research — Clarity » + hash en data-clarity", html.includes("Community Research — Clarity") && html.includes('data-clarity="288411554"'));
-ok("rendu : description détaillée avec les vrais chiffres (10%|21%|33.1%)", html.includes("10%|21%|33.1%"));
-ok("rendu : marqueurs PvE/PvP rendus (data-pvp sur la ligne PvP)", html.includes('data-pvp="1"'));
-ok("rendu : crédit visible « Données : Clarity » + liens d2clarity.com et Discord (signalement)", html.includes("Données :") && html.includes('href="https://d2clarity.com"') && html.includes('href="https://d2clarity.com/discord"') && html.includes('data-credit-clarity'), html.slice(-400));
-ok("rendu : perk inconnue → RIEN (pas d'encart vide, critère 13)", renderToStaticMarkup(<DescriptionClarity hash={999} description={null} />) === "");
+// ---------- 7. rendu des LIGNES (réutilisé par l'infobulle de perk, C1-1) ----------
+const htmlLignes = renderToStaticMarkup(<LignesClarity description={desc!} />);
+ok("lignes : description détaillée avec les vrais chiffres (10%|21%|33.1%)", htmlLignes.includes("10%|21%|33.1%"));
+ok("lignes : marqueurs PvE/PvP rendus (data-pvp sur la ligne PvP)", htmlLignes.includes('data-pvp="1"'));
+ok("lignes : séparateurs rendus (2 spacers → 2 <hr>)", (htmlLignes.match(/<hr[ >]/g) ?? []).length === 2, htmlLignes.slice(0, 200));
+ok("lignes : lien de la ligne rendu cliquable", htmlLignes.includes('href="https://d2clarity.com"'));
+ok("lignes : la flèche 👅 des versions améliorées est dans le texte (data-amelioree)", htmlLignes.includes('data-amelioree="1"') && htmlLignes.includes("\u{1F445}"));
 
-// ---------- 8. section d'une fenêtre d'arme ----------
-const htmlSection = renderToStaticMarkup(
-  <SectionClarity perks={[{ hash: 288411554, nom: "Rampage" }, { hash: 999, nom: "Perk inconnue" }]} resoudre={(h) => (h === 288411554 ? desc : null)} />
+// ---------- 8. ligne de crédit des fenêtres d'arme (C1-1, spec §2.3, critère 8) ----------
+const htmlCredit = renderToStaticMarkup(
+  <LigneCreditClarity perks={[{ hash: 288411554, nom: "Rampage" }, { hash: 999, nom: "Perk inconnue" }]} resoudre={(h) => (h === 288411554 ? desc : null)} />
 );
-ok("section : une encart par perk CONNUE seulement (l'inconnue n'apparaît pas)", htmlSection.includes('data-perk-clarity="288411554"') && !htmlSection.includes('data-perk-clarity="999"') && htmlSection.includes("Rampage"), htmlSection.slice(0, 200));
-ok("section : aucune perk connue → rien du tout", renderToStaticMarkup(<SectionClarity perks={[{ hash: 999, nom: "X" }]} resoudre={() => null} />) === "");
+ok("crédit : affiché quand Clarity connaît AU MOINS un perk de l'arme, texte mot pour mot", htmlCredit.includes("Les textes « Clarity » des infobulles viennent de la recherche communautaire Clarity, en anglais, affichés tels quels —") && htmlCredit.includes('data-ligne-credit-clarity'), htmlCredit.slice(0, 300));
+ok("crédit : les deux liens « Clarity » (site) et « signaler une erreur sur leur Discord »", htmlCredit.includes('href="https://d2clarity.com"') && htmlCredit.includes('href="https://d2clarity.com/discord"') && htmlCredit.includes("signaler une erreur sur leur Discord"));
+ok("crédit : aucune perk connue → RIEN (jamais de ligne vide)", renderToStaticMarkup(<LigneCreditClarity perks={[{ hash: 999, nom: "X" }]} resoudre={() => null} />) === "");
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
