@@ -13,7 +13,7 @@ passages retirés ou condensés lors du nettoyage du 06/10/2026 dans
 `documentation/todo/ARCHIVE-TODO-2026-10-06.md`. Conception du scoring :
 section « Le scoring » de `NOTES-CONCEPTION.md`. Tests en cours :
 `A-TESTER-<version>.pdf` (le numéro de version de l'appli est dans le nom ;
-version courante : 0.10.0).
+version courante : 0.10.0 ; 0.11.0 en recette sur la préversion).
 
 ---
 
@@ -92,10 +92,21 @@ Lot A livré en 0.9.0 (15/12/2026), lot B livré en 0.10.0 (19/12/2026), détail
 DEVLOG. Le lot C est sur le canevas « Forge Armory — audit ergonomique » (planche 6,
 Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de marche
 (décision d'Ory du 19/12/2026) :
-1. 🟡 **Lot C** (0.11.0 visée) : recherche unique, optimiseur fusionné, Clarity dans
-   l'infobulle du perk (reprendre les PR #58 et #59, gardées en brouillon), présentation
-   au lancement, menu d'aide avec un champ « Chercher un mot ». **Ajouts de la recette
-   du lot B (18–19/12/2026)** :
+1. 🟡 **Lot C**, découpé en trois versions (décision d'Ory du 19/12/2026, cadrage
+   `documentation/specs/SPEC-ERGONOMIE-LOT-C-2026-12-19.md`) :
+   - **C1 → 0.11.0** — spec détaillée **validée** le 19/12/2026
+     (`SPEC-ERGONOMIE-LOT-C1-2026-12-19.md`) : C1-0 préparation (fait le 19/12),
+     puis C1-1 infobulle, C1-2 Build Analyzer, C1-3 Forge / artefact / Doctrine,
+     C1-4 finitions, C1-5 blocage au chargement (fiche
+     `documentation/bugs/BUG-BLOCAGE-CHARGEMENT-2026-12-19.md`), livraison.
+   - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
+     menus déroulants à la charte — maquettes à valider avant la spec détaillée.
+   - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58
+     et #59, gardées en brouillon) — maquettes avant la spec détaillée.
+   - **Après le lot C** (décision d'Ory du 19/12/2026, fiche de bug) : données du jeu
+     allégées (décision sur la mesure faite pendant C1), puis chantier « performance »
+     (données du jeu en arrière-plan), avant ou avec le chantier smartphone.
+   **Ajouts de la recette du lot B (18–19/12/2026)**, répartis dans C1 et C2 :
    - **Navigation de la Forge** (décision d'Ory du 18/12) : Collection (1 860 armes du
      jeu) et Inventaire (armes possédées) pourraient devenir une seule liste avec un
      filtre « Possédées » ; revoir la vue d'ouverture (aujourd'hui Collection alors

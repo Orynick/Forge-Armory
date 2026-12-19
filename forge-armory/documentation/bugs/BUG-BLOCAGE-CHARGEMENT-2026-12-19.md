@@ -1,0 +1,83 @@
+# BUG — blocage-chargement
+
+**Étape :** Bug fix (diagnostiquer → corriger → tester) — README de la méthode §6.
+**Fichier cible :** `documentation/bugs/BUG-BLOCAGE-CHARGEMENT-2026-12-19.md`.
+**Date du signalement :** 2026-12-18 — **Signalé par :** Claude, en recette du lot B (page figée environ 20 s au chargement) ; présent aussi sur le site public 0.9.0.
+**Version concernée :** 0.10.0 (site public, `main` = `d1d2695`) ; même comportement en 0.9.0 et sur la préversion. Site ; `.exe` non mesuré (même code).
+**Statut :** **diagnostiqué** (cause très probable, mesures du 19/12/2026) — confirmation chiffrée prévue au §1.3 ; correctif décidé par Ory le 19/12/2026 (§1.4) : piste A dans **C1**, B après mesure, C en chantier « performance ».
+
+---
+
+## 1. Diagnostiquer
+
+### 1.1 Symptôme
+
+> Recette du 18/12/2026 : au chargement de la page, l'appli ne répond plus pendant environ 20 s (les clics ne font rien, l'onglet est « figé »). Même chose sur le site public 0.9.0 : pas une régression du lot B.
+
+### 1.2 Reproduction et mesures (19/12/2026, Chrome d'Ory, Windows, site public 0.10.0)
+
+Mesures faites en lecture seule avec les outils du navigateur (« tâches longues » et « images d'animation longues » : périodes où la page ne peut rien faire d'autre). Données du jeu déjà en cache sur l'appareil.
+
+| Cas | Durée cumulée des blocages | Plus long blocage d'un seul tenant | Où |
+|---|---|---|---|
+| Déconnecté, rechargement | **≈ 7 s** | **4,3 s** | juste après la lecture des données du jeu dans le stockage du navigateur (IndexedDB) |
+| Retour de la connexion Bungie | ≈ 8,5 s | 1,2 s (+ plusieurs de ≈ 1 s) | idem, plus le traitement des réponses de Bungie |
+| **Connecté, rechargement (cas d'Ory)** | **≈ 12,8 s sur les 20 premières secondes** | **4,3 s**, puis **2,9 s**, **1,9 s**, 0,9 s, 0,8 s | voir ci-dessous |
+
+Chronologie du rechargement connecté (en secondes depuis l'ouverture de la page) :
+- 0,7 → 2,1 : premières lectures chez Bungie (compte) ; 2,1 → 2,2 : moteur SQLite (`sql-wasm`) chargé.
+- **3,0 → 7,3 : blocage de 4,3 s**, juste après la lecture du fichier des données du jeu **français** dans IndexedDB.
+- 7,6 → 12,2 : plusieurs blocages (0,9 s ; 0,8 s ; 1,9 s), tous **dans la suite d'une lecture IndexedDB** (attribution du navigateur : `IDBRequest.onsuccess`) : relecture des index de recherche et de l'index des perks.
+- 2,1 → 7,0 et 8,6 → 14,9 : lectures de l'inventaire chez Bungie (5 à 6 s de réseau chacune : **ne bloquent pas** la page, mais retardent « Inventaire chargé »).
+- **15,3 → 18,3 : blocage de 2,9 s** (ouverture probable des données du jeu **anglaises**, ou traitement de l'inventaire reçu à 14,9).
+- Ensuite, petits blocages (< 0,5 s).
+
+Taille de ce que l'appli relit à **chaque** chargement (stockage du navigateur, base `d2-build-analyzer`) :
+
+| Donnée | Taille |
+|---|---|
+| Données du jeu françaises (`sqlite_fr_v2`) | **347 Mo** |
+| Données du jeu anglaises (`sqlite_en_v2`) | **343 Mo** |
+| Index des perks (`perkSource_fr_…`) | 79 millions de caractères (JSON) |
+| Index de recherche (6 entrées `search_v3_…`) | non mesuré |
+
+Essais isolés, dans la même page (lecture seule) : lire le fichier français dans IndexedDB = **0,5 s** ; en faire une copie en mémoire = **0,2 s** ; relire et décoder l'index des perks = **0,3 + 0,6 s**.
+
+### 1.3 Cause
+
+- **Cause retenue (très probable) :** à chaque chargement, l'appli **rouvre en mémoire les deux bases SQLite complètes** (347 + 343 Mo) avec `new SQL.Database(new Uint8Array(cacheBrut))` (`src/lib/manifest/download.ts`, ≈ l. 325, branche « Données du jeu à jour »). Cette ouverture est **synchrone** : le moteur SQLite (WebAssembly) agrandit sa mémoire et y recopie tout le fichier, et la page ne peut rien faire pendant ce temps. Elle est appelée pour le français puis pour l'anglais par `chargerLangues` (`src/components/RechercheManifest.tsx`, ≈ l. 215–270), avec, entre les deux, la relecture des index de recherche (`indexerManifest`, `src/lib/manifest/search.ts`) et de l'index des perks (`construireIndexInversePerks`, `src/lib/manifest/perkSource.ts`).
+- **Preuve :** le blocage de 4,3 s commence juste après la lecture du fichier français et se produit **à l'identique connecté ou déconnecté** (il ne dépend pas du compte) ; il est bien plus long que la lecture (0,5 s) et la copie (0,2 s) du même fichier mesurées à part : le reste est l'ouverture par SQLite. Le relevé `DUREES_DERNIER_CHARGEMENT` du code (étapes « ouverture (FR) », « ouverture (EN) », « indexation… »), visible en mode diagnostic, doit confirmer les chiffres : **à relever avant le correctif** (§2).
+- **Hypothèses écartées :** le réseau (les lectures chez Bungie durent 5–6 s mais ne bloquent pas la page) ; l'affichage (React) : petits blocages seulement (< 0,5 s) ; la relecture de l'index des perks : ≈ 0,9 s, réelle mais secondaire.
+
+### 1.4 Périmètre du correctif — pistes à décider par Ory
+
+| Piste | Gain attendu | Coût et risque |
+|---|---|---|
+| **A. Anglais à la demande** : ne rouvrir les données anglaises qu'à la première recherche en anglais (message « Préparation de l'anglais… ») | supprime l'ouverture anglaise et ses index à chaque chargement (probablement le blocage de 2,9 s et une partie des autres) ; ≈ 343 Mo de mémoire en moins | petit changement dans `RechercheManifest.tsx` ; la recherche bilingue attend quelques secondes la première fois |
+| **B. Données du jeu allégées** : ne garder en cache que les tables utilisées par l'appli | ouverture française plus courte (proportionnelle à la taille gardée) | à mesurer d'abord (taille par table) ; nouveau format de cache (nouvelle clé, Article X) |
+| **C. SQLite en arrière-plan** (« Web Worker ») | plus aucun blocage | refonte de tous les accès aux données du jeu : **hors C1** |
+
+**Décision d'Ory (19/12/2026), sur recommandation de Claude — ordre A, puis B, puis C (chaque piste reste utile après la suivante) :**
+- **C1** : **piste A** (anglais à la demande) + **mesure** de la piste B (taille par table, durée d'ouverture attendue), sans rien changer à l'appli.
+- **Après le lot C** : **piste B**, décidée sur les chiffres de la mesure ; puis **piste C** en **chantier « performance »** à part, avec sa spec, **avant ou avec le chantier smartphone** (les téléphones bloquent encore plus longtemps), testé de près sur le `.exe` et sur téléphone.
+**Trivial au sens du README §5 ?** Non (comportement visible, données du jeu) → sous-lot de C1, branche + PR + `CHECKLIST-livraison.md`.
+
+## 2. Corriger
+
+- [ ] Relevé `DUREES_DERNIER_CHARGEMENT` avant correctif (mode diagnostic) consigné ici
+- [ ] Test qui reproduit d'abord (ex. : au démarrage, les données anglaises ne sont pas ouvertes tant qu'aucune recherche en anglais n'est faite), constaté rouge
+- [ ] Correctif limité à la cause prouvée
+- [ ] Commentaire `FR : ⚠️ CORRIGÉ (JJ/MM/AAAA, BUG-blocage-chargement) - …` / `EN: …`
+
+## 3. Tester
+
+- [ ] Test du §2 vert
+- [ ] Mesure refaite dans les mêmes conditions (rechargement connecté) : blocage cumulé et plus long blocage, avant / après
+- [ ] Batterie complète verte ; CI verte
+- [ ] Ligne A-TESTER : « la page répond pendant le chargement » ; retour d'Ory consigné
+
+## 4. Traçabilité
+
+- Commit / PR : …
+- Entrée DEVLOG : …
+- Leçon proposée pour l'annexe de la Constitution : mesurer le temps de chargement (blocages) à chaque version qui touche aux données du jeu.

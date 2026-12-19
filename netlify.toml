@@ -87,3 +87,14 @@
 [context.deploy-preview]
   command = "echo 'Preview neutralisée : vérification par la CI GitHub (économie de crédits Netlify)'"
   publish = "."
+
+# FR : ⚠️ AJOUT (19/12/2026, préversion Netlify de draft-ergonomie, recette du lot C1, SPEC-ERGONOMIE-LOT-C1 §3.0 sous-lot C1-0) — EXCEPTION TEMPORAIRE pour la recette : seule la branche `draft-ergonomie` a un vrai build ; les autres branches et les previews de PR restent neutralisées par [context.branch-deploy] / [context.deploy-preview] ci-dessus (inchangés). `ignore = "exit 1"` est OBLIGATOIRE depuis la PR #111 : sans lui, `[build] ignore = "exit 0"` annulerait aussi ce build (exit 1 = le build continue, sémantique Netlify, GUIDE-MISE-EN-LIGNE). FORGE_BRANCHE fait afficher « v0.11.0-provisoire.ergonomie » en pied de page (forge-armory/vite.config.ts). Ce bloc sera RETIRÉ avant la PR finale vers main (GUIDE-MISE-EN-LIGNE §3.2 et §3.5).
+# EN: TEMPORARY exception for the C1 recette: only `draft-ergonomie` gets a real build. `ignore = "exit 1"` is REQUIRED since PR #111, otherwise `[build] ignore = "exit 0"` would cancel this build too. To be REMOVED before the final PR to main.
+
+[context.draft-ergonomie]
+  command = "npm run build"
+  publish = "dist"
+  ignore = "exit 1"
+
+[context.draft-ergonomie.environment]
+  FORGE_BRANCHE = "draft-ergonomie"
