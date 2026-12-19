@@ -28,16 +28,17 @@ try:
         ok("NON CONNECTÉ : <RappelAppliPC /> est DANS la barre, poussé à droite (dernier élément, margin-left auto en inline)", q.evaluate("() => { const b = document.querySelector('[data-barre-pret]'); const r = b.querySelector('[data-rappel-appli-pc]'); if (!r) return false; const w = r.parentElement; return b.lastElementChild === w && w.style.marginLeft === 'auto'; }"), q.locator('[data-rappel-appli-pc]').count())   # ⚠️ CHANGÉ (15/12/2026, lot B, B4.4) : margin-left:auto se résout en px au computed style — on teste le style inline. / EN: auto resolves to px in computed style — check the inline style.
         barre(q).locator('button[aria-label="Connexion à Bungie"]').click()
         ok("NON CONNECTÉ : le clic lance la connexion (lancerConnexion)", clics(q) == ["connexion"], clics(q))
-        ok("NON CONNECTÉ : pas de pastilles, pas de bouton « Détail »", q.locator('[data-barre-pret] .fa-pastille').count() == 0 and q.locator('[data-detail-barre]').count() == 0)
+        ok("NON CONNECTÉ : pas de pastilles, pas de bouton « Détails »", q.locator('[data-barre-pret] .fa-pastille').count() == 0 and q.locator('[data-detail-barre]').count() == 0)
         q.context.close()
         # ---------- 2. connecté, tout prêt ----------
         q, err = ouvrir("?etat=pret&inv=pret")
         ok("PRÊT : pastilles exactes — « Test#1234 · connecté », « Données du jeu prêtes », « Inventaire chargé à 14:05 »", pastilles(q) == ["Test#1234 · connecté", "Données du jeu prêtes", "Inventaire chargé à 14:05"], pastilles(q))
-        ok("PRÊT : boutons « Actualiser » et « Détail » (aria-expanded=false, aria-controls=detail-barre-pret), détail fermé", barre(q).locator('[data-actualiser-barre]').count() == 1 and q.locator('[data-detail-barre]').get_attribute("aria-expanded") == "false" and q.locator('[data-detail-barre]').get_attribute("aria-controls") == "detail-barre-pret" and q.locator("#detail-barre-pret").count() == 0)
+        ok("PRÊT : boutons « Actualiser » et « Détails » (aria-expanded=false, aria-controls=detail-barre-pret), détail fermé", barre(q).locator('[data-actualiser-barre]').count() == 1 and q.locator('[data-detail-barre]').get_attribute("aria-expanded") == "false" and q.locator('[data-detail-barre]').get_attribute("aria-controls") == "detail-barre-pret" and q.locator("#detail-barre-pret").count() == 0)
+        ok("PRÊT : le texte visible du bouton est « Détails » (pluriel — finitions b5, demande d'Ory)", q.locator('[data-detail-barre]').inner_text().strip() == "Détails", q.locator('[data-detail-barre]').inner_text())   # ⚠️ AJOUT (19/12/2026, lot B, finitions b5). / EN: ADDED (19/12/2026, finitions b5).
         barre(q).locator('[data-actualiser-barre]').click(); q.wait_for_timeout(300)
         ok("PRÊT : « Actualiser » appelle testerConnexion PUIS partage.charger()", clics(q) == ["actualiser", "charger-inventaire"], clics(q))
         barre(q).locator('[data-detail-barre]').click(); q.wait_for_timeout(300)
-        ok("DÉTAIL : s'ouvre sur « Détail » — div.fa-encart #detail-barre-pret, tableau de 5 lignes (Compte, Données du jeu, Inventaire, Collections, Index des perks)", q.locator("#detail-barre-pret.fa-encart").count() == 1 and q.locator("#detail-barre-pret").get_attribute("class") == "fa-encart" and q.locator("#detail-barre-pret tr").count() == 5 and [r.locator("th").inner_text() for r in q.locator("#detail-barre-pret tr").all()] == ["Compte", "Données du jeu", "Inventaire", "Collections", "Index des perks"], q.locator("#detail-barre-pret").inner_text()[:200])   # ⚠️ CHANGÉ (15/12/2026, lot B, B4.4) : inner_text d'une ligne sépare les cellules par des tabulations — on lit le th. / EN: row inner_text separates cells with tabs — read the th.
+        ok("DÉTAIL : s'ouvre sur « Détails » — div.fa-encart #detail-barre-pret, tableau de 5 lignes (Compte, Données du jeu, Inventaire, Collections, Index des perks)", q.locator("#detail-barre-pret.fa-encart").count() == 1 and q.locator("#detail-barre-pret").get_attribute("class") == "fa-encart" and q.locator("#detail-barre-pret tr").count() == 5 and [r.locator("th").inner_text() for r in q.locator("#detail-barre-pret tr").all()] == ["Compte", "Données du jeu", "Inventaire", "Collections", "Index des perks"], q.locator("#detail-barre-pret").inner_text()[:200])   # ⚠️ CHANGÉ (15/12/2026, lot B, B4.4) : inner_text d'une ligne sépare les cellules par des tabulations — on lit le th. / EN: row inner_text separates cells with tabs — read the th.
         q.context.close()
         # ---------- 3. données absentes ----------
         q, err = ouvrir("?etat=absent&inv=attente")
@@ -60,7 +61,7 @@ try:
         q, err = ouvrir("?etat=cache&inv=pret")
         ok("CACHE (étape « Vérification… », pas un téléchargement) : le détail NE s'ouvre PAS tout seul", q.locator('[data-detail-barre]').get_attribute("aria-expanded") == "false" and q.locator("#detail-barre-pret").count() == 0)
         barre(q).locator('[data-detail-barre]').click(); q.wait_for_timeout(200)
-        ok("CACHE : « Détail » ouvre le détail manuellement", q.locator('[data-detail-barre]').get_attribute("aria-expanded") == "true" and q.locator("#detail-barre-pret").count() == 1)
+        ok("CACHE : « Détails » ouvre le détail manuellement", q.locator('[data-detail-barre]').get_attribute("aria-expanded") == "true" and q.locator("#detail-barre-pret").count() == 1)
         q.context.close()
         # ---------- 6. erreur ----------
         q, err = ouvrir("?etat=erreur&inv=erreur")

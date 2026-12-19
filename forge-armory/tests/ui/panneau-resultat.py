@@ -2,7 +2,7 @@
 # (page `panneau-resultat`, vraie appli + charte) : le score du panneau est identique au
 # score attendu (evaluerBuild) pour 3 contextes ; la bascule « Effets du build » survit à un
 # rechargement ; à 1 150 px le panneau est à droite et reste visible après défilement ; à
-# 990 px la barre du bas est visible (pas le panneau de droite), « Détail » déplie puis
+# 990 px la barre du bas est visible (pas le panneau de droite), « Détails » déplie puis
 # ⚠️ CHANGÉ (18/12/2026, lot B, finitions) : seuil 1 100 → 1 000 px ; à 1 050 px le panneau est
 # sur le côté sans défilement horizontal, à 990 px la barre du bas est là.
 # Échap referme ; un clic sur un pilier amène sa PilierCarte à l'écran ; la vue « Effets du
@@ -117,7 +117,7 @@ try:
         ok("écart == score simulé − score réel affichés (panneau = simulé, comparaison réel→simulé)", panneau(q).locator(".score-global").inner_text().strip() == f"{simule}/100" and simule - reel == delta, f"panneau={panneau(q).locator('.score-global').inner_text().strip()} reel={reel} simule={simule} delta={delta}")
         ok("un seul data-pastille-simulation et un seul data-emplacements-vides dans la page", q.locator("[data-pastille-simulation]").count() == 1 and q.locator("[data-emplacements-vides]").count() == 1, f"pastille={q.locator('[data-pastille-simulation]').count()} vides={q.locator('[data-emplacements-vides]').count()}")
         q.context.close()
-        # ---------- 6. à 990 px : barre du bas, Détail déplie, Échap referme ----------
+        # ---------- 6. à 990 px : barre du bas, Détails déplie, Échap referme ----------
         # ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : seuil du panneau 1 100 → 1 000 px (LARGEUR_PANNEAU) : la barre du bas n'apparaît plus qu'EN DESSOUS de 1 000 px → 1 000 devient 990. / EN: panel threshold 1100 → 1000: bottom bar only below 1000 → 1000 becomes 990.
         q, err = ouvrir(990)
         # ⚠️ CHANGÉ (16/12/2026, lot B, B8.4, revue #98) : attendre que le Manifest factice soit
@@ -138,7 +138,7 @@ try:
         ok(f"990 px : la barre affiche le score ({attendu}/100) et le remplissage", f"{attendu}/100" in barre_txt and "Build rempli à" in barre_txt, barre_txt[:120])
         q.locator("[data-detail-panneau]").click()
         q.wait_for_function("() => document.querySelector('[data-detail-panneau]')?.getAttribute('aria-expanded') === 'true' && document.querySelectorAll('[data-panneau-deplie]').length === 1", timeout=15000)   # ⚠️ CHANGÉ (17/12/2026, lot B, B12c) : attend l'état déplié réel au lieu de 300 ms. / EN: waits for the real expanded state instead of 300 ms.
-        ok("990 px : « Détail » déplie le panneau (aria-expanded=true, contenu déplié)", q.locator("[data-detail-panneau]").get_attribute("aria-expanded") == "true" and q.locator("[data-panneau-deplie]").count() == 1 and q.locator('[data-panneau-deplie] [role="tablist"]').count() == 1)
+        ok("990 px : « Détails » déplie le panneau (aria-expanded=true, contenu déplié)", q.locator("[data-detail-panneau]").get_attribute("aria-expanded") == "true" and q.locator("[data-panneau-deplie]").count() == 1 and q.locator('[data-panneau-deplie] [role="tablist"]').count() == 1)
         # ⚠️ AJOUT (18/12/2026, lot B, finitions) : dans le détail de la barre, l'onglet actif est cyan, l'autre non. / EN: in the bar's detail, the active tab is cyan, the other not.
         coul_actif_b = q.locator('[data-panneau-deplie] [data-vue-panneau="score"]').evaluate("e => getComputedStyle(e).color")
         coul_inactif_b = q.locator('[data-panneau-deplie] [data-vue-panneau="effets"]').evaluate("e => getComputedStyle(e).color")
@@ -155,6 +155,21 @@ try:
         box1050 = panneau(q).bounding_box()
         ok("1 050 px : panneau visible dans la colonne de droite (x > 60% de 1050), barre du bas absente", box1050 is not None and box1050["x"] > 0.6 * 1050 and q.locator("[data-barre-basse]").count() == 0, box1050)
         ok("1 050 px : aucune barre de défilement horizontale (scrollWidth <= innerWidth)", q.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), q.evaluate("({sw: document.documentElement.scrollWidth, iw: window.innerWidth})"))
+        q.context.close()
+        # ---------- 8. cartes à équerres « Doctrine et Élément » : AUCUN cadre rectangulaire navigateur (finitions b5) ----------
+        # ⚠️ AJOUT (19/12/2026, lot B, finitions b5, recette d'Ory) : chaque .fa-carte visible a border 0px des 4 côtés (la règle .fa-encart.fa-carte fait border: 0) et garde ses équerres (background-image non vide). / EN: every visible .fa-carte has 0px borders and keeps its brackets.
+        q, err = ouvrir(1400)
+        r_carte = q.evaluate("""() => [...document.querySelectorAll('.fa-carte')].filter(c => c.getBoundingClientRect().height > 0).map(c => {
+          const cs = getComputedStyle(c);
+          return { border: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth], bg: cs.backgroundImage !== 'none' && cs.backgroundImage.length > 0 };
+        })""")
+        ok("finitions b5 : les cartes .fa-carte visibles de « Doctrine et Élément » (les 3 classes) sont toutes contrôlées", len(r_carte) >= 3, len(r_carte))
+        ok("finitions b5 : chaque .fa-carte a border 0px des 4 côtés (plus de cadre rectangulaire) ET ses équerres (background-image non vide)", all(all(b == "0px" for b in c["border"]) and c["bg"] for c in r_carte), [c for c in r_carte if not (all(b == "0px" for b in c["border"]) and c["bg"])][:3])
+        # ⚠️ AJOUT (19/12/2026, finitions b5) : le bouton de la barre du bas affiche bien « Détails » (pluriel, demande d'Ory). / EN: the bottom bar's button reads "Détails".
+        q2, _ = b.new_context(viewport={"width": 990, "height": 800}).new_page(), None
+        q2.goto(PAGE); q2.wait_for_function("window.__pret===true"); q2.wait_for_timeout(600)
+        ok("texte visible du bouton de la barre du bas = « Détails » (finitions b5, demande d'Ory)", q2.locator("[data-detail-panneau]").inner_text().strip() == "Détails", q2.locator("[data-detail-panneau]").inner_text() if q2.locator("[data-detail-panneau]").count() else "absent")
+        q2.context.close()
         q.context.close()
         print(f"\n{sum(res)}/{len(res)} contrôles réussis")
         sys.exit(0 if all(res) else 1)

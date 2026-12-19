@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 19/12/2026 — ERGONOMIE LOT B, FINITIONS b5 (deux corrections relevées par Ory en recette) — branche `draft-ergo-finitions-b5` vers `draft-ergonomie`
+
+**Point 1 — cadre rectangulaire autour des cartes à équerres (défaut)** : les ~70 `button.carte-classe.fa-encart.fa-carte` de « Doctrine et Élément » avaient, en plus des équerres, la bordure par défaut du navigateur (`2px outset rgb(255,255,255)`) car `.fa-encart.fa-carte` ne remettait pas la bordure à zéro. → `border: 0; font-family: inherit;` ajouté à la règle `.fa-encart.fa-carte` (charte.css), commentaire ⚠️ CHANGÉ (19/12/2026, lot B, finitions b5, recette d'Ory) FR/EN. Rien d'autre dans la charte. Tests : `charte.test.tsx` +1 contrôle (la règle contient `border: 0` + `font-family: inherit`) ; `panneau-resultat.py` +3 contrôles (chaque `.fa-carte` visible : border 0px des 4 côtés ET background-image non vide — équerres toujours là). Vérifié en style calculé : avant `2px outset rgb(255,255,255)`, après `0px none`.
+
+**Point 2 — « Détail » → « Détails »** (demande d'Ory, pluriel comme ailleurs) : `PanneauResultat.tsx` (barre du score, écran étroit) et `BarrePret.tsx` (barre « Prêt ») — texte du bouton uniquement ; « Détail technique » de MessageDefaut et les attributs `data-detail-panneau` / `data-detail-barre` / `aria-*` / ids inchangés ; commentaires FR citant « Détail » mis à jour dans les deux fichiers. Tests : libellés « Détail » → « Détails » dans `barre-pret.py`, `panneau-resultat.py`, `panneau-resultat.test.tsx` ; + contrôles du texte visible « Détails » sur les deux boutons (`barre-pret.py`, `panneau-resultat.py`).
+
+**Assertions adaptées (finitions b5)** : `tests/ui/repli.py` l.~87 — hauteur des 3 cartes de classe Doctrine `52 px ± 2` → `48 px ± 2` (la bordure navigateur 2px retirée réduit la hauteur de 4 px ; mesurée 48 px). Aucune assertion de comportement changée.
+
+**Vérifications** : `npx tsc -b` 0 erreur ; `npm run test:logique` **86/86 suites, 1760/1760 contrôles** ; `npm run build` OK ; `panneau-resultat` 39/39, `barre-pret` 31/31, `repli` 25/25 ; porte `PORTE-RELEASE.txt` en local **38/45 séries, 962/963 contrôles** au premier passage (seul échec : repli 24/25, assertion de hauteur corrigée ci-dessus, redevenue 25/25 ; les 6 autres séries en échec = modules Python numpy/PIL/cv2 absents du bac uniquement) ; diff = charte.css + PanneauResultat.tsx + BarrePret.tsx + tests (charte.test.tsx, panneau-resultat.py/.test.tsx, barre-pret.py, repli.py) + ce DEVLOG. Captures avant/après des cartes de classe (zoom ×2) sur `vibe/finitions-b5-captures`, en commentaire de la PR. CI sur la PR.
+
+---
+
 ## 19/12/2026 — ERGONOMIE LOT B, FINITIONS b4 (décision d'Ory du 19/12 : « Option A ») — branche `draft-ergo-finitions-b4` vers `draft-ergonomie`
 
 Constat (recette, préversion, panneau Résultat à droite) : dans Mon Build, colonne « Armure », les 2 lignes de stats (`<StatsArmure>`, 3 stats/ligne) étaient dans le bloc central de la ligne (147 px à côté de la colonne des boutons 112 px) → lignes coupées en 3-4 (une ligne de stats demande jusqu'à 172 px).

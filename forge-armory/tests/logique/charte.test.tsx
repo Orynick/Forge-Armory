@@ -28,6 +28,8 @@ ok("finitions (c) : .fa-eq a les valeurs compactes (--fa-bras 7px, --fa-trait 2p
 ok("finitions (d) : règle .fa-eq[aria-selected=\"true\"] et .fa-eq[aria-pressed=\"true\"] présente, texte #8ff3ff", /\.fa-eq\[aria-selected=\"true\"\][\s\S]*?\.fa-eq\[aria-pressed=\"true\"\]\s*\{[^}]*color: #8ff3ff/.test(cssSansCommentaires));
 const blocEncart = cssSansCommentaires.match(/\.fa-encart \{[^}]*background:[^}]*\}/g) ?? [];
 ok("finitions (e) : .fa-encart inchangé (toujours #ffffff / rgb(217 221 226 / .95), trait UNIQUEMENT en bottom center)", blocEncart.length >= 1 && blocEncart.every((b) => /#ffffff/.test(b) && /rgb\(217 221 226 \/ \.95\)/.test(b) && /bottom center/.test(b) && !/top center/.test(b)), blocEncart.length);
+// ⚠️ AJOUT (19/12/2026, lot B, finitions b5, recette d'Ory) : la règle .fa-encart.fa-carte doit contenir border: 0 — sinon les <button> cartes gardent la bordure rectangulaire par défaut du navigateur EN PLUS des équerres. / EN: the .fa-encart.fa-carte rule must reset the border (no browser rectangle on top of the brackets).
+ok("finitions b5 : la règle .fa-encart.fa-carte contient « border: 0 » (et font-family: inherit) — plus de cadre rectangulaire autour des cartes à équerres", /\.fa-encart\.fa-carte\s*\{[^}]*border:\s*0/.test(cssSansCommentaires) && /\.fa-encart\.fa-carte\s*\{[^}]*font-family:\s*inherit/.test(cssSansCommentaires));
 
 // --- BoutonEquerre ---
 const std = renderToStaticMarkup(<BoutonEquerre>Enregistrer</BoutonEquerre>);
