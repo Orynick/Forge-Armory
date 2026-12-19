@@ -37,7 +37,7 @@ const ok = (nom: string, cond: unknown, detail?: unknown) => { res.push(!!cond);
 // 4. la spec décrit la solution corrigée et les deux règles officielles
 {
   const spec = readFileSync("documentation/specs/SPEC-NETLIFY-TAGS-2026-12-15.md", "utf-8");
-  ok("spec : statut brouillon/en attente de validation d'Ory", /brouillon|en attente de validation/i.test(spec));
+  ok("spec : statut « validée (Ory, 19/12/2026) » (mise à jour après la validation, plus « brouillon »)", /\*\*valid\u00e9e \(Ory, 19\/12\/2026\)\*\*/i.test(spec) && !/en attente de validation/i.test(spec));
   ok("spec : cite la règle des exit codes Netlify (exit 0 = annulé)", /exit 0 = build ANNUL/i.test(spec));
   ok("spec : cite la règle GITHUB_TOKEN (ne déclenche pas d'autre workflow)", /GITHUB_TOKEN[\s\S]*d[eé]clench/.test(spec));
   ok("spec : la conséquence est écrite (correctif visible à la version suivante ou par relance manuelle)", /version SUIVANTE|version suivante[\s\S]*republier|republier[\s\S]*version suivante/i.test(spec));
