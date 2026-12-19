@@ -92,9 +92,7 @@ Lot A livré en 0.9.0 (15/12/2026), lot B livré en 0.10.0 (19/12/2026), détail
 DEVLOG. Le lot C est sur le canevas « Forge Armory — audit ergonomique » (planche 6,
 Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de marche
 (décision d'Ory du 19/12/2026) :
-1. 🟡 **Relire la PR #111** (« Netlify : builds uniquement sur les tags de version »,
-   base `main`, ouverte le 15/12) ; elle touche aussi `netlify.toml`.
-2. 🟡 **Lot C** (0.11.0 visée) : recherche unique, optimiseur fusionné, Clarity dans
+1. 🟡 **Lot C** (0.11.0 visée) : recherche unique, optimiseur fusionné, Clarity dans
    l'infobulle du perk (reprendre les PR #58 et #59, gardées en brouillon), présentation
    au lancement, menu d'aide avec un champ « Chercher un mot ». **Ajouts de la recette
    du lot B (18–19/12/2026)** :
@@ -820,6 +818,7 @@ téléphone** (détection `lib/appareil.ts`, démarrage `demarrage.ts`, bouton d
 navigateur (état OAuth introuvable = refus).
 
 **Reste** :
+- 🟡 **Crédits Netlify — réglages à faire par Ory** (SPEC-NETLIFY-TAGS-2026-12-15, livrée) : (1) Netlify → Project configuration › Build & deploy › Continuous deployment › Build hooks → créer un hook ; (2) GitHub → Settings → Secrets and variables → Actions → `BUILD_HOOK_NETLIFY` = l'URL du hook ; accord explicite d'Ory requis pour toute action Netlify. Tant que ce n'est pas fait, plus aucun push ne construit le site : il reste sur son dernier build.
 - ⚠️ **Déploiement Netlify DIFFÉRÉ** : plus de crédits de build (cf. §26) —
   fusionner `draft-pwa` vers `main`, puis déployer à la recharge mensuelle ;
 - **Validation utilisateur** sur Android (`documentation/sources/A-TESTER-0.7.2.md`) :

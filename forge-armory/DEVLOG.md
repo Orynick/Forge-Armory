@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 19/12/2026 — Décision : SPEC-NETLIFY-TAGS validée par Ory (PR #111)
+
+**Validation** : Ory a validé la SPEC-NETLIFY-TAGS-2026-12-15 le 19/12/2026, après la relecture (Converge) de Claude du 19/12 — fiche `documentation/specs/CONVERGENCE-NETLIFY-TAGS.md` (Converge par Claude, le codeur étant Vibe ; tour du 19/12 sur le commit `27eab61`, verdict **Convergé**). La solution technique ne change pas : `[build] ignore = "exit 0"` dans `netlify.toml` (docs.netlify.com « Ignore builds » : exit 0 = build ANNULÉ ; un build de build hook n'est jamais annulé par `ignore`), build hook appelé à la DERNIÈRE étape de `release.yml` (règle GITHUB_TOKEN : un événement créé par le token ne déclenche pas d'autre workflow), relance manuelle « Netlify — republier le site » (workflow_dispatch seul).
+
+**Appliqué pour la finalisation** : fusion de `origin/main` (63bce46 : lots A et B livrés en 0.10.0, méthode spec-kit mise en service — aucun conflit) ; note ajoutée à la spec §2 (« le hook construit le dernier état de `main`, pas le commit exact du tag » — acceptable car `main` ne reçoit que du validé, Article XII) ; coquille « ⚠️f » corrigée en « ⚠️ » (3 occurrences : netlify.toml, release.yml, deploy-netlify-release.yml) ; TODO (§0 : étape « Relire la PR #111 » retirée, lot C devient l'étape 1 ; ligne crédits Netlify = réglages à faire par Ory) ; INDEX (statut validée, test après les réglages) ; cette entrée.
+
+**Vérifications** : `npx tsc -b` 0 erreur ; `npm run test:logique` (chiffres dans la description de la PR) ; `npm run build` OK ; CI verte (les deux contrôles) ; `git diff origin/main...HEAD --stat` limité à netlify.toml, release.yml, deploy-netlify-release.yml, netlify-tags.test.ts, spec, CONVERGENCE, INDEX, TODO, GUIDE, DEVLOG.
+
+**Après la fusion (rappel)** : réglages par Ory (build hook Netlify → Project configuration › Build & deploy › Continuous deployment › Build hooks ; secret GitHub `BUILD_HOOK_NETLIFY`) ; **premier test** : un push sur `main` affiche un build ANNULÉ chez Netlify, puis la prochaine version publie le site.
+
+---
+
 ## 19/12/2026 — MÉTHODE : variante « chantier en sous-lots » et tests d'interface dans les vérifications (suite des constats de la PR #77)
 
 **Décisions d'Ory (19/12/2026)**, sur les 3 constats de cohérence relevés dans la PR #77 (méthode décrite ≠ pratique des lots A et B de l'ergonomie), recommandations de Claude retenues toutes les trois :
@@ -301,6 +313,24 @@ Spec `SPEC-ERGONOMIE-LOT-B-2026-12-15.md` (validée par Ory le 15/12/2026, versi
 **Après la fusion dans `main`** (Ory) : tag `v0.9.0` posé depuis `main` (GUIDE-MISE-EN-LIGNE §7) ; Netlify : retirer `draft-ergonomie` des branch deploys et ses valeurs « Branch » (§3.5, accord d'Ory requis) ; vérifier que le site public affiche `v0.9.0`.
 
 ---
+
+## 15/12 (corrigé le 17/12/2026) — CHANTIER « Netlify tags » (SPEC-NETLIFY-TAGS-2026-12-15) : builds uniquement sur les tags — EN ATTENTE DE VALIDATION D'ORY
+
+**Demande de l'utilisateur** (15/12, point sur les crédits : ~200 commits sur `main` en décembre, chaque push coûtant un build ; le plan gratuit de 300 min/mois ne tient pas la cadence).
+
+**Première version (15/12) — DEUX DÉFAUTS BLOQUANTS, constatés par la relecture de Claude du 17/12 (transmise par Ory, PR #111)** :
+- **(A) Sémantique Netlify INVERSÉE** : docs.netlify.com « Ignore builds » — exit 0 = build **ANNULÉ**, exit 1 = build **continue**. La garde comparant le SHA aux tags sortait en 1 pour un commit non tagué → il était **construit** : aucune économie ; les replis « disponibilité d'abord » (exit 0) annulaient au contraire les bons builds ;
+- **(B) Workflow jamais déclenché** : la release est créée par `release.yml` avec `GITHUB_TOKEN`, et un événement créé par `GITHUB_TOKEN` ne déclenche pas d'autre workflow (docs GitHub « Triggering a workflow from a workflow ») — le déclencheur `release: published` de `deploy-netlify-release.yml` ne se serait jamais activé.
+
+**Solution corrigée (plus simple, sans git ls-remote)** :
+1. `netlify.toml` : `[build] ignore = "exit 0"` — TOUS les builds de commits (production, branches) sont ANNULÉS ; un build de HOOK n'est jamais soumis à `ignore` : c'est le hook qui publie ;
+2. `release.yml` : le hook est appelé à la **DERNIÈRE ÉTAPE** du job qui publie la release (après l'upload du `.exe`), secret passé par `env:`, sortie propre sans lui ;
+3. `deploy-netlify-release.yml` : uniquement `workflow_dispatch` (« Netlify — republier le site ») pour la relance manuelle ;
+4. Préversions : `ignore = "exit 1"` dans le bloc de contexte de branche (GUIDE-MISE-EN-LIGNE §3.2), jamais sur `main`.
+
+**Conséquence assumée** : un correctif fusionné dans `main` n'arrive sur le site qu'à la version suivante (ou par relance manuelle). **Reste à faire, par Ory, APRÈS validation** : build hook Netlify (Project configuration › Build & deploy › Continuous deployment › Build hooks) + secret GitHub `BUILD_HOOK_NETLIFY` ; **accord explicite d'Ory requis pour toute action Netlify**.
+
+**Vérifié (17/12)** : suite `netlify-tags.test.ts` réécrite pour la nouvelle règle ; tsc 0 ; batterie complète ; build OK ; CI. **Statut : brouillon — aucun merge avant la validation d'Ory.**
 
 ## 13/12/2026 — CHANTIER : ergonomie lot A intégré sur `draft-ergonomie` (A0ter, A1 → A12), en recette — version provisoire `0.9.0-provisoire`
 

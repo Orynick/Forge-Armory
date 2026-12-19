@@ -20,7 +20,7 @@
 ## 2. Mettre le site public à jour (déploiement de `main`)
 
 1. Fusionner la PR du chantier dans `main` (depuis GitHub, Constitution Article XII).
-2. Netlify reconstruit le site automatiquement — **sauf si les crédits de build sont épuisés** (recharge mensuelle ; constats du 14/11 et du 23/11/2026). Dans ce cas, attendre la recharge, ou relancer le déploiement depuis l'interface Netlify (« Deploys → Trigger deploy »), avec l'accord d'Ory.
+2. **Le site public se met à jour à la PUBLICATION D'UNE VERSION** (SPEC-NETLIFY-TAGS-2026-12-15, PR #111) : la dernière étape du workflow de release appelle le build hook Netlify, qui construit et publie le site ; tous les builds déclenchés par un push de commit sont annulés (`ignore = "exit 0"` dans `netlify.toml` — économie de crédits). **Conséquence** : un correctif fusionné dans `main` n'arrive sur le site qu'à la version SUIVANTE — ou tout de suite par la relance manuelle « Netlify — republier le site » (onglet Actions du dépôt GitHub → Run workflow). Relancer depuis l'interface Netlify (« Deploys → Trigger deploy ») reste possible, avec l'accord d'Ory.
 3. Vérifier sur `https://forge-armory.orynick.fr` : version en pied de page, rechargement de page sans page blanche, connexion Bungie, bouton « Charger les données du jeu ».
 
 ## 3. Préversion d'une branche de chantier (ex. `draft-ergonomie`)
@@ -46,6 +46,8 @@ Dans `netlify.toml`, les builds de branches sont neutralisés. Un bloc propre à
 [context.draft-ergonomie]
   command = "npm run build"
   publish = "dist"
+  # FR : ⚠️f AJOUT (17/12/2026, SPEC-NETLIFY-TAGS-2026-12-15 §2.5) - la préversion doit CONTINUER d'être construite alors que [build] ignore = "exit 0" annule tout build de commit : exit 1 = le build continue (sémantique Netlify, docs « Ignore builds »). SANS cette ligne, chaque envoi sur la branche est annulé et la préversion ne se met jamais à jour. / EN: required so the preview keeps building.
+  ignore = "exit 1"
 
 [context.draft-ergonomie.environment]
   # Affiche « v0.9.0-provisoire.ergonomie » en pied de page (vite.config.ts)
@@ -97,7 +99,13 @@ Ce bloc s'ajoute **sur la branche de chantier**, par une PR, quand Ory donne son
 
 Le workflow `.github/workflows/release.yml` fabrique l'installateur NSIS sur un
 runner `windows-latest` à chaque **tag `v*.*.*`** poussé, et l'attache à la
-release GitHub du tag (créée si absente, notes depuis le CHANGELOG). Avant de
+release GitHub du tag (créée si absente, notes depuis le CHANGELOG). **La
+DERNIÈRE ÉTAPE du job publie le site Netlify** : elle appelle le build hook
+(secret `BUILD_HOOK_NETLIFY`) — c'est le seul point d'entrée d'un build réel
+depuis la SPEC-NETLIFY-TAGS-2026-12-15 (règle GitHub : un événement créé par
+`GITHUB_TOKEN` ne déclenche pas d'autre workflow — le hook est donc appelé
+dans ce job et non par un workflow séparé). Sans le secret, la version est
+publiée sans mise à jour du site (message explicite). Avant de
 fabriquer, il lance les tests d'interface listés dans
 `tests/ui/PORTE-RELEASE.txt` : un échec bloque la release (Constitution,
 Article IX).

@@ -1,0 +1,18 @@
+# FR : ⚠️ CORRIGÉ (17/12/2026, relecture de Claude de la PR #111 — correction B) - ce workflow n'est PLUS déclenché par `release: published` : la release est créée par release.yml avec GITHUB_TOKEN, et un événement créé par GITHUB_TOKEN ne déclenche PAS d'autre workflow (docs GitHub « Triggering a workflow from a workflow ») — il ne se serait jamais déclenché. La publication AUTOMATIQUE du site se fait par le build hook appelé à la DERNIÈRE étape de release.yml. Ce fichier ne garde que la relance MANUELLE (onglet Actions → Netlify — republier le site → Run workflow) : utile pour publier un correctif urgent sans attendre la version suivante. / EN: manual republish only; automatic publishing happens in release.yml.
+name: Netlify — republier le site
+on:
+  workflow_dispatch:
+jobs:
+  republier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appeler le build hook Netlify (production)
+        env:
+          BUILD_HOOK_NETLIFY: ${{ secrets.BUILD_HOOK_NETLIFY }}
+        run: |
+          if [ -z "$BUILD_HOOK_NETLIFY" ]; then
+            echo "BUILD_HOOK_NETLIFY absent : rien à appeler — cf. SPEC-NETLIFY-TAGS-2026-12-15 §3 (réglages une fois, accord d'Ory requis pour toute action Netlify)."
+            exit 0
+          fi
+          curl -fsS -X POST -d '{}' "$BUILD_HOOK_NETLIFY"
+          echo "Build hook appelé : Netlify reconstruit et publie le site (production)."
