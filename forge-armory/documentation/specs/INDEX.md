@@ -2,7 +2,7 @@
 
 Une ligne par spec, tenue à jour à chaque changement de statut (modèle : [`../methode/templates/INDEX-specs.md`](../methode/templates/INDEX-specs.md) ; méthode : [`../methode/README.md`](../methode/README.md) §2 et §4).
 
-**Statuts :** `brouillon` → `clarifiée` (Clarify + Checklist faits, depuis le 19/12/2026 (mise en service ; décision du 12/12/2026)) → `validée` (décisions verrouillées, codage autorisé) → `livrée` (merge, tag, DEVLOG) · ou `abandonnée` (avec la raison).
+**Statuts :** `brouillon` → `clarifiée` (Clarify + Checklist faits ; obligatoire depuis la mise en service du 19/12/2026, décision du 12/12/2026) → `validée` (décisions verrouillées, codage autorisé) → `livrée` (merge, tag, DEVLOG) · ou `abandonnée` (avec la raison).
 
 | Spec | Chantier | Date | Statut | Version | Branche / PR | Validation utilisateur | DEVLOG |
 |---|---|---|---|---|---|---|---|

@@ -14,7 +14,7 @@ Aucun code n'est écrit avant qu'une **spécification de chantier** ait été va
 
 ## 2. Workflow d'un chantier
 
-Les étapes marquées **(spec-kit)** viennent de spec-kit ; elles ont été ajoutées à la méthode générale le 12/12/2026 sur décision de l'utilisateur (Constitution, Article XIII) et s'appliquent depuis le 19/12/2026 (mise en service ; décision du 12/12/2026). Elles s'appliquent à **tous** les chantiers, pas à un seul.
+Les étapes marquées **(spec-kit)** viennent de spec-kit ; elles ont été ajoutées à la méthode générale le 12/12/2026 sur décision de l'utilisateur (Constitution, Article XIII) et sont en service depuis le 19/12/2026. Elles valent pour **tous** les chantiers, pas pour un seul.
 
 0. **Assess (spec-kit, facultatif)** — pour une idée pas encore décidée : fiche `documentation/idees/IDEE-<slug>-<date>.md` (modèle [`templates/IDEE-evaluation.md`](templates/IDEE-evaluation.md)) : arguments pour et contre, problème visé, pistes et compromis. **L'utilisateur décide** : Go (on écrit la spec), À clarifier, ou Abandon. Sans fiche, une idée que l'utilisateur a déjà décidée passe directement à l'étape 1.
 1. **Spec** — rédiger `documentation/specs/SPEC-<slug>-<date>.md` à partir du template [`templates/SPEC-chantier.md`](templates/SPEC-chantier.md). Marquer les incertitudes avec `[À CLARIFIER: question]`.
