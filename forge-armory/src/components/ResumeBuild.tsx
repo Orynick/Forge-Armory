@@ -66,7 +66,8 @@ import IconeAntiChampion, { TypeChampion, LIBELLES_CHAMPION } from "./icones/Ico
 import { DestinyMembership, Personnage } from "../lib/bungie/api";
 import { equiperObjet, equiperPlusieursObjets, diagnostiquerExistenceObjet } from "../lib/bungie/equiper";
 import { obtenirOptionsSousClasse, CategorieSocket, GroupeSocket, obtenirAntiChampion, obtenirAntiChampionArmure, obtenirIconesPerksArme, raccourcirNom, obtenirBonusSet, obtenirBonusStatsDoctrine, obtenirTypeMunition, obtenirCategoriesObjet } from "../lib/manifest/doctrine";
-import { texteSurvol } from "./SelecteurInventaire";
+import { contenuResumePiece } from "./SelecteurInventaire";   // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - `texteSurvol` retiré de l'import (son seul usage était le `title` de ligne, supprimé), `contenuResumePiece` ajouté : contenu texte de la bulle « résumé de pièce » sur la vignette (endroit 6, option B décidée par Ory). / EN: `texteSurvol` removed from the import (its only use was the row `title`, deleted), `contenuResumePiece` added: text content of the "piece summary" tooltip on the thumbnail (place 6, option B decided by Ory).
+import InfobullePerk from "./InfobullePerk";   // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-2) - l'infobulle de perk remplace les `title` de Mon Build (spec §2.2 endroits 4, 5, 6). / EN: the perk tooltip replaces Mon Build's `title`s (spec §2.2 places 4, 5, 6).
 import { urlVisuel } from "../lib/visuelsForge";   // ⚠️ AJOUT (29/10/2026) : icône du bouton « Optimiseur »
 // ⚠️ AJOUT (branche draft-mod-armures) : édition des MODS d'armure dans la pop-up Détails de Mon Build (même magasin partagé que la Forge).
 import { deltaStatsArmure, pieceReelle } from "../lib/forge/appliquerSimulation";   // ⚠️ AJOUT (27/10/2026) ; ⚠️ AJOUT (30/10/2026) : `pieceReelle` (la fenêtre UNIQUE reçoit la pièce réelle)
@@ -408,9 +409,19 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
         its own line, above the whole icon+name block, so both columns
         start at exactly the same height. */}
         <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{LIBELLES_SLOT[piece.slot]}</span>
-        <div title={db ? texteSurvol(piece, db) : undefined} style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
+        {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - le `title` de la ligne (texteSurvol) est RETIRÉ (critère 6) : le résumé de pièce s'ouvre sur la VIGNETTE via l'infobulle (spec §2.2 endroit 6), contenu texte option B (`contenuResumePiece`). Sans `db`, rien ne change (pas de bulle). / EN: ⚠️ CHANGED - the row's `title` is REMOVED: the piece summary opens on the THUMBNAIL via the tooltip. Without `db`, nothing changes (no bubble). */}
+        <div style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", width: 35, flexShrink: 0 }}>
-            <VignetteArme icone={piece.icone} taille={31} faconnee={faconnee} db={db} itemHash={piece.itemHash} />
+            {db ? (
+              // FR : `VignetteArme` ne transmet pas les props (Analyze C1-2 constat 4) : une <span> déclencheur l'enveloppe (tabIndex/aria-describedby posés par InfobullePerk, aria-label = nom de la pièce). / EN: `VignetteArme` doesn't forward props: a wrapper <span> is the trigger.
+              <InfobullePerk texte={contenuResumePiece(piece, db)}>
+                <span aria-label={piece.nom ?? "Pièce"} style={{ display: "block", lineHeight: 0 }}>
+                  <VignetteArme icone={piece.icone} taille={31} faconnee={faconnee} db={db} itemHash={piece.itemHash} />
+                </span>
+              </InfobullePerk>
+            ) : (
+              <VignetteArme icone={piece.icone} taille={31} faconnee={faconnee} db={db} itemHash={piece.itemHash} />
+            )}
             {!estArme && <IconeSlotArmure slot={piece.slot as SlotArmure} taille={20} />}
             {estArme && <IconeTypeArme typeArme={piece.typeArme} slot={piece.slot} munition={db ? obtenirTypeMunition(db, piece.itemHash) : undefined} categories={db ? obtenirCategoriesObjet(db, piece.itemHash) : undefined} {...(db ? obtenirSecoursTypeArme(db, piece.itemHash) : {})} taille={35} />}
           </div>
@@ -479,20 +490,23 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               return (
                 // ⚠️ CHANGÉ (18/12/2026, lot B, finitions b3, recette) : flexWrap "wrap" + rowGap "2px" — filet de sécurité si une arme a plus d'icônes (avant : la rangée débordait sous la colonne des boutons à 1 387 px). / EN: CHANGED - wrap + row gap as a safety net (the row used to overflow under the buttons column).
                 <span style={{ display: "flex", flexWrap: "wrap", gap: "2px", rowGap: "2px", alignItems: "center" }}>
-                  {perksArme.colonnes.map((src, i) => (
-                    <img key={i} src={src} alt="" width={16} height={16} style={{ borderRadius: 3 }} />
+                  {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - chaque icône de perk/mod ouvre l'infobulle de perk (endroit 4) : perk réel TEL QUEL (hash, nom, description ; pas de rubrique « Version améliorée », pas d'appariement ici). `alt` = nom du perk (nom lisible par les lecteurs d'écran). / EN: ⚠️ CHANGED - each perk/mod icon opens the perk tooltip (place 4): real perk AS-IS; `alt` = perk name. */}
+                  {perksArme.perks.map((p, i) => (
+                    <InfobullePerk key={i} perk={{ hash: p.hash, nom: p.nom, description: p.description }}>
+                      <img src={p.icone} alt={p.nom} width={16} height={16} style={{ borderRadius: 3 }} />
+                    </InfobullePerk>
                   ))}
                   {perksArme.origine && (
-                    <img
-                      src={perksArme.origine.icone}
-                      alt={perksArme.origine.nom}
-                      title={`${perksArme.origine.nom} (particularité d'origine)${
-                        perksArme.origine.description ? `\n\n${perksArme.origine.description}` : ""
-                      }`}
-                      width={16}
-                      height={16}
-                      style={{ borderRadius: 3, marginLeft: "3px" }}
-                    />
+                    // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - la particularité d'origine ouvre l'infobulle de perk avec la mention « particularité d'origine » (endroit 5) ; plus de `title`. / EN: ⚠️ CHANGED - the origin trait opens the perk tooltip with the "particularité d'origine" mention (place 5); no more `title`.
+                    <InfobullePerk perk={{ hash: perksArme.origine.hash, nom: perksArme.origine.nom, description: perksArme.origine.description, mention: "particularité d'origine" }}>
+                      <img
+                        src={perksArme.origine.icone}
+                        alt={perksArme.origine.nom}
+                        width={16}
+                        height={16}
+                        style={{ borderRadius: 3, marginLeft: "3px" }}
+                      />
+                    </InfobullePerk>
                   )}
                   {(champion || championArmure) && (perksArme.colonnes.length > 0 || perksArme.origine) && (
                     <span style={{ color: "#3a3f4b", margin: "0 2px", fontSize: "0.8rem" }}>—</span>
