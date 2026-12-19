@@ -1,3 +1,17 @@
+## 19/12/2026 — MÉTHODE : mise en service des sept étapes de spec-kit (PR #77, décision d'Ory du 19/12/2026)
+
+**Décision d'Ory du 19/12/2026** : fusionner la PR #77 dans `main` maintenant, juste après la livraison du lot B (0.10.0, `main` = be8191c) et **avant d'écrire la spec du lot C** — le lot C sera le **premier chantier mené avec cette méthode**. (Rappel : c'est Ory qui fusionne depuis l'interface GitHub, Article XII ; la PR touche la Constitution, Article XI.)
+
+**Ce qui change dans la PR** (le texte des 7 étapes, l'Article V et les modèles ne changent PAS) :
+- fusion de `origin/main` (be8191c : lots A et B, 0.9.0 puis 0.10.0) ; conflit du DEVLOG résolu : entrées de `main` conservées telles quelles, l'entrée MÉTHODE du 12/12 conservée à sa place chronologique (bas du groupe 12/12), texte inchangé ; INDEX des specs fusionné seul ;
+- **dates de mise en application passées au 19/12/2026** (mise en service ; décision du 12/12/2026 conservée comme date de DÉCISION) : README de la méthode (ligne Inspiration, introduction du §2), §7 « Mise en place » réécrit (premier chantier concerné = lot C ; specs écrites avant le 19/12 gardent leur statut, exemples LOT-A/LOT-B livrées et SPEC-NETLIFY-TAGS PR #111 ouverte qui passe au moins par Converge ; bugs à partir du 19/12 ; idées « sous le coude » inchangées), INDEX des specs (statuts + règle « Une spec validée… ») ;
+- **Constitution (Article XI, même commit)** : titre de l'Article XIII daté « en vigueur depuis le 19/12/2026 », date en tête mise à jour — rien d'autre ;
+- **TODO §0** : l'étape « Fusionner la PR #77 » est retirée (faite par cette PR) ; relecture de la PR #111 devient l'étape 1, lot C l'étape 2.
+
+**Vérifications** : diff vs `main` limité à la documentation + DEVLOG + TODO (aucun fichier de `src/`, `electron/`, `tests/`, aucune config) ; liens relatifs contrôlés ; toute occurrence restante de « 12/12/2026 » dans la documentation de la méthode date une DÉCISION, pas un début d'application ; CI verte.
+
+---
+
 # DEVLOG — Forge Armory
 
 ## 19/12/2026 — LIVRAISON : ergonomie lot B → version 0.10.0 (PR finale `draft-ergonomie` → `main`)

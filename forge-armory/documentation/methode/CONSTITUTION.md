@@ -1,6 +1,6 @@
 # Constitution — Forge Armory
 
-**Date :** 31 octobre 2026 (mises à jour : 1er novembre 2026, 6 novembre 2026, 12 décembre 2026 : Articles V, IX et XIII)
+**Date :** 31 octobre 2026 (mises à jour : 1er novembre 2026, 6 novembre 2026, 12 décembre 2026 : Articles V, IX et XIII ; 19 décembre 2026 : Article XIII en vigueur)
 **Statut :** actif. Seul l'utilisateur peut la modifier (voir Article XI) : toute modification nécessite sa décision explicite, consignée dans le DEVLOG avec sa justification.
 
 Ces règles sont les principes non négociables du projet. Toute spec de chantier doit s'y conformer ; toute exception doit être justifiée par écrit dans la spec.
@@ -83,7 +83,7 @@ Toute modification décidée est consignée dans le **même commit** que son ent
 6. **Protection GitHub recommandée (réglage côté utilisateur).** Règle de branche sur `main` : exiger une PR avant merge + le contrôle de statut « tsc + build + batterie logique » requis + interdiction des force-push. L'agent n'a pas les droits : ce réglage se pose dans Settings → Branches.
 
 
-## Article XIII — Contrôles de la méthode (décision d'Ory du 12/12/2026)
+## Article XIII — Contrôles de la méthode (décision d'Ory du 12/12/2026, en vigueur depuis le 19/12/2026)
 
 La méthode générale du projet reprend sept étapes de [spec-kit](https://github.com/github/spec-kit), détaillées dans le [README de la méthode](README.md) §2 et §6. Elles valent pour **tous** les chantiers, pas pour un seul. Quatre règles en découlent :
 

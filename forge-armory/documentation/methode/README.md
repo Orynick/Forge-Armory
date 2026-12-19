@@ -2,7 +2,7 @@
 
 **Date :** 31 octobre 2026 (mises à jour : 1er novembre 2026, 6 novembre 2026, 12 décembre 2026)
 **Statut :** actif — toute évolution livrée sur `main` suit cette méthode.
-**Inspiration :** [github/spec-kit](https://github.com/github/spec-kit) (Spec-Driven Development), adapté au rythme du projet (un développeur + assistants IA, livraisons fréquentes). Depuis le 12/12/2026, la méthode reprend aussi les étapes Assess, Clarify, Checklist, Tasks, Analyze, Converge et Bug fix de spec-kit (§2 et §6).
+**Inspiration :** [github/spec-kit](https://github.com/github/spec-kit) (Spec-Driven Development), adapté au rythme du projet (un développeur + assistants IA, livraisons fréquentes). Depuis le 19/12/2026 (mise en service ; décision du 12/12/2026), la méthode reprend aussi les étapes Assess, Clarify, Checklist, Tasks, Analyze, Converge et Bug fix de spec-kit (§2 et §6).
 
 ---
 
@@ -14,7 +14,7 @@ Aucun code n'est écrit avant qu'une **spécification de chantier** ait été va
 
 ## 2. Workflow d'un chantier
 
-Les étapes marquées **(spec-kit)** viennent de spec-kit ; elles ont été ajoutées à la méthode générale le 12/12/2026 sur décision de l'utilisateur (Constitution, Article XIII). Elles s'appliquent à **tous** les chantiers, pas à un seul.
+Les étapes marquées **(spec-kit)** viennent de spec-kit ; elles ont été ajoutées à la méthode générale le 12/12/2026 sur décision de l'utilisateur (Constitution, Article XIII) et s'appliquent depuis le 19/12/2026 (mise en service ; décision du 12/12/2026). Elles s'appliquent à **tous** les chantiers, pas à un seul.
 
 0. **Assess (spec-kit, facultatif)** — pour une idée pas encore décidée : fiche `documentation/idees/IDEE-<slug>-<date>.md` (modèle [`templates/IDEE-evaluation.md`](templates/IDEE-evaluation.md)) : arguments pour et contre, problème visé, pistes et compromis. **L'utilisateur décide** : Go (on écrit la spec), À clarifier, ou Abandon. Sans fiche, une idée que l'utilisateur a déjà décidée passe directement à l'étape 1.
 1. **Spec** — rédiger `documentation/specs/SPEC-<slug>-<date>.md` à partir du template [`templates/SPEC-chantier.md`](templates/SPEC-chantier.md). Marquer les incertitudes avec `[À CLARIFIER: question]`.
@@ -97,9 +97,9 @@ Tout comportement incorrect constaté (signalé par l'utilisateur, un test ou un
 
 La fiche est référencée dans `documentation/bugs/INDEX.md` et l'entrée DEVLOG renvoie à la fiche.
 
-## 7. Mise en place (12/12/2026)
+## 7. Mise en place (décision du 12/12/2026, en service le 19/12/2026)
 
-- **Nouveaux chantiers et nouvelles idées** : toutes les étapes ci-dessus s'appliquent dès le 12/12/2026.
-- **Specs déjà validées avant cette date** (ex. `SPEC-ERGONOMIE-LOT-A-2026-12-12`) : Clarify et Checklist ne sont pas refaits. Pour les sous-lots ou PR **pas encore ouverts**, Tasks (la spec peut tenir lieu de tâches si elle détaille déjà fichiers et critères par sous-lot — on l'écrit dans l'analyse), Analyze et Converge s'appliquent ; une PR déjà ouverte passe au moins par Converge avant le test de l'utilisateur.
-- **Bugs** : toute correction commencée après le 12/12/2026 a sa fiche.
-- **Idées déjà « sous le coude »** (agent IA, podcast, bot Discord, voix du Legendarium, vitrine du compte…) : elles reçoivent une fiche Assess quand l'utilisateur veut trancher, pas d'office.
+- **Nouveaux chantiers et nouvelles idées** : toutes les étapes ci-dessus s'appliquent à partir du 19/12/2026. Le premier chantier concerné est le lot C de l'ergonomie (sa spec passe par Clarify et Checklist avant validation).
+- **Specs écrites avant le 19/12/2026** : elles gardent leur statut, Clarify et Checklist ne sont pas refaits. Exemples : `SPEC-ERGONOMIE-LOT-A-2026-12-12` et `SPEC-ERGONOMIE-LOT-B-2026-12-15` (livrées), `SPEC-NETLIFY-TAGS-2026-12-15` (PR #111, ouverte). Une PR déjà ouverte (ex. #111) passe au moins par Converge avant le test de l'utilisateur.
+- **Bugs** : toute correction commencée à partir du 19/12/2026 a sa fiche.
+- **Idées déjà « sous le coude »** (agent IA, podcast, bot Discord, voix du Legendarium, vitrine du compte…) : inchangé — elles reçoivent une fiche Assess quand l'utilisateur veut trancher, pas d'office.

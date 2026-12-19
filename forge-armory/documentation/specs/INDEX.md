@@ -2,7 +2,7 @@
 
 Une ligne par spec, tenue à jour à chaque changement de statut (modèle : [`../methode/templates/INDEX-specs.md`](../methode/templates/INDEX-specs.md) ; méthode : [`../methode/README.md`](../methode/README.md) §2 et §4).
 
-**Statuts :** `brouillon` → `clarifiée` (Clarify + Checklist faits, depuis le 12/12/2026) → `validée` (décisions verrouillées, codage autorisé) → `livrée` (merge, tag, DEVLOG) · ou `abandonnée` (avec la raison).
+**Statuts :** `brouillon` → `clarifiée` (Clarify + Checklist faits, depuis le 19/12/2026 (mise en service ; décision du 12/12/2026)) → `validée` (décisions verrouillées, codage autorisé) → `livrée` (merge, tag, DEVLOG) · ou `abandonnée` (avec la raison).
 
 | Spec | Chantier | Date | Statut | Version | Branche / PR | Validation utilisateur | DEVLOG |
 |---|---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@ Une ligne par spec, tenue à jour à chaque changement de statut (modèle : [`..
 ## Règles
 
 - Une spec = une ligne ; ne jamais supprimer une ligne (une spec abandonnée garde sa ligne et sa raison).
-- Une spec `validée` n'a plus aucun `[À CLARIFIER]` (Article VI) ; depuis le 12/12/2026, elle a aussi passé Clarify et Checklist (Article XIII — les specs validées avant cette date n'ont pas à les refaire).
+- Une spec `validée` n'a plus aucun `[À CLARIFIER]` (Article VI) ; depuis le 19/12/2026 (mise en service ; décision du 12/12/2026), elle a aussi passé Clarify et Checklist (Article XIII — les specs validées avant cette date n'ont pas à les refaire).
 - Les fichiers du même chantier (`PLAN-`, `TACHES-`, `ANALYSE-`, `CONVERGENCE-`, `CHECKLIST-SPEC-`) portent le même `<SLUG>` et sont rangés ici, à côté de la spec ; la colonne « Branche / PR » peut citer le verdict du dernier tour Converge.
 - La ligne passe à `livrée` dans le même commit que l'entrée DEVLOG de livraison (Article VII).
 - Les chantiers antérieurs à la méthode (31/10/2026) ne sont indexés que s'ils ont une spec dans ce dossier.
