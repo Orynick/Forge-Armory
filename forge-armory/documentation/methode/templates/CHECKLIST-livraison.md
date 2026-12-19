@@ -19,11 +19,18 @@
 
 ## Spec (Article VI)
 
+- [ ] Étapes Clarify et Checklist de la spec faites avant la validation (sections « Clarifications » et « Checklist de la spec » remplies)
 - [ ] Spec validée par l'utilisateur avant codage
 - [ ] Aucun `[À CLARIFIER]` restant dans la spec
 - [ ] Toute règle métier affirmée validée sur plusieurs exemplaires / données réelles (pas généralisée d'un seul cas)
 - [ ] Aucune UI déjà validée par l'utilisateur déplacée/modifiée sans son accord explicite
 - [ ] Comportement livré conforme aux critères d'acceptation de la spec (1 à N)
+
+## Contrôles de la méthode (Article XIII)
+
+- [ ] Fichier `TACHES-<SLUG>-<date>.md` à jour : toutes les tâches cochées, y compris celles ajoutées par Converge
+- [ ] Dernière `ANALYSE-<SLUG>-<date>.md` : **0 constat bloquant ouvert** (refaite si la spec, le plan ou les tâches ont changé de façon notable)
+- [ ] `CONVERGENCE-<SLUG>.md` : dernier tour au verdict **« Convergé »**, sur le dernier commit de la branche, **avant** le test de l'utilisateur
 
 ## Traçabilité (Article VII)
 

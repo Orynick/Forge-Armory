@@ -1,3 +1,4 @@
+import "../../src/styles/charte.css";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : charte chargée (équerres + var(--fa-texte-2) dans les tests et captures). / EN: charter loaded.
 // FR : ⚠️ AJOUT (29/10/2026) - page de test de l'ÉCRAN DE L'OPTIMISEUR (`OptimiseurArmures`) : le Manifest d'essai du casque chatoyant, dix armures de Titan (cinq emplacements × deux variantes, les « A » portées), un torse et un objet de classe EXOTIQUES très avantageux, une pièce aux statistiques incomplètes, un casque de Chasseur ; `onAjouterAuBuild` range les pièces ajoutées dans `window.__ajoutes`. / EN: ⚠️ ADDED - test page of the optimizer screen.
 import { createRoot } from "react-dom/client";
 import OptimiseurArmures from "../../src/components/OptimiseurArmures";

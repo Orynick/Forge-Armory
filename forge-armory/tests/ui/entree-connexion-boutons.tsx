@@ -1,31 +1,68 @@
-// FR : ⚠️ AJOUT (21/10/2026) - page de test du BLOC CONNEXION avec les boutons « Carrière » et « Accomplissements » : la structure de la carte de `DashboardPage` (classe `pilier-carte`, titre illustré, statut, ligne du compte, classes `pilier-carte--connexion` et `connexion-compte`) avec le VRAI composant `BoutonsVuesCompte`, le vrai titre et la vraie feuille de style (le test `connexion-boutons.py` vérifie en plus, dans le code source, que `DashboardPage` a bien cette structure). `?deconnecte=1` : état non connecté. `window.__clics` enregistre les clics. / EN: test page of the Connection block with the two buttons.
+// FR : ⚠️ CHANGÉ (15/12/2026, ergonomie lot B, B4) - page de test du bloc Connexion : le bloc est REMPLACÉ par la barre « Prêt » (B4.3). La page monte maintenant le VRAI `BarrePret` (branche non connectée par défaut, connectée sans `?deconnecte=1`). Modes conservés pour les composants seuls (B5 réutilise BoutonsViewsCompte) : `?vues-compte` monte `BoutonsViewsCompte` seul (mesures de pixels de connexion-boutons.py) ; `?rappel` monte `RappelAppliPC` avec props explicites (tests de rappel-appli-pc.py : `?rappel&bureau&pasweb&lien=...`). `window.__clics` enregistre les clics. / EN: the Connection block is replaced by the "Ready" bar (B4.3); the page now mounts the real BarrePret. Kept modes for standalone components.
+import "../../src/styles/charte.css";   // ⚠️ AJOUT (15/12/2026, lot B, B4.4) : la page charge la charte. / EN: the page loads the charter.
 import { createRoot } from "react-dom/client";
-import TitreCategorie from "../../src/components/TitreCategorie";
-import BoutonsVuesCompte from "../../src/components/BoutonsVuesCompte";
-import RappelAppliPC from "../../src/components/RappelAppliPC";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0bis) : la page de test de rappel-appli-pc.py monte le VRAI composant quand `?rappel`
+import BarrePret from "../../src/components/BarrePret";
+import { InventairePartageContext, type InventairePartage } from "../../src/lib/inventairePartage";
+import BoutonsViewsCompte from "../../src/components/BoutonsVuesCompte";
+import RappelAppliPC from "../../src/components/RappelAppliPC";
+import type { EtatManifest } from "../../src/components/MessagePrerequis";
 
-const connecte = !new URLSearchParams(location.search).has("deconnecte");
-const sp = new URLSearchParams(location.search);   // ⚠️ CHANGÉ (12/12/2026, A0bis) : params pilotant RappelAppliPC (?rappel&bureau&pasweb&lien=...)
+// FR : le rappel PC n'est visible que dans un build WEB : global posé avant le rendu. / EN: PC reminder only shows in a WEB build: global set before render.
+(window as unknown as Record<string, unknown>).__WEB__ = true;
+
+const sp = new URLSearchParams(location.search);
+const connecte = !sp.has("deconnecte");
 (window as unknown as { __clics: string[] }).__clics = [];
 const clic = (nom: string) => () => (window as unknown as { __clics: string[] }).__clics.push(nom);
 
+const partageFixe: InventairePartage = {
+  etat: "pret",
+  objets: [],
+  chargeA: new Date(2026, 11, 15, 14, 5),
+  erreur: null,
+  charger: async () => {},
+  marquerPerime: () => {},
+};
+const manifestPret: EtatManifest = { etat: "pret", etape: null, erreur: null };
+
 function App() {
+  if (/vues-compte/.test(location.search)) {
+    // FR : mode composant seul (inchangé depuis 21/10/2026 ; B5 réutilise BoutonVue). / EN: standalone component mode.
+    return (
+      <div className="app-shell">
+        <div className="connexion-vues-compte" style={{ display: "flex", flexDirection: "column", gap: "0.5rem", alignItems: "flex-start" }}>
+          <BoutonsViewsCompte onCarriere={clic("carriere")} onAccomplissements={clic("accomplissements")} />
+        </div>
+      </div>
+    );
+  }
+  if (/rappel/.test(location.search)) {
+    // FR : props explicites car le test pilote web/bureau/lien par l'URL. / EN: explicit props driven by the URL.
+    return (
+      <div className="app-shell">
+        <RappelAppliPC web={!sp.has("pasweb")} bureau={sp.has("bureau")} lien={sp.has("lien") ? (sp.get("lien") ?? "") : "https://exemple.org/forge-armory-setup.exe"} />
+      </div>
+    );
+  }
   return (
     <div className="app-shell">
-      <div className="pilier-carte">   // ⚠️ CHANGÉ (12/12/2026, A0bis) : la grille pilier-carte--connexion n'existe plus depuis 1fdcb25 (22/11/2026, BlocRepliable)
-        <h3><TitreCategorie categorie="connexion" /><span>{connecte ? "✅ connecté" : "◯ non connecté"}</span></h3>
-        {!connecte && <p style={{ margin: "0 0 0.5rem" }}>Cliquez pour vous connecter — vous serez redirigé vers bungie.net.</p>}
-        <div className="connexion-compte" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
-          {connecte && <span style={{ fontSize: "0.9rem", color: "#b7b3a8" }}>Compte : <strong style={{ color: "#e8e6df" }}>Orygamer#4497</strong></span>}
-          {!connecte && <button>Connexion Bungie.net</button>}
-          {connecte && (<><button>Se déconnecter</button><button>Tester la connexion</button></>)}
-        </div>
-        {connecte && <BoutonsVuesCompte onCarriere={clic("carriere")} onAccomplissements={clic("accomplissements")} />}
-        {/rappel/.test(location.search) && (
-          // ⚠️ AJOUT (12/12/2026, A0bis) : props explicites car __WEB__ est faux dans les pages de test ; pilotés par l'URL comme le test l'attend
-          <RappelAppliPC web={!sp.has("pasweb")} bureau={sp.has("bureau")} lien={sp.has("lien") ? (sp.get("lien") ?? "") : "https://exemple.org/forge-armory-setup.exe"} />
-        )}
-      </div>
+      <InventairePartageContext.Provider value={partageFixe}>
+        <BarrePret
+          connecte={connecte}
+          nomBungie="Test#1234"
+          enCours={false}
+          erreurTest={null}
+          etatManifest={manifestPret}
+          etapesPassees={[]}
+          onLancerConnexion={clic("connexion")}
+          onDemanderChargement={clic("charger-donnees")}
+          onDemanderAnnulation={clic("annuler-chargement")}
+          onActualiser={clic("actualiser")}
+          simulationActive={false}
+          nbSimulations={0}
+          onVoirSimulations={clic("voir-simulations")}
+        />
+      </InventairePartageContext.Provider>
     </div>
   );
 }

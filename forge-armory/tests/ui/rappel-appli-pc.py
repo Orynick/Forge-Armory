@@ -1,4 +1,4 @@
-# FR : ⚠️ AJOUT (08/11/2026, demande de l'utilisateur) - TEST D'INTERFACE de la ligne « Vous préférez l'application PC ? Télécharger pour Windows » en bas de la carte « Connexion à Bungie » (`components/RappelAppliPC.tsx`), sur la VRAIE structure de la carte et la VRAIE feuille de style (page de test `connexion-boutons`, paramètre `?rappel`) : présente et AU MÊME ENDROIT connecté ou non (décision de l'utilisateur), sur toute la largeur de la carte, lien sûr (nouvel onglet, `noopener noreferrer`) ; MASQUÉE dans l'appli installée, hors site, sans lien ou avec un lien non https, sur petit écran et sur appareil tactile ; câblage dans `DashboardPage` (dernier élément de la carte, hors des conditions « connecté / non connecté »). Depuis la racine : python3 tests/ui/rappel-appli-pc.py
+# FR : ⚠️ AJOUT (08/11/2026, demande de l'utilisateur) - TEST D'INTERFACE de la ligne « Vous préférez l'application PC ? Télécharger pour Windows » (maintenant DANS la barre « Prêt », branche non connectée, poussée à droite — B4.3, planche 20) (`components/RappelAppliPC.tsx`), sur la VRAIE structure de la carte et la VRAIE feuille de style (page de test `connexion-boutons`, paramètre `?rappel`) : présente et AU MÊME ENDROIT connecté ou non (décision de l'utilisateur), sur toute la largeur de la carte, lien sûr (nouvel onglet, `noopener noreferrer`) ; MASQUÉE dans l'appli installée, hors site, sans lien ou avec un lien non https, sur petit écran et sur appareil tactile ; câblage dans `DashboardPage` (dernier élément de la carte, hors des conditions « connecté / non connecté »). Depuis la racine : python3 tests/ui/rappel-appli-pc.py
 # EN: ⚠️ ADDED - UI test of the PC-app download reminder in the connection card.
 import glob, os, re, subprocess, sys
 from urllib.parse import quote
@@ -20,25 +20,18 @@ with sync_playwright() as p:
         q = ctx.new_page(); q.on("pageerror", lambda e: erreurs.append(str(e)))
         q.goto(PAGE + params); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(250)
         return q
-    def geo(q):
-        return q.evaluate("""() => { const c = document.querySelector('.pilier-carte'), r = document.querySelector('[data-rappel-appli-pc]');
-          if (!r) return null; const cs = getComputedStyle(c), bc = c.getBoundingClientRect(), br = r.getBoundingClientRect();
-          return { dernier: c.lastElementChild === r, gauche: Math.round(br.left - bc.left), droite: Math.round(bc.right - br.right), basCarte: Math.round(bc.bottom - br.bottom),
-                   largeurUtile: Math.round(bc.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth)), largeur: Math.round(br.width), haut: br.top,
-                   basAutres: Math.max(...[...c.children].filter(e => e !== r).flatMap(e => e.tagName === 'H3' ? [...e.children] : [e]).map(e => e.getBoundingClientRect().bottom)) }; }""")
-
     # ---------- 1. sans `?rappel` : la page de test d'avant est inchangée ----------
     q = ouvrir("")
-    ok("PAGE DE TEST D'AVANT INCHANGÉE : sans `?rappel`, aucune ligne de téléchargement (le test existant de la carte n'est pas affecté)", q.locator("[data-rappel-appli-pc]").count() == 0)
+    ok("BARRE CONNECTÉE : la barre « Prêt » est montée et n'affiche PAS le rappel (branche non connectée seulement, B4.1)", q.locator("[data-barre-pret]").count() == 1 and q.locator("[data-rappel-appli-pc]").count() == 0)
     q.context.close()
 
-    # ---------- 2. connecté et non connecté : présente, en bas, au même endroit ----------
-    qc = ouvrir("?rappel"); qd = ouvrir("?rappel&deconnecte")
-    gc, gd = geo(qc), geo(qd)
-    ok("CONNECTÉ : la ligne est là, c'est le DERNIER élément de la carte, sous TOUT le reste (titre, compte, boutons Carrière et Accomplissements, état)", gc and gc["dernier"] and gc["haut"] >= gc["basAutres"] - 0.5, gc)
-    ok("NON CONNECTÉ : la ligne est là aussi, DERNIER élément de la carte, sous le bouton « Connexion Bungie.net »", gd and gd["dernier"] and gd["haut"] >= gd["basAutres"] - 0.5, gd)
-    ok("AU MÊME ENDROIT dans les deux états (demande de l'utilisateur) : même marge à gauche, même distance au bas de la carte, même largeur (à 1 px près)", gc and gd and abs(gc["gauche"] - gd["gauche"]) <= 1 and abs(gc["basCarte"] - gd["basCarte"]) <= 1 and abs(gc["largeur"] - gd["largeur"]) <= 1, [gc, gd])
-    ok("SUR TOUTE LA LARGEUR de la carte dans les deux états (dans la carte connectée, la grille la place automatiquement sous les trois colonnes)", gc and gd and abs(gc["largeur"] - gc["largeurUtile"]) <= 1 and abs(gd["largeur"] - gd["largeurUtile"]) <= 1, [gc, gd])
+    # ---------- 2. barre non connectée : la ligne est DANS la barre, poussée à droite ----------
+    # ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, raison « bloc Connexion remplacé par la barre « Prêt », planche 20 ») : l'ancien emplacement « en bas de la carte, toute largeur, même endroit connecté ou non » n'existe plus ; la barre non connectée pousse le rappel à droite (dernier élément, margin-left auto) — testé ici ; la présence du composant reste testée en mode ?rappel.
+    qd = ouvrir("?deconnecte=1")
+    ok("BARRE NON CONNECTÉE : la ligne de téléchargement est DANS la barre « Prêt », DERNIER élément, poussée à droite (margin-left auto en inline)", qd.evaluate("() => { const b = document.querySelector('[data-barre-pret]'); const r = b && b.querySelector('[data-rappel-appli-pc]'); if (!r) return false; const w = r.parentElement; return b.lastElementChild === w && w.style.marginLeft === 'auto'; }"), qd.locator("[data-rappel-appli-pc]").count())
+    qd.context.close()
+    qc = ouvrir("?rappel")
+    ok("MODE ?rappel (composant, props explicites) : la ligne est là, avec le texte « Vous préférez l'application PC ? »", qc.locator("[data-rappel-appli-pc]").count() == 1 and "Vous préférez l'application PC ?" in qc.inner_text("[data-rappel-appli-pc]"))
     lien = qc.locator("[data-lien-appli-pc]")
     ok("TEXTE ET LIEN : « Vous préférez l'application PC ? » puis le lien vers l'adresse réglée, ouvert dans un NOUVEL ONGLET, avec `noopener noreferrer` (le site de téléchargement ne peut pas agir sur Forge Armory) ; ⚠️ 12/11/2026 : le lien est le BOUTON DE LA CHARTE « Télécharger l'application », son nom accessible « Télécharger l'application Forge Armory pour Windows (.exe) » contient le texte visible", "Vous préférez l'application PC ?" in qc.inner_text("[data-rappel-appli-pc]") and lien.get_attribute("aria-label") == "Télécharger l'application Forge Armory pour Windows (.exe)" and lien.get_attribute("href") == LIEN and lien.get_attribute("target") == "_blank" and set((lien.get_attribute("rel") or "").split()) >= {"noopener", "noreferrer"})
     repos, survol = lien.locator(".lien-telecharger-appli__repos"), lien.locator(".lien-telecharger-appli__survol")
@@ -51,7 +44,7 @@ with sync_playwright() as p:
     with qc.expect_popup() as pop: lien.click()
     page_dl = pop.value; page_dl.wait_for_load_state()
     ok("UN CLIC ouvre le lien de téléchargement dans un nouvel onglet ; la page de Forge Armory reste en place", page_dl.url == LIEN and qc.locator("[data-rappel-appli-pc]").count() == 1, page_dl.url)
-    qc.context.close(); qd.context.close()
+    qc.context.close()
 
     # ---------- 3. les cas où la ligne est CACHÉE ----------
     caches = {"l'appli installée (pont Electron)": "?rappel&bureau", "hors version web (build local)": "?rappel&pasweb", "aucun lien réglé (lien vide)": "?rappel&lien=",
@@ -74,12 +67,13 @@ with sync_playwright() as p:
     ok("APPAREIL TACTILE (téléphone, tablette) : cachée même sur un écran large", q.locator("[data-rappel-appli-pc]").count() == 0)
     q.context.close()
 
-    # ---------- 5. câblage dans la page principale ----------
-    src = open("src/pages/DashboardPage.tsx", encoding="utf-8").read()
-    i_note, i_rappel, i_sel = src.find("comptes Destiny liés détectés"), src.find("<RappelAppliPC />"), src.find("<SelecteurVues vue={vue}")
-    avant = src[max(0, i_rappel - 200):i_rappel]
-    # ⚠️ CHANGÉ (12/12/2026, A0bis) : la carte Connexion est un BlocRepliable depuis 1fdcb25 (22/11/2026).
-    ok("CÂBLAGE : la page principale affiche `<RappelAppliPC />` UNE fois, en DERNIER dans la carte Connexion (après la note des comptes liés, avant la fermeture de la carte et le sélecteur de vues), HORS des conditions « connecté » / « non connecté » (donc dans les deux états)", src.count("<RappelAppliPC />") == 1 and 0 < i_note < i_rappel < i_sel and re.search(r"\{\s*!?connecte\s*&&\s*\(?\s*$", avant.strip()) is None and re.match(r"<RappelAppliPC />\s*</BlocRepliable>", src[i_rappel:i_sel]) is not None, [i_note, i_rappel, i_sel])
+    # ---------- 5. câblage dans la barre « Prêt » ----------
+    # ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, raison « bloc Connexion remplacé par la barre « Prêt », planche 20 ») : le rappel n'est plus dans DashboardPage mais DANS BarrePret, branche non connectée, poussé à droite (margin-left auto).
+    dash = open("src/pages/DashboardPage.tsx", encoding="utf-8").read()
+    barre = open("src/components/BarrePret.tsx", encoding="utf-8").read()
+    code_barre = re.sub(r"//[^\n]*", "", barre); code_barre = re.sub(r"/\*.*?\*/", "", code_barre, flags=re.S)   # ⚠️ CHANGÉ (15/12/2026, lot B, B4.4) : comptage HORS commentaires. / EN: count outside comments.
+    ok("CÂBLAGE : `DashboardPage` n'affiche plus `<RappelAppliPC />` (bloc Connexion retiré, B4.3) ; c'est `BarrePret.tsx` qui l'affiche UNE fois, dans la branche NON connectée, poussé à droite (marginLeft auto)", "<RappelAppliPC />" not in dash and code_barre.count("<RappelAppliPC />") == 1 and "!connecte" in barre and 'marginLeft: "auto"' in barre, [dash.count("<RappelAppliPC />"), code_barre.count("<RappelAppliPC />")])
+
     vite = open("vite.config.ts", encoding="utf-8").read()
     ok("« SITE SEULEMENT » repose sur `__WEB__`, posé par vite.config.ts à partir de la variable NETLIFY du système de build (vrai sur le site, faux pour l'appli installée)", "__WEB__: JSON.stringify(Boolean(process.env.NETLIFY))" in vite and "__WEB__ === true" in open("src/components/RappelAppliPC.tsx", encoding="utf-8").read())
 

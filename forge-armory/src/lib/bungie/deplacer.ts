@@ -7,6 +7,8 @@
 import type { GearPiece } from "../../types/build";
 import type { DestinyMembership } from "./api";
 import { SessionExpiree } from "./oauth";
+// FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : la traduction des erreurs Bungie passe par le catalogue FA- (`interpreterErreur`), la fonction `expliquerErreurTransfert` est REMPLACÉE (ses anciens messages disparaissent). / EN: error translation goes through the FA- catalogue (`interpreterErreur`); `expliquerErreurTransfert` is REPLACED.
+import { interpreterErreur, messageDeCode, type ErreurInterpretee } from "../codesDefaut";
 import { lireProfilEquipement, localiserDansProfil, transfererObjet, PositionObjet, ProfilEquipement, LIEU_COURRIER } from "./equiper";
 
 export type Lieu = "coffre" | "titan" | "chasseur" | "arcaniste" | "courrier";
@@ -21,6 +23,8 @@ export type Plan =
 export interface ResultatDeplacement {
   ok: boolean;
   message: string;
+  /** FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : code FA- de l'échec (affiché par <MessageDefaut>) ; absent en cas de succès. / EN: FA- code of the failure (rendered by <MessageDefaut>); absent on success. */
+  defaut?: ErreurInterpretee;
   /** FR : où est l'objet APRÈS l'opération, quand on le sait (succès, ou échec à la seconde étape : le Coffre) : l'interface s'en sert pour se mettre à jour. / EN: where the item is after the operation, when known. */
   lieuFinal?: Lieu;
 }
@@ -51,17 +55,7 @@ export function planifierDeplacement(entree: { position: PositionObjet; classes?
   return { ok: true, source, cible, etapes, viaCoffre: source !== "coffre" && cible !== "coffre" };
 }
 
-/** FR : traduit une erreur Bungie (texte `[code/Statut] message` fabriqué par `transfererObjet`) en message clair ; les statuts inconnus gardent le texte d'origine. / EN: translates a Bungie error into a clear message; unknown statuses keep the original text. */
-export function expliquerErreurTransfert(erreur: unknown): string {
-  const texte = erreur instanceof Error ? erreur.message : String(erreur);
-  if (/NoRoomInDestination/i.test(texte)) return "Plus de place à destination : libérez un emplacement (ou videz un peu le Coffre), puis réessayez.";
-  if (/DestinyItemNotFound/i.test(texte)) return "Bungie ne trouve plus cet objet (votre inventaire a changé en jeu) : rechargez votre inventaire.";
-  if (/Equipped/i.test(texte)) return "L'objet est équipé : il ne peut pas être transféré.";
-  if (/NotTransferr?able/i.test(texte)) return "Cet objet ne peut pas être transféré.";
-  if (/Throttle/i.test(texte)) return "Trop de requêtes envoyées à Bungie : attendez quelques secondes, puis réessayez.";
-  if (/SystemDisabled|UnderMaintenance|ServiceUnavailable|DestinyServiceFailure|DestinyUnexpectedError|DestinyThrottledByGameServer/i.test(texte)) return "Les serveurs de Destiny ne répondent pas (maintenance ou surcharge) : réessayez plus tard.";
-  return texte;
-}
+// FR : ⚠️ SUPPRIMÉ (15/12/2026, lot B, B7.3) : `expliquerErreurTransfert` est remplacée par `interpreterErreur(e, "transfert")` (catalogue FA-, planche 10). / EN: REMOVED - replaced by `interpreterErreur(e, "transfert")`.
 
 export type Transferer = (characterId: string, versCoffre: boolean) => Promise<void>;
 
@@ -73,8 +67,10 @@ export async function executerPlan(plan: Extract<Plan, { ok: true }>, transferer
       await transferer(etape.characterId, etape.op === "envoyer");
     } catch (e) {
       if (e instanceof SessionExpiree) throw e;
-      if (i === 0) return { ok: false, message: `Échec du transfert : ${expliquerErreurTransfert(e)} Rien n'a été déplacé.` };
-      return { ok: false, lieuFinal: "coffre", message: `L'objet est maintenant dans le Coffre, mais la seconde étape (vers ${plan.cible === "arcaniste" ? "l'Arcaniste" : plan.cible === "titan" ? "le Titan" : "le Chasseur"}) a échoué : ${expliquerErreurTransfert(e)}` };
+      // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : traduction via le catalogue FA- — échec à la 1re étape : code de l'erreur Bungie ; échec à la 2e étape : FA-INV-07 (l'objet est au Coffre). La LOGIQUE (étapes, Coffre) ne change pas. / EN: translation via the FA- catalogue — 1st-step failure: Bungie error's code; 2nd-step failure: FA-INV-07. The transfer LOGIC is unchanged.
+      const d = interpreterErreur(e, "transfert");
+      if (i === 0) return { ok: false, message: messageDeCode(d.code, d.valeurs), defaut: d };
+      return { ok: false, lieuFinal: "coffre", message: messageDeCode("FA-INV-07"), defaut: { code: "FA-INV-07", detail: d.detail, valeurs: d.valeurs } };
     }
   }
   const via = plan.viaCoffre ? " (en passant par le Coffre)" : "";

@@ -1,4 +1,8 @@
 import { DIAGNOSTICS_ACTIFS } from "../lib/diagnosticsArchives";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons texte de la recherche en BoutonEquerre. / EN: search text buttons as BoutonEquerre.
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97) : bandeau FA-MAN-05 en <MessageDefaut>. / EN: FA-MAN-05 banner as <MessageDefaut>.
+import { messageDeCode } from "../lib/codesDefaut";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97). / EN: added.
 // FR : Champ de recherche dans le Manifest - trouve un objet precis par nom,
 // ou tout ce qui contient un mot (nom, description, perks, aspects,
 // fragments, perks d'artefact...). Charge les Manifests a la demande
@@ -28,7 +32,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { obtenirElementFiltre, ELEMENTS_FILTRE, ElementFiltre } from "../lib/manifest/doctrine";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : filtre d'élément
 import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";
 import { Database } from "sql.js";
-import { assurerManifestAJour, etatCachesManifests, simulerManifestPerime, telechargerManifestsEnFichiers, DUREES_DERNIER_CHARGEMENT, enregistrerDureeEtape, maintenantMs } from "../lib/manifest/download";
+import { assurerManifestAJour, etatCachesManifests, simulerManifestPerime, telechargerManifestsEnFichiers, DUREES_DERNIER_CHARGEMENT, enregistrerDureeEtape, maintenantMs, estAnnulation } from "../lib/manifest/download";   // ⚠️ AJOUT (15/12/2026, lot B, B2.4) : estAnnulation pour distinguer une annulation d'une vraie erreur. / EN: abort detection.
 // FR : ⚠️ AJOUT (05/11/2026, spec mobile-phase-0 §2.4) - sur un TÉLÉPHONE, le Manifest est chargé en FRANÇAIS SEUL (l'anglais n'y est jamais téléchargé ni proposé) ; la détection vit dans lib/appareil.ts (testable seule). / EN: on a phone the Manifest loads in French only.
 import { estTelephone, largeurEcran } from "../lib/appareil";
 import type { EtatManifest } from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : état du Manifest remonté vers la page
@@ -79,15 +83,34 @@ interface Props {
   onEtatChargement?: (e: EtatManifest) => void;
   /** FR : ⚠️ AJOUT (12/12/2026, A3) - demande de chargement à distance : > 0 déclenche chargerManifests() si rien n'est en cours ni chargé. / EN: remote load request. */
   demandeChargement?: number;
+  /** FR : ⚠️ AJOUT (15/12/2026, lot B, B2.4) - demande d'ANNULATION à distance : > 0 appelle annulerChargement() (même principe que demandeChargement). Le bouton visible arrive avec la barre « Prêt » en B4. / EN: remote cancel request (same principle as demandeChargement). */
+  demandeAnnulation?: number;
+  /** FR : ⚠️ AJOUT (15/12/2026, lot B, B4.2) - étapes de chargement DÉJÀ PASSÉES (libellé normalisé, sans la progression), remontées pour le détail de la barre « Prêt » (suivies de « ✓ »). / EN: steps ALREADY DONE (normalized label, no progress), reported for the "Ready" bar's details (shown with "✓"). */
+  onEtapesPassees?: (etapes: string[]) => void;
   onAjouterObjet?: (piece: GearPiece) => void;
   /** FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - bouton « Aller à » : fait glisser la page sur « Mon Inventaire » et le filtre sur cet objet (demande de l'utilisateur). Facultatif : sans lui, le bouton n'est pas affiché. / EN: ⚠️ ADDED - "Go to" button. */
   onAllerA?: (hash: number, nom: string) => void;
 }
 
-export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA, onEtatChargement, demandeChargement }: Props) {
+export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA, onEtatChargement, demandeChargement, demandeAnnulation, onEtapesPassees }: Props) {
   const [dbFr, setDbFr] = useState<Database | null>(null);
   const [dbEn, setDbEn] = useState<Database | null>(null);
   const [etapeChargement, setEtapeChargement] = useState<string | null>(null);
+
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B4.2) - étapes déjà passées : quand l'étape change, la précédente (libellé sans la progression « : x / y » / « · x / y Mo ») est archivée ; remise à zéro à chaque nouvelle demande de chargement. / EN: past steps: when the step changes, the previous one (label without progress) is archived; reset on each new load request.
+  const [etapesPassees, setEtapesPassees] = useState<string[]>([]);
+  const refEtapePrecedente = useRef<string | null>(null);
+  useEffect(() => {
+    const precedente = refEtapePrecedente.current;
+    refEtapePrecedente.current = etapeChargement;
+    if (precedente && precedente !== etapeChargement) {
+      const base = precedente.replace(/ [:·].*$/, "").replace(/[^.…]$/, "$&…");
+      setEtapesPassees((p) => (p.includes(base) ? p : [...p, base]));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etapeChargement]);
+  useEffect(() => { onEtapesPassees?.(etapesPassees); }, [etapesPassees, onEtapesPassees]);
+  useEffect(() => { setEtapesPassees([]); refEtapePrecedente.current = null; }, [demandeChargement]);
   const [erreurChargement, setErreurChargement] = useState<string | null>(null);
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.2) - état du Manifest dérivé des états internes (primitive, pour les effets) : « pret » si chargé, sinon « en-cours », sinon « erreur », sinon « absent ».
   const etatManifest: EtatManifest["etat"] = dbFr !== null ? "pret" : etapeChargement !== null ? "en-cours" : erreurChargement !== null ? "erreur" : "absent";
@@ -103,6 +126,18 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché seulement par demandeChargement
   }, [demandeChargement]);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B2.4) - annulation du chargement en cours : aborte le fetch (aucune donnée partielle en cache, l'annulation arrive avant db.put) et retour à l'état « absent » SANS erreur affichée. / EN: cancel the ongoing load: aborts the fetch (nothing partial cached) and returns to "absent" with NO error shown.
+  const controleurAnnulation = useRef<AbortController | null>(null);
+  function annulerChargement() {
+    controleurAnnulation.current?.abort();
+    controleurAnnulation.current = null;
+    setErreurChargement(null);
+    setEtapeChargement(null);
+  }
+  useEffect(() => {
+    if (typeof demandeAnnulation === "number" && demandeAnnulation > 0) annulerChargement();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché seulement par demandeAnnulation
+  }, [demandeAnnulation]);
   // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - message de la mise à jour AUTOMATIQUE d'un Manifest périmé (annonce, réussite ou échec). / EN: ⚠️ ADDED - message of the automatic refresh of an outdated Manifest.
   const [messageMiseAJourAuto, setMessageMiseAJourAuto] = useState<string | null>(null);
 
@@ -179,17 +214,25 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
   // EN: ⚠️ CHANGED - loading takes the list of languages (French is always loaded) and reports success; the parameterless `chargerManifests` keeps its role for the button.
   async function chargerLangues(langues: LangueManifest[]): Promise<boolean> {
     setErreurChargement(null);
+    // ⚠️ AJOUT (15/12/2026, lot B, B2.4) : contrôleur d'annulation, transmis à assurerManifestAJour (fetch). / EN: abort controller, forwarded to assurerManifestAJour (fetch).
+    const controleur = new AbortController();
+    controleurAnnulation.current = controleur;
     try {
-      const resultatFr = await assurerManifestAJour((etape) => setEtapeChargement(etape), "fr");
+      const resultatFr = await assurerManifestAJour((etape) => setEtapeChargement(etape), "fr", controleur.signal);
+      controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : après chaque chargement. / EN: after each load.
       const baseFr = resultatFr.db;
-      setEtapeChargement("Indexation (français)...");
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : étapes en français simple. / EN: plain French steps.
+      setEtapeChargement("Préparation de la recherche (français)…");
       await new Promise((r) => setTimeout(r, 0)); // laisse React afficher le message avant le travail bloquant
       // FR : ⚠️ durée d'indexation (spec mobile-phase-0 §2.5), relevée avec les autres étapes (lib/manifest/download.ts). / EN: indexing duration.
       const debutIndexationFr = maintenantMs();
       // FR : ⚠️ (14/11/2026, retour de test mobile) - progression PAR TABLE : sur téléphone, l'indexation prend des minutes ; le message doit AVANCER (« 12/25 ») au lieu de figer l'onglet. / EN: per-table progress.
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : plus de nom de table Bungie à l'écran. / EN: no Bungie table name on screen anymore.
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4, revue #92) : le signal est passé à indexerManifest, testé entre deux tables. / EN: signal passed to indexerManifest, checked between tables.
       await indexerManifest(baseFr, "fr", resultatFr.version, TABLES_RECHERCHE_PAR_DEFAUT, (p) =>
-        setEtapeChargement(`Indexation (français) : ${p.fait}/${p.total} tables (${p.table})...`)
+        setEtapeChargement(`Préparation de la recherche (français) : ${p.fait} / ${p.total}`), controleur.signal
       );
+      controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : après l'indexation. / EN: after indexing.
       enregistrerDureeEtape("indexation (FR)", debutIndexationFr);
       // FR : ⚠️ AJOUT (03/08/2026) - construit l'index inversé perk ->
       // équipements ici, une seule fois, pour savoir sur quel objet se
@@ -198,28 +241,35 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       // EN: ⚠️ ADDED (2026-08-03) - builds the perk -> gear reverse index
       // here, once, to know which item a perk found in search belongs to
       // (user request: "I find Visage of Dread but no link to the item").
-      setEtapeChargement("Indexation des sources de perks...");
+      controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : avant l'étape des perks. / EN: before the perks step.
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Préparation des perks ». / EN: plain French step.
+      setEtapeChargement("Préparation des perks…");
       await new Promise((r) => setTimeout(r, 0));
       const debutIndexationPerks = maintenantMs();
       // FR : ⚠️ (14/11/2026) - progression de l'étape la PLUS LOURDE (parcours de ~100 000 objets) : pourcentage affiché, onglet gardé réactif par tranches. / EN: percentage progress for the heaviest step.
       await construireIndexInversePerks(baseFr, "fr", resultatFr.version, (p) =>
         setEtapeChargement(
           p.total > 0
-            ? `Indexation des sources de perks... ${Math.floor((p.fait / p.total) * 100)} % (${p.fait}/${p.total})`
-            : `Indexation des sources de perks... ${p.fait} objets`
+            ? `Préparation des perks : ${Math.floor((p.fait / p.total) * 100)} %`
+            : `Préparation des perks… ${p.fait} objets`
         )
       );
       enregistrerDureeEtape("indexation des perks (FR)", debutIndexationPerks);
+      controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : SURTOUT avant de poser dbFr / onManifestCharge — une annulation à ce moment finit en « absent », l'étape ne réapparaît pas. / EN: especially before setDbFr / onManifestCharge — a cancel here ends in "absent", the step does not reappear.
       setDbFr(baseFr);
       onManifestCharge?.(baseFr);
 
       if (langues.includes("en")) {
-        const resultatEn = await assurerManifestAJour((etape) => setEtapeChargement(etape), "en");
+        controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : avant l'anglais. / EN: before English.
+        const resultatEn = await assurerManifestAJour((etape) => setEtapeChargement(etape), "en", controleur.signal);   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4) : signal transmis. / EN: signal forwarded.
+        controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92)
         const baseEn = resultatEn.db;
-        setEtapeChargement("Indexation (anglais)...");
+        // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Préparation de la recherche (anglais)… ». / EN: plain French step.
+        setEtapeChargement("Préparation de la recherche (anglais)…");
         await new Promise((r) => setTimeout(r, 0));
         const debutIndexationEn = maintenantMs();
-        await indexerManifest(baseEn, "en", resultatEn.version);
+        await indexerManifest(baseEn, "en", resultatEn.version, undefined, undefined, controleur.signal);   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4, revue #92) : signal transmis. / EN: signal forwarded.
+        controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92)
         enregistrerDureeEtape("indexation (EN)", debutIndexationEn);
         setDbEn(baseEn);
       }
@@ -227,9 +277,13 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       setEtapeChargement(null);
       return true;
     } catch (e) {
-      setErreurChargement((e as Error).message);
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4) : une ANNULATION n'est pas une erreur — retour à « absent », erreurChargement = null. / EN: a cancel is not an error — back to "absent", erreurChargement = null.
+      if (estAnnulation(controleur.signal, e)) setErreurChargement(null);
+      else setErreurChargement((e as Error).message);
       setEtapeChargement(null);
       return false;
+    } finally {
+      if (controleurAnnulation.current === controleur) controleurAnnulation.current = null;
     }
   }
 
@@ -387,7 +441,8 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     if (verificationDemarrageFaite.current) return;
     verificationDemarrageFaite.current = true;
     (async () => {
-      setEtapeChargement("Vérification de la version du Manifest...");
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Vérification des données du jeu… ». / EN: plain French step.
+      setEtapeChargement("Vérification des données du jeu…");
       const decision = await demarrerManifests({
         lireEtat: () => etatCachesManifests(["fr", "en"]),
         charger: (langues) => chargerLangues(langues),
@@ -448,16 +503,23 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       d'où la précision (l'utilisateur les cherchait dans les dossiers du
       jeu). */}
       {messageTelechargement && (
-        <p style={{ fontSize: "0.8rem", color: "#b7b3a8", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem" }}>
+        <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem" }}>
           {messageTelechargement}
         </p>
       )}
 
       {/* FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - annonce, réussite ou échec de la mise à jour AUTOMATIQUE d'un Manifest périmé. / EN: ⚠️ ADDED */}
       {messageMiseAJourAuto && (
-        <p role="status" data-maj-auto-manifest="" style={{ fontSize: "0.8rem", color: "#b7b3a8", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem" }}>
+        messageMiseAJourAuto.startsWith(messageDeCode("FA-MAN-05")) ? (
+          // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B7, revue #97, demande d'Ory) : le bandeau « en cours » est un <MessageDefaut code="FA-MAN-05"> (role="status") ; la précision de langue/taille va dans `detail`, pas dans le message. / EN: the in-progress banner is a FA-MAN-05 <MessageDefaut>; language/size go into `detail`.
+          <div data-maj-auto-manifest="">
+            <MessageDefaut code="FA-MAN-05" detail={messageMiseAJourAuto} />
+          </div>
+        ) : (
+        <p role="status" data-maj-auto-manifest="" style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem" }}>
           {messageMiseAJourAuto}
         </p>
+        )
       )}
 
       {!dbFr && (
@@ -481,10 +543,10 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               </>
             )}
           </p>
-          <button onClick={chargerManifests} disabled={!!etapeChargement} style={{ minHeight: "1.5rem" }}>   {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
+          <BoutonEquerre onClick={chargerManifests} disabled={!!etapeChargement}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). */}
             {etapeChargement && <span className="indicateur-chargement" />}
-            {etapeChargement ?? (telephone ? "Charger le Manifest (français, environ 100 Mo)" : "Charger le Manifest (FR + EN)")}
-          </button>
+            {etapeChargement ?? (telephone ? "Charger les données du jeu (français, environ 100 Mo)" : "Charger les données du jeu (FR + EN)")}   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-reste, décision d'Ory du 16/12) : « Charger le Manifest » → « Charger les données du jeu » (même vocabulaire que B2). Rien d'autre changé dans ce fichier. */}
+          </BoutonEquerre>
           {erreurChargement && <p style={{ color: "#e08080" }}>⚠️ {erreurChargement}</p>}
         </>
       )}
@@ -502,7 +564,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
           <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
             {dbEn
               ? "Recherche bilingue active — tapez en français ou en anglais, l'affichage reste en français."
-              : "Manifest anglais non chargé — recherche en français uniquement pour l'instant."}
+              : "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant."}
           </p>
           <div style={{ display: "flex", gap: "0.75rem", margin: "0.5rem 0", flexWrap: "wrap" }}>
             <input
@@ -519,9 +581,9 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               return propositions.length > 0 ? (
                 <div data-autocompletion-source="" style={{ position: "absolute", zIndex: 30, background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 8, padding: "0.3rem", maxHeight: "240px", overflowY: "auto", minWidth: "220px" }}>
                   {propositions.map((p) => (
-                    <button key={p.valeur} type="button" onClick={() => surChangementTexte(motCle.replace(/\bsource:[a-z0-9-]*$/i, "source:" + p.valeur) + " ")} data-suggestion-source={p.valeur} style={{ display: "block", width: "100%", textAlign: "left", padding: "0.25rem 0.5rem", fontSize: "0.8rem", background: "none", border: "none", color: "#e8e6df", cursor: "pointer" , minHeight: "1.5rem"}}>
+                    <BoutonEquerre key={p.valeur} type="button" onClick={() => surChangementTexte(motCle.replace(/\bsource:[a-z0-9-]*$/i, "source:" + p.valeur) + " ")} data-suggestion-source={p.valeur} style={{ display: "block", width: "100%", textAlign: "left" }}>
                       <span style={{ color: p.genre === "categorie" ? "#9a8f6a" : "#7aa2f7" }}>{p.genre === "categorie" ? "catégorie" : "activité"}</span> · {p.libelle} <span style={{ color: "#9a968a" }}>source:{p.valeur}</span>
-                    </button>
+                    </BoutonEquerre>
                   ))}
                 </div>
               ) : null;
@@ -556,7 +618,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
             <select
               value={categorie}
               onChange={(e) => surChangementCategorie(e.target.value as CategorieResultat | "toutes")}
-              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               {(Object.keys(LIBELLES_CATEGORIE) as (CategorieResultat | "toutes")[]).map((c) => (
                 <option key={c} value={c}>{LIBELLES_CATEGORIE[c]}</option>
@@ -568,7 +630,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
             <select
               value={filtreChampion}
               onChange={(e) => setFiltreChampion(e.target.value as "tous" | TypeChampion)}
-              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="tous">Tous anti-champions</option>
               <option value="implacable">Anti-Implacable</option>
@@ -580,7 +642,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               value={filtreElement}
               onChange={(e) => setFiltreElement(e.target.value as "tous" | ElementFiltre)}
               aria-label="Élément de dégâts"
-              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="tous">Tous les éléments</option>
               {ELEMENTS_FILTRE.map((el) => (
@@ -593,7 +655,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               onChange={(e) => setFiltreSource(e.target.value === "toutes" ? null : e.target.value)}
               aria-label="Source de l'objet"
               data-filtre-source=""
-              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="toutes">Toutes les sources</option>
               {SOURCE_FILTER_SUGGESTIONS.map((p) => (
@@ -707,8 +769,9 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                       <span style={{ fontSize: "0.75rem", color: "#9a968a" }}> · EN: {r.nomEn}</span>
                     )}
                     {r.slot && onAjouterObjet && (
-                      <button
-                        style={{ marginLeft: "0.5rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" , minHeight: "1.5rem"}}
+                      <BoutonEquerre
+                        taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - ligne de résultat dense. / EN: dense search-result row. */
+                        style={{ marginLeft: "0.5rem" }}
                         onClick={() =>
                           onAjouterObjet({
                             itemHash: r.hash,
@@ -722,20 +785,21 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                         }
                       >
                         + Ajouter au build
-                      </button>
+                      </BoutonEquerre>
                     )}
                     {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - « Aller à » : sur les armes et armures (celles qui ont aussi « + Ajouter au build »). / EN: ⚠️ ADDED - "Go to", on weapons and armor. */}
                     {r.slot && onAllerA && (
-                      <button
-                        style={{ marginLeft: "0.4rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem" , minHeight: "1.5rem"}}
+                      <BoutonEquerre
+                        taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - ligne de résultat dense. / EN: dense search-result row. */
+                        style={{ marginLeft: "0.4rem" }}
                         title="Afficher cet objet dans Mon Inventaire (vos exemplaires)"
                         onClick={() => onAllerA(r.hash, r.nom)}
                       >
                         Aller à
-                      </button>
+                      </BoutonEquerre>
                     )}
                     {r.description && (
-                      <div style={{ fontSize: "0.8rem", color: "#b7b3a8" }}>{r.description}</div>
+                      <div style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>{r.description}</div>
                     )}
                     {/* FR : ⚠️ AJOUT (05/10/2026, mode développement seulement) - ce que l'appli VOIT pour cet objet : hash, type, sous-type, seau, rareté,
                     catégories. Sert à comprendre pourquoi un résultat n'affiche pas l'icône attendue (voir « prioriteDoublon » dans search.ts) : copier cette
@@ -836,7 +900,7 @@ function DiagnosticMobile({ telephone }: { telephone: boolean }) {
   const texte = `Diagnostic mobile Forge Armory — ${new Date().toISOString()}\n${lignes.join("\n")}`;
 
   return (
-    <div data-diagnostic-mobile="" style={{ fontSize: "0.75rem", color: "#b7b3a8", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem", margin: "0.5rem 0" }}>
+    <div data-diagnostic-mobile="" style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", background: "#1c2029", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem 0.75rem", margin: "0.5rem 0" }}>
       <strong>Diagnostic mobile (relevé de mesure, phase 0)</strong>
       <ul style={{ margin: "0.25rem 0", paddingLeft: "1.1rem" }}>
         {lignes.map((l) => (<li key={l}>{l}</li>))}

@@ -52,7 +52,7 @@ export default function ColonnesPerks({ colonnes, simules, disponibles, onChoisi
                 const apercu = selectionnable && onApercu ? onApercu(col.socketIndex, item) : null;
                 // ⚠️ AJOUT (lot 3) : la perk recherchée est surlignée (contour doré) dans la fenêtre ouverte depuis un résultat.
                 const surligne = !!perksSurlignees?.includes(normaliser(opt.nom));
-                const titreBase = ameliore ? `${opt.description ?? ""}\n\nVersion améliorée${incertain ? " (probable : le Manifest ne la nomme pas « améliorée », elle est reconnue par sa position)" : ""}\n${ameliore.description ?? ""}` : opt.description;
+                const titreBase = ameliore ? `${opt.description ?? ""}\n\nVersion améliorée${incertain ? " (probable : les données du jeu ne la nomment pas « améliorée », elle est reconnue par sa position)" : ""}\n${ameliore.description ?? ""}` : opt.description;
                 // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : sous le texte du jeu, la description Clarity (si connue), dans l'infobulle.
                 const titreClarity = texteClarity
                   ? [

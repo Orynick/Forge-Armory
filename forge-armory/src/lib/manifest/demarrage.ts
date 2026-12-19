@@ -13,6 +13,8 @@
 // only" mode on phones: English is never downloaded or loaded there; the
 // automatic startup load only requires French to be current.
 
+import { messageDeCode } from "../codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7) : bandeau de mise à jour en FA-MAN-05. / EN: update banner as FA-MAN-05.
+
 export type LangueManifest = "fr" | "en";
 export type EtatCaches = Partial<Record<LangueManifest, "a-jour" | "perime" | "absent">>;
 export type Decision = { action: "rien" } | { action: "charger"; langues: LangueManifest[]; raison: "a-jour" | "perime" };
@@ -53,12 +55,13 @@ export async function demarrerManifests(dep: DependancesDemarrage, telephone = f
     return { ...decision, reussi: await dep.charger(decision.langues) };
   }
   const noms = decision.langues.map((l) => (l === "fr" ? "français" : "anglais")).join(" et ");
-  dep.annoncer(`🔄 Bungie a publié une nouvelle version du Manifest : mise à jour automatique en cours (${noms}, environ 100 Mo par langue)…`);
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7 + demande d'Ory) : le bandeau « mise à jour automatique en cours » devient FA-MAN-05 (message exact du catalogue) — plus aucun mot « Manifest » visible par l'utilisateur dans ce bandeau. / EN: the "automatic update in progress" banner becomes FA-MAN-05 (exact catalogue message) — no "Manifest" word visible to the user in this banner.
+  dep.annoncer(`${messageDeCode("FA-MAN-05")} (${noms}, environ 100 Mo par langue)`);
   const reussi = await dep.charger(decision.langues);
   dep.annoncer(
     reussi
-      ? "✅ Manifest mis à jour automatiquement (nouvelle version publiée par Bungie)."
-      : "⚠️ La mise à jour automatique du Manifest a échoué : le bouton « Charger le Manifest » permet de réessayer."
+      ? "✅ Données du jeu mises à jour automatiquement (nouvelle version publiée par Bungie)."
+      : "⚠️ La mise à jour automatique des données du jeu a échoué : le bouton « Charger les données du jeu » permet de réessayer."
   );
   return { ...decision, reussi };
 }

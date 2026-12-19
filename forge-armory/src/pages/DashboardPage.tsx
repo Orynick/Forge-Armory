@@ -8,6 +8,10 @@
 // way to visually confirm the connection actually works.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import BoutonEquerre from "../components/charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons texte de la vue Build Analyzer en BoutonEquerre. / EN: text buttons of the Build Analyzer view as BoutonEquerre.
+import { useLocation, useNavigate } from "react-router-dom";   // ⚠️ AJOUT (15/12/2026, ergonomie lot B, B6.1) : la vue et la rubrique sont DÉRIVÉES du chemin (useLocation) ; tout changement de vue passe par useNavigate(). / EN: view and rubric are DERIVED from the path (useLocation); every view change goes through useNavigate().
+import { cheminDeVue, estCheminConnu, memoriserCheminRetour, vueDeChemin } from "../lib/adresses";   // ⚠️ AJOUT (15/12/2026, lot B, B6.1/B6.3) : table vue ↔ chemin + retour après connexion. / EN: view ↔ path table + post-login return.
+import { effacerBrouillonMonBuild, lireBrouillonMonBuild, programmerEcritureAntiRebond } from "../lib/brouillonMonBuild";   // ⚠️ AJOUT (15/12/2026, lot B, B6.2) : brouillon de « Mon Build » (anti-rebond 500 ms). / EN: "My Build" draft (500 ms debounce).
 import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : fenêtres au clavier. / EN: keyboard dialogs.
 import { Database } from "sql.js";
 import { evaluerBuild } from "../lib/scoring/pillars";
@@ -25,14 +29,13 @@ import type { CibleForge } from "../components/InventaireArmes";
 // EN: RESOLVED - keep main's S1 fix (`demoExigences` no longer passed) AND the
 // optimizer work (`StatKey` stays imported: `changerAjustementStat` uses it).
 import { demoBuild } from "../data/demoBuild";
-import { BuildDraft, GearPiece, StatKey, SubclassConfig, poserPieceDansBuild } from "../types/build";
+import { BuildDraft, GearPiece, StatKey, SubclassConfig, poserPieceDansBuild, type PillarScore } from "../types/build";
 import PilierCarte from "../components/PilierCarte";
 import BlocContexte from "../components/BlocContexte";
 // FR : ⚠️ RETIRÉ (12/12/2026, ergonomie lot A, A9) - import `PanneauTriomphes` supprimé : le tiroir « Solo sans mourir » n'est plus affiché (décision du 11/12/2026). Le composant et ses fichiers restent (vitrine reprise par l'espace « Compte »). / EN: import removed: the "Solo Flawless" drawer is no longer displayed.
-import VueCarriere from "../components/VueCarriere";   // ⚠️ CHANGÉ (22/10/2026, TODO §25) : page « Carrière » du compte (remplace l'ancienne modale du compte)
-import VueAccomplissements from "../components/VueAccomplissements";   // ⚠️ AJOUT (22/10/2026, TODO §25) : page « Accomplissements » du compte
+// FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2, revue #95) : VueCarriere/VueAccomplissements ne sont PLUS importés ici — ils sont rendus PAR PageCompte (espace « Compte »), inchangés. / EN: no longer imported here; rendered BY PageCompte, unchanged.
 import { recupererProfilTriomphes } from "../lib/bungie/triomphes";
-import { EVENEMENT_SESSION_EXPIREE, redirigerVersAutorisation, deconnecter, etatSession, SessionExpiree, expirerSessionPourTest, estBureau, connecterViaBureau } from "../lib/bungie/oauth";
+import { EVENEMENT_SESSION_EXPIREE, redirigerVersAutorisation, deconnecter, etatSession, SessionExpiree, expirerSessionPourTest, estBureau, connecterViaBureau } from "../lib/bungie/oauth";   // ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : `expirerSessionPourTest` est RESTAURÉ dans l'import avec son bouton dev (revue #94 : la spec B4.3 ne le citait pas dans les retraits). / EN: dev-only expiry tool restored with its import (review #94).
 import {
   recupererComptesBungie,
   recupererResumeEtPersonnages,
@@ -41,8 +44,20 @@ import {
   Personnage,
 } from "../lib/bungie/api";
 import RechercheManifest from "../components/RechercheManifest";
+import { creerGardeLancementAuto } from "../lib/manifest/download";   // ⚠️ AJOUT (15/12/2026, lot B, B2.1) : garde du lancement automatique du chargement des données du jeu. / EN: auto-launch guard for the game data load.
+import { InventairePartageProvider, useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.2) : inventaire partagé (lu une fois, relu après chaque action en jeu). / EN: shared inventory (read once, re-read after each in-game action).
+
+// FR : ⚠️ AJOUT (15/12/2026, lot B, B3.3) - relais interne au provider : alimente `setObjetsPossedes` depuis
+// `partage.objets` (et non plus depuis la remontée de SelecteurInventaire). / EN: relay inside the provider:
+// feeds `setObjetsPossedes` from `partage.objets` (no longer from SelecteurInventaire's callback).
+function RelaisInventaire({ onObjets }: { onObjets: (o: GearPiece[] | null) => void }) {
+  const partage = useInventairePartage();
+  useEffect(() => { onObjets(partage?.objets ?? null); }, [partage?.objets, onObjets]);
+  return null;
+}
 import SelecteurInventaire, { CibleInventaire } from "../components/SelecteurInventaire";
 import ResumeBuild from "../components/ResumeBuild";
+import { useConfirmation } from "../components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
 import PageOptimiseur from "../components/PageOptimiseur";   // ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) : page dédiée de l'optimiseur de build v2
 import GrilleDoctrine from "../components/GrilleDoctrine";
 // FR : ⚠️ AJOUT (31/08/2026) - diagnostic du Pilier 2 (voir verbes.ts).
@@ -53,9 +68,9 @@ import PanneauLoadouts from "../components/PanneauLoadouts";
 import SelecteurArtefact from "../components/SelecteurArtefact";
 import BlocPartage from "../components/BlocPartage";
 import EnTeteApp from "../components/EnTeteApp";
-import BoutonAction from "../components/BoutonAction";   // ⚠️ AJOUT (pack v19) : bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`)
+import BarrePret from "../components/BarrePret";
+import MessageDefaut from "../components/MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : bannière de session expirée en FA-CNX-01. / EN: expiry banner as FA-CNX-01.   // ⚠️ AJOUT (15/12/2026, lot B, B4.1) : barre « Prêt » (remplace le bloc Connexion, B4.3). / EN: "Ready" bar (replaces the Connection block).
 import { PrerequisContext, ETAT_PREREQUIS_PAR_DEFAUT, type EtatManifest, type EtatPrerequis } from "../components/MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : contexte des prérequis (boutons d'action)
-import PastilleConnexion from "../components/PastilleConnexion";   // ⚠️ AJOUT (01/12/2026, pack v21) : pastille d'état du bloc Connexion (non connecté / connecté / session expirée)
 import BadgeVersionJeu from "../components/BadgeVersionJeu";
 import FenetreChangelog from "../components/FenetreChangelog";   // FR : AJOUT (04/12/2026, TODO §33) - fenêtre Changelog (bouton en bas de page).
 import ControleAntiChampionExotiques from "../components/ControleAntiChampionExotiques";
@@ -64,11 +79,12 @@ import { useModeDiagnostic } from "../lib/modeDiagnostic";
 import SelecteurVues, { VueApp } from "../components/SelecteurVues";
 import PageForge from "../components/PageForge";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : onglet Forge
 import { defilerVers } from "../lib/defilerVers";
+import PanneauResultat, { useAuDessusDe, BoutonInfoScore, LARGEUR_PANNEAU } from "../components/PanneauResultat";   // ⚠️ AJOUT (16/12/2026, lot B, B8.1) : panneau Résultat (colonne droite ≥ LARGEUR_PANNEAU, barre en bas sinon ; ⚠️ CHANGÉ 18/12/2026, finitions : LARGEUR_PANNEAU = 1 000 au lieu de 1 100 écrit en dur) ; ⚠️ AJOUT (revue #98) : BoutonInfoScore = « ⓘ » à droite du score (pop-up « Ce que mesure ce score »). / EN: Result panel (right column ≥ LARGEUR_PANNEAU, bottom bar otherwise; CHANGED 18/12/2026: LARGEUR_PANNEAU = 1000 instead of hard-coded 1100); "ⓘ" button next to the score.
+import { LIBELLES_CONTEXTE } from "../components/icones/BadgeContexte";   // ⚠️ AJOUT (16/12/2026, lot B, B8.1) : libellé du contexte pour la ligne « Contexte : … » du panneau. / EN: context label for the panel's "Context: …" line.
 import TitreCategorie from "../components/TitreCategorie";
-import BoutonsVuesCompte from "../components/BoutonsVuesCompte";
-import RappelAppliPC from "../components/RappelAppliPC";
-import { BlocRepliable, useBlocRepliable } from "../components/BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encarts à équerres du pack v14. ⚠️ CHANGÉ (correctif plantage) : le `BlocsRepliablesProvider` ne peut PAS être rendu ici — ce composant consomme lui-même `useBlocRepliable("connexion")` et un provider rendu PAR lui ne le couvre pas ; il est monté dans App.tsx, au-dessus de la route.   // FR : ⚠️f AJOUT (14/11/2026) - rappel « Télécharger l'application » en bas de la carte Connexion (site web seulement, conditions dans lib/rappelAppliPC.ts).   // ⚠️ CHANGÉ (21/10/2026) : les deux boutons du bloc Connexion (remplace l'import direct de la fonction des visuels)
-import InterrupteurModeDiagnostic from "../components/InterrupteurModeDiagnostic";
+// FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : `BoutonsVuesCompte` n'est PLUS importé ici (plus monté dans la page) — le FICHIER reste, réutilisé par l'espace Compte en B5. / EN: BoutonsViewsCompte no longer imported here; the file stays for B5.
+// FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : `InterrupteurModeDiagnostic` n'est PLUS importé ici — il quitte le pied de page et rejoint la rubrique Connexion de PageCompte (le composant garde sa propre condition). / EN: diagnostic switch moved to PageCompte's Connection rubric (footer no longer renders it).
+import PageCompte from "../components/PageCompte";   // ⚠️ AJOUT (15/12/2026, lot B, B5.2) : espace « Compte » (5ᵉ onglet). ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : le type RubriqueCompte n'est plus importé ici (la rubrique est dérivée du chemin via vueDeChemin). / EN: Account space (5th tab); the RubriqueCompte type is no longer imported (rubric derived from the path).
 import Bibliotheque from "../components/Bibliotheque";
 import type { ProvenanceObjet } from "../lib/legendarium/types";   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : provenance transitoire (fiche Détails → page de Lore)
 import { EtatPonderations, lirePonderations, poidsActifsEnFractions } from "../lib/scoring/ponderations";
@@ -85,7 +101,17 @@ export default function DashboardPage() {
   // copy in state, so the class selector (pillar 1) has a real effect on
   // the displayed score. This is a first step; real item selection from
   // inventory/search still needs to be built.
-  const [monBuild, setMonBuild] = useState<BuildDraft>(demoBuild);
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.2) : le build courant démarre du BROUILLON relu au démarrage (sinon `demoBuild`). / EN: the current build starts from the DRAFT read at startup (else `demoBuild`).
+  const [monBuild, setMonBuild] = useState<BuildDraft>(() => lireBrouillonMonBuild());
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B6.2) : le brouillon est écrit 500 ms après le DERNIER changement de `monBuild` (anti-rebond : le nettoyage de l'effet annule l'écriture précédente). Le ref `ignorerProchaineEcriture` sert à « Réinitialiser » : la clé est effacée et ne doit PAS être réécrite. / EN: the draft is written 500 ms after the LAST `monBuild` change (debounce: the effect cleanup cancels the previous write). The `ignorerProchaineEcriture` ref serves "Reset": the key is cleared and must NOT be rewritten.
+  const ignorerProchaineEcritureBrouillon = useRef(false);
+  useEffect(() => {
+    if (ignorerProchaineEcritureBrouillon.current) {
+      ignorerProchaineEcritureBrouillon.current = false;
+      return;
+    }
+    return programmerEcritureAntiRebond(monBuild);
+  }, [monBuild]);
   // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - ouverture du pop-up « Crédits » du pied de page. / EN: credits pop-up state.
   const [creditsOuverts, setCreditsOuverts] = useState(false);
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - fenêtre Crédits au clavier (Échap ferme, boucle Tab, focus rendu) : hook appelé sans condition, piloté par `actif = creditsOuverts`. / EN: keyboard handling of the Credits window (hook unconditional, driven by `actif`).
@@ -142,6 +168,33 @@ export default function DashboardPage() {
     [simulationActive, monBuild, db, ponderations]
   );
   const comparaisonScore = useMemo(() => (resultatReel ? comparerScores(resultatReel, resultat) : null), [resultatReel, resultat]);
+
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - panneau Résultat : nom du réglage de contexte
+  // (réglage actif nommé, sinon libellé du contexte du build) pour la ligne « Contexte : … » ;
+  // largeur ≥ LARGEUR_PANNEAU (1 000 px depuis le 18/12/2026, finitions) = panneau en colonne de
+  // droite (grille), sinon barre en bas.
+  // EN: ⚠️ ADDED - Result panel: context setting name (named active setting, else the build
+  // context label) for the "Context: …" line; width ≥ LARGEUR_PANNEAU (1000px since 18/12/2026,
+  // finitions) = panel in the right column (grid), otherwise bottom bar.
+  const nomContextePanneau = useMemo(() => {
+    const actif = ponderations.reglages.find((r) => r.id === ponderations.actif);
+    return actif ? actif.nom : LIBELLES_CONTEXTE[monBuild.contexte ?? "neutre"];
+  }, [ponderations, monBuild.contexte]);
+  // ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : la constante LARGEUR_PANNEAU du panneau (1 000) remplace le 1 100 écrit en dur ; renommé auDessusDuSeuil. / EN: CHANGED - the panel's LARGEUR_PANNEAU constant (1000) replaces the hard-coded 1100; renamed auDessusDuSeuil.
+  const auDessusDuSeuil = useAuDessusDe(LARGEUR_PANNEAU);
+
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - clic sur un pilier du panneau : défilement
+  // jusqu'à sa PilierCarte (les cartes ne sont pas repliables : « l'ouvrir » = l'amener à
+  // l'écran) ; clic sur « Contexte » : défilement jusqu'au bloc Contexte.
+  // EN: ⚠️ ADDED - pillar click in the panel: scrolls to its PilierCarte (cards are not
+  // collapsible: "opening" it = bringing it on screen); "Context" click: scrolls to the
+  // Context block.
+  function ouvrirPilierDepuisPanneau(pilier: PillarScore["pilier"]) {
+    defilerVers(document.querySelector(`[data-pilier="${pilier}"]` as string) as HTMLElement | null);
+  }
+  function ouvrirContexteDepuisPanneau() {
+    defilerVers(document.querySelector("[data-bloc-contexte]") as HTMLElement | null);
+  }
   const nbArmuresRejetes = nbArmuresRejetees(buildEffectif);
 
   // FR : ⚠️ AJOUT (04/08/2026) - corrige un "saut" visuel signalé par
@@ -226,13 +279,20 @@ export default function DashboardPage() {
   // FR : ⚠️ AJOUT (04/08/2026) - liste des objets possédés, remontée par
   // SelecteurInventaire, pour que le panneau Loadouts puisse signaler les
   // pièces démantelées depuis la sauvegarde.
+  const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
   const [objetsPossedes, setObjetsPossedes] = useState<GearPiece[] | null>(null);
 
-  function reinitialiserBuild() {
-    const confirme = window.confirm(
-      "Réinitialiser \"Mon Build\" ? Tous les équipements et la doctrine choisis seront effacés. Cette action ne touche pas votre personnage en jeu (seulement cette page)."
-    );
+  async function reinitialiserBuild() {   // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : async (await confirmer)
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison, texte d'origine mot pour mot. / EN: window.confirm → in-app confirmation, original text word for word.
+    const confirme = await confirmer({
+      titre: "Réinitialiser Mon Build",
+      message: <p>Réinitialiser "Mon Build" ? Tous les équipements et la doctrine choisis seront effacés. Cette action ne touche pas votre personnage en jeu (seulement cette page).</p>,
+      libelleConfirmer: "Réinitialiser",
+    });
     if (!confirme) return;
+    // FR : ⚠️ AJOUT (15/12/2026, lot B, B6.2) : « Réinitialiser Mon Build » efface AUSSI la clé du brouillon (et l'écriture anti-rebond de ce changement est ignorée : la clé reste effacée). Annulé → la clé reste telle quelle. / EN: "Reset My Build" also clears the draft key (and the debounced write of this change is skipped: the key stays cleared). Cancelled → the key stays as is.
+    ignorerProchaineEcritureBrouillon.current = true;
+    effacerBrouillonMonBuild();
     setMonBuild(structuredClone(demoBuild));
   }
 
@@ -250,7 +310,18 @@ export default function DashboardPage() {
   // EN: ⚠️ ADDED - view shown under the Connection block; Build Analyzer by
   // default on every launch (not remembered, user's choice).
   // FR : ⚠️ CHANGÉ (06/10/2026, v0.3.5) - troisième vue « Load-outs » (entre Build Analyzer et Bibliothèque, demande du 05/10/2026). / EN: ⚠️ CHANGED - third view "Load-outs".
-  const [vue, setVue] = useState<VueApp>("analyseur");
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : les états locaux `vue` et `rubriqueCompte` (B5) sont SUPPRIMÉS : la vue ET la rubrique de Compte sont DÉRIVÉES du chemin (useLocation) ; tout changement de vue passe par useNavigate() (changerVue ci-dessous). Chemin inconnu → « / » (vueDeChemin). « Précédent » du navigateur revient à la vue d'avant. / EN: the local `vue` and `rubriqueCompte` states (B5) are REMOVED: view AND Account rubric are DERIVED from the path (useLocation); every view change goes through useNavigate(). Unknown path → "/".
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { vue, rubrique: rubriqueCompte } = useMemo(() => vueDeChemin(location.pathname), [location.pathname]);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B6.1, revue #96) - chemin INCONNU → « / » DANS LA BARRE D'ADRESSE (la vue analyseur s'affichait déjà via vueDeChemin, mais l'adresse restait /truc) : navigate("/", { replace: true }) — replace pour ne pas laisser l'adresse inconnue dans l'historique (« Précédent » ne doit pas y revenir). « /compte/ » (barre finale) reste accepté (estCheminConnu tolère la barre finale). / EN: unknown path → "/" in the ADDRESS BAR (replace, so browser Back never returns to it); trailing slash still accepted.
+  useEffect(() => {
+    if (!estCheminConnu(location.pathname)) navigate("/", { replace: true });
+  }, [location.pathname, navigate]);
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : changerVue NAVIGUE vers cheminDeVue(...) — les anciennes valeurs « carriere »/« accomplissements » mènent à /compte/carriere et /compte/accomplissements (aucun lien cassé). / EN: changerVue NAVIGATES to cheminDeVue(...) — legacy values route to /compte/carriere and /compte/accomplissements.
+  function changerVue(v: VueApp) {
+    navigate(cheminDeVue(v));
+  }
   // FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - objet visé par « Aller à » (recherche dans le Manifest → Mon Inventaire). / EN: ⚠️ ADDED - target of the "Go to" button.
   const [cibleInventaire, setCibleInventaire] = useState<CibleInventaire | null>(null);
   // FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - arme envoyée à la Forge par un bouton « Forge » des fenêtres Détails (Mon Inventaire, Coffre, Mon Build) ; la Forge part du roll RÉEL (`pieceReelle`), pas du roll simulé. Le Build Analyzer reste monté (caché) : le retour retrouve tout tel quel. / EN: a weapon sent to the Forge by a "Forge" button; the Forge starts from the REAL roll.
@@ -264,20 +335,20 @@ export default function DashboardPage() {
   function ouvrirOptimiseur() {
     setCibleForge(null);
     setDemandeOptimiseur(true);
-    setVue("forge");
+    navigate(cheminDeVue("forge"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("forge") → navigation. / EN: setVue → navigate.
   }
   function ouvrirForge(piece: GearPiece) {
     setCibleForge({ piece: pieceReelle(piece), origine: "analyseur", demande: Date.now() });
-    setVue("forge");
+    navigate(cheminDeVue("forge"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("forge") → navigation. / EN: setVue → navigate.
     window.scrollTo({ top: 0 });
   }
   function retourDepuisForge() {
-    setVue(cibleForge?.origine ?? "analyseur");
+    navigate(cheminDeVue(cibleForge?.origine ?? "analyseur"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue(...) → navigation. / EN: setVue → navigate.
     setCibleForge(null);
   }
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Voir les simulations » : ouvre la Forge sur la partie qui contient des simulations (les armes d'abord). / EN: opens the Forge on the part that has simulations (weapons first).
   function voirSimulations() {
-    setVue("forge");
+    navigate(cheminDeVue("forge"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("forge") → navigation. / EN: setVue → navigate.
     setDemandeVoirSimulations({ objet: nbSimulees > 0 ? "armes" : "armures", demande: Date.now() });
   }
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Revenir au réel » : efface perks et mods simulés par le magasin existant (aucune nouvelle clé de stockage) ; « Annuler » les remet. / EN: clears simulated perks/mods via the existing store only; "Undo" restores them.
@@ -301,11 +372,11 @@ export default function DashboardPage() {
   const [cibleLegendarium, setCibleLegendarium] = useState<{ pageId: string; provenance: ProvenanceObjet } | null>(null);
   function ouvrirLoreDepuisObjet(itemHash: number, nomObjet: string) {
     setCibleLegendarium({ pageId: `item:${itemHash}`, provenance: { itemHash, nomObjet, origine: vue === "forge" ? "forge" : vue === "loadouts" ? "loadouts" : "analyseur" } });
-    setVue("bibliotheque");
+    navigate(cheminDeVue("bibliotheque"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("bibliotheque") → navigation (/legendarium). / EN: setVue → navigate.
     window.scrollTo({ top: 0 });
   }
   function retourDepuisLegendarium() {
-    setVue(cibleLegendarium?.provenance.origine ?? "analyseur");
+    navigate(cheminDeVue(cibleLegendarium?.provenance.origine ?? "analyseur"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue(...) → navigation. / EN: setVue → navigate.
     setCibleLegendarium(null);
   }
   // FR : ⚠️ AJOUT (07/10/2026, v0.3.7) - après « Charger » dans l'onglet « Load-outs », la page revient au Build Analyzer ET amène le bloc « Mon Build » à l'écran : sans cela, l'utilisateur se retrouvait en haut d'une longue
@@ -322,11 +393,25 @@ export default function DashboardPage() {
   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.3) : état du Manifest remonté par RechercheManifest + demande de chargement à distance (bouton « Charger les données du jeu »).
   const [etatManifest, setEtatManifest] = useState<EtatManifest>(ETAT_PREREQUIS_PAR_DEFAUT.manifest);
   const [demandeManifest, setDemandeManifest] = useState(0);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B4) : demande d'annulation transmise à RechercheManifest (bouton « Annuler le chargement » de la barre) + étapes déjà passées remontées pour le détail de la barre. / EN: cancel request forwarded to RechercheManifest (bar's cancel button) + past steps for the bar's details.
+  const [demandeAnnulation, setDemandeAnnulation] = useState(0);
+  const [etapesPassees, setEtapesPassees] = useState<string[]>([]);
   const connexionAutoLancee = useRef(false);
+  // FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B2.1) - LANCEMENT AUTOMATIQUE des données du jeu :
+  // une seule fois par session (garde useRef), dès que `connecte` est vrai ET etatManifest.etat === "absent".
+  // Sans connexion : rien ne part. Après une annulation (B2.4, retour à « absent ») : pas de nouvel essai
+  // automatique dans la session (la garde est déjà consommée). / EN: automatic game-data load: once per
+  // session (ref guard), when connected AND manifest state "absent"; nothing without a connection, no retry after a cancel.
+  const gardeLancementAutoManifest = useRef(creerGardeLancementAuto());
+  useEffect(() => {
+    if (gardeLancementAutoManifest.current(connecte, etatManifest.etat)) setDemandeManifest((n) => n + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché par connecte / etatManifest.etat uniquement
+  }, [connecte, etatManifest.etat]);
   // FR : ⚠️ AJOUT (24/09/2026) - session expirée (client public : pas de
   // rafraîchissement possible, la reconnexion est la seule issue).
   // EN: ⚠️ ADDED - expired session (public client: reconnecting is the
   // only way back).
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : la bannière d'expiration et l'outil dev sont RESTAURÉS à l'identique (edec349) et rendus juste sous <BarrePret> ; le lecteur `sessionExpiree` est rétabli. B7 remplacera le tout par le message FA-CNX-01. / EN: the expiry banner and dev tool are RESTORED verbatim and rendered just below <BarrePret>; the `sessionExpiree` reader is back. B7 will replace them with the FA-CNX-01 message.
   const [sessionExpiree, setSessionExpiree] = useState(false);
 
   useEffect(() => {
@@ -427,6 +512,8 @@ export default function DashboardPage() {
         setConnecte(true);
         await testerConnexion();
       } else {
+        // FR : ⚠️ AJOUT (15/12/2026, lot B, B6.3) : branche WEB uniquement (pas connecterViaBureau du .exe) — juste avant de partir chez Bungie, le chemin courant est écrit dans sessionStorage (clé `forge-armory.retour-connexion.v1`) ; AuthCallbackPage y renvoie après connexion réussie. / EN: WEB branch only — just before leaving for Bungie, the current path is stored in sessionStorage; AuthCallbackPage returns there after a successful login.
+        memoriserCheminRetour(location.pathname);
         redirigerVersAutorisation();
       }
     } catch (e) {
@@ -496,6 +583,7 @@ export default function DashboardPage() {
     setProfilTriomphes(null);
     setProfilComplet(null);
   }
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : `gererDeconnexion` est branchée sur le bouton « Déconnexion » de la rubrique Connexion de l'espace Compte (PageCompte, prop onDeconnexion). / EN: wired to the "Déconnexion" button of the Account space's Connection rubric.
 
   // FR : ⚠️ le `BlocsRepliablesProvider` est monté dans App.tsx (au-dessus de cette page) : appelé ici, `useBlocRepliable("connexion")` ci-dessous lirait le contexte AU-DESSUS de ce composant et planterait au rendu.
   // FR : ⚠️ AJOUT (12/12/2026, A3.3) - valeur du contexte des prérequis : compte (déconnecté / prêt / lecture / non lu), manifest remonté, et les TROIS actions-boutons.
@@ -507,8 +595,140 @@ export default function DashboardPage() {
     chargerManifest: () => setDemandeManifest((n) => n + 1),
   }), [connecte, memberships, enCours, etatManifest]);
 
+  // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.3) - tout le bloc « Score global » DÉMÉNAGE en haut
+  // du panneau Résultat (PanneauResultat, prop `haut`) : mêmes composants, mêmes textes,
+  // mêmes attributs data-… ; il disparaît de son ancienne place, sans doublon.
+  // EN: ⚠️ CHANGED - the whole "Global score" block MOVES to the top of the Result panel
+  // (PanneauResultat, `haut` prop): same components, texts, data-… attrs; it leaves its old
+  // place, no duplicate.
+  // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.3, revue #98, décision d'Ory du 16/12/2026) - le bloc
+  // « Score global » déménagé dans le panneau est SPLITÉ : `blocScoreHaut` (titre dessiné + ligne du
+  // grand score + écart simulé + ⓘ) rendu AVANT la bascule du panneau, `blocScoreSuite` (badges,
+  // comparaison, pastille, « Build rempli », emplacements vides) APRÈS. La note « Ce score évalue… »
+  // est RETIRÉE du panneau (pop-up « ⓘ », revue #98 point 4). Mêmes composants/textes/data-….
+  // EN: ⚠️ CHANGED - the moved "Global score" block is SPLIT: `blocScoreHaut` before the panel's
+  // switch, `blocScoreSuite` after. The "This score evaluates…" note is REMOVED from the panel
+  // ("ⓘ" pop-up, review #98 item 4). Same components/texts/data-….
+  const blocScoreHaut = (
+    <>
+      {/* FR : ⚠️ AJOUT (24/08/2026) - taux de complétion À CÔTÉ du score,
+      pas fondu dedans (décision prise avec l'utilisateur). Sans lui, un
+      score de 60 était ambigu : « build médiocre » ou « build à moitié
+      rempli » ? Deux situations très différentes qui appellent des actions
+      opposées. Le détail de ce qui manque est dans l'infobulle plutôt
+      qu'affiché en entier : la liste peut faire 15 lignes sur un build
+      vide, ce qui noierait le score qu'elle est censée nuancer.
+      EN: ⚠️ ADDED - completion rate NEXT TO the score, not folded into it.
+      Without it, a score of 60 was ambiguous: "mediocre build" or
+      "half-filled build"? The list of missing slots goes in the tooltip
+      rather than displayed in full: it can run to 15 lines on an empty
+      build, drowning the very score it's meant to qualify. */}
+      {/* FR : ⚠️ AJOUT (07/10/2026, v0.3.15) - titre illustré « Score global » au-dessus du score. / EN: ⚠️ ADDED - illustrated "Score global" title above the score. */}
+      <div style={{ marginBottom: "0.4rem" }}>
+        <TitreCategorie categorie="score-global" />
+      </div>
+      <div style={{ display: "flex", alignItems: "baseline", gap: "1rem", flexWrap: "wrap" }}>
+        <div className="score-global">{resultat.scoreGlobal}/100</div>
+        {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98) - écart simulé « +{n} simulé » /
+        « −{n} simulé » en #e8c547 à côté du score global (haut du panneau Résultat) ; n =
+        comparaisonScore.delta, valeur DÉJÀ calculée par la page pour ComparaisonScore (aucun
+        nouveau calcul de score, Article I) ; rien si n = 0 ou sans simulation.
+        EN: ⚠️ ADDED - simulated delta "+{n} simulé" / "−{n} simulé" in #e8c547 next to the global
+        score (top of the Result panel); n = comparaisonScore.delta, already computed by the page
+        for ComparaisonScore (no new score computation, Article I); nothing if n = 0 or no
+        simulation. */}
+        {comparaisonScore && comparaisonScore.delta !== 0 && (
+          <span data-ecart-simule="" style={{ color: "#e8c547", fontSize: "0.85rem" }}>
+            {comparaisonScore.delta > 0 ? `+${comparaisonScore.delta} simulé` : `−${Math.abs(comparaisonScore.delta)} simulé`}
+          </span>
+        )}
+        {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98, décision d'Ory du 16/12/2026) - bouton
+        « ⓘ » juste à droite du score : ouvre la pop-up « Ce que mesure ce score » (la note n'est plus
+        affichée dans le panneau). / EN: ⚠️ ADDED - "ⓘ" button right next to the score: opens the
+        "What this score measures" pop-up (the note is no longer shown in the panel). */}
+        <BoutonInfoScore />
+      </div>
+    </>
+  );
+
+  // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.3, revue #98) - le reste du bloc « Score global » (badges,
+  // comparaison réel→simulé, pastille, « Build rempli », emplacements vides) : rendu APRÈS la
+  // bascule du panneau. / EN: ⚠️ ADDED - the rest of the "Global score" block, rendered AFTER the
+  // panel's switch.
+  const blocScoreSuite = (
+    <>
+      {/* FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - dit clairement que le score tient compte de perks SIMULÉS dans la Forge, et que l'enregistrement et le partage restent sur les perks RÉELS. / EN: says that the score uses simulated perks. */}
+        {nbSimulees > 0 && (
+          <div data-score-simule="" title="Les perks choisis dans la Forge (vue Inventaire) remplacent ceux de vos armes pour le calcul du score. L'enregistrement, le partage et l'équipement en jeu gardent vos perks réels." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
+            🔨 Score calculé avec des perks simulés ({nbSimulees} arme{nbSimulees > 1 ? "s" : ""})
+          </div>
+        )}
+        {/* FR : ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) - ajustements manuels de stats actifs :
+        le score global reflète une hypothèse (mods/masterwork simulés), pas l'équipement réel. Même badge
+        que les perks simulés. / EN: manual stat adjustments active: the global score reflects a
+        hypothesis, not the real loadout. Same badge as simulated perks. */}
+        {statsAjustees && (
+          <div data-score-simule="" title="Les ajustements de stats (boutons −/+ des barres) sont pris en compte dans le score. L'enregistrement, le partage et l'équipement en jeu gardent vos stats réelles." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
+            🔨 Score calculé avec des ajustements de stats simulés
+          </div>
+        )}
+
+        {/* ⚠️ AJOUT (branche draft-mod-armures) - même bandeau quand des MODS d'armure sont simulés : le score (pilier stats + Pilier 2) en tient compte. */}
+        {nbArmuresSim > 0 && (
+          <div data-score-simule-armures="" title="Les mods choisis dans la Forge (ou la pop-up Détails) remplacent ceux de vos armures pour le calcul du score (statistiques recalculées + effets des mods). L'enregistrement, le partage et l'équipement en jeu gardent vos mods réels." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
+            🔨 Score calculé avec des mods d'armure simulés ({nbArmuresSim} armure{nbArmuresSim > 1 ? "s" : ""})
+          </div>
+        )}
+        {/* FR : ⚠️ AJOUT (27/10/2026) - « Score réel → simulé » + le détail (piliers, statistiques) : la simulation SE VOIT dans le score. / EN: ⚠️ ADDED - "real → simulated score" + detail. */}
+        {comparaisonScore && <ComparaisonScore comparaison={comparaisonScore} />}
+        {nbArmuresRejetes > 0 && (
+          <div data-simulation-rejetee="" title="Le total des mods simulés dépasse l'énergie de la pièce : ce n'est pas réalisable en jeu, le score l'ignore. Retirez un mod dans la Forge ou la pop-up Détails." style={{ fontSize: "0.85rem", color: "#e0a080", cursor: "help" }}>
+            ⚠️ {nbArmuresRejetes} armure{nbArmuresRejetes > 1 ? "s" : ""} : simulation ignorée par le score (dépasse l'énergie)
+          </div>
+        )}
+        {/* FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - pastille « Voir les simulations » / « Revenir au réel » quand une simulation est active ; à sa place, le message « Annuler » tant que rien n'a été resimulé après « Revenir au réel ». / EN: simulation pill, replaced by the undo message after "back to real". */}
+        {retourReel !== null && simulations === retourReel.vide ? (
+          <div data-annuler-retour-reel="">
+            Simulations effacées. <BoutonEquerre type="button" onClick={annulerRetourReel}>Annuler</BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
+          </div>
+        ) : simulationActive ? (
+          <div data-pastille-simulation="" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+            <BoutonEquerre type="button" data-voir-simulations="" onClick={voirSimulations}>Voir les simulations</BoutonEquerre>
+            <BoutonEquerre type="button" data-revenir-au-reel="" title="Efface les perks et mods simulés dans la Forge. Les ajustements de stats (boutons −/+) ne sont pas touchés." onClick={revenirAuReel}>Revenir au réel</BoutonEquerre>
+          </div>
+        ) : null}
+        <div
+          style={{
+            fontSize: "0.85rem",
+            color: resultat.completion.taux === 100 ? "#7fd88f" : "#e0c080",
+            cursor: "help",
+           minHeight: "1.5rem"}}
+        >
+          {resultat.completion.taux === 100
+            ? "✅ Build complet"
+            : `⚠️ Build rempli à ${resultat.completion.taux}% (${resultat.completion.remplis}/${resultat.completion.total} emplacements)`}
+        </div>
+      {/* FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A7) - les emplacements vides sont écrits en clair sous la ligne « Build rempli à … » (le title de la ligne est retiré). / EN: empty slots written out below the "Build filled at …" line (the line's title is removed). */}
+      {resultat.completion.manquants.length > 0 && (
+        <div data-emplacements-vides="" style={{ fontSize: "0.8rem", color: "#e0c080" }}>
+          Emplacements vides : {resultat.completion.manquants.join(", ")}.
+        </div>
+      )}
+
+      {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.3, revue #98, décision d'Ory du 16/12/2026) - la note
+      « ℹ️ Ce score évalue la cohérence théorique… » n'est PLUS affichée dans le panneau : elle vit
+      dans la pop-up « ⓘ » (« Ce que mesure ce score », TEXTE_EXPLICATION_SCORE dans
+      PanneauResultat.tsx, « données du jeu » au lieu de « données du Manifest »).
+      EN: ⚠️ CHANGED - the "ℹ️ This score evaluates…" note is NO LONGER shown in the panel: it lives in
+      the "ⓘ" pop-up ("What this score measures", TEXTE_EXPLICATION_SCORE in PanneauResultat.tsx,
+      "game data" instead of "Manifest data"). */}
+    </>
+  );
+
   return (
     <PrerequisContext.Provider value={etatPrerequis}>
+    {/* ⚠️ AJOUT (15/12/2026, lot B, B3.2) : fournisseur d'inventaire partagé, À L'INTÉRIEUR du PrerequisContext.Provider. / EN: shared inventory provider, INSIDE the PrerequisContext.Provider. */}
+    <InventairePartageProvider membership={memberships[0] ?? null} db={db}>
     <div>
       {/* FR : ⚠️ CHANGÉ (01/10/2026, v0.3.0) - en-tête Forge Armory à l'essai
       (titre + sous-titre, logo aligné par mesure) : voir EnTeteApp.tsx. Ancien
@@ -522,134 +742,59 @@ export default function DashboardPage() {
         <BadgeVersionJeu />
       </div>
 
-      {/* FR : Bloc de connexion + test - c'est ici qu'on verifie que tout
-          fonctionne apres avoir autorise l'appli sur Bungie.net.
-          EN: Connection + test block - this is where you verify everything
-          works after authorizing the app on Bungie.net. */}
-      {/* FR : ⚠️ CHANGÉ (28/09/2026, v0.2.8) - bloc resserré, demande de
-      l'utilisateur : « Compte : » passe à GAUCHE des boutons, sur la même
-      ligne, suivi du nom Bungie (`pseudo#1234`) au lieu du nom de
-      plateforme ; la ligne de résumé (personnages, niveaux de lumière,
-      nombre d'objets du coffre) est supprimée. Les personnages restent
-      CHARGÉS (Mon Build et les Loadouts s'en servent), ils ne sont
-      simplement plus affichés ici. Le bouton de test perd sa mention
-      « (profil + coffre) », qui décrivait le résumé disparu. La bannière
-      d'expiration sort de la ligne des boutons (elle s'y glissait en
-      flex au milieu des boutons).
-      EN: ⚠️ CHANGED - tighter block: "Compte :" moves LEFT of the buttons on
-      the same row, followed by the Bungie name; the summary line
-      (characters, light levels, vault count) is removed. Characters are
-      still LOADED (used by Mon Build and Loadouts), just not shown here. */}
-      {/* FR : ⚠️ CHANGÉ (07/10/2026, v0.3.17) - le bloc « Connexion à Bungie » n'est PAS repliable (retour de l'utilisateur sur la 0.3.16) : retour à un bloc fixe (<div> + <h3>) avec la version SANS losange + / − du titre. L'essai de la 0.3.16 (bloc repliable) est abandonné. / EN: ⚠️ CHANGED - this block is NOT collapsible (user feedback): back to a fixed block with the no-diamond title. */}
-      {/* FR : ⚠️ CHANGÉ (21/10/2026, demande de l'utilisateur, capture annotée) - une fois CONNECTÉ, la carte passe en grille (classe `pilier-carte--connexion`, voir index.css) pour que les boutons « Carrière » et « Accomplissements » se placent entre le titre et le statut ; hors connexion, mise en page inchangée. / EN: ⚠️ CHANGED - once connected the card becomes a grid so the two buttons sit between the title and the status. */}
-      <BlocRepliable id="connexion" {...useBlocRepliable("connexion")}>
-        {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - la carte FIXE « Connexion à Bungie » devient un BlocRepliable du pack v14 (encart à équerres, 4 états, un seul bloc actif ; design : ENCARTS-BLOCS.md fait foi — les SVG repliables du bloc Connexion existent dans le pack, et l’historique « pas repliable » de la v0.3.17 est supersédé par la décision utilisateur du 22/11 : TOUS les blocs). Ouvert par défaut, comme avant. Le TITRE est rendu PAR le composant ; le STATUT de connexion passe DU titre au corps, EN PREMIÈRE LIGNE. La grille « pilier-carte--connexion » n’existe plus pour ce bloc : le contenu s’organise dans l’encart (les éléments « Carrière/Accomplissements » suivent, inchangés).
-        EN: the fixed Connection card becomes a v14 pack BlocRepliable (open by default); the connection status moves to the top of the body. */}
-        {/* FR : ⚠️f AJOUT (02/12/2026, retour d’aperçu de l’utilisateur, capture annotée) - RESTAURATION de la disposition DEUX COLONNES du 21/10 (« les boutons Carrière / Accomplissements ENTRE le titre et le statut », à CÔTÉ du statut et du compte) perdue au passage en encart (merge PR #53) : colonne gauche = statut + compte + boutons de connexion ; colonne droite = les boutons de vues du compte. / EN: restores the 21/10 two-column layout lost in the encart migration. */}
-        <div data-connexion-deux-colonnes="" style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "flex-start" }}>
-        <div style={{ flex: "1 1 240px", minWidth: 0 }}>
-        <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#b7b3a8", display: "flex", alignItems: "center", gap: "0.45rem" }}>
-          {/* FR : ⚠️ FUSION main (pack v21) : la pastille d’état du bloc Connexion est reprise DANS le corps du BlocRepliable (première ligne), devant le texte. */}
-          <PastilleConnexion etat={sessionExpiree ? "exp" : connecte ? "on" : "repos"} />
-          {/* FR : ⚠️ CHANGÉ (02/12/2026, retour d'aperçu de l'utilisateur : « il y a doublon pour l'indicateur de connexion — enlève celui qui est en texte, garde celui qui est en image avec le cristal ») - le TEXTE disparaît de l'affichage (la pastille cristal suffit) mais reste pour les LECTEURS D'ÉCRAN (texte masqué visuellement, même technique que ColonnesPerks). / EN: the duplicate TEXT indicator is visually gone; kept for screen readers only. */}
-          <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{connecte ? "connecté" : "non connecté"}</span>
-        </p>
-        {!connecte && (
-          <p style={{ margin: "0 0 0.5rem" }}>Cliquez pour vous connecter — vous serez redirigé vers bungie.net.</p>
-        )}
-        {sessionExpiree && (
-          <p
-            style={{
-              background: "#2a2418",
-              border: "1px solid #6b5a2a",
-              borderRadius: 6,
-              padding: "0.5rem 0.7rem",
-              fontSize: "0.85rem",
-              margin: "0 0 0.5rem",
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : le bloc Connexion ENTIER (BlocRepliable id="connexion" : pastille, compte, « Déconnexion », « Tester la connexion », BoutonsVuesCompte, RappelAppliPC) est RETIRÉ — remplacé par la barre « Prêt » juste au-dessus du sélecteur de vues. Revue #94 : la bannière de session expirée et l'outil dev « ⏳ Simuler l'expiration (dev) », retirés avec le bloc, sont RESTAURÉS à l'identique juste sous <BarrePret> (la spec B4.3 ne les citait pas dans les retraits ; B7 les remplacera par FA-CNX-01). Les fonctions lancerConnexion / testerConnexion / gererDeconnexion RESTENT (barre + espace Compte B5) ; `lireCompte` du PrerequisContext reste branché sur testerConnexion. BoutonsVuesCompte.tsx n'est plus monté ici (le fichier RESTE pour B5) ; les clés de stockage du bloc « connexion » ne sont pas touchées (Article X). / EN: the whole Connection block is REMOVED — replaced by the "Ready" bar. Review #94: the expiry banner and dev tool are RESTORED just below <BarrePret>. */}
+      {/* FR : ⚠️ AJOUT (15/12/2026, lot B, B4.1) : barre « Prêt » sur toutes les vues, juste au-dessus de <SelecteurViews>, À L'INTÉRIEUR de <InventairePartageProvider>. / EN: "Ready" bar on every view, just above <SelecteurViews>, INSIDE <InventairePartageProvider>. */}
+      <BarrePret
+        connecte={connecte}
+        nomBungie={nomBungie}
+        enCours={enCours}
+        erreurTest={erreurTest}
+        etatManifest={etatManifest}
+        etapesPassees={etapesPassees}
+        onLancerConnexion={lancerConnexion}
+        onDemanderChargement={() => setDemandeManifest((n) => n + 1)}
+        onDemanderAnnulation={() => setDemandeAnnulation((n) => n + 1)}
+        onActualiser={testerConnexion}
+        simulationActive={simulationActive}
+        nbSimulations={nbSimulees + nbArmuresSim}
+        onVoirSimulations={voirSimulations}
+      />
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : la bannière de session expirée et l'outil dev « ⏳ Simuler l'expiration (dev) » sont RESTAURÉS à l'identique de draft-ergonomie (edec349, lignes copiées telles quelles), rendus JUSTE SOUS <BarrePret> — la spec B4.3 ne les citait PAS dans les retraits. B7 les remplacera par le message FA-CNX-01. / EN: the expiry banner and the dev tool are RESTORED verbatim from draft-ergonomie, rendered JUST BELOW <BarrePret> — spec B4.3 did not list them among the removals; B7 will replace them with the FA-CNX-01 message. */}
+
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : la bannière de session expirée (restaurée en revue #94) devient FA-CNX-01 (<MessageDefaut>, catalogue planche 10), action « Se reconnecter » → lancerConnexion. L'outil dev « ⏳ Simuler l'expiration (dev) » est GARDÉ tel quel. / EN: the expiry banner (restored in review #94) becomes FA-CNX-01 (<MessageDefaut>), action "Se reconnecter" → lancerConnexion. The dev tool is kept as is. */}
+      {sessionExpiree && (
+        // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - espacement sous la bannière FA-CNX-01 (collait au sélecteur). / EN: spacing below the FA-CNX-01 banner.
+        <div style={{ margin: "0 0 0.75rem" }}>
+          <MessageDefaut code="FA-CNX-01" detail="SessionExpiree (détection au démarrage ou en cours d'usage)" actions={{ "Se reconnecter": lancerConnexion }} />
+        </div>
+      )}
+
+      {connecte && (
+        <>
+        {/* FR : ⚠️ AJOUT (24/09/2026) - outil de test : vérifier la
+        bannière d'expiration sans attendre ~1 h. Mode dev seulement.
+        EN: ⚠️ ADDED - test tool: check the expiry banner without
+        waiting ~1 h. Dev mode only. */}
+        {import.meta.env.DEV && DIAGNOSTICS_ACTIFS.simulerExpirationSession && (
+          <button
+            // FR : ⚠️ CHANGÉ (30/09/2026, v0.3.0) - le bouton ne fait plus
+            // basculer l'interface lui-même : il EXPIRE seulement le
+            // jeton, et la bannière doit apparaître TOUTE SEULE (sous 15 s
+            // au plus) par la détection en cours d'usage. Sinon il
+            // masquait justement l'absence de cette détection.
+            // EN: ⚠️ CHANGED - the button only EXPIRES the token; the
+            // banner must appear BY ITSELF via the in-use detection.
+            onClick={() => {
+              expirerSessionPourTest();
             }}
+            title="Expire le jeton ; la bannière doit apparaître toute seule sous 15 secondes"
+            style={{ fontSize: "0.75rem" }}
           >
-            ⏳ <strong>Votre session Bungie a expiré.</strong> C'est normal : elle dure environ une heure, et
-            cette application ne peut pas la prolonger toute seule. Cliquez sur « Connexion Bungie.net » pour
-            reprendre — vos builds enregistrés ne sont pas affectés.
-          </p>
+            ⏳ Simuler l'expiration (dev)
+          </button>
         )}
-        <div className="connexion-compte" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
-          {/* FR : nom Bungie si Bungie l'a fourni, sinon nom de plateforme
-          du premier compte Destiny (même valeur qu'avant ce changement).
-          EN: Bungie name when provided, else the platform name (as before). */}
-          {connecte && (nomBungie || resume) && (
-            <span style={{ fontSize: "0.9rem", color: "#b7b3a8" }}>
-              Compte : <strong style={{ color: "#e8e6df" }}>{nomBungie ?? resume?.compte}</strong>
-            </span>
-          )}
-          {/* FR : ⚠️ CHANGÉ (06/09/2026) - le clic appelait directement la
-          fonction : si elle levait une exception (cas de la régression
-          d'audit du 06/09), le bouton ne faisait RIEN de visible, sans
-          message ni redirection - impossible à diagnostiquer sans ouvrir la
-          console. On affiche désormais l'erreur.
-          EN: ⚠️ CHANGED - the click called the function directly: if it
-          threw, the button did nothing visible, with no message - hence the
-          errors surfaced now. */}
-          {!connecte && (
-            // FR : ⚠️ CHANGÉ (pack v19) - bouton charte « Connexion Bungie.net » (`actions.connexion-bungie`).
-            // EN: charter "Connect to Bungie.net" button (v19 pack).
-            <BoutonAction
-              id="actions.connexion-bungie"
-              libelle="Connexion Bungie.net"
-              hauteur="2.5rem"
-              onClick={lancerConnexion}   // ⚠️ CHANGÉ (12/12/2026, A3.3) : gestionnaire extrait, contenu inchangé
-            />
-          )}
-          {connecte && (
-            <>
-              {/* ⚠️ CHANGÉ (01/12/2026, pack v21) : « Se déconnecter » en bouton charte `actions.deconnexion` (2.5rem comme les autres actions). */}
-              <BoutonAction id="actions.deconnexion" libelle="Se déconnecter" hauteur="2.5rem" onClick={gererDeconnexion} donnees={{ "deconnexion": true }} />
-              {/* FR : ⚠️ AJOUT (24/09/2026) - outil de test : vérifier la
-              bannière d'expiration sans attendre ~1 h. Mode dev seulement.
-              EN: ⚠️ ADDED - test tool: check the expiry banner without
-              waiting ~1 h. Dev mode only. */}
-              {import.meta.env.DEV && DIAGNOSTICS_ACTIFS.simulerExpirationSession && (
-                <button
-                  // FR : ⚠️ CHANGÉ (30/09/2026, v0.3.0) - le bouton ne fait plus
-                  // basculer l'interface lui-même : il EXPIRE seulement le
-                  // jeton, et la bannière doit apparaître TOUTE SEULE (sous 15 s
-                  // au plus) par la détection en cours d'usage. Sinon il
-                  // masquait justement l'absence de cette détection.
-                  // EN: ⚠️ CHANGED - the button only EXPIRES the token; the
-                  // banner must appear BY ITSELF via the in-use detection.
-                  onClick={() => {
-                    expirerSessionPourTest();
-                  }}
-                  title="Expire le jeton ; la bannière doit apparaître toute seule sous 15 secondes"
-                  style={{ fontSize: "0.75rem" }}
-                >
-                  ⏳ Simuler l'expiration (dev)
-                </button>
-              )}
-              <button onClick={testerConnexion} disabled={enCours} style={{ minHeight: "1.5rem" }}>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
-                {enCours && <span className="indicateur-chargement" />}
-                {enCours ? "Test en cours..." : "Tester la connexion"}
-              </button>
-            </>
-          )}
-        </div>
-
-        {erreurTest && <p style={{ color: "#e08080", margin: "0.5rem 0 0" }}>⚠️ {erreurTest}</p>}
-        {/* FR : ⚠️ CHANGÉ (22/10/2026, TODO §25) - « Carrière » (au-dessus) et « Accomplissements » ouvrent chacun une PAGE DÉDIÉE du compte (plus de pop-up ni de tiroir). Le bloc Connexion et le sélecteur de vues (4 onglets) restent affichés : le bug §25 (la pop-up ne s'ouvrait pas hors Build Analyzer) est résolu par construction. ⚠️ Les pages ne sont PAS des onglets du sélecteur (retour utilisateur : « les boutons apparaissent en double ») : elles n'y figurent pas, seul le bloc Connexion porte ces deux boutons. ⚠️ 21/10 (suite 8) : le déplacement hors du bloc Connexion (testé en suite 7) reste ANNULÉ — régression signalée par l'utilisateur. / EN: the two buttons now open dedicated pages; the Connection block and the selector stay visible; the pages are NOT selector tabs (no duplicates). */}
-        </div>
-        {connecte && <BoutonsVuesCompte onCarriere={() => setVue("carriere")} onAccomplissements={() => setVue("accomplissements")} />}
-        </div>
-
-        {memberships.length > 1 && (
-          <p style={{ fontSize: "0.8rem", color: "#b7b3a8", margin: "0.5rem 0 0" }}>
-            Note : {memberships.length} comptes Destiny liés détectés, l'appli utilise le premier (
-            {memberships[0].displayName}).
-          </p>
-        )}
-
-        {/* FR : ⚠️f AJOUT (14/11/2026) - rappel « Télécharger l'application » EN BAS de la carte Connexion, au même endroit connecté ou non (le composant décide seul de l'afficher : site web seulement, hors appli installée, hors petit écran, lien https réglé). / EN: "Download the app" reminder at the bottom of the connection card; the component decides visibility. */}
-        <RappelAppliPC />
-      </BlocRepliable>
+        </>
+      )}
 
       {/* FR : ⚠️ AJOUT (28/09/2026, v0.2.8) - sélecteur de vue, demande de
       l'utilisateur : bascule entre Build Analyzer (par défaut) et la
@@ -657,7 +802,8 @@ export default function DashboardPage() {
       EN: ⚠️ ADDED - view selector: Build Analyzer (default) or Library.
       Same pill style as "Contexte du build". */}
       {/* FR : ⚠️ CHANGÉ (06/10/2026, v0.3.5) - NOUVEAUX BOUTONS (fournis par l'utilisateur) et troisième vue « Load-outs » : voir components/SelecteurVues.tsx. / EN: ⚠️ CHANGED - NEW BUTTONS and a third view. */}
-      <SelecteurVues vue={vue} onChanger={setVue} />
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : `vue` est dérivée du chemin (plus d'état local) — plus besoin de normaliser les valeurs legacy ici (vueDeChemin ne renvoie jamais « carriere »/« accomplissements »). / EN: `vue` is derived from the path — no more legacy normalization needed here. */}
+      <SelecteurVues vue={vue} onChanger={changerVue} />
 
       {vue === "forge" && <PageForge db={db} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} demandeVoirSimulations={demandeVoirSimulations ?? undefined} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}
       {vue === "bibliotheque" && <Bibliotheque db={db} pageCible={cibleLegendarium?.pageId} provenance={cibleLegendarium?.provenance} onRetourObjet={cibleLegendarium ? retourDepuisLegendarium : undefined} />}   {/* ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : lien profond fiche Détails → page de Lore + retour vers l'objet */}
@@ -671,7 +817,7 @@ export default function DashboardPage() {
           objetsPossedes={objetsPossedes}
           onChargerLoadout={(build) => setMonBuild(build)}
           onApresCharger={() => {
-            setVue("analyseur");
+            navigate(cheminDeVue("analyseur"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("analyseur") → navigation (/). / EN: setVue → navigate.
             setDefilementMonBuild((n) => n + 1);
           }}
           membership={memberships[0] ?? null}
@@ -687,10 +833,24 @@ export default function DashboardPage() {
       {/* FR : ⚠️ CHANGÉ (22/10/2026, demande de l'utilisateur : « Enlève la partie affichant les niveaux de persos
       ainsi que les 10 dernières activités ») : la prop `personnages` est retirée (la section « Personnages » est
       supprimée avec la section « 10 dernières activités » — la page ne lit plus que le profil et les stats). */}
-      {vue === "carriere" && <VueCarriere membership={memberships[0] ?? null} profil={profilComplet} />}
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : la rubrique vient du CHEMIN (rubrique={rubriqueCompte ?? "carriere"}) et onRubrique NAVIGUE vers /compte/<rubrique> — « Précédent » revient aussi d'une rubrique à l'autre. / EN: the rubric comes from the PATH and onRubrique NAVIGATES to /compte/<rubrique> — browser "Back" also works between rubrics. */}
+      {vue === "compte" && (
+        <PageCompte
+          rubrique={rubriqueCompte ?? "carriere"}
+          onRubrique={(r) => navigate(cheminDeVue("compte", r))}
+          connecte={connecte}
+          membership={memberships[0] ?? null}
+          nomBungie={nomBungie}
+          personnages={personnages}
+          profilComplet={profilComplet}
+          profilTriomphes={profilTriomphes}
+          db={db}
+          onDeconnexion={gererDeconnexion}
+        />
+      )}
 
       {/* FR : ⚠️ AJOUT (22/10/2026, TODO §25) - vue « Accomplissements » : PAGE dédiée aux Triomphes du compte, ouverte par le bouton « Accomplissements » du bloc Connexion. ⚠️ CHANGÉ (22/10/2026, retour utilisateur) : la page n'affiche PAS la vitrine « Solo sans mourir » (elle reste dans le tiroir latéral du Build Analyzer). ⚠️ CHANGÉ (23/10/2026, TODO n°23) : la page reçoit le PROFIL DES TRIOMPHES (`profilTriomphes`, composant 900 → records du compte) et le MANIFEST (`db`) pour les noms/descriptions FR des triomphes et des sceaux. / EN: the Accomplishments page (no Solo Flawless showcase here). CHANGED - the page gets the TRIUMPHS PROFILE (`profilTriomphes`, component 900) and the Manifest (`db`) for the FR names/descriptions. */}
-      {vue === "accomplissements" && <VueAccomplissements profil={profilTriomphes} db={db} />}
+      {/* FR : (la page Accomplissements est rendue par PageCompte ci-dessus, rubrique « accomplissements ».) */}
 
       {/* FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - vue « optimiseur » : PAGE DÉDIÉE de
       l'optimiseur de build v2, ouverte par le bouton « ⚙️ Optimiser » de « Mon Build » (pas un onglet
@@ -705,7 +865,7 @@ export default function DashboardPage() {
           membership={memberships[0] ?? null}
           db={db}
           auteur={connecte ? (nomBungie ?? resume?.compte ?? null) : null}
-          onRetour={() => setVue("analyseur")}
+          onRetour={() => navigate(cheminDeVue("analyseur"))}   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("analyseur") → navigation. / EN: setVue → navigate.
         />
       )}
 
@@ -721,13 +881,21 @@ export default function DashboardPage() {
       inventory, the Doctrine grid, the current search... and the Manifest,
       loaded by the search block below and needed by the Library. */}
       <div style={{ display: vue === "analyseur" ? "block" : "none" }}>
-      <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} />   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
+      {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.1 ; seuil 1 100 → 1 000 le 18/12/2026, finitions) - à partir de LARGEUR_PANNEAU la vue devient une
+      grille : contenu à gauche, panneau Résultat dans la 2ᵉ colonne (20 rem). Plus étroit :
+      pas de grille, le panneau rend sa barre fixée en bas de l'écran (B8.2).
+      EN: ⚠️ CHANGED - from LARGEUR_PANNEAU the view becomes a grid: content left, Result panel in the
+      2nd column (20rem). Narrower: no grid, the panel renders its bottom-fixed bar (B8.2). */}
+      <div style={auDessusDuSeuil ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr) 20rem", gap: "1.5rem", alignItems: "start" } : undefined}>
+      <div>
+      <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} demandeAnnulation={demandeAnnulation} onEtapesPassees={setEtapesPassees} />   {/* ⚠️ CHANGÉ (15/12/2026, lot B, B4.2) : annulation + étapes passées pour la barre « Prêt ». / EN: cancel + past steps for the Ready bar. */}   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
 
+      {/* ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : `onObjetsCharges` retiré — setObjetsPossedes est alimenté par partage.objets via RelaisInventaire. / EN: `onObjetsCharges` removed — setObjetsPossedes is fed from partage.objets via RelaisInventaire. */}
+      <RelaisInventaire onObjets={setObjetsPossedes} />
       <SelecteurInventaire
         membership={memberships[0] ?? null}
         db={db}
         onAjouterObjet={ajouterObjetAuBuild}
-        onObjetsCharges={setObjetsPossedes}
         cible={cibleInventaire}
         onEffacerCible={() => setCibleInventaire(null)}
         onOuvrirForge={ouvrirForge}   // ⚠️ AJOUT (14/10/2026, v0.4.9) : bouton « Forge » de la fenêtre Détails (Mon Inventaire et Coffre)
@@ -747,7 +915,7 @@ export default function DashboardPage() {
       )}
 
       {diagPilier2 && (
-        <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.75rem" }}>
+        <details open style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginBottom: "0.75rem" }}>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - gris → var(--fa-texte-2). / EN: grey → charter. */}
           <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
             <span>🔍 Diagnostic Pilier 2 (à copier à Claude)</span>
             <button onClick={() => setDiagPilier2(null)} style={{ marginLeft: "0.5rem", fontSize: "0.75rem" }}>
@@ -789,7 +957,7 @@ export default function DashboardPage() {
           build={buildEffectif}
           onOuvrirForge={ouvrirForge}
           onOuvrirOptimiseur={ouvrirOptimiseur}   // ⚠️ bouton « Optimiseur » sous les stats (main) : ouvre la Forge sur l'optimiseur d'armures
-          onOuvrirOptimiseurBuild={() => setVue("optimiseur")}   // ⚠️ 23/10/2026 (draft-optimiseur) : bouton « ⚙️ Optimiser le build » → page dédiée optimiseur de build v2 (vue « optimiseur »)
+          onOuvrirOptimiseurBuild={() => navigate(cheminDeVue("optimiseur"))}   // ⚠️ 23/10/2026 (draft-optimiseur) : bouton « ⚙️ Optimiser le build » → page dédiée optimiseur de build v2 (vue « optimiseur ») ; ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue → navigation (/optimiseur).
           onLireLore={ouvrirLoreDepuisObjet}   // ⚠️ AJOUT (30/10/2026) : « Lire le Lore » aussi dans la fenêtre Détails de Mon Build
           membership={memberships[0] ?? null}
           personnages={personnages}
@@ -818,7 +986,7 @@ export default function DashboardPage() {
         build={monBuild}
         db={db}
         auteur={connecte ? (nomBungie ?? resume?.compte ?? null) : null}
-        onVoirLoadouts={() => setVue("loadouts")}
+        onVoirLoadouts={() => navigate(cheminDeVue("loadouts"))}   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("loadouts") → navigation (/load-outs). / EN: setVue → navigate.
         // FR : ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) - le build reçu ici est le build RÉEL
         // (sans simulation appliquée) : on passe explicitement s'il porte des perks simulés, pour que
         // l'enregistrement depuis ce bloc soit marqué « simulation ». / EN: the build received here is
@@ -857,100 +1025,12 @@ export default function DashboardPage() {
         auteur={connecte ? (nomBungie ?? resume?.compte ?? null) : null}
       />
 
-      {/* FR : ⚠️ AJOUT (24/08/2026) - taux de complétion À CÔTÉ du score,
-      pas fondu dedans (décision prise avec l'utilisateur). Sans lui, un
-      score de 60 était ambigu : « build médiocre » ou « build à moitié
-      rempli » ? Deux situations très différentes qui appellent des actions
-      opposées. Le détail de ce qui manque est dans l'infobulle plutôt
-      qu'affiché en entier : la liste peut faire 15 lignes sur un build
-      vide, ce qui noierait le score qu'elle est censée nuancer.
-      EN: ⚠️ ADDED - completion rate NEXT TO the score, not folded into it.
-      Without it, a score of 60 was ambiguous: "mediocre build" or
-      "half-filled build"? The list of missing slots goes in the tooltip
-      rather than displayed in full: it can run to 15 lines on an empty
-      build, drowning the very score it's meant to qualify. */}
-      {/* FR : ⚠️ AJOUT (07/10/2026, v0.3.15) - titre illustré « Score global » au-dessus du score. / EN: ⚠️ ADDED - illustrated "Score global" title above the score. */}
-      <div style={{ marginBottom: "0.4rem" }}>
-        <TitreCategorie categorie="score-global" />
-      </div>
-      <div style={{ display: "flex", alignItems: "baseline", gap: "1rem", flexWrap: "wrap" }}>
-        <div className="score-global">{resultat.scoreGlobal}/100</div>
-        {/* FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - dit clairement que le score tient compte de perks SIMULÉS dans la Forge, et que l'enregistrement et le partage restent sur les perks RÉELS. / EN: says that the score uses simulated perks. */}
-        {nbSimulees > 0 && (
-          <div data-score-simule="" title="Les perks choisis dans la Forge (vue Inventaire) remplacent ceux de vos armes pour le calcul du score. L'enregistrement, le partage et l'équipement en jeu gardent vos perks réels." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
-            🔨 Score calculé avec des perks simulés ({nbSimulees} arme{nbSimulees > 1 ? "s" : ""})
-          </div>
-        )}
-        {/* FR : ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) - ajustements manuels de stats actifs :
-        le score global reflète une hypothèse (mods/masterwork simulés), pas l'équipement réel. Même badge
-        que les perks simulés. / EN: manual stat adjustments active: the global score reflects a
-        hypothesis, not the real loadout. Same badge as simulated perks. */}
-        {statsAjustees && (
-          <div data-score-simule="" title="Les ajustements de stats (boutons −/+ des barres) sont pris en compte dans le score. L'enregistrement, le partage et l'équipement en jeu gardent vos stats réelles." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
-            🔨 Score calculé avec des ajustements de stats simulés
-          </div>
-        )}
-
-        {/* ⚠️ AJOUT (branche draft-mod-armures) - même bandeau quand des MODS d'armure sont simulés : le score (pilier stats + Pilier 2) en tient compte. */}
-        {nbArmuresSim > 0 && (
-          <div data-score-simule-armures="" title="Les mods choisis dans la Forge (ou la pop-up Détails) remplacent ceux de vos armures pour le calcul du score (statistiques recalculées + effets des mods). L'enregistrement, le partage et l'équipement en jeu gardent vos mods réels." style={{ fontSize: "0.85rem", color: "#e8c547", cursor: "help" }}>
-            🔨 Score calculé avec des mods d'armure simulés ({nbArmuresSim} armure{nbArmuresSim > 1 ? "s" : ""})
-          </div>
-        )}
-        {/* FR : ⚠️ AJOUT (27/10/2026) - « Score réel → simulé » + le détail (piliers, statistiques) : la simulation SE VOIT dans le score. / EN: ⚠️ ADDED - "real → simulated score" + detail. */}
-        {comparaisonScore && <ComparaisonScore comparaison={comparaisonScore} />}
-        {nbArmuresRejetes > 0 && (
-          <div data-simulation-rejetee="" title="Le total des mods simulés dépasse l'énergie de la pièce : ce n'est pas réalisable en jeu, le score l'ignore. Retirez un mod dans la Forge ou la pop-up Détails." style={{ fontSize: "0.85rem", color: "#e0a080", cursor: "help" }}>
-            ⚠️ {nbArmuresRejetes} armure{nbArmuresRejetes > 1 ? "s" : ""} : simulation ignorée par le score (dépasse l'énergie)
-          </div>
-        )}
-        {/* FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - pastille « Voir les simulations » / « Revenir au réel » quand une simulation est active ; à sa place, le message « Annuler » tant que rien n'a été resimulé après « Revenir au réel ». / EN: simulation pill, replaced by the undo message after "back to real". */}
-        {retourReel !== null && simulations === retourReel.vide ? (
-          <div data-annuler-retour-reel="">
-            Simulations effacées. <button type="button" onClick={annulerRetourReel}>Annuler</button>
-          </div>
-        ) : simulationActive ? (
-          <div data-pastille-simulation="" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-            <button type="button" data-voir-simulations="" onClick={voirSimulations}>Voir les simulations</button>
-            <button type="button" data-revenir-au-reel="" title="Efface les perks et mods simulés dans la Forge. Les ajustements de stats (boutons −/+) ne sont pas touchés." onClick={revenirAuReel}>Revenir au réel</button>
-          </div>
-        ) : null}
-        <div
-          style={{
-            fontSize: "0.85rem",
-            color: resultat.completion.taux === 100 ? "#7fd88f" : "#e0c080",
-            cursor: "help",
-           minHeight: "1.5rem"}}
-        >
-          {resultat.completion.taux === 100
-            ? "✅ Build complet"
-            : `⚠️ Build rempli à ${resultat.completion.taux}% (${resultat.completion.remplis}/${resultat.completion.total} emplacements)`}
-        </div>
-      </div>
-      {/* FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A7) - les emplacements vides sont écrits en clair sous la ligne « Build rempli à … » (le title de la ligne est retiré). / EN: empty slots written out below the "Build filled at …" line (the line's title is removed). */}
-      {resultat.completion.manquants.length > 0 && (
-        <div data-emplacements-vides="" style={{ fontSize: "0.8rem", color: "#e0c080" }}>
-          Emplacements vides : {resultat.completion.manquants.join(", ")}.
-        </div>
-      )}
-
-      {/* FR : ⚠️ AJOUT (04/08/2026) - avertissement sur la PORTÉE du score,
-      demande de l'utilisateur. Placé juste sous le chiffre plutôt que
-      dans le seul README : c'est ici qu'on regarde le score, et un
-      nombre sur 100 donne facilement une impression d'objectivité qu'il
-      ne mérite pas. L'appli évalue une cohérence théorique à partir du
-      Manifest, elle ne mesure ni le ressenti, ni le style de jeu, ni le
-      contexte d'une activité.
-      EN: ⚠️ ADDED (2026-08-04) - warning about the score's SCOPE, user
-      request. Placed right under the number rather than in the README
-      alone: this is where the score is read, and a number out of 100
-      easily conveys an objectivity it doesn't deserve. */}
-      <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.25rem 0 1rem", maxWidth: "60ch" }}>
-        ℹ️ Ce score évalue la <strong>cohérence théorique</strong> du build d'après les données du
-        Manifest. Il ne remplace pas l'expérimentation en jeu : un build noté 95 peut être
-        désagréable à jouer, un build noté 60 peut être excellent entre vos mains. À prendre comme
-        un second regard, pas comme un verdict.
-      </p>
+      {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.3) - le bloc « Score global » a déménagé en haut
+      du panneau Résultat (consts `blocScoreHaut` + `blocScoreSuite`, passées aux props `hautScore` /
+      `hautSuite` de <PanneauResultat>) : plus rien ici, pas de doublon.
+      EN: ⚠️ CHANGED - the "Global score" block moved to the top of the Result panel
+      (`blocScoreHaut` + `blocScoreSuite` consts, passed as the `hautScore` / `hautSuite` props of
+      <PanneauResultat>): nothing here anymore, no duplicate. */}
 
       {/* FR : ⚠️ AJOUT (24/08/2026) - bloc "0. Contexte du build", demande de
       l'utilisateur : la sélection était mêlée aux boutons juste au-dessus du
@@ -961,12 +1041,17 @@ export default function DashboardPage() {
       mixed in with the buttons above the score, without explaining the
       weighting it applies. Now grouped in a dedicated block, BEFORE the
       pillars since it's the setting that determines all of them. */}
+      {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - ancre du clic « Contexte » du panneau
+      Résultat (défilement jusqu'ici). / EN: ⚠️ ADDED - anchor for the Result panel's "Context"
+      click (scrolls here). */}
+      <div data-bloc-contexte="" style={{ scrollMarginTop: "0.5rem" }}>
       <BlocContexte
         contexte={monBuild.contexte ?? "neutre"}
         onChanger={(contexte) => setMonBuild((b) => ({ ...b, contexte }))}
         ponderations={ponderations}
         onPonderations={setPonderations}
       />
+      </div>
 
       {resultat.piliers.map((p) => (
         <PilierCarte
@@ -979,6 +1064,23 @@ export default function DashboardPage() {
         />
       ))}
 
+      </div>
+      {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1 ; seuil 1 100 → 1 000 le 18/12/2026, finitions) - panneau Résultat, 2ᵉ colonne de la grille
+      (≥ LARGEUR_PANNEAU) ; en dessous il se rend en barre fixée en bas (B8.2). Reçoit en `haut`
+      le bloc « Score global » déménagé (B8.3). / EN: ⚠️ ADDED - Result panel, 2nd column of
+      the grid (≥ LARGEUR_PANNEAU); below it renders as a bottom-fixed bar (B8.2). Receives the
+      moved "Global score" block as `haut` (B8.3). */}
+      <PanneauResultat
+        resultat={resultat}
+        hautScore={blocScoreHaut}
+        hautSuite={blocScoreSuite}
+        nomContexte={nomContextePanneau}
+        // ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98 ; seuil 1 100 → 1 000 le 18/12/2026) : écart simulé pour la barre du bas (< LARGEUR_PANNEAU), valeur déjà calculée (comparaisonScore.delta). / EN: simulated delta for the bottom bar (< LARGEUR_PANNEAU), already-computed value.
+        ecartSimule={comparaisonScore ? comparaisonScore.delta : null}
+        onOuvrirPilier={ouvrirPilierDepuisPanneau}
+        onOuvrirContexte={ouvrirContexteDepuisPanneau}
+      />
+      </div>
       </div>
 
       {/* FR : ⚠️ AJOUT (08/09/2026) - crédit d'auteur, demande explicite de
@@ -997,26 +1099,26 @@ export default function DashboardPage() {
       {changelogOuvert && <FenetreChangelog onFermer={() => setChangelogOuvert(false)} />}
       {creditsOuverts && (
         <div onClick={() => setCreditsOuverts(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 60 }}>
-          <div ref={refCredits} role="dialog" aria-modal="true" aria-label="Crédits" data-credits="" onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 10, padding: "1rem 1.2rem", width: "min(34rem, 92vw)", maxHeight: "80vh", overflowY: "auto", color: "#e8e6df" }}>
+          <div ref={refCredits} role="dialog" aria-modal="true" aria-label="Crédits" data-credits="" onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 10, padding: "1rem 1.2rem", width: "min(34rem, 92vw)", maxHeight: "80vh", overflowY: "auto", color: "var(--fa-texte)" }}>
             <h2 style={{ fontSize: "1rem", marginTop: 0 }}>Crédits</h2>
-            <p style={{ fontSize: "0.8rem", color: "#b7b3a8" }}>
+            <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
               Forge Armory est un projet de fan, non affilié à Bungie. Destiny 2 est une marque de Bungie, Inc. Les noms de saisons, descriptions de sources et autres données du jeu appartiennent à Bungie.
             </p>
-            <p style={{ fontSize: "0.8rem", color: "#b7b3a8" }}>
+            <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
               <strong>Données de saisons et de sources</strong> :{" "}
               <a href="https://github.com/DestinyItemManager/d2-additional-info" target="_blank" rel="noreferrer" style={{ color: "#7aa2f7" }}>d2-additional-info</a>{" "}
               — Destiny Item Manager, <a href="https://github.com/DestinyItemManager/d2-additional-info/blob/master/LICENSE" target="_blank" rel="noreferrer" style={{ color: "#7aa2f7" }}>licence MIT</a>.
               Les tables de correspondance (saisons, sources de loot) en sont dérivées et régénérées par <code>data/rebuild-source-filters.ts</code>.
             </p>
             <p style={{ textAlign: "right", margin: 0 }}>
-              <button type="button" onClick={() => setCreditsOuverts(false)} style={{ fontSize: "0.8rem" }}>Fermer</button>
+              <BoutonEquerre type="button" onClick={() => setCreditsOuverts(false)}>Fermer</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-reste, règle 2) : bouton texte → BoutonEquerre standard (attributs conservés, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
             </p>
           </div>
         </div>
       )}
-      {/* FR : ⚠️ AJOUT (06/10/2026) - réglage du MODE DIAGNOSTIC (aussi dans l'appli installée), discret, en pied de page : voir components/InterrupteurModeDiagnostic.tsx. EN: ⚠️ ADDED - diagnostic mode switch. */}
-      <InterrupteurModeDiagnostic />
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : l'interrupteur du MODE DIAGNOSTIC quitte le pied de page — il est rendu dans la rubrique Connexion de l'espace Compte (PageCompte), avec sa propre condition inchangée (propriétaire ou mode dev). / EN: the diagnostic switch leaves the footer — rendered in PageCompte's Connection rubric. */}
     </div>
+    </InventairePartageProvider>
     </PrerequisContext.Provider>
   );
 }

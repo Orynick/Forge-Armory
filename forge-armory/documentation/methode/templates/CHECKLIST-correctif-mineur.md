@@ -4,6 +4,12 @@
 
 **Objet :** <une phrase>  **Fichiers touchés :** <liste, 3 maximum>
 
+## Bug (README §6 — si le changement corrige un bug)
+
+- [ ] Fiche `documentation/bugs/BUG-<SLUG>-<date>.md` au statut `diagnostiqué` **avant** le correctif : symptôme, reproduction, cause prouvée
+- [ ] Test qui reproduit le bug constaté rouge avant le correctif, vert après (ou raison écrite)
+- [ ] Symptôme d'origine vérifié disparu ; fiche passée à `vérifié` ; ligne de `documentation/bugs/INDEX.md` à jour
+
 ## Qualification (README §5)
 
 - [ ] Comportement non ambigu, aucune décision de conception

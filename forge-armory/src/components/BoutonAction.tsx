@@ -4,7 +4,7 @@ import { urlVisuel } from "../lib/visuelsForge";
 import { forgeAsset } from "../data/forge/forgeAssets";
 import { FORGE_ASSETS_COMPLEMENT } from "../data/forge/forgeAssetsComplement";
 
-export type IdBoutonAction = "actions.retour-build-analyzer" | "actions.mettre-dans-mon-build" | "actions.lire-le-lore" | "actions.actualisation-inventaire" | "actions.forge-mods-armure" | "actions.forge-perks-arme" | "actions.modifier" | "actions.fermer" | "actions.appliquer-en-jeu.repos"   // ⚠️ 04/11/2026 : + « Appliquer en jeu » (archive forge-armory-app-assets)   // ⚠️ 31/10/2026 : + « fermer » ; ⚠️ 02/11/2026 : + « forgeperks » (pack v11, 8e bouton, armes)
+export type IdBoutonAction = "actions.retour-build-analyzer" | "actions.mettre-dans-mon-build" | "actions.lire-le-lore" | "actions.actualisation-inventaire" | "actions.forge-mods-armure" | "actions.forge-perks-arme" | "actions.modifier" | "actions.fermer" | "actions.appliquer-en-jeu.repos" | "actions.supprimer" | "actions.equiper-en-jeu"   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : visuels livrés (archive v26, PR #89)   // ⚠️ 04/11/2026 : + « Appliquer en jeu » (archive forge-armory-app-assets)   // ⚠️ 31/10/2026 : + « fermer » ; ⚠️ 02/11/2026 : + « forgeperks » (pack v11, 8e bouton, armes)
   | "actions.connexion-bungie" | "actions.enregistrer-le-build" | "actions.lancer-optimisation" | "actions.calculer-combinaisons"   // ⚠️ AJOUT (pack v19) : 4 nouveaux boutons d'action livrés par l'auteur des visuels
   | "actions.deconnexion";   // ⚠️ AJOUT (01/12/2026, pack v21) : bouton « Déconnexion » du bloc Connexion
 

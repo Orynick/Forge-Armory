@@ -1,18 +1,19 @@
 # Forge Armory — visuels à intégrer dans l'appli (Destiny 2 Build Analyzer)
 
-123 fichiers (119 SVG + 2 images PNG du logo), SVG au fond transparent, aucune police à charger. Détails, dimensions et catalogue : `docs/charte-graphique.html`.
+144 fichiers dans `assets/` (142 SVG + 2 images PNG du logo), SVG au fond transparent, aucune police à charger. Détails, dimensions et catalogue : `docs/charte-graphique.html` (catalogue illustré à jour de la v25).
 
 ## Structure
 ```
 assets/
-  selecteur/         20  Build Analyzer, Legendarium, Load-outs, Collection, Carrière, Accomplissements, Armes, Armures, Optimisation × repos / sélectionné
+  selecteur/         26  Build Analyzer, Legendarium, Load-outs, Collection, Carrière, Accomplissements, Armes, Armures, Optimisation, Souhaits, Compte, Connexion × repos / sélectionné
                          + 2 onglets verticaux des tiroirs (Load-outs à droite, Solo à gauche) — viewBox 1024 × 4316
                          (viewBox 4316 × 1024 ; Accomplissements : 4897 × 1024, plaque élargie au titre)
   profils/            8  Neutre, PvE Roaming, PvE DPS, PVP × repos / sélectionné            viewBox 3781 × 1024
+  classes/            9  Chasseur, Arcaniste, Titan : cadres à centre vide × repos / sélectionné (3781 × 1024) + 3 icônes seules (1024 × 1024)
   blocs-repliables/  14  7 blocs × replié / déplié (losange + / −)                          viewBox 7805 × 1024
-  actions/           16  boutons d'action (menus, pop-up et version Web) dont « Appliquer en jeu » et « Télécharger » × repos / sélectionné, + Connexion Bungie.net, Enregistrer le build…, Lancer l'optimisation, Calculer les meilleures combinaisons — hauteur 1024 (comme le sélecteur), largeur variable selon le texte
+  actions/           23  boutons d'action (menus, pop-up et version Web) dont « Appliquer en jeu » et « Télécharger » × repos / sélectionné, + Connexion Bungie.net, Enregistrer le build…, Lancer l'optimisation, Calculer les meilleures combinaisons — hauteur 1024 (comme le sélecteur), largeur variable selon le texte
   titres/             8  contexte (0. + ligne), cartes 1 à 5, score global — repos          viewBox 7505 × 1024
-  icones/            37  cercle + symbole seuls (barres réduites, onglets, export infographique)  viewBox 1024 × 1024
+  icones/            46  cercle + symbole seuls (barres réduites, onglets, export infographique)  viewBox 1024 × 1024
   symboles/           4  symboles des profils vectorisés, sans cercle
   marque/             3  emblème Forge Armory (SVG), logo avec titre (PNG), planche des déclinaisons (PNG)
   marques/            1  pictogramme « applicable en jeu » (losange doré en pointillés → cristal cyan), seul, sans cercle
@@ -128,7 +129,7 @@ Textes en tracés (casse mixte, capitales de 200) : mettre `alt` / `aria-label` 
 Quatre actions manquantes sur la carte d'un Load-out, en **deux formes** chacune :
 - **Icône seule** (`icones.charger`, `icones.voir`, `icones.supprimer`, `icones.exporter`, 1024 × 1024) : pour la carte repliable, à ~40 px de haut, à côté de « Modifier » et de l'icône « Appliquer en jeu ».
 - **Icône + nom** (`actions.charger`, `actions.voir`, `actions.supprimer`, `actions.exporter`, hauteur 1024, largeur variable) : pour le panneau « Détails » ou « Partager le Build », même hauteur CSS minimale (40 px) que les autres boutons d'action.
-- Pictogrammes : Charger = flèche cyan qui entre dans un bac ; Voir = œil à iris cyan ; Supprimer = corbeille à barres cyan ; Exporter = flèche cyan qui sort d'un bac.
+- Pictogrammes : Charger = flèche cyan qui entre dans un bac ; Voir = œil à iris cyan ; Supprimer = corbeille à barres cyan ; Exporter = icône de partage (3 billes reliées, voir v22).
 - Le texte est en tracés : `alt` / `aria-label` obligatoire (« Exporter… » avec les points de suspension dans le libellé, dessiné avec trois points).
 
 ## Version 21 — bloc Connexion habillé Forge
@@ -138,3 +139,29 @@ Quatre actions manquantes sur la carte d'un Load-out, en **deux formes** chacune
 
 ## Version 22 — icône Exporter = « partager »
 - `icones.exporter` et `actions.exporter` : la flèche vers le haut est remplacée par l'icône de partage (3 billes cyan reliées, anneau argent). Même fichiers, mêmes ids, mêmes dimensions (1024 × 1024 et 2826 × 1024) : remplacement direct.
+
+## Version 23 — onglet « Souhaits »
+- Nouveaux : `selecteur.souhaits.repos`, `selecteur.souhaits.selectionne` (4316 × 1024, comme Carrière : sans cristaux haut et bas, logo agrandi) et `icones.souhaits` (1024 × 1024).
+- Logo : un viseur argent (anneau + quatre repères) autour d'une étoile cyan à quatre branches — « viser le bon roll ». Création originale (l'idée de simple étoile a été écartée : trop proche de `icones.effets-build`).
+- Le sous-menu s'affiche dans l'onglet Forge, avec la même mécanique de vue que « Collection ».
+
+## Version 24 — cadres des classes + documentation à jour
+- Nouveau dossier `assets/classes/` (9 fichiers, famille `classes` du catalogue) : `classes.chasseur`, `classes.arcaniste`, `classes.titan` × `repos` / `selectionne` (boutons icône-titre, 3781 × 1024, même gabarit que les profils) et `classes.icone-chasseur`, `classes.icone-arcaniste`, `classes.icone-titan` (icônes seules, 1024 × 1024).
+- **Le centre du cercle est volontairement vide** : le symbole officiel de chaque classe se pose par-dessus, côté appli (fond transparent, centré, dans la moitié centrale du cercle, c'est-à-dire à environ 50 % de la largeur du cadre). Les symboles ne sont pas inclus dans ce paquet.
+- Couleurs : Chasseur bleu, Arcaniste violet, Titan orange (voir `docs/charte-graphique.html` §5) ; elles ont été choisies pour ne pas se confondre avec les profils (vert, or, rouge) et se changent en remplaçant les teintes du dégradé.
+- `docs/charte-graphique.html` : catalogue illustré régénéré à partir des fichiers réels (tout le paquet, y compris Souhaits, boutons de carte Load-out, Déconnexion, onglets verticaux, classes), couleurs des classes (§5) et familles (§8) mises à jour.
+- Récapitulatif des ajouts depuis la v19 : v20 boutons de carte Load-out (Charger, Voir, Supprimer, Exporter…), v21 bloc Connexion (Déconnexion + `composants/BlocConnexion.css`), v22 icône Exporter = partage, v23 onglet Souhaits (viseur étoilé), v24 classes.
+
+## Version 25 — barre « Prêt », espace Compte, boutons Équiper en jeu et Transférer
+D'après la planche « Lot B v2 » (retours d'Ory du 15/12). Libellés sans ponctuation.
+- **Compte** : 5ᵉ bouton du sélecteur, avec cristaux (comme Build Analyzer, Load-outs, Forge, Legendarium) — `bouton-compte.svg` / `bouton-compte-selectionne.svg` — ids `selecteur.compte.repos` / `selecteur.compte.selectionne` (4316 × 1024) et icône seule `icones.compte`. Logo retenu par Ory : la carte de compte (portrait, lignes de texte, losange cyan).
+- **Connexion** (bouton de rubrique de l'espace Compte) : `bouton-connexion-large.svg` / `bouton-connexion-large-selectionne.svg` — ids `selecteur.connexion-large.repos` / `selecteur.connexion-large.selectionne` (4316 × 1024, sans cristaux, comme Carrière et Accomplissements). Logo : le maillon de chaîne déjà utilisé (`icones.connexion`).
+- **Titre Connexion** (nouveau, « Connexion » tout court) : `titre-connexion-compte-replie.svg` / `titre-connexion-compte-deplie.svg` — ids `blocs-repliables.connexion-compte.replie` / `.deplie`. L'ancien titre « Connexion à Bungie » (`titre-connexion-replie.svg` / `titre-connexion-deplie.svg`) est conservé tel quel, pour l'appli actuelle.
+- **Équiper en jeu** : `bouton-equiper-en-jeu.svg` — `actions.equiper-en-jeu` (3370 × 1024) et `icones.equiper-en-jeu` — losange argent (l'emplacement) et coche cyan.
+- **Transférer** : `actions.transferer` (2804 × 1024) et `icones.transferer` — deux flèches opposées, une cyan, une argent.
+- Contrôles faits sur le paquet : tous les SVG s'ouvrent, aucune référence interne cassée, chaque fichier de `assets/` est au catalogue (142 entrées).
+
+## Version 26
+- v26 : Équiper en jeu en doré (bouton + icône) ; famille classes ajoutée au type du catalogue.
+- Détail : dans `actions/bouton-equiper-en-jeu.svg` et `icones/icone-equiper-en-jeu.svg`, seul le symbole change — losange en trait plein doré (dégradé du losange d'« Appliquer en jeu », `#f6e08a` → `#e8c547` → `#f3d977`, même épaisseur qu'avant) et coche cyan lumineux (`#8ff3ff` → `#1cc6ff`, même petite lueur que le cristal d'« Appliquer en jeu »). Cercle, plaque, texte, cadre, dimensions et identifiants inchangés.
+- `forgeAssets.ts` : `ForgeFamille` accepte maintenant `'classes'` (le fichier compilait mal). `manifest.json` et `forgeAssets.ts` listent les mêmes 144 entrées.

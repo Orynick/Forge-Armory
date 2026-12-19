@@ -153,7 +153,7 @@ export default function StatsArme({ db, piece, simulation }: Props) {
     return (
       <div key={s.statHash} data-stat-arme={s.statHash} data-approximatif={approximatif ? "1" : ""} style={{ marginBottom: "3px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.4rem", fontSize: "0.75rem" }}>
-          <span style={{ color: "#b7b3a8" }}>{s.nom}</span>
+          <span style={{ color: "var(--fa-texte-2)" }}>{s.nom}</span>
           <span data-valeur-stat-arme={s.statHash}>
             {simule !== undefined && delta !== 0 ? (
               <>
