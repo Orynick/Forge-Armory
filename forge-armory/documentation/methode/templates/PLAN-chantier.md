@@ -3,6 +3,7 @@
 **Date :** AAAA-MM-JJ
 **Spec associée :** `documentation/specs/SPEC-<SLUG>-<AAAA-MM-JJ>.md` (validée)
 **Branche :** `draft-<slug>`
+**Suite :** ce plan est découpé en tâches numérotées dans `TACHES-<SLUG>-<AAAA-MM-JJ>.md` (modèle [`TACHES-chantier.md`](TACHES-chantier.md)), puis contrôlé par l'étape Analyze ([`ANALYSE-coherence.md`](ANALYSE-coherence.md)) avant tout code.
 
 ---
 

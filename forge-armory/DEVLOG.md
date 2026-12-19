@@ -1,5 +1,22 @@
 # DEVLOG — Forge Armory
 
+## 19/12/2026 — MÉTHODE : mise en service des sept étapes de spec-kit (PR #77, décision d'Ory du 19/12/2026)
+
+**Décision d'Ory du 19/12/2026** : fusionner la PR #77 dans `main` maintenant, juste après la livraison du lot B (0.10.0, `main` = be8191c) et **avant d'écrire la spec du lot C** — le lot C sera le **premier chantier mené avec cette méthode**. (Rappel : c'est Ory qui fusionne depuis l'interface GitHub, Article XII ; la PR touche la Constitution, Article XI.)
+
+**Ce qui change dans la PR** (le texte des 7 étapes, l'Article V et les modèles ne changent PAS) :
+- fusion de `origin/main` (be8191c : lots A et B, 0.9.0 puis 0.10.0) ; conflit du DEVLOG résolu : entrées de `main` conservées telles quelles, l'entrée MÉTHODE du 12/12 conservée à sa place chronologique (bas du groupe 12/12), texte inchangé ; INDEX des specs fusionné seul ;
+- **dates de mise en application passées au 19/12/2026** (mise en service ; décision du 12/12/2026 conservée comme date de DÉCISION) : README de la méthode (ligne Inspiration, introduction du §2), §7 « Mise en place » réécrit (premier chantier concerné = lot C ; specs écrites avant le 19/12 gardent leur statut, exemples LOT-A/LOT-B livrées et SPEC-NETLIFY-TAGS PR #111 ouverte qui passe au moins par Converge ; bugs à partir du 19/12 ; idées « sous le coude » inchangées), INDEX des specs (statuts + règle « Une spec validée… ») ;
+- **Constitution (Article XI, même commit)** : titre de l'Article XIII daté « en vigueur depuis le 19/12/2026 », date en tête mise à jour — rien d'autre ;
+- **TODO §0** : l'étape « Fusionner la PR #77 » est retirée (faite par cette PR) ; relecture de la PR #111 devient l'étape 1, lot C l'étape 2.
+
+**Corrections de relecture** : titre du DEVLOG remis en tête, deux retouches de rédaction.
+
+**Vérifications** : diff vs `main` limité à la documentation + DEVLOG + TODO (aucun fichier de `src/`, `electron/`, `tests/`, aucune config) ; liens relatifs contrôlés ; toute occurrence restante de « 12/12/2026 » dans la documentation de la méthode date une DÉCISION, pas un début d'application ; CI verte.
+
+---
+
+
 ## 19/12/2026 — LIVRAISON : ergonomie lot B → version 0.10.0 (PR finale `draft-ergonomie` → `main`)
 
 **Décision d'Ory (19/12/2026)** : la recette du lot B est terminée sur la préversion (« Les 2 points de la PR117 sont validés ») ; Claude prépare la livraison (« Go pour 1 »), Ory fusionne. **Pourquoi une version mineure** (prévu par la spec, version visée 0.10.0) : changements visibles sur tout le site et le `.exe` — charte à équerres partout, actions en jeu dorées, données du jeu chargées seules, barre « Prêt », espace Compte, une adresse par vue, codes de défaut FA-…, panneau Résultat.
@@ -330,6 +347,26 @@ Spec `SPEC-ERGONOMIE-LOT-B-2026-12-15.md` (validée par Ory le 15/12/2026, versi
 ## 12/12/2026 — Décision : les tests d'interface tournent en CI (ergonomie lot A, A0 — Article IX de la constitution, décision d'Ory du 11/12/2026)
 
 **Décision consignée ici dans le même commit que la modification de la constitution (Article XI).** (1) les 5 parcours du test utilisateur (`tests/ui/parcours-*.py`) tourneront à chaque envoi sur GitHub (job `interface` de `ci.yml`, mis en place au sous-lot A12), sans écran, avec le faux inventaire ; (2) tous les scripts de `tests/ui/` tournent avant chaque version du `.exe` (job `tests-interface` de `release.yml`, `build-release` en dépend) et la bloquent s'ils échouent ; (3) les séries de `tests/logique/` qui lisent le code source des composants seront remplacées peu à peu par des tests d'écran, au fil des chantiers. En local : `node tests/lancer-interface.mjs` (tous) ou `node tests/lancer-interface.mjs <nom>,<nom>` (nouveau script, sous-lot A0). Le point (1) n'est effectif qu'après le sous-lot A12.
+
+---
+
+## 12/12/2026 — MÉTHODE : sept étapes de spec-kit ajoutées à la méthode générale (Constitution, Article XIII, même commit)
+
+**Décision d'Ory du 12/12/2026, consignée ici dans le même commit que la modification de la constitution (Article XI).** Après comparaison de la méthode du projet (inspirée de spec-kit depuis le 31/10/2026) avec la version actuelle de [github/spec-kit](https://github.com/github/spec-kit), Ory retient sept étapes : **Analyze, Converge, Bug fix, Tasks, Clarify, Checklist, Assess**. Ses mots : « C'est un changement sur la méthode générale cadrant le projet Forge Armory, pas uniquement le chantier Ergonomie. » L'outil `specify` lui-même (Python 3.11+, uv, commandes en terminal) n'est pas installé : les étapes sont suivies à la main, par l'assistant qui travaille (Claude ou Vibe), avec les modèles de `documentation/methode/templates/`.
+
+**Ce qui change** (documentation uniquement, aucun fichier de code touché) :
+- `documentation/methode/README.md` : workflow §2 passé de 9 à 15 étapes (0 Assess facultatif, 2 Clarify, 3 Checklist de la spec, 7 Tasks, 8 Analyze avec règle « 0 constat bloquant », 10 Converge jusqu'à « Convergé » avant le test d'Ory) ; règle « qui fait quoi » (de préférence, l'assistant qui contrôle n'est pas celui qui a écrit) ; §3 rôles des documents ; §4 nommage ; §5 un bug même trivial a d'abord sa fiche ; nouveau §6 Bugs (diagnostiquer → corriger → tester) ; nouveau §7 mise en place.
+- `documentation/methode/CONSTITUTION.md` : nouvel **Article XIII — Contrôles de la méthode** (4 règles de passage) ; Article VI renvoie à l'Article XIII pour les correctifs de bug ; **Article V** (gestion des branches) gagne une règle, décidée par Ory le même jour : un livrable qui remplace des fichiers entiers (ZIP) indique le commit de `main` sur lequel il est construit, et si `main` a changé depuis, les fichiers communs (DEVLOG, INDEX, TODO…) sont fusionnés, jamais écrasés ; date d'en-tête mise à jour.
+- Nouveaux modèles : `IDEE-evaluation.md`, `CLARIFICATIONS-spec.md`, `CHECKLIST-spec.md`, `TACHES-chantier.md`, `ANALYSE-coherence.md`, `CONVERGENCE-chantier.md`, `BUG-correctif.md`.
+- Modèles mis à jour : `SPEC-chantier.md` (statut `clarifiée`, sections « Clarifications » et « Checklist de la spec »), `PLAN-chantier.md` (renvoi vers Tasks et Analyze), `CHECKLIST-livraison.md` (section « Contrôles de la méthode »), `CHECKLIST-correctif-mineur.md` (section « Bug »), `INDEX-specs.md`.
+- Nouveaux dossiers avec index vides : `documentation/idees/INDEX.md`, `documentation/bugs/INDEX.md` ; `documentation/specs/INDEX.md` (statut `clarifiée`, règle de rangement des fichiers liés) ; `documentation/LISEZ-MOI.md` (sous-dossiers `methode/`, `specs/`, `idees/`, `bugs/`) ; `README.md` (ligne `documentation/methode/`).
+
+**Mise en place** (README méthode §7, choix de l'assistant, modifiable par Ory) : tout nouveau chantier, idée ou bug suit la nouvelle méthode dès le 12/12/2026. La spec du lot A d'ergonomie, validée avant, ne refait ni Clarify ni Checklist ; ses sous-lots pas encore ouverts passent par Tasks (la spec peut en tenir lieu), Analyze et Converge ; une PR déjà ouverte passe au moins par Converge avant le test d'Ory.
+
+**Base de ce livrable (Article V)** : `main` au commit `bb30a45` (12/12/2026 08:41).
+
+**Vérifié** : liens relatifs des fichiers nouveaux et modifiés contrôlés ; aucun fichier hors `documentation/`, `README.md` et `DEVLOG.md` modifié. Pas de `tsc`/`build` à relancer (documentation seule).
+
 
 ---
 
