@@ -7,7 +7,8 @@
 - [ ] `npx tsc -b` : **0 erreur**
 - [ ] `npm run test:logique` : **N/N suites, M/M contrôles** (suites ajoutées/modifiées : ...)
 - [ ] `npm run build` : OK
-- [ ] CI GitHub Actions : verte sur la PR
+- [ ] CI GitHub Actions : verte sur la PR (les deux contrôles : « tsc + build + batterie logique » et « Tests d'interface »)
+- [ ] Tests d'interface (Article IX) : les 5 parcours et la porte `tests/ui/PORTE-RELEASE.txt` passent ; tout écran nouveau ou modifié a son test d'interface, ajouté à la porte
 
 ## Périmètre (Article V — anti-régression)
 
