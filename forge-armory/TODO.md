@@ -106,6 +106,45 @@ lot aura sa spec avant tout code (Article VI).
   variables (accord d'Ory requis) ; garder ou supprimer l'application Bungie de
   préversion.
 
+### 0 bis. Après le chantier ergonomie — priorité haute (décisions d'Ory du 17/12/2026)
+
+- 🟡 **Constitution, Article XIV « Ergonomie »** (option 1 retenue par Ory le
+  17/12/2026 : à faire à la fin du chantier ergonomie, après le lot C, quand les
+  règles sont stables). Étapes : (1) rassembler les règles aujourd'hui dispersées
+  (specs des lots A, B, C ; `documentation/identite-visuelle/CHARTE-GRAPHIQUE.md`)
+  dans un document unique `documentation/ergonomie/REGLES-ERGONOMIE.md`
+  (vouvoiement, codes de défaut en français, message accompagné du bouton qui règle
+  le problème, raison écrite à côté d'un bouton grisé, Échap et clavier, tailles
+  minimales du texte et des cibles, boutons à équerres, confirmation avant
+  suppression, simulé bien distingué du réel…) ; (2) proposer à Ory l'article :
+  toute nouvelle fonctionnalité et toute modification d'écran respectent ce
+  document et la charte ; chaque spec contient une section « Conformité
+  ergonomique » ; une exception n'est possible qu'avec l'accord d'Ory écrit dans la
+  spec. Modification de la constitution décidée par Ory, dans le même commit que
+  son entrée DEVLOG (Article XI).
+- 🟡 **Nouvelles fonctionnalités retenues** (17/12/2026), à mener **après** le
+  chantier ergonomie, en respectant ses règles ; une spec chacune avant tout code :
+  - **« Un de vos souhaits est en vente »** : signaler quand une arme de la liste
+    de Souhaits est chez un vendeur (Xûr, Banshee…), avec le roll visé. Limite
+    acceptée par Ory : sans serveur, l'alerte n'apparaît que quand l'appli est
+    ouverte (pas de notification sur téléphone).
+  - **Tri du coffre** : doublons, pièces d'armure battues par une autre (même
+    archétype, meilleures stats), armes sans aucune perk de la liste de Souhaits ;
+    l'appli propose seulement (l'API Bungie ne permet pas de démanteler). Avec
+    **favoris et note personnelle** sur un objet (demande d'Ory), enregistrés dans
+    l'appli et non chez Bungie, à inclure dans l'export/import ; le cadenas en jeu
+    serait une écriture chez Bungie (Phase 2, Article II).
+  - **Partage d'un build par lien** : un ami ouvre le build depuis un lien du site,
+    sans fichier à importer.
+  - **Catalyseurs à finir** : dans l'espace « Compte », les exotiques possédées dont
+    le catalyseur n'est pas terminé, avec la progression.
+  - 🔵 **À reconsidérer** : « comment gagner le plus de points » — pour un pilier
+    faible, essayer chaque mod ou fragment possible et afficher les changements qui
+    font le plus monter le score (calcul par le code, Article I). Proche de
+    l'optimisation du build entier mise de côté le 21/10/2026.
+- Écartées le 17/12/2026 (ne pas reproposer sans raison) : « ce build tient-il le
+  contenu de la semaine » (inutile pour le moment), comparaison de deux load-outs.
+
 ### 1. Suites de l'audit externe du 26/09/2026
 
 ✅ **Electron mis à niveau (32 → 44.5.1) et `electron-builder` (25 → 26.15.3) : validé.** Livré en v0.3.0
