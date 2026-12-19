@@ -23,7 +23,7 @@
 3. **Tâches** : T12 ajoutée (section « Ajoutées par Converge »), cochée.
 4. **DEVLOG** : entrée du correctif ajoutée (chiffres locaux ; compteurs CI complétés après le push).
 
-**Vérifications du correctif** : `npx tsc -b` 0 erreur ; `tests/ui/infobulle-build-analyzer.py` **33/33** ; `npm run test:logique` 89/89 suites, 1801/1801 contrôles ; `npm run build` OK. **CI sur #123 (base `draft-ergonomie`) : à constater après le push** — le job interface du workflow ne tournait pas en événement `pull_request` tant que la base était la branche C1-2a (condition `ci.yml`) ; il tourne désormais sur les deux événements.
+**Vérifications du correctif** : `npx tsc -b` 0 erreur ; `tests/ui/infobulle-build-analyzer.py` **33/33** ; `npm run test:logique` 89/89 suites, 1801/1801 contrôles ; `npm run build` OK. **CI GitHub verte sur #123 (base `draft-ergonomie`, head `c7b8a22`), les deux contrôles sur les deux événements** (runs `50548657884` + `50548661925`, journaux lus) : `infobulle-build-analyzer` **33/33 en CI**, porte **47/47 séries, 1120/1120 contrôles**, 5 parcours **5/5, 43/43**, logique **89/89 suites, 1801/1801**. Le job interface ne tournait pas en événement `pull_request` tant que la base était la branche C1-2a (condition `ci.yml`) ; il tourne désormais sur les deux événements.
 
 **Verdict du tour suivant :** appartient à Claude.
 

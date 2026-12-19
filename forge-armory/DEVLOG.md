@@ -6,7 +6,7 @@
 
 **Correctif** (tâche T12) : `role="img"` ajouté sur les deux `<span>` déclencheurs de la vignette (`ResumeBuild.tsx`, `SelecteurInventaire.tsx`), `aria-label={piece.nom ?? "Pièce"}` conservé ; deux contrôles `ok` nommés ajoutés au script UI (role + aria-label = nom de la pièce, pour Mon Build et Mon Inventaire). `VignetteArme.tsx` non modifié. **État** : d'abord préparé en local en attendant le re-ciblage (commentaire de statut sur #123), puis appliqué après la fusion de #122 (`b097397`) et le re-ciblage de #123 vers `draft-ergonomie` : branche `draft-ergo-c1-2b-build-inventaire` mise à jour sur `origin/draft-ergonomie` par **fusion** (`88b5117`, pas de force-push), correctif appliqué par cherry-pick et poussé.
 
-**Vérifications locales du correctif** : `npx tsc -b` **0 erreur** ; `tests/ui/infobulle-build-analyzer.py` **33/33** (31/31 + 2 nouveaux contrôles). **CI sur #123 (base `draft-ergonomie`) : à constater après le push** (compteurs reportés ici et dans la PR).
+**Vérifications locales du correctif** : `npx tsc -b` **0 erreur** ; `tests/ui/infobulle-build-analyzer.py` **33/33** (31/31 + 2 nouveaux contrôles). **CI GitHub verte sur #123 (base `draft-ergonomie`, head `c7b8a22`), les deux contrôles sur les deux événements** (runs `50548657884` pull_request + `50548661925` push, journaux lus) : « tsc + build + batterie logique » pass (**89/89 suites, 1801/1801 contrôles**) et « Tests d'interface » pass — **`interface · infobulle-build-analyzer` 33/33 en CI**, porte **47/47 séries, 1120/1120 contrôles**, 5 parcours **5/5 séries, 43/43 contrôles**. Compteurs reportés dans la PR #123.
 
 ---
 
