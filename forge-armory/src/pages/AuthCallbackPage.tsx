@@ -23,9 +23,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { echangerCodeContreTokens, redirigerVersAutorisation, validerEtatOAuth } from "../lib/bungie/oauth";
+// FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B6.3) : retour après connexion — après un échange RÉUSSI, on renvoie vers le chemin mémorisé (sessionStorage, clé effacée à la lecture, filtre de sécurité : chemin interne connu uniquement, sinon « / »). Sur échec : la clé est effacée et le comportement actuel est inchangé. Ni l'échange du code OAuth, ni les jetons, ni les clés de session ne changent. / EN: post-login return — after a SUCCESSFUL exchange, navigate to the remembered path (sessionStorage, key removed on read, security filter); on failure the key is cleared and behavior is unchanged. OAuth exchange, tokens and session keys untouched.
+import { effacerCheminRetour, preleverCheminRetour } from "../lib/adresses";
+import MessageDefaut from "../components/MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : erreurs de connexion en codes FA-. / EN: connexion errors as FA- codes.
+import { interpreterErreur, type ErreurInterpretee } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3). / EN: added.
 
 export default function AuthCallbackPage() {
   const [erreur, setErreur] = useState<string | null>(null);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : code FA- de l'erreur (rendu par <MessageDefaut>). / EN: FA- code of the error.
+  const [defaut, setDefaut] = useState<ErreurInterpretee | null>(null);
   const navigate = useNavigate();
   const dejaTente = useRef(false);
 
@@ -44,28 +50,38 @@ export default function AuthCallbackPage() {
     // already-attempted code again.
     window.history.replaceState({}, "", "/auth/callback");
 
+    // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : code manquant / état invalide → FA-CNX-03 (« Ce lien de connexion n'est plus valable »). / EN: missing code / invalid state → FA-CNX-03.
     if (!code) {
       setErreur("Code d'autorisation manquant dans l'URL.");
+      setDefaut({ code: "FA-CNX-03", detail: "code d'autorisation manquant dans l'URL" });
       return;
     }
     if (!validerEtatOAuth(state)) {
       setErreur("État OAuth invalide ou expiré. Relancez la connexion depuis l'application.");
+      setDefaut({ code: "FA-CNX-03", detail: "état OAuth invalide ou expiré" });
       return;
     }
     echangerCodeContreTokens(code)
-      .then(() => navigate("/"))
-      .catch((e) => setErreur(e.message));
+      // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.3) : après connexion RÉUSSIE, on renvoie vers le chemin mémorisé avant le départ chez Bungie (la clé est effacée à la lecture ; chemin interne connu seulement, sinon « / »). / EN: after a SUCCESSFUL login, go back to the path remembered before leaving for Bungie (key cleared on read; known internal path only, else "/").
+      .then(() => navigate(preleverCheminRetour()))
+      .catch((e) => {
+        // FR : ⚠️ AJOUT (15/12/2026, lot B, B6.3) : échec de connexion → on efface la clé, le reste du comportement est inchangé. / EN: login failure → clear the key, behavior otherwise unchanged.
+        effacerCheminRetour();
+        setErreur(e.message);
+        setDefaut(interpreterErreur(e, "connexion"));   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : code FA- du catalogue. / EN: FA- code from the catalogue.
+      });
   }, [navigate]);
 
   if (erreur) {
+    // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : le texte libre est remplacé par <MessageDefaut> (catalogue FA-) ; l'action « Relancer la connexion »/« Réessayer » appelle la fonction EXISTANTE redirigerVersAutorisation. / EN: free text replaced by <MessageDefaut>; the action calls the EXISTING redirigerVersAutorisation.
+    const d = defaut ?? interpreterErreur(new Error(erreur), "connexion");
     return (
-      <div>
-        <p>Connexion à Bungie.net impossible : {erreur}</p>
-        <p>
+      <div className="app-shell">
+        <MessageDefaut code={d.code} detail={d.detail} valeurs={d.valeurs} actions={{ "Relancer la connexion": redirigerVersAutorisation, "Réessayer": redirigerVersAutorisation }} />
+        <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
           Le code d'autorisation utilisé ne fonctionne qu'une fois : ne rafraîchissez pas cette
-          page, cliquez plutôt sur "Réessayer" ci-dessous pour repartir avec un code neuf.
+          page, cliquez plutôt sur l'action ci-dessus pour repartir avec un code neuf.
         </p>
-        <button onClick={redirigerVersAutorisation}>Réessayer</button>
       </div>
     );
   }

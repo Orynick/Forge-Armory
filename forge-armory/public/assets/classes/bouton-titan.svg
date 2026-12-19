@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3781 1024" role="img" aria-labelledby="fa-classes-bouton-titan-title fa-classes-bouton-titan-desc">
+  <title id="fa-classes-bouton-titan-title">Forge Armory — Titan</title>
+  <desc id="fa-classes-bouton-titan-desc">Bouton de classe Titan : cadre Forge avec centre vide pour le symbole officiel, plaque et titre.</desc>
+  <defs>
+    <linearGradient id="fa-classes-bouton-titan-silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="0.55" stop-color="#f08a20"/><stop offset="1" stop-color="#ffc080"/></linearGradient>
+    <linearGradient id="fa-classes-bouton-titan-silverText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#d4d9df"/>
+      <stop offset="1" stop-color="#f2f4f6"/>
+    </linearGradient>
+    <linearGradient id="fa-classes-bouton-titan-cyanL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc78a"/>
+      <stop offset="1" stop-color="#ff8c1f"/>
+    </linearGradient>
+    <linearGradient id="fa-classes-bouton-titan-cyanR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e06a00"/>
+      <stop offset="1" stop-color="#a04400"/>
+    </linearGradient>
+    <filter id="fa-classes-bouton-titan-glow" x="-150%" y="-30%" width="400%" height="160%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="fa-classes-bouton-titan-glowSoft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    
+    <linearGradient id="fa-classes-bouton-titan-plateFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#131923"/><stop offset="1" stop-color="#080b11"/>
+    </linearGradient>
+    <linearGradient id="fa-classes-bouton-titan-fadeH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8ebef" stop-opacity="0"/><stop offset="0.12" stop-color="#e8ebef" stop-opacity="0.85"/>
+      <stop offset="0.88" stop-color="#e8ebef" stop-opacity="0.85"/><stop offset="1" stop-color="#e8ebef" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fa-classes-bouton-titan-fadeV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8ebef" stop-opacity="0"/><stop offset="0.25" stop-color="#e8ebef" stop-opacity="0.7"/>
+      <stop offset="0.75" stop-color="#e8ebef" stop-opacity="0.7"/><stop offset="1" stop-color="#e8ebef" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="fa-classes-bouton-titan-glowStar" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <g shape-rendering="geometricPrecision">
+    <rect x="1010" y="220" width="2599" height="4" fill="url(#fa-classes-bouton-titan-fadeH)"/><rect x="1010" y="800" width="2599" height="4" fill="url(#fa-classes-bouton-titan-fadeH)"/>
+    <path d="M 874.2 250.0 L 3628.7 250.0 L 3710.7 332.0 L 3710.7 692.0 L 3628.7 774.0 L 874.2 774.0 L 865.5 774.0 A 440 440 0 0 0 865.5 250.0 Z" fill="url(#fa-classes-bouton-titan-plateFill)"/>
+    <path d="M 884.6 265.0 L 3613.7 265.0 L 3695.7 347.0 L 3695.7 677.0 L 3613.7 759.0 L 884.6 759.0" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2.5" stroke-linejoin="miter"/>
+    <path d="M 874.2 250.0 L 3628.7 250.0 L 3710.7 332.0 L 3710.7 692.0 L 3628.7 774.0 L 874.2 774.0" fill="none" stroke="url(#fa-classes-bouton-titan-silver)" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/>
+    <rect x="1133.5" y="433.4" width="3" height="157.2" fill="url(#fa-classes-bouton-titan-fadeV)"/>
+  </g>
+  <g shape-rendering="geometricPrecision">
+    <circle cx="512" cy="512" r="436" fill="none" stroke="url(#fa-classes-bouton-titan-silver)" stroke-width="22"/>
+    
+    
+    <g filter="url(#fa-classes-bouton-titan-glow)">
+      <path d="M 512 110 L 512 238 L 495 168.88 Z" fill="url(#fa-classes-bouton-titan-cyanL)"/>
+      <path d="M 512 110 L 529 168.88 L 512 238 Z" fill="url(#fa-classes-bouton-titan-cyanR)"/>
+      <path d="M 512 122 L 514.2 168.88 L 512 226 L 509.8 168.88 Z" fill="#e8fdff" opacity="0.9"/>
+      <path d="M 512 154.88 L 515 165.88 L 526 168.88 L 515 171.88 L 512 182.88 L 509 171.88 L 498 168.88 L 509 165.88 Z" fill="#ffffff"/>
+    </g>
+    
+    <g filter="url(#fa-classes-bouton-titan-glow)">
+      <path d="M 512 786 L 512 914 L 495 844.88 Z" fill="url(#fa-classes-bouton-titan-cyanL)"/>
+      <path d="M 512 786 L 529 844.88 L 512 914 Z" fill="url(#fa-classes-bouton-titan-cyanR)"/>
+      <path d="M 512 798 L 514.2 844.88 L 512 902 L 509.8 844.88 Z" fill="#e8fdff" opacity="0.9"/>
+      <path d="M 512 830.88 L 515 841.88 L 526 844.88 L 515 847.88 L 512 858.88 L 509 847.88 L 498 844.88 L 509 841.88 Z" fill="#ffffff"/>
+    </g>
+  </g>
+  <g><path d="M1913.0407407407408 398.4074074074074H1924.3987654320988L1932.546913580247 359.14814814814815H1977.2382716049383C1977.7320987654323 384.08641975308643 1977.7320987654323 409.0246913580247 1977.7320987654323 434.2098765432099V447.2962962962963C1977.7320987654323 471.98765432098764 1977.7320987654323 496.679012345679 1977.2382716049383 520.8765432098766L1949.583950617284 523.3456790123457V531.0H2031.3123456790124V523.3456790123457L2003.4111111111113 520.8765432098766C2003.1641975308644 496.4320987654321 2003.1641975308644 471.74074074074076 2003.1641975308644 447.0493827160494V434.2098765432099C2003.1641975308644 409.0246913580247 2003.1641975308644 383.8395061728395 2003.4111111111113 359.14814814814815H2048.1024691358025L2056.2506172839508 398.4074074074074H2067.6086419753087L2065.633333333333 350.25925925925924H1915.0160493827161Z M2130.6333333333337 357.9135802469136 2155.324691358025 359.8888888888889C2155.818518518519 384.58024691358025 2155.818518518519 409.2716049382716 2155.818518518519 434.2098765432099V447.2962962962963C2155.818518518519 471.98765432098764 2155.818518518519 496.9259259259259 2155.324691358025 521.1234567901234L2130.6333333333337 523.3456790123457V531.0H2206.9296296296297V523.3456790123457L2181.9913580246916 521.1234567901234C2181.497530864198 496.4320987654321 2181.497530864198 471.98765432098764 2181.497530864198 447.0493827160494V434.2098765432099C2181.497530864198 409.2716049382716 2181.497530864198 384.58024691358025 2181.9913580246916 359.8888888888889L2206.9296296296297 357.9135802469136V350.25925925925924H2130.6333333333337Z M2269.9543209876542 398.4074074074074H2281.3123456790127L2289.4604938271605 359.14814814814815H2334.151851851852C2334.6456790123457 384.08641975308643 2334.6456790123457 409.0246913580247 2334.6456790123457 434.2098765432099V447.2962962962963C2334.6456790123457 471.98765432098764 2334.6456790123457 496.679012345679 2334.151851851852 520.8765432098766L2306.497530864198 523.3456790123457V531.0H2388.2259259259263V523.3456790123457L2360.3246913580247 520.8765432098766C2360.077777777778 496.4320987654321 2360.077777777778 471.74074074074076 2360.077777777778 447.0493827160494V434.2098765432099C2360.077777777778 409.0246913580247 2360.077777777778 383.8395061728395 2360.3246913580247 359.14814814814815H2405.016049382716L2413.1641975308644 398.4074074074074H2424.5222222222224L2422.546913580247 350.25925925925924H2271.9296296296297Z M2556.682716049383 373.96296296296293 2585.324691358025 462.1111111111111H2528.534567901235ZM2577.6703703703706 531.0H2652.2382716049387V523.3456790123457L2630.756790123457 521.3703703703703L2572.2382716049387 349.0246913580247H2556.1888888888893L2499.1518518518524 520.8765432098766L2477.9172839506177 523.3456790123457V531.0H2533.4728395061734V523.3456790123457L2509.7691358024695 520.6296296296297L2526.065432098766 470.01234567901236H2588.040740740741L2604.5839506172842 520.8765432098766L2577.6703703703706 523.3456790123457Z M2850.818518518519 532.4814814814815H2863.4111111111115V360.6296296296297L2887.6086419753087 357.9135802469136V350.25925925925924H2823.4111111111115V357.9135802469136L2854.0283950617286 360.6296296296297V429.51851851851853L2854.5222222222224 494.95061728395063L2756.497530864198 350.25925925925924H2709.5839506172842V357.9135802469136L2732.793827160494 359.641975308642L2733.534567901235 360.6296296296297V520.3827160493827L2709.830864197531 523.3456790123457V531.0H2774.0283950617286V523.3456790123457L2743.9049382716053 520.3827160493827V456.4320987654321L2742.6703703703706 373.96296296296293Z" fill="url(#fa-classes-bouton-titan-silverText)"/>
+    <path d="M 1913.0 630.0 L 1960.5 626.0 L 2348.3 626.0 L 2348.3 634.0 L 1960.5 634.0 Z M 2887.6 630.0 L 2840.1 626.0 L 2456.3 626.0 L 2456.3 634.0 L 2840.1 634.0 Z" fill="url(#fa-classes-bouton-titan-silver)" opacity="0.9"/>
+    <g filter="url(#fa-classes-bouton-titan-glowStar)"><path d="M 2402.3 586.8 L 2412.2 620.1 L 2436.9 630.0 L 2412.2 639.9 L 2402.3 673.2 L 2392.4 639.9 L 2367.8 630.0 L 2392.4 620.1 Z" fill="url(#fa-classes-bouton-titan-cyanL)"/><path d="M 2402.3 610.6 L 2407.3 630.0 L 2402.3 649.4 L 2397.4 630.0 Z" fill="#ffffff"/></g></g>
+</svg>

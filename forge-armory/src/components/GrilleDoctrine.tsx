@@ -1,5 +1,8 @@
 import { DIAGNOSTICS_ACTIFS } from "../lib/diagnosticsArchives";
-import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : bouton « Réessayer » en BoutonEquerre. / EN: "Retry" button as BoutonEquerre.
+import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
 import RangeeBoutonsEgaux from "./RangeeBoutonsEgaux";
 // FR : Grille visuelle facon jeu pour choisir la sous-classe (element) et
 // ses aspects/fragments/super/melee/grenade/competence de classe.
@@ -82,7 +85,7 @@ interface Props {
 const DENSITES_ELEMENT = [
   { gap: "0.3rem", padding: "0.75rem 0.4rem", fontSize: undefined, icone: 20 },
   { gap: "0.25rem", padding: "0.7rem 0.3rem", fontSize: "0.82rem", icone: 18 },
-  { gap: "0.2rem", padding: "0.65rem 0.2rem", fontSize: "0.74rem", icone: 16 },
+  { gap: "0.2rem", padding: "0.65rem 0.2rem", fontSize: "0.75rem", icone: 16 },
 ] as const;
 
 export default function GrilleDoctrine({ membership, db, classeActuelle, subclass, onChangerSubclass, onChangerClasse }: Props) {
@@ -242,7 +245,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
     <BlocRepliable id="doctrine" {...useBlocRepliable("doctrine")}>
       {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - le <details>/cadre pilier-carte est remplacé par le composant BlocRepliable du pack v14 (encart à équerres, 4 états, un seul bloc actif ; design : ENCARTS-BLOCS.md fait foi) ; ouvert par défaut comme avant ; le statut de chargement passe DU titre au corps, EN PREMIÈRE LIGNE.
       EN: old <details> card replaced by the v14 pack BlocRepliable; loading status moved from the title row to the top of the body. */}
-      <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#b7b3a8" }}>
+      <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
         {sousClasses ? `✅ ${sousClasses.length} sous-classe(s)` : "◯ non chargée"}
       </p>
 
@@ -255,8 +258,8 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
       EN: ⚠️ ADDED - class picker, moved as-is from the removed
       SelecteurPersonnage.tsx, following the user's request to merge the
       two blocks into one. */}
-      <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.5rem" }}>
-        La classe ne modifie aucun score (voir NOTICE.md) — elle sert uniquement à filtrer les
+      <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
+        La classe ne modifie aucun score — elle sert uniquement à filtrer les   {/* ⚠️ CHANGÉ (12/12/2026, A2) : « (voir NOTICE.md) » retiré */}
         aspects/fragments/super proposés ci-dessous.
       </p>
       {!classeActuelle && (
@@ -273,7 +276,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
               type="button"
               role="radio"
               aria-checked={selectionnee}
-              className={`carte-classe${selectionnee ? " selectionnee" : ""}`}
+              className={`carte-classe fa-encart fa-carte${selectionnee ? " selectionnee" : ""}`}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : carte de choix en équerres (décision Ory) — mêmes attributs/rôle/onClick. / EN: choice card as charter brackets. */
               onClick={() => onChangerClasse(classe)}
             >
               <IconeClasse classe={classe} />
@@ -300,10 +303,10 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
       as it appears on options (green badge + glow), not a bare emoji:
       without the aura it didn't match the marker one is looking for in
       the grid. User request. */}
-      <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.5rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+      <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
         <span
           style={{
-            fontSize: "0.65rem",
+            fontSize: "0.75rem",
             background: "#7fd88f",
             color: "#0d0f14",
             borderRadius: "50%",
@@ -332,7 +335,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
       {/* FR : ⚠️ AJOUT (04/08/2026) - légende des icônes utilisées dans ce
       bloc, demande de l'utilisateur. Les tickets étaient employés sans
       explication. */}
-      <p style={{ fontSize: "0.72rem", color: "#7d7a70", margin: "0 0 0.5rem", display: "flex", alignItems: "center", gap: "0.3rem", flexWrap: "wrap" }}>
+      <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem", display: "flex", alignItems: "center", gap: "0.3rem", flexWrap: "wrap" }}>
         <IconeEmplacementFragment etat="occupe" taille={13} /> emplacement occupé ·
         <IconeEmplacementFragment etat="libre" taille={13} /> emplacement libre ·
         <IconeEmplacementFragment etat="surplus" taille={13} /> fragment en trop ·
@@ -358,28 +361,23 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
       })()}
 
       {diagFragments && (
-        <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.6rem" }}>
-          <summary style={{ cursor: "pointer" }}>
+        <details open style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginBottom: "0.6rem" }}>
+          <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
             <span>🔍 Diagnostic capacité en fragments (à copier à Claude)</span>
             <button
               onClick={() => setDiagFragments(null)}
-              style={{ marginLeft: "0.5rem", fontSize: "0.65rem" }}
+              style={{ marginLeft: "0.5rem", fontSize: "0.75rem" }}
             >
               fermer
             </button>
           </summary>
-          <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.68rem", background: "#0d0f14", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>
+          <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.75rem", background: "#0d0f14", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>
             {diagFragments}
           </pre>
         </details>
       )}
 
-      {(!membership || !db) && (
-        <p style={{ fontSize: "0.85rem", color: "#7d7a70" }}>
-          Nécessite d'être connecté (bloc Bungie.net) ET d'avoir chargé le Manifest (bloc
-          Recherche) avant de pouvoir lister vos sous-classes.
-        </p>
-      )}
+      {(!membership || !db) && <MessagePrerequis compteManquant={!membership} manifestManquant={!db} quoi="lister vos sous-classes" />}   {/* ⚠️ CHANGÉ (12/12/2026, A3.4) */}
 
       {/* FR : ⚠️ CHANGÉ (25/08/2026) - formulation corrigée après la fusion
       des blocs : ne référence plus "le bloc Personnage ci-dessus" (qui
@@ -405,9 +403,9 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
       {erreur && (
         <p style={{ color: "#e08080" }}>
           ⚠️ {erreur}{" "}
-          <button onClick={charger} disabled={enCours} style={{ marginLeft: "0.5rem" }}>
+          <BoutonEquerre onClick={charger} disabled={enCours} style={{ marginLeft: "0.5rem" }}>
             Réessayer
-          </button>
+          </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
         </p>
       )}
 
@@ -443,7 +441,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
       )}
 
       {sousClasses && sousClasses.length === 0 && (
-        <p style={{ fontSize: "0.85rem", color: "#7d7a70" }}>
+        <p style={{ fontSize: "0.85rem", color: "#9a968a" }}>
           Aucune sous-classe trouvée pour cette classe (avez-vous bien un personnage {classeActuelle} ?).
         </p>
       )}
@@ -466,7 +464,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
             diagnostic={modeDiagnostic}
             rendre={(sc, miseEnPage, niveau) => (
               <button
-                className={`carte-classe${subclass.element === sc.element ? " selectionnee" : ""}`}
+                className={`carte-classe fa-encart fa-carte${subclass.element === sc.element ? " selectionnee" : ""}`}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : sous-classe en équerres. / EN: subclass card as brackets. */
                 // FR : ⚠️ CHANGÉ (05/10/2026) - la ligne doit tenir sur UNE ligne (demande de l'utilisateur : « réduis l'espace entre
                 // l'icône de l'élément et le nom si besoin »). Écart icône-nom ramené de 0,5 rem à 0,3 rem, marges latérales de 0,5 à
                 // 0,4 rem, et la coche ✓ SORTIE de la ligne (en coin, `position: absolute`) : elle réservait ~19 px par bouton même
@@ -480,13 +478,13 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
                   padding: (DENSITES_ELEMENT[niveau] ?? DENSITES_ELEMENT[0]).padding,
                   position: "relative",
                   ...((DENSITES_ELEMENT[niveau] ?? DENSITES_ELEMENT[0]).fontSize ? { fontSize: (DENSITES_ELEMENT[niveau] ?? DENSITES_ELEMENT[0]).fontSize } : {}),
-                }}
+                 minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center"}}
                 onClick={() => choisirElement(sc)}
               >
                 {sc.icone && (
                   <img src={sc.icone} alt="" width={(DENSITES_ELEMENT[niveau] ?? DENSITES_ELEMENT[0]).icone} height={(DENSITES_ELEMENT[niveau] ?? DENSITES_ELEMENT[0]).icone} style={{ borderRadius: 3 }} />
                 )}
-                <span className="coche" style={{ position: "absolute", top: 3, right: 5, fontSize: "0.62rem", lineHeight: 1 }}>
+                <span className="coche" style={{ position: "absolute", top: 3, right: 5, fontSize: "0.75rem", lineHeight: 1 }}>
                   ✓
                 </span>
                 <span>{sc.element ? LIBELLES_ELEMENT[sc.element] : "Élément inconnu"}</span>
@@ -506,14 +504,14 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
           )}
 
           {diagTextesDoctrine && (
-            <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.75rem" }}>
-              <summary style={{ cursor: "pointer" }}>
+            <details open style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginBottom: "0.75rem" }}>
+              <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
                 <span>
                   🔍 Compétences de doctrine — {LIBELLES_ELEMENT[subclass.element!]} (à copier à Claude)
                 </span>
                 <button
                   onClick={() => setDiagTextesDoctrine(null)}
-                  style={{ marginLeft: "0.5rem", fontSize: "0.65rem" }}
+                  style={{ marginLeft: "0.5rem", fontSize: "0.75rem" }}
                 >
                   fermer
                 </button>
@@ -521,7 +519,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
               <pre
                 style={{
                   whiteSpace: "pre-wrap",
-                  fontSize: "0.68rem",
+                  fontSize: "0.75rem",
                   background: "#0d0f14",
                   border: "1px solid #2a2e38",
                   borderRadius: 6,
@@ -545,21 +543,21 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
           )}
 
           {diagIconesDoctrine && (
-            <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.75rem" }}>
-              <summary style={{ cursor: "pointer" }}>
+            <details open style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginBottom: "0.75rem" }}>
+              <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
                 <span>🔍 Icônes de doctrine — {LIBELLES_ELEMENT[subclass.element!]} (à copier à Claude)</span>
-                <button onClick={() => setDiagIconesDoctrine(null)} style={{ marginLeft: "0.5rem", fontSize: "0.65rem" }}>fermer</button>
+                <button onClick={() => setDiagIconesDoctrine(null)} style={{ marginLeft: "0.5rem", fontSize: "0.75rem" }}>fermer</button>
               </summary>
-              <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.68rem", background: "#0d0f14", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem", maxHeight: "400px", overflowY: "auto" }}>{diagIconesDoctrine}</pre>
+              <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.75rem", background: "#0d0f14", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem", maxHeight: "400px", overflowY: "auto" }}>{diagIconesDoctrine}</pre>
             </details>
           )}
 
           {!sousClasseActuelle && (
-            <p style={{ fontSize: "0.85rem", color: "#7d7a70" }}>Choisissez une sous-classe ci-dessus.</p>
+            <p style={{ fontSize: "0.85rem", color: "#9a968a" }}>Choisissez une sous-classe ci-dessus.</p>
           )}
 
           {sousClasseActuelle && !sousClasseActuelle.equipeEnJeu && (
-            <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>
+            <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>
               Cette sous-classe n'est pas celle actuellement équipée en jeu — le marqueur 🎮
               n'apparaîtra que sur la sous-classe équipée.
             </p>
@@ -581,7 +579,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
                 <div style={{ flex: 1, minWidth: "160px" }}>
                   <strong style={{ fontSize: "0.85rem" }}>
                     {groupe.categorie === "autre" ? groupe.nomReel : LIBELLES_CATEGORIE[groupe.categorie]}{" "}
-                    <span style={{ color: "#7d7a70", fontWeight: 400 }}>
+                    <span style={{ color: "#9a968a", fontWeight: 400 }}>
                       ({groupe.categorie === "aspect" || groupe.categorie === "fragment"
                         ? `${(subclass[groupe.categorie === "aspect" ? "aspectHashes" : "fragmentHashes"] ?? []).length}/${nbSlotsReels(groupe)}`
                         : "1"} sélectionné{nbSlotsReels(groupe) > 1 ? "s" : ""})
@@ -621,8 +619,8 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
                         <button
                           key={opt.hash}
                           title={opt.equipeEnJeu ? `${opt.description}\n\n🎮 Équipé en jeu en ce moment` : opt.description}
-                          className={`carte-classe${selectionne ? " selectionnee" : ""}`}
-                          style={{ flexDirection: "column", padding: "0.5rem 0.3rem", fontSize: "0.75rem", textAlign: "center", position: "relative" }}
+                          className={`carte-classe fa-encart fa-carte${selectionne ? " selectionnee" : ""}`}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : options en équerres. / EN: option cards as brackets. */
+                          style={{ flexDirection: "column", padding: "0.5rem 0.3rem", fontSize: "0.75rem", textAlign: "center", position: "relative" , minHeight: "1.5rem"}}
                           onClick={() => basculerOption(groupe.categorie, opt.hash, nbSlotsReels(groupe))}
                         >
                           {opt.equipeEnJeu && (
@@ -631,7 +629,7 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
                                 position: "absolute",
                                 top: 2,
                                 right: 2,
-                                fontSize: "0.65rem",
+                                fontSize: "0.75rem",
                                 background: "#7fd88f",
                                 color: "#0d0f14",
                                 borderRadius: "50%",
@@ -702,9 +700,9 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
                         {selectionnees.map((opt) => (
                           <p
                             key={opt.hash}
-                            style={{ fontSize: "0.7rem", color: "#b7b3a8", margin: "0 0 0.3rem", lineHeight: 1.5 }}
+                            style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", margin: "0 0 0.3rem", lineHeight: 1.5 }}
                           >
-                            <strong style={{ color: "#e8e6df" }}>{opt.nom}</strong>
+                            <strong style={{ color: "var(--fa-texte)" }}>{opt.nom}</strong>
                             {" — "}
                             {surlignerVerbesConnus(opt.description)}
                           </p>

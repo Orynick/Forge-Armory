@@ -16,7 +16,8 @@ import IconeLoadout, { CLES_ICONES_LOADOUT, libelleIconeLoadout } from "./icones
 export default function SelecteurIconeLoadout({ valeur, onChoisir }: { valeur: string; onChoisir: (icone: string) => void }) {
   return (
     <div style={{ display: "flex", gap: "0.25rem", flexWrap: "wrap", alignItems: "center" }}>
-      <span style={{ fontSize: "0.7rem", color: "#7d7a70" }}>Icône :</span>
+      <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Icône :</span>
+      {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cibles 24 px sur les trois séries de boutons de la palette « Icône : » (la série émojis avait déjà minHeight). / EN: 24 px targets on the three palette button series. */}
       {["", "🔥", "⚡", "🌑", "❄️", "🕸️", "🔮", "🏆", "⚔️", "🎯", "🛡️", "💀"].map((e) => (
         <button
           key={e || "aucune"}
@@ -25,10 +26,12 @@ export default function SelecteurIconeLoadout({ valeur, onChoisir }: { valeur: s
           style={{
             fontSize: "0.85rem",
             padding: "0 0.25rem",
-            border: valeur === e ? "1px solid #7aa2f7" : "1px solid #3a3f4b",
+            // ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : bordure « choisie » cyan #8ff3ff (avant #7aa2f7) + lueur sur la case choisie seulement. / EN: chosen border cyan #8ff3ff (was #7aa2f7) + glow on the chosen cell only.
+            border: valeur === e ? "1px solid #8ff3ff" : "1px solid #3a3f4b",
+            boxShadow: valeur === e ? "0 0 6px rgb(28 198 255 / .45)" : undefined,
             background: valeur === e ? "#1a2436" : "transparent",
             borderRadius: 4,
-          }}
+            minWidth: "1.5rem", minHeight: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
         >
           {e || "∅"}
         </button>
@@ -45,9 +48,12 @@ export default function SelecteurIconeLoadout({ valeur, onChoisir }: { valeur: s
           title={libelleIconeLoadout(k)}
           style={{
             padding: "0 0.25rem",
-            border: valeur === `icone:${k}` ? "1px solid #7aa2f7" : "1px solid #3a3f4b",
+            // ⚠️ CHANGÉ (18/12/2026, lot B, finitions). / EN: CHANGED (18/12/2026, lot B, finitions).
+            border: valeur === `icone:${k}` ? "1px solid #8ff3ff" : "1px solid #3a3f4b",
+            boxShadow: valeur === `icone:${k}` ? "0 0 6px rgb(28 198 255 / .45)" : undefined,
             background: valeur === `icone:${k}` ? "#1a2436" : "transparent",
             borderRadius: 4,
+            minWidth: "1.5rem", minHeight: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center",
           }}
         >
           <IconeLoadout cle={k} taille={14} />
@@ -60,9 +66,12 @@ export default function SelecteurIconeLoadout({ valeur, onChoisir }: { valeur: s
           title={`Anti-${t}`}
           style={{
             padding: "0 0.25rem",
-            border: valeur === `champion:${t}` ? "1px solid #7aa2f7" : "1px solid #3a3f4b",
+            // ⚠️ CHANGÉ (18/12/2026, lot B, finitions). / EN: CHANGED (18/12/2026, lot B, finitions).
+            border: valeur === `champion:${t}` ? "1px solid #8ff3ff" : "1px solid #3a3f4b",
+            boxShadow: valeur === `champion:${t}` ? "0 0 6px rgb(28 198 255 / .45)" : undefined,
             background: valeur === `champion:${t}` ? "#1a2436" : "transparent",
             borderRadius: 4,
+            minWidth: "1.5rem", minHeight: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center",
           }}
         >
           <IconeAntiChampion type={t} taille={14} />

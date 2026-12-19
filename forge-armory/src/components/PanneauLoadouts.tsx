@@ -26,10 +26,16 @@ import { telechargerFichierTexte } from "../lib/telechargement";
 import { construireFiche } from "../lib/loadouts/fiche";
 import { obtenirIconeElementDoctrine, obtenirIconePerkDoctrine, obtenirNomPerkDoctrine } from "../lib/manifest/doctrine";
 import BarreRechercheLoadouts from "./BarreRechercheLoadouts";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import BadgeSimule from "./BadgeSimule";   // ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) : badge « simulé » d'un loadout issu d'une simulation
 import ZoneEnregistrement from "./ZoneEnregistrement";
 import BoutonAction from "./BoutonAction";
 import { BoutonTiroir } from "./SelecteurVues";   // ⚠️ AJOUT (pack v19) : onglet vertical du tiroir en bouton charte (`selecteur.tiroir-loadouts`)   // ⚠️ AJOUT : boutons charte réutilisés — « Fermer » (✕ du tiroir), « Modifier » (carte), icône « Appliquer en jeu » (carte)
+// ⚠️ CHANGÉ (15/12/2026, lot B, B1.1, revue #91) : commentaire remis sur sa ligne d'origine (il était collé sur l'import useConfirmation). / EN: comment restored to its original line.
+import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : messages d'erreur en codes FA-. / EN: error messages as FA- codes.
+import { interpreterErreur, type ContexteErreur, type ErreurInterpretee } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : catalogue FA-. / EN: FA- catalogue.
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : relecture partagée après un équipement de loadout réussi. / EN: shared re-read after a successful loadout equip.
 import { urlVisuel } from "../lib/visuelsForge";
 // FR : ⚠️ AJOUT (01/12/2026, pack v20) puis CHANGÉ (01/12/2026, demande utilisateur + capture) - boutons-ICÔNES des CARTES
 // de load-out (décision : « icône seule », pas de plaque) : `icones.charger` / `icones.voir` / `icones.modifier` /
@@ -40,12 +46,15 @@ import { urlVisuel } from "../lib/visuelsForge";
 // EN: icon-only buttons on loadout cards (user decision: icon only), ALL at 30 px.
 const TAILLE_ICONE_CARTE = 30;
 const styleIconeCarte = { display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: "pointer", lineHeight: 0, borderRadius: 6, opacity: 1 } as const;
-function BoutonIconeCarte({ icone, label, title, onClick, disabled, donnees = {} }: { icone: string; label: string; title?: string; onClick: () => void; disabled?: boolean; donnees?: Record<string, string> }) {
+// ⚠️ CHANGÉ (15/12/2026, lot B, B1.2, option A) : chaque bouton de carte affiche SON NOM sous l'icône de 30 px (le même texte que `label`, sans les « ... »), en petit gris secondaire de la charte. / EN: each card button shows its NAME under the 30 px icon (same text as `label` without "..."), small secondary grey.
+function BoutonIconeCarte({ icone, label, title, onClick, disabled, donnees = {}, nomCouleur }: { icone: string; label: string; title?: string; onClick: () => void; disabled?: boolean; donnees?: Record<string, string>; nomCouleur?: string }) {
   const attributs: Record<string, string> = {};
   for (const [k, v] of Object.entries(donnees)) attributs[`data-${k}`] = v;
+  const nom = label.replace(/[.…\s]*\.\.\.$/, "").replace(/…$/, "").trim();
   return (
-    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={title ?? label} {...attributs} style={{ ...styleIconeCarte, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.45 : 1 }}>
+    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={title ?? label} {...attributs} style={{ ...styleIconeCarte, flexDirection: "column", gap: "2px", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.45 : 1 , minHeight: "1.5rem"}}>
       <img src={urlVisuel(icone)} alt="" width={TAILLE_ICONE_CARTE} height={TAILLE_ICONE_CARTE} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
+      <span style={{ fontSize: "var(--fa-t-petit)", color: nomCouleur ?? "var(--fa-texte-2)", lineHeight: 1, whiteSpace: "nowrap" }}>{nom}</span>   {/* ⚠️ AJOUT (17/12/2026, revue #106 2ᵉ passage) : libellé sur UNE ligne. / EN: label on one line. */}
     </button>
   );
 }
@@ -103,7 +112,29 @@ interface Props {
 
 /** FR : première lettre en majuscule. Les éléments sont stockés en minuscules ("abyssal") mais s'affichent capitalisés. / EN: capitalises the first letter. */
 export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, membership, personnages = [], db = null, auteur = null, build, buildAvecSimulation, mode = "tiroir", onApresCharger }: Props) {
+  const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3/B3.4) : inventaire partagé. / EN: shared inventory.
   const [ouvert, setOuvert] = useState(false);
+  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - le tiroir se ferme par Échap SEULEMENT si aucune fenêtre modale (`[aria-modal="true"]`) n'est ouverte par-dessus (sinon c'est la fenêtre du dessus qui se ferme, via useDialogueClavier) ; à la fermeture par Échap, le focus revient au bouton d'onglet du tiroir. Pas de piège de focus : le tiroir n'est pas modal. / EN: the drawer closes on Escape ONLY when no modal window is on top; on Escape-close, focus returns to the drawer's tab button. No focus trap (the drawer is not modal).
+  const refFermeParEchap = useRef(false);
+  useEffect(() => {
+    if (mode !== "tiroir" || !ouvert) return;
+    const surTouche = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      e.preventDefault();
+      refFermeParEchap.current = true;
+      setOuvert(false);
+    };
+    document.addEventListener("keydown", surTouche);
+    return () => document.removeEventListener("keydown", surTouche);
+  }, [mode, ouvert]);
+  useEffect(() => {
+    if (mode === "tiroir" && !ouvert && refFermeParEchap.current) {
+      refFermeParEchap.current = false;
+      document.querySelector<HTMLButtonElement>('button[aria-label^="Loadouts"]')?.focus();
+    }
+  }, [mode, ouvert]);
 
   /**
    * FR : ⚠️ AJOUT (24/08/2026) - remplace les stats FIGÉES d'un loadout par
@@ -175,6 +206,8 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
   }
 
   const [message, setMessage] = useState<string | null>(null);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : code FA- du message d'erreur (rendu par <MessageDefaut>). / EN: FA- code of the error message (rendered by <MessageDefaut>).
+  const [defautMessage, setDefautMessage] = useState<ErreurInterpretee | null>(null);
 
   useEffect(() => {
     setLoadouts(listerLoadouts());
@@ -224,12 +257,16 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
     if (index >= 0) rafraichir(placerLoadout(id, index), `« ${loadouts.find((x) => x.id === id)?.nom ?? "Loadout"} » déplacé.`);
   }
 
-  function rafraichir(resultat: { ok: boolean; erreur?: string }, messageSucces: string) {
+  function rafraichir(resultat: { ok: boolean; erreur?: string }, messageSucces: string, contexte: ContexteErreur = "equiper") {
     if (resultat.ok) {
       setLoadouts(listerLoadouts());
       setMessage(messageSucces);
+      setDefautMessage(null);
     } else {
+      // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : message d'erreur → code FA- (catalogue) + <MessageDefaut>. / EN: error message → FA- code + <MessageDefaut>.
+      const d = interpreterErreur(new Error(resultat.erreur ?? "échec"), contexte);
       setMessage(`⚠️ ${resultat.erreur}`);
+      setDefautMessage(d);
     }
   }
 
@@ -260,7 +297,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
   // cette classe -> équipé directement ; sinon (build sans classe, plusieurs personnages de la
   // classe, ou aucun) une fenêtre explique la situation et invite à choisir.
   // EN: ⚠️ CHANGED - the CHARACTER is now determined by the build's saved CLASS, not a global menu.
-  function gererEquiper(l: Loadout) {
+  async function gererEquiper(l: Loadout) {   // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : async (await confirmer)
     if (!membership) return;
     if (personnages.length === 0) {
       setMessage("⚠️ Personnages non chargés : connectez-vous et chargez l'inventaire d'abord.");
@@ -278,14 +315,25 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       setMessage("⚠️ Ce loadout ne contient aucun objet équipable.");
       return;
     }
-    if (
-      !window.confirm(
-        `Équiper "${l.nom}" en jeu sur votre ${personnage.classe} (lumière ${personnage.lumiere}) — ${pieces.length} pièce(s) ?\n\nCette action est RÉELLE et immédiate sur votre personnage.`
-      )
-    ) return;
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison (variante « enjeu »), texte d'origine mot pour mot en <p>. / EN: window.confirm → in-app confirmation (enjeu), original text as paragraphs.
+    const confirme = await confirmer({
+      titre: `Équiper « ${l.nom} »`,
+      message: (
+        <>
+          <p>Équiper "{l.nom}" en jeu sur votre {personnage.classe} (lumière {personnage.lumiere}) — {pieces.length} pièce(s) ?</p>
+          <p>Cette action est RÉELLE et immédiate sur votre personnage.</p>
+          <p style={{ color: "#fff3c4" }}>Ceci modifie votre personnage dans Destiny 2.</p>
+        </>
+      ),
+      libelleConfirmer: "Équiper en jeu",
+      variante: "enjeu",
+      visuelConfirmer: "actions.equiper-en-jeu",
+    });
+    if (!confirme) return;
 
     setEquipementEnCours(l.id);
     setMessage(null);
+    setDefautMessage(null);   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : reset avec le message. / EN: reset with the message.
     try {
       // FR : même mécanisme que "Mon Build" : seconde passe sur les conflits
       // d'unicité d'exotique, et mention explicite que la doctrine ne suit pas.
@@ -299,6 +347,17 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       // signalés (l'appli doit toujours dire ce qu'elle a fait en plus).
       // EN: ⚠️ CHANGED - replacements on other characters are reported.
       const noteRemplacements = resultat.notes.length > 0 ? ` À noter : ${resultat.notes.join(" ; ")}.` : "";
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B3.4, revue #93) : dès qu’au moins UNE pièce a été équipée (succès partiel compris), l’inventaire a changé en jeu → UNE relecture de l’inventaire partagé ; rien si aucune. / EN: as soon as at least ONE piece was equipped (partial success included), the in-game inventory changed → ONE re-read of the shared inventory; nothing if none.
+      if (resultat.reussies > 0) partage?.marquerPerime();
+      // FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : succès partiel → FA-JEU-01 ({N}/{M}) ; échec total → FA-JEU-03 (1er refus Bungie). / EN: partial success → FA-JEU-01; total failure → FA-JEU-03.
+      if (resultat.echecs.length > 0) {
+        if (resultat.reussies > 0) {
+          const total = resultat.reussies + resultat.echecs.length;
+          setDefautMessage({ code: "FA-JEU-01", detail: resultat.echecs.map((e) => `${e.nom} — ${e.message}`).join(" ; "), valeurs: { N: String(resultat.reussies), M: String(total) } });
+        } else {
+          setDefautMessage(interpreterErreur(new Error(resultat.echecs[0]?.message ?? "échec"), "equiper"));
+        }
+      } else setDefautMessage(null);
       setMessage(
         (resultat.echecs.length === 0
           ? `✅ ${resultat.reussies} pièce(s) équipée(s) sur votre ${personnage.classe}.`
@@ -314,6 +373,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       // Erreur globale (token, réseau, etc.) : ne pas laisser le bouton
       // bloqué indéfiniment si l'appel échoue avant le résultat par pièce.
       setMessage(`⚠️ Équipement impossible : ${(e as Error).message}`);
+      setDefautMessage(interpreterErreur(e, "equiper"));   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : code FA-. / EN: FA- code.
     } finally {
       setEquipementEnCours(null);
     }
@@ -355,7 +415,9 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
     if (!fichier) return;
     const texte = await fichier.text();
     const resultat = importerLoadouts(texte);
-    rafraichir(resultat, `${resultat.nombre} loadout(s) importé(s).`);
+    // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : fichier invalide → FA-STO-03. / EN: invalid file → FA-STO-03.
+    if (!resultat.ok) { setMessage(`⚠️ ${resultat.erreur}`); setDefautMessage({ code: "FA-STO-03", detail: resultat.erreur ?? "" }); }
+    else rafraichir(resultat, `${resultat.nombre} loadout(s) importé(s).`);
     evenement.target.value = "";
   }
 
@@ -377,8 +439,26 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
 
   const enPage = mode === "page";
   return (
+    <>
+      {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B9.4, décision d'Ory du 15/12/2026) - tiroir OUVERT :
+      fond assombri derrière lui, un clic sur ce fond ferme le tiroir (Échap le ferme déjà, A8).
+      Superposition : z-index 850 = JUSTE SOUS le tiroir (900), AU-DESSUS de la barre du bas de B8
+      (800) ; les fenêtres (Modale, 1100) restent au-dessus de tout. Tiroir fermé : aucun fond.
+      EN: ⚠️ ADDED - drawer OPEN: dimmed backdrop behind it, clicking it closes the drawer
+      (Escape already closes it, A8). Stacking: z-index 850 = just below the drawer (900), above the
+      B8 bottom bar (800); windows (Modal, 1100) stay on top. Drawer closed: no backdrop. */}
+      {mode === "tiroir" && ouvert && (
+        <div
+          data-fond-tiroir=""
+          aria-hidden="true"
+          onClick={() => setOuvert(false)}
+          style={{ position: "fixed", inset: 0, zIndex: 850, background: "rgba(13, 15, 20, 0.6)" }}
+        />
+      )}
     <div
       data-loadouts-page={enPage ? "" : undefined}
+      // ⚠️ CHANGÉ (17/12/2026, revue PR #106) : l'attribut data-tiroir-loadouts ne sert PLUS à aucune règle CSS (la règle « séparateur masqué sous 377 px » est supprimée avec le séparateur des cartes) ; il est GARDÉ comme repère de mode tiroir pour les tests UI (repli.py : zIndex 900 + fermeture ; loadouts.py). / EN: no longer a CSS hook, kept as a drawer-mode marker for UI tests.
+      data-tiroir-loadouts={!enPage ? "" : undefined}
       style={
         enPage
           ? // FR : onglet « Load-out » : dans le flux de la page, sur toute la largeur, sans fond opaque ni volet fixe.
@@ -399,9 +479,12 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       }
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.6rem" }}>
-        <strong style={{ fontSize: enPage ? "1rem" : "0.9rem" }}>
-          🗂️ Loadouts{enPage ? ` (${loadouts.length})` : ""}
-        </strong>
+        {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.4) : en mode tiroir (déplié), l'en-tête montre la même plaque charte que l'onglet replié (`selecteur.loadouts.repos`, version horizontale) au lieu du texte « 🗂️ Loadouts » ; en mode page (onglet Load-outs), le titre texte reste identique. L'image n'est pas un bouton. / EN: in drawer mode (open), the header shows the same charter plaque as the collapsed tab; in page mode the text title is unchanged. The image is not a button. */}
+        {enPage ? (
+          <strong style={{ fontSize: "1rem" }}>🗂️ Loadouts ({loadouts.length})</strong>
+        ) : (
+          <img src={urlVisuel("selecteur.loadouts.repos")} alt="Loadouts" draggable={false} style={{ display: "block", height: "2.5rem", width: "auto", maxWidth: "100%" }} />
+        )}
         {!enPage && (
           // FR : ⚠️ CHANGÉ - la croix du tiroir devient le bouton charte « Fermer » (`actions.fermer`).
           // EN: the drawer's cross becomes the charter "Close" button.
@@ -414,7 +497,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
         onExporterJson={loadouts.length > 0 ? () => setExportEn(loadouts[0]) : undefined}
       />
 
-      <p style={{ fontSize: "0.7rem", color: "#7d7a70", margin: "0 0 0.6rem" }}>
+      <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.6rem" }}>
         Enregistrés dans ce navigateur uniquement (pas sur votre compte Bungie) : ils ne suivent pas
         d'un PC à l'autre. Utilisez l'export pour en garder une copie.
       </p>
@@ -438,14 +521,18 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       est déterminé par la classe du build, ou choisi dans une fenêtre si besoin.
       EN: ⚠️ REMOVED - the global "Equip on:" menu. */}
 
-      {message && (
-        <p style={{ fontSize: "0.72rem", color: message.startsWith("⚠️") ? "#e08080" : "#7fd88f", margin: "0 0 0.6rem" }}>
+      {message && defautMessage && message.startsWith("⚠️") && (
+        // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : message d'erreur → <MessageDefaut>. / EN: error message → <MessageDefaut>.
+        <div style={{ margin: "0 0 0.6rem" }}><MessageDefaut code={defautMessage.code} detail={defautMessage.detail} valeurs={defautMessage.valeurs} /></div>
+      )}
+      {message && !(defautMessage && message.startsWith("⚠️")) && (
+        <p style={{ fontSize: "0.75rem", color: message.startsWith("⚠️") ? "#e08080" : "#7fd88f", margin: "0 0 0.6rem" }}>
           {message}
         </p>
       )}
 
       {loadouts.length === 0 && (
-        <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>
+        <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>
           {!enPage && build
             ? "Aucun loadout enregistré pour l'instant. Donnez un nom au build en cours dans la zone ci-dessus, puis cliquez sur « + Enregistrer »."
             : "Aucun loadout enregistré pour l'instant. Dans le Build Analyzer, composez un build puis utilisez « 💾 Enregistrer le build… » (bloc « Sauvegarde et partage du Build »)."}
@@ -455,7 +542,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       {/* FR : ⚠️ AJOUT (07/10/2026, v0.3.7) - barre de recherche et filtres, onglet « Load-outs » seulement, et seulement s'il y a des loadouts. / EN: ⚠️ ADDED - search bar, Load-outs tab only. */}
       {enPage && loadouts.length > 0 && (
         // FR : ⚠️ AJOUT (07/10/2026, v0.3.12) - LÉGENDE en tête du bloc (décision du 05/10/2026) : la case « stocké en jeu » est un simple mémo, rien n'est vérifié ni enregistré dans le jeu ; et comment réordonner. / EN: ⚠️ ADDED - legend: the "stored in game" box is only a manual memo.
-        <div style={{ fontSize: "0.7rem", color: "#9a9788", margin: "0 0 0.55rem" }}>
+        <div style={{ fontSize: "0.75rem", color: "#9a9788", margin: "0 0 0.55rem" }}>
           <p data-legende-stockage="" style={{ margin: "0 0 0.15rem" }}>
             🎮 La case « stocké en jeu » est un <strong>mémo à cocher à la main</strong> : l'appli ne vérifie ni n'enregistre rien dans le jeu.
           </p>
@@ -471,9 +558,9 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
         <p data-aucun-resultat="" style={{ fontSize: "0.78rem", color: "#c9b27a", margin: "0.4rem 0" }}>
           Aucun loadout ne correspond à ces critères ({loadouts.length} au total).{" "}
           {criteresActifs(criteres) && (
-            <button type="button" onClick={() => setCriteres(CRITERES_VIDES)} style={{ fontSize: "0.72rem" }}>
+            <BoutonEquerre taille="compacte" type="button" onClick={() => setCriteres(CRITERES_VIDES)}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-loadouts, règle 2) : bouton texte → BoutonEquerre compacte (attributs conservés, style géré par la charte). / EN: text button → compact BoutonEquerre. */}
               ✕ Réinitialiser
-            </button>
+            </BoutonEquerre>
           )}
         </p>
       )}
@@ -546,7 +633,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                     disabled={!modifiable || rang <= 0}
                     aria-label={`Déplacer « ${l.nom} » vers le début`}
                     title={!modifiable ? raison : rang <= 0 ? "Déjà en première position" : "Déplacer vers le début"}
-                    style={{ fontSize: "0.7rem", padding: "0 0.4rem" }}
+                    style={{ fontSize: "0.75rem", padding: "0 0.4rem", minWidth: "1.5rem", minHeight: "1.5rem" }}   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */
                   >
                     ◀
                   </button>
@@ -557,13 +644,13 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                     disabled={!modifiable || rang < 0 || rang >= loadouts.length - 1}
                     aria-label={`Déplacer « ${l.nom} » vers la fin`}
                     title={!modifiable ? raison : rang >= loadouts.length - 1 ? "Déjà en dernière position" : "Déplacer vers la fin"}
-                    style={{ fontSize: "0.7rem", padding: "0 0.4rem" }}
+                    style={{ fontSize: "0.75rem", padding: "0 0.4rem", minWidth: "1.5rem", minHeight: "1.5rem" }}   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */
                   >
                     ▶
                   </button>
                   <span style={{ flex: 1 }} />
-                  <label style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.7rem", color: "#b7b3a8", cursor: "pointer" }}>
-                    <input
+                  <label style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.75rem", color: "var(--fa-texte-2)", cursor: "pointer" }}>
+                    <input style={{ }}
                       type="checkbox"
                       data-stocke=""
                       checked={l.stockeEnJeu === true}
@@ -661,8 +748,8 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                   />
                 ) : (
                   <span
-                    title={`Super : ${nom ?? "inconnu"} — pas d'icône dans le Manifest pour cette définition`}
-                    style={{ fontSize: "0.8rem", color: "#7d7a70", cursor: "help", flexShrink: 0 }}
+                    title={`Super : ${nom ?? "inconnu"} — pas d'icône dans les données du jeu pour cette définition`}
+                    style={{ fontSize: "0.8rem", color: "#9a968a", cursor: "help", flexShrink: 0 }}
                   >
                     ★
                   </span>
@@ -679,7 +766,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                   )}
                 </span>
               )}
-              <span style={{ fontSize: "0.68rem", color: "#7d7a70", marginLeft: "auto", flexShrink: 0 }}>
+              <span style={{ fontSize: "0.75rem", color: "#9a968a", marginLeft: "auto", flexShrink: 0 }}>
                 {new Date(l.enregistreLe).toLocaleString("fr-FR", {
                   day: "2-digit",
                   month: "2-digit",
@@ -697,15 +784,15 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
             </div>
             {/* FR : ⚠️ AJOUT (06/10/2026) - auteur du build, s'il est connu (les builds enregistrés avant l'ajout n'en ont pas : rien ne s'affiche). / EN: ⚠️ ADDED - the build's author, when known. */}
             {l.auteur && (
-              <div style={{ fontSize: "0.68rem", color: "#7d7a70", marginBottom: "0.3rem" }} title="Auteur du build (pseudo Bungie au moment de l'enregistrement)" data-auteur="">
+              <div style={{ fontSize: "0.75rem", color: "#9a968a", marginBottom: "0.3rem" }} title="Auteur du build (pseudo Bungie au moment de l'enregistrement)" data-auteur="">
                 par {l.auteur}
               </div>
             )}
             {l.description && (
               <div
                 style={{
-                  fontSize: "0.7rem",
-                  color: "#b7b3a8",
+                  fontSize: "0.75rem",
+                  color: "var(--fa-texte-2)",
                   marginBottom: "0.35rem",
                   fontStyle: "italic",
                   // FR : ⚠️ AJOUT - préserve les retours à la ligne saisis dans
@@ -724,11 +811,11 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
             signale, on n'empêche pas. */}
             {manquantes.length > 0 && (
               <div
-                style={{ fontSize: "0.7rem", color: "#e08080", marginBottom: "0.35rem" }}
+                style={{ fontSize: "0.75rem", color: "#e08080", marginBottom: "0.35rem" }}
                 title={manquantes.map((m) => `${m.nom} (${m.slot})`).join("\n")}
               >
                 ⚠️ {manquantes.length} objet(s) introuvable(s) sur le compte
-                <div style={{ color: "#b7b3a8", fontSize: "0.68rem" }}>
+                <div style={{ color: "var(--fa-texte-2)", fontSize: "0.75rem" }}>
                   {manquantes.map((m) => m.nom).join(", ")}
                 </div>
                 {/* FR : ⚠️ CHANGÉ (24/08/2026) - remplace l'instruction
@@ -741,7 +828,8 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                 EN: ⚠️ CHANGED - replaces the manual instruction with REAL
                 automatic repair, following the user's valid point that
                 "just re-save manually" isn't a lasting fix. */}
-                <button
+                <BoutonEquerre
+                  taille="compacte"   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-loadouts, règle 2) : bouton texte → BoutonEquerre compacte. / EN: text button → compact BoutonEquerre. */
                   onClick={() => {
                     if (!objetsPossedes) return;
                     const resultat = repererEtSauvegarder(l.id, objetsPossedes);
@@ -754,16 +842,36 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
                       .filter(Boolean)
                       .join("\n");
                     rafraichir(resultat, message || "Rien à réparer.");
-                    if (message) window.alert(message);
+                    // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : plus de window.alert — le message est déjà passé à rafraichir(...). / EN: no more window.alert.
                   }}
-                  style={{ fontSize: "0.65rem", marginTop: "0.15rem" }}
+                  style={{ marginTop: "0.15rem" }}   /* placement gardé ; taille gérée par la charte. / EN: layout kept. */
                 >
                   🔧 Réparer automatiquement
-                </button>
+                </BoutonEquerre>
               </div>
             )}
 
-            <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap" }}>
+            {/* ⚠️ CHANGÉ (17/12/2026, revue PR #106, 2ᵉ passage, décision d'Ory du 17/12) : rangée d'actions en GRILLE 3 colonnes (3 + 3 en lignes) — ligne 1 : « Équiper en jeu », Charger, Voir ; ligne 2 : Modifier, Exporter, Supprimer (sans connexion, les 5 boutons remplissent la grille dans le même ordre : Charger, Voir, Modifier / Exporter, Supprimer). Plus de séparateur ; libellés en nowrap. La carte ne s'élargit pas (minmax(0, 1fr)). / EN: 3-column grid, 3+3 rows, equip first, no separator, nowrap labels. */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", columnGap: "0.3rem", rowGap: "0.4rem", justifyItems: "center", alignItems: "start" }}>
+              {membership && (
+                // FR : « Équiper en jeu » sur la carte : icône charte (`icones.appliquer-en-jeu`) + libellé doré sous l'icône. Bouton, onClick et attributs INCHANGÉS (décision d'Ory 17/12 : seule sa position change — premier). / EN: equip button unchanged, moved first.
+                <button
+                  type="button"
+                  onClick={() => gererEquiper(l)}
+                  disabled={equipementEnCours !== null}
+                  data-appliquer-en-jeu={l.id}
+                  aria-label={equipementEnCours === l.id ? "Équipement..." : "Équiper en jeu"}
+                  title={
+                    l.classeFigee
+                      ? `Équiper ce loadout en jeu sur votre ${l.classeFigee.charAt(0).toUpperCase()}${l.classeFigee.slice(1)} (action réelle)`
+                      : "Équiper ce loadout en jeu : vous choisirez le personnage (action réelle)"
+                  }
+                  style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "2px", padding: 0, border: 0, background: "transparent", cursor: equipementEnCours !== null ? "default" : "pointer", lineHeight: 0, borderRadius: 6, opacity: equipementEnCours !== null ? 0.45 : 1 , minHeight: "1.5rem"}}
+                >
+                  <img src={urlVisuel("icones.appliquer-en-jeu")} alt="" width={TAILLE_ICONE_CARTE} height={TAILLE_ICONE_CARTE} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
+                  <span style={{ fontSize: "var(--fa-t-petit)", color: "#e8c547", lineHeight: 1, whiteSpace: "nowrap" }}>Équiper en jeu</span>
+                </button>
+              )}
               {/* FR : ⚠️ CORRIGÉ (24/08/2026) - un loadout FIGE les `GearPiece`
               avec leurs stats telles que calculées au moment de la sauvegarde.
               Après la correction du masterwork, recharger un ancien loadout
@@ -793,28 +901,6 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
               EN: ⚠️ ADDED - read-only full build sheet, right after "Load". */}
               {/* ⚠️ CHANGÉ (01/12/2026, pack v20) : « Voir » en icône charte seule (`icones.voir`). */}
               <BoutonIconeCarte icone="icones.voir" label="Voir" title="Voir tout le contenu de ce build en une fois" onClick={() => setFicheOuverte(l)} />
-              {membership && (
-                // FR : ⚠️ CHANGÉ - « Équiper en jeu » sur la carte devient l'ICÔNE charte seule
-                // (`icones.appliquer-en-jeu`, même repère que les cartes d'inventaire, la rangée
-                // de cartes restant compacte) ; le libellé accessible est conservé.
-                // EN: the card's "Equip in game" becomes the charter icon alone; accessible label kept.
-                <button
-                  type="button"
-                  onClick={() => gererEquiper(l)}
-                  disabled={equipementEnCours !== null}
-                  data-appliquer-en-jeu={l.id}
-                  aria-label={equipementEnCours === l.id ? "Équipement..." : "Équiper en jeu"}
-                  title={
-                    l.classeFigee
-                      ? `Équiper ce loadout en jeu sur votre ${l.classeFigee.charAt(0).toUpperCase()}${l.classeFigee.slice(1)} (action réelle)`
-                      : "Équiper ce loadout en jeu : vous choisirez le personnage (action réelle)"
-                  }
-                  style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0, background: "transparent", cursor: equipementEnCours !== null ? "default" : "pointer", lineHeight: 0, borderRadius: 6, opacity: equipementEnCours !== null ? 0.45 : 1 }}
-                >
-                  {/* ⚠️ CHANGÉ (01/12/2026) : 30 px comme toutes les icônes de la carte (TAILLE_ICONE_CARTE). */}
-                  <img src={urlVisuel("icones.appliquer-en-jeu")} alt="" width={TAILLE_ICONE_CARTE} height={TAILLE_ICONE_CARTE} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
-                </button>
-              )}
               {/* FR : ⚠️ CHANGÉ (01/10/2026, v0.3.0) - « Icône », « Décrire » et « Renommer » sont
               REGROUPÉS sous un seul bouton qui ouvre une fenêtre (nom, description et icône), demande
               de l'utilisateur. Libellé COURT (« Modifier... » et non « Modifier description... »), par
@@ -835,27 +921,26 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
               <BoutonIconeCarte icone="icones.modifier" label="Modifier..." title="Modifier le nom, la description et l'icône de ce build" onClick={() => setModif(l)} donnees={{ "modifier-loadout": l.id }} />
               {/* ⚠️ CHANGÉ (01/12/2026, pack v20) : « Supprimer » en icône charte seule (`icones.supprimer`). */}
               <BoutonIconeCarte
-                icone="icones.supprimer"
-                label="Supprimer"
-                title={`Supprimer le loadout « ${l.nom} » (définitif)`}
-                onClick={() => {
-                  if (window.confirm(`Supprimer le loadout "${l.nom}" ? Cette action est définitive.`)) {
-                    rafraichir(supprimerLoadout(l.id), "Supprimé.");
-                  }
-                }}
-              />
-              {/* FR : ⚠️ AJOUT (26/09/2026, v0.2.2) puis ⚠️ CHANGÉ (01/10/2026, v0.3.0) - exporter UN
-              build pour l'échanger entre amis. Le bouton devient « Exporter... » et ouvre une fenêtre
-              pour choisir la façon : copie texte, image JPEG ou PNG, PDF ou fichier JSON, SANS avoir à
-              ouvrir « Voir » (demande de l'utilisateur).
-              EN: ⚠️ CHANGED - the button becomes "Export..." and opens a window to pick the format,
-              without opening "View". */}
-              {/* ⚠️ CHANGÉ (01/12/2026, pack v20) : « Exporter... » en icône charte seule (`icones.exporter`). */}
-              <BoutonIconeCarte
                 icone="icones.exporter"
                 label="Exporter..."
                 title="Exporter ce build pour le partager : copie texte, image JPEG ou PNG, PDF ou fichier JSON"
                 onClick={() => setExportEn(l)}
+              />
+              <BoutonIconeCarte
+                icone="icones.supprimer"
+                label="Supprimer"
+                title={`Supprimer le loadout « ${l.nom} » (définitif)`}
+                onClick={async () => {
+                  // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison (visuel « actions.supprimer » livré). / EN: window.confirm → in-app confirmation.
+                  const ok = await confirmer({
+                    titre: `Supprimer « ${l.nom} »`,
+                    message: <p>Supprimer le loadout "{l.nom}" ? Cette action est définitive.</p>,
+                    libelleConfirmer: "Supprimer",
+                    variante: "standard",
+                    visuelConfirmer: "actions.supprimer",
+                  });
+                  if (ok) rafraichir(supprimerLoadout(l.id), "Supprimé.");
+                }}
               />
             </div>
           </div>
@@ -916,14 +1001,15 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
       )}
 
       <div style={{ borderTop: "1px solid #2a2e38", marginTop: "0.6rem", paddingTop: "0.6rem", display: "flex", gap: "0.3rem", flexWrap: "wrap" }}>
-        <button onClick={gererExporter} style={{ fontSize: "0.7rem" }} disabled={loadouts.length === 0}>
+        <BoutonEquerre taille="compacte" onClick={gererExporter} disabled={loadouts.length === 0}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-loadouts, règle 2) : bouton texte → BoutonEquerre compacte, `disabled` conservé. / EN: text button → compact BoutonEquerre, disabled kept. */}
           ⬇ Exporter tout
-        </button>
-        <label style={{ fontSize: "0.7rem", cursor: "pointer", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.15rem 0.5rem" }}>
+        </BoutonEquerre>
+        <label className="fa-eq fa-eq--compacte">   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-loadouts) : « Importer » en équerres compactes (même aspect que « Exporter tout ») ; <label> et <input type=file> inchangés, aucun changement de fonctionnement. / EN: compact bracket label; label+file input unchanged. */}
           ⬆ Importer
           <input type="file" accept="application/json,.json" onChange={gererImporter} style={{ display: "none" }} />
         </label>
       </div>
     </div>
+    </>
   );
 }

@@ -31,15 +31,15 @@ export default function VitrineSoloFlawless({ profil, db }: Props) {
     <>
       {/* FR : ⚠️ RETIRÉ (23/10/2026, audit) - les 3 blocs de diagnostic archivés (état brut, définition de triomphe, vérification des emblèmes) ont été supprimés : résolus, archivés dans `lib/diagnosticsArchives.ts`. / EN: ⚠️ REMOVED - the 3 archived diagnostic blocks are gone (resolved). */}
       {!profil && (
-        <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>
+        <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>
           Connectez-vous pour afficher vos donjons accomplis.
         </p>
       )}
 
       {profil != null && (
         <>
-          <p style={{ fontSize: "0.78rem", color: "#b7b3a8", margin: "0 0 0.6rem" }}>
-            <strong style={{ color: "#e8e6df" }}>
+          <p style={{ fontSize: "0.78rem", color: "var(--fa-texte-2)", margin: "0 0 0.6rem" }}>
+            <strong style={{ color: "var(--fa-texte)" }}>
               {accomplis.length}/{triomphes.length}
             </strong>{" "}
             donjon{accomplis.length > 1 ? "s" : ""} terminé{accomplis.length > 1 ? "s" : ""} en solo, sans
@@ -128,15 +128,15 @@ export default function VitrineSoloFlawless({ profil, db }: Props) {
                     >
                       <span
                         style={{
-                          fontSize: "0.7rem",
-                          color: t.accompli ? "#e8e6df" : "#b7b3a8",
+                          fontSize: "0.75rem",
+                          color: t.accompli ? "var(--fa-texte)" : "var(--fa-texte-2)",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
                           textOverflow: "ellipsis",
                         }}
                       >
                         {t.donjon}
-                        {t.emblemeSubstitution && <span style={{ color: "#7d7a70" }}> *</span>}
+                        {t.emblemeSubstitution && <span style={{ color: "#9a968a" }}> *</span>}
                       </span>
                     </div>
                   </div>

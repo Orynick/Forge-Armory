@@ -13,16 +13,13 @@ passages retirés ou condensés lors du nettoyage du 06/10/2026 dans
 `documentation/todo/ARCHIVE-TODO-2026-10-06.md`. Conception du scoring :
 section « Le scoring » de `NOTES-CONCEPTION.md`. Tests en cours :
 `A-TESTER-<version>.pdf` (le numéro de version de l'appli est dans le nom ;
-version courante : 0.7.0).
+version courante : 0.10.0).
 
 ---
 
-## 🧽 Nettoyage (audit du 16/10/2026) — ✅ v0.4.13 (17/10/2026)
+## 🧽 Nettoyage (audit du 16/10/2026) — reste
 
-- ✅ **Code mort supprimé** : `recupererCoffre`, `recupererInventairePersonnages`, `recupererMembershipsActuels` (api.ts) ; `renommerLoadout`, `modifierDescription`, `modifierIcone` (stockage.ts) ; `scoreBonusSets` + `calculerBonusSetsActifs` + `regrouperParSet` + `DEMO_SETS` (armorSets.ts).
-- ✅ **Exports inutiles retirés** (fonctions conservées) : `destinationsPossibles`, `formaterNomBungie`, `niveauCorrectifs`, `Correctif`, `NiveauCorrectifs`, `TriompheSoloFlawless`, `ClePilier`.
 - 🔵 **Découpages à l'étude** (doctrine.ts 3 052 lignes, SelecteurInventaire.tsx, ResumeBuild.tsx, search.ts, pillars.ts, PanneauLoadouts.tsx, verbes.ts ; données SVG : IconeLoadout.tsx, IconeTypeArme.tsx) — pas du code à réécrire.
-- 🔵 **Défaut préexistant signalé le 17/10/2026** : `npm run build` échoue sur la 0.4.12 d'origine (3 erreurs TypeScript dans `BadgeSaison.tsx` : `RETRAIT_BADGE_VIGNETTE`, `tailleBadgeVignette`, `partSymbole` absents de `lib/forge/tailleVignette`). À traiter en version corrective, avec l'accord de l'utilisateur.
 
 ## 🧭 Prochaines étapes — mises à jour le 12/10/2026
 
@@ -88,6 +85,92 @@ doctrine, scoring des 5 piliers, partage et exports).
 ---
 
 ## 🟡 Important
+
+### 0. Chantier ergonomie — après le lot B (0.10.0) : méthode, PR #111, lot C
+
+Lot A livré en 0.9.0 (15/12/2026), lot B livré en 0.10.0 (19/12/2026), détail au
+DEVLOG. Le lot C est sur le canevas « Forge Armory — audit ergonomique » (planche 6,
+Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de marche
+(décision d'Ory du 19/12/2026) :
+1. 🟡 **Fusionner la PR #77 « Méthode »** (7 étapes reprises de spec-kit, règle de
+   fusion des ZIP ; Constitution Articles V et XIII) **dans `main`, juste après la
+   livraison du lot B et avant d'écrire la spec du lot C** : le lot C sera le premier
+   chantier mené avec cette méthode. Avant la fusion : la remettre à jour sur `main`
+   (un seul conflit, dans le DEVLOG ; INDEX fusionné sans conflit au 19/12) et
+   vérifier qu'elle décrit toujours la méthode après les lots A et B ; relecture de
+   Claude ; fusion et décision par Ory (elle touche la Constitution, Article XI).
+2. 🟡 **Relire la PR #111** (« Netlify : builds uniquement sur les tags de version »,
+   base `main`, ouverte le 15/12) ; elle touche aussi `netlify.toml`.
+3. 🟡 **Lot C** (0.11.0 visée) : recherche unique, optimiseur fusionné, Clarity dans
+   l'infobulle du perk (reprendre les PR #58 et #59, gardées en brouillon), présentation
+   au lancement, menu d'aide avec un champ « Chercher un mot ». **Ajouts de la recette
+   du lot B (18–19/12/2026)** :
+   - **Navigation de la Forge** (décision d'Ory du 18/12) : Collection (1 860 armes du
+     jeu) et Inventaire (armes possédées) pourraient devenir une seule liste avec un
+     filtre « Possédées » ; revoir la vue d'ouverture (aujourd'hui Collection alors
+     que l'inventaire est déjà chargé) et l'effet d'« Inventaire » depuis Souhaits ou
+     Optimisation (il ramène aux Armes).
+   - **Texte de FA-RES-01** quand c'est Bungie qui ne répond pas : le navigateur ne
+     distingue pas une panne chez Bungie d'une coupure chez l'utilisateur, l'appli
+     affiche « Pas de connexion Internet » alors que la connexion va bien (vu le
+     18/12). Piste : « Impossible de joindre Bungie : vérifiez votre connexion
+     Internet, ou Bungie a un souci. » (texte à décider avec Ory).
+   - **Blocage d'environ 20 s au chargement de la page** (même chose sur le site
+     public 0.9.0, pas une régression du lot B).
+   - **Grande case grise « Seulement les armes façonnées »** et **menus déroulants
+     des filtres** à passer dans la charte.
+   - **Titre dessiné « Recherche dans le Manifest »** à remplacer (« données du jeu »).
+   - **Poignée verticale « LOAD-OUTS »** : elle empiète sur le bord droit du panneau
+     Résultat vers 1 050 px (Ory, 19/12 : « pas forcément un souci à ce stade »).
+- 🟡 **Chantier smartphone** (à part, décision d'Ory du 17–18/12/2026) : sous Firefox
+  Android, la barre du score en bas de l'écran disparaît sous la barre d'adresse quand
+  on remonte la page (garder le score en bas, « Détails » qui déplie) ; Optimiseur
+  d'armures et Legendarium à 380 px de large (rien ne doit déborder ni se couper).
+- 🔵 **Cases `.exe` restantes** : A-TESTER 0.10.0 (4 cases, après le tag `v0.10.0`)
+  et A-TESTER 0.9.0 (3 cases, sur le `.exe` `v0.9.0` ou directement sur le 0.10.0).
+- 🔵 **Fermer la préversion Netlify** (GUIDE-MISE-EN-LIGNE §3.5, étapes 1 et 3) :
+  retirer `draft-ergonomie` des branch deploys et les valeurs « Branch » des
+  variables (accord d'Ory requis) ; garder ou supprimer l'application Bungie de
+  préversion.
+
+### 0 bis. Après le chantier ergonomie — priorité haute (décisions d'Ory du 17/12/2026)
+
+- 🟡 **Constitution, Article XIV « Ergonomie »** (option 1 retenue par Ory le
+  17/12/2026 : à faire à la fin du chantier ergonomie, après le lot C, quand les
+  règles sont stables). Étapes : (1) rassembler les règles aujourd'hui dispersées
+  (specs des lots A, B, C ; `documentation/identite-visuelle/CHARTE-GRAPHIQUE.md`)
+  dans un document unique `documentation/ergonomie/REGLES-ERGONOMIE.md`
+  (vouvoiement, codes de défaut en français, message accompagné du bouton qui règle
+  le problème, raison écrite à côté d'un bouton grisé, Échap et clavier, tailles
+  minimales du texte et des cibles, boutons à équerres, confirmation avant
+  suppression, simulé bien distingué du réel…) ; (2) proposer à Ory l'article :
+  toute nouvelle fonctionnalité et toute modification d'écran respectent ce
+  document et la charte ; chaque spec contient une section « Conformité
+  ergonomique » ; une exception n'est possible qu'avec l'accord d'Ory écrit dans la
+  spec. Modification de la constitution décidée par Ory, dans le même commit que
+  son entrée DEVLOG (Article XI).
+- 🟡 **Nouvelles fonctionnalités retenues** (17/12/2026), à mener **après** le
+  chantier ergonomie, en respectant ses règles ; une spec chacune avant tout code :
+  - **« Un de vos souhaits est en vente »** : signaler quand une arme de la liste
+    de Souhaits est chez un vendeur (Xûr, Banshee…), avec le roll visé. Limite
+    acceptée par Ory : sans serveur, l'alerte n'apparaît que quand l'appli est
+    ouverte (pas de notification sur téléphone).
+  - **Tri du coffre** : doublons, pièces d'armure battues par une autre (même
+    archétype, meilleures stats), armes sans aucune perk de la liste de Souhaits ;
+    l'appli propose seulement (l'API Bungie ne permet pas de démanteler). Avec
+    **favoris et note personnelle** sur un objet (demande d'Ory), enregistrés dans
+    l'appli et non chez Bungie, à inclure dans l'export/import ; le cadenas en jeu
+    serait une écriture chez Bungie (Phase 2, Article II).
+  - **Partage d'un build par lien** : un ami ouvre le build depuis un lien du site,
+    sans fichier à importer.
+  - **Catalyseurs à finir** : dans l'espace « Compte », les exotiques possédées dont
+    le catalyseur n'est pas terminé, avec la progression.
+  - 🔵 **À reconsidérer** : « comment gagner le plus de points » — pour un pilier
+    faible, essayer chaque mod ou fragment possible et afficher les changements qui
+    font le plus monter le score (calcul par le code, Article I). Proche de
+    l'optimisation du build entier mise de côté le 21/10/2026.
+- Écartées le 17/12/2026 (ne pas reproposer sans raison) : « ce build tient-il le
+  contenu de la semaine » (inutile pour le moment), comparaison de deux load-outs.
 
 ### 1. Suites de l'audit externe du 26/09/2026
 
@@ -457,42 +540,9 @@ la déduit pas de la knowledge-base. Dates : 9.7.0.4 sur la page d'état officie
 site de suivi ; celle de la 9.7.0.1 n'a pas été retrouvée.
 
 
-### 11. Legendarium — bibliothèque de Lore en lecture passive ✅ LIVRÉ en v0.5.0 (22/10/2026)
+### 11. Legendarium — reste à valider en conditions réelles
 
-🟡 **Important** — chantier **LIVRÉ sur `main` le 22/10/2026** (v0.5.0, merge `draft-legendarium` → `main`, commit `821a785`). La branche `draft-legendarium` reste en place (historique du chantier). La spécification complète (décisions verrouillées, palette, interactions, critères d'acceptation, plan de découpage) est dans `documentation/specs/SPEC-LEGENDARIUM-2026-10-19.md` — **ce document fait foi** ; toute divergence doit être signalée avant codage.
-
-**Résumé** : remplacer le panneau « en construction » de la page Legendarium (vue `bibliotheque`, `src/components/Bibliotheque.tsx`) par une bibliothèque de Lore en **lecture passive** (aucune écriture, aucun état persistant, aucun impact sur le scoring ni le build). Sources : `DestinyLoreDefinition` (Légendes D2) et champ `lore` de `DestinyItemDefinition` (objets) via le **cache manifeste existant** (`src/lib/manifest/download.ts`) ; Grimoire D1 via l'API legacy Bungie (repli : données statiques Ishtar Collective). Ordre global : Grimoire D1 → Légendes D2 → armes et armures → cosmétiques (Spectres, Vaisseaux, Passereaux). Armures : casque → gants → torse → jambes → objet de classe, regroupées par classe. Mise en page en trois zones (bandeau titre + recherche + indicateur de cache ; colonne latérale sections puis livres ; zone de lecture avec précédent/suivant). Palette verrouillée « Parchemin / Hologramme » (D1 serif ivoire sur brun, D2 sans-serif cyan sur bleu-noir ; repli ambre/bleu acier ; code couleur par section exclu). Bouton « Lire le Lore » dans les fiches Détails (haut de fiche, justifié à droite, sous la croix, uniquement si l'objet a un Lore), lien profond vers la page, bouton de retour vers l'objet, parcours inverse page → objets porteurs.
-
-**✅ Étape 1 FAITE (20/10/2026, fondations, lecture seule)** : `src/types/manifest.ts` (champ `lore`, `redacted`, type `DestinyLoreDefinition`) ; `src/lib/legendarium/types.ts` (modèle + identifiants stables de liens profonds) ; `src/lib/legendarium/palette.ts` (palette verrouillée centralisée, repli en un échange de constante) ; `src/lib/legendarium/modele.ts` (lecture des tables via le cache existant, règle des ensembles, recherche, lien profond, parcours inverse) ; test `legendarium-modele` **28/28**. `tsc` zéro erreur, `npm run build` strict ✓.
-
-**✅ Étape 2 FAITE (21/10/2026, page Legendarium)** : `src/components/Bibliotheque.tsx` réécrit — les TROIS ZONES de la spécification verrouillée §4 (bandeau titre + recherche toujours accessible + indicateur de cache ; colonne latérale sections → livres dans l'ordre global verrouillé ; zone de lecture avec œilleton/titre/sous-titre/libellé chrono/texte + navigation précédent/suivant), palette « Parchemin / Hologramme » verrouillée §5 appliquée à la zone de lecture (`data-ere="d1"` parchemin #2b2116 pour le Grimoire D1, `data-ere="d2"` hologramme #0d1520 pour le reste), parcours inverse (bloc « Objets portant ce Lore »), bouton de retour vers l'objet (provenance, prêt pour l'étape 5), recherche par mots-clés avec résultats cliquables (plafond 50). Le Grimoire D1 = **repli statique embarqué (6 livres / 834 cartes FR) lu via `import()` dynamique** — le chunk `grimoire-*.js` (~935 Ko) n'est chargé qu'à l'ouverture de la page, hors du bundle principal ; sections D2 depuis le Manifest via le cache existant. ÉTAT EN MÉMOIRE UNIQUEMENT (section, page, mot-clé — aucune persistance, lecture passive). ⚠️ REFACTOR PERF (même commit) : `modele.ts` gagne un INDEX des porteurs construit en UN SEUL balayage de la table des objets, mis en cache par base (WeakMap) — sans lui, la construction des livres re-balayait la table (~60 000 lignes) pour CHAQUE porteur (milliers de balayages, la page figerait). Tests : `legendarium-page` **24/24** (nouveau : 3 zones, ordre verrouillé, palette d1/d2, prev/next désactivés aux extrémités, parcours inverse, bouton retour, recherche, plafond 50) ; `legendarium-modele` **43/43** (2 nouveaux : 1 seul balayage + contenu identique) ; `legendarium` **5/5** ; `legendarium-fixtures` **18/18** ; `legendarium-grimoire` **23/23**. `tsc` zéro erreur, `npm run build` strict ✓.
-
-**✅ Étape 4 PRÉPARÉE (20/10/2026, Grimoire D1)** : `src/lib/legendarium/grimoire.ts` (endpoint legacy `X-API-Key` + conversion livres → cartes + repli statique) ; test `legendarium-grimoire` **11/11** (contrat réseau vérifié : URL exacte + en-tête). **Retour réel de l'utilisateur (20/10)** : l'endpoint répond `ApiKeyMissingFromRequest` (ErrorCode 2102) — il EXISTE mais exige une clé `X-API-Key` valide. ⚠️ **CLARIFIÉ (20/10/2026, suite 3)** : le test de l'utilisateur était fait depuis son NAVIGATEUR (sans en-tête `X-API-Key`) — l'`ApiKeyMissingFromRequest` est attendu sans clé, l'endpoint est vivant. **Diagnostic ajouté** : `diagnostiquerGrimoire()` (`grimoire.ts`) + panneau dev `<details data-diagnostic-grimoire>` dans l'onglet Legendarium (`Bibliotheque.tsx`, `import.meta.env.DEV` uniquement) ; test `legendarium-grimoire` **15/15**. **✅ RÉSOLU (21/10/2026, diagnostic retourné)** : `{"clePresente":true,"statutHttp":200,"ok":true,"livres":0,"cartes":0}` — clé acceptée mais **AUCUN contenu** : Bungie ne sert plus le Grimoire via l'API D1. **Repli statique ACTIVÉ** : `scripts/generer-repli-grimoire.mjs` génère `src/data/grimoire-d1-repli.json` (930 Ko minifié) depuis The Grimoire Archive (`aureliendossantos/destiny-grimoire`, définitions D1 officielles de Bungie) — **6 livres / 834 cartes FR**, ordre officiel, HTML nettoyé, texte uniquement ; wrapper `src/data/grimoire-d1.ts`. `REPLI_GRIMOIRE_STATIQUE` alimenté ; un 200-vide retombe sur le repli peuplé ; diagnostic avec `contenuVide` + compteurs du repli. Test `legendarium-grimoire` **23/23**. Hors-ligne OK (JSON versionné, aucun téléchargement runtime). ⚠️ À l'étape 2 : charger le repli par `import()` dynamique (isoler les 930 Ko dans un chunk, pas dans le bundle principal).
-
-**✅ Classement chronologique AJOUTÉ (20/10/2026, demande de l'utilisateur)** : les pages de Lore se classent **par défaut par ordre de sortie des extensions/saisons** — `rangChronoObjet` (Manifest `seasonHash` → `DestinySeasonDefinition.seasonNumber`, secours table DIM `saisonDeLObjet`, jamais estimé), `trierPagesChrono` (datées d'abord, rang croissant ; non datées en dernier par titre). ⚠️ Le livre **« Lore des armes »** et **« Cosmétiques »** sont classés chronologiquement ; **« Ensembles d'armures » garde la règle verrouillée** (classe → casque → gants → torse → jambes → objet de classe). Chaque page porte `rangChrono`/`libelleChrono` (affichable).
-
-**✅ Étape 5 FAITE (21/10/2026, bouton « Lire le Lore » + lien profond + retour)** : `src/components/BoutonLireLore.tsx` (composant pur, bouton UNIQUEMENT si l'objet a un Lore lisible, haut de fiche, justifié à droite, sous la croix) ; `aLore(db, itemHash)` dans `modele.ts` (lecture LÉGÈRE, 2 définitions ciblées, AUCUN balayage) ; prop `onLireLore?` dans les 4 fiches Détails (`InventaireArmes`, `InventaireArmures`, `CollectionArmes`, `CollectionArmures`) + remontée `PageForge` → `DashboardPage` ; lien profond fiche → Legendarium (`cibleLegendarium = { pageId: "item:<hashObjet>", provenance }`, bascule de vue interne, état en mémoire, vues d'origine montées) ; `retourDepuisLegendarium()` restaure la vue d'origine. Tests : `legendarium-modele` **50/50** (7 nouveaux `aLore`), `legendarium-page` **29/29** (5 nouveaux bouton), `cablage-forge` **21/21**. `tsc` zéro erreur, `npm run build` strict ✓.
-
-**⚠️ Retours utilisateur TRAITÉS (21/10/2026, suite 7)** :
-- **Navigation Précédent/Suivant AU-DESSUS et EN-DESSOUS de la page** (pas DANS) : `ZoneLecture` (`Bibliotheque.tsx`) a désormais deux barres centrées (`data-nav-haut` avant l'œilleton, `data-nav-bas` après le parcours inverse), mêmes boutons/attributs. Tests `legendarium-page` **33/33**.
-- **Bouton « Lire le Lore » aussi dans la pop-up Détails du BUILD ANALYZER** (`SelecteurInventaire.tsx` : prop `onLireLore?` sur `LigneObjet` + le composant `BoutonLireLore` sous la croix, passé par `DashboardPage`) ; l'action est la même `ouvrirLoreDepuisObjet` (provenance `origine: "analyseur"`). ⚠️ **RÉSOLU (suite 9, diagnostic retourné)** : le vrai Manifest utilise **`loreHash`** (pas `lore`) sur les objets et **`displayProperties.description`** (pas `body`) sur les Lores — diagnostic : 3 514 Lores, 38 894 objets, 0 avec les anciens noms. **Corrigé** : `hashLoreDe()` lit `loreHash` (secours `lore`), `corpsLore()` lit `displayProperties.description` (secours `body`). Tests de régression suite 9 (structure exacte du vrai Manifest). À valider en `npm run dev` : le bouton « Lire le Lore » doit apparaître dans les fiches (Inventaire, Coffre, Mon Build, Forge).
-- **Boutons « Carrière » / « Accomplissements » ne s'ouvraient pas hors Build Analyzer** (retour utilisateur 21/10, suite 7) : ils étaient rendus dans le bloc Connexion (masqué `display:none` hors vue analyseur). **Une première correction (déplacement au-dessus du sélecteur de vue) a été ANNULÉE en suite 8** — l'utilisateur l'a signalée comme une régression (sortie de la section Connexion sans son accord). Les boutons sont REMIS dans le bloc Connexion. **Le bug reste OUVERT** : il est noté dans le TODO de **main** (§23) pour être traité séparément, avec l'accord de l'utilisateur.
-
-**✅️ Navigation par livres FAITE (21/10/2026, suite 10, demande de l’utilisateur)** : la section « Légendes D2 » affiche désormais la hiérarchie **en jeu** — catégorie → livre (couverture + nombre de pages) → pages — lue dans l’arbre `DestinyPresentationNodeDefinition` (racine « Légendes » = hash 4077680549). Vérifié sur le VRAI Manifest FR : **4 catégories / 108 livres / 1 076 pages** ; ex: « Ces terres maudites » ∈ « La Frontière sans foi ni loi » (14 pages, couverture) ∈ « La Lumière ». La colonne latérale affiche une **grille de couvertures** (comme l’onglet Lore du jeu) ; la zone de lecture affiche la couverture en haut + l’œilleton « catégorie · livre ». **Repli** si l’arbre est absent : liste plate « Tomes de Légendes » (comportement d’avant). Les sections Grimoire D1 / armes et armures / cosmétiques sont INCHANGÉES (liste plate). Les 109 lores aussi portés par des objets le sont par des objets factices (exclus du parcours inverse) : les pages des livres n’affichent pas de bloc « objets porteurs », comme en jeu. Tests : `legendarium-modele` **78/78**, `legendarium-page` **45/45**. À valider en `npm run dev` (voir DEVLOG suite 10).
-
-**✅ Suite 11 FAITE (22/10/2026, retours utilisateur sur l’étape 3)** : groupes **repliables, repliés par défaut** (catégories Légendes D2 + groupes objets/cosmétiques), **pas d’images dans le menu de sélection**, label « Armes et **A**rmures », **armes classées par type** (Cinétiques → Énergétiques → Lourdes), **armures groupées par PROVENANCE** (1 livre par ensemble, ex: « Armure de Sekris » = raid Léviathan, via `collectibleHash` → nœud parent), **ensembles ordonnés par saison de sortie**, **cosmétiques par type** (Spectres → Vaisseaux → Passereaux). ⚠️ **BUG RÉEL CORRIGÉ** : `saisonDeLObjet` testait le hash signé seul, mais le JSON de DIM stocke les hashes en **non signé** — 50 % des objets (dont TOUTES les armures avec collectible) ne trouvaient jamais leur saison. Corrigé (les deux formes testées) : 100 % des 4 418 objets avec lore sont maintenant datés. ⚠️ **AUTRE CORRECTION** : classement des porteurs par bucket réel (pas `itemType !== 3`) — sinon 1 178 ornements d’armure étaient classés « armes ». Tests : `legendarium-modele` **89/89**, `legendarium-page` **51/51**, `saisons-sources` **20/20**. Validé sur le VRAI Manifest FR : 455 pages armes, 1 041 pages armures (144 ensembles), 939 pages cosmétiques.
-
-**✅ Suite 12 FAITE (22/10/2026, retours utilisateur sur la suite 11)** : (1) **couverture flottante en haut à gauche** de la page de lecture (`float:left`, `max-width:45%`, `height:auto`, jamais agrandie → **plus de pixellisation**), le texte s'écoule à droite puis continue dessous, `clear:both` sur le parcours inverse et la nav du bas (pas de superposition, pas de « colonne » réservée) ; (2) **repliables de NOMS D'OBJETS** (repliés par défaut) pour **Cinétiques, Énergétiques, Lourdes** et **Spectres, Vaisseaux, Passereaux, Autres** — chaque nom ouvre directement la page de Lore de l'objet (`LivreLore.listePages`, nouveau `GroupePages`) ; le groupe « Lore des armes » est supprimé ; les armures restent groupées par ensemble (« Ensembles d'armures ») ; (3) **compteur de pages sur UNE LIGNE, justifié à droite** (`margin-left:auto`) pour toutes les lignes de livres (nouveau `LigneLivre` partagé, titre tronqué `nowrap`+`ellipsis`). Validé sur le VRAI Manifest FR : Cinétiques 161p, Énergétiques 186p, Lourdes 109p, Spectres 73p, Vaisseaux 97p, Passereaux 102p, Autres 667p. Tests : `legendarium-page` **56/56**, `legendarium-modele` **89/89**, `legendarium-fixtures` **18/18**. Batterie logique 34/34 au vert. `tsc` 0, build strict ✓.
-
-**✅ Suite 13 FAITE (22/10/2026, remarque avant test de la suite 12)** : (1) **compteur « page X/Y »** dans l'œilleton de la zone de lecture — **au même niveau que le titre du livre, justifié à droite** (ex: « La Lumière · La Frontière sans foi ni loi » … « page 1/14 ») ; (2) **ensembles d'armures : DEUX NIVEAUX REPLIABLES** — niveau 1 = l'ensemble (replié par défaut), niveau 2 = la **CLASSE** (Titan/Chasseur/Arcaniste, ordre verrouillé, **icône** : Manifest `DestinyClassDefinition.displayProperties.icon` quand présent, sinon **icône locale `IconeClasse`** disque coloré + SVG) repliée par défaut, niveau 3 = la liste des **noms de pièces** (clic direct vers la page de Lore) — chemin : **Ensemble → Classe → sélection de la page à lire** ; (3) cosmétiques : **même logique que les armes** (déjà fait en suite 12). ⚠️ **VALIDÉ VRAI Manifest FR** : `DestinyClassDefinition` a `hasIcon: false` (aucune icône) → repli `IconeClasse` local ; **145/145 ensembles** ont `groupesPages`, ex « Armure de BrayTech » = Titan 5 → Chasseur 5 → Arcaniste 5, **0 perte de pages**. ⚠️ **CORRIGÉ en validation** : la classe se lit sur le Lore (pas sur le hash d'item) — sinon les ensembles avec réédition perdaient des pièces (« Armure de Rull » : 5 pages → 3 groupes au lieu de 5). Tests : `legendarium-modele` **94/94**, `legendarium-page` **64/64**. `tsc` 0, build strict ✓.
-
-**✅ Suite 14 FAITE (22/10/2026, correction d'un malentendu sur la suite 13)** : (1) **ensembles d'armures : hiérarchie INVERSÉE** — UN SEUL livre « Ensembles d'armures » (compteur = total des pages) avec un repliable par **CLASSE** (Titan/Chasseur/Arcaniste, icône Manifest ou locale `IconeClasse`, replié par défaut), puis un repliable par **NOM D'ENSEMBLE** (dans l'ordre chronologique de sortie des saisons, replié par défaut), puis les **noms de pièces** (clic direct) — chemin : **Classe → Ensemble → pièces** (l'utilisateur avait demandé Classe → Ensemble → pièces, la suite 13 faisait Ensemble → Classe → pièces). Le livre garde `pages` (ordre verrouillé global classe → slots) pour la lecture. (2) **Cosmétiques « Autres » classés par CLASSE** : le livre « Autres » (doctrines : Brise-soleil, Grâce survoltée, Lame de l'aube, Voie abyssale…) est un repliable de classes (Titan/Chasseur/Arcaniste, icône) → **noms d'objets** (clic direct) ; les cosmétiques sans classe connue (artefacts, ornements) dans un groupe « Sans classe » en dernier. Nouveau type `GroupeClassePages` (`ensembles?` OU `pages?`, classe optionnelle). Recherche : les noms de sous-groupes (classes, ensembles) sont cherchés, ET une requête multi-mots (ex: « raid A ») correspond si chaque mot est trouvé dans le livre ou ses pages. Tests : `legendarium-modele` **96/96**, `legendarium-page` **64/64**, `legendarium-fixtures` **19/19**. `tsc` 0, build strict ✓.
-
-**✅ Étape 6 FAITE (22/10/2026, vérification des 9 critères d'acceptation)** : nouveau test `tests/logique/legendarium-acceptation.test.ts` (**34/34 contrôles**) vérifiant UN PAR UN les 9 critères de la spécification verrouillée §7 — (1) Légendes D2 + Grimoire D1 regroupés par livres comme en jeu ; (2) ordre global D1 → D2 → armes/armures → cosmétiques ; (3) armures casque → gants → torse → jambes → marque par classe (Titan → Chasseur → Arcaniste) ; (4) recherche par mots-clés (+ avancée suite 15 : guillemets/`+`/`-`/`Aa`) ; (5) bouton « Lire le Lore » uniquement si Lore présent, haut de fiche, justifié à droite, sous la croix, dans les 5 fiches ; (6) parcours inverse page → objets porteurs + lien profond `item:<hash>` ; (7) Spectres/Vaisseaux/Passereaux listés avec leur Lore ; (8) **lecture passive vérifiée** : aucun import scoring/build, aucun POST/PUT/DELETE réseau (que des GET), aucun stockage persistant, composant bouton pur, cible en `useState` (mémoire) ; (9) cache manifeste réutilisé (pas de second téléchargement), Grimoire D1 en `import()` dynamique, dépendance à sens unique (le cache n'importe rien du Legendarium). Batterie logique complète : **35/35 suites, 686/686 contrôles**. `tsc` 0, build strict ✓. **Le chantier Legendarium est TERMINÉ** (étapes 1-6 du plan de la spécification).
-
-**✅ Bonus FAIT (22/10/2026, demande utilisateur « pour plus tard » : export infographique)** : **export PNG d'une page de Lore** — `src/lib/legendarium/exportImage.ts` (rendu **natif `<canvas>`**, aucune bibliothèque ajoutée) : reprend la **palette verrouillée** (parchemin D1 / hologramme D2), l'**œilleton** (catégorie · livre · section · « page X/Y » à droite), le **titre**, le **sous-titre**, le **libellé chrono**, le **texte avec retour à la ligne**, le **parcours inverse** (objets porteurs), la **couverture** en haut à gauche (taille naturelle, texte à droite puis dessous). **Pied de l'image** : **filigrane du logo Forge Armory** (emblème, opacité 0.22) + « **Mise en image par Forge Armory** » + « **Texte du Lore © Bungie, Inc. — Destiny/Destiny 2 est une marque de Bungie, Inc. Forge Armory est un projet de fan, non affilié à Bungie.** » (Destiny pour le Grimoire D1, Destiny 2 sinon). Bouton **« ⟳ Exporter en image » EN HAUT À DROITE de la page** (`ZoneLecture`, prop `avecExport`, passé à `true` dans la page Legendarium). Téléchargement par lien `<a download>` à la volée — **aucun état persistant** (lecture passive respectée). Tests : `legendarium-export` **17/17** (fonctions pures + lecture passive vérifiée) ; `legendarium-page` **69/69** (bouton haut-droite, absent par défaut, retour à gauche + export à droite). Batterie : **36/36 suites, 706/706 contrôles**. `tsc` 0, build strict ✓. À valider en `npm run dev` : onglet Legendarium → page de Lore → « ⟳ Exporter en image ».
-
-**✅ Suite 15 FAITE (22/10/2026, demande utilisateur avant test : « pour la recherche, il faudrait pouvoir utiliser les guillemets, + et -, ainsi que respecter la casse »)** : (1) **guillemets** `"…"` (ou `« … »`) = **phrase exacte** (sous-chaîne contiguë) ; guillemet non fermé toléré ; (2) **`+terme`** = terme **obligatoire** (ET), `+"phrase"` = phrase exacte obligatoire ; (3) **`-terme`** / `-"phrase"` = **exclu** (page rejetée si présente) ; une requête avec UNIQUEMENT des exclusions remonte toutes les pages qui ne les contiennent pas ; (4) termes libres = **OU** (au moins un) seulement s'il n'y a ni obligatoire ni exacte (type Google) ; (5) **case « Aa »** (`data-respecter-casse`) dans le bandeau, à droite du champ de recherche, **décochée par défaut** = comportement historique (insensible à la casse) ; cochée = **respect de la casse** (les accents restent ignorés, é = e, dans les deux modes). Implémentation : `parserRecherche()` + `correspondRecherche()` dans `modele.ts`, `rechercherPages(…, { respecterCasse })`, état `respecterCasse` EN MÉMOIRE uniquement (lecture passive). Tests : `legendarium-modele` **107/107**, `legendarium-page` **66/66** (case « Aa » présente/décochée/cochée), `legendarium-fixtures` **19/19**. `tsc` 0, build strict ✓. À valider en `npm run dev` : barre de recherche de l'onglet Legendarium.
+Chantier livré en v0.5.0 (22/10/2026) ; historique complet dans `documentation/todo/ARCHIVE-TODO-2026-12-13.md` et le DEVLOG.
 
 **Reste à faire (étape 3 du plan de la spécification — l'étape 6 est FAITE)** : **validation en `npm run dev`** avec un vrai Manifest : la navigation par livres dans la section Légendes D2 (4 catégories **repliées par défaut**, dépliage au clic, pages dans l’ordre du jeu), le contenu D2 dans les autres sections (**armes : repliables de noms Cinétiques/Énergétiques/Lourdes ; armures : UN livre « Ensembles d’armures » replié → repliable par CLASSE (Titan/Chasseur/Arcaniste, icône) → repliable par ENSEMBLE (nom) → noms de pièces (clic direct) ; cosmétiques : repliables de noms Spectres/Vaisseaux/Passereaux ; « Autres » = repliable de CLASSES (Titan/Chasseur/Arcaniste) → noms d'objets, « Sans classe » en dernier**), la **couverture flottante en haut à gauche** (lisible, texte à droite puis dessous), le **compteur de pages sur une ligne justifié à droite** dans le menu, le **compteur « page X/Y » au niveau du titre du livre** dans la zone de lecture, le bouton « Lire le Lore » dans TOUTES les fiches (Inventaire, Coffre, Mon Build, Forge — Collection et Inventaire, armes et armures), et le parcours fiche → Legendarium → retour . **Étape 6 FAITE** : les 9 critères d’acceptation sont vérifiés par `legendarium-acceptation.test.ts` (34/34, dont la lecture passive : aucun espion de score, aucun journal réseau d’écriture).
 
@@ -702,20 +752,10 @@ La batterie locale affiche **53/54 suites, 1103/1104 contrôles** : seule la sui
 - ~~24. Auteur des builds~~ → ✅ fait et validé le 06/10/2026, v0.3.3 (DEVLOG)
 
 
-### 23. Simulation des stats dans « Mon Build » + optimiseur de build v2 — ✅ LIVRÉ v0.6.1 (PR #29, 05/11/2026, validé par l'utilisateur)
+### 23. Simulation des stats et optimiseur de build v2 — reste ouvert
 
-- **Ajustements manuels des stats** : boutons −/+ par barre dans « Mon Build » UNIQUEMENT (pas de 5,
-  total clampé à [0, 200]) ; le Bloc 5 « Statistiques » du scoring reste en LECTURE SEULE. Badge « 🔨 simulé »
-  (barres ajustées, titre du pilier 5, score global), sauvegarde marquée « simulé » (`Loadout.estSimulation`),
-  badge 🔨 dans l'infographie PNG/PDF (`FicheBuild.estSimulation`).
-- **« Recommandation » d'archétype** sous les stats de Mon Build, si simulation active — voir §8.
-- **Optimiseur de build v2** : page dédiée « ⚙️ Optimiser le build » (bouton dans Mon Build, prop
-  `onOuvrirOptimiseurBuild` — distincte du bouton « Optimiseur » → Forge de la v0.5.7) ; module pur
-  `src/data/buildOptimizer.ts` (paliers de 10, mixes de stats, pruning, boucle exotique, masterwork
-  hypothétique avec rappel visible) + page `PageOptimiseur.tsx` ; résultats en T par groupe d'exotique ;
-  « Enregistrer comme build simulé ». Le build courant n'est JAMAIS modifié (test de câblage à liste
-  fermée sur `buildEffectif`). Tests : build-optimiseur 35, optimiseur-ui 28, recommandation-archetype 24,
-  fiche-infographie-simule 5, ajustements-stats 23, cablage-forge 37.
+Livré en v0.6.1 (PR #29, 05/11/2026) ; historique dans l'archive du 13/12/2026 et le DEVLOG.
+
 - **Reste ouvert** : worker dédié si le calcul bloque l'UI (> 500 ms) en conditions réelles
   (`dureeMs` déjà exposé ; actuellement synchrone + indicateur de progression).
 
@@ -972,7 +1012,7 @@ exports existants compatibles, aucun perk simulé ne peut fuir ; (3)
 `inventaire.ts` additif (+9 lignes, aucun chemin existant touché). **Verdict :
 prête à merger** après validation utilisateur en réel (vraies stats d'une arme
 possédée + encarts Clarity, premier téléchargement ~2 Mo).
-=======
+
 ### 32. Filtre « Ensemble d'armure » dans l'Inventaire et le Coffre (demande du 02/12/2026)
 
 **Demande** : rechercher les armures par **nom de l'ensemble** (set Armor 3.0) via un
@@ -1010,17 +1050,6 @@ déroulants aux options RÉELLES — masqués si aucune —, réinitialisation i
 Suite `ensembles.test.ts` 11/11 ; tsc 0 ; batterie 69/69 (1365/1365) ; build OK.
 **Reste** : revue/merge de la PR + vérification visuelle en `npm run dev`
 (déroulants dans les deux rangées de filtres, options du Manifest réel).
->>>>>>> origin/main
-
-### 33. Bouton « Changelog » en bas de page (décision du 02/12/2026)
-
-**Décision** : le CHANGELOG devra être **lisible depuis le site ET depuis l'application**
-(bouton « Changelog » **en bas de page**). Le CHANGELOG ne servira qu'**après l'ouverture
-officielle** de l'application (patchs et mises à jour) ; d'ici là, l'historique vit dans
-le DEVLOG (résumés de versions en annexe du DEVLOG).
-
-**À câbler** quand l'utilisateur le demandera (page dédiée ou fenêtre, rendu du
-`CHANGELOG.md`, même contenu site/appli).
 
 ## Pistes abandonnées ou mises de côté (à ne pas reproposer sans raison)
 

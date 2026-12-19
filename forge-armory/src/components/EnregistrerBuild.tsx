@@ -5,6 +5,8 @@
 // EN: ⚠️ ADDED - "Save build" window: name, description and icon, then saves the CURRENT build into the loadouts. It is the "Edit build" window in creation mode; same "incomplete Doctrine" confirmation; signs the build.
 
 import { useState } from "react";
+import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
+
 import { BuildDraft } from "../types/build";
 import { enregistrerLoadout } from "../lib/loadouts/stockage";
 // FR : ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) - détection d'une simulation pour l'enregistrement marqué.
@@ -31,11 +33,17 @@ interface Props {
 }
 
 export default function EnregistrerBuild({ build, auteur, nomInitial = "", onEnregistre, onAnnuler, avecPerksSimules = false }: Props) {
+  const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
   const [erreur, setErreur] = useState<string | null>(null);
 
-  function valider(infos: { nom: string; description: string; icone: string }) {
+  async function valider(infos: { nom: string; description: string; icone: string }) {
     const manquants = doctrineManquante(build);
-    if (manquants.length > 0 && !window.confirm(messageDoctrineIncomplete(manquants))) return;
+        // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison. / EN: window.confirm → in-app confirmation.
+    if (manquants.length > 0 && !(await confirmer({
+      titre: "Doctrine incomplète",
+      message: <p style={{ whiteSpace: "pre-line" }}>{messageDoctrineIncomplete(manquants)}</p>,
+      libelleConfirmer: "Enregistrer quand même",
+    }))) return;
     // FR : ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) - enregistrement marqué « simulation »
     // quand le build porte des ajustements de stats ou des perks simulés (build reçu = build avec
     // simulation appliquée depuis le Dashboard). Les ajustements sont conservés, le badge apparaît
@@ -55,7 +63,8 @@ export default function EnregistrerBuild({ build, auteur, nomInitial = "", onEnr
     <ModifierLoadout
       nomInitial={nomInitial}
       titre="Enregistrer le build"
-      introduction="Donne un nom à ce build, avec une description et une icône si tu veux. Il sera enregistré dans tes Load-outs, sur cet appareil seulement (pas sur ton compte Bungie)."
+      // ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement.
+      introduction="Donnez un nom à ce build, avec une description et une icône si vous le souhaitez. Il sera enregistré dans vos Load-outs, sur cet appareil seulement (pas sur votre compte Bungie)."
       libelleValider="💾 Enregistrer"
       erreur={erreur}
       onValider={valider}

@@ -8,6 +8,8 @@
 // EXTRACTED from the "View" sheet to also serve the new "share build" block.
 
 import { ReactNode, useState } from "react";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons d'export/partage en BoutonEquerre. / EN: export/share buttons as BoutonEquerre.
 import { FicheBuild, ficheEnTexte } from "../lib/loadouts/fiche";
 import { ficheVersHtml } from "../lib/loadouts/exportFiche";
 import { nomFichierPropre } from "../lib/loadouts/stockage";
@@ -30,7 +32,8 @@ interface Props {
   disposition?: "rangee" | "liste";
 }
 
-const TEXTE_SECONDAIRE = "#b7b3a8";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - gris #b7b3a8 → var(--fa-texte-2). / EN: grey → charter secondary text.
+const TEXTE_SECONDAIRE = "var(--fa-texte-2)";
 
 export default function BarrePartage({ fiche, onExporterJson, fin, disposition = "rangee" }: Props) {
   const [messageCopie, setMessageCopie] = useState<string | null>(null);
@@ -80,29 +83,28 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
   }
 
   const bouton = (format: "jpeg" | "png" | "pdf", libelle: string, aide: string) => (
-    <button
+    <BoutonEquerre
       onClick={() => exporterInfographie(format)}
       disabled={!exportDisponible || exportEnCours !== null}
-      style={{ fontSize: "0.78rem" }}
       title={exportDisponible ? aide : "Disponible dans le logiciel installé"}
     >
       {libelle}
-    </button>
+    </BoutonEquerre>
   );
 
   if (disposition === "liste") {
     const choix = (libelle: string, aide: string, onClick: () => void, desactive = false) => (
-      <button
+      <BoutonEquerre
         key={libelle}
         onClick={onClick}
         disabled={desactive}
         title={aide}
-        style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "0.1rem", width: "100%", textAlign: "left", padding: "0.45rem 0.7rem", fontSize: "0.82rem" }}
+        style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "0.1rem", width: "100%", textAlign: "left" }}
       >
         <span>{libelle}</span>
         {/* FR : texte d'aide en opacité réduite, SANS couleur imposée : un gris fixe était presque invisible sur le fond gris des boutons (constaté à l'aperçu, 01/10/2026). / EN: reduced opacity instead of a fixed grey, which was nearly invisible on the grey button background. */}
-        <span style={{ fontSize: "0.68rem", opacity: 0.72 }}>{aide}</span>
-      </button>
+        <span style={{ fontSize: "0.75rem", opacity: 0.72 }}>{aide}</span>
+      </BoutonEquerre>
     );
     const aideImage = (aide: string) => (exportDisponible ? aide : "Disponible dans le logiciel installé");
     const enCours = exportEnCours !== null;
@@ -122,15 +124,15 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
             }
           )}
         </div>
-        {messageCopie && <p style={{ fontSize: "0.72rem", color: TEXTE_SECONDAIRE, margin: "0.6rem 0 0" }}>{messageCopie}</p>}
-        {messageExport && <p style={{ fontSize: "0.72rem", color: TEXTE_SECONDAIRE, margin: "0.6rem 0 0", wordBreak: "break-all" }}>{messageExport}</p>}
-        {messageJson && <p style={{ fontSize: "0.72rem", color: TEXTE_SECONDAIRE, margin: "0.6rem 0 0" }}>{messageJson}</p>}
+        {messageCopie && <p style={{ fontSize: "0.75rem", color: TEXTE_SECONDAIRE, margin: "0.6rem 0 0" }}>{messageCopie}</p>}
+        {messageExport && <p style={{ fontSize: "0.75rem", color: TEXTE_SECONDAIRE, margin: "0.6rem 0 0", wordBreak: "break-all" }}>{messageExport}</p>}
+        {messageJson && <p style={{ fontSize: "0.75rem", color: TEXTE_SECONDAIRE, margin: "0.6rem 0 0" }}>{messageJson}</p>}
         {texteManuel && (
           <textarea
             readOnly
             value={texteManuel}
             ref={(zone) => zone?.select()}
-            style={{ width: "100%", minHeight: "160px", marginTop: "0.4rem", fontSize: "0.72rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #2a2e38", borderRadius: 6, boxSizing: "border-box" }}
+            style={{ width: "100%", minHeight: "160px", marginTop: "0.4rem", fontSize: "0.75rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #2a2e38", borderRadius: 6, boxSizing: "border-box" }}
           />
         )}
       </>
@@ -140,25 +142,26 @@ export default function BarrePartage({ fiche, onExporterJson, fin, disposition =
   return (
     <>
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-        <button onClick={onExporterJson} style={{ fontSize: "0.78rem" }} title="Enregistre ce build dans un fichier, à importer avec « Importer »">
+        {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement. */}
+        <BoutonEquerre onClick={onExporterJson} title="Enregistrez ce build dans un fichier, à importer avec « Importer »">
           ⬇ Exporter le fichier
-        </button>
-        <button onClick={copierTexte} style={{ fontSize: "0.78rem" }} title="Copie la fiche en texte simple, à coller sur Discord ou ailleurs">
+        </BoutonEquerre>
+        <BoutonEquerre onClick={copierTexte} title="Copie la fiche en texte simple, à coller sur Discord ou ailleurs">
           📋 Copier en texte
-        </button>
+        </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - BoutonEquerre (règle 2). / EN: BoutonEquerre (rule 2). */}
         {bouton("jpeg", "🖼 Image JPEG", "Fiche illustrée en image JPEG, le format d'image le plus répandu (1800 px de large)")}
         {bouton("png", "🖼 Image PNG", "Fiche illustrée en image PNG (1800 px de large)")}
         {bouton("pdf", "📄 PDF", "Fiche illustrée en PDF, même présentation que l'image")}
         {fin}
       </div>
-      {messageCopie && <p style={{ fontSize: "0.72rem", color: TEXTE_SECONDAIRE, margin: "0.5rem 0 0" }}>{messageCopie}</p>}
-      {messageExport && <p style={{ fontSize: "0.72rem", color: TEXTE_SECONDAIRE, margin: "0.5rem 0 0", wordBreak: "break-all" }}>{messageExport}</p>}
+      {messageCopie && <p style={{ fontSize: "0.75rem", color: TEXTE_SECONDAIRE, margin: "0.5rem 0 0" }}>{messageCopie}</p>}
+      {messageExport && <p style={{ fontSize: "0.75rem", color: TEXTE_SECONDAIRE, margin: "0.5rem 0 0", wordBreak: "break-all" }}>{messageExport}</p>}
       {texteManuel && (
         <textarea
           readOnly
           value={texteManuel}
           ref={(zone) => zone?.select()}
-          style={{ width: "100%", minHeight: "160px", marginTop: "0.4rem", fontSize: "0.72rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #2a2e38", borderRadius: 6 }}
+          style={{ width: "100%", minHeight: "160px", marginTop: "0.4rem", fontSize: "0.75rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #2a2e38", borderRadius: 6 }}
         />
       )}
     </>

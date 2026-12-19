@@ -12,10 +12,18 @@
 // of the ONLY button that REALLY touches your account: "Equip".
 
 import VignetteArme from "./VignetteArme";   // ⚠️ AJOUT (14/10/2026, v0.4.10)
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import { estFaconnee } from "../lib/forge/faconnee";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
 import PastilleContexte, { ECHELLE_CONTEXTE_RANGEE } from "./PastilleContexte";
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : « Équiper le build en jeu » en bouton charte (réutilise `actions.appliquer-en-jeu`, comme la fenêtre Détails)
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : « Équiper » doré à équerres. / EN: gold corner button.
+// ⚠️ CHANGÉ (15/12/2026, lot B, B1.1, revue #91) : commentaire « Équiper le build en jeu » remis sur l'import BoutonAction (sa ligne d'origine). / EN: comment restored to its original line.
+import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : relecture partagée après un équipement réussi. / EN: shared re-read after a successful equip.
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : erreur d'équipement en code FA-. / EN: equip error as FA- code.
+import { interpreterErreur, type ErreurInterpretee } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : catalogue FA-. / EN: FA- catalogue.
 import { LIBELLES_CONTEXTE, ORDRE_CONTEXTES } from "./icones/BadgeContexte";
 import type { ContexteBuild } from "../lib/scoring/stats";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -144,11 +152,17 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
   const setsAvecBonusActif = useMemo(() => db ? calculerSetsActifsResume(build, db) : [], [build, db]);
   const [personnageCible, setPersonnageCible] = useState<string>(personnages[0]?.characterId ?? "");
   const [enCours, setEnCours] = useState<string | null>(null);
+  const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3/B3.4) : inventaire partagé. / EN: shared inventory.
+  const [diagnosticObjet, setDiagnosticObjet] = useState<string | null>(null);   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace les window.alert du bouton de diagnostic (dev) par un <pre> sous le bouton.
+  const VISUEL_EQUIPER = "actions.equiper-en-jeu" as const;   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : visuel livré (archive v26).
   // FR : ⚠️ AJOUT (26/08/2026) - contrôle l'affichage de la pop-up
   // partagée RappelDoctrine, ouverte après un équipement global (demande
   // de cohérence avec PanneauLoadouts).
   const [rappelDoctrineOuvert, setRappelDoctrineOuvert] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : code FA- de l'erreur d'équipement (rendu par <MessageDefaut>). / EN: FA- code of the equip error (rendered by <MessageDefaut>).
+  const [defautErreur, setDefautErreur] = useState<ErreurInterpretee | null>(null);
   const [succes, setSucces] = useState<string | null>(null);
   // FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - état ouvert/fermé du panneau
   // « Recommandation » d'archétype (affiché sous les stats, uniquement si simulation).
@@ -215,13 +229,27 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
     const noteSimulationArmure = piece.modsSimules
       ? `\n\n🔨 Cette armure a ${piece.nbModsSimules} mod(s) SIMULÉ(s) dans la Forge : ils ne sont PAS appliqués en jeu. L'armure sera équipée telle qu'elle est réellement (avec ses mods réels).`
       : "";
-    const confirme = window.confirm(
-      `Équiper "${piece.nom}" sur votre personnage en jeu maintenant ? Cette action est réelle et immédiate.${estExotique}${noteSimulation}${noteSimulationArmure}`
-    );
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison (variante « enjeu »). Le texte d'origine est repris MOT POUR MOT, découpé en <p> (les \n\n deviennent des paragraphes) ; dernière ligne ajoutée pour les variantes enjeu. / EN: window.confirm → in-app confirmation (enjeu variant); original text kept word for word as paragraphs.
+    const confirme = await confirmer({
+      titre: `Équiper « ${piece.nom} »`,
+      message: (
+        <>
+          <p>Équiper "{piece.nom}" sur votre personnage en jeu maintenant ? Cette action est réelle et immédiate.</p>
+          {estExotique !== "" && <p>{estExotique.replace(/^\n+/, "")}</p>}
+          {noteSimulation !== "" && <p>{noteSimulation.replace(/^\n+/, "")}</p>}
+          {noteSimulationArmure !== "" && <p>{noteSimulationArmure.replace(/^\n+/, "")}</p>}
+          <p style={{ color: "#fff3c4" }}>Ceci modifie votre personnage dans Destiny 2.</p>
+        </>
+      ),
+      libelleConfirmer: "Équiper en jeu",
+      variante: "enjeu",
+      visuelConfirmer: VISUEL_EQUIPER,
+    });
     if (!confirme) return;
 
     setEnCours(piece.itemInstanceId);
     setErreur(null);
+    setDefautErreur(null);   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : reset du code FA- avec le message. / EN: reset the FA- code with the message.
     setSucces(null);
     try {
       // FR : ⚠️ CHANGÉ (01/10/2026) - Manifest transmis (remplacement
@@ -229,8 +257,12 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       // EN: ⚠️ CHANGED - Manifest passed (automatic replacement), note shown.
       const note = await equiperObjet(membership, personnageCible, piece.itemInstanceId, piece.itemHash, db);
       setSucces(`"${piece.nom}" équipé avec succès.${note ? ` ${note}.` : ""}`);
+      partage?.marquerPerime();   // ⚠️ CHANGÉ (15/12/2026, lot B, B3.4, revue #93) : équipement réussi → UNE relecture de l'inventaire partagé (l'appel était pris DANS le gabarit de setSucces ; ligne dédiée). / EN: successful equip → ONE re-read of the shared inventory (the call was inside the setSucces template literal; dedicated line).
     } catch (e) {
+      // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : refus Bungie → FA-JEU-03 (raison = Message de Bungie) via le catalogue. / EN: Bungie refusal → FA-JEU-03 via the catalogue.
+      const d = interpreterErreur(e, "equiper");
       setErreur((e as Error).message);
+      setDefautErreur(d);
     } finally {
       setEnCours(null);
     }
@@ -283,13 +315,26 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
     const noteSimulation = parties.length > 0
       ? `\n\n🔨 Ce build contient ${parties.join(" et ")} dans la Forge : ils ne sont PAS appliqués en jeu. Ces pièces seront équipées telles qu'elles sont réellement.`
       : "";
-    const confirme = window.confirm(
-      `Équiper les ${piecesEquipables.length} pièces possédées de ce build sur votre personnage en jeu maintenant ? Cette action est réelle et immédiate.${messageAvertissement}${noteSimulation}`
-    );
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : idem, variante « enjeu ». / EN: same, enjeu variant.
+    const confirme = await confirmer({
+      titre: "Équiper le build",
+      message: (
+        <>
+          <p>Équiper les {piecesEquipables.length} pièces possédées de ce build sur votre personnage en jeu maintenant ? Cette action est réelle et immédiate.</p>
+          {messageAvertissement !== "" && <p>{messageAvertissement.replace(/^\n+/, "")}</p>}
+          {noteSimulation !== "" && <p>{noteSimulation.replace(/^\n+/, "")}</p>}
+          <p style={{ color: "#fff3c4" }}>Ceci modifie votre personnage dans Destiny 2.</p>
+        </>
+      ),
+      libelleConfirmer: "Équiper en jeu",
+      variante: "enjeu",
+      visuelConfirmer: VISUEL_EQUIPER,
+    });
     if (!confirme) return;
 
     setEnCours("__tout__");
     setErreur(null);
+    setDefautErreur(null);   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : reset du code FA- avec le message. / EN: reset the FA- code with the message.
     setSucces(null);
     try {
       const resultat = await equiperPlusieursObjets(
@@ -309,16 +354,28 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
         setSucces(`${resultat.reussies} pièce(s) d'équipement équipée(s)${noteSecondePasse}.${noteRemplacements}`);
       } else {
         setSucces(resultat.reussies > 0 ? `${resultat.reussies} pièce(s) équipée(s)${noteSecondePasse}.${noteRemplacements}` : null);
+        // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : succès PARTIEL → FA-JEU-01 ({N} équipées sur {M}) avec action « Voir le détail » ; échec total → FA-JEU-03 (raison = 1er message de refus Bungie). / EN: PARTIAL success → FA-JEU-01 ({N} equipped out of {M}) with action "Voir le détail"; total failure → FA-JEU-03.
+        if (resultat.reussies > 0) {
+          const total = resultat.reussies + resultat.echecs.length;
+          setDefautErreur({ code: "FA-JEU-01", detail: resultat.echecs.map((e) => `${e.nom} — ${e.message}`).join(" ; "), valeurs: { N: String(resultat.reussies), M: String(total) } });
+        } else {
+          const d = interpreterErreur(new Error(resultat.echecs[0]?.message ?? "échec"), "equiper");
+          setDefautErreur(d);
+        }
         setErreur(
           `Échec sur ${resultat.echecs.length} pièce(s) : ` +
             resultat.echecs.map((e) => `${e.nom} — ${e.message}`).join(" ; ")
         );
       }
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B3.4, revue #93) : dès qu’au moins UNE pièce a été équipée (succès partiel compris), l’inventaire a changé en jeu → UNE relecture ; rien si aucune pièce équipée, ni après annulation. / EN: as soon as at least ONE piece was equipped (partial success included), the in-game inventory changed → ONE re-read; nothing if none equipped, nor after a cancel.
+      if (resultat.reussies > 0) partage?.marquerPerime();
       // FR : le rappel s'ouvre même en cas d'échec partiel : la doctrine
       // reste à configurer dans tous les cas.
       setRappelDoctrineOuvert(true);
     } catch (e) {
+      const d = interpreterErreur(e, "equiper");
       setErreur(`Équipement impossible : ${(e as Error).message}`);
+      setDefautErreur(d);
     } finally {
       setEnCours(null);
     }
@@ -350,7 +407,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
         and the name (reported by the user via screenshot). It now sits on
         its own line, above the whole icon+name block, so both columns
         start at exactly the same height. */}
-        <span style={{ fontSize: "0.75rem", color: "#7d7a70" }}>{LIBELLES_SLOT[piece.slot]}</span>
+        <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{LIBELLES_SLOT[piece.slot]}</span>
         <div title={db ? texteSurvol(piece, db) : undefined} style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", width: 35, flexShrink: 0 }}>
             <VignetteArme icone={piece.icone} taille={31} faconnee={faconnee} db={db} itemHash={piece.itemHash} />
@@ -366,7 +423,8 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               {/* FR : ⚠️ AJOUT (30/09/2026, v0.2.9) - type de munitions, à droite de l'élément. / EN: ammo type, right of the element. */}
               {estArme && <IconeMunitionArme db={db} itemHash={piece.itemHash} taille={16} />}
               <span>
-                {piece.nom ? raccourcirNom(piece.nom) : "(objet placeholder)"} {piece.isExotic && <span style={{ color: "#d4af37" }}>★</span>}
+                {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A2) : « (objet placeholder) » → « (objet sans nom) » — plus de mot de développeur. */}
+                {piece.nom ? raccourcirNom(piece.nom) : "(objet sans nom)"} {piece.isExotic && <span style={{ color: "#d4af37" }}>★</span>}
               </span>
               {/* FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - BADGE « simulé » : cette arme porte des perks choisis dans la Forge (ils comptent dans le score, pas en jeu). / EN: ⚠️ ADDED - "simulated" badge. */}
               {piece.perksSimules && (
@@ -375,12 +433,12 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               {/* ⚠️ AJOUT (branche draft-mod-armures) - badge « simulé » sur une ARMURE dont des mods sont simulés (même repère que les armes). */}
               {/* FR : ⚠️ AJOUT (27/10/2026) - la simulation de cette armure DÉPASSE son énergie : le score l'ignore (garde-fou de `appliquerSimulationArmure`). / EN: ⚠️ ADDED - this armor's simulation exceeds its energy: ignored by the score. */}
               {piece.simulationRejetee && (
-                <span data-badge-simulation-rejetee="" title={`La simulation dépasse l'énergie de la pièce de ${piece.energieDepassee ?? 0} : ce n'est pas réalisable en jeu, le score l'ignore.`} style={{ fontSize: "0.7rem", color: "#e0a080", cursor: "help" }}>
+                <span data-badge-simulation-rejetee="" title={`La simulation dépasse l'énergie de la pièce de ${piece.energieDepassee ?? 0} : ce n'est pas réalisable en jeu, le score l'ignore.`} style={{ fontSize: "0.75rem", color: "#e0a080", cursor: "help" }}>
                   ⚠️ simulation ignorée (énergie dépassée de {piece.energieDepassee ?? 0})
                 </span>
               )}
               {piece.modsSimules && (
-                <span data-badge-simule-armure="" title={`${piece.nbModsSimules ?? 0} mod(s) simulé(s) dans la Forge : pris en compte dans le score et Mon Build, pas appliqués en jeu.`} style={{ fontSize: "0.7rem", color: "#e8c547", border: "1px solid #e8c547", borderRadius: 999, padding: "0 0.4rem", cursor: "help" }}>
+                <span data-badge-simule-armure="" title={`${piece.nbModsSimules ?? 0} mod(s) simulé(s) dans la Forge : pris en compte dans le score et Mon Build, pas appliqués en jeu.`} style={{ fontSize: "0.75rem", color: "#e8c547", border: "1px solid #e8c547", borderRadius: 999, padding: "0 0.4rem", cursor: "help" }}>
                   🔨 {piece.nbModsSimules ?? 0} mod{(piece.nbModsSimules ?? 0) > 1 ? "s" : ""} simulé{(piece.nbModsSimules ?? 0) > 1 ? "s" : ""}
                 </span>
               )}
@@ -405,8 +463,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               comme dans l'Inventaire et le Coffre (demande de l'utilisateur).
               Les garder aux deux endroits aurait produit un doublon. */}
             </span>
-            {/* FR : ⚠️ AJOUT (27/10/2026, « Je veux aussi le ⇅ sur les armures portées. Partout sauf la Collection ») - les deux lignes de six statistiques de l'ARMURE (celles de la pièce telle que le build la porte : simulée si des mods sont simulés), avec le ⇅ vert devant la statistique « + » de l'ajustement. / EN: ⚠️ ADDED - the armor's two stat lines with the green ⇅. */}
-            {!estArme && <StatsArmure db={db} piece={piece} />}
+            {/* FR : ⚠️ CHANGÉ (27/10/2026 ; 19/12/2026, lot B, finitions b4, décision d'Ory « Option A ») - les deux lignes de stats de l'ARMURE quittent le bloc central de la ligne (trop étroit à côté de la colonne des boutons : chaque ligne se coupait en deux) et passent SOUS la ligne de la pièce, voir juste après la </div> de la ligne. Le ⇅ vert et les data-… sont inchangés. / EN: CHANGED - the armor's two stat lines move BELOW the piece row (see right after the row's </div>); the green ⇅ and data-… attrs are unchanged. */}
             {db && (() => {
               // FR : ⚠️ ALIGNÉ SUR L'INVENTAIRE (04/08/2026) - même présentation
               // exacte : 5 colonnes de perks, puis la particularité d'origine,
@@ -420,7 +477,8 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               const championArmure = !estArme && piece.isExotic ? obtenirAntiChampionArmure(db, piece.itemHash) : undefined;
               if (perksArme.colonnes.length === 0 && !perksArme.origine && !champion && !championArmure) return null;
               return (
-                <span style={{ display: "flex", gap: "2px", alignItems: "center" }}>
+                // ⚠️ CHANGÉ (18/12/2026, lot B, finitions b3, recette) : flexWrap "wrap" + rowGap "2px" — filet de sécurité si une arme a plus d'icônes (avant : la rangée débordait sous la colonne des boutons à 1 387 px). / EN: CHANGED - wrap + row gap as a safety net (the row used to overflow under the buttons column).
+                <span style={{ display: "flex", flexWrap: "wrap", gap: "2px", rowGap: "2px", alignItems: "center" }}>
                   {perksArme.colonnes.map((src, i) => (
                     <img key={i} src={src} alt="" width={16} height={16} style={{ borderRadius: 3 }} />
                   ))}
@@ -453,25 +511,38 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           {/* FR : ⚠️ CHANGÉ (04/08/2026) - "Détails" passe SOUS "Équiper"
           (demande explicite), colonne dédiée à droite pour un alignement
           propre entre les deux boutons (même largeur minimale). */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "3px", alignItems: "stretch", flexShrink: 0, minWidth: "140px" }}>
-            {piece.itemInstanceId ? (
-              <button
-                style={{ fontSize: "0.75rem", padding: "0.15rem 0.5rem" }}
-                disabled={!membership || !personnageCible || !!enCours}
-                onClick={() => gererEquiper(piece)}
-              >
-                {enCours === piece.itemInstanceId ? "Équipement..." : "Équiper"}
-              </button>
-            ) : (
-              <span style={{ fontSize: "0.75rem", color: "#7d7a70" }}>(non possédé)</span>
-            )}
+          {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : ordre « Détails », séparateur, puis « Équiper » en bouton doré à équerres (action en jeu, à part). / EN: order Details, separator, then gold corner "Equip". */}
+          {/* ⚠️ CHANGÉ (18/12/2026, lot B, finitions b3, recette) : minWidth "140px" → "112px" — les .fa-eq sont compacts depuis #113 (« ◆ Équipement... » mesuré à 108 px) ; l'ancienne valeur faisait déborder la rangée d'icônes de perks sous cette colonne (constat à 1 387 px : 119 px restants pour ~140 px d'icônes). Vaut pour armes ET armures (même composant). / EN: CHANGED - minWidth 140px → 112px (compact .fa-eq since #113); the old value let the perk-icon row overflow under this column. Applies to weapons AND armor (same component). */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "3px", alignItems: "stretch", flexShrink: 0, minWidth: "112px" }}>
             {piece.itemInstanceId && (
-              <button style={{ fontSize: "0.7rem", padding: "0.1rem 0.4rem" }} onClick={() => setDetailsOuverts((v) => !v)}>
+              <BoutonEquerre onClick={() => setDetailsOuverts((v) => !v)}>
                 Détails
-              </button>
+              </BoutonEquerre>
+            )}
+            {piece.itemInstanceId ? (
+              <>
+                <span className="fa-separateur" aria-hidden="true" />
+                {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2, revue #91) : style inline retiré — la spec demande <BoutonEquerre variante="enjeu"> sans surcharge (le style écrasait la taille de la charte et collait les équerres). / EN: inline style removed — spec wants the bare charter button. */}
+                <BoutonEquerre
+                  variante="enjeu"
+                  disabled={!membership || !personnageCible || !!enCours}
+                  onClick={() => gererEquiper(piece)}
+                >
+                  {enCours === piece.itemInstanceId ? "Équipement..." : "Équiper"}
+                </BoutonEquerre>
+              </>
+            ) : (
+              <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>(non possédé)</span>
             )}
           </div>
         </div>
+
+        {/* FR : ⚠️ CHANGÉ (19/12/2026, lot B, finitions b4, décision d'Ory « Option A », aperçu validé en direct) - les deux lignes de stats de l'ARMURE passent SOUS la ligne de la pièce, sur toute la largeur de la colonne, alignées sur le NOM (décalées de la colonne d'icône 35px + l'écart 0.5rem) ; whiteSpace nowrap : chaque ligne de 3 stats reste sur UNE ligne. StatsArmure.tsx inchangé (Inventaire/Forge gardent leur affichage). / EN: CHANGED - the armor's two stat lines move BELOW the piece row, full column width, aligned on the name (35px icon column + 0.5rem gap); nowrap keeps each 3-stat line on ONE line. StatsArmure.tsx unchanged. */}
+        {!estArme && (
+          <div data-stats-armure-mon-build="" style={{ paddingLeft: "calc(35px + 0.5rem)", marginTop: "2px", whiteSpace: "nowrap" }}>
+            <StatsArmure db={db} piece={piece} />
+          </div>
+        )}
 
         {/* FR : ⚠️ AJOUT (04/08/2026) - popup "Détails", même structure
         que dans l'Inventaire/Coffre (fond assombri, centrée, fermeture
@@ -526,7 +597,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       EN: ⚠️ MOVED - was in DashboardPage.tsx, just above this block. The
       build name text that preceded this sentence had gone stale and was
       removed, not moved. */}
-      <p style={{ fontSize: "0.8rem", color: "#b7b3a8", marginTop: "-0.25rem" }}>
+      <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)", marginTop: "-0.25rem" }}>
         Utilisez la recherche ou votre inventaire ci-dessus pour ajouter vos propres
         armes/armures ; la sélection de classe a un vrai effet sur le score.
       </p>
@@ -539,7 +610,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       EN: ⚠️ CHANGED - "beta" wording removed. New warning added: item
       transfer only works outside an activity (orbit or offline) - a game
       constraint, not an app limitation, but never mentioned until now. */}
-      <p style={{ fontSize: "0.75rem", color: "#7d7a70", marginTop: "-0.25rem" }}>
+      <p style={{ fontSize: "0.75rem", color: "#9a968a", marginTop: "-0.25rem" }}>
         Le bouton "Équiper" ci-dessous agit réellement sur votre compte — vérifiez le résultat
         en jeu après usage. Le transfert d'objets ne peut se faire qu'en orbite ou hors-ligne,
         jamais en pleine mission, assaut, raid, donjon ou match d'Épreuves.
@@ -548,7 +619,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       {personnages.length > 0 && (
         <label style={{ fontSize: "0.85rem", display: "block", marginBottom: "0.5rem" }}>
           Équiper sur :{" "}
-          <select value={personnageCible} onChange={(e) => setPersonnageCible(e.target.value)}>
+          <select style={{ minHeight: "1.5rem" }} value={personnageCible} onChange={(e) => setPersonnageCible(e.target.value)}>
             {personnages.map((p) => (
               <option key={p.characterId} value={p.characterId}>
                 {p.classe} (lumière {p.lumiere})
@@ -578,7 +649,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           // accessible garde le texte complet pour les lecteurs d'écran et les tests.
           // EN: text button becomes the charter "Apply in game" button; the accessible label is kept.
           <BoutonAction
-            id="actions.appliquer-en-jeu.repos"
+            id="actions.equiper-en-jeu"   // ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : visuel doré livré (archive v26)
             libelle={enCours === "__tout__" ? "Équipement en cours..." : `Équiper le build en jeu — ${piecesEquipables.length} pièce(s)`}
             onClick={gererEquiperTout}
             disabled={!membership || !personnageCible || !!enCours}
@@ -592,27 +663,30 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
         déjà écartées avec certitude par des tests réels (donnée périmée,
         corruption de précision) - celle-ci vérifie si Bungie reconnaît
         encore l'objet, indépendamment de mes propres requêtes. */}
-        {import.meta.env.DEV && membership && (
+        {import.meta.env.DEV && membership && (<>
           <button
             onClick={async () => {
               const id = window.prompt("itemInstanceId à vérifier :", "6917530198022312588");
               if (!id) return;
               try {
                 const resultat = await diagnostiquerExistenceObjet(membership, id);
-                window.alert(resultat);
+                setDiagnosticObjet(resultat);
               } catch (e) {
-                window.alert(`Diagnostic échoué : ${(e as Error).message}`);
+                setDiagnosticObjet(`Diagnostic échoué : ${(e as Error).message}`);
               }
             }}
             style={{ fontSize: "0.7rem" }}
           >
             🔍 Vérifier un objet chez Bungie (dev)
           </button>
-        )}
+          {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : plus de window.alert — le résultat du diagnostic s'affiche dans un <pre> sous le bouton (mode diagnostic seulement). / EN: no more window.alert — result shown in a <pre> below the button. */}
+          {diagnosticObjet && <pre data-diagnostic-objet="" style={{ fontSize: "0.7rem", color: "#9a968a", whiteSpace: "pre-wrap", margin: "0.3rem 0 0" }}>{diagnosticObjet}</pre>}
+        </>)}
         {onReinitialiser && (
-          <button onClick={onReinitialiser} style={{ fontSize: "0.8rem" }}>
-            ✕ Réinitialiser Mon Build
-          </button>
+          // ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : « ✕ » retiré du texte affiché (« ✕ Réinitialiser Mon Build » → « Réinitialiser Mon Build »). / EN: "✕" removed from the label.
+          <BoutonEquerre onClick={onReinitialiser}>
+            Réinitialiser Mon Build
+          </BoutonEquerre>
         )}
         {/* FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - bouton « Optimiser » : ouvre la
         PAGE DÉDIÉE de l'optimiseur de build v2 (ensembles d'armures par paliers, hors scoring).
@@ -621,19 +695,23 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
         EN: the "Optimize" button: opens the DEDICATED build optimizer v2 page (tier-based armor
         sets, outside scoring). The optimizer does NOT touch the current build. */}
         {onOuvrirOptimiseurBuild && (
-          <button
+          <BoutonEquerre
             type="button"
             data-bouton-optimiseur-build=""
             onClick={onOuvrirOptimiseurBuild}
-            style={{ fontSize: "0.8rem" }}
             title="Proposer les meilleurs ensembles d'armures (coffre + personnages) pour des minimums de stats — page dédiée hors scoring, le build courant n'est pas modifié"
           >
-            ⚙️ Optimiser le build
-          </button>
+            {/* ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : « ⚙️ » retiré du texte affiché. / EN: "⚙️" removed from the label. */}
+            Optimiser le build
+          </BoutonEquerre>
         )}
       </div>
 
-      {erreur && <p style={{ color: "#e08080" }}>⚠️ {erreur}</p>}
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : l'erreur d'équipement est un <MessageDefaut> (code FA- du catalogue) ; « Voir le détail » ouvre le rappel de doctrine (ouvert de toute façon en cas de succès partiel). / EN: the equip error is a <MessageDefaut> (FA- code); "Voir le détail" opens the doctrine reminder. */}
+      {erreur && defautErreur && (
+        <MessageDefaut code={defautErreur.code} detail={defautErreur.detail} valeurs={defautErreur.valeurs} actions={defautErreur.code === "FA-JEU-01" ? { "Voir le détail": () => setRappelDoctrineOuvert(true) } : undefined} />
+      )}
+      {erreur && !defautErreur && <p style={{ color: "#e08080" }}>⚠️ {erreur}</p>}
       {succes && <p style={{ color: "#7fd88f" }}>✅ {succes}</p>}
 
       <div style={{ display: "flex", gap: "2rem", flexWrap: "wrap" }}>
@@ -660,7 +738,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           {db && (
             <div style={{ marginTop: "0.6rem", display: "flex", gap: "0.5rem", alignItems: "stretch", flexWrap: "wrap" }}>
               <div style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem 0.6rem", flexShrink: 0 }}>
-                <div style={{ fontSize: "0.7rem", color: "#7d7a70", marginBottom: "0.25rem" }}>Anti-champions</div>
+                <div style={{ fontSize: "0.75rem", color: "#9a968a", marginBottom: "0.25rem" }}>Anti-champions</div>
                 {/* FR : ⚠️ CORRIGÉ (24/08/2026) - BUG trouvé par
                 l'utilisateur : ce résumé avait sa PROPRE logique, jamais
                 synchronisée avec le calcul du Pilier 4, et ne vérifiait
@@ -676,7 +754,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                 {(() => {
                   const championsDetectes = obtenirChampionsCouverts(build, db);
                   return (["bloqueur", "implacable", "surcharge"] as TypeChampion[]).map((type) => (
-                    <div key={type} style={{ display: "flex", alignItems: "center", gap: "0.3rem", fontSize: "0.72rem", marginBottom: "1px" }}>
+                    <div key={type} style={{ display: "flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", marginBottom: "1px" }}>
                       <span>{championsDetectes.has(type) ? "☑" : "☐"}</span>
                       <IconeAntiChampion type={type} taille={16} />
                       <span>{LIBELLES_CHAMPION[type]}</span>
@@ -687,7 +765,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
 
               <div data-colonne-stats-build="" style={{ display: "flex", flexDirection: "column", gap: "0.35rem", flex: 1, minWidth: "150px" }}>
               <div data-bloc-stats-build="" style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem 0.6rem" }}>
-                <div style={{ fontSize: "0.7rem", color: "#7d7a70", marginBottom: "0.25rem" }}>Statistiques du build</div>
+                <div style={{ fontSize: "0.75rem", color: "#9a968a", marginBottom: "0.25rem" }}>Statistiques du build</div>
                 {(() => {
                   const ORDRE: StatKey[] = ["sante", "melee", "grenade", "super", "classe", "arme"];
                   const LIBELLES: Record<StatKey, string> = {
@@ -775,12 +853,14 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                     const estNegatif = valeur < 0;
                     return (
                       <div key={cle} style={{ marginBottom: "3px" }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.4rem", fontSize: "0.72rem" }}>
-                          <span style={{ color: "#b7b3a8" }}>{LIBELLES[cle]}</span>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.4rem", fontSize: "0.75rem" }}>
+                          <span style={{ color: "var(--fa-texte-2)" }}>{LIBELLES[cle]}</span>
                           {/* ⚠️ FUSION (28/10/2026, propagation v0.5.6) : les DEUX deltas coexistent —
                               ajustements manuels (boutons −/+, branche draft-optimiseur) ET delta dû
                               à la simulation des mods d'armure (main v0.5.6). */}
                           <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                            {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.6) : badge « simulé » placé AVANT le bouton − (la ligne est calée à droite ; son apparition ne doit plus faire glisser −/+ sous la souris). Ligne déplacée sans modification. / EN: badge moved before the − button, line unchanged. */}
+                            {ajuste && <BadgeSimule title={`Ajustement simulé (${delta > 0 ? "+" : ""}${delta}) : pris en compte dans le score, pas appliqué en jeu. Total réel : ${totaux[cle]}.`} />}
                             {onChangerAjustement && (
                               <button
                                 type="button"
@@ -789,7 +869,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                                 title={`−${PAS_AJUSTEMENT_STAT} ${LIBELLES[cle]} (ajustement simulé : le total réel reste ${totaux[cle]})`}
                                 disabled={!peutDescendre}
                                 onClick={() => onChangerAjustement(cle, delta - PAS_AJUSTEMENT_STAT)}
-                                style={{ fontSize: "0.62rem", lineHeight: 1, padding: "0 0.3rem", minWidth: "1.1rem", cursor: peutDescendre ? "pointer" : "default", opacity: peutDescendre ? 1 : 0.4 }}
+                                style={{ fontSize: "0.75rem", lineHeight: 1, padding: "0 0.3rem", minWidth: "1.5rem", minHeight: "1.5rem", cursor: peutDescendre ? "pointer" : "default", opacity: peutDescendre ? 1 : 0.4 , display: "inline-flex", alignItems: "center", justifyContent: "center"}}   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */
                               >
                                 −
                               </button>
@@ -815,12 +895,11 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                                 title={`+${PAS_AJUSTEMENT_STAT} ${LIBELLES[cle]} (ajustement simulé : le total réel reste ${totaux[cle]})`}
                                 disabled={!peutMonter}
                                 onClick={() => onChangerAjustement(cle, delta + PAS_AJUSTEMENT_STAT)}
-                                style={{ fontSize: "0.62rem", lineHeight: 1, padding: "0 0.3rem", minWidth: "1.1rem", cursor: peutMonter ? "pointer" : "default", opacity: peutMonter ? 1 : 0.4 }}
+                                style={{ fontSize: "0.75rem", lineHeight: 1, padding: "0 0.3rem", minWidth: "1.5rem", minHeight: "1.5rem", cursor: peutMonter ? "pointer" : "default", opacity: peutMonter ? 1 : 0.4 }}   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */
                               >
                                 +
                               </button>
                             )}
-                            {ajuste && <BadgeSimule title={`Ajustement simulé (${delta > 0 ? "+" : ""}${delta}) : pris en compte dans le score, pas appliqué en jeu. Total réel : ${totaux[cle]}.`} />}
                           </span>
                         </div>
                         <div
@@ -838,7 +917,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                 les surcharges de charges d'armure (Fonts) ne sont PAS dans ces barres, elles vivent dans le
                 pilier « Effets du Build ». Aide à visualiser l'impact des surcharges.
                 EN: note on CAPS and overcharges. */}
-                <div style={{ fontSize: "0.62rem", color: "#7d7a70", marginTop: "0.3rem" }} title="Plafond Armor 3.0 : 175 sans mods (archétype + masterwork + tuning), 200 avec mods (5× Majeur +10). Les surcharges liées aux charges d'armure (Fonts) ne sont PAS comptabilisées ici : elles apparaissent dans le pilier « Effets du Build ».">
+                <div style={{ fontSize: "0.75rem", color: "#9a968a", marginTop: "0.3rem" }} title="Plafond Armor 3.0 : 175 sans mods (archétype + masterwork + tuning), 200 avec mods (5× Majeur +10). Les surcharges liées aux charges d'armure (Fonts) ne sont PAS comptabilisées ici : elles apparaissent dans le pilier « Effets du Build ».">
                   Plafond 200 (avec mods) · les surcharges de charges d'armure ne sont pas comptées ici (voir Effets du Build)
                 </div>
                 {/* FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - bouton « Recommandation » :
@@ -853,16 +932,15 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                 pure module (Armor 3.0 archetype table from the knowledge base): REAL stats (armor +
                 doctrine bonus, same as the bars) compared to TARGETS (the adjusted totals above). */}
                 {aDesAjustementsStats(build.ajustementsStats) && (
-                  <div style={{ marginTop: "0.4rem" }} data-bloc-recommandation="">
-                    <button
+                  <div style={{ marginTop: "0.4rem" , minHeight: "1.5rem"}} data-bloc-recommandation="">
+                    <BoutonEquerre
                       type="button"
                       data-bouton-recommandation=""
                       aria-expanded={recoOuverte}
                       onClick={() => setRecoOuverte((v) => !v)}
-                      style={{ fontSize: "0.68rem", padding: "0.15rem 0.5rem" }}
                     >
                       Recommandation
-                    </button>
+                    </BoutonEquerre>
                     {recoOuverte && (() => {
                       // FR : mêmes totaux RÉELS que les barres (armure + bonus doctrine), puis
                       // CIBLES = totaux ajustés affichés (même clamp [0, 200] que les barres).
@@ -880,7 +958,7 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                       return (
                         <div
                           data-recommandation-archetype={reco.archetype.id}
-                          style={{ marginTop: "0.35rem", fontSize: "0.72rem", color: "#e8c547" }}
+                          style={{ marginTop: "0.35rem", fontSize: "0.75rem", color: "#e8c547" }}
                         >
                           <strong>« {reco.archetype.nomFr} »</strong> ({reco.archetype.nomEn}) — {reco.explication}
                         </div>
@@ -891,10 +969,10 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               </div>
               {/* FR : ⚠️ AJOUT (29/10/2026) - bouton « Optimiseur » JUSTE SOUS le cadre des statistiques, même colonne (même largeur) : ouvre la Forge sur l'optimiseur. Affiché seulement si la page principale fournit la fonction. / EN: ⚠️ ADDED - "Optimizer" button right under the stats frame, same column. */}
               {onOuvrirOptimiseur && (
-                <button type="button" data-ouvrir-optimiseur="" onClick={onOuvrirOptimiseur} style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", fontSize: "0.8rem", padding: "0.3rem 0.6rem", borderRadius: 8, border: "1px solid #3a3f4b", background: "#12151c", color: "#b7b3a8", cursor: "pointer", alignSelf: "stretch", justifyContent: "center" }}>
+                <BoutonEquerre type="button" data-ouvrir-optimiseur="" onClick={onOuvrirOptimiseur} style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", alignSelf: "stretch", justifyContent: "center" }}>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - habillage retiré (BoutonEquerre), gris retiré. / EN: styling removed (BoutonEquerre), grey removed. */}
                   <img src={urlVisuel("icones.optimisation")} alt="" width={18} height={18} style={{ display: "block" }} draggable={false} />
                   Optimiseur
-                </button>
+                </BoutonEquerre>
               )}
             </div>
             </div>
@@ -921,18 +999,18 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
           tiers whose threshold is met are kept. */}
           {setsAvecBonusActif.length > 0 && (
             <div style={{ marginTop: "0.6rem", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem 0.6rem" }}>
-              <div style={{ fontSize: "0.7rem", color: "#7d7a70", marginBottom: "0.25rem" }}>Bonus de Set actifs</div>
+              <div style={{ fontSize: "0.75rem", color: "#9a968a", marginBottom: "0.25rem" }}>Bonus de Set actifs</div>
               {setsAvecBonusActif.map((s) => (
                 <div key={s.nom} style={{ marginBottom: "0.3rem" }}>
-                  <div style={{ fontSize: "0.72rem" }}>
+                  <div style={{ fontSize: "0.75rem" }}>
                     🛡️ {s.nom} ({s.count} pièce{s.count > 1 ? "s" : ""})
                   </div>
                   {s.actifs.map((p) => (
                     <div key={p.requiredSetCount} style={{ marginLeft: "1.1rem", marginBottom: "0.2rem" }}>
-                      <div style={{ fontSize: "0.7rem", color: "#7fd88f" }}>
+                      <div style={{ fontSize: "0.75rem", color: "#7fd88f" }}>
                         ✓ {p.requiredSetCount}p — {p.nom}
                       </div>
-                      <div style={{ fontSize: "0.68rem", color: "#b7b3a8", marginLeft: "0.3rem" }}>
+                      <div style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginLeft: "0.3rem" }}>
                         {surlignerVerbesConnus(p.description)}
                       </div>
                     </div>
@@ -951,16 +1029,14 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       même replié.
       EN: ⚠️ CHANGED - collapsible Doctrine section, COLLAPSED by default,
       styled like the Vault. The subclass name stays visible when folded. */}
-      <details style={{ marginTop: "1rem", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>
-        <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
+      <details style={{ marginTop: "1rem", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
+        <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem", minHeight: "1.5rem", display: "flex", alignItems: "center" }}>   {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
           <span>Doctrine — {build.subclass.element ? LIBELLES_ELEMENT[build.subclass.element] : "aucune sous-classe choisie"}</span>
         </summary>
 
-        {!db && (
-          <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>Chargez le Manifest pour voir le détail.</p>
-        )}
+        {!db && <MessagePrerequis manifestManquant quoi="voir le détail" />}   {/* ⚠️ CHANGÉ (12/12/2026, A3.4) */}
         {db && !build.subclass.subclassItemHash && (
-          <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>
+          <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>
             Choisissez une sous-classe dans le bloc "Doctrine (Pilier 1)" ci-dessus.
           </p>
         )}
@@ -984,18 +1060,18 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                 : { margin: "0.25rem 0 0", paddingLeft: 0, fontSize: "0.8rem" };
             return (
               <div style={{ flex: 1, minWidth: "160px" }}>
-                <span style={{ fontSize: "0.8rem", color: "#b7b3a8" }}>
+                <span style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
                   {groupe.categorie === "autre" ? groupe.nomReel : LIBELLES_CATEGORIE[groupe.categorie]} :
                 </span>
                 <ul style={styleListe}>
                   {groupe.options.map((opt) => {
                     const selectionne = estSelectionne(groupe.categorie, opt.hash);
                     return (
-                      <li key={opt.hash} style={{ color: selectionne ? "#e8e6df" : "#7d7a70" }}>
+                      <li key={opt.hash} style={{ color: selectionne ? "var(--fa-texte)" : "#9a968a" }}>
                         {selectionne ? "✅ " : "◯ "}
                         <strong>{opt.nom}</strong>
                         {selectionne && opt.description && (
-                          <div style={{ fontSize: "0.75rem", color: "#b7b3a8", marginLeft: "1.2rem", whiteSpace: "pre-wrap" }}>
+                          <div style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginLeft: "1.2rem", whiteSpace: "pre-wrap" }}>
                             {surlignerVerbesConnus(formaterDescriptionAvecRetours(opt.description))}
                           </div>
                         )}

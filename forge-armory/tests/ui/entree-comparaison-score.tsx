@@ -1,5 +1,6 @@
 // FR : ⚠️ AJOUT (27/10/2026, « travaille sur le lien entre stats simulées et score ») - page de test de l'AFFICHAGE `ComparaisonScore` (score réel → simulé, piliers et statistiques qui changent) : trois comparaisons CALCULÉES par `comparerScores` à partir de deux évaluations simulées à la main (hausse, baisse, aucun changement). / EN: ⚠️ ADDED - test page of the real → simulated score display.
 import { createRoot } from "react-dom/client";
+import "../../src/styles/charte.css";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : charte chargée (var(--fa-texte-2) utilisée par ComparaisonScore). / EN: charter loaded (var(--fa-texte-2) used by ComparaisonScore).
 import ComparaisonScore from "../../src/components/ComparaisonScore";
 import { comparerScores } from "../../src/lib/forge/scoreSimule";
 import type { BuildScoreResult } from "../../src/types/build";

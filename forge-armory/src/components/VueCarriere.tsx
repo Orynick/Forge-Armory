@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { chargerCarriere, DonneesCarriere, formaterDiagnosticCarriere } from "../lib/bungie/carriere";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import type { DestinyMembership } from "../lib/bungie/api";
 import IconeClasse from "./icones/IconeClasse";   // ⚠️ AJOUT (21/10/2026, demande de l'utilisateur : « utilise les assets d'icônes de classes de personnages »)
 import { DIAGNOSTICS_ACTIFS } from "../lib/diagnosticsArchives";
@@ -91,8 +92,9 @@ const LIBELLES_STATS_CONNUS: Record<string, string> = {
   weaponKillsGrenadeLauncher: "Lance-grenades",
   weaponKillsSuper: "Super (armes)",
   weaponKillsMelee: "Mélée (armes)",
-  // FR : `weaponBestType` est un CODE de type d'arme (valeur brute affichée telle quelle : la correspondance code → nom n'est pas dans la réponse de l'API).
-  weaponBestType: "Type d'arme préféré (code brut)",
+  weaponKillsSideArm: "Arme de poing",   // ⚠️ AJOUT (12/12/2026, A2) : statId auparavant affiché brut
+  // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A2) : `weaponBestType` est un CODE de type d'arme que l'API ne traduit pas — la valeur s'affiche « non disponible » (jamais devinée) et le libellé perd « (code brut) ».
+  weaponBestType: "Type d'arme préféré",
 };
 
 // FR : statIds dont la valeur brute est un nombre de SECONDES : affichés en durée « X h Y min » plutôt qu'en secondes. / EN: statIds whose raw value is a number of SECONDS.
@@ -106,6 +108,7 @@ function libelleStat(statId: string): string {
 function formaterValeurStat(statId: string, valeur: number | null, precision: number | null): string {
   const brut = valeur ?? precision;
   if (brut == null || !Number.isFinite(brut)) return NON_DISPONIBLE;
+  if (statId === "weaponBestType") return NON_DISPONIBLE;   // ⚠️ CHANGÉ (12/12/2026, A2) : code brut non traduit par l'API
   if (STATS_EN_SECONDES.has(statId)) return formaterDuree(brut) ?? NON_DISPONIBLE;
   return brut.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
 }
@@ -176,14 +179,10 @@ export default function VueCarriere({ membership, profil }: Props) {
     <div className="pilier-carte" role="region" aria-label="Carrière">
       <h3>
         <span>Carrière</span>
-        {membership && <span style={{ fontWeight: "normal", color: "#b7b3a8" }}>{membership.displayName}</span>}
+        {membership && <span style={{ fontWeight: "normal", color: "var(--fa-texte-2)" }}>{membership.displayName}</span>}
       </h3>
 
-      {!membership && (
-        <p style={{ fontSize: "0.85rem", color: "#7d7a70", margin: "0 0 0.6rem" }}>
-          Connectez-vous pour afficher les statistiques de votre compte.
-        </p>
-      )}
+      {!membership && <MessagePrerequis compteManquant quoi="afficher les statistiques de votre compte" />}   {/* ⚠️ CHANGÉ (12/12/2026, A3.4) */}
       {enCours && <p style={{ margin: "0 0 0.6rem" }}>⏳ Chargement de votre carrière…</p>}
       {erreur && (
         <p style={{ margin: "0 0 0.6rem", color: "#e08070" }}>
@@ -206,7 +205,7 @@ export default function VueCarriere({ membership, profil }: Props) {
         {/* FR : ⚠️ CHANGÉ (22/10/2026, « Toutes les stats ») - TOUTES les stats retournées par l'API, dans l'ordre de la réponse (known = libellé FR, sinon statId brut) ; le nombre affiché est celui de la réponse. / EN: ALL the stats returned by the API, in response order. */}
         {donnees && donnees.stats.length > 0 ? (
           <>
-            <p style={{ margin: "0 0 0.4rem", fontSize: "0.75rem", color: "#7d7a70" }}>
+            <p style={{ margin: "0 0 0.4rem", fontSize: "0.75rem", color: "#9a968a" }}>
               {donnees.stats.length} statistique{donnees.stats.length > 1 ? "s" : ""} — filtre « Carrière » (toutes périodes confondues)
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "0.15rem 1rem" }}>
@@ -246,8 +245,8 @@ function Section({ titre, children }: { titre: string; children: React.ReactNode
 function Ligne({ libelle, valeur, icone }: { libelle: string; valeur: string; icone?: React.ReactNode }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }}>
-      <span style={{ color: "#b7b3a8", display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>{icone}{libelle}</span>
-      <span style={{ color: "#e8e6df", textAlign: "right" }}>{valeur}</span>
+      <span style={{ color: "var(--fa-texte-2)", display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>{icone}{libelle}</span>
+      <span style={{ color: "var(--fa-texte)", textAlign: "right" }}>{valeur}</span>
     </div>
   );
 }

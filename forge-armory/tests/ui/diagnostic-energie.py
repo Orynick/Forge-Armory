@@ -21,7 +21,7 @@ with sync_playwright() as p:
         q.goto((URL_DEV if dev else URL) + params); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
         q.get_by_role("tab", name="Inventaire").click(); q.wait_for_timeout(150)
         q.get_by_role("tab", name="Armures").click(); q.wait_for_timeout(200)
-        q.get_by_role("button", name="Charger mon inventaire").click(); q.wait_for_selector("[data-armure-possedee]"); q.wait_for_timeout(250)
+        q.wait_for_selector("[data-armure-possedee]", timeout=8000); q.wait_for_timeout(250)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
         return q
     # ---------- 1. hors mode développement ----------
     q = ouvrir("?inventaire=1&armures=1&energie=1", dev=False)
@@ -60,24 +60,8 @@ with sync_playwright() as p:
     ok("MODS EN DOUBLE, HORS MODE DÉVELOPPEMENT : le bouton n'existe pas, ni son bloc", q.locator("[data-diagnostic-doublons]").count() == 0 and q.locator("[data-diagnostic-doublons-texte]").count() == 0 and q.get_by_role("button", name="mods en double").count() == 0)
     q.close()
     q = ouvrir("?inventaire=1&armures=1&energie=1&doublons=1", dev=True)
-    bd = q.locator("[data-diagnostic-doublons] button")
-    ok("MODS EN DOUBLE, EN DÉVELOPPEMENT : le bouton existe UNE fois (à côté de celui des coûts d'énergie, qui existe toujours) et le texte n'est pas encore là", bd.count() == 1 and "mods en double" in bd.inner_text() and q.locator("[data-diagnostic-energie] button").count() == 1 and q.locator("[data-diagnostic-doublons-texte]").count() == 0, bd.all_inner_texts())
-    if bd.count() != 1:
-        print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(1)
-    reseau1 = q.evaluate("window.__reseau.length")
-    bd.click(); q.wait_for_timeout(250)
-    zd = q.locator("[data-diagnostic-doublons-texte]"); td = zd.input_value() if zd.count() else ""; ld = td.split("\n")
-    ok("LE TEXTE S'AFFICHE en lecture seule : en-tête, « noms de mods distincts lus : 5 | … DIFFÉRENTS : 1 », une version équipée pour ce nom", zd.count() == 1 and zd.get_attribute("readonly") is not None and ld[0] == "Diagnostic : mods en double (même nom, plusieurs versions de coûts différents)" and ld[1].startswith("Noms de mods distincts lus : 5 | noms à plusieurs versions de coûts DIFFÉRENTS : 1 |") and "Versions équipées sur vos pièces, par nom : une seule version : 1 | toutes les versions : 0 | aucune : 0" in ld, ld[:4])
-    ok("LE BLOC « Mod de santé » donne les DEUX versions : 7411 (coût 3, équipée sur 1 pièce, proposée par 2 exemplaires) et 7451 (coût 4, équipée sur 0 pièce), toutes deux dans le jeu 8301", "Mod de santé" in ld and any(x.startswith("  hash 7411 | coût 3 | casque, torse | catégorie « enhancements.v2_general » | listes : initial ; jeu 8301 | équipée sur 1 pièce | disponible sur 2 exemplaires") for x in ld) and any(x.startswith("  hash 7451 | coût 4 | casque, torse | catégorie « enhancements.v2_general » | listes : jeu 8301 | équipée sur 0 pièce | disponible sur 0 exemplaire") for x in ld), [x for x in ld if "hash" in x])
-    ok("LES CHAMPS QUI DIFFÈRENT sont rapportés (description, bonus de statistique, coût) : « différences : displayProperties.description (« Augmente la santé. » / « Ancienne version. ») … investmentStats[0].value (10 / 5) »", any(x.startswith("  différences : displayProperties.description (\"Augmente la santé.\" / \"Ancienne version.\")") and "investmentStats[0].value (10 / 5)" in x for x in ld) and "  plug.energyCost.energyCost : 1" in ld, [x for x in ld if "différences" in x])
-    ok("AUCUN APPEL RÉSEAU pour ce diagnostic non plus", q.evaluate("window.__reseau.length") == reseau1)
-    q.get_by_label("Classe de l'armure").select_option("chasseur"); q.wait_for_timeout(200)   # la seule armure de Chasseur est la marque de classe, dont le modèle n'a AUCUN emplacement de mod : la liste filtrée ne contient donc aucun doublon, alors que les autres armures en ont
-    q.locator("[data-diagnostic-doublons] button").click(); q.wait_for_timeout(250)
-    ok("PORTÉE GLOBALE aussi : avec le filtre « Chasseur » (une seule carte : la marque de classe, sans aucun mod dans son modèle), le diagnostic parle TOUJOURS du doublon des autres armures, qui ne sont pourtant plus dans la liste", q.locator("[data-armure-possedee]").count() == 1 and "noms à plusieurs versions de coûts DIFFÉRENTS : 1" in q.locator("[data-diagnostic-doublons-texte]").input_value(), [q.locator("[data-armure-possedee]").count(), q.locator("[data-diagnostic-doublons-texte]").input_value()[:200]])
+    ok("MODS EN DOUBLE, EN DÉVELOPPEMENT : ARCHIVÉ (12/12/2026, lot A, A10, b2f769f) — le bouton n'existe PLUS même en mode développement, ni son bloc ni son texte ; le diagnostic des coûts d'énergie existe toujours", q.locator("[data-diagnostic-doublons]").count() == 0 and q.locator("[data-diagnostic-doublons-texte]").count() == 0 and q.locator("[data-diagnostic-energie] button").count() == 1)
     q.close()
-    q = ouvrir("?inventaire=1&armures=1&energie=1", dev=True)
-    q.locator("[data-diagnostic-doublons] button").click(); q.wait_for_timeout(250)
-    ok("SANS DOUBLON dans les données : « Aucun nom de mod n'a plusieurs versions de coûts différents : rien à départager » (un texte clair, pas un vide)", "Aucun nom de mod n'a plusieurs versions de coûts différents : rien à départager." in q.locator("[data-diagnostic-doublons-texte]").input_value().split("\n"))
     # ---------- 6. données sans coût ni énergie ----------
     q = ouvrir("?inventaire=1&armures=1", dev=True)
     q.locator("[data-diagnostic-energie] button").click(); q.wait_for_timeout(250)

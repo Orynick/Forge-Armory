@@ -9,6 +9,7 @@
 
 import { useMemo, useState } from "react";
 import type { Database } from "sql.js";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import IconeCrane from "./IconeCrane";
 import { regrouperParSceau, compteursGlobaux, filtrerSceaux, trierSceaux, type Sceau, type TriompheSceau, type TriSceaux } from "../lib/bungie/sceaux";
 
@@ -33,7 +34,7 @@ function BarreProgression({ accomplis, total }: { accomplis: number; total: numb
       <span data-barre-piste="" style={{ display: "block", width: "100%", height: "5px", background: "#2a2e38", borderRadius: 3, overflow: "hidden" }}>
         <span style={{ display: "block", height: "100%", width: `${pct}%`, background: ratio >= 1 ? "#7fd88f" : "#c8a24a" }} />
       </span>
-      <span data-pourcentage-texte="" style={{ display: "block", fontSize: "0.7rem", color: "#b7b3a8", textAlign: "center", marginTop: "0.15rem" }}>
+      <span data-pourcentage-texte="" style={{ display: "block", fontSize: "0.75rem", color: "var(--fa-texte-2)", textAlign: "center", marginTop: "0.15rem" }}>
         {pct} %
       </span>
     </span>
@@ -50,13 +51,13 @@ function LigneTriomphe({ t }: { t: TriompheSceau }) {
       {t.icone && <img src={t.icone} alt="" width={24} height={24} style={{ borderRadius: 3, flexShrink: 0, filter: t.accompli ? "none" : "grayscale(1)" }} />}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", gap: "0.5rem", alignItems: "baseline", flexWrap: "wrap" }}>
-          <strong style={{ fontSize: "0.85rem", color: t.accompli ? "#e8e6df" : "#b7b3a8" }}>
+          <strong style={{ fontSize: "0.85rem", color: t.accompli ? "var(--fa-texte)" : "var(--fa-texte-2)" }}>
             {t.accompli ? "✅ " : "⬜ "}{t.nom}
           </strong>
-          {t.score !== undefined && <span style={{ fontSize: "0.7rem", color: "#7d7a70" }}>{formaterNombre(t.score)} pts</span>}
+          {t.score !== undefined && <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{formaterNombre(t.score)} pts</span>}
         </div>
         {t.description && <div style={{ fontSize: "0.75rem", color: "#9a968a" }}>{t.description}</div>}
-        {objectifsTexte && !t.accompli && <div style={{ fontSize: "0.7rem", color: "#7d7a70" }}>{objectifsTexte}</div>}
+        {objectifsTexte && !t.accompli && <div style={{ fontSize: "0.75rem", color: "#9a968a" }}>{objectifsTexte}</div>}
       </div>
     </li>
   );
@@ -75,12 +76,12 @@ function BlocSceau({ sceau }: { sceau: Sceau }) {
         aria-expanded={ouvert}
         title={ouvert ? "Replier les triomphes" : "Déplier les triomphes"}
         onClick={() => setOuvert((v) => !v)}
-        style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: complet ? "#7fd88f" : "#e8e6df", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.35rem", background: "none", border: "none", cursor: "pointer", padding: "0.5rem", textAlign: "center", width: "100%", aspectRatio: "1 / 1", overflow: "hidden", boxSizing: "border-box" }}
+        style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: complet ? "#7fd88f" : "var(--fa-texte)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.35rem", background: "none", border: "none", cursor: "pointer", padding: "0.5rem", textAlign: "center", width: "100%", aspectRatio: "1 / 1", overflow: "hidden", boxSizing: "border-box" , minHeight: "1.5rem"}}
       >
         {sceau.icone && <img src={sceau.icone} alt="" width={32} height={32} style={{ borderRadius: 4, flexShrink: 0 }} />}
         <span style={{ lineHeight: 1.25, maxWidth: "100%", overflow: "hidden" }}>
           <span data-sceau-nom="" title={sceau.nom} style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", textOverflow: "ellipsis", textAlign: "center", maxWidth: "100%" }}>{sceau.nom}</span>
-          {sceau.titre && <span title={`titre « ${sceau.titre} »`} style={{ display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 400, fontSize: "0.7rem", color: sceau.titreDebloque === true ? "#7fd88f" : "#7d7a70" }}>titre « {sceau.titre} »{sceau.titreDebloque === true ? " débloqué" : ""}</span>}
+          {sceau.titre && <span title={`titre « ${sceau.titre} »`} style={{ display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 400, fontSize: "0.75rem", color: sceau.titreDebloque === true ? "#7fd88f" : "#9a968a" }}>titre « {sceau.titre} »{sceau.titreDebloque === true ? " débloqué" : ""}</span>}
         </span>
       </button>
       {/* FR : la barre de progression est SOUS la carte, le pourcentage EN-DESSOUS (demande utilisateur 23/10 : plus de sceaux par ligne, moins de hauteur). / EN: the progress bar is BELOW the card, the percentage BELOW the bar (user request 23/10: more seals per row, less height). */}
@@ -115,16 +116,16 @@ export default function VueAccomplissements({ profil, db }: Props) {
           Accomplissements
         </span>
       </h3>
-      <p style={{ fontSize: "0.8rem", color: "#b7b3a8", margin: "0 0 0.75rem" }}>
+      <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)", margin: "0 0 0.75rem" }}>
         Vos Triomphes de compte, par sceau.
       </p>
 
       {/* FR : ⚠️ AJOUT (23/10/2026, TODO n°23) - COMPTEUR GLOBAL en tête : « X / Y triomphes obtenus · score total ». Le score est la somme des points (`completionInfo.ScoreValue`) des triomphes OBTENUS ; « non disponible » s'il est inconnu (jamais estimé). / EN: global counter on top: "X / Y triumphs earned · total score". The score sums the EARNED triumphs' points; "non disponible" when unknown (never guessed). */}
       {sceaux.length > 0 && (
-        <p data-compteur-global="" style={{ fontSize: "0.85rem", color: "#b7b3a8", margin: "0 0 0.75rem" }}>
-          <strong style={{ color: "#e8e6df" }}>{formaterNombre(compteurs.obtenus)} / {formaterNombre(compteurs.total)}</strong> triomphes obtenus
+        <p data-compteur-global="" style={{ fontSize: "0.85rem", color: "var(--fa-texte-2)", margin: "0 0 0.75rem" }}>
+          <strong style={{ color: "var(--fa-texte)" }}>{formaterNombre(compteurs.obtenus)} / {formaterNombre(compteurs.total)}</strong> triomphes obtenus
           {" · "}
-          score total : <strong style={{ color: "#e8e6df" }}>{compteurs.score !== undefined ? formaterNombre(compteurs.score) : "non disponible"}</strong>
+          score total : <strong style={{ color: "var(--fa-texte)" }}>{compteurs.score !== undefined ? formaterNombre(compteurs.score) : "non disponible"}</strong>
         </p>
       )}
 
@@ -138,38 +139,31 @@ export default function VueAccomplissements({ profil, db }: Props) {
           onChange={(e) => setMotCle(e.target.value)}
           style={{ flex: "1 1 16rem", minWidth: "12rem", padding: "0.3rem 0.5rem", fontSize: "0.9rem", background: "#1a1a1a", color: "#e8e4d8", border: "1px solid #4a463c", borderRadius: "4px" }}
         />
-        <label title="Respecter la casse (Aa) — sinon la recherche ignore majuscules/minuscules" style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.8rem", color: "#9a968a", cursor: "pointer", userSelect: "none", whiteSpace: "nowrap" }}>
+        <label title="Respecter la casse (Aa) — sinon la recherche ignore majuscules/minuscules" style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.8rem", color: "#9a968a", cursor: "pointer", userSelect: "none", whiteSpace: "nowrap" , minHeight: "1.5rem"}}>
           <input type="checkbox" data-respecter-casse="" checked={respecterCasse} onChange={(e) => setRespecterCasse(e.target.checked)} />
           <span style={{ fontWeight: 600 }}>Aa</span>
         </label>
         <label style={{ display: "flex", alignItems: "center", gap: "0.35rem", fontSize: "0.8rem", color: "#9a968a", whiteSpace: "nowrap" }}>
           Trier par
-          <select data-tri-sceaux="" value={tri} onChange={(e) => setTri(e.target.value as TriSceaux)} style={{ fontSize: "0.8rem", background: "#1a1a1a", color: "#e8e4d8", border: "1px solid #4a463c", borderRadius: "4px", padding: "0.15rem 0.3rem" }}>
+          <select data-tri-sceaux="" value={tri} onChange={(e) => setTri(e.target.value as TriSceaux)} style={{ minHeight: "1.5rem", fontSize: "0.8rem", background: "#1a1a1a", color: "#e8e4d8", border: "1px solid #4a463c", borderRadius: "4px", padding: "0.15rem 0.3rem" }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}
             <option value="progression">Progression</option>
             <option value="nom">Nom</option>
           </select>
         </label>
-        {motCle.trim() !== "" && <span style={{ fontSize: "0.8rem", color: "#7d7a70" }}>{sceauxFiltres.length} sceau(x)</span>}
+        {motCle.trim() !== "" && <span style={{ fontSize: "0.8rem", color: "#9a968a" }}>{sceauxFiltres.length} sceau(x)</span>}
       </div>
 
       {/* FR : ⚠️ RÈGLE DU PROJET : une donnée manquante s'affiche « non disponible », jamais estimée. / EN: PROJECT RULE: missing data shows "non disponible", never guessed. */}
-      {!profil && (
-        <p style={{ fontSize: "0.8rem", color: "#7d7a70" }}>
-          Connectez-vous pour afficher vos Triomphes de compte.
-        </p>
-      )}
-      {profil != null && !db && (
-        <p style={{ fontSize: "0.8rem", color: "#e0c080" }}>
-          ⚠️ Manifest non chargé : les noms des triomphes sont non disponibles. Chargez-le depuis Build Analyzer, dans le bloc « Recherche dans le Manifest ».
-        </p>
-      )}
+      {/* ⚠️ CHANGÉ (12/12/2026, A3.4) : le texte « Connectez-vous pour afficher vos Triomphes de compte. » reste (recherché par les tests UI), porté par le bouton « Se connecter » du message de prérequis. */}
+      {!profil && <MessagePrerequis compteManquant quoi="afficher vos Triomphes de compte" />}
+      {profil != null && !db && <MessagePrerequis manifestManquant quoi="afficher les noms des triomphes" />}   {/* ⚠️ CHANGÉ (12/12/2026, A3.4) */}
       {profil != null && db && sceaux.length === 0 && (
-        <p style={{ fontSize: "0.8rem", color: "#7d7a70" }}>
+        <p style={{ fontSize: "0.8rem", color: "#9a968a" }}>
           Aucun sceau trouvé — non disponible.
         </p>
       )}
       {profil != null && db && sceaux.length > 0 && sceauxFiltres.length === 0 && (
-        <p style={{ fontSize: "0.8rem", color: "#7d7a70" }}>
+        <p style={{ fontSize: "0.8rem", color: "#9a968a" }}>
           Aucun sceau ne correspond à « {motCle} ».
         </p>
       )}

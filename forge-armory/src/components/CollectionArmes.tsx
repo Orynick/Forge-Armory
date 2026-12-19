@@ -3,7 +3,9 @@
 // L'interrupteur « Afficher les perks inutiles » (désactivé par défaut) réaffiche les colonnes cosmétiques normalement masquées, marquées « inutile ». Si les collections ne peuvent pas être lues, AUCUNE arme n'est grisée (pas de faux « jamais obtenue ») et la raison est affichée. Une arme hors des Collections du jeu n'a pas d'état : elle reste en couleurs.
 // Liste affichée par pages de 60 (le catalogue en compte des milliers). EN: ⚠️ ADDED - Forge "Collection" view for weapons: colours if ever obtained, greyed if never, filters, search, perk columns with the same logic as the Details popup, and a "show useless perks" switch.
 import FiligraneSaison from "./FiligraneSaison";
-import IconeSaison from "./IconeSaison";   // ⚠️ AJOUT (14/10/2026, v0.4.11)
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
+import IconeSaison from "./IconeSaison";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)   // ⚠️ AJOUT (14/10/2026, v0.4.11)
 import { useEffect, useMemo, useState } from "react";
 import type { Database } from "sql.js";
 import BoutonLireLore from "./BoutonLireLore";   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : bouton « Lire le Lore » (fiche → page de Lore)
@@ -113,9 +115,9 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
     return liste;
   }, [colonnesAffichees]);
 
-  if (!db) return <p style={{ fontSize: "0.9rem", color: "#e0c080" }}>⚠️ Manifest pas encore chargé. Chargez-le depuis Build Analyzer, dans le bloc « Recherche dans le Manifest ».</p>;
-  if (erreur) return <p style={{ fontSize: "0.9rem", color: "#e08080" }}>⚠️ Impossible de lire les armes dans le Manifest : {erreur}</p>;
-  if (!armes) return <p role="status" style={{ fontSize: "0.9rem", color: "#7d7a70" }}>Lecture des armes du Manifest… {lues > 0 ? `${lues} armes trouvées` : ""}</p>;
+  if (!db) return <MessagePrerequis manifestManquant quoi="parcourir la collection d'armes" />;   // ⚠️ CHANGÉ (12/12/2026, A3.4)
+  if (erreur) return <p style={{ fontSize: "0.9rem", color: "#e08080" }}>⚠️ Impossible de lire les armes dans les données du jeu : {erreur}</p>;
+  if (!armes) return <p role="status" style={{ fontSize: "0.9rem", color: "#9a968a" }}>Lecture des armes dans les données du jeu… {lues > 0 ? `${lues} armes trouvées` : ""}</p>;
 
   const menu = (nom: string, valeur: string, onChange: (v: string) => void, options: [string, string][], desactive = false) => (
     <select aria-label={nom} value={valeur} onChange={(e) => onChange(e.target.value)} disabled={desactive} style={styleChamp}>
@@ -137,7 +139,7 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
         {menu("Archétype", filtres.armature, (v) => modifier({ armature: v }), [["toutes", "Tous archétypes"], ...valeursDistinctes(armes, "armature").map((t): [string, string] => [t, t])])}
         {menu("Source", filtres.source, (v) => modifier({ source: v as FiltresArmes["source"] }), [["collections", `Collections du jeu (${enCollections})`], ["hors", `Hors Collections (${armes.length - enCollections})`], ["tout", `Tout (${armes.length})`]])}
         {menu("Obtention", filtres.obtention, (v) => modifier({ obtention: v as FiltresArmes["obtention"] }), [["toutes", "Obtenues ou non"], ["obtenues", "Obtenues"], ["jamais", "Jamais obtenues"]], !obtenus)}
-        <button onClick={() => { setFiltres(FILTRES_ARMES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }} style={{ fontSize: "0.8rem" }}>✕ Réinitialiser les filtres</button>
+        <BoutonEquerre taille="compacte" onClick={() => { setFiltres(FILTRES_ARMES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>✕ Réinitialiser les filtres</BoutonEquerre>
       </div>
       {/* FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) - champ « Perks » sous la barre de recherche : suggestions (noms FR du Manifest, à partir de 2 lettres), étiquettes supprimables (✕, max 4), case « Dans des colonnes différentes » (cochée par défaut). */}
       <div data-filtre-perks="" style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", alignItems: "center", marginBottom: "0.6rem" }}>
@@ -151,7 +153,7 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
               {suggestions.map((sugg) => (
                 <button key={sugg.cle} type="button" data-suggestion-perk={sugg.cle} disabled={filtres.perks.includes(sugg.cle) || filtres.perks.length >= 4}
                   onClick={() => { modifier({ perks: [...filtres.perks, sugg.cle] }); setPerksTexte(""); }}
-                  style={{ display: "block", width: "100%", textAlign: "left", padding: "0.3rem 0.5rem", fontSize: "0.78rem", background: "none", border: "none", color: "#e8e6df", cursor: "pointer" }}>
+                  style={{ display: "block", width: "100%", textAlign: "left", padding: "0.3rem 0.5rem", fontSize: "0.78rem", background: "none", border: "none", color: "var(--fa-texte)", cursor: "pointer" }}>
                   {sugg.nom}
                 </button>
               ))}
@@ -163,18 +165,18 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
           return (
             <span key={cle} data-etiquette-perk={cle} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem", borderRadius: 999, border: "1px solid #e8c547", background: "#2a2412", color: "#f4e3a0" }}>
               {nom}
-              <button type="button" aria-label={`Retirer la perk ${nom}`} data-retirer-perk={cle} onClick={() => modifier({ perks: filtres.perks.filter((p) => p !== cle) })} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, fontSize: "0.75rem" }}>✕</button>
+              <button type="button" aria-label={`Retirer la perk ${nom}`} data-retirer-perk={cle} onClick={() => modifier({ perks: filtres.perks.filter((p) => p !== cle) })} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, fontSize: "0.75rem" , minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center"}}>✕</button>
             </span>
           );
         })}
         {filtres.perks.length > 0 && (
-          <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.35rem", alignItems: "center" }}>
-            <input type="checkbox" data-case-colonnes-differentes="" checked={filtres.perksColonnesDifferentes} onChange={(e) => modifier({ perksColonnesDifferentes: e.target.checked })} /> Dans des colonnes différentes
+          <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.35rem", alignItems: "center" , minHeight: "1.5rem"}}>
+            <input style={{ }} type="checkbox" data-case-colonnes-differentes="" checked={filtres.perksColonnesDifferentes} onChange={(e) => modifier({ perksColonnesDifferentes: e.target.checked })} /> Dans des colonnes différentes
           </label>
         )}
         {indexEnCours && <p role="status" data-progression-index-perks="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Indexation des perks… {indexLues} arme{indexLues > 1 ? "s" : ""} lue{indexLues > 1 ? "s" : ""}</p>}
       </div>
-      <p data-compteur="" style={{ fontSize: "0.8rem", color: "#7d7a70", margin: "0 0 0.5rem" }}>{resultats.length} arme{resultats.length > 1 ? "s" : ""}</p>
+      <p data-compteur="" style={{ fontSize: "0.8rem", color: "#9a968a", margin: "0 0 0.5rem" }}>{resultats.length} arme{resultats.length > 1 ? "s" : ""}</p>
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(17rem, 1fr))", gap: "0.5rem" }}>
         {resultats.slice(0, affichees).map((a) => {
           const etat = obtentionDe(a);
@@ -182,7 +184,7 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
           return (
             <li key={a.hash}>
               <button data-arme={a.hash} data-obtention={etat} onClick={() => { setOuverte(a); setVoirInutiles(false); setDiagnostic(null); }} title={`Voir les perks possibles de ${a.nom}`}
-                style={{ width: "100%", display: "flex", gap: "0.6rem", alignItems: "center", textAlign: "left", background: "#12151c", color: "#e8e6df", border: `1px solid ${couleurRarete(a)}`, borderRadius: 8, padding: "0.4rem 0.5rem", cursor: "pointer", opacity: grise ? 0.4 : 1, filter: grise ? "grayscale(1)" : "none" }}>
+                style={{ width: "100%", display: "flex", gap: "0.6rem", alignItems: "center", textAlign: "left", background: "#12151c", color: "var(--fa-texte)", border: `1px solid ${couleurRarete(a)}`, borderRadius: 8, padding: "0.4rem 0.5rem", cursor: "pointer", opacity: grise ? 0.4 : 1, filter: grise ? "grayscale(1)" : "none" }}>
                 {/* FR : ⚠️ CHANGÉ (14/10/2026, v0.4.11) - la vignette est enveloppée pour recevoir le FILIGRANE DE SAISON en haut à gauche (comme en jeu). / EN: thumbnail wrapped to receive the season watermark. */}
                   <span style={{ position: "relative", display: "block", width: 44, height: 44, flexShrink: 0 }}>
                     {a.icone ? <img src={a.icone} alt="" width={44} height={44} style={{ borderRadius: 4, display: "block", border: `1px solid ${couleurRarete(a)}` }} /> : <span style={{ display: "block", width: 44, height: 44 }} />}
@@ -192,8 +194,8 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
                   <strong style={{ display: "block", fontSize: "0.85rem" }}>{a.nom}</strong>
                   {/* FR : ⚠️ CHANGÉ (13/10/2026, v0.4.4), demande de l'utilisateur : quatre ICÔNES (type d'arme, élément, munitions, antichampion) à la place des mots « type · emplacement · élément » ; l'ARMATURE reste en texte ; la mention « Jamais obtenue » est retirée (redondante avec l'effet grisé, qui reste porté par `data-obtention`). EN: four icons replace the words; archetype stays; "never obtained" text removed. */}
                   <IconesArme db={db} itemHash={a.hash} type={a.type} slot={a.slot} texteAccessible={[a.type, LIBELLES_SLOT[a.slot], libelleElement(a.element)].filter(Boolean).join(", ")} />
-                  {a.armature && <span data-armature="" style={{ display: "block", fontSize: "0.72rem", color: "#9a968a" }}>{a.armature}</span>}
-                  {!a.collectibleHash && <span style={{ fontSize: "0.7rem", color: "#7d7a70" }}>Hors Collections du jeu</span>}
+                  {a.armature && <span data-armature="" style={{ display: "block", fontSize: "0.75rem", color: "#9a968a" }}>{a.armature}</span>}
+                  {!a.collectibleHash && <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Hors Collections du jeu</span>}
                 </span>
               </button>
             </li>
@@ -201,11 +203,11 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
         })}
       </ul>
       {resultats.length > affichees && (
-        <button onClick={() => setAffichees((n) => n + TAILLE_PAGE)} style={{ marginTop: "0.6rem", fontSize: "0.85rem" }}>Afficher plus ({resultats.length - affichees} restantes)</button>
+        <BoutonEquerre onClick={() => setAffichees((n) => n + TAILLE_PAGE)}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>Afficher plus ({resultats.length - affichees} restantes)</BoutonEquerre>
       )}
       {ouverte && (
         <div onClick={() => setOuverte(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50 }}>
-          <div role="dialog" aria-modal="true" aria-label={`Perks possibles de ${ouverte.nom}`} onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: `1px solid ${couleurRarete(ouverte)}`, borderRadius: 10, padding: "1rem", width: "min(44rem, 94vw)", maxHeight: "86vh", overflow: "auto", color: "#e8e6df" }}>
+          <div role="dialog" aria-modal="true" aria-label={`Perks possibles de ${ouverte.nom}`} onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: `1px solid ${couleurRarete(ouverte)}`, borderRadius: 10, padding: "1rem", width: "min(44rem, 94vw)", maxHeight: "86vh", overflow: "auto", color: "var(--fa-texte)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                 <strong style={{ fontSize: "1rem" }}>{ouverte.nom}</strong>
@@ -219,16 +221,16 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
             {onLireLore && <BoutonLireLore db={db} itemHash={ouverte.hash} nomObjet={ouverte.nom ?? ""} onLireLore={onLireLore} />}
             <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.2rem 0 0.6rem" }}>{[ouverte.type, ouverte.rarete, LIBELLES_SLOT[ouverte.slot], libelleElement(ouverte.element), ouverte.armature].filter(Boolean).join(" · ")} — consultation seule</p>
             <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center", marginBottom: "0.6rem" }}>
-              <input type="checkbox" checked={voirInutiles} onChange={(e) => setVoirInutiles(e.target.checked)} /> Afficher les perks inutiles
+              <input style={{ minWidth: "1.5rem", minHeight: "1.5rem" }} type="checkbox" checked={voirInutiles} onChange={(e) => setVoirInutiles(e.target.checked)} /> Afficher les perks inutiles
             </label>
             {/* FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - `npm run dev` seulement : décrit les colonnes et options de cette arme avec leurs champs bruts, pour apprendre comment le Manifest relie un perk à sa version améliorée (voir `diagnosticPerksArme.ts`). / EN: dev-only diagnostic button. */}
             {import.meta.env.DEV && (
               <div style={{ marginBottom: "0.6rem" }}>
                 <button onClick={() => setDiagnostic(obtenirDiagnosticPerksArme(db!, ouverte.hash))} style={{ fontSize: "0.72rem" }}>🔍 Diagnostic des perks de cette arme (à copier à Claude)</button>
-                {diagnostic && <textarea readOnly value={diagnostic} onFocus={(e) => e.currentTarget.select()} rows={10} style={{ display: "block", width: "100%", marginTop: "0.4rem", fontSize: "0.7rem", background: "#0d0f14", color: "#b7b3a8", border: "1px solid #3a3f4b" }} />}
+                {diagnostic && <textarea readOnly value={diagnostic} onFocus={(e) => e.currentTarget.select()} rows={10} style={{ display: "block", width: "100%", marginTop: "0.4rem", fontSize: "0.7rem", background: "#0d0f14", color: "var(--fa-texte-2)", border: "1px solid #3a3f4b" }} />}
               </div>
             )}
-            {colonnes.length === 0 && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
+            {colonnes.length === 0 && <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
             {/* FR : ⚠️ CHANGÉ (13/10/2026, v0.4.6) - la légende et les colonnes sont maintenant dessinées par le composant PARTAGÉ `ColonnesPerks` (même code que l'Inventaire de la Forge), sans changement d'affichage en consultation. / EN: ⚠️ CHANGED - columns now drawn by the shared component. */}
             {/* ⚠️ lot 3, point 6 : les perks recherchées sont surlignées dans la fenêtre de l'arme ouverte depuis un résultat. */}
             <ColonnesPerks colonnes={colonnesAffichees} perksSurlignees={filtres.perks} texteClarity={texteClarityPourHash} />

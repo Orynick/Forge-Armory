@@ -4,8 +4,20 @@
 # A0bis (12/12/2026) : liste complète visée ; chaque script remis à niveau y reste.
 # Décision d'Ory du 12/12/2026 (option A, spec ergonomie lot A, A0.4 bis).
 badge-verbe-simule
+# ⚠️ AJOUT (18/12/2026, lot B, finitions) : sélecteur d'artefact — icônes des perks au-dessus du nom, centrées, 20x20, texte centré dans les 4 grilles. / EN: artifact selector — perk icons above the name, centered, 20x20, centered text in all 4 grids.
+artefact
+# ⚠️ AJOUT (15/12/2026, lot B, B4.4) : barre « Prêt » (nouveau composant BarrePret + états + détail + annulation). / EN: "Ready" bar.
+barre-pret
 connexion-boutons
+# ⚠️ AJOUT (15/12/2026, lot B, B5.4) : espace « Compte » (5ᵉ onglet, rubriques, Connexion, Déconnexion). / EN: Account space (5th tab).
+compte
+# ⚠️ AJOUT (15/12/2026, lot B, B6.4) : adresses (une adresse par vue, brouillon Mon Build, retour après connexion). / EN: addresses (one per view, My Build draft, post-login return).
+adresses
+# ⚠️ AJOUT (15/12/2026, lot B, B0.6) : confirmation maison (fenêtre à équerres) rejoint la porte de release
+confirmation
 detail-popup
+# ⚠️ AJOUT (12/12/2026, lot A) : A8 (clavier/Échap) rejoint la porte de release
+dialogue-clavier
 diagnostic-energie
 diagnostic-stats-base
 faconnee-listes
@@ -18,9 +30,27 @@ icone-faconnee
 identite-visuels
 inventaire
 lien-score-affichage
+# ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) : onglet Load-outs — boutons charte (compacte) alignés, ◀ ▶ natifs (règle 3). / EN: Load-outs tab — charter buttons, native arrows.
+loadouts
+# ⚠️ AJOUT (16/12/2026, lot B, B10.4) : Legendarium — recherche conservée pendant la lecture (« Résultat i / N », Précédent/Suivant) + surlignage du mot. / EN: search kept while reading + highlighting.
+legendarium-recherche
 manifest-demarrage
+# ⚠️ AJOUT (18/12/2026, lot B, finitions b3) : largeur des lignes de Mon Build à 1 050/1 400 px — aucune icône de perks sous la colonne des boutons. / EN: Mon Build row width at 1050/1400px — no perk icon under the buttons column.
+mon-build-largeur
 optimiseur-ecran
+# ⚠️ AJOUT (16/12/2026, lot B, B8.4) : panneau Résultat (score identique pour 3 contextes, bascule retenue, barre basse < 1 100 px, pas de doublon). / EN: Result panel (same score for 3 contexts, persisted switch, bottom bar < 1100px, no duplicate).
+panneau-resultat
+# ⚠️ AJOUT (12/12/2026, lot A, A12, revue #76) : les 5 parcours d'interface sont aussi dans la porte (ils tournent avant chaque .exe)
+parcours-arme
+parcours-connexion
+parcours-enregistrer
+parcours-equiper
+parcours-perks
+# ⚠️ AJOUT (15/12/2026, lot B, B3.5) : parcours inventaire partagé (une seule lecture, relecture après écriture réussie). / EN: shared-inventory parcours.
+parcours-inventaire
 rappel-appli-pc
+# ⚠️ AJOUT (16/12/2026, lot B, B9.5) : repli sous 1 100 px (scrollWidth <= innerWidth), marge droite de l'onglet du tiroir, fond assombri du tiroir ouvert. / EN: wrap below 1100px, drawer-tab right margin, dimmed backdrop of the open drawer.
+repli
 resumebuild
 saisons
 selecteur

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4316 1024" role="img" aria-labelledby="fa-selecteur-bouton-compte-selectionne-title fa-selecteur-bouton-compte-selectionne-desc">
+  <title id="fa-selecteur-bouton-compte-selectionne-title">Forge Armory — Compte</title>
+  <desc id="fa-selecteur-bouton-compte-selectionne-desc">Bouton Compte : logo dans un cercle, plaque avec titre et ligne, style Forge Armory.</desc>
+  <defs>
+    <linearGradient id="fa-selecteur-bouton-compte-selectionne-silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="fa-selecteur-bouton-compte-selectionne-silverText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#f0fdff"/>
+      <stop offset="1" stop-color="#c9f6ff"/>
+    </linearGradient>
+    <linearGradient id="fa-selecteur-bouton-compte-selectionne-cyanL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8ff3ff"/>
+      <stop offset="1" stop-color="#1cc6ff"/>
+    </linearGradient>
+    <linearGradient id="fa-selecteur-bouton-compte-selectionne-cyanR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00aef5"/>
+      <stop offset="1" stop-color="#0078d0"/>
+    </linearGradient>
+    <filter id="fa-selecteur-bouton-compte-selectionne-glow" x="-150%" y="-30%" width="400%" height="160%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="fa-selecteur-bouton-compte-selectionne-glowSoft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    
+    <linearGradient id="fa-selecteur-bouton-compte-selectionne-plateFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#131923"/><stop offset="1" stop-color="#080b11"/>
+    </linearGradient>
+    <linearGradient id="fa-selecteur-bouton-compte-selectionne-fadeH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8ebef" stop-opacity="0"/><stop offset="0.12" stop-color="#e8ebef" stop-opacity="0.85"/>
+      <stop offset="0.88" stop-color="#e8ebef" stop-opacity="0.85"/><stop offset="1" stop-color="#e8ebef" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fa-selecteur-bouton-compte-selectionne-fadeV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8ebef" stop-opacity="0"/><stop offset="0.25" stop-color="#e8ebef" stop-opacity="0.7"/>
+      <stop offset="0.75" stop-color="#e8ebef" stop-opacity="0.7"/><stop offset="1" stop-color="#e8ebef" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="fa-selecteur-bouton-compte-selectionne-glowStar" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  <filter id="fa-selecteur-bouton-compte-selectionne-haloLogo" filterUnits="userSpaceOnUse" x="0" y="0" width="4316" height="1024" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="4" result="b0"/><feFlood flood-color="#3fdcff" flood-opacity="0.9"/><feComposite in2="b0" operator="in" result="h0"/><feGaussianBlur in="SourceAlpha" stdDeviation="12" result="b1"/><feFlood flood-color="#3fdcff" flood-opacity="0.85"/><feComposite in2="b1" operator="in" result="h1"/><feGaussianBlur in="SourceAlpha" stdDeviation="17" result="b2"/><feFlood flood-color="#3fdcff" flood-opacity="0.7"/><feComposite in2="b2" operator="in" result="h2"/><feMerge><feMergeNode in="h2"/><feMergeNode in="h1"/><feMergeNode in="h0"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="fa-selecteur-bouton-compte-selectionne-haloTexte" filterUnits="userSpaceOnUse" x="0" y="0" width="4316" height="1024" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="4" result="b0"/><feFlood flood-color="#3fdcff" flood-opacity="1.0"/><feComposite in2="b0" operator="in" result="h0"/><feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b1"/><feFlood flood-color="#3fdcff" flood-opacity="0.95"/><feComposite in2="b1" operator="in" result="h1"/><feGaussianBlur in="SourceAlpha" stdDeviation="20" result="b2"/><feFlood flood-color="#3fdcff" flood-opacity="0.85"/><feComposite in2="b2" operator="in" result="h2"/><feMerge><feMergeNode in="h2"/><feMergeNode in="h1"/><feMergeNode in="h0"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+<g filter="url(#fa-selecteur-bouton-compte-selectionne-haloLogo)">
+  <g shape-rendering="geometricPrecision">
+    <rect x="1010" y="220" width="3134" height="4" fill="url(#fa-selecteur-bouton-compte-selectionne-fadeH)"/><rect x="1010" y="800" width="3134" height="4" fill="url(#fa-selecteur-bouton-compte-selectionne-fadeH)"/>
+    <path d="M 874.2 250.0 L 4163.7 250.0 L 4245.7 332.0 L 4245.7 692.0 L 4163.7 774.0 L 874.2 774.0 L 865.5 774.0 A 440 440 0 0 0 865.5 250.0 Z" fill="url(#fa-selecteur-bouton-compte-selectionne-plateFill)"/>
+    <path d="M 884.6 265.0 L 4148.7 265.0 L 4230.7 347.0 L 4230.7 677.0 L 4148.7 759.0 L 884.6 759.0" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2.5" stroke-linejoin="miter"/>
+    <path d="M 874.2 250.0 L 4163.7 250.0 L 4245.7 332.0 L 4245.7 692.0 L 4163.7 774.0 L 874.2 774.0" fill="none" stroke="url(#fa-selecteur-bouton-compte-selectionne-silver)" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/>
+    <rect x="1133.5" y="433.4" width="3" height="157.2" fill="url(#fa-selecteur-bouton-compte-selectionne-fadeV)"/>
+  </g>
+  <g shape-rendering="geometricPrecision">
+    <circle cx="512" cy="512" r="436" fill="none" stroke="url(#fa-selecteur-bouton-compte-selectionne-silver)" stroke-width="22"/>
+    <g transform="translate(512 512) scale(1.15)"><rect x="-205" y="-135" width="410" height="270" rx="26" fill="none" stroke="url(#fa-selecteur-bouton-compte-selectionne-silver)" stroke-width="30"/>
+<circle cx="-100" cy="-34" r="42" fill="url(#fa-selecteur-bouton-compte-selectionne-silver)"/><path d="M -168 88 Q -168 22 -100 22 Q -32 22 -32 88 Z" fill="url(#fa-selecteur-bouton-compte-selectionne-silver)"/>
+<rect x="20" y="-66" width="140" height="26" fill="url(#fa-selecteur-bouton-compte-selectionne-silver)"/><rect x="20" y="-8" width="100" height="26" fill="url(#fa-selecteur-bouton-compte-selectionne-silver)"/><g filter="url(#fa-selecteur-bouton-compte-selectionne-glowSoft)"><path d="M 125 29 L 148.8 63 L 125 97 L 101.2 63 Z" fill="url(#fa-selecteur-bouton-compte-selectionne-cyanL)"/></g></g>
+    
+    <g filter="url(#fa-selecteur-bouton-compte-selectionne-glow)">
+      <path d="M 512 110 L 512 282 L 491 189.12 Z" fill="url(#fa-selecteur-bouton-compte-selectionne-cyanL)"/>
+      <path d="M 512 110 L 533 189.12 L 512 282 Z" fill="url(#fa-selecteur-bouton-compte-selectionne-cyanR)"/>
+      <path d="M 512 122 L 514.2 189.12 L 512 270 L 509.8 189.12 Z" fill="#e8fdff" opacity="0.9"/>
+      <path d="M 512 175.12 L 515 186.12 L 526 189.12 L 515 192.12 L 512 203.12 L 509 192.12 L 498 189.12 L 509 186.12 Z" fill="#ffffff"/>
+    </g>
+    
+    <g filter="url(#fa-selecteur-bouton-compte-selectionne-glow)">
+      <path d="M 512 744 L 512 916 L 491 823.12 Z" fill="url(#fa-selecteur-bouton-compte-selectionne-cyanL)"/>
+      <path d="M 512 744 L 533 823.12 L 512 916 Z" fill="url(#fa-selecteur-bouton-compte-selectionne-cyanR)"/>
+      <path d="M 512 756 L 514.2 823.12 L 512 904 L 509.8 823.12 Z" fill="#e8fdff" opacity="0.9"/>
+      <path d="M 512 809.12 L 515 820.12 L 526 823.12 L 515 826.12 L 512 837.12 L 509 826.12 L 498 823.12 L 509 820.12 Z" fill="#ffffff"/>
+    </g>
+  </g></g>
+  <g filter="url(#fa-selecteur-bouton-compte-selectionne-haloTexte)"><g><path d="M2116.188888888889 535.1975308641976C2136.682716049383 535.1975308641976 2153.71975308642 531.0 2170.016049382716 521.1234567901234V480.87654320987656H2158.4111111111115L2149.5222222222224 519.8888888888889C2140.13950617284 524.5802469135803 2130.2629629629632 526.5555555555555 2119.398765432099 526.5555555555555C2080.3864197530866 526.5555555555555 2051.7444444444445 496.9259259259259 2051.7444444444445 440.87654320987656C2051.7444444444445 385.0740740740741 2080.3864197530866 354.95061728395063 2120.13950617284 354.95061728395063C2130.50987654321 354.95061728395063 2139.151851851852 356.679012345679 2148.040740740741 360.87654320987656L2156.435802469136 400.38271604938274H2168.2876543209877L2167.793827160494 359.8888888888889C2151.9913580246916 350.5061728395062 2136.9296296296297 346.0617283950618 2116.188888888889 346.0617283950618C2064.0901234567905 346.0617283950618 2024.3370370370371 381.8641975308642 2024.3370370370371 441.3703703703704C2024.3370370370371 500.87654320987656 2062.6086419753087 535.1975308641976 2116.188888888889 535.1975308641976Z M2322.6703703703706 535.1975308641976C2367.114814814815 535.1975308641976 2404.645679012346 500.38271604938274 2404.645679012346 440.6296296296296C2404.645679012346 380.38271604938274 2367.114814814815 346.0617283950618 2322.6703703703706 346.0617283950618C2278.4728395061734 346.0617283950618 2240.6950617283956 381.12345679012344 2240.6950617283956 440.6296296296296C2240.6950617283956 501.12345679012344 2278.4728395061734 535.1975308641976 2322.6703703703706 535.1975308641976ZM2322.6703703703706 526.5555555555555C2286.620987654321 526.5555555555555 2267.855555555556 488.03703703703707 2267.855555555556 440.6296296296296C2267.855555555556 393.46913580246917 2286.620987654321 354.95061728395063 2322.6703703703706 354.95061728395063C2358.966666666667 354.95061728395063 2377.2382716049387 393.46913580246917 2377.2382716049387 440.6296296296296C2377.2382716049387 488.03703703703707 2358.966666666667 526.5555555555555 2322.6703703703706 526.5555555555555Z M 2322.67 410.40 L 2335.52 441.00 L 2322.67 471.60 L 2309.82 441.00 Z M2641.7444444444445 531.0H2693.3493827160496V523.3456790123457L2668.1641975308644 521.1234567901234C2667.6703703703706 496.9259259259259 2667.6703703703706 471.98765432098764 2667.6703703703706 447.2962962962963V434.2098765432099C2667.6703703703706 409.2716049382716 2667.6703703703706 384.58024691358025 2668.1641975308644 360.1358024691358L2692.855555555556 357.9135802469136V350.25925925925924H2641.2506172839508L2583.2259259259263 497.91358024691357L2524.213580246914 350.25925925925924H2473.3493827160496V357.9135802469136L2497.793827160494 360.1358024691358L2497.3 520.3827160493827L2472.114814814815 523.3456790123457V531.0H2533.8432098765434V523.3456790123457L2507.6703703703706 520.3827160493827V437.41975308641975L2506.435802469136 370.5061728395062L2571.1271604938274 531.0H2580.2629629629632L2643.2259259259263 370.01234567901236L2642.4851851851854 450.5061728395062C2642.2382716049383 472.2345679012346 2642.4851851851854 496.4320987654321 2641.9913580246916 521.1234567901234L2617.546913580247 523.3456790123457V531.0Z M2763.2876543209877 357.9135802469136 2787.979012345679 359.8888888888889C2788.472839506173 384.58024691358025 2788.472839506173 409.2716049382716 2788.472839506173 434.2098765432099V447.2962962962963C2788.472839506173 471.98765432098764 2788.472839506173 496.9259259259259 2787.979012345679 521.1234567901234L2763.2876543209877 523.3456790123457V531.0H2842.3V523.3456790123457L2814.398765432099 520.8765432098766L2814.151851851852 457.41975308641975H2827.979012345679C2881.0654320987655 457.41975308641975 2902.793827160494 433.71604938271605 2902.793827160494 403.0987654320988C2902.793827160494 370.25925925925924 2881.312345679012 350.25925925925924 2834.151851851852 350.25925925925924H2763.2876543209877ZM2814.151851851852 449.0246913580247V434.2098765432099C2814.151851851852 409.0246913580247 2814.151851851852 383.8395061728395 2814.398765432099 358.90123456790127H2832.6703703703706C2863.534567901235 358.90123456790127 2878.1024691358025 374.2098765432099 2878.1024691358025 403.0987654320988C2878.1024691358025 430.25925925925924 2863.0407407407406 449.0246913580247 2827.2382716049383 449.0246913580247Z M2961.6209876543207 398.4074074074074H2972.979012345679L2981.127160493827 359.14814814814815H3025.8185185185184C3026.312345679012 384.08641975308643 3026.312345679012 409.0246913580247 3026.312345679012 434.2098765432099V447.2962962962963C3026.312345679012 471.98765432098764 3026.312345679012 496.679012345679 3025.8185185185184 520.8765432098766L2998.1641975308644 523.3456790123457V531.0H3079.8925925925923V523.3456790123457L3051.991358024691 520.8765432098766C3051.7444444444445 496.4320987654321 3051.7444444444445 471.74074074074076 3051.7444444444445 447.0493827160494V434.2098765432099C3051.7444444444445 409.0246913580247 3051.7444444444445 383.8395061728395 3051.991358024691 359.14814814814815H3096.6827160493826L3104.830864197531 398.4074074074074H3116.188888888889L3114.2135802469134 350.25925925925924H2963.5962962962963Z M3302.176543209877 395.69135802469134H3313.534567901235L3312.0530864197535 350.25925925925924H3179.213580246914V357.9135802469136L3203.9049382716053 359.8888888888889C3204.398765432099 384.58024691358025 3204.398765432099 409.2716049382716 3204.398765432099 434.2098765432099V447.2962962962963C3204.398765432099 471.98765432098764 3204.398765432099 496.9259259259259 3203.9049382716053 521.1234567901234L3179.213580246914 523.3456790123457V531.0H3316.7444444444445L3317.979012345679 484.82716049382714H3306.8679012345683L3298.9666666666667 522.358024691358H3230.324691358025C3230.077777777778 497.41975308641975 3230.077777777778 472.2345679012346 3230.077777777778 443.34567901234567H3271.8061728395064L3275.016049382716 468.5308641975309H3284.398765432099V409.2716049382716H3275.016049382716L3271.8061728395064 434.95061728395063H3230.077777777778C3230.077777777778 408.28395061728395 3230.077777777778 383.3456790123457 3230.324691358025 359.14814814814815H3294.5222222222224Z" fill="url(#fa-selecteur-bouton-compte-selectionne-silverText)"/>
+    <path d="M 2024.3 630.0 L 2071.8 626.0 L 2615.8 626.0 L 2615.8 634.0 L 2071.8 634.0 Z M 3318.0 630.0 L 3270.5 626.0 L 2723.8 626.0 L 2723.8 634.0 L 3270.5 634.0 Z" fill="url(#fa-selecteur-bouton-compte-selectionne-silver)" opacity="0.9"/>
+    <g filter="url(#fa-selecteur-bouton-compte-selectionne-glowStar)"><path d="M 2669.8 586.8 L 2679.7 620.1 L 2704.4 630.0 L 2679.7 639.9 L 2669.8 673.2 L 2659.9 639.9 L 2635.3 630.0 L 2659.9 620.1 Z" fill="url(#fa-selecteur-bouton-compte-selectionne-cyanL)"/><path d="M 2669.8 610.6 L 2674.8 630.0 L 2669.8 649.4 L 2664.9 630.0 Z" fill="#ffffff"/></g></g></g>
+</svg>

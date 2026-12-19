@@ -11,12 +11,15 @@ export const etatCachesManifests: typeof reel.etatCachesManifests = async (...a)
   const s = scenario(); if (!s) return reel.etatCachesManifests(...a);
   await attendre(s.delaiEtat ?? 250); return s.etat as never;
 };
-export const assurerManifestAJour: typeof reel.assurerManifestAJour = async (onProgress, langue = "fr") => {
-  const s = scenario(); if (!s) return reel.assurerManifestAJour(onProgress, langue);
-  s.appels.push(langue); onProgress?.(`Téléchargement du Manifest (${langue.toUpperCase()})...`);
+export const assurerManifestAJour: typeof reel.assurerManifestAJour = async (onProgress, langue = "fr", signal) => {
+  const s = scenario(); if (!s) return reel.assurerManifestAJour(onProgress, langue, signal);
+  s.appels.push(langue);
+  // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : mêmes textes en français simple que le vrai module. / EN: same plain French steps as the real module.
+  onProgress?.(`Téléchargement des données du jeu (${langue === "fr" ? "français" : "anglais"})…`);
   await attendre(s.delai ?? 300);
-  if (s.echec) throw new Error("Téléchargement du Manifest échoué (503).");
-  return { db: { faux: langue } as never, version: "V-test" };
+  // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : même message d'erreur que le vrai module. / EN: same error message as the real module.
+  if (s.echec) throw new Error("Le téléchargement des données du jeu a échoué (503).");
+  return { db: ((s as unknown as { db?: unknown }).db ?? { faux: langue }) as never, version: "V-test" };   // ⚠️ CHANGÉ (12/12/2026, lot A, A12) : le scénario peut fournir un vrai faux db
 };
 export const simulerManifestPerime: typeof reel.simulerManifestPerime = async (...a) => {
   const s = scenario(); if (!s) return reel.simulerManifestPerime(...a);

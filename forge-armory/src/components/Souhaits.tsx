@@ -1,9 +1,16 @@
 // FR : ⚠️f AJOUT (02/12/2026, chantier draft-souhaits, TODO §29, spec SPEC-SOUHAITS-2026-12-02 VALIDÉE) - VUE « Souhaits » de la Forge (lot 2) : la liste d'armes recherchées, CLASSÉE par catégorie cinétiques → énergétiques → lourdes (spéc §3.2), armes sur 2 ou 3 colonnes (RÉGLABLE, décision à l'aperçu, spéc §6.2). Chaque carte : nom, perks visées (noms via Manifest, badge « ✔ » quand la perk se trouve sur un exemplaire possédé), pièce maîtresse (info affichée, hors badge), source de loot, ligne de possession LISTANT les exemplaires (« sur Titan », « au Coffre »…) avec le « ★ exemplaire complet » SUR l'emplacement de l'exemplaire qui coche toutes les perks (décision utilisateur du 02/12) — moteur `lib/souhaits/stockage.ts` (§3.6, testé). Persistance localStorage + export/import JSON. Le BOUTON de la barre de vues est un PLACEHOLDER TEXTE en attendant l'icône de l'utilisateur (décision §6.1).
 // EN: the Forge's "Souhaits" (wishlist) view: slot-ordered weapon wish list with per-perk and complete-instance badges (§3.6), 2/3 columns (preview decision), localStorage + JSON export/import.
 import { useEffect, useMemo, useState } from "react";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import { Database } from "sql.js";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { DestinyMembership } from "../lib/bungie/api";
 import { listerObjetsPossedes } from "../lib/bungie/inventaire";
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : erreurs en codes FA-. / EN: errors as FA- codes.
+import { interpreterErreur, messageDeCode, type ErreurInterpretee } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : catalogue FA-. / EN: FA- catalogue.
+import { SessionExpiree } from "../lib/bungie/oauth";   // ⚠️ AJOUT (12/12/2026, A5) : message d'erreur inventaire (session expirée)
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : inventaire partagé si fournisseur présent. / EN: shared inventory when a provider is present.
+import { libelleColonne } from "../lib/manifest/colonnesArme";   // ⚠️ AJOUT (12/12/2026, A5) : numérotation des colonnes comme dans Détails
 import { obtenirDefinition } from "../lib/manifest/download";
 import { obtenirAntiChampion, obtenirElementArme, obtenirSource, type OptionSocket } from "../lib/manifest/doctrine";   // FR : AJOUT (02/12/2026, lot 4) - icônes/élément/champion/source de l'export infographique.
 import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";
@@ -48,9 +55,18 @@ function nomPerk(db: Database | null, hash: number): string {
 
 export default function Souhaits({ membership, db }: Props) {
   const [souhaits, setSouhaits] = useState<Souhait[]>(() => listerSouhaits());
-  const [objets, setObjets] = useState<GearPiece[] | null>(null);
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, l'inventaire vient du partage (lecture unique). / EN: when not null, the inventory comes from the share (single read).
+  const [objetsLocaux, setObjets] = useState<GearPiece[] | null>(null);
+  const [erreurInventaireLocal, setErreurInventaire] = useState<string | null>(null);   // ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, affichée en haut de la liste   // ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : renommé `erreurInventaireLocal` (état local, sans fournisseur). / EN: renamed (local state, no provider).
+  const objets = partage ? partage.objets : objetsLocaux;
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : l'erreur d'inventaire est interprétée (catalogue FA-, contexte inventaire) et rendue par <MessageDefaut> ; le texte libre disparaît. / EN: the inventory error is interpreted (FA- catalogue) and rendered by <MessageDefaut>.
+  const erreurBrute = partage ? partage.erreur : (erreurInventaireLocal ? new Error(erreurInventaireLocal) : null);
+  const dInv = erreurBrute ? interpreterErreur(erreurBrute, "inventaire") : null;
+  const erreurInventaire = erreurBrute ? messageDeCode(dInv!.code) : null;   // ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, affichée en haut de la liste
   const [nbColonnes, setNbColonnes] = useState(3);   // FR : ⚠️f CHANGÉ (02/12/2026, décision de l’utilisateur à l’aperçu) : 3 colonnes. / EN: 3 columns (user decision).   // FR : 2 par défaut, 3 à tester (décision à l'aperçu, spéc §6.2). / EN: 2 by default, 3 to test.
   const [message, setMessage] = useState<string | null>(null);
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B7.3) : code FA- du message d'erreur (rendu par <MessageDefaut>). / EN: FA- code of the error message (rendered by <MessageDefaut>).
+  const [defautMessage, setDefautMessage] = useState<ErreurInterpretee | null>(null);
   // FR : AJOUT (02/12/2026, lot 3 partie 2, spec 6.3) - editeur des perks visees d'un souhait (un seul ouvert a la fois). / EN: one wish's perk editor open at a time.
   const [editionOuverte, setEditionOuverte] = useState<string | null>(null);
   /** FR : change une perk visee (colonne vers hash) ; hash absent : la colonne redevient sans souhait. / EN: set or clear one wished perk. */
@@ -72,12 +88,14 @@ export default function Souhaits({ membership, db }: Props) {
   // FR : inventaire possédé (personnages + Coffre), comme la vue Inventaire — les BADGES exigent les perks par exemplaire. / EN: owned inventory (the badges need per-instance perks).
   useEffect(() => {
     let annule = false;
+    if (partage) return;   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : avec fournisseur, plus de lecture ici (le provider lit une fois). / EN: with a provider, no read here (the provider reads once).
     if (!membership || !db) return;
+    setErreurInventaire(null);   // ⚠️ AJOUT (12/12/2026, A5)
     listerObjetsPossedes(membership, db)
       .then((res) => { if (!annule) setObjets(res.pieces); })
-      .catch(() => { if (!annule) setObjets([]); });
+      .catch((e) => { if (!annule) { setObjets([]); setErreurInventaire(e instanceof SessionExpiree ? "Votre session Bungie a expiré : reconnectez-vous, puis rouvrez Souhaits." : "Impossible de lire votre inventaire : les pastilles « possédé » ne sont pas à jour."); } });   // ⚠️ CHANGÉ (12/12/2026, A5) : l'erreur devient VISIBLE
     return () => { annule = true; };
-  }, [membership, db]);
+  }, [membership, db, partage]);
 
   /** FR : exemplaires possédés d'UN modèle d'arme, vus par le moteur de rapprochement. / EN: owned instances of one weapon model, as seen by the matcher. */
   const exemplairesDe = useMemo(() => {
@@ -190,7 +208,9 @@ export default function Souhaits({ membership, db }: Props) {
     evenement.target.value = "";
     if (!fichier) return;
     const resultat = importerSouhaits(await fichier.text());
-    setMessage(resultat.ok ? `✅ ${resultat.imports} souhait(s) importé(s).` : `⚠️ ${resultat.erreur}`);
+    // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : fichier invalide → FA-STO-03 ; succès inchangé. / EN: invalid file → FA-STO-03; success unchanged.
+    if (resultat.ok) { setMessage(`✅ ${resultat.imports} souhait(s) importé(s).`); setDefautMessage(null); }
+    else { setMessage(`⚠️ ${resultat.erreur}`); setDefautMessage({ code: "FA-STO-03", detail: resultat.erreur ?? "" }); }
   }
 
   return (
@@ -199,8 +219,9 @@ export default function Souhaits({ membership, db }: Props) {
       <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", marginBottom: "0.8rem" }}>
         <span style={{ fontSize: "0.78rem", color: "#9a968a" }}>Colonnes :</span>
         {[2, 3].map((n) => (
-          <button key={n} type="button" data-colonnes-souhaits={n} onClick={() => setNbColonnes(n)}
-                  style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: nbColonnes === n ? "#2a2e38" : "transparent", color: nbColonnes === n ? "#e8ebef" : "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
+          // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : aria-pressed ajouté sur les puces de colonnes (règle 3 inchangée sinon).
+          <button key={n} type="button" data-colonnes-souhaits={n} aria-pressed={nbColonnes === n} onClick={() => setNbColonnes(n)}
+                  style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: nbColonnes === n ? "#2a2e38" : "transparent", color: nbColonnes === n ? "#e8ebef" : "var(--fa-texte-2)", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" , minHeight: "1.5rem"}}>
             {n}
           </button>
         ))}
@@ -208,28 +229,38 @@ export default function Souhaits({ membership, db }: Props) {
           <>
             {/* FR : AJOUT (02/12/2026, lot 4, spec 3.5) - export INFOGRAPHIQUE (JPEG/PNG/PDF) : visible uniquement dans le logiciel install (mme regle que l export des builds, pont exporterFiche). / EN: the infographic export, desktop only. */}
             {(["jpeg", "png", "pdf"] as const).map((f) => (
-              <button key={f} type="button" data-exporter-infographie={f} onClick={() => exporterInfographie(f)}
-                      title={`Exporter la liste de Souhaits en image (${f.toUpperCase()})  mise en page infographique avec filigrane`}
-                      style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
+              <BoutonEquerre taille="compacte" key={f} type="button" data-exporter-infographie={f} onClick={() => exporterInfographie(f)} title={`Exporter la liste de Souhaits en image (${f.toUpperCase()}) mise en page infographique avec filigrane`}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>
                 ⬇ Infographie {f.toUpperCase()}
-              </button>
+              </BoutonEquerre>
             ))}
           </>
         ) : (
-          <span style={{ fontSize: "0.72rem", color: "#7d7a70" }}>L'export infographique (JPEG/PNG/PDF) est disponible dans le logiciel installé.</span>
+          <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>L'export infographique (JPEG/PNG/PDF) est disponible dans le logiciel installé.</span>
         )}
-        <button type="button" data-exporter-souhaits="" onClick={telechargerJson} style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
+        <BoutonEquerre taille="compacte" type="button" data-exporter-souhaits="" onClick={telechargerJson}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}
           ⬇ Exporter (JSON)
-        </button>
-        <label style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", background: "transparent", color: "#b7b3a8", border: "1px solid #2a2e38", borderRadius: 6, cursor: "pointer" }}>
+        </BoutonEquerre>
+        <label className="fa-eq fa-eq--compacte">   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge) : « Importer » en équerres compactes (même aspect que les boutons voisins) ; <label> et <input type=file> inchangés, aucun changement de fonctionnement. / EN: compact bracket label; label+file input unchanged. */}   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}
           ⬆ Importer
           <input type="file" accept="application/json" onChange={importerFichier} style={{ display: "none" }} />
         </label>
-        {message && <span style={{ fontSize: "0.78rem", color: "#b7b3a8" }}>{message}</span>}
+        {message && defautMessage && (
+          // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : message d'erreur → <MessageDefaut>. / EN: error message → <MessageDefaut>.
+          <div style={{ margin: "0 0 0.6rem" }}><MessageDefaut code={defautMessage.code} detail={defautMessage.detail} /></div>
+        )}
+        {message && !defautMessage && <span style={{ fontSize: "0.78rem", color: "var(--fa-texte-2)" }}>{message}</span>}
       </div>
 
+      {/* ⚠️ AJOUT (12/12/2026, A5) : erreur de lecture de l'inventaire, visible en haut de la liste */}
+      {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : l'erreur d'inventaire des Souhaits → <MessageDefaut> (contexte inventaire ; FA-CNX-01 si session expirée). / EN: wishes inventory error → <MessageDefaut> (inventaire context). */}
+      {erreurInventaire && dInv && (
+        <div data-erreur-inventaire-souhaits="">
+          <MessageDefaut code={dInv.code} detail={dInv.detail} />
+        </div>
+      )}
+
       {souhaits.length === 0 && (
-        <p style={{ fontSize: "0.85rem", color: "#b7b3a8" }}>
+        <p style={{ fontSize: "0.85rem", color: "var(--fa-texte-2)" }}>
           Aucun souhait pour l'instant. Ouvrez la fiche Détails d'un modèle d'arme dans la Collection et utilisez « ★ Ajouter aux Souhaits ».
         </p>
       )}
@@ -250,10 +281,10 @@ export default function Souhaits({ membership, db }: Props) {
                       <VignetteArme icone={infosArmeParHash[souhait.hashArme]?.icone} taille={44} reserverPlace db={db} itemHash={souhait.hashArme} />
                     </span>
                     <span style={{ minWidth: 0, flex: 1 }}>
-                      <strong style={{ display: "block", fontSize: "0.85rem", color: "#e8e6df" }}>{souhait.nomArme}</strong>
+                      <strong style={{ display: "block", fontSize: "0.85rem", color: "var(--fa-texte)" }}>{souhait.nomArme}</strong>
                       <IconesArme db={db} itemHash={souhait.hashArme} type={infosArmeParHash[souhait.hashArme]?.type} slot={souhait.categorie} texteAccessible={[infosArmeParHash[souhait.hashArme]?.type, LIBELLES_CATEGORIE[souhait.categorie]].filter(Boolean).join(", ")} />
                     </span>
-                    <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits" onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }} style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "0.8rem", alignSelf: "flex-start" }}>
+                    <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits" onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }} style={{ background: "none", border: "none", color: "#9a968a", cursor: "pointer", fontSize: "0.8rem", alignSelf: "flex-start" , minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center"}}>
                       ✕
                     </button>
                   </div>
@@ -273,24 +304,24 @@ export default function Souhaits({ membership, db }: Props) {
                         if (!item && colonnesParSouhait[souhait.id] !== undefined) return null;   // FR : CORRIGÉ (02/12, 5e retour) - une perk visée sans colonne utile (prise cosmétique/données anciennes) n'est PAS affichée : elle ne résout ni icône ni nom, et le repli « perk hash » disparaît avec elle.
                         return (
                           <span key={colonne} data-perk-visee={hash} title={`${nom}${description ? `\n${description}` : ""}${trouvee ? "\n\n✔ obtenue sur un de vos exemplaires" : ""}`} style={{ position: "relative", display: "inline-flex" }}>
-                            {icone ? <img src={icone} alt="" width={18} height={18} draggable={false} style={{ borderRadius: 3 }} /> : <span style={{ fontSize: "0.72rem", color: "#b7b3a8" }}>{nom}</span>}
+                            {icone ? <img src={icone} alt="" width={18} height={18} draggable={false} style={{ borderRadius: 3 }} /> : <span style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>{nom}</span>}
                             <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{nom}</span>
-                            {trouvee && <span aria-hidden="true" style={{ position: "absolute", top: -5, right: -5, fontSize: "0.62rem", color: "#8ff3ff" }}>✔</span>}
+                            {trouvee && <span aria-hidden="true" style={{ position: "absolute", top: -5, right: -5, fontSize: "0.75rem", color: "#8ff3ff" }}>✔</span>}
                           </span>
                         );
                       })}
                     </div>
                   )}
 
-                  {souhait.pièceMaîtresse && <p style={{ fontSize: "0.75rem", color: "#7d7a70", margin: "0 0 0.3rem" }}>Pièce maîtresse souhaitée : {souhait.pièceMaîtresse}</p>}
+                  {souhait.pièceMaîtresse && <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.3rem" }}>Pièce maîtresse souhaitée : {souhait.pièceMaîtresse}</p>}
 
                   {/* FR : ligne de possession (§3.6.2) : LISTE les emplacements ; le « ★ exemplaire complet » est SUR l'emplacement de l'exemplaire qui coche toutes les perks. / EN: possession line: locations listed; the ★ sits on the complete instance. */}
                   <p data-possession-souhait="" style={{ fontSize: "0.78rem", margin: 0 }}>
                     {emplacements.length === 0
-                      ? <span style={{ color: "#7d7a70" }}>jamais obtenue</span>
-                      : <span style={{ color: "#b7b3a8" }}>
+                      ? <span style={{ color: "#9a968a" }}>jamais obtenue</span>
+                      : <span style={{ color: "var(--fa-texte-2)" }}>
                           possédée : {emplacements.map((emp) => (
-                            <span key={emp} style={{ color: rapprochement.exemplaireComplet === emp ? "#e0c080" : "#b7b3a8", fontWeight: rapprochement.exemplaireComplet === emp ? 700 : 400 }}>
+                            <span key={emp} style={{ color: rapprochement.exemplaireComplet === emp ? "#e0c080" : "var(--fa-texte-2)", fontWeight: rapprochement.exemplaireComplet === emp ? 700 : 400 }}>
                               {rapprochement.exemplaireComplet === emp && "★ "}{emp}
                             </span>
                           )).reduce<React.ReactNode[]>((acc, n, i) => (i === 0 ? [n] : [...acc, ", ", n]), [])}
@@ -298,15 +329,15 @@ export default function Souhaits({ membership, db }: Props) {
                   </p>
 
                   <div style={{ marginTop: '0.4rem' }}>
-                    <button data-editer-souhait={souhait.id} onClick={() => setEditionOuverte(editionOuverte === souhait.id ? null : souhait.id)} style={{ background: 'none', border: 'none', color: '#7aa2f7', cursor: 'pointer', fontSize: '0.75rem', padding: 0 }}>
+                    <BoutonEquerre taille="compacte" data-editer-souhait={souhait.id} onClick={() => setEditionOuverte(editionOuverte === souhait.id ? null : souhait.id)} aria-expanded={editionOuverte === souhait.id}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue 3) : cible 24 px. */}
                       {editionOuverte === souhait.id ? '▾ Masquer les perks visées' : '▸ Régler les perks visées'}
-                    </button>
+                    </BoutonEquerre>
                     {editionOuverte === souhait.id && (db ? (
                       <div data-editeur-perks='' style={{ display: 'grid', gap: '0.35rem', marginTop: '0.4rem' }}>
                         {obtenirOptionsToutesColonnes(db, souhait.hashArme, [], { toutesSources: true }).map((colonne) => (
-                          <label key={colonne.socketIndex} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: '#b7b3a8' }}>
-                            <span style={{ minWidth: '4.5rem', color: '#7d7a70' }}>Prise {colonne.socketIndex}</span>
-                            <select value={souhait.perksVisées[colonne.socketIndex] ?? ''} onChange={(e) => changerPerkVisee(souhait, colonne.socketIndex, e.target.value)} style={{ flex: 1, fontSize: '0.75rem', background: '#0d0f14', color: '#e8e6df', border: '1px solid #3a3f4b', borderRadius: 6, padding: '0.25rem 0.4rem' }}>
+                          <label key={colonne.socketIndex} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: 'var(--fa-texte-2)', minWidth: 0 }}>   {/* ⚠️ CHANGÉ (12/12/2026, A5) : minWidth: 0 anti-débordement */}
+                            <span style={{ minWidth: '4.5rem', flexShrink: 0, color: '#9a968a' }}>{libelleColonne(colonne)}</span>
+                            <select value={souhait.perksVisées[colonne.socketIndex] ?? ''} onChange={(e) => changerPerkVisee(souhait, colonne.socketIndex, e.target.value)} style={{ minHeight: "1.5rem", flex: 1, minWidth: 0, maxWidth: '100%', textOverflow: 'ellipsis', fontSize: '0.75rem', background: '#0d0f14', color: 'var(--fa-texte)', border: '1px solid #3a3f4b', borderRadius: 6, padding: '0.25rem 0.4rem' }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}   {/* ⚠️ CHANGÉ (12/12/2026, A5) : anti-débordement */}
                               <option value=''>— sans souhait —</option>
                               {colonne.options.map((o) => (
                                 <option key={o.hash} value={o.hash}>{o.nom}</option>
@@ -316,7 +347,8 @@ export default function Souhaits({ membership, db }: Props) {
                         ))}
                       </div>
                     ) : (
-                      <p style={{ fontSize: '0.75rem', color: '#7d7a70', margin: '0.3rem 0 0' }}>Chargez le Manifest (onglet Manifest) pour régler les perks visées.</p>
+                      // ⚠️ CHANGÉ (12/12/2026, A3.4) : message de prérequis AVEC bouton
+                      <MessagePrerequis manifestManquant quoi="régler les perks visées" style={{ margin: '0.3rem 0 0' }} />
                     ))}
                   </div>
                 </article>

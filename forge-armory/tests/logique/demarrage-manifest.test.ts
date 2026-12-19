@@ -21,13 +21,14 @@ ok("état inconnu (hors ligne, Bungie indisponible : null) ou vide : rien", char
 // ---------- l'enchaînement ----------
 const appels: string[] = [];
 // FR : l'abréviation d'un message est son premier SYMBOLE (un émoji peut occuper deux unités de texte). EN: first symbol.
-const fabrique = (etat: EtatCaches | null, reussite = true) => ({ lireEtat: async () => { appels.push("etat"); return etat; }, charger: async (l: LangueManifest[]) => { appels.push("charger:" + l.join("+")); return reussite; }, annoncer: (m: string | null) => { appels.push("msg:" + (m === null ? "null" : [...m][0])); } });
+const fabrique = (etat: EtatCaches | null, reussite = true) => ({ lireEtat: async () => { appels.push("etat"); return etat; }, charger: async (l: LangueManifest[]) => { appels.push("charger:" + l.join("+")); return reussite; }, annoncer: (m: string | null) => { appels.push("msg:" + (m === null ? "null" : /téléchargement en cours/.test(m) ? "en-cours" : [...m][0])); } });   // ⚠️ CHANGÉ (15/12/2026, lot B, B7) : le bandeau « en cours » est le message FA-MAN-05 (plus de 🔄).
 appels.length = 0; const r1 = await demarrerManifests(fabrique({ fr: "perime", en: "absent" }));
-ok("Manifest périmé : annonce 🔄 AVANT de télécharger, télécharge UNE fois (français seul), puis annonce ✅", appels.join("|") === "etat|msg:🔄|charger:fr|msg:✅" && r1.reussi === true, appels);
+ok("Manifest périmé : annonce 🔄 AVANT de télécharger, télécharge UNE fois (français seul), puis annonce ✅", appels.join("|") === "etat|msg:en-cours|charger:fr|msg:✅" && r1.reussi === true, appels);
 appels.length = 0; const m: string[] = []; await demarrerManifests({ ...fabrique({ fr: "perime", en: "perime" }), annoncer: (x) => { if (x) m.push(x); } });
-ok("l'annonce nomme les langues et la taille (« français et anglais », « 100 Mo par langue »)", /français et anglais/.test(m[0]) && /100 Mo par langue/.test(m[0]), m);
+// ⚠️ CHANGÉ (15/12/2026, lot B, B7 + demande d'Ory) : l'annonce « en cours » est le message EXACT FA-MAN-05 (plus de mot « Manifest »), suivie des langues et de la taille.
+ok("l'annonce « en cours » est FA-MAN-05 (message exact, sans « Manifest »), suivie des langues et de la taille", m[0].startsWith("Bungie a publié une mise à jour des données : téléchargement en cours.") && !/Manifest/.test(m[0]) && /français et anglais/.test(m[0]) && /100 Mo par langue/.test(m[0]), m);
 appels.length = 0; const r2 = await demarrerManifests(fabrique({ fr: "perime", en: "a-jour" }, false));
-ok("ÉCHEC du téléchargement : message ⚠️ qui renvoie au bouton manuel, aucun second essai automatique", appels.join("|") === "etat|msg:🔄|charger:fr+en|msg:⚠" && r2.reussi === false, appels);
+ok("ÉCHEC du téléchargement : message ⚠️ qui renvoie au bouton manuel, aucun second essai automatique", appels.join("|") === "etat|msg:en-cours|charger:fr+en|msg:⚠" && r2.reussi === false, appels);
 appels.length = 0; await demarrerManifests(fabrique({ fr: "a-jour", en: "a-jour" }));
 ok("tout à jour : message effacé puis chargement des deux ; AUCUNE annonce de mise à jour", appels.join("|") === "etat|msg:null|charger:fr+en", appels);
 appels.length = 0; await demarrerManifests(fabrique({ fr: "absent", en: "absent" })); await demarrerManifests(fabrique(null)); await demarrerManifests(fabrique({ fr: "a-jour", en: "absent" }));
@@ -42,7 +43,7 @@ ok("PC (sans le drapeau téléphone) : les décisions ci-dessus restent celles d
 appels.length = 0; await demarrerManifests(fabrique({ fr: "a-jour", en: "absent" }), true);
 ok("⚠️ téléphone : l'enchaînement complet ne charge QUE le français (pas d'annonce de mise à jour, message effacé)", appels.join("|") === "etat|msg:null|charger:fr", appels);
 appels.length = 0; await demarrerManifests(fabrique({ fr: "perime", en: "absent" }), true);
-ok("⚠️ téléphone, FR périmé : annonce 🔄 qui ne nomme QUE le français, puis téléchargement du français seul", appels.join("|") === "etat|msg:🔄|charger:fr|msg:✅", appels);
+ok("⚠️ téléphone, FR périmé : annonce 🔄 qui ne nomme QUE le français, puis téléchargement du français seul", appels.join("|") === "etat|msg:en-cours|charger:fr|msg:✅", appels);
 // ---------- la lecture de l'état des caches (fausse base qui refuse toute écriture) ----------
 const stockage = (meta: Record<string, unknown>, manifest: Record<string, unknown>, versionBungie = "V2", pannes: { meta?: boolean; db?: boolean } = {}): DependancesCacheManifest & { ecritures: string[] } => {
   const ecritures: string[] = [];

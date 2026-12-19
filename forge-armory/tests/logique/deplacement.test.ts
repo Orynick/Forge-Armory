@@ -1,6 +1,7 @@
 // FR : ⚠️ AJOUT (12/10/2026, v0.4.2) - test du DÉPLACEMENT d'objets (« Transférer vers ») : le PLAN (cas refusés et étapes décidées, d'après la position RÉELLE de l'objet), l'EXÉCUTION avec une fausse API qui enregistre chaque appel dans l'ordre, les messages d'erreur, et le point d'entrée `deplacerObjet` avec un faux profil Bungie.
 // Jamais d'appel réel à Bungie. EN: ⚠️ ADDED - test of item moving: plan, execution against a recording fake API, error messages, and the entry point with a fake profile.
-import { planifierDeplacement, executerPlan, expliquerErreurTransfert, deplacerObjet, DependancesDeplacement, Lieu } from "../../src/lib/bungie/deplacer";
+import { planifierDeplacement, executerPlan, deplacerObjet, DependancesDeplacement, Lieu } from "../../src/lib/bungie/deplacer";
+import { interpreterErreur, messageDeCode } from "../../src/lib/codesDefaut";   // ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : `expliquerErreurTransfert` supprimée, remplacée par le catalogue FA-. / EN: replaced by the FA- catalogue.
 import { SessionExpiree } from "../../src/lib/bungie/oauth";
 
 const res: boolean[] = [];
@@ -31,15 +32,18 @@ const faux = (echecA: number | null, erreur: Error = new Error("[1642/DestinyNoR
 journal.length = 0; const r1 = await executerPlan(p3 as never, faux(null));
 ok("exécution réussie : les deux appels sont faits dans le bon ordre et le résultat dit « en passant par le Coffre »", journal.join() === "ENVOYER:id-titan,TIRER:id-arcaniste" && r1.ok && r1.lieuFinal === "arcaniste" && /en passant par le Coffre/.test(r1.message), [journal, r1]);
 journal.length = 0; const r2 = await executerPlan(p3 as never, faux(0));
-ok("échec à la PREMIÈRE étape : un seul appel tenté, « rien n'a été déplacé », aucun lieu final (l'objet n'a pas bougé)", journal.length === 0 && !r2.ok && r2.lieuFinal === undefined && /Rien n'a été déplacé/.test(r2.message) && /Plus de place/.test(r2.message), r2);
+// ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : le message vient du catalogue FA- (FA-INV-02) ; « Rien n'a été déplacé. » est le champ « ce qui n'a pas bougé » (rendu par <MessageDefaut>), plus dans `message`.
+ok("échec à la PREMIÈRE étape : un seul appel tenté, code FA-INV-02 + message « Plus de place à destination. », aucun lieu final (l'objet n'a pas bougé)", journal.length === 0 && !r2.ok && r2.lieuFinal === undefined && r2.defaut?.code === "FA-INV-02" && r2.message === "Plus de place à destination.", r2);
 journal.length = 0; const r3 = await executerPlan(p3 as never, faux(1));
-ok("échec à la SECONDE étape : l'objet est dans le Coffre, le résultat le dit clairement et rend « coffre » comme lieu final (l'écran se met à jour)", journal.join() === "ENVOYER:id-titan" && !r3.ok && r3.lieuFinal === "coffre" && /maintenant dans le Coffre/.test(r3.message), r3);
+ok("échec à la SECONDE étape : l'objet est dans le Coffre, le résultat le dit clairement et rend « coffre » comme lieu final (l'écran se met à jour)", journal.join() === "ENVOYER:id-titan" && !r3.ok && r3.lieuFinal === "coffre" && /dans le Coffre/.test(r3.message) && r3.defaut?.code === "FA-INV-07", r3);   // ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : FA-INV-07 (catalogue)
 let remonte = false; try { await executerPlan(p3 as never, faux(0, new SessionExpiree())); } catch (e) { remonte = e instanceof SessionExpiree; }
 ok("une SESSION EXPIRÉE n'est pas avalée : elle remonte à l'interface", remonte);
 // ---------- les messages ----------
-const m = (s: string) => expliquerErreurTransfert(new Error(s));
-ok("erreurs Bungie traduites : plus de place, objet introuvable, équipé, non transférable, trop de requêtes, serveurs en maintenance", /Plus de place/.test(m("[1642/DestinyNoRoomInDestination] x")) && /ne trouve plus/.test(m("[1623/DestinyItemNotFound] x")) && /équipé/.test(m("[1665/DestinyCannotPerformActionOnEquippedItem] x")) && /ne peut pas être transféré/.test(m("[1/DestinyItemNotTransferrable] x")) && /Trop de requêtes/.test(m("[36/ThrottleLimitExceeded] x")) && /serveurs de Destiny/.test(m("[5/SystemDisabled] x")));
-ok("un statut inconnu garde le texte d'origine de Bungie (rien d'inventé)", m("[999/UnPetitStatutInconnu] Message original") === "[999/UnPetitStatutInconnu] Message original");
+// FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : la traduction passe par `interpreterErreur(e, "transfert")` (catalogue FA-, planche 10) ; les anciens messages de `expliquerErreurTransfert` disparaissent. / EN: translation now goes through `interpreterErreur` (FA- catalogue).
+const m = (s: string) => { const d = interpreterErreur(new Error(s), "transfert"); return { code: d.code, texte: messageDeCode(d.code, d.valeurs) }; };
+ok("erreurs Bungie → codes FA- du catalogue : NoRoomInDestination → INV-02, ItemNotFound → INV-01, UniqueEquipRestricted → INV-05, Throttle → RES-03, SystemDisabled → RES-02", m("[1642/DestinyNoRoomInDestination] x").code === "FA-INV-02" && m("[1623/DestinyItemNotFound] x").code === "FA-INV-01" && m("[1665/DestinyItemUniqueEquipRestricted] x").code === "FA-INV-05" && m("[36/ThrottleLimitExceeded] x").code === "FA-RES-03" && m("[5/SystemDisabled] x").code === "FA-RES-02", [m("[1642/x] x").code, m("[1623/x] x").code]);
+ok("les messages du catalogue sont ceux de la planche 10 (plus les anciens textes libres)", m("[1642/DestinyNoRoomInDestination] x").texte === "Plus de place à destination." && m("[36/ThrottleLimitExceeded] x").texte.includes("ralentir"));
+ok("un statut inconnu → APP-00 (le texte brut reste dans `detail`, jamais affiché en clair)", m("[999/UnPetitStatutInconnu] Message original").code === "FA-APP-00" && interpreterErreur(new Error("[999/UnPetitStatutInconnu] Message original"), "transfert").detail === "[999/UnPetitStatutInconnu] Message original");
 // ---------- le point d'entrée, avec un faux profil Bungie ----------
 const profil = (equipement: Record<string, { itemInstanceId: string }[]>, inventaires: Record<string, { itemInstanceId: string; location?: number }[]>, coffre: { itemInstanceId: string }[], classes: Record<string, Lieu> | undefined = CLASSES) => ({ ok: true as const, profil: { coffre, inventaires, equipement, classes } });
 const appels: string[] = [];
@@ -51,7 +55,8 @@ ok("point d'entrée : position lue en direct (Titan), envoi au Coffre avec le BO
 appels.length = 0; const e2 = await deplacerObjet(membership, piece(), "coffre", dep(profil({ "id-titan": [{ itemInstanceId: "i1" }] }, {}, [])));
 ok("point d'entrée : l'objet est ÉQUIPÉ en vrai (même si l'écran le croyait rangé) : refus, AUCUN appel de transfert", !e2.ok && /équipé/.test(e2.message) && appels.length === 0, [e2, appels]);
 appels.length = 0; const e3 = await deplacerObjet(membership, piece(), "titan", dep(profil({}, {}, [{ itemInstanceId: "i1" }]), true));
-ok("point d'entrée : échec de Bungie à la première étape : message clair, aucun lieu final", !e3.ok && e3.lieuFinal === undefined && /ne trouve plus/.test(e3.message), e3);
+// ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : DestinyItemNotFound → FA-INV-01, message catalogue « Cet objet a bougé en jeu depuis le dernier chargement. ».
+ok("point d'entrée : échec de Bungie à la première étape : code FA-INV-01, aucun lieu final", !e3.ok && e3.lieuFinal === undefined && e3.defaut?.code === "FA-INV-01" && e3.message === "Cet objet a bougé en jeu depuis le dernier chargement.", e3);
 const e4 = await deplacerObjet(membership, piece(), "titan", dep({ ok: false, raison: "droits manquants" }));
 ok("point d'entrée : profil illisible : rien n'est tenté et la raison est donnée", !e4.ok && /droits manquants/.test(e4.message) && appels.length === 1, [e4, appels]);
 const e5 = await deplacerObjet(membership, piece({ itemInstanceId: undefined }), "titan", dep(profil({}, {}, [])));

@@ -76,8 +76,11 @@
 /* --- Équerres : 3 coins × 2 bras, dégradé coin → extrémité --------------- */
 .bloc__eq { position: absolute; inset: 0; transition: opacity .25s ease; }
 .bloc__eq--cyan { opacity: 0; filter: drop-shadow(0 0 calc(70 * var(--u)) rgb(63 220 255 / .85)); }
-.bloc--actif .bloc__eq--cyan { opacity: 1; }
-.bloc--actif .bloc__eq--argent { opacity: 0; }
+/* ⚠️ RETIRÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague, décision d'Ory du 16/12) : plus de cyan sur les
+   blocs actifs — `.bloc--actif .bloc__eq--cyan { opacity: 1 }` et `.bloc--actif .bloc__eq--argent { opacity: 0 }`
+   supprimées ; les équerres des blocs restent ARGENT, ouverts ou non, actifs ou non. La logique (classe
+   bloc--actif, useBlocsRepliables, onActiver) et le contour clavier .bloc__titre:focus-visible sont inchangés. / EN:
+   REMOVED: no more cyan on active blocks — brackets stay SILVER; logic and keyboard focus outline unchanged. */
 
 .bloc__eq i { position: absolute; display: block; }
 .bloc__eq--argent { --c0: rgb(var(--argent)); --c1: var(--argent-2); }
@@ -114,6 +117,13 @@
   /* 70 px (à 800 px de titre) à l'intérieur de l'encart, de chaque côté */
   padding: calc(290 * var(--u)) calc(85 * var(--u)) calc(600 * var(--u)) calc(748 * var(--u));
 }
+/* FR : ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - les équerres compactes des
+   rangées denses de la zone analyseur (cartes d'inventaire, filtres) ne rétrécissent jamais à
+   l'intérieur d'un bloc repliable : leurs bras gardent leur longueur (hors zone : règle scopée au
+   contenu des blocs). / EN: compact brackets of the analyzer zone's dense rows (inventory cards,
+   filters) never shrink inside a collapsible block: their arms keep their length (out-of-zone:
+   rule scoped to block content). */
+.bloc__contenu-int .fa-eq--compacte { flex-shrink: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .bloc, .bloc * { transition-duration: 0s !important; transition-delay: 0s !important; }

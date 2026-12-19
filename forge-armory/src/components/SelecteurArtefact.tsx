@@ -370,14 +370,14 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
       </div>
 
       {diagArtefact && (
-        <details open style={{ fontSize: "0.75rem", color: "#b7b3a8", marginBottom: "0.6rem" }}>
-          <summary style={{ cursor: "pointer" }}>
+        <details open style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginBottom: "0.6rem" }}>
+          <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
             <span>🔍 Artefacts dans le Manifest (à copier à Claude)</span>
-            <button onClick={() => setDiagArtefact(null)} style={{ marginLeft: "0.5rem", fontSize: "0.65rem" }}>
+            <button onClick={() => setDiagArtefact(null)} style={{ marginLeft: "0.5rem", fontSize: "0.75rem" }}>
               fermer
             </button>
           </summary>
-          <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.68rem", background: "#0d0f14", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>
+          <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.75rem", background: "#0d0f14", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>
             {diagArtefact}
           </pre>
         </details>
@@ -419,10 +419,10 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                 borderRadius: 6,
                 border: selectionne ? "1px solid #7aa2f7" : "1px solid #3a3f4b",
                 background: selectionne ? "#1a2436" : "transparent",
-                color: selectionne ? "#e8e6df" : "#b7b3a8",
+                color: selectionne ? "var(--fa-texte)" : "var(--fa-texte-2)",  // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - gris/texte → variables charte. / EN: greys → charter variables.
                 textAlign: "left",
                 width: "100%",
-              }}
+               minHeight: "1.5rem"}}
             >
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
                 {/* FR : ⚠️ AJOUT (25/08/2026) - vraie miniature de
@@ -468,7 +468,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                   />
                 )}
                 {a.armes.length > 0 && (
-                  <span style={{ color: "#3a3f4b", margin: "0 1px", fontSize: "0.7rem" }}>|</span>
+                  <span style={{ color: "#3a3f4b", margin: "0 1px", fontSize: "0.75rem" }}>|</span>
                 )}
                 {a.armes.map((arme) => (
                   <IconeTypeArme key={arme} typeArme={libelleArme(arme)} taille={16} />
@@ -481,7 +481,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
 
       {artefactChoisi && (
         <>
-          <p style={{ fontSize: "0.75rem", color: "#b7b3a8", margin: "0 0 0.5rem" }}>
+          <p style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", margin: "0 0 0.5rem" }}>
             <strong>Compatible avec</strong> — Éléments :{" "}
             {artefactChoisi.elements.map(libelleElement).join(", ")}
             {artefactChoisi.soutientCinetique ? ", Cinétique" : ""} · Armes :{" "}
@@ -497,11 +497,11 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
 
           {/* FR : rangée des 7 emplacements, comme la ligne du haut en jeu. */}
           <div style={{ marginBottom: "0.5rem" }}>
-            <div style={{ fontSize: "0.72rem", color: "#7d7a70", marginBottom: "0.25rem" }}>
+            <div style={{ fontSize: "0.75rem", color: "#9a968a", marginBottom: "0.25rem" }}>
               {/* FR : ⚠️ CHANGÉ (26/08/2026) - "Emplacements équipés" mis en
               évidence (blanc, gras), demande de l'utilisateur — le reste de
               la phrase (instruction) reste discret. */}
-              <strong style={{ color: "#e8e6df" }}>Emplacements équipés</strong> — cliquez un perk plus bas pour le placer
+              <strong style={{ color: "var(--fa-texte)" }}>Emplacements équipés</strong> — cliquez un perk plus bas pour le placer
             </div>
             {/* FR : ⚠️ CHANGÉ (25/08/2026) - grille CSS à 7 colonnes plutôt
             que flex-wrap, demande de l'utilisateur (aligner les 7
@@ -528,25 +528,25 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                       background: perk ? "#1a2436" : "transparent",
                       borderRadius: 6,
                       padding: "0.25rem",
-                      fontSize: "0.62rem",
+                      fontSize: "0.75rem",
                       textAlign: "center",
                       cursor: perk ? "pointer" : "default",
-                      color: perk ? "#e8e6df" : "#5a5f6b",
+                      color: perk ? "var(--fa-texte)" : "#9a968a",
                     }}
                     onClick={() => {
                       if (!perk) return;
                       onChanger({ ...artifact, perkCles: cles.filter((_, i) => i !== index) });
                     }}
                   >
-                    <div style={{ color: "#7d7a70", fontSize: "0.58rem" }}>{"◆".repeat(plafond)}</div>
-                    {/* FR : ⚠️ AJOUT (05/10/2026) - icône du perk placé dans l'emplacement (14 px, DANS la ligne du nom : la hauteur de l'emplacement ne change pas). / EN: ⚠️ ADDED - icon of the perk in the slot, inline so the slot height does not change. */}
+                    <div style={{ color: "#9a968a", fontSize: "0.75rem" }}>{"◆".repeat(plafond)}</div>
+                    {/* FR : ⚠️ CHANGÉ (05/10/2026 ; 18/12/2026, lot B, finitions, décision d'Ory) - icône du perk placé AU-DESSUS du nom, centrée, 20×20 px (avant : 14 px dans la ligne du nom). La ligne des losanges ◆ ne change pas. / EN: CHANGED - perk icon ABOVE the name, centered, 20×20 px (was: 14 px inline). The ◆ line is unchanged. */}
                     {perk && iconeDuPerk(artefactChoisi.id, perk) && (
                       <img
                         src={urlIcone(iconeDuPerk(artefactChoisi.id, perk))}
                         alt=""
-                        width={14}
-                        height={14}
-                        style={{ borderRadius: 2, verticalAlign: "-2px", marginRight: "3px" }}
+                        width={20}
+                        height={20}
+                        style={{ display: "block", margin: "0.15rem auto 0.25rem", borderRadius: 2 }}
                       />
                     )}
                     {perk ? texteAffichable(perk.nom) : "vide"}
@@ -556,7 +556,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
             </div>
           </div>
 
-          <p style={{ fontSize: "0.72rem", color: "#7d7a70", margin: "0 0 0.4rem" }}>
+          <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.4rem" }}>
             {CONTRAINTES_ARTEFACT.perksMax} perks au total · ◆ = tier maximum accepté par
             l'emplacement · Tier 1 : {etat.tier1} · Tier 2 : {etat.tier2} · Tier 3 : {etat.tier3}
           </p>
@@ -565,7 +565,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
           jeu). Un perk pris est grisé, un perk bloqué explique pourquoi. */}
           {[3, 2, 1].map((tier) => (
             <div key={tier} style={{ marginBottom: "0.4rem" }}>
-              <div style={{ fontSize: "0.7rem", color: "#7d7a70", marginBottom: "0.2rem" }}>
+              <div style={{ fontSize: "0.75rem", color: "#9a968a", marginBottom: "0.2rem" }}>
                 {"◆".repeat(tier)} Tier {tier}
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: "0.3rem" }}>
@@ -584,28 +584,28 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                       title={infobulleDePerk(perk.nom, perk.description, blocage)}
                       style={{
                         minHeight: 46,
-                        textAlign: "left",
-                        fontSize: "0.65rem",
+                        textAlign: "center",   // ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : "left" → "center" (texte centré dans les 4 grilles). / EN: centered text in all 4 grids.
+                        fontSize: "0.75rem",
                         padding: "0.25rem 0.35rem",
                         borderRadius: 6,
                         border: selectionne ? "1px solid #7aa2f7" : "1px solid #2a2e38",
                         background: selectionne ? "#1a2436" : "transparent",
-                        color: blocage ? "#4a4f5b" : "#e8e6df",
+                        color: blocage ? "#4a4f5b" : "var(--fa-texte)",
                         cursor: blocage ? "not-allowed" : "pointer",
                       }}
                     >
                       {/* FR : ⚠️ AJOUT (25/08/2026) - icône du perk, si disponible. Repli silencieux : aucune icône affichée plutôt
                       qu'une image cassée. ⚠️ CHANGÉ (05/10/2026) : l'icône vient maintenant de `iconeDuPerk` (data/iconesPerksArtefact.ts : 125 des
                       147 perks, figées depuis le Manifest de l'utilisateur) ; le champ `perk.icone` des données, qui n'a jamais été rempli, reste
-                      prioritaire s'il existe un jour.
-                      EN: perk icon, if available; now resolved by `iconeDuPerk` (125 of 147 perks baked in). Silent fallback. */}
+                      prioritaire s'il existe un jour. ⚠️ CHANGÉ (18/12/2026, lot B, finitions) : icône AU-DESSUS du nom, centrée, 20×20 px (avant : 14 px en ligne) ; le « ✓ » devant le nom ne change pas.
+                      EN: perk icon, if available; now resolved by `iconeDuPerk` (125 of 147 perks baked in). Silent fallback. CHANGED (18/12/2026): icon ABOVE the name, centered, 20×20 px; the "✓" prefix is unchanged. */}
                       {iconeDuPerk(artefactChoisi.id, perk) && (
                         <img
                           src={urlIcone(iconeDuPerk(artefactChoisi.id, perk))}
                           alt=""
-                          width={14}
-                          height={14}
-                          style={{ borderRadius: 2, verticalAlign: "-2px", marginRight: "3px" }}
+                          width={20}
+                          height={20}
+                          style={{ display: "block", margin: "0.15rem auto 0.25rem", borderRadius: 2 }}
                         />
                       )}
                       {selectionne ? "✓ " : ""}
@@ -634,7 +634,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
           comparing several perks against each other. */}
           {etat.total > 0 && (
             <div style={{ marginTop: "0.6rem", paddingTop: "0.6rem", borderTop: "1px solid #2a2e38" }}>
-              <div style={{ fontSize: "0.72rem", color: "#7d7a70", marginBottom: "0.4rem" }}>
+              <div style={{ fontSize: "0.75rem", color: "#9a968a", marginBottom: "0.4rem" }}>
                 Perks sélectionnés ({etat.total}/{CONTRAINTES_ARTEFACT.perksMax}) — pour repérer les synergies
               </div>
               {[3, 2, 1].map((tier) => {
@@ -645,8 +645,8 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                 return (
                   <div key={tier} style={{ marginBottom: "0.5rem" }}>
                     {perksDeCetTier.map((perk) => (
-                      <p key={perk.nom} style={{ fontSize: "0.7rem", color: "#b7b3a8", margin: "0 0 0.3rem", lineHeight: 1.5 }}>
-                        <span style={{ color: "#5a5f6b" }}>{"◆".repeat(tier)}</span>{" "}
+                      <p key={perk.nom} style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", margin: "0 0 0.3rem", lineHeight: 1.5 }}>
+                        <span style={{ color: "#9a968a" }}>{"◆".repeat(tier)}</span>{" "}
                         {/* FR : ⚠️ AJOUT (05/10/2026) - icône du perk devant son nom dans le récapitulatif. / EN: ⚠️ ADDED - perk icon before its name in the recap. */}
                         {iconeDuPerk(artefactChoisi.id, perk) && (
                           <img
@@ -657,11 +657,12 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                             style={{ borderRadius: 2, verticalAlign: "-2px", marginRight: "3px" }}
                           />
                         )}
-                        <strong style={{ color: "#e8e6df" }}>{texteAffichable(perk.nom)}</strong>
+                        <strong style={{ color: "var(--fa-texte)" }}>{texteAffichable(perk.nom)}</strong>
                         {perk.description && (
                           <>
                             {" — "}
-                            {rendreTextePerk(perk.description)}
+                            {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13) : icône officielle de l'élément dans les textes d'artefact (même rendu que les cartes d'armes). / EN: official element icon in artifact texts. */}
+                            {rendreTextePerk(perk.description, db ? (e) => obtenirIconeElementDoctrine(db, e) : undefined)}
                           </>
                         )}
                       </p>

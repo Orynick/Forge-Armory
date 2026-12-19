@@ -1,6 +1,7 @@
 // FR : ⚠️ AJOUT (14/11/2026, chantier draft-avertissement-cache-web) - BANDEAU « Builds conservés dans le cache de ce navigateur », affiché en HAUT du panneau Load-outs (les DEUX présentations : tiroir latéral et onglet « Load-outs » partagent ce panneau), VERSION WEB UNIQUEMENT (`__WEB__`, constante posée par vite.config.ts pour le build Netlify — jamais l'appli installée, jamais le dev local). Raccourci « ⬇ Exporter en JSON » : ouvre la fenêtre « Exporter... » existante du DERNIER build sauvegardé (premier de la liste) — le JSON est réimportable ici OU dans l'application installée. Coche « Ne plus afficher » : mémorisée dans le localStorage (lib/avertissementCacheWeb.ts). Pas de bouton de fermeture : la coche suffit (décision de l'utilisateur du 14/11/2026).
 // EN: ⚠️ ADDED - "builds kept in the browser cache" banner, top of the Load-outs panel (both presentations), WEB version only, with a direct JSON-export shortcut and a "don't show again" checkbox.
 import { useState } from "react";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-reste) : bouton texte en BoutonEquerre (règle 2). / EN: text button as BoutonEquerre (rule 2).
 import { doitAfficherAvertissementCacheWeb, ecrireNePlusAfficher, lireNePlusAfficher, StockageSimple, TITRE_AVERTISSEMENT, TEXTE_AVERTISSEMENT } from "../lib/avertissementCacheWeb";
 
 interface Props {
@@ -20,12 +21,12 @@ export default function AvertissementCacheWeb({ web = typeof __WEB__ !== "undefi
       <p className="avertissement-cache-web__texte">{TEXTE_AVERTISSEMENT}</p>
       <div className="avertissement-cache-web__actions">
         {onExporterJson && (
-          <button type="button" onClick={onExporterJson} data-bouton-exporter-json="">
+          <BoutonEquerre taille="compacte" type="button" onClick={onExporterJson} data-bouton-exporter-json="" style={{ whiteSpace: "nowrap" }}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-reste, règle 2) : bouton texte → BoutonEquerre compacte ; nowrap (revue #105 : un bouton ne coupe jamais son texte). / EN: text button → compact BoutonEquerre. */}
             ⬇ Exporter en JSON
-          </button>
+          </BoutonEquerre>
         )}
         <label className="avertissement-cache-web__coche">
-          <input
+          <input style={{ }}
             type="checkbox"
             checked={nePlusAfficher}
             data-coche-ne-plus-afficher=""

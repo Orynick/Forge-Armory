@@ -19,19 +19,21 @@ import { forgeAsset } from "../data/forge/forgeAssets";
 // EN: the "optimizer" view (dedicated build optimizer v2 page, opened by "Mon Build"'s "⚙️ Optimize"
 // button) is a member of `VueApp` BUT NOT a tab of this selector (not in `VUES`, like "carriere" and
 // "accomplissements": no duplicate button).
-export type VueApp = "analyseur" | "loadouts" | "forge" | "bibliotheque" | "carriere" | "accomplissements" | "optimiseur";   // ⚠️ v0.4.0 : + « forge »
+export type VueApp = "analyseur" | "loadouts" | "forge" | "bibliotheque" | "carriere" | "accomplissements" | "optimiseur" | "compte";   // ⚠️ CHANGÉ (15/12/2026, lot B, B5.1) : + « compte » (5ᵉ onglet, espace Compte) ; « carriere »/« accomplissements » restent des valeurs LEGACY qui mènent à « compte » (DashboardPage les aiguille). / EN: + "compte" (5th tab, Account space); "carriere"/"accomplissements" remain LEGACY values routed to "compte".
 
 // FR : ⚠️ CHANGÉ (07/10/2026, v0.3.16) - les fichiers viennent du catalogue de l'archive « forge-armory-app-assets » (`urlVisuel`, identifiants `selecteur.<vue>.repos|selectionne`) au lieu de chemins écrits ici. / EN: ⚠️ CHANGED - files now come from the supplied catalogue.
 import { urlVisuel } from "../lib/visuelsForge";
 
 /** FR : l'ordre est celui demandé : Build Analyzer, Load-outs, Forge, Legendarium (Forge ajoutée en v0.4.0 ; « Bibliothèque » renommée « Legendarium » en v0.4.4). / EN: the requested order. */
-/** FR : ⚠️ 22/10/2026 (TODO §25, retour utilisateur « les boutons apparaissent en double ») : les PAGES « Carrière » et « Accomplissements » du compte (ouvertes par les boutons du même nom du bloc Connexion ; `VueApp` = « carriere » / « accomplissements ») ne SONT PAS des onglets de ce sélecteur : elles ne figurent PAS dans `VUES`, pour ne pas doublonner les boutons du bloc Connexion. Le sélecteur garde ses QUATRE onglets de navigation. / EN: the account pages are NOT selector tabs (no duplicates with the Connection block's buttons). */
+/** FR : ⚠️ 22/10/2026 (TODO §25, retour utilisateur « les boutons apparaissent en double ») : les PAGES « Carrière » et « Accomplissements » du compte (ouvertes par les boutons du même nom du bloc Connexion ; `VueApp` = « carriere » / « accomplissements ») ne SONT PAS des onglets de ce sélecteur : elles ne figurent PAS dans `VUES`, pour ne pas doublonner les boutons du bloc Connexion. Le sélecteur garde ses QUATRE onglets de navigation. ⚠️ CHANGÉ (15/12/2026, lot B, B5.1) : CINQ onglets depuis B5 — « Compte » ajouté EN DERNIER (les rubriques Carrière/Accomplissements/Connexion vivent DANS la vue « compte », plus ici). / EN: FIVE tabs since B5 — "Compte" added LAST. */
 const VUES: { valeur: VueApp; libelle: string; fichier: string }[] = [
   { valeur: "analyseur", libelle: "Build Analyzer", fichier: "build-analyzer" },
   { valeur: "loadouts", libelle: "Load-outs", fichier: "loadouts" },
   { valeur: "forge", libelle: "Forge", fichier: "forge" },   // ⚠️ AJOUT (12/10/2026, v0.4.0) : nouvel onglet, entre Load-outs et Bibliothèque (demande de l'utilisateur)
   // FR : ⚠️ CHANGÉ (13/10/2026, v0.4.4), demande de l'utilisateur : le bouton « Bibliothèque » devient « LEGENDARIUM » (visuels de l'archive v5 : `selecteur.legendarium.*`). L'IDENTIFIANT INTERNE reste « bibliotheque » (la vue choisie est mémorisée et les tests la nomment ainsi) : seuls le libellé affiché, lu par les lecteurs d'écran, et les images changent. / EN: ⚠️ CHANGED - the "Library" button is now "Legendarium"; the internal id stays "bibliotheque" (the chosen view is remembered).
   { valeur: "bibliotheque", libelle: "Legendarium", fichier: "legendarium" },
+  // FR : ⚠️ AJOUT (15/12/2026, lot B, B5.1) : 5ᵉ onglet « Compte » EN DERNIER (espace Compte : Carrière, Accomplissements, Connexion — PageCompte.tsx). Le bouton est ALLUMÉ quand la vue est « compte » (DashboardPage normalise les anciennes valeurs « carriere »/« accomplissements » en « compte »). Visuels `selecteur.compte.repos|selectionne` déjà au catalogue (archive v26) : AUCUN repli BoutonEquerre. / EN: 5th "Compte" tab LAST (Account space) — lit whenever the view is "compte".
+  { valeur: "compte", libelle: "Compte", fichier: "compte" },
 ];
 
 /**
@@ -88,7 +90,7 @@ export function BoutonSousMenu({ identifiant, libelle, actif, hauteur = "2.75rem
             <img className="bouton-vue__repos" src={urlVisuel(`selecteur.${identifiant}.repos`)} alt="" draggable={false} />
             <img className="bouton-vue__actif" src={urlVisuel(`selecteur.${identifiant}.selectionne`)} alt="" draggable={false} />
           </>
-        : <span data-bouton-vue-texte="" style={{ fontWeight: 600, fontSize: "0.85rem", color: actif ? "#e8ebef" : "#b7b3a8", letterSpacing: "0.02em" }}>{libelle}</span>}
+        : <span data-bouton-vue-texte="" style={{ fontWeight: 600, fontSize: "0.85rem", color: actif ? "#e8ebef" : "var(--fa-texte-2)", letterSpacing: "0.02em" }}>{libelle}</span>}
     </button>
   );
 }
@@ -122,7 +124,7 @@ export function BoutonTiroir({ id, libelle, infobulle, compteur, cote, onClick }
       style={{ position: "fixed", top: "40%", zIndex: 900, display: "flex", flexDirection: "column", alignItems: "center", gap: "0.25rem", padding: "0.3rem 0.2rem", border: 0, background: "transparent", cursor: "pointer", borderRadius: cote === "right" ? "6px 0 0 6px" : "0 6px 6px 0", ...(cote === "right" ? { right: 0 } : { left: 0 }) } as CSSProperties}
     >
       <img src={urlVisuel(id)} alt="" draggable={false} style={{ display: "block", height: hauteur, width: "auto" }} />
-      {compteur && <span style={{ fontSize: "0.72rem", color: "#b7b3a8" }}>{compteur}</span>}
+      {compteur && <span style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>{compteur}</span>}
     </button>
   );
 }

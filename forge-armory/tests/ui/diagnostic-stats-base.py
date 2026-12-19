@@ -22,14 +22,14 @@ with sync_playwright() as p:
         q.goto((URL_DEV if dev else URL) + params); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
         q.get_by_role("tab", name="Inventaire").click(); q.wait_for_timeout(150)
         q.get_by_role("tab", name="Armures").click(); q.wait_for_timeout(200)
-        q.get_by_role("button", name="Charger mon inventaire").click(); q.wait_for_selector("[data-armure-possedee]"); q.wait_for_timeout(250)
+        q.wait_for_selector("[data-armure-possedee]", timeout=8000); q.wait_for_timeout(250)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
         return q
     q = ouvrir("?inventaire=1&armures=1", dev=False)
     ok("HORS MODE DÉVELOPPEMENT (logiciel installé) : ni le bouton « statistiques de base », ni son bloc, ni son texte", q.locator("[data-diagnostic-stats-base]").count() == 0 and q.locator("[data-diagnostic-stats-base-texte]").count() == 0 and q.get_by_role("button", name="statistiques de base").count() == 0)
     q.close()
     q = ouvrir("?inventaire=1&armures=1", dev=True)
     bouton = q.locator("[data-diagnostic-stats-base] button")
-    ok("EN DÉVELOPPEMENT : le bouton existe UNE fois, nommé « Diagnostic : statistiques de base des armures chargées (à copier à Claude) » ; le texte n'est pas encore là ; les DEUX autres diagnostics globaux sont toujours là (chacun une fois)", bouton.count() == 1 and "statistiques de base des armures chargées" in bouton.inner_text() and q.locator("[data-diagnostic-stats-base-texte]").count() == 0 and q.locator("[data-diagnostic-energie] button").count() == 1 and q.locator("[data-diagnostic-doublons] button").count() == 1)
+    ok("EN DÉVELOPPEMENT : le bouton existe UNE fois, nommé « Diagnostic : statistiques de base des armures chargées (à copier à Claude) » ; le texte n'est pas encore là ; les DEUX autres diagnostics globaux sont toujours là (chacun une fois)", bouton.count() == 1 and "statistiques de base des armures chargées" in bouton.inner_text() and q.locator("[data-diagnostic-stats-base-texte]").count() == 0 and q.locator("[data-diagnostic-energie] button").count() == 1 and q.locator("[data-diagnostic-doublons]").count() == 0)  # ⚠️ CHANGÉ (12/12/2026, lot A, A10, b2f769f) : diagnostic « mods en double » archivé, absent même en mode développement
     bouton.click(); q.wait_for_timeout(250)
     zone = q.locator("[data-diagnostic-stats-base-texte]"); texte = zone.input_value() if zone.count() else ""; lignes = texte.split("\n")
     ok("LE TEXTE S'AFFICHE en lecture seule (un seul champ, non modifiable) ; en-tête « Diagnostic : statistiques de base des armures » puis la méthode", zone.count() == 1 and zone.get_attribute("readonly") is not None and lignes[0] == "Diagnostic : statistiques de base des armures" and lignes[1].startswith("Méthode :"), lignes[:3])

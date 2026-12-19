@@ -6,7 +6,9 @@
 // EN: ⚠️ ADDED - shared modal for the new Loadouts windows. Escape always closes; a
 // backdrop click closes only with `fermerSurFond`.
 
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useRef } from "react";
+import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
+import BoutonAction from "./BoutonAction";
 
 interface Props {
   titre: string;
@@ -15,18 +17,18 @@ interface Props {
   /** FR : largeur maximale de la boîte, en px. / EN: max box width, px. */
   largeur?: number;
   fermerSurFond?: boolean;
+  /** FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B0.4) - variante dorée pour les confirmations d'actions en jeu. / EN: gold variant for in-game action confirmations. */
+  variante?: "standard" | "enjeu";
+  /** FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B0.4) - actions du pied de la fenêtre. / EN: footer actions. */
+  pied?: ReactNode;
 }
 
 // FR : ⚠️ RETIRÉ (22/10/2026, TODO §25) - la prop `apresTitre` (bouton « Accomplissements » à droite du titre de la modale Carrière, 21/10/2026) n'est plus utilisée : la modale Carrière est supprimée, remplacée par la page « Carrière » (onglet). L'en-tête redevient un simple titre + croix, comme avant le 21/10. / EN: `apresTitre` removed (the Career modal is gone).
 
-export default function Modale({ titre, onFermer, children, largeur = 420, fermerSurFond = false }: Props) {
-  useEffect(() => {
-    const surTouche = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") onFermer();
-    };
-    window.addEventListener("keydown", surTouche);
-    return () => window.removeEventListener("keydown", surTouche);
-  }, [onFermer]);
+export default function Modale({ titre, onFermer, children, largeur = 420, fermerSurFond = false, variante = "standard", pied }: Props) {
+  // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A8) - l'ancien écouteur window « Escape » est RETIRÉ : c'est `useDialogueClavier` qui gère Échap (pile de fenêtres) + Tab/Shift+Tab + focus. / EN: the old window "Escape" listener is REMOVED: `useDialogueClavier` handles Escape (window stack) + Tab cycling + focus.
+  const refBoite = useRef<HTMLDivElement>(null);
+  useDialogueClavier(refBoite, onFermer);
 
   return (
     <div
@@ -42,28 +44,29 @@ export default function Modale({ titre, onFermer, children, largeur = 420, ferme
         padding: "1rem",
       }}
     >
+      {/* ⚠️ CHANGÉ (15/12/2026, ergonomie lot B, B0.4) : encart à équerres (classe fa-encart de charte.css) à la place du fond/bordure inline ; titre en capitales + filet ; bouton « Fermer » dessiné. API inchangée sinon (ref, aria-modal, aria-label, useDialogueClavier, maxHeight, width). / EN: corner-bracket frame (fa-encart class) instead of inline background/border; capitalised title + rule line; drawn "Close" button. API otherwise unchanged. */}
       <div
+        ref={refBoite}
         role="dialog"
         aria-modal="true"
         aria-label={titre}
         onClick={(e) => e.stopPropagation()}
+        className={variante === "enjeu" ? "fa-encart fa-encart--enjeu" : "fa-encart"}
         style={{
           width: `min(94vw, ${largeur}px)`,
           maxHeight: "88vh",
           overflowY: "auto",
-          background: "#161922",
-          border: "1px solid #3a3f4b",
-          borderRadius: 10,
-          padding: "1rem 1.25rem",
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem", marginBottom: "0.6rem" }}>
-          <strong style={{ fontSize: "0.95rem" }}>{titre}</strong>
-          <button onClick={onFermer} title="Fermer (Échap)" style={{ background: "none", border: "none", color: "#7d7a70", cursor: "pointer", fontSize: "1rem" }}>
-            ✕
-          </button>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
+          <div>
+            <h2 className="fa-encart__titre">{titre}</h2>
+            <div className="fa-encart__ligne" />
+          </div>
+          <BoutonAction id="actions.fermer" libelle="Fermer" title="Fermer (Échap)" onClick={onFermer} hauteur="2.25rem" />
         </div>
-        {children}
+        <div style={{ marginTop: "1rem" }}>{children}</div>
+        {pied && <div className="fa-encart__pied">{pied}</div>}
       </div>
     </div>
   );

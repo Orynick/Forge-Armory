@@ -32,6 +32,14 @@ with sync_playwright() as p:
 
     # ---------- 1. état initial ----------
     q = ouvrir()
+    # ---------- B11-forge (charte) : cartes classe / exotique en équerres compactes ----------
+    def bilan_cartes(q):
+        return q.evaluate("""() => ['[data-classe]', '[data-exotique]'].map(sel => [...document.querySelectorAll(sel)].map(b => ({ sel: b.getAttribute('aria-pressed'), cls: b.className, radius: getComputedStyle(b).borderRadius })))""")
+    bc = bilan_cartes(q)
+    ok("B11-forge : cartes [data-classe] et [data-exotique] ont toutes les classes fa-encart fa-carte fa-carte--compacte ; exactement UNE selectionnee par groupe, c'est celle à aria-pressed=\"true\" ; border-radius calculé = 0",
+       all("fa-encart" in c["cls"] and "fa-carte" in c["cls"] and "fa-carte--compacte" in c["cls"] for g in bc for c in g)
+       and all(sum(1 for c in g if "selectionnee" in c["cls"]) == 1 and [c for c in g if "selectionnee" in c["cls"]][0]["sel"] == "true" for g in bc)
+       and all(c["radius"] == "0px" for g in bc for c in g), bc)
     ok("ÉTAT INITIAL : le bouton de la classe Titan est choisi (une seule classe présente) ; « Doctrine prismatique » décochée ; exotique « Au choix de l'outil » ; énergie libre 0 ; les six objectifs sont « — »", q.locator("[data-classe=titan]").get_attribute("aria-pressed") == "true" and q.locator("[data-classe]").count() == 1 and not q.locator("[data-prismatique]").is_checked() and q.locator("[data-exotique=choix]").get_attribute("aria-pressed") == "true" and texte(q, "[data-energie-libre]") == "0" and all(q.input_value(f"[data-cible={k}]") == "" for k in STATS))
     ok("LES TOTAUX ACTUELS (les cinq pièces « A » portées) sont lus sur l'équipement : Santé 0, Mêlée 25, Grenade 25, Super 125, Classe 200, Arme 125", all(texte(q, f"[data-actuel={k}]") == f"actuel {v}" for k, v in zip(STATS, [0, 25, 25, 125, 200, 125])), [texte(q, f"[data-actuel={k}]") for k in STATS])
     ok("SANS OBJECTIF : « Calculer » est désactivé et une aide le dit ; aucun résultat n'est affiché", q.locator("[data-calculer]").is_disabled() and q.locator("[data-aide-cibles]").count() == 1 and q.locator("[data-resultat]").count() == 0)
@@ -115,7 +123,10 @@ with sync_playwright() as p:
     q.click("[data-onglet='0']")
     exos = [n for n in exo_noms() if "exotique d'essai" in n]
     ok("AVEC UNE DOCTRINE PRISMATIQUE : l'objet de classe exotique (le plus avantageux) est PRIS dans la meilleure solution ; mais JAMAIS avec le torse exotique : chaque solution a au plus UNE exotique (règle de l'utilisateur : « un objet de classe exotique compte comme une armure exotique ») ; le bilan dit « doctrine prismatique équipée »", exos == ["Objet de classe exotique d'essai"] and all(n <= 1 for n in nb_exo) and q.locator("[data-bilan]").inner_text().count("prismatique équipée") == 1, [exos, nb_exo])
-    q.click("[data-exotique=aucune]"); calculer(q)
+    q.click("[data-exotique=aucune]"); q.wait_for_timeout(150)
+    ok("B11-forge : clic sur un autre exotique DÉPLACE la sélection (selectionnee + aria-pressed sur « aucune »)",
+       q.locator("[data-exotique=aucune]").get_attribute("aria-pressed") == "true" and "selectionnee" in (q.locator("[data-exotique=aucune]").get_attribute("class") or "") and "selectionnee" not in (q.locator("[data-exotique=choix]").get_attribute("class") or ""))
+    calculer(q)
     ok("EXOTIQUE « AUCUNE » : aucune pièce exotique dans la meilleure solution (ni torse, ni objet de classe)", all("exotique d'essai" not in n for n in exo_noms()), exo_noms())
     q.context.close()
     qb = ouvrir("?exotiques&prismatiqueBuild")
@@ -131,6 +142,8 @@ with sync_playwright() as p:
     q = ouvrir("?chasseur"); fixer(q, CIBLES)
     ok("DEUX CLASSES : deux boutons (Titan, Chasseur) ; Titan est choisi (classe du build)", q.locator("[data-classe]").count() == 2 and q.locator("[data-classe=titan]").get_attribute("aria-pressed") == "true")
     calculer(q); q.click("[data-classe=chasseur]"); q.wait_for_timeout(150)
+    ok("B11-forge : clic sur une autre classe DÉPLACE la sélection (selectionnee + aria-pressed sur Chasseur, plus sur Titan)",
+       q.locator("[data-classe=chasseur]").get_attribute("aria-pressed") == "true" and "selectionnee" in (q.locator("[data-classe=chasseur]").get_attribute("class") or "") and "selectionnee" not in (q.locator("[data-classe=titan]").get_attribute("class") or ""), [q.locator("[data-classe=titan]").get_attribute("class"), q.locator("[data-classe=chasseur]").get_attribute("class")])
     ok("CHANGER DE CLASSE EFFACE LE RÉSULTAT ; l'équipement actuel Chasseur n'existe pas : « actuel — »", q.locator("[data-resultat]").count() == 0 and texte(q, "[data-actuel=arme]") == "actuel —")
     calculer(q)
     ok("UNE CLASSE QUI N'A QU'UN CASQUE : l'écran DIT que les emplacements Gants, Torse, Jambes, Objet de classe n'ont aucune armure et la solution ne contient que le casque", all(m in texte(q, "[data-slots-manquants]") for m in ["Gants", "Torse", "Jambes", "Objet de classe"]) and q.locator("[data-piece-ligne]").count() == 1, texte(q, "[data-slots-manquants]"))

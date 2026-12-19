@@ -114,8 +114,8 @@ with sync_playwright() as p:
     ok("un clic en dehors de la fenêtre la ferme", pg.get_by_role("dialog").count() == 0)
     # ---------- 6. onglets : l'état est conservé ----------
     pg.get_by_label("Rechercher une arme", exact=True).fill("fusil"); pg.wait_for_timeout(100)
-    pg.get_by_role("tab", name="Inventaire").click(); pg.wait_for_timeout(100)
-    ok("⚠️ v0.4.6 (remplace « annonce la prochaine version ») : l'onglet « Inventaire » affiche sa vue (bouton « Charger mon inventaire », mention que rien n'est modifié dans le jeu) et cache la Collection", "Charger mon inventaire" in pg.get_by_role("tabpanel", name="Inventaire").inner_text() and "Rien n'est modifié dans le jeu" in pg.get_by_role("tabpanel", name="Inventaire").inner_text() and not pg.get_by_role("tabpanel", name="Collection").is_visible())
+    pg.get_by_role("tab", name="Inventaire").click(); pg.wait_for_selector("[data-arme-possedee]", timeout=8000); pg.wait_for_timeout(150)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
+    ok("⚠️ v0.4.6 + ⚠️ CHANGÉ (12/12/2026, A4) : l'onglet « Inventaire » affiche sa vue, L'INVENTAIRE SE CHARGE TOUT SEUL (plus de clic), la mention « Rien n'est modifié dans le jeu » reste, et la Collection est cachée", pg.locator("[data-arme-possedee]").count() > 0 and "Rien n'est modifié dans le jeu" in pg.get_by_role("tabpanel", name="Inventaire").inner_text() and not pg.get_by_role("tabpanel", name="Collection").is_visible())
     pg.get_by_role("tab", name="Collection").click(); pg.wait_for_timeout(100)
     ok("de retour sur « Collection », la recherche est CONSERVÉE (aucune perte d'état en changeant de vue)", pg.get_by_label("Rechercher une arme", exact=True).input_value() == "fusil" and noms(pg) == ["Fusil d'essai"], [pg.get_by_label("Rechercher une arme", exact=True).input_value(), noms(pg)])
     pg.close()
@@ -169,6 +169,17 @@ with sync_playwright() as p:
     pg.get_by_label("Rechercher une arme", exact=True).fill("numéro 007"); pg.wait_for_timeout(100)
     ok("changer un filtre ramène à la première page et filtre toute la liste (pas seulement les cartes affichées)", noms(pg) == ["Arme numéro 007"], noms(pg))
     pg.close()
+    # ---------- B11-forge : onglet Souhaits — « Importer » en équerres, alignement de la barre d'export à 1 150 px ----------
+    pg2 = b.new_page(viewport={"width": 1150, "height": 900})
+    pg2.on("pageerror", lambda e: erreurs.append(str(e)))
+    pg2.route("**/www.bungie.net/**", lambda r: r.fulfill(status=200, content_type="image/png", body=bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360f8cfc0f01f0005000201a5f645400000000049454e44ae426082")))
+    pg2.goto(URL); pg2.wait_for_function("window.__pret===true"); pg2.wait_for_timeout(500)
+    pg2.get_by_role("tab", name="Souhaits").click(); pg2.wait_for_selector("[data-vue-souhaits]", timeout=8000); pg2.wait_for_timeout(300)
+    lab = pg2.evaluate("() => { const l = [...document.querySelectorAll('label')].find(x => x.textContent.includes('Importer')); return l ? l.className : null; }")
+    ok("B11-forge Souhaits : le <label> « ⬆ Importer » a les classes fa-eq fa-eq--compacte (input file inchangé)", lab is not None and "fa-eq" in lab and "fa-eq--compacte" in lab, lab)
+    tops = pg2.evaluate("""() => [...document.querySelectorAll('[data-exporter-souhaits], [data-exporter-infographie], label.fa-eq')].map(b => Math.round(b.getBoundingClientRect().top))""")
+    ok("B11-forge Souhaits : à 1 150 px, les boutons d'export et « Importer » ont le même top (± 2 px)", len(tops) >= 2 and max(tops) - min(tops) <= 2, tops)
+    pg2.close()
     ok("aucune erreur dans la console du navigateur pendant tout le scénario", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

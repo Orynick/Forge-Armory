@@ -7,8 +7,12 @@
 // EN: ⚠️ ADDED - read-only "build sheet" window, opened from a loadout's
 // "View" button. Data built by lib/loadouts/fiche.ts, shared with the text copy.
 
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useRef } from "react";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : bouton « Fermer » de la fiche en BoutonEquerre. / EN: sheet "Close" button as BoutonEquerre.
+import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
 import { ElementFiche, FicheBuild as DonneesFiche, PieceFiche } from "../lib/loadouts/fiche";
+import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { FILTRE_STASE_VERS_FILOBSCUR } from "../data/teinteIconesDoctrine";   // ⚠️ AJOUT (12/10/2026, v0.4.1)
 import BarrePartage from "./BarrePartage";
 import Filigrane from "./Filigrane";
@@ -22,8 +26,9 @@ interface Props {
   onFermer: () => void;
 }
 
-const GRIS = "#7d7a70";
-const TEXTE_SECONDAIRE = "#b7b3a8";
+const GRIS = "#9a968a";
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - gris #b7b3a8 → var(--fa-texte-2). / EN: grey → charter secondary text.
+const TEXTE_SECONDAIRE = "var(--fa-texte-2)";
 const BORDURE = "#2a2e38";
 const OR_EXOTIQUE = "#d4af37";
 
@@ -52,7 +57,7 @@ function Pastilles({ elements }: { elements: ElementFiche[] }) {
           // FR : ⚠️ AJOUT (05/10/2026) - effet du perk d'artefact au survol (voir lib/artefacts/infobulle.ts).
           // EN: ⚠️ ADDED - artifact perk effect on hover.
           title={e.infobulle}
-          style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", fontSize: "0.72rem", padding: "0.1rem 0.4rem", border: `1px solid ${BORDURE}`, borderRadius: 4 }}
+          style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", fontSize: "0.75rem", padding: "0.1rem 0.4rem", border: `1px solid ${BORDURE}`, borderRadius: 4 }}
         >
           {e.icone && <img src={e.icone} alt="" width={14} height={14} style={{ borderRadius: 2 }} />}
           {e.nom}
@@ -102,7 +107,7 @@ function RangeeIconesArme({ piece }: { piece: PieceFiche }) {
       {piece.elementIcone
         ? emplacement(16, <img src={piece.elementIcone} alt="" width={16} height={16} />, piece.element)
         : piece.element
-          ? <span style={{ color: GRIS, fontSize: "0.7rem" }}>{piece.element}</span>
+          ? <span style={{ color: GRIS, fontSize: "0.75rem" }}>{piece.element}</span>
           : emplacement(16, null)}
       {emplacement(
         16,
@@ -122,9 +127,9 @@ function RangeeIconesArme({ piece }: { piece: PieceFiche }) {
  */
 function LigneSous({ libelle, element }: { libelle: string; element: ElementFiche }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginTop: "0.2rem", fontSize: "0.74rem" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginTop: "0.2rem", fontSize: "0.75rem" }}>
       {element.icone ? <img src={element.icone} alt="" width={14} height={14} style={{ borderRadius: 2, flexShrink: 0 }} /> : null}
-      <span style={{ color: GRIS, fontSize: "0.68rem" }}>{libelle} :</span>
+      <span style={{ color: GRIS, fontSize: "0.75rem" }}>{libelle} :</span>
       <span>{element.nom}</span>
     </div>
   );
@@ -143,7 +148,7 @@ function LignePiece({ piece, motPerks }: { piece: PieceFiche; motPerks: string }
         l'icône de munitions (après l'élément) sur le centre du texte.
         EN: ⚠️ CHANGED - flex row to align the ammo icon with the text. */}
         <div style={{ fontSize: "0.8rem", display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: "0.3rem" }}>
-          <span style={{ color: GRIS, fontSize: "0.7rem" }}>{piece.emplacement} ·</span>
+          <span style={{ color: GRIS, fontSize: "0.75rem" }}>{piece.emplacement} ·</span>
           <span style={{ color: piece.exotique ? OR_EXOTIQUE : undefined }}>
             {piece.exotique ? "★ " : ""}
             {piece.nom}
@@ -159,7 +164,7 @@ function LignePiece({ piece, motPerks }: { piece: PieceFiche; motPerks: string }
         {perks.length > 0 ? (
           <Pastilles elements={perks} />
         ) : (
-          <div style={{ fontSize: "0.7rem", color: GRIS }}>{motPerks} : non disponibles</div>
+          <div style={{ fontSize: "0.75rem", color: GRIS }}>{motPerks} : non disponibles</div>
         )}
       </div>
     </div>
@@ -167,15 +172,9 @@ function LignePiece({ piece, motPerks }: { piece: PieceFiche; motPerks: string }
 }
 
 export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
-  // FR : fermeture avec la touche Échap, comme une fenêtre classique.
-  // EN: close with Escape.
-  useEffect(() => {
-    const surTouche = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") onFermer();
-    };
-    window.addEventListener("keydown", surTouche);
-    return () => window.removeEventListener("keydown", surTouche);
-  }, [onFermer]);
+  // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A8) - l'ancien écouteur window « Échap » est RETIRÉ : `useDialogueClavier` gère Échap (pile de fenêtres) + Tab/Shift+Tab + focus, sur la boîte intérieure (role="dialog"). / EN: the old window "Escape" listener is REMOVED: `useDialogueClavier` handles Escape + Tab cycling + focus on the inner box (role="dialog").
+  const refBoite = useRef<HTMLDivElement>(null);
+  useDialogueClavier(refBoite, onFermer);
 
   const entete = [fiche.classe, fiche.element].filter(Boolean).join(" · ");
 
@@ -196,6 +195,10 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
       <div
         // FR : un clic DANS la fiche ne doit pas la fermer (seul le fond le fait).
         // EN: a click INSIDE the sheet must not close it (only the backdrop does).
+        ref={refBoite}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Fiche du build « ${fiche.nom} »`}
         onClick={(e) => e.stopPropagation()}
         style={{
           width: "min(94vw, 620px)",
@@ -220,7 +223,7 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
               {[entete, `Contexte : ${fiche.contexte}`, fiche.auteur ? `par ${fiche.auteur}` : "", fiche.enregistreLe ? `enregistré le ${fiche.enregistreLe}` : ""].filter(Boolean).join(" — ")}
             </div>
           </div>
-          <button onClick={onFermer} title="Fermer (Échap)" style={{ background: "none", border: "none", color: GRIS, cursor: "pointer", fontSize: "1rem" }}>
+          <button onClick={onFermer} title="Fermer (Échap)" style={{ background: "none", border: "none", color: GRIS, cursor: "pointer", fontSize: "1rem", minWidth: "1.5rem", minHeight: "1.5rem" }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. / EN: 24px target. */}
             ✕
           </button>
         </div>
@@ -228,9 +231,8 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
 
         <Titre>Doctrine</Titre>
         {!fiche.manifestDisponible ? (
-          <p style={{ fontSize: "0.75rem", color: GRIS, margin: 0 }}>
-            Chargez le Manifest pour afficher les noms de la doctrine.
-          </p>
+          // ⚠️ CHANGÉ (12/12/2026, A3.4) : condition inchangée, message de prérequis avec bouton
+          <MessagePrerequis manifestManquant quoi="afficher les noms de la Doctrine" style={{ margin: 0 }} />
         ) : (
           <>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", gap: "0.4rem" }}>
@@ -238,16 +240,16 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
                 <div key={d.libelle} style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
                   <Miniature src={d.valeur?.icone} filtre={d.valeur?.teinteFilobscur ? FILTRE_STASE_VERS_FILOBSCUR : undefined} />
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: "0.68rem", color: GRIS }}>{d.libelle}</div>
+                    <div style={{ fontSize: "0.75rem", color: GRIS }}>{d.libelle}</div>
                     <div style={{ fontSize: "0.78rem", color: d.valeur ? undefined : GRIS }}>{d.valeur?.nom ?? "—"}</div>
                   </div>
                 </div>
               ))}
             </div>
-            <div style={{ fontSize: "0.72rem", color: GRIS, marginTop: "0.5rem" }}>Aspects ({fiche.aspects.length})</div>
-            {fiche.aspects.length > 0 ? <Pastilles elements={fiche.aspects} /> : <div style={{ fontSize: "0.72rem", color: GRIS }}>—</div>}
-            <div style={{ fontSize: "0.72rem", color: GRIS, marginTop: "0.4rem" }}>Fragments ({fiche.fragments.length})</div>
-            {fiche.fragments.length > 0 ? <Pastilles elements={fiche.fragments} /> : <div style={{ fontSize: "0.72rem", color: GRIS }}>—</div>}
+            <div style={{ fontSize: "0.75rem", color: GRIS, marginTop: "0.5rem" }}>Aspects ({fiche.aspects.length})</div>
+            {fiche.aspects.length > 0 ? <Pastilles elements={fiche.aspects} /> : <div style={{ fontSize: "0.75rem", color: GRIS }}>—</div>}
+            <div style={{ fontSize: "0.75rem", color: GRIS, marginTop: "0.4rem" }}>Fragments ({fiche.fragments.length})</div>
+            {fiche.fragments.length > 0 ? <Pastilles elements={fiche.fragments} /> : <div style={{ fontSize: "0.75rem", color: GRIS }}>—</div>}
           </>
         )}
 
@@ -266,12 +268,12 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
             {fiche.armure.map((p, i) => <LignePiece key={`r${i}`} piece={p} motPerks="Mods" />)}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(90px, 1fr))", gap: "0.3rem", marginTop: "0.4rem" }}>
               {fiche.stats.map((s) => (
-                <div key={s.libelle} style={{ fontSize: "0.72rem", textAlign: "center", border: `1px solid ${BORDURE}`, borderRadius: 4, padding: "0.15rem" }}>
+                <div key={s.libelle} style={{ fontSize: "0.75rem", textAlign: "center", border: `1px solid ${BORDURE}`, borderRadius: 4, padding: "0.15rem" }}>
                   <span style={{ color: GRIS }}>{s.libelle}</span> {s.valeur}
                 </div>
               ))}
             </div>
-            <div style={{ fontSize: "0.65rem", color: GRIS, marginTop: "0.2rem" }}>Stats totales : armure + bonus de doctrine, comme dans Mon Build.</div>
+            <div style={{ fontSize: "0.75rem", color: GRIS, marginTop: "0.2rem" }}>Stats totales : armure + bonus de doctrine, comme dans Mon Build.</div>
           </>
         )}
 
@@ -282,7 +284,7 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
             {fiche.artefact.perks.length > 0 ? (
               <Pastilles elements={fiche.artefact.perks} />
             ) : (
-              <div style={{ fontSize: "0.72rem", color: GRIS }}>Aucun perk choisi.</div>
+              <div style={{ fontSize: "0.75rem", color: GRIS }}>Aucun perk choisi.</div>
             )}
           </>
         ) : (
@@ -298,9 +300,9 @@ export default function FicheBuild({ fiche, onExporter, onFermer }: Props) {
             fiche={fiche}
             onExporterJson={onExporter}
             fin={
-              <button onClick={onFermer} style={{ fontSize: "0.78rem", marginLeft: "auto" }}>
+              <BoutonEquerre onClick={onFermer} style={{ marginLeft: "auto" }}>
                 Fermer
-              </button>
+              </BoutonEquerre>
             }
           />
         </div>

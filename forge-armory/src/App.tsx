@@ -12,6 +12,7 @@ import { verifierConfig } from "./lib/bungie/config";
 import FondLogo from "./components/FondLogo";
 // FR : ⚠️ AJOUT (chantier draft-encarts-equerres, TODO §30) - le provider des blocs repliables DOIT englober la page entière : DashboardPage consomme lui-même `useBlocRepliable("connexion")` pour son bloc Connexion, et un provider rendu PAR DashboardPage ne couvre pas DashboardPage lui-même (plantage au rendu). / EN: the collapsible-blocks provider must wrap the whole page (DashboardPage itself consumes useBlocRepliable for its Connection block).
 import { BlocsRepliablesProvider } from "./components/BlocRepliable";
+import { ConfirmationProvider } from "./components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, ergonomie lot B, B0.5) : confirmations maison (remplace window.confirm). / EN: in-app confirmations.
 
 export default function App() {
   // FR : ⚠️ AJOUT (23/11/2026) - dans le LOGICIEL INSTALLÉ (__WEB__ faux, build de
@@ -71,7 +72,7 @@ export default function App() {
           </li>
         </ol>
         )}
-        <p style={{ fontSize: "0.75rem", color: "#7d7a70" }}>Détail technique : {(e as Error).message}</p>
+        <p style={{ fontSize: "0.75rem", color: "#9a968a" }}>Détail technique : {(e as Error).message}</p>
       </div>
       </>
     );
@@ -82,10 +83,14 @@ export default function App() {
       {/* FR : ⚠️ AJOUT (06/10/2026) - logo de fond FIXE derrière tout le contenu, voir components/FondLogo.tsx. / EN: fixed background logo behind all content. */}
       <FondLogo />
       <div className="app-shell">
-        <Routes>
-          <Route path="/" element={<BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider>} />
-          <Route path="/auth/callback" element={<AuthCallbackPage />} />
-        </Routes>
+        {/* ⚠️ AJOUT (15/12/2026, ergonomie lot B, B0.5) : ConfirmationProvider à l'intérieur de BlocsRepliablesProvider, autour de tout le rendu normal. / EN: ConfirmationProvider inside BlocsRepliablesProvider, around the normal render. */}
+        <ConfirmationProvider>
+          <Routes>
+            {/* FR : ⚠️ CHANGÉ (15/12/2026, ergonomie lot B, B6.1) : la route du tableau de bord devient `path="/*"` (une adresse par vue, lues par DashboardPage via useLocation) ; la route `/auth/callback` RESTE avant. Le choix BrowserRouter (site) / HashRouter (.exe) est inchangé (main.tsx). / EN: dashboard route becomes `path="/*"` (one address per view, read by DashboardPage via useLocation); `/auth/callback` stays first. Router choice unchanged (main.tsx). */}
+            <Route path="/auth/callback" element={<AuthCallbackPage />} />
+            <Route path="/*" element={<BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider>} />
+          </Routes>
+        </ConfirmationProvider>
       </div>
     </>
   );
