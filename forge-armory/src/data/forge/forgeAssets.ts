@@ -1,6 +1,6 @@
 // Généré — catalogue des visuels Forge Armory (voir manifest.json). Les chemins sont relatifs à ce fichier.
 export type ForgeEtat = 'repos' | 'selectionne' | 'replie' | 'deplie' | null;
-export type ForgeFamille = 'selecteur' | 'profils' | 'blocs-repliables' | 'titres' | 'icones' | 'symboles' | 'marque' | 'actions' | 'marques';
+export type ForgeFamille = 'selecteur' | 'profils' | 'blocs-repliables' | 'titres' | 'icones' | 'symboles' | 'marque' | 'actions' | 'marques' | 'classes';
 export interface ForgeAsset { id: string; famille: ForgeFamille; label: string; etat: ForgeEtat; fichier: string; largeur: number; hauteur: number; ratio: number; hauteurMinPx: number; format: 'svg' | 'png'; couleur?: string; orientation?: 'verticale'; }
 export const FORGE_ASSETS: readonly ForgeAsset[] = [
  {
@@ -1499,6 +1499,246 @@ export const FORGE_ASSETS: readonly ForgeAsset[] = [
   "hauteur": 1024,
   "ratio": 1.0,
   "hauteurMinPx": 24,
+  "format": "svg"
+ },
+ {
+  "id": "classes.chasseur.repos",
+  "famille": "classes",
+  "label": "Chasseur",
+  "etat": "repos",
+  "fichier": "assets/classes/bouton-chasseur.svg",
+  "largeur": 3781,
+  "hauteur": 1024,
+  "ratio": 3.6924,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "classes.chasseur.selectionne",
+  "famille": "classes",
+  "label": "Chasseur",
+  "etat": "selectionne",
+  "fichier": "assets/classes/bouton-chasseur-selectionne.svg",
+  "largeur": 3781,
+  "hauteur": 1024,
+  "ratio": 3.6924,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "classes.icone-chasseur",
+  "famille": "classes",
+  "label": "Chasseur",
+  "etat": null,
+  "fichier": "assets/classes/icone-chasseur.svg",
+  "largeur": 1024,
+  "hauteur": 1024,
+  "ratio": 1.0,
+  "hauteurMinPx": 24,
+  "format": "svg"
+ },
+ {
+  "id": "classes.arcaniste.repos",
+  "famille": "classes",
+  "label": "Arcaniste",
+  "etat": "repos",
+  "fichier": "assets/classes/bouton-arcaniste.svg",
+  "largeur": 3781,
+  "hauteur": 1024,
+  "ratio": 3.6924,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "classes.arcaniste.selectionne",
+  "famille": "classes",
+  "label": "Arcaniste",
+  "etat": "selectionne",
+  "fichier": "assets/classes/bouton-arcaniste-selectionne.svg",
+  "largeur": 3781,
+  "hauteur": 1024,
+  "ratio": 3.6924,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "classes.icone-arcaniste",
+  "famille": "classes",
+  "label": "Arcaniste",
+  "etat": null,
+  "fichier": "assets/classes/icone-arcaniste.svg",
+  "largeur": 1024,
+  "hauteur": 1024,
+  "ratio": 1.0,
+  "hauteurMinPx": 24,
+  "format": "svg"
+ },
+ {
+  "id": "classes.titan.repos",
+  "famille": "classes",
+  "label": "Titan",
+  "etat": "repos",
+  "fichier": "assets/classes/bouton-titan.svg",
+  "largeur": 3781,
+  "hauteur": 1024,
+  "ratio": 3.6924,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "classes.titan.selectionne",
+  "famille": "classes",
+  "label": "Titan",
+  "etat": "selectionne",
+  "fichier": "assets/classes/bouton-titan-selectionne.svg",
+  "largeur": 3781,
+  "hauteur": 1024,
+  "ratio": 3.6924,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "classes.icone-titan",
+  "famille": "classes",
+  "label": "Titan",
+  "etat": null,
+  "fichier": "assets/classes/icone-titan.svg",
+  "largeur": 1024,
+  "hauteur": 1024,
+  "ratio": 1.0,
+  "hauteurMinPx": 24,
+  "format": "svg"
+ },
+ {
+  "id": "selecteur.compte.repos",
+  "famille": "selecteur",
+  "label": "Compte",
+  "etat": "repos",
+  "fichier": "assets/selecteur/bouton-compte.svg",
+  "largeur": 4316,
+  "hauteur": 1024,
+  "ratio": 4.2148,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "selecteur.compte.selectionne",
+  "famille": "selecteur",
+  "label": "Compte",
+  "etat": "selectionne",
+  "fichier": "assets/selecteur/bouton-compte-selectionne.svg",
+  "largeur": 4316,
+  "hauteur": 1024,
+  "ratio": 4.2148,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "selecteur.connexion-large.repos",
+  "famille": "selecteur",
+  "label": "Connexion",
+  "etat": "repos",
+  "fichier": "assets/selecteur/bouton-connexion-large.svg",
+  "largeur": 4316,
+  "hauteur": 1024,
+  "ratio": 4.2148,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "selecteur.connexion-large.selectionne",
+  "famille": "selecteur",
+  "label": "Connexion",
+  "etat": "selectionne",
+  "fichier": "assets/selecteur/bouton-connexion-large-selectionne.svg",
+  "largeur": 4316,
+  "hauteur": 1024,
+  "ratio": 4.2148,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "icones.compte",
+  "famille": "icones",
+  "label": "Compte",
+  "etat": null,
+  "fichier": "assets/icones/icone-compte.svg",
+  "largeur": 1024,
+  "hauteur": 1024,
+  "ratio": 1.0,
+  "hauteurMinPx": 24,
+  "format": "svg"
+ },
+ {
+  "id": "icones.equiper-en-jeu",
+  "famille": "icones",
+  "label": "Équiper en jeu",
+  "etat": null,
+  "fichier": "assets/icones/icone-equiper-en-jeu.svg",
+  "largeur": 1024,
+  "hauteur": 1024,
+  "ratio": 1.0,
+  "hauteurMinPx": 24,
+  "format": "svg"
+ },
+ {
+  "id": "actions.equiper-en-jeu",
+  "famille": "actions",
+  "label": "Équiper en jeu",
+  "etat": null,
+  "fichier": "assets/actions/bouton-equiper-en-jeu.svg",
+  "largeur": 3370,
+  "hauteur": 1024,
+  "ratio": 3.291,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "icones.transferer",
+  "famille": "icones",
+  "label": "Transférer",
+  "etat": null,
+  "fichier": "assets/icones/icone-transferer.svg",
+  "largeur": 1024,
+  "hauteur": 1024,
+  "ratio": 1.0,
+  "hauteurMinPx": 24,
+  "format": "svg"
+ },
+ {
+  "id": "actions.transferer",
+  "famille": "actions",
+  "label": "Transférer",
+  "etat": null,
+  "fichier": "assets/actions/bouton-transferer.svg",
+  "largeur": 2804,
+  "hauteur": 1024,
+  "ratio": 2.7383,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "blocs-repliables.connexion-compte.replie",
+  "famille": "blocs-repliables",
+  "label": "Connexion",
+  "etat": "replie",
+  "fichier": "assets/blocs-repliables/titre-connexion-compte-replie.svg",
+  "largeur": 7805,
+  "hauteur": 1024,
+  "ratio": 7.6221,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "blocs-repliables.connexion-compte.deplie",
+  "famille": "blocs-repliables",
+  "label": "Connexion",
+  "etat": "deplie",
+  "fichier": "assets/blocs-repliables/titre-connexion-compte-deplie.svg",
+  "largeur": 7805,
+  "hauteur": 1024,
+  "ratio": 7.6221,
+  "hauteurMinPx": 40,
   "format": "svg"
  }
 ] as const;

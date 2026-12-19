@@ -28,7 +28,7 @@ export default function ListeResultatsMasques({
 }) {
   if (resultats.length === 0) return null;
   return (
-    <details style={{ marginTop: "0.6rem", fontSize: "0.8rem", color: "#b7b3a8" }} data-masques="">
+    <details style={{ marginTop: "0.6rem", fontSize: "0.8rem", color: "var(--fa-texte-2)" }} data-masques="">
       <summary style={{ cursor: "pointer" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
         🙈 {resultats.length} résultat{resultats.length > 1 ? "s" : ""} masqué{resultats.length > 1 ? "s" : ""} par défaut (quêtes, ornements, packs, objets factices…)
       </summary>
@@ -39,7 +39,7 @@ export default function ListeResultatsMasques({
         {resultats.slice(0, MAX).map((r) => (
           <li key={`${r.hash}`} style={{ display: "flex", gap: "0.5rem", alignItems: "center", padding: "0.2rem 0", borderTop: "1px solid #1c2029" }} data-masque={r.hash}>
             {r.icone ? <img src={r.icone} alt="" width={24} height={24} style={{ borderRadius: 3, flex: "0 0 auto" }} /> : <span style={{ width: 24, flex: "0 0 auto" }} />}
-            <span style={{ color: "#e8e6df" }}>{r.nom}</span>
+            <span style={{ color: "var(--fa-texte)" }}>{r.nom}</span>
             <span style={{ color: "#7aa2f7" }}>{libelleCategorie(r.categorie)}</span>
             {afficherHash && <span style={{ color: "#9a968a", fontFamily: "monospace", fontSize: "0.75rem" }}>objet {r.hash}</span>}
           </li>

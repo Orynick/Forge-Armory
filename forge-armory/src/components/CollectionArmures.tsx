@@ -1,6 +1,7 @@
 // FR : ⚠️ AJOUT (16/10/2026, v0.4.12), demande de l'utilisateur : « on enchaîne sur les armures de la Collection » - TOUTES LES ARMURES DU JEU (Manifest), avec leurs emplacements et leurs plugs possibles, grisées quand le compte ne les a jamais obtenues (collections du compte, comme pour les armes). LECTURE SEULE : rien n'est simulé, rien n'est écrit ; pas de lien avec le score.
 // Une fenêtre par armure : son ENSEMBLE et ses bonus (Armor 3.0), puis ses EMPLACEMENTS lus dans la définition du modèle (archétype, amélioration… avec tous les plugs possibles et leurs bonus de statistiques). Les emplacements de MODS (listes très longues) et COSMÉTIQUES sont repliés par défaut (cases à cocher). ⚠️ Structure réelle des armures non vérifiée sur le Manifest de l'utilisateur : voir le diagnostic en `npm run dev`. EN: ⚠️ ADDED - the game's armors (Manifest) with their sockets and possible plugs, greyed when never obtained; read-only.
 import { useEffect, useMemo, useState } from "react";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 // FR : ⚠️ AJOUT (23/10/2026, audit) - styles partagés des fenêtres liste (dedup). / EN: ⚠️ ADDED - shared list-window styles (dedup).
 import { couleurRarete, styleChamp } from "../lib/forge/stylesListes";
@@ -76,8 +77,8 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
   const bonus = useMemo(() => { if (!db || !ouverte) return undefined; try { return obtenirBonusSet(db, ouverte.hash); } catch { return undefined; } }, [db, ouverte]);
 
   if (!db) return <MessagePrerequis manifestManquant quoi="parcourir la collection d'armures" />;   // ⚠️ CHANGÉ (12/12/2026, A3.4)
-  if (erreur) return <p style={{ fontSize: "0.9rem", color: "#e08080" }}>⚠️ Impossible de lire les armures dans le Manifest : {erreur}</p>;
-  if (!armures) return <p role="status" style={{ fontSize: "0.9rem", color: "#9a968a" }}>Lecture des armures du Manifest… {lues > 0 ? `${lues} armures trouvées` : ""}</p>;
+  if (erreur) return <p style={{ fontSize: "0.9rem", color: "#e08080" }}>⚠️ Impossible de lire les armures dans les données du jeu : {erreur}</p>;
+  if (!armures) return <p role="status" style={{ fontSize: "0.9rem", color: "#9a968a" }}>Lecture des armures dans les données du jeu… {lues > 0 ? `${lues} armures trouvées` : ""}</p>;
 
   const menu = (nom: string, valeur: string, onChange: (v: string) => void, options: [string, string][], desactive = false) => (
     <select aria-label={nom} value={valeur} onChange={(e) => onChange(e.target.value)} disabled={desactive} style={styleChamp}>
@@ -98,7 +99,7 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
         {menu("Ensemble d'armure", filtres.ensemble, (v) => modifier({ ensemble: v }), [["tous", "Tous les ensembles"], ...valeursDistinctesArmures(armures, "ensemble").map((t): [string, string] => [t, t])])}
         {menu("Source des armures", filtres.source, (v) => modifier({ source: v as FiltresArmures["source"] }), [["collections", `Collections du jeu (${enCollections})`], ["hors", `Hors Collections (${armures.length - enCollections})`], ["tout", `Tout (${armures.length})`]])}
         {menu("Obtention des armures", filtres.obtention, (v) => modifier({ obtention: v as FiltresArmures["obtention"] }), [["toutes", "Obtenues ou non"], ["obtenues", "Obtenues"], ["jamais", "Jamais obtenues"]], !obtenus)}
-        <button onClick={() => { setFiltres(FILTRES_ARMURES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }} style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>✕ Réinitialiser les filtres</button>
+        <BoutonEquerre taille="compacte" onClick={() => { setFiltres(FILTRES_ARMURES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>✕ Réinitialiser les filtres</BoutonEquerre>
       </div>
       <p data-compteur-armures="" style={{ fontSize: "0.8rem", color: "#9a968a", margin: "0 0 0.5rem" }}>{resultats.length} armure{resultats.length > 1 ? "s" : ""}</p>
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(17rem, 1fr))", gap: "0.5rem" }}>
@@ -107,14 +108,14 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
           return (
             <li key={a.hash}>
               <button data-armure-collection={a.hash} data-obtention={etat} onClick={() => { setOuverte(a); setVoirMods(false); setVoirCosmetiques(false); setDiagnostic(null); }} title={`Voir les emplacements de ${a.nom}`}
-                style={{ width: "100%", display: "flex", gap: "0.6rem", alignItems: "center", textAlign: "left", background: "#12151c", color: "#e8e6df", border: `1px solid ${couleurRarete(a)}`, borderRadius: 8, padding: "0.4rem", cursor: "pointer", opacity: etat === "jamais" ? 0.45 : 1 }}>
+                style={{ width: "100%", display: "flex", gap: "0.6rem", alignItems: "center", textAlign: "left", background: "#12151c", color: "var(--fa-texte)", border: `1px solid ${couleurRarete(a)}`, borderRadius: 8, padding: "0.4rem", cursor: "pointer", opacity: etat === "jamais" ? 0.45 : 1 }}>
                 <span style={{ position: "relative", display: "block", width: 44, height: 44, flexShrink: 0 }}>
                   {a.icone ? <img src={a.icone} alt="" width={44} height={44} style={{ borderRadius: 4, display: "block", border: `1px solid ${couleurRarete(a)}` }} /> : <span style={{ display: "block", width: 44, height: 44 }} />}
                   {a.icone && <FiligraneSaison db={db} itemHash={a.hash} taille={44} />}
                 </span>
                 <span style={{ minWidth: 0 }}>
                   <strong style={{ fontSize: "0.85rem", display: "block" }}>{a.nom}</strong>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem", color: "#b7b3a8" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>
                     <IconeSlotArmure slot={a.slot as never} taille={16} />
                     <span>{LIBELLES_SLOT[a.slot]}</span>
                     {a.classe && <><IconeClasse classe={a.classe} taille={14} /><span>{CLASSES[a.classe]}</span></>}
@@ -127,10 +128,10 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
           );
         })}
       </ul>
-      {resultats.length > affichees && <button onClick={() => setAffichees((n) => n + TAILLE_PAGE)} style={{ marginTop: "0.6rem", fontSize: "0.85rem" }}>Afficher plus ({resultats.length - affichees} restantes)</button>}
+      {resultats.length > affichees && <BoutonEquerre onClick={() => setAffichees((n) => n + TAILLE_PAGE)}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>Afficher plus ({resultats.length - affichees} restantes)</BoutonEquerre>}
       {ouverte && (
         <div onClick={() => setOuverte(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50 }}>
-          <div role="dialog" aria-modal="true" aria-label={`Emplacements de ${ouverte.nom}`} onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: `1px solid ${couleurRarete(ouverte)}`, borderRadius: 10, padding: "1rem", width: "min(52rem, 94vw)", maxHeight: "88vh", overflowY: "auto", color: "#e8e6df" }}>
+          <div role="dialog" aria-modal="true" aria-label={`Emplacements de ${ouverte.nom}`} onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: `1px solid ${couleurRarete(ouverte)}`, borderRadius: 10, padding: "1rem", width: "min(52rem, 94vw)", maxHeight: "88vh", overflowY: "auto", color: "var(--fa-texte)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
                 <strong style={{ fontSize: "1rem" }}>{ouverte.nom}</strong>
@@ -147,9 +148,9 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
               <div data-bonus-ensemble="" style={{ margin: "0 0 0.7rem", padding: "0.4rem 0.6rem", border: "1px solid #2b3040", borderRadius: 8, background: "#0f1218" }}>
                 <div style={{ fontSize: "0.8rem", fontWeight: 600 }}>Ensemble « {bonus.nomSet} »</div>
                 {bonus.perks.map((p) => (
-                  <div key={`${p.requiredSetCount}-${p.nom}`} data-bonus-piece={p.requiredSetCount} title={p.description} style={{ fontSize: "0.75rem", color: "#b7b3a8", marginTop: "0.2rem", display: "flex", gap: "0.4rem", alignItems: "baseline" }}>
+                  <div key={`${p.requiredSetCount}-${p.nom}`} data-bonus-piece={p.requiredSetCount} title={p.description} style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginTop: "0.2rem", display: "flex", gap: "0.4rem", alignItems: "baseline" }}>
                     {p.icone && <img src={p.icone} alt="" width={16} height={16} style={{ alignSelf: "center" }} />}
-                    <strong style={{ color: "#e8e6df" }}>{p.requiredSetCount} pièces : {p.nom}</strong>
+                    <strong style={{ color: "var(--fa-texte)" }}>{p.requiredSetCount} pièces : {p.nom}</strong>
                     <span style={{ color: "#8d8a80" }}>{p.description}</span>
                   </div>
                 ))}

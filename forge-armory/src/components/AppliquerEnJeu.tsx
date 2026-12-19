@@ -1,6 +1,8 @@
 // FR : ⚠️ AJOUT (03/11/2026, chantier mods-phase-2, retour utilisateur : « le bouton devrait apparaître dans la carte ainsi que dans la pop-up Détails, peu importe d'où elle est ouverte ») - COMPOSANT PARTAGÉ « Appliquer en jeu » : le bouton (visible uniquement si la simulation d'armure diffère de l'état réel) et l'écran de confirmation avec progression, UN plug par appel, ARRÊT au premier refus (message exact de Bungie), relance des prises restantes uniquement, puis effacement de la simulation. Utilisé par la carte d'armure de la Forge (InventaireArmures) ET par la fenêtre Détails unique (FenetreDetailsPiece). ⚠️ CHANGÉ (03/11/2026, décision utilisateur : ordre 3 → 1 → 2) : VARIANTE B — le composant couvre AUSSI les perks d'ARMES (colonnes non masquées du Manifest, simulation du bloc « armes », plug visé = « effectif »). ⚠️ CORRECTIF du 03/11 (retour utilisateur en jeu) : le corps de requête utilise `itemId` (l'endpoint GRATUIT attend `itemId`, pas `itemInstanceId` — cf. DIM ; l'ancien champ provoquait ErrorCode 1663 « This action can only be done in-game »).
 // EN: shared "Apply in game" component: button + confirmation screen with per-socket progress; used by both the Forge armor card and the shared details window. Variant A: armor only. Request body uses `itemId` (not `itemInstanceId`).
 import { useMemo, useState } from "react";
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : refus Bungie en FA-JEU-03. / EN: Bungie refusal as FA-JEU-03.
+import type { ErreurInterpretee } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : type FA-. / EN: FA- type.
 import type { Database } from "sql.js";
 import type { DestinyMembership } from "../lib/bungie/api";
 import type { GearPiece } from "../types/build";
@@ -10,6 +12,7 @@ import { useSimulations, mettreAJourSimulations } from "../lib/forge/storeSimula
 import { insererPlug, lireProfilEquipement, localiserDansProfil } from "../lib/bungie/equiper";
 import { obtenirOptionsToutesColonnes } from "../lib/manifest/doctrine";   // ⚠️ AJOUT (03/11/2026, variante B) : colonnes de perks d’ARME (prises non masquées seulement)
 import Modale from "./Modale";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : boutons du pied de la fenêtre « Appliquer en jeu » en boutons à équerres. / EN: footer buttons as corner buttons.
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT (04/11/2026) : bouton charte « Appliquer en jeu » (archive forge-armory-app-assets)
 import { urlVisuel } from "../lib/visuelsForge";   // ⚠️ AJOUT (04/11/2026) : icône seule des cartes
 
@@ -28,7 +31,7 @@ interface Props {
 
 export default function AppliquerEnJeu({ db, membership, piece, compact = false, onSucces }: Props) {
   const simulations = useSimulations();
-  const [appli, setAppli] = useState<{ ecarts: EcartSocket[]; etats: Array<"enAttente" | "enCours" | "reussi" | "echoue">; libelles: Record<number, { actuel: string; vise: string }>; message: string | null; echec: boolean; termine: boolean } | null>(null);
+  const [appli, setAppli] = useState<{ ecarts: EcartSocket[]; etats: Array<"enAttente" | "enCours" | "reussi" | "echoue">; libelles: Record<number, { actuel: string; vise: string }>; message: string | null; echec: boolean; termine: boolean; defaut?: ErreurInterpretee | null } | null>(null);
 
   // FR : les écarts applicables de CETTE pièce : une prise MODIFIABLE dont le choix simulé diffère du plug équipé. Vide (bouton absent) sans écart, sans exemplaire possédé, sans Manifest, sans connexion, ou pour une ARME (variante A). / EN: this piece's applicable differences; empty (no button) without any.
   const estArme = SLOTS_ARME.includes(piece.slot as string);
@@ -113,7 +116,7 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
       // FR : ARRÊT au premier échec : les prises suivantes restent « en attente », le message EXACT de Bungie est affiché avec un conseil, rien n'est annulé. / EN: stop on first failure; remaining sockets stay pending.
       etats[i] = "echoue";
       const conseil = r.statutHttp === 401 || r.statutHttp === 403 ? " (problème d'autorisation : reconnectez-vous)" : r.errorCode ? " (refus du jeu : ce plug n'est peut-être pas autorisé sur cette prise, ou l'action exige d'être en espace social / en orbite / hors ligne)" : " (réseau ou serveur Bungie : réessayez)";
-      setAppli({ ...appli, etats: [...etats], message: `Prise ${appli.ecarts[i].socketIndex} refusée par Bungie — HTTP ${r.statutHttp}${r.errorCode !== undefined ? `, ErrorCode ${r.errorCode}` : ""}${r.errorStatus ? ` (${r.errorStatus})` : ""} : ${r.message}${conseil}. Les prises restantes n'ont PAS été écrites.`, echec: true, termine: true });
+      setAppli({ ...appli, etats: [...etats], message: `Prise ${appli.ecarts[i].socketIndex} refusée par Bungie — HTTP ${r.statutHttp}${r.errorCode !== undefined ? `, ErrorCode ${r.errorCode}` : ""}${r.errorStatus ? ` (${r.errorStatus})` : ""} : ${r.message}${conseil}. Les prises restantes n'ont PAS été écrites.`, echec: true, termine: true, defaut: { code: "FA-JEU-03", detail: `[${r.errorCode ?? "?"}/${r.errorStatus ?? "?"}] ${r.message}`, valeurs: { raison: r.message ?? "" } } });   // ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : + defaut FA-JEU-03 (raison = Message de Bungie). / EN: + FA-JEU-03 defaut.
       return;
     }
     // FR : SUCCÈS COMPLET : la simulation est effacée (l'état réel vient d'être écrit), puis l'appelant recharge ce qu'il faut. / EN: full success: clear the simulation, then let the caller reload.
@@ -131,8 +134,15 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
             <img src={urlVisuel("icones.appliquer-en-jeu")} alt="" width={24} height={24} draggable={false} style={{ display: "block", pointerEvents: "none" }} />
           </button>
         : <BoutonAction id="actions.appliquer-en-jeu.repos" libelle={libelle} onClick={ouvrir} hauteur="2.5rem" title={libelle} donnees={{ "appliquer-en-jeu": piece.itemInstanceId ?? "" }} />}
+        {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : fenêtre dorée (variante="enjeu") ; les trois boutons d'action passent dans la prop `pied`, en BoutonEquerre (les deux premiers en variante « enjeu »), mêmes textes et mêmes data-… ; le focus initial va sur le bouton qui ferme. / EN: gold window (variante="enjeu"); the three action buttons move to the `pied` prop as corner buttons (first two enjeu), same texts and data attrs; initial focus on the closing button. */}
       {appli && (
-        <Modale titre="Appliquer en jeu" onFermer={() => setAppli(null)} largeur={560}>
+        <Modale titre="Appliquer en jeu" variante="enjeu" onFermer={() => setAppli(null)} largeur={560} pied={
+          <>
+            {!appli.termine && <BoutonEquerre variante="enjeu" onClick={() => ecrire(0)} {...{ "data-confirmer-en-jeu": "" }}>Écrire ces {appli.ecarts.length} prise{appli.ecarts.length > 1 ? "s" : ""} en jeu</BoutonEquerre>}
+            {appli.termine && appli.etats.some((e) => e === "enAttente") && <BoutonEquerre variante="enjeu" onClick={() => ecrire(appli.etats.findIndex((e) => e === "enAttente"))} {...{ "data-relancer-en-jeu": "" }}>Relancer les prises restantes ({appli.etats.filter((e) => e === "enAttente").length})</BoutonEquerre>}
+            <BoutonEquerre data-focus-initial="" onClick={() => setAppli(null)}>{appli.termine ? "Fermer" : "Annuler"}</BoutonEquerre>
+          </>
+        }>
           <p style={{ margin: "0 0 0.4rem", fontSize: "0.85rem" }}><strong>{piece.nom ?? `Armure ${piece.itemHash}`}</strong> — {LIEUX[piece.origine ?? ""] ?? "lieu inconnu"}{piece.equipe ? " · équipée" : ""}</p>
           {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement. */}
           <p style={{ margin: "0 0 0.6rem", fontSize: "0.78rem", color: "#e0a080" }}>⚠️ Ces changements s'appliquent à votre compte Destiny 2, pas seulement à l'appli. Chaque prise est écrite l'une après l'autre ; l'écriture s'arrête au premier refus du jeu.</p>
@@ -144,12 +154,13 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
               </li>
             ))}
           </ul>
-          {appli.message && <p role="alert" data-message-en-jeu="" style={{ fontSize: "0.78rem", color: appli.echec ? "#e0a080" : "#a0d080", margin: "0 0 0.6rem", whiteSpace: "pre-wrap" }}>{appli.message}</p>}
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            {!appli.termine && <button onClick={() => ecrire(0)} data-confirmer-en-jeu="" style={{ padding: "0.4rem 0.8rem", background: "#2a2412", color: "#f4e3a0", border: "1px solid #e8c547", borderRadius: 8, cursor: "pointer" , minHeight: "1.5rem"}}>Écrire ces {appli.ecarts.length} prise{appli.ecarts.length > 1 ? "s" : ""} en jeu</button>}
-            {appli.termine && appli.etats.some((e) => e === "enAttente") && <button onClick={() => ecrire(appli.etats.findIndex((e) => e === "enAttente"))} data-relancer-en-jeu="" style={{ padding: "0.4rem 0.8rem", background: "#2a2412", color: "#f4e3a0", border: "1px solid #e8c547", borderRadius: 8, cursor: "pointer" }}>Relancer les prises restantes ({appli.etats.filter((e) => e === "enAttente").length})</button>}
-            <button onClick={() => setAppli(null)} style={{ padding: "0.4rem 0.8rem", background: "#12151c", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 8, cursor: "pointer" }}>{appli.termine ? "Fermer" : "Annuler"}</button>
-          </div>
+          {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : échec avec code FA- → <MessageDefaut> (détail technique replié). / EN: failure with an FA- code → <MessageDefaut>. */}
+          {appli.message && appli.echec && appli.defaut && (
+            <div role="alert" data-message-en-jeu="" style={{ margin: "0 0 0.6rem" }}>
+              <MessageDefaut code={appli.defaut.code} detail={appli.defaut.detail} valeurs={appli.defaut.valeurs} />
+            </div>
+          )}
+          {appli.message && !(appli.echec && appli.defaut) && <p role="alert" data-message-en-jeu="" style={{ fontSize: "0.78rem", color: appli.echec ? "#e0a080" : "#a0d080", margin: "0 0 0.6rem", whiteSpace: "pre-wrap" }}>{appli.message}</p>}
         </Modale>
       )}
     </>

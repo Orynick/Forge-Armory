@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="fa-classes-icone-arcaniste-title fa-classes-icone-arcaniste-desc">
+  <title id="fa-classes-icone-arcaniste-title">Forge Armory — Arcaniste (cadre d’icône)</title>
+  <desc id="fa-classes-icone-arcaniste-desc">Cadre Forge de la classe Arcaniste : cercle coloré et cristaux, centre vide pour le symbole officiel.</desc>
+  <defs>
+    <linearGradient id="fa-classes-icone-arcaniste-silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3cfff"/><stop offset="0.55" stop-color="#9a5cf0"/><stop offset="1" stop-color="#cdb0ff"/></linearGradient>
+    <linearGradient id="fa-classes-icone-arcaniste-silverText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#d4d9df"/>
+      <stop offset="1" stop-color="#f2f4f6"/>
+    </linearGradient>
+    <linearGradient id="fa-classes-icone-arcaniste-cyanL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d0b0ff"/>
+      <stop offset="1" stop-color="#9a55ff"/>
+    </linearGradient>
+    <linearGradient id="fa-classes-icone-arcaniste-cyanR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7a30e0"/>
+      <stop offset="1" stop-color="#4a10a0"/>
+    </linearGradient>
+    <filter id="fa-classes-icone-arcaniste-glow" x="-150%" y="-30%" width="400%" height="160%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="fa-classes-icone-arcaniste-glowSoft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    
+    <linearGradient id="fa-classes-icone-arcaniste-plateFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#131923"/><stop offset="1" stop-color="#080b11"/>
+    </linearGradient>
+    <linearGradient id="fa-classes-icone-arcaniste-fadeH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8ebef" stop-opacity="0"/><stop offset="0.12" stop-color="#e8ebef" stop-opacity="0.85"/>
+      <stop offset="0.88" stop-color="#e8ebef" stop-opacity="0.85"/><stop offset="1" stop-color="#e8ebef" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fa-classes-icone-arcaniste-fadeV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8ebef" stop-opacity="0"/><stop offset="0.25" stop-color="#e8ebef" stop-opacity="0.7"/>
+      <stop offset="0.75" stop-color="#e8ebef" stop-opacity="0.7"/><stop offset="1" stop-color="#e8ebef" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="fa-classes-icone-arcaniste-glowStar" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g shape-rendering="geometricPrecision">
+    <circle cx="512" cy="512" r="436" fill="none" stroke="url(#fa-classes-icone-arcaniste-silver)" stroke-width="22"/>
+    
+    
+    <g filter="url(#fa-classes-icone-arcaniste-glow)">
+      <path d="M 512 110 L 512 238 L 495 168.88 Z" fill="url(#fa-classes-icone-arcaniste-cyanL)"/>
+      <path d="M 512 110 L 529 168.88 L 512 238 Z" fill="url(#fa-classes-icone-arcaniste-cyanR)"/>
+      <path d="M 512 122 L 514.2 168.88 L 512 226 L 509.8 168.88 Z" fill="#e8fdff" opacity="0.9"/>
+      <path d="M 512 154.88 L 515 165.88 L 526 168.88 L 515 171.88 L 512 182.88 L 509 171.88 L 498 168.88 L 509 165.88 Z" fill="#ffffff"/>
+    </g>
+    
+    <g filter="url(#fa-classes-icone-arcaniste-glow)">
+      <path d="M 512 786 L 512 914 L 495 844.88 Z" fill="url(#fa-classes-icone-arcaniste-cyanL)"/>
+      <path d="M 512 786 L 529 844.88 L 512 914 Z" fill="url(#fa-classes-icone-arcaniste-cyanR)"/>
+      <path d="M 512 798 L 514.2 844.88 L 512 902 L 509.8 844.88 Z" fill="#e8fdff" opacity="0.9"/>
+      <path d="M 512 830.88 L 515 841.88 L 526 844.88 L 515 847.88 L 512 858.88 L 509 847.88 L 498 844.88 L 509 841.88 Z" fill="#ffffff"/>
+    </g>
+  </g>
+</svg>

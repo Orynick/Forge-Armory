@@ -13,7 +13,7 @@ passages retirés ou condensés lors du nettoyage du 06/10/2026 dans
 `documentation/todo/ARCHIVE-TODO-2026-10-06.md`. Conception du scoring :
 section « Le scoring » de `NOTES-CONCEPTION.md`. Tests en cours :
 `A-TESTER-<version>.pdf` (le numéro de version de l'appli est dans le nom ;
-version courante : 0.9.0).
+version courante : 0.10.0).
 
 ---
 
@@ -86,21 +86,48 @@ doctrine, scoring des 5 piliers, partage et exports).
 
 ## 🟡 Important
 
-### 0. Chantier ergonomie — suite du lot A (0.9.0) : lots B et C
+### 0. Chantier ergonomie — après le lot B (0.10.0) : méthode, PR #111, lot C
 
-Lot A livré en 0.9.0 (15/12/2026, DEVLOG). Le détail des lots B et C est sur le
-canevas « Forge Armory — audit ergonomique » (planche 6, Feuille de route) ; chaque
-lot aura sa spec avant tout code (Article VI).
-- 🟡 **Lot B** (0.10.0 visée) : panneau Résultat, barre « Prêt » et inventaire chargé
-  une seule fois, espace « Compte » (dont l'agencement du bloc Connexion), chargement
-  des données du jeu lancé seul dès la connexion réussie, étapes de chargement en
-  français simple.
-- 🟡 **Lot C** (0.11.0 visée) : recherche unique, optimiseur fusionné, Clarity dans
-  l'infobulle du perk (reprendre les PR #58 et #59, gardées en brouillon), présentation
-  au lancement, menu d'aide avec un champ « Chercher un mot ».
-- 🔵 **A-TESTER 0.9.0, cases restantes** : « Revenir au réel » (les −/+ des stats ne
-  bougent pas, effacement définitif au bout de 10 s) ; les 3 cases `.exe`, après le
-  tag `v0.9.0`.
+Lot A livré en 0.9.0 (15/12/2026), lot B livré en 0.10.0 (19/12/2026), détail au
+DEVLOG. Le lot C est sur le canevas « Forge Armory — audit ergonomique » (planche 6,
+Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de marche
+(décision d'Ory du 19/12/2026) :
+1. 🟡 **Fusionner la PR #77 « Méthode »** (7 étapes reprises de spec-kit, règle de
+   fusion des ZIP ; Constitution Articles V et XIII) **dans `main`, juste après la
+   livraison du lot B et avant d'écrire la spec du lot C** : le lot C sera le premier
+   chantier mené avec cette méthode. Avant la fusion : la remettre à jour sur `main`
+   (un seul conflit, dans le DEVLOG ; INDEX fusionné sans conflit au 19/12) et
+   vérifier qu'elle décrit toujours la méthode après les lots A et B ; relecture de
+   Claude ; fusion et décision par Ory (elle touche la Constitution, Article XI).
+2. 🟡 **Relire la PR #111** (« Netlify : builds uniquement sur les tags de version »,
+   base `main`, ouverte le 15/12) ; elle touche aussi `netlify.toml`.
+3. 🟡 **Lot C** (0.11.0 visée) : recherche unique, optimiseur fusionné, Clarity dans
+   l'infobulle du perk (reprendre les PR #58 et #59, gardées en brouillon), présentation
+   au lancement, menu d'aide avec un champ « Chercher un mot ». **Ajouts de la recette
+   du lot B (18–19/12/2026)** :
+   - **Navigation de la Forge** (décision d'Ory du 18/12) : Collection (1 860 armes du
+     jeu) et Inventaire (armes possédées) pourraient devenir une seule liste avec un
+     filtre « Possédées » ; revoir la vue d'ouverture (aujourd'hui Collection alors
+     que l'inventaire est déjà chargé) et l'effet d'« Inventaire » depuis Souhaits ou
+     Optimisation (il ramène aux Armes).
+   - **Texte de FA-RES-01** quand c'est Bungie qui ne répond pas : le navigateur ne
+     distingue pas une panne chez Bungie d'une coupure chez l'utilisateur, l'appli
+     affiche « Pas de connexion Internet » alors que la connexion va bien (vu le
+     18/12). Piste : « Impossible de joindre Bungie : vérifiez votre connexion
+     Internet, ou Bungie a un souci. » (texte à décider avec Ory).
+   - **Blocage d'environ 20 s au chargement de la page** (même chose sur le site
+     public 0.9.0, pas une régression du lot B).
+   - **Grande case grise « Seulement les armes façonnées »** et **menus déroulants
+     des filtres** à passer dans la charte.
+   - **Titre dessiné « Recherche dans le Manifest »** à remplacer (« données du jeu »).
+   - **Poignée verticale « LOAD-OUTS »** : elle empiète sur le bord droit du panneau
+     Résultat vers 1 050 px (Ory, 19/12 : « pas forcément un souci à ce stade »).
+- 🟡 **Chantier smartphone** (à part, décision d'Ory du 17–18/12/2026) : sous Firefox
+  Android, la barre du score en bas de l'écran disparaît sous la barre d'adresse quand
+  on remonte la page (garder le score en bas, « Détails » qui déplie) ; Optimiseur
+  d'armures et Legendarium à 380 px de large (rien ne doit déborder ni se couper).
+- 🔵 **Cases `.exe` restantes** : A-TESTER 0.10.0 (4 cases, après le tag `v0.10.0`)
+  et A-TESTER 0.9.0 (3 cases, sur le `.exe` `v0.9.0` ou directement sur le 0.10.0).
 - 🔵 **Fermer la préversion Netlify** (GUIDE-MISE-EN-LIGNE §3.5, étapes 1 et 3) :
   retirer `draft-ergonomie` des branch deploys et les valeurs « Branch » des
   variables (accord d'Ory requis) ; garder ou supprimer l'application Bungie de

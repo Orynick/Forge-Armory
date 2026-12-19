@@ -8,6 +8,8 @@ import type { GearPiece } from "../types/build";
 import BoutonLireLore from "./BoutonLireLore";
 import BoutonAction from "./BoutonAction";
 import AppliquerEnJeu from "./AppliquerEnJeu";   // ⚠️ AJOUT (03/11/2026, mods-phase-2, retour utilisateur) : bouton « Appliquer en jeu » (armures, variante A) dans la fenêtre Détails
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : « ★ Ajouter aux Souhaits » en bouton à équerres. / EN: corner button.
+// ⚠️ CHANGÉ (15/12/2026, lot B, B1.2, revue #91) : commentaire mods-phase-2 remis sur l'import AppliquerEnJeu (sa ligne d'origine). / EN: comment restored to its original line.
 import IconeSaison from "./IconeSaison";
 import IconeTitreFaconnee from "./IconeTitreFaconnee";
 import IconesArme from "./IconesArme";
@@ -38,7 +40,8 @@ const SLOTS_ARME = ["cinetique", "energie", "lourde"];
 const LIBELLES_SLOT: Record<string, string> = { ...LIBELLES_SLOT_ARMURE, cinetique: "Cinétique", energie: "Énergétique", lourde: "Lourde" };
 const CLASSES: Record<string, string> = { titan: "Titan", chasseur: "Chasseur", arcaniste: "Arcaniste" };
 const LIEUX: Record<string, string> = { titan: "Titan", chasseur: "Chasseur", arcaniste: "Arcaniste", coffre: "Coffre", courrier: "Courrier" };
-const styleAction = { fontSize: "0.8rem", height: "2rem", padding: "0 0.7rem", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "0.3rem", lineHeight: 1.2, boxSizing: "border-box" } as const;
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - taille forcée retirée du style inline du BoutonEquerre (la charte .fa-eq fixe min-height/padding/bras ; on garde seulement le placement). / EN: forced sizing removed from the BoutonEquerre inline style (charter .fa-eq owns min-height/padding/arms; layout only kept).
+const styleAction = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "0.3rem" } as const;
 
 export interface PropsFenetreDetails {
   db: Database | null;
@@ -163,7 +166,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
 
   return (
     <div data-fenetre-details="" onClick={fermer} style={{ position: "fixed", inset: 0, background: "rgba(13,15,20,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
-      <div ref={refBoite} role="dialog" aria-modal="true" aria-label={estArme ? `Simulation des perks de ${ouverte.nom}` : `Simulation des mods de ${ouverte.nom}`} onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: `1px solid ${couleurRarete(ouverte)}`, borderRadius: 10, padding: "1rem", width: "min(52rem, 94vw)", maxHeight: "88vh", overflowY: "auto", color: "#e8e6df", boxShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
+      <div ref={refBoite} role="dialog" aria-modal="true" aria-label={estArme ? `Simulation des perks de ${ouverte.nom}` : `Simulation des mods de ${ouverte.nom}`} onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: `1px solid ${couleurRarete(ouverte)}`, borderRadius: 10, padding: "1rem", width: "min(52rem, 94vw)", maxHeight: "88vh", overflowY: "auto", color: "var(--fa-texte)", boxShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
         {/* (1) titre et croix */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
@@ -189,7 +192,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
             {set.perks.map((p) => (
               <div key={p.requiredSetCount} style={{ marginTop: "0.4rem" }}>
                 <div style={{ fontSize: "0.75rem", color: "#7aa2f7", display: "flex", alignItems: "center", gap: "0.3rem" }}>{p.icone && <img src={p.icone} alt="" width={16} height={16} style={{ borderRadius: 3 }} />}{p.requiredSetCount} pièces — {p.nom}</div>
-                {p.description && <div style={{ fontSize: "0.75rem", color: "#b7b3a8", marginLeft: "0.3rem" }}>{surlignerVerbesConnus(p.description)}</div>}
+                {p.description && <div style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginLeft: "0.3rem" }}>{surlignerVerbesConnus(p.description)}</div>}
               </div>
             ))}
           </div>
@@ -200,7 +203,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
               <img src={origine.icone} alt="" width={16} height={16} style={{ borderRadius: 3 }} />{origine.nom}
               <span style={{ color: "#9a968a", fontWeight: 400, fontSize: "0.75rem" }}>(particularité d'origine)</span>
             </strong>
-            {origine.description && <div style={{ fontSize: "0.75rem", color: "#b7b3a8", marginTop: "0.2rem" }}>{origine.description}</div>}
+            {origine.description && <div style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", marginTop: "0.2rem" }}>{origine.description}</div>}
           </div>
         )}
         {/* (5) actions */}
@@ -208,16 +211,17 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
           <div data-ligne-actions="" style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap", margin: "0 0 0.6rem" }}>
             {onRetour && (libelleRetour === "Build Analyzer"
               ? <BoutonAction id="actions.retour-build-analyzer" libelle="Retour à Build Analyzer" onClick={() => { fermer(); onRetour(); }} hauteur="2.5rem" donnees={{ "retour-fenetre": true }} />
-              : <button data-retour-fenetre="" onClick={() => { fermer(); onRetour(); }} style={styleAction}>← Retour à {libelleRetour}</button>)}
+              : <BoutonEquerre data-retour-fenetre="" onClick={() => { fermer(); onRetour(); }} style={styleAction}>← Retour à {libelleRetour}</BoutonEquerre>)}  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
             {(onAjouterAuBuild || dansBuild) && instance && (dansBuild
               ? <span data-mettre-dans-build="" data-deja="1" style={{ fontSize: "0.8rem", color: "#7fd88f" }}>✓ Déjà dans Mon Build</span>
               : <BoutonAction id="actions.mettre-dans-mon-build" libelle="Mettre dans Mon Build" onClick={() => { onAjouterAuBuild?.(ouverte); setAjoutee(true); setMessageBuild(`✅ « ${ouverte.nom} » est dans Mon Build : le score tient compte de votre simulation, en temps réel. Rien n'est équipé en jeu.`); }} hauteur="2.5rem" donnees={{ "mettre-dans-build": true }} />)}
             {/* FR : ⚠️ AJOUT (02/12/2026, TODO §29, lot 3 partie 2) - « ★ Ajouter aux Souhaits » : ARMES uniquement, possédée ou simple modèle (Collection). Placeholder TEXTE en attendant le visuel de la charte (BoutonAction n'a pas de repli texte). / EN: the add-to-Souhaits button, weapons only. */}
             {estArme && (memeRollDejaSouhaite
               ? <span data-deja-souhaite='' style={{ fontSize: '0.8rem', color: '#7fd88f' }}>★ Déjà dans les Souhaits (ce roll)</span>
-              : <button data-ajouter-souhait='' onClick={gererAjouterSouhait} style={styleAction} title={armeDejaSouhaiteeAutreRoll ? 'Ajouter un AUTRE roll souhaité de cette arme (perks visées : le roll équipé de cet exemplaire)' : 'Ajouter cette arme à la liste de Souhaits (perks visées : le roll équipé de cet exemplaire)'}>
+              : <BoutonEquerre {...{ "data-ajouter-souhait": "" }} onClick={gererAjouterSouhait} title={armeDejaSouhaiteeAutreRoll ? 'Ajouter un AUTRE roll souhaité de cette arme (perks visées : le roll équipé de cet exemplaire)' : 'Ajouter cette arme à la liste de Souhaits (perks visées : le roll équipé de cet exemplaire)'}>
+                  {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : bouton texte → BoutonEquerre, même texte, même data-ajouter-souhait. / EN: text button → corner button, same text and data attr. */}
                   {armeDejaSouhaiteeAutreRoll ? '★ Ajouter ce roll aux Souhaits' : '★ Ajouter aux Souhaits'}
-                </button>)}
+                </BoutonEquerre>)}
             {messageSouhait && <span data-message-souhait='' style={{ fontSize: '0.75rem', color: messageSouhait.startsWith('✅') ? '#7fd88f' : '#e0c080' }}>{messageSouhait}</span>}
             {/* ⚠️ 30/10/2026 : visuel de la charte pour l'ARMURE (`boutons-action.forgemods`) ; ⚠️ 02/11/2026 (pack v11) : l'ARME a elle aussi son visuel (`boutons-action.forgeperks`, 8e bouton) — le bouton texte « 🔨 … » est supprimé. Les deux à hauteur "2.5rem" = barre Forge. */}
             {onOuvrirForge && instance && (
@@ -226,6 +230,8 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
                 : <BoutonAction id="actions.forge-mods-armure" libelle="Forge : choisir les mods de cette armure" onClick={() => onOuvrirForge(ouverte)} hauteur="2.5rem" donnees={{ "ouvrir-forge": true }} />
             )}
             {/* FR : ⚠️ AJOUT (03/11/2026, mods-phase-2, retour utilisateur) puis ⚠️ CHANGÉ (variante B, décision utilisateur du 03/11 : le chantier s'étend aux perks d'armes) - bouton « Appliquer en jeu » DANS la fenêtre Détails, peu importe d'où elle est ouverte (Forge, Mon Inventaire/Coffre, Mon Build), pour une ARMURE (mods) comme pour une ARME (perks) possédée dont la simulation diffère du réel. / EN: shared "Apply in game" button in the details window, armor mods AND weapon perks (variant B). */}
+            {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : « Appliquer en jeu » passe EN DERNIER, précédé d'un séparateur (action en jeu, à part). / EN: "Apply in game" goes last, after a separator. */}
+            <span className="fa-separateur" aria-hidden="true" />
             <AppliquerEnJeu db={db} membership={membership} piece={ouverte} onSucces={onAppliqueEnJeu} />
             {messageBuild && <span data-message-build="" role="status" style={{ fontSize: "0.75rem", color: "#7fd88f" }}>{messageBuild}</span>}
           </div>
@@ -249,12 +255,12 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
             <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap", marginBottom: "0.6rem" }}>
               <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.4rem", alignItems: "center" , minHeight: "1.5rem"}}><input style={{ }} type="checkbox" checked={voirInutiles} onChange={(e) => setVoirInutiles(e.target.checked)} /> Afficher les perks inutiles</label>
               <span data-nb-simulees={nbSimArme} style={{ fontSize: "0.78rem", color: "#e8c547" }}>{nbSimArme > 0 ? `${nbSimArme} colonne${nbSimArme > 1 ? "s" : ""} simulée${nbSimArme > 1 ? "s" : ""}` : "aucune simulation"}</span>
-              <button disabled={!instance || nbSimArme === 0} onClick={() => instance && appliquer((s) => reinitialiserArme(s, instance))} style={{ fontSize: "0.78rem" , minHeight: "1.5rem"}}>↺ Revenir au roll réel</button>
+              <BoutonEquerre disabled={!instance || nbSimArme === 0} onClick={() => instance && appliquer((s) => reinitialiserArme(s, instance))} >↺ Revenir au roll réel</BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
             </div>
             {import.meta.env.DEV && db && (
               <div style={{ marginBottom: "0.6rem" }}>
                 <button onClick={() => setDiagnostic(obtenirDiagnosticPlugsExemplaire(db, ouverte))} style={{ fontSize: "0.72rem" }}>🔍 Diagnostic des perks disponibles de cet exemplaire (à copier à Claude)</button>
-                {diagnostic && <textarea readOnly value={diagnostic} onFocus={(e) => e.currentTarget.select()} rows={9} style={{ display: "block", width: "100%", marginTop: "0.4rem", fontSize: "0.7rem", background: "#0d0f14", color: "#b7b3a8", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.4rem" }} />}
+                {diagnostic && <textarea readOnly value={diagnostic} onFocus={(e) => e.currentTarget.select()} rows={9} style={{ display: "block", width: "100%", marginTop: "0.4rem", fontSize: "0.7rem", background: "#0d0f14", color: "var(--fa-texte-2)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.4rem" }} />}
               </div>
             )}
             {colonnesAffichees.length === 0 && <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
@@ -293,7 +299,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
                     const niveau = simule ? "simule" : reel ? "reel" : plug.theorique ? "theorique" : "disponible";
                     return (
                       <button key={plug.hash} type="button" disabled={!groupe.modifiable} onClick={() => (groupe.colonnes.length > 1 ? choisirPlugGroupe(groupe, plug) : choisirPlug(premier, plug))} title={plug.description || plug.nom} data-plug={plug.hash} data-niveau={niveau} data-reel={reel ? "1" : ""} data-theorique={plug.theorique ? "1" : ""}
-                        style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", padding: "0.2rem 0.55rem", fontSize: "0.78rem", borderRadius: 999, cursor: groupe.modifiable ? "pointer" : "default", color: simule ? "#f4e3a0" : reel ? "#e8e6df" : groupe.modifiable ? "#b9bcc6" : "#8a8a96", background: simule ? "#2a2412" : "#0d0f14", border: `1px solid ${simule ? "#e8c547" : reel ? "#7aa2f7" : "#4a4f5c"}`, opacity: 1, fontStyle: plug.theorique && !reel ? "italic" : "normal" , minHeight: "1.5rem"}}>
+                        style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", padding: "0.2rem 0.55rem", fontSize: "0.78rem", borderRadius: 999, cursor: groupe.modifiable ? "pointer" : "default", color: simule ? "#f4e3a0" : reel ? "var(--fa-texte)" : groupe.modifiable ? "#b9bcc6" : "#8a8a96", background: simule ? "#2a2412" : "#0d0f14", border: `1px solid ${simule ? "#e8c547" : reel ? "#7aa2f7" : "#4a4f5c"}`, opacity: 1, fontStyle: plug.theorique && !reel ? "italic" : "normal" , minHeight: "1.5rem"}}>
                         {reel && <span style={{ color: "#7aa2f7" }}>✓</span>}
                         {plug.icone && <img src={plug.icone} alt="" width={18} height={18} style={{ borderRadius: 3 }} />}
                         <span>{plug.nom}</span>

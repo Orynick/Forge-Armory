@@ -1,11 +1,10 @@
 // FR : ⚠️ AJOUT (21/10/2026) - page de test de la PAGE « CARRIÈRE » du compte, avec un réseau SIMULÉ : `GetHistoricalStats` (statistiques réussies, ou `?stats-en-echec=1` : erreur 404). ⚠️ CHANGÉ (22/10/2026, TODO §25) : la modale est remplacée par la PAGE « Carrière », ouverte par le VRAI bouton « Carrière » du bloc Connexion (vrai `BoutonsVuesCompte`, même structure que dans `DashboardPage`). Le test vérifie : le bloc Connexion et le sélecteur de vues (QUATRE onglets, sans doublon « Carrière »/« Accomplissements ») restent affichés quand la page est ouverte ; la page n'est PAS un onglet du sélecteur. `window.__clics` enregistre les clics ; `window.__requetes` enregistre les URL demandées (le test vérifie qu'AUCUNE requête d'historique d'activités n'est faite). ⚠️ CHANGÉ (22/10/2026, « Enlève la partie affichant les niveaux de persos ainsi que les 10 dernières activités ») : plus de prop `personnages`, plus de handler `/Stats/Activities/` (une requête d'activité retomberait en 404). Construite aussi en mode développement (`vue-carriere-dev`) pour voir le diagnostic. / EN: test page of the Career PAGE, opened from the real Connection block button, with a simulated network.
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
+import "../../src/styles/charte.css";   // ⚠️ AJOUT (15/12/2026, lot B, B5.4) : la page charge la charte (build.mjs l'embarque alors dans le HTML). / EN: the page loads the charter.
 import SelecteurVues, { VueApp } from "../../src/components/SelecteurVues";
-import TitreCategorie from "../../src/components/TitreCategorie";
-import BoutonsVuesCompte from "../../src/components/BoutonsVuesCompte";
-import VueCarriere from "../../src/components/VueCarriere";
-import VueAccomplissements from "../../src/components/VueAccomplissements";
+import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";   // ⚠️ AJOUT (15/12/2026, lot B, B5.2) : PageCompte consomme useBlocRepliable("connexion-compte"). / EN: PageCompte needs the blocks provider.
+import PageCompte, { type RubriqueCompte } from "../../src/components/PageCompte";   // ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : la page Carrière vit DANS l'espace Compte.
 
 const params = new URLSearchParams(location.search);
 const statsEnEchec = params.has("stats-en-echec");
@@ -47,23 +46,34 @@ const membership = { membershipId: "4611686018000000001", membershipType: 3, dis
 
 function App() {
   const [vue, setVue] = useState<VueApp>("analyseur");
+  const [rubrique, setRubrique] = useState<RubriqueCompte>("carriere");
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : navigation par l'espace Compte — 5ᵉ onglet « Compte » du sélecteur ; les valeurs legacy carriere/accomplissements mènent à « compte » (même mapping que DashboardPage.changerVue). / EN: navigation via the Account space — same legacy mapping as DashboardPage.
+  const changerVue = (v: VueApp) => {
+    if (v === "carriere") { w.__clics.push("carriere"); setRubrique("carriere"); setVue("compte"); }
+    else if (v === "accomplissements") { w.__clics.push("accomplissements"); setRubrique("accomplissements"); setVue("compte"); }
+    else { w.__clics.push(v); setVue(v); }
+  };
   return (
+    <BlocsRepliablesProvider>
     <div className="app-shell">
-      {/* FR : bloc Connexion avec le VRAI composant `BoutonsVuesCompte` (même rendu que dans `DashboardPage`) : le test vérifie que la page s'ouvre DEPUIS ces boutons et que le bloc reste affiché. */}
-      <div className="pilier-carte pilier-carte--connexion">
-        <h3><TitreCategorie categorie="connexion" /><span>✅ connecté</span></h3>
-        <div className="connexion-compte" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
-          <span style={{ fontSize: "0.9rem", color: "#b7b3a8" }}>Compte : <strong style={{ color: "#e8e6df" }}>Orygamer#4497</strong></span>
-          <button>Se déconnecter</button>
-          <button>Tester la connexion</button>
-        </div>
-        <BoutonsVuesCompte onCarriere={() => { w.__clics.push("carriere"); setVue("carriere"); }} onAccomplissements={() => { w.__clics.push("accomplissements"); setVue("accomplissements"); }} />
-      </div>
-      <SelecteurVues vue={vue === "carriere" || vue === "accomplissements" ? "analyseur" : vue} onChanger={setVue} />
-      {vue === "carriere" && <VueCarriere membership={membership} profil={sansProfil ? null : profil} />}
-      {vue === "accomplissements" && <VueAccomplissements profil={profilTriomphes} db={null} />}
-      {(vue === "analyseur" || vue === "loadouts" || vue === "forge" || vue === "bibliotheque") && <p style={{ color: "#7d7a70" }}>vue « {vue} » (hors périmètre de ce test)</p>}
+      <SelecteurVues vue={vue === "carriere" || vue === "accomplissements" ? "compte" : vue} onChanger={changerVue} />
+      {vue === "compte" && (
+        <PageCompte
+          rubrique={rubrique}
+          onRubrique={(r) => { w.__clics.push(r); setRubrique(r); }}
+          connecte={true}
+          membership={membership}
+          nomBungie="Orygamer#4497"
+          personnages={[]}
+          profilComplet={sansProfil ? null : profil}
+          profilTriomphes={profilTriomphes}
+          db={null}
+          onDeconnexion={() => { w.__clics.push("deconnexion"); }}
+        />
+      )}
+      {vue !== "compte" && <p style={{ color: "#7d7a70" }}>vue « {vue} » (hors périmètre de ce test)</p>}
     </div>
+    </BlocsRepliablesProvider>
   );
 }
 createRoot(document.getElementById("racine")!).render(<App />);

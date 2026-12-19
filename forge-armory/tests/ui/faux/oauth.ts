@@ -43,3 +43,6 @@ export function expirerSessionPourTest(): boolean {
   return true;
 }
 export async function connecterViaBureau(): Promise<void> { /* rien en test navigateur */ }
+// FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B6.3) - exports manquants pour monter `AuthCallbackPage` dans une page de test (entrée `adresses`) : échange toujours réussi, état toujours valide. / EN: missing exports to mount `AuthCallbackPage` in a test page (entry `adresses`): exchange always succeeds, state always valid.
+export function validerEtatOAuth(_state: string | null): boolean { return true; }
+export async function echangerCodeContreTokens(_code: string): Promise<void> { /* jeton fixe déjà en place via lireTokens */ }

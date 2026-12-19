@@ -1,5 +1,6 @@
 // FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - page de test du VRAI composant `SelecteurInventaire` (faux inventaire, fausse base) avec trois boutons qui jouent le rôle du « Aller à » de la recherche dans le Manifest. / EN: test page of the real inventory component.
 import { useState } from "react";
+import "../../src/styles/charte.css";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97) : charte embarquée (captures). / EN: charter inlined (captures).
 import { createRoot } from "react-dom/client";
 import SelecteurInventaire, { CibleInventaire } from "../../src/components/SelecteurInventaire";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";   // ⚠️ TODO §30 : SelecteurInventaire consomme `useBlocRepliable` — sans provider au-dessus, la page de test plante au rendu.

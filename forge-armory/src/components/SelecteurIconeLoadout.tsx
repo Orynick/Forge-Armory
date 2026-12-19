@@ -26,7 +26,9 @@ export default function SelecteurIconeLoadout({ valeur, onChoisir }: { valeur: s
           style={{
             fontSize: "0.85rem",
             padding: "0 0.25rem",
-            border: valeur === e ? "1px solid #7aa2f7" : "1px solid #3a3f4b",
+            // ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : bordure « choisie » cyan #8ff3ff (avant #7aa2f7) + lueur sur la case choisie seulement. / EN: chosen border cyan #8ff3ff (was #7aa2f7) + glow on the chosen cell only.
+            border: valeur === e ? "1px solid #8ff3ff" : "1px solid #3a3f4b",
+            boxShadow: valeur === e ? "0 0 6px rgb(28 198 255 / .45)" : undefined,
             background: valeur === e ? "#1a2436" : "transparent",
             borderRadius: 4,
             minWidth: "1.5rem", minHeight: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
@@ -46,7 +48,9 @@ export default function SelecteurIconeLoadout({ valeur, onChoisir }: { valeur: s
           title={libelleIconeLoadout(k)}
           style={{
             padding: "0 0.25rem",
-            border: valeur === `icone:${k}` ? "1px solid #7aa2f7" : "1px solid #3a3f4b",
+            // ⚠️ CHANGÉ (18/12/2026, lot B, finitions). / EN: CHANGED (18/12/2026, lot B, finitions).
+            border: valeur === `icone:${k}` ? "1px solid #8ff3ff" : "1px solid #3a3f4b",
+            boxShadow: valeur === `icone:${k}` ? "0 0 6px rgb(28 198 255 / .45)" : undefined,
             background: valeur === `icone:${k}` ? "#1a2436" : "transparent",
             borderRadius: 4,
             minWidth: "1.5rem", minHeight: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center",
@@ -62,7 +66,9 @@ export default function SelecteurIconeLoadout({ valeur, onChoisir }: { valeur: s
           title={`Anti-${t}`}
           style={{
             padding: "0 0.25rem",
-            border: valeur === `champion:${t}` ? "1px solid #7aa2f7" : "1px solid #3a3f4b",
+            // ⚠️ CHANGÉ (18/12/2026, lot B, finitions). / EN: CHANGED (18/12/2026, lot B, finitions).
+            border: valeur === `champion:${t}` ? "1px solid #8ff3ff" : "1px solid #3a3f4b",
+            boxShadow: valeur === `champion:${t}` ? "0 0 6px rgb(28 198 255 / .45)" : undefined,
             background: valeur === `champion:${t}` ? "#1a2436" : "transparent",
             borderRadius: 4,
             minWidth: "1.5rem", minHeight: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center",

@@ -2,6 +2,7 @@
 // Les deux panneaux restent MONTÉS (le panneau inactif est seulement caché) : changer de vue ne fait perdre ni les filtres ni la recherche. Le Manifest (`db`) est chargé par le bloc « Recherche dans le Manifest » de Build Analyzer.
 // EN: ⚠️ ADDED then CHANGED - Forge tab page with two views like the game: Collection (weapons since 0.4.3) and Inventory (weapons, simulation, since 0.4.6). Panels stay mounted so no state is lost.
 import { useEffect, useState } from "react";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import { Database } from "sql.js";
 import type { DestinyMembership } from "../lib/bungie/api";
 import CollectionArmes from "./CollectionArmes";
@@ -83,7 +84,7 @@ export default function PageForge({ db, membership = null, cible = null, onRetou
           {/* FR : ⚠️ CHANGÉ (30/10/2026, archive « boutons-action-final ») - « Retour à Build Analyzer » utilise le VISUEL de la charte (texte fixe « Retour à Build Analyzer ») ; pour les autres origines (Load-outs…), le bouton texte reste. / EN: ⚠️ CHANGED - charter artwork when returning to Build Analyzer. */}
           {LIBELLES_ORIGINE[cible.origine] === "Build Analyzer"
             ? <BoutonAction id="actions.retour-build-analyzer" libelle="Retour à Build Analyzer" onClick={onRetour} hauteur="2.5rem" donnees={{ "retour-bandeau": true }} />
-            : <button onClick={onRetour} style={{ fontSize: "0.8rem" , minHeight: "1.5rem"}}>← Retour à {LIBELLES_ORIGINE[cible.origine]}</button>}
+            : <BoutonEquerre taille="compacte" onClick={onRetour}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>← Retour à {LIBELLES_ORIGINE[cible.origine]}</BoutonEquerre>}
           <span>Vous venez de la fenêtre « Détails » de « {cible.piece.nom} ».</span>
         </div>
       )}

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 4316" role="img" aria-labelledby="fa-selecteur-bouton-tiroir-solo-title fa-selecteur-bouton-tiroir-solo-desc">
+  <title id="fa-selecteur-bouton-tiroir-solo-title">Forge Armory — onglet vertical du tiroir Solo sans mourir (bord gauche)</title>
+  <desc id="fa-selecteur-bouton-tiroir-solo-desc">Crâne argenté dont les dents sont des pointes de herse, yeux et cristal cyan, dans un cercle, cristaux cyan, et titre SOLO.</desc>
+  <defs>
+    <linearGradient id="fa-selecteur-bouton-tiroir-solo-silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#d9dde2"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="fa-selecteur-bouton-tiroir-solo-silverText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#d4d9df"/>
+      <stop offset="1" stop-color="#f2f4f6"/>
+    </linearGradient>
+    <linearGradient id="fa-selecteur-bouton-tiroir-solo-cyanL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8ff3ff"/>
+      <stop offset="1" stop-color="#1cc6ff"/>
+    </linearGradient>
+    <linearGradient id="fa-selecteur-bouton-tiroir-solo-cyanR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00aef5"/>
+      <stop offset="1" stop-color="#0078d0"/>
+    </linearGradient>
+    <filter id="fa-selecteur-bouton-tiroir-solo-glow" x="-150%" y="-30%" width="400%" height="160%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="fa-selecteur-bouton-tiroir-solo-glowSoft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    
+    <linearGradient id="fa-selecteur-bouton-tiroir-solo-plateFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#131923"/><stop offset="1" stop-color="#080b11"/>
+    </linearGradient>
+    <linearGradient id="fa-selecteur-bouton-tiroir-solo-fadeH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8ebef" stop-opacity="0"/><stop offset="0.12" stop-color="#e8ebef" stop-opacity="0.85"/>
+      <stop offset="0.88" stop-color="#e8ebef" stop-opacity="0.85"/><stop offset="1" stop-color="#e8ebef" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fa-selecteur-bouton-tiroir-solo-fadeV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8ebef" stop-opacity="0"/><stop offset="0.25" stop-color="#e8ebef" stop-opacity="0.7"/>
+      <stop offset="0.75" stop-color="#e8ebef" stop-opacity="0.7"/><stop offset="1" stop-color="#e8ebef" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="fa-selecteur-bouton-tiroir-solo-glowStar" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+<g transform="translate(0 4316) rotate(-90)">
+
+  <g shape-rendering="geometricPrecision">
+    <rect x="1010" y="220" width="3134" height="4" fill="url(#fa-selecteur-bouton-tiroir-solo-fadeH)"/><rect x="1010" y="800" width="3134" height="4" fill="url(#fa-selecteur-bouton-tiroir-solo-fadeH)"/>
+    <path d="M 874.2 250.0 L 4163.7 250.0 L 4245.7 332.0 L 4245.7 692.0 L 4163.7 774.0 L 874.2 774.0 L 865.5 774.0 A 440 440 0 0 0 865.5 250.0 Z" fill="url(#fa-selecteur-bouton-tiroir-solo-plateFill)"/>
+    <path d="M 884.6 265.0 L 4148.7 265.0 L 4230.7 347.0 L 4230.7 677.0 L 4148.7 759.0 L 884.6 759.0" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2.5" stroke-linejoin="miter"/>
+    <path d="M 874.2 250.0 L 4163.7 250.0 L 4245.7 332.0 L 4245.7 692.0 L 4163.7 774.0 L 874.2 774.0" fill="none" stroke="url(#fa-selecteur-bouton-tiroir-solo-silver)" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/>
+    <rect x="1133.5" y="433.4" width="3" height="157.2" fill="url(#fa-selecteur-bouton-tiroir-solo-fadeV)"/>
+  </g>
+  <g shape-rendering="geometricPrecision">
+    <circle cx="512" cy="512" r="436" fill="none" stroke="url(#fa-selecteur-bouton-tiroir-solo-silver)" stroke-width="22"/><g transform="rotate(90 512 512)"><g transform="translate(512 512) scale(1.4) translate(-512 -548)">
+ <path d="M 398 610 V 584 C 380 556 349 528 344 470 C 336 372 392 282 512 282 C 632 282 688 372 680 470 C 675 528 644 556 626 584 V 610" fill="none" stroke="url(#fa-selecteur-bouton-tiroir-solo-silver)" stroke-width="28" stroke-linejoin="miter"/>
+ <g filter="url(#fa-selecteur-bouton-tiroir-solo-glowSoft)"><path d="M 400 470 L 478 484 L 468 530 L 408 520 Z M 624 470 L 546 484 L 556 530 L 616 520 Z" fill="url(#fa-selecteur-bouton-tiroir-solo-cyanL)"/></g>
+ <path d="M 512 536 L 534 586 H 490 Z" fill="url(#fa-selecteur-bouton-tiroir-solo-silver)"/>
+ <rect x="384" y="597" width="256" height="26" fill="url(#fa-selecteur-bouton-tiroir-solo-silver)"/>
+ <path d="M 392.0 620 H 422.0 L 407.0 790 Z M 434.0 620 H 464.0 L 449.0 775 Z M 476.0 620 H 506.0 L 491.0 775 Z M 518.0 620 H 548.0 L 533.0 775 Z M 560.0 620 H 590.0 L 575.0 775 Z M 602.0 620 H 632.0 L 617.0 790 Z" fill="url(#fa-selecteur-bouton-tiroir-solo-silver)"/>
+ <path d="M 512 306 L 524 340 L 512 374 L 500 340 Z" fill="url(#fa-selecteur-bouton-tiroir-solo-cyanL)"/></g></g><g filter="url(#fa-selecteur-bouton-tiroir-solo-glow)">
+      <path d="M 512 110 L 512 282 L 491 189.12 Z" fill="url(#fa-selecteur-bouton-tiroir-solo-cyanL)"/>
+      <path d="M 512 110 L 533 189.12 L 512 282 Z" fill="url(#fa-selecteur-bouton-tiroir-solo-cyanR)"/>
+      <path d="M 512 122 L 514.2 189.12 L 512 270 L 509.8 189.12 Z" fill="#e8fdff" opacity="0.9"/>
+      <path d="M 512 175.12 L 515 186.12 L 526 189.12 L 515 192.12 L 512 203.12 L 509 192.12 L 498 189.12 L 509 186.12 Z" fill="#ffffff"/>
+    </g>
+    
+    <g filter="url(#fa-selecteur-bouton-tiroir-solo-glow)">
+      <path d="M 512 744 L 512 916 L 491 823.12 Z" fill="url(#fa-selecteur-bouton-tiroir-solo-cyanL)"/>
+      <path d="M 512 744 L 533 823.12 L 512 916 Z" fill="url(#fa-selecteur-bouton-tiroir-solo-cyanR)"/>
+      <path d="M 512 756 L 514.2 823.12 L 512 904 L 509.8 823.12 Z" fill="#e8fdff" opacity="0.9"/>
+      <path d="M 512 809.12 L 515 820.12 L 526 823.12 L 515 826.12 L 512 837.12 L 509 826.12 L 498 823.12 L 509 820.12 Z" fill="#ffffff"/>
+    </g>
+  </g>
+  <g><path d="M2328.9666666666667 535.1975308641976C2368.225925925926 535.1975308641976 2393.411111111111 515.4444444444445 2393.411111111111 484.08641975308643C2393.411111111111 458.4074074074074 2381.3123456790127 444.33333333333337 2344.0283950617286 428.5308641975309L2332.4234567901235 423.8395061728395C2313.411111111111 415.69135802469134 2302.053086419753 405.5679012345679 2302.053086419753 387.2962962962963C2302.053086419753 366.30864197530866 2318.3493827160496 355.1975308641976 2341.0654320987655 355.1975308641976C2350.2012345679013 355.1975308641976 2357.114814814815 356.9259259259259 2364.5222222222224 360.87654320987656L2372.176543209877 395.69135802469134H2383.534567901235L2384.7691358024695 359.641975308642C2372.4234567901235 351.0 2358.1024691358025 346.0617283950618 2339.09012345679 346.0617283950618C2305.50987654321 346.0617283950618 2279.830864197531 362.60493827160496 2279.830864197531 394.2098765432099C2279.830864197531 420.1358024691358 2295.6333333333337 435.9382716049383 2325.50987654321 448.77777777777777L2336.374074074074 453.22222222222223C2362.053086419753 463.8395061728395 2370.2012345679013 473.22222222222223 2370.2012345679013 491.0C2370.2012345679013 513.9629629629629 2353.411111111111 526.0617283950618 2326.9913580246916 526.0617283950618C2314.6456790123457 526.0617283950618 2305.756790123457 524.3333333333334 2296.1271604938274 519.395061728395L2288.225925925926 482.85185185185185H2277.361728395062L2275.8802469135803 520.8765432098766C2288.225925925926 529.0246913580247 2308.472839506173 535.1975308641976 2328.9666666666667 535.1975308641976Z M2545.3246913580247 535.1975308641976C2589.769135802469 535.1975308641976 2627.3 500.38271604938274 2627.3 440.6296296296296C2627.3 380.38271604938274 2589.769135802469 346.0617283950618 2545.3246913580247 346.0617283950618C2501.1271604938274 346.0617283950618 2463.3493827160496 381.12345679012344 2463.3493827160496 440.6296296296296C2463.3493827160496 501.12345679012344 2501.1271604938274 535.1975308641976 2545.3246913580247 535.1975308641976ZM2545.3246913580247 526.5555555555555C2509.2753086419752 526.5555555555555 2490.50987654321 488.03703703703707 2490.50987654321 440.6296296296296C2490.50987654321 393.46913580246917 2509.2753086419752 354.95061728395063 2545.3246913580247 354.95061728395063C2581.620987654321 354.95061728395063 2599.892592592593 393.46913580246917 2599.892592592593 440.6296296296296C2599.892592592593 488.03703703703707 2581.620987654321 526.5555555555555 2545.3246913580247 526.5555555555555Z M2698.225925925926 357.9135802469136 2722.9172839506173 359.8888888888889C2723.411111111111 384.58024691358025 2723.411111111111 409.2716049382716 2723.411111111111 434.2098765432099V450.01234567901236C2723.411111111111 472.48148148148147 2723.411111111111 496.9259259259259 2722.9172839506173 521.1234567901234L2698.225925925926 523.3456790123457V531.0H2831.065432098765L2832.2999999999997 481.61728395061726H2821.188888888889L2812.7938271604935 522.358024691358H2749.337037037037C2749.09012345679 497.41975308641975 2749.09012345679 472.7283950617284 2749.09012345679 450.7530864197531V436.1851851851852C2749.09012345679 409.51851851851853 2749.09012345679 384.58024691358025 2749.337037037037 360.1358024691358L2775.262962962963 357.9135802469136V350.25925925925924H2698.225925925926Z M2981.4975308641974 535.1975308641976C3025.9419753086418 535.1975308641976 3063.472839506173 500.38271604938274 3063.472839506173 440.6296296296296C3063.472839506173 380.38271604938274 3025.9419753086418 346.0617283950618 2981.4975308641974 346.0617283950618C2937.3 346.0617283950618 2899.5222222222224 381.12345679012344 2899.5222222222224 440.6296296296296C2899.5222222222224 501.12345679012344 2937.3 535.1975308641976 2981.4975308641974 535.1975308641976ZM2981.4975308641974 526.5555555555555C2945.448148148148 526.5555555555555 2926.6827160493826 488.03703703703707 2926.6827160493826 440.6296296296296C2926.6827160493826 393.46913580246917 2945.448148148148 354.95061728395063 2981.4975308641974 354.95061728395063C3017.793827160494 354.95061728395063 3036.0654320987655 393.46913580246917 3036.0654320987655 440.6296296296296C3036.0654320987655 488.03703703703707 3017.793827160494 526.5555555555555 2981.4975308641974 526.5555555555555Z M 2981.50 410.40 L 2994.35 441.00 L 2981.50 471.60 L 2968.65 441.00 Z" fill="url(#fa-selecteur-bouton-tiroir-solo-silverText)"/>
+    <path d="M 2275.9 630.0 L 2323.4 626.0 L 2615.8 626.0 L 2615.8 634.0 L 2323.4 634.0 Z M 3063.5 630.0 L 3016.0 626.0 L 2723.8 626.0 L 2723.8 634.0 L 3016.0 634.0 Z" fill="url(#fa-selecteur-bouton-tiroir-solo-silver)" opacity="0.9"/>
+    <g filter="url(#fa-selecteur-bouton-tiroir-solo-glowStar)"><path d="M 2669.8 586.8 L 2679.7 620.1 L 2704.4 630.0 L 2679.7 639.9 L 2669.8 673.2 L 2659.9 639.9 L 2635.3 630.0 L 2659.9 620.1 Z" fill="url(#fa-selecteur-bouton-tiroir-solo-cyanL)"/><path d="M 2669.8 610.6 L 2674.8 630.0 L 2669.8 649.4 L 2664.9 630.0 Z" fill="#ffffff"/></g></g>
+</g>
+</svg>

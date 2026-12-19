@@ -61,11 +61,13 @@ with sync_playwright() as p:
     # ---------- 6. échec à la première étape ----------
     pg.evaluate("window.__bungie.echecs = ['DestinyNoRoomInDestination']"); avant = len(appels())
     choisir_et_confirmer("d1", "Titan")
-    ok("ÉCHEC à la première étape (plus de place) : message clair, « Rien n'a été déplacé », l'objet est toujours au Coffre dans l'API ET à l'écran", "⚠️" in bandeau().inner_text() and "Plus de place" in bandeau().inner_text() and "Rien n'a été déplacé" in bandeau().inner_text() and modele()["d1"] == "coffre" and "Coffre (" in (ancetres("d1") or "") and len(appels()) == avant + 1, [bandeau().all_inner_texts(), modele()["d1"], ancetres("d1")])
+    # ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : le bandeau d'échec est un <MessageDefaut> FA- (plus de ⚠️) ; « Rien n'a été déplacé » = champ « ce qui n'a pas bougé ».
+    ok("ÉCHEC à la première étape (plus de place) : message clair, « Rien n'a été déplacé », l'objet est toujours au Coffre dans l'API ET à l'écran", bandeau().locator('[data-code-defaut="FA-INV-02"]').count() == 1 and "Plus de place" in bandeau().inner_text() and "Rien n'a été déplacé" in bandeau().inner_text() and modele()["d1"] == "coffre" and "Coffre (" in (ancetres("d1") or "") and len(appels()) == avant + 1, [bandeau().all_inner_texts(), modele()["d1"], ancetres("d1")])
     # ---------- 7. échec à la seconde étape ----------
     pg.evaluate("window.__bungie.echecs = [null, 'DestinyNoRoomInDestination']")
     choisir_et_confirmer("a2", "Chasseur")
-    ok("ÉCHEC à la SECONDE étape (Titan → Chasseur) : le bandeau dit que l'objet est maintenant dans le Coffre, l'API le confirme, et l'ÉCRAN le range dans le Coffre", "maintenant dans le Coffre" in bandeau().inner_text() and modele()["a2"] == "coffre" and "Coffre (" in (ancetres("a2") or ""), [bandeau().all_inner_texts(), modele()["a2"], ancetres("a2")])
+    # ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : FA-INV-07 (catalogue), « maintenant dans le Coffre » → « dans le Coffre ».
+    ok("ÉCHEC à la SECONDE étape (Titan → Chasseur) : le bandeau dit que l'objet est maintenant dans le Coffre, l'API le confirme, et l'ÉCRAN le range dans le Coffre", bandeau().locator('[data-code-defaut="FA-INV-07"]').count() == 1 and "dans le Coffre" in bandeau().inner_text() and modele()["a2"] == "coffre" and "Coffre (" in (ancetres("a2") or ""), [bandeau().all_inner_texts(), modele()["a2"], ancetres("a2")])
     # ---------- 8. un seul transfert à la fois ----------
     pg.evaluate("window.__bungie.delai = 900")
     ouvrir_tout(); bouton("d1").click(); pg.wait_for_timeout(80); pg.locator("[data-transfert] button", has_text=re.compile("^Chasseur$")).click(); pg.wait_for_timeout(80); pg.get_by_role("button", name="Confirmer").click(); pg.wait_for_timeout(250)
@@ -79,7 +81,8 @@ with sync_playwright() as p:
     # ---------- 10. session expirée ----------
     pg.evaluate("window.__bungie.sessionExpiree = true"); avant = len(appels())
     choisir_et_confirmer("a2", "Titan")
-    ok("SESSION EXPIRÉE : le bandeau demande de se reconnecter, rien n'est déplacé, aucun appel de transfert", "session Bungie a expiré" in bandeau().inner_text() and len(appels()) == avant and modele()["a2"] == "coffre", bandeau().all_inner_texts())
+    # ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : session expirée → <MessageDefaut> FA-CNX-01.
+    ok("SESSION EXPIRÉE : le bandeau demande de se reconnecter, rien n'est déplacé, aucun appel de transfert", bandeau().locator('[data-code-defaut="FA-CNX-01"]').count() == 1 and "session Bungie a expiré" in bandeau().inner_text() and len(appels()) == avant and modele()["a2"] == "coffre", bandeau().all_inner_texts())
     pg.evaluate("window.__bungie.sessionExpiree = false")
     # ---------- 11. fermer le bandeau, console ----------
     bandeau().get_by_role("button", name="✕ Fermer").click(); pg.wait_for_timeout(100)

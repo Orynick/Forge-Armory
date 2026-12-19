@@ -1,6 +1,7 @@
 // FR : ⚠️ AJOUT (29/10/2026, branche draft-mod-armures), OPTIMISEUR de statistiques d'armure, ÉCRAN B (maquette validée par l'utilisateur : « une solution à la fois », onglets) : l'utilisateur fixe ses OBJECTIFS (total visé pour chaque statistique), le moteur (`lib/forge/optimiseurPieces.ts`) cherche, parmi ses armures chargées, les trois meilleures combinaisons de pièces, de mod de statistique et d'ajustement ; l'écran montre une solution à la fois (onglets), ses statistiques face aux objectifs, ses cinq pièces avec ce qui change (en bleu, « avant : … ») ; « Simuler cette solution » l'écrit dans les simulations (le score et Mon Build la voient), « Ajouter ces pièces à Mon Build » les y pose. RIEN N'EST MODIFIÉ EN JEU. Pas encore : la liste « à chasser » et le plan « à faire en jeu » (maquettes non confirmées).
 // EN: ⚠️ ADDED - optimizer screen B (validated mockup): targets band, solution tabs, stats vs targets, per-piece table, "Simulate" and "Add to My Build". Nothing is changed in-game.
 import { useEffect, useMemo, useState } from "react";
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import type { Database } from "sql.js";
 import type { GearPiece, StatKey } from "../types/build";
 import { LIBELLES_STAT, ORDRE_STATS } from "../data/libellesUI";
@@ -23,8 +24,8 @@ const pct = (v: number) => Math.max(0, Math.min(100, (v / ECHELLE) * 100));
 const signe = (n: number) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
 
 const carte = { background: "#161922", border: "1px solid #3a3f4b", borderRadius: 12, padding: "1rem" } as const;
-const bouton = { fontSize: "0.8rem", padding: "0.4rem 0.8rem", borderRadius: 8, border: "1px solid #3a3f4b", background: "#12151c", color: "#b7b3a8", cursor: "pointer" } as const;
-const boutonPrincipal = { ...bouton, fontWeight: 600, border: "1px solid #7aa2f7", background: "#22324d", color: "#f2f0ea" } as const;
+const bouton = { fontSize: "0.8rem", padding: "0.4rem 0.8rem", borderRadius: 8, border: "1px solid #3a3f4b", background: "#12151c", color: "var(--fa-texte-2)", cursor: "pointer" } as const;   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, §5) : gris #b7b3a8 → var(--fa-texte-2). Boutons −/+ (règle 3) seuls utilisateurs restants. / EN: grey → charter var. */
+// ⚠️ RETIRÉ (16/12/2026, lot B, B11-forge) : boutonPrincipal supprimée — « Simuler cette solution » passe en BoutonEquerre standard (pas « enjeu » : simulation locale). / EN: removed — simulate button is now a standard BoutonEquerre.
 
 interface Props {
   db: Database | null;
@@ -114,7 +115,8 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
           <span style={{ color: "#9a968a" }}>Classe</span>
           {classesPresentes.length === 0 && <span style={{ color: "#e0c080" }}>aucune armure chargée</span>}
           {classesPresentes.map((c) => (
-            <button key={c} type="button" data-classe={c} aria-pressed={classe === c} onClick={() => { setClasse(c); setResultat(null); }} style={{ ...bouton, ...(classe === c ? { border: "1px solid #7aa2f7", background: "#1a2436", color: "#e8e6df" } : {}) , minHeight: "1.5rem"}}>{LIBELLE_CLASSE[c]}</button>
+            // ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, décision d'Ory du 16/12) : carte à équerres compacte (fa-carte--compacte) ; attributs conservés, style inline retiré.
+            <button key={c} type="button" data-classe={c} aria-pressed={classe === c} onClick={() => { setClasse(c); setResultat(null); }} className={`fa-encart fa-carte fa-carte--compacte${classe === c ? " selectionnee" : ""}`}>{LIBELLE_CLASSE[c]}</button>
           ))}
         </div>
         <label style={{ display: "flex", gap: 6, alignItems: "center" , minHeight: "1.5rem"}} title="Les objets de classe exotiques ne sont permis qu'avec une doctrine prismatique équipée.">
@@ -123,7 +125,8 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
         <div role="group" aria-label="Armure exotique" style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <span style={{ color: "#9a968a" }}>Armure exotique</span>
           {(["choix", "aucune"] as const).map((m) => (
-            <button key={m} type="button" data-exotique={m} aria-pressed={prefs.exotique === m} onClick={() => { setPrefs((p) => ({ ...p, exotique: m })); setResultat(null); }} style={{ ...bouton, ...(prefs.exotique === m ? { border: "1px solid #7aa2f7", background: "#1a2436", color: "#e8e6df" } : {}) }}>{m === "choix" ? "Au choix de l'outil" : "Aucune"}</button>
+            // ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, décision d'Ory du 16/12) : carte à équerres compacte.
+            <button key={m} type="button" data-exotique={m} aria-pressed={prefs.exotique === m} onClick={() => { setPrefs((p) => ({ ...p, exotique: m })); setResultat(null); }} className={`fa-encart fa-carte fa-carte--compacte${prefs.exotique === m ? " selectionnee" : ""}`}>{m === "choix" ? "Au choix de l'outil" : "Aucune"}</button>
           ))}
         </div>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }} title="Énergie à garder libre dans chaque pièce, pour d'autres mods.">
@@ -147,9 +150,9 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>objectif</span>
                 <span style={{ display: "inline-flex", alignItems: "center", border: "1px solid #3a3f4b", borderRadius: 6, overflow: "hidden", background: "#12151c" }}>
-                  <button type="button" aria-label={`Diminuer l'objectif ${LIBELLES_STAT[k]}`} data-moins={k} onClick={() => regler(k, -5)} style={{ width: 24, height: 24, border: 0, background: "transparent", color: "#e8e6df", cursor: "pointer" }}>−</button>
-                  <input type="number" inputMode="numeric" min={0} max={400} step={5} aria-label={`Objectif ${LIBELLES_STAT[k]}`} data-cible={k} placeholder="—" value={c === undefined ? "" : c} onChange={(e) => fixer(k, e.target.value)} style={{ width: 46, textAlign: "center", fontSize: "0.8rem", border: 0, borderLeft: "1px solid #2a2e38", borderRight: "1px solid #2a2e38", background: "transparent", color: c === undefined ? "#9a968a" : "#e8e6df", MozAppearance: "textfield" }} />
-                  <button type="button" aria-label={`Augmenter l'objectif ${LIBELLES_STAT[k]}`} data-plus={k} onClick={() => regler(k, 5)} style={{ width: 24, height: 24, border: 0, background: "transparent", color: "#e8e6df", cursor: "pointer" }}>+</button>
+                  <button type="button" aria-label={`Diminuer l'objectif ${LIBELLES_STAT[k]}`} data-moins={k} onClick={() => regler(k, -5)} style={{ width: 24, height: 24, border: 0, background: "transparent", color: "var(--fa-texte)", cursor: "pointer" }}>−</button>
+                  <input type="number" inputMode="numeric" min={0} max={400} step={5} aria-label={`Objectif ${LIBELLES_STAT[k]}`} data-cible={k} placeholder="—" value={c === undefined ? "" : c} onChange={(e) => fixer(k, e.target.value)} style={{ width: 46, textAlign: "center", fontSize: "0.8rem", border: 0, borderLeft: "1px solid #2a2e38", borderRight: "1px solid #2a2e38", background: "transparent", color: c === undefined ? "#9a968a" : "var(--fa-texte)", MozAppearance: "textfield" }} />
+                  <button type="button" aria-label={`Augmenter l'objectif ${LIBELLES_STAT[k]}`} data-plus={k} onClick={() => regler(k, 5)} style={{ width: 24, height: 24, border: 0, background: "transparent", color: "var(--fa-texte)", cursor: "pointer" }}>+</button>
                 </span>
               </div>
             </div>
@@ -167,7 +170,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
           donnees={{ "calculer": true }}
         />
         {!aDesCibles && <span data-aide-cibles="" style={{ fontSize: "0.78rem", color: "#e0c080" }}>Fixez au moins un objectif (bouton « + » d'une statistique).</span>}
-        {aDesCibles && equipees.length > 0 && <span data-manque-actuel={actuel.manque} style={{ fontSize: "0.78rem", color: "#b7b3a8" }}>Équipement actuel : <strong style={{ color: actuel.manque === 0 ? "#7fd88f" : "#e0a080" }}>manque {actuel.manque} point{actuel.manque > 1 ? "s" : ""}</strong></span>}
+        {aDesCibles && equipees.length > 0 && <span data-manque-actuel={actuel.manque} style={{ fontSize: "0.78rem", color: "var(--fa-texte-2)" }}>Équipement actuel : <strong style={{ color: actuel.manque === 0 ? "#7fd88f" : "#e0a080" }}>manque {actuel.manque} point{actuel.manque > 1 ? "s" : ""}</strong></span>}
       </div>
 
       {/* résultat */}
@@ -175,10 +178,10 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
         <div data-resultat="" style={{ display: "flex", flexDirection: "column", gap: "0.8rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", fontSize: "0.78rem", color: "#9a968a" }}>
             <span data-bilan="">{LIBELLE_CLASSE[calcule?.classe ?? classe] ?? classe} · doctrine prismatique {calcule?.prismatique ? "équipée" : "non équipée"} · {resultat.nbCandidats} pièce{resultat.nbCandidats > 1 ? "s" : ""} étudiée{resultat.nbCandidats > 1 ? "s" : ""}{resultat.ecartees.length > 0 ? `, ${resultat.ecartees.length} écartée${resultat.ecartees.length > 1 ? "s" : ""}` : ""}{!resultat.exact && (resultat.solutions[0]?.manque ?? 0) > 0 ? " · résultat approché (calcul limité dans le temps)" : ""}</span>
-            {resultat.ecartees.length > 0 && <button type="button" data-voir-ecartees="" onClick={() => setVoirEcartees((v) => !v)} style={{ ...bouton, padding: "0.15rem 0.6rem", fontSize: "0.75rem" }}>{voirEcartees ? "Masquer" : "Voir pourquoi"}</button>}
+            {resultat.ecartees.length > 0 && <BoutonEquerre taille="compacte" type="button" data-voir-ecartees="" onClick={() => setVoirEcartees((v) => !v)}>{voirEcartees ? "Masquer" : "Voir pourquoi"}</BoutonEquerre>}
           </div>
           {voirEcartees && (
-            <ul data-ecartees="" style={{ ...carte, margin: 0, listStyle: "none", fontSize: "0.76rem", color: "#b7b3a8", display: "flex", flexDirection: "column", gap: 3, maxHeight: 220, overflow: "auto" }}>
+            <ul data-ecartees="" style={{ ...carte, margin: 0, listStyle: "none", fontSize: "0.76rem", color: "var(--fa-texte-2)", display: "flex", flexDirection: "column", gap: 3, maxHeight: 220, overflow: "auto" }}>
               {resultat.ecartees.map((e, i) => <li key={`${e.piece.itemInstanceId ?? i}`}><strong>{e.piece.nom}</strong> ({LIBELLE_SLOT[e.piece.slot] ?? e.piece.slot}) : {e.raison}</li>)}
             </ul>
           )}
@@ -191,7 +194,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
               {solution.manque > 0 && <p data-objectifs-non-atteints="" style={{ margin: 0, background: "#2a1f16", border: "1px solid #8f6a4f", borderRadius: 12, padding: "0.7rem 1rem", fontSize: "0.82rem", color: "#e8c9ac" }}><strong>Aucune combinaison de vos armures n'atteint tous vos objectifs.</strong> La plus proche manque {resultat.solutions[0].manque} point{resultat.solutions[0].manque > 1 ? "s" : ""}.</p>}
               <div role="tablist" aria-label="Solutions" style={{ display: "flex", gap: 8, borderBottom: "1px solid #2a2e38", flexWrap: "wrap" }}>
                 {resultat.solutions.map((s, i) => (
-                  <button key={i} type="button" role="tab" data-onglet={i} aria-selected={onglet === i} onClick={() => setOnglet(i)} style={{ padding: "0.55rem 0.9rem", border: `1px solid ${onglet === i ? "#3a3f4b" : "transparent"}`, borderBottom: 0, borderRadius: "10px 10px 0 0", background: onglet === i ? "#161922" : "#0d0f14", color: "#e8e6df", fontSize: "0.82rem", display: "flex", gap: 8, alignItems: "center", marginBottom: -1, cursor: "pointer" , minHeight: "1.5rem"}}>
+                  <button key={i} type="button" role="tab" data-onglet={i} aria-selected={onglet === i} onClick={() => setOnglet(i)} style={{ padding: "0.55rem 0.9rem", border: `1px solid ${onglet === i ? "#3a3f4b" : "transparent"}`, borderBottom: 0, borderRadius: "10px 10px 0 0", background: onglet === i ? "#161922" : "#0d0f14", color: "var(--fa-texte)", fontSize: "0.82rem", display: "flex", gap: 8, alignItems: "center", marginBottom: -1, cursor: "pointer" , minHeight: "1.5rem"}}>
                     <strong style={{ fontWeight: 600 }}>Solution {i + 1}</strong>
                     <span style={{ fontSize: "0.75rem", padding: "1px 8px", borderRadius: 999, border: `1px solid ${s.manque === 0 ? "#4f8f5f" : "#8f6a4f"}`, background: s.manque === 0 ? "#14251a" : "#2a1f16", color: s.manque === 0 ? "#9fe0ae" : "#e8b894" }}>{s.manque === 0 ? "Objectifs atteints" : `Manque ${s.manque}`}</span>
                     <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{s.modifs} modification{s.modifs > 1 ? "s" : ""}</span>
@@ -222,10 +225,10 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                   })}
                   <span style={{ fontSize: "0.75rem", color: "#9a968a", borderTop: "1px solid #2a2e38", paddingTop: 8 }}>Trait blanc : l'objectif. Paliers du jeu : {ORDRE_STATS.filter((k) => cibleCalc[k] !== undefined).map((k) => `${LIBELLES_STAT[k]} T${Math.min(10, Math.floor(Math.max(0, solution.totaux[k]) / 10))}`).join(", ") || "—"}.</span>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    <button type="button" data-simuler="" onClick={() => db && mettreAJourSimulations((s) => simulerSolution(s, db, solution))} disabled={!db || simulee} style={{ ...boutonPrincipal, padding: "0.55rem 0.8rem", opacity: simulee ? 0.6 : 1 , minHeight: "1.5rem"}}>{simulee ? "Solution simulée" : "Simuler cette solution"}</button>
+                    <BoutonEquerre type="button" data-simuler="" onClick={() => db && mettreAJourSimulations((s) => simulerSolution(s, db, solution))} disabled={!db || simulee}>{simulee ? "Solution simulée" : "Simuler cette solution"}</BoutonEquerre>
                     {solution.modifs === 0 && <span data-aucune-modification="" style={{ fontSize: "0.75rem", color: "#9fe0ae" }}>Cette solution ne demande aucun changement de mod : seules les pièces changent.</span>}
-                    {aSimulation && <button type="button" data-annuler="" onClick={() => mettreAJourSimulations((s) => annulerSolution(s, solution))} style={bouton}>Annuler la simulation de ces pièces</button>}
-                    {onAjouterAuBuild && <button type="button" data-ajouter-build="" onClick={() => { solution.pieces.forEach(({ piece }) => onAjouterAuBuild(piece)); setAjoutees(solution.pieces.length); }} style={bouton}>Ajouter ces pièces à Mon Build</button>}
+                    {aSimulation && <BoutonEquerre type="button" data-annuler="" onClick={() => mettreAJourSimulations((s) => annulerSolution(s, solution))}>Annuler la simulation de ces pièces</BoutonEquerre>}
+                    {onAjouterAuBuild && <BoutonEquerre type="button" data-ajouter-build="" onClick={() => { solution.pieces.forEach(({ piece }) => onAjouterAuBuild(piece)); setAjoutees(solution.pieces.length); }}>Ajouter ces pièces à Mon Build</BoutonEquerre>}
                     {ajoutees !== null && <span data-ajoutees={ajoutees} style={{ fontSize: "0.75rem", color: "#9fe0ae" }}>{ajoutees} pièce{ajoutees > 1 ? "s" : ""} ajoutée{ajoutees > 1 ? "s" : ""} à Mon Build : le score en tient compte{simulee ? " (avec les mods simulés)" : ""}.</span>}
                   </div>
                 </div>
@@ -244,20 +247,20 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                         <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                             <strong data-nom-piece="" style={{ fontSize: "0.82rem", fontWeight: 600 }}>{piece.nom}</strong>
-                            <span data-lieu="" style={{ fontSize: "0.75rem", padding: "1px 8px", borderRadius: 999, border: "1px solid #3a3f4b", color: "#b7b3a8" }}>{piece.equipe ? "portée" : piece.origine === "coffre" ? "Coffre" : "sur un personnage"}</span>
+                            <span data-lieu="" style={{ fontSize: "0.75rem", padding: "1px 8px", borderRadius: 999, border: "1px solid #3a3f4b", color: "var(--fa-texte-2)" }}>{piece.equipe ? "portée" : piece.origine === "coffre" ? "Coffre" : "sur un personnage"}</span>
                             {piece.isExotic && <span style={{ fontSize: "0.75rem", padding: "1px 8px", borderRadius: 999, border: "1px solid #c9a227", color: "#e8c547" }}>exotique</span>}
                           </div>
                           <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{analyse?.archetype ?? "archétype non lu"}{analyse?.tertiaire ? ` · tertiaire ${LIBELLES_STAT[analyse.tertiaire]}` : ""}</span>
-                          <span data-stats-piece="" style={{ fontSize: "0.75rem", color: "#b7b3a8", lineHeight: 1.5 }}>{ORDRE_STATS.map((k) => `${LIBELLES_STAT[k]} ${option.stats[k]}`).join(" · ")}</span>
+                          <span data-stats-piece="" style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", lineHeight: 1.5 }}>{ORDRE_STATS.map((k) => `${LIBELLES_STAT[k]} ${option.stats[k]}`).join(" · ")}</span>
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                           <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Mod de statistique</span>
-                          <span data-mod="" style={{ fontSize: "0.8rem", color: option.statistiqueChange ? "#7aa2f7" : "#e8e6df" }}>{option.statistique}</span>
+                          <span data-mod="" style={{ fontSize: "0.8rem", color: option.statistiqueChange ? "#7aa2f7" : "var(--fa-texte)" }}>{option.statistique}</span>
                           {option.statistiqueChange && <span data-mod-avant="" style={{ fontSize: "0.75rem", color: "#9a968a" }}>avant : {option.statistiqueAvant}</span>}
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                           <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Ajustement</span>
-                          <span data-ajustement="" style={{ fontSize: "0.8rem", color: option.ajustementChange ? "#7aa2f7" : "#e8e6df" }}>{plus && <span style={{ color: "#7fd88f" }}>⇅ </span>}{option.ajustement}</span>
+                          <span data-ajustement="" style={{ fontSize: "0.8rem", color: option.ajustementChange ? "#7aa2f7" : "var(--fa-texte)" }}>{plus && <span style={{ color: "#7fd88f" }}>⇅ </span>}{option.ajustement}</span>
                           {option.ajustementChange && <span data-ajustement-avant="" style={{ fontSize: "0.75rem", color: "#9a968a" }}>avant : {option.ajustementAvant}</span>}
                         </div>
                       </div>
@@ -270,7 +273,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
               <div data-plan="" style={{ ...carte, display: "flex", flexDirection: "column", gap: 4 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <strong style={{ fontSize: "0.9rem" }}>À faire en jeu</strong>
-                  <button type="button" data-voir-plan="" aria-expanded={voirPlan} onClick={() => setVoirPlan((v) => !v)} style={bouton}>{voirPlan ? "Masquer le plan" : "Voir le plan à suivre en jeu"}</button>
+                  <BoutonEquerre taille="compacte" type="button" data-voir-plan="" aria-expanded={voirPlan} onClick={() => setVoirPlan((v) => !v)}>{voirPlan ? "Masquer le plan" : "Voir le plan à suivre en jeu"}</BoutonEquerre>
                 </div>
                 {voirPlan && (
                   <>
@@ -290,7 +293,7 @@ export default function OptimiseurArmures({ db, pieces, prismatiqueDuBuild = fal
                     ))}
                     {plan.length > 0 && (
                       <div style={{ display: "flex", gap: 10, alignItems: "center", paddingTop: 8, borderTop: "1px solid #232733" }}>
-                        <button type="button" data-copier-plan="" onClick={() => { const t = planEnTexte(plan); (navigator.clipboard?.writeText(t) ?? Promise.reject(new Error("indisponible"))).then(() => setCopie("ok"), () => setCopie("echec")); }} style={bouton}>Copier la liste</button>
+                        <BoutonEquerre taille="compacte" type="button" data-copier-plan="" onClick={() => { const t = planEnTexte(plan); (navigator.clipboard?.writeText(t) ?? Promise.reject(new Error("indisponible"))).then(() => setCopie("ok"), () => setCopie("echec")); }}>Copier la liste</BoutonEquerre>
                         {copie === "ok" && <span data-copie="ok" style={{ fontSize: "0.75rem", color: "#9fe0ae" }}>Liste copiée.</span>}
                         {copie === "echec" && <span data-copie="echec" style={{ fontSize: "0.75rem", color: "#e0c080" }}>Copie impossible ici : sélectionnez le texte du plan à la main.</span>}
                       </div>

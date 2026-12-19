@@ -1,4 +1,6 @@
 import VignetteArme from "./VignetteArme";   // ⚠️ AJOUT (14/10/2026, v0.4.10)
+// ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
+import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons texte de l'inventaire en BoutonEquerre. / EN: inventory text buttons as BoutonEquerre.
 import { estFaconnee } from "../lib/forge/faconnee";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 // FR : Parcourt l'inventaire + coffre reels du joueur, affiche en 4
@@ -61,6 +63,9 @@ import MenuDerouantIcone from "./MenuDerouantIcone";
 import BoutonTransfert from "./BoutonTransfert";   // ⚠️ AJOUT (12/10/2026, v0.4.2) : « Transférer vers »
 import { deplacerObjet, Lieu } from "../lib/bungie/deplacer";
 import { SessionExpiree } from "../lib/bungie/oauth";
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : bandeau d'échec en code FA-. / EN: FA- failure banner.
+import { interpreterErreur, messageDeCode, type ErreurInterpretee } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : catalogue FA-. / EN: FA- catalogue.
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : inventaire partagé quand un fournisseur est présent. / EN: shared inventory when a provider is present.
 import IconeElement from "./icones/IconeElement";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : filtre d'élément
 import { obtenirElementFiltre, obtenirIconeElementDoctrine, obtenirIconeCinetique, ELEMENTS_FILTRE, ElementFiltre } from "../lib/manifest/doctrine";
 import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";
@@ -458,15 +463,16 @@ function LigneObjet({
             diagnostic button). Its popup shows the full set bonuses. No
             more need to reserve empty space for alignment: both item
             types now have the same button. */}
-            <button
-              style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 , minHeight: "1.5rem"}}
+            <BoutonEquerre
+              taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - carte d'inventaire dense. / EN: dense inventory card. */
+              style={{ flexShrink: 0 }}
               onClick={() => setDetailsOuverts((v) => !v)}
             >
               Détails
-            </button>
-            <button style={{ fontSize: "0.75rem", padding: "0.1rem 0.4rem", flexShrink: 0 }} onClick={() => onAjouterObjet(piece)}>
+            </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). / EN: text button → BoutonEquerre (rule 2). */}
+            <BoutonEquerre taille="compacte" style={{ flexShrink: 0 }} onClick={() => onAjouterObjet(piece)}>
               + Ajouter
-            </button>
+            </BoutonEquerre>
             {onTransferer && <BoutonTransfert piece={piece} bloque={transfertBloque} onTransferer={onTransferer} />}   {/* ⚠️ AJOUT (12/10/2026, v0.4.2) */}
           </span>
         </div>
@@ -503,13 +509,16 @@ function trierEtGrouperAvecVides(pieces: GearPiece[]): Array<{ slot: SlotArme | 
 }
 
 export default function SelecteurInventaire({ membership, db, onAjouterObjet, onObjetsCharges, cible, onEffacerCible, onOuvrirForge, onLireLore }: Props) {
-  const [objets, setObjets] = useState<GearPiece[] | null>(null);
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, la liste/état/erreur viennent du partage et « Charger » appelle partage.charger(). / EN: when not null, list/state/error come from the share and "Load" calls partage.charger().
+  const [objetsLocaux, setObjets] = useState<GearPiece[] | null>(null);
+  const objets = partage ? partage.objets : objetsLocaux;
   // FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - « Aller à » : à chaque demande, on ouvre le bloc s'il est replié puis on l'amène à l'écran. Petit délai pour que la page ait fini de se réorganiser (sections ouvertes) avant le défilement. / EN: open the block and scroll to it.
   const refBloc = useRef<HTMLDetailsElement>(null);
   // FR : ⚠️ AJOUT (12/10/2026, v0.4.2) - « TRANSFÉRER VERS » : un seul transfert à la fois (`transfertEnCours` = identifiant d'instance de l'objet), et un bandeau qui dit ce qui s'est passé (la ligne change de liste quand l'objet bouge : elle ne peut pas porter le message). Après l'opération, la liste affichée est mise à jour
   // d'après le lieu RÉEL rendu par `deplacerObjet` (succès, ou échec à la seconde étape : l'objet est alors au Coffre) ; sans lieu rendu (échec à la première étape), rien ne change à l'écran. Un objet équipé n'est jamais déplacé (règle de l'utilisateur). / EN: ⚠️ ADDED - "Transfer to": one at a time, a result banner, list updated from the REAL final location.
   const [transfertEnCours, setTransfertEnCours] = useState<string | null>(null);
-  const [messageTransfert, setMessageTransfert] = useState<{ ok: boolean; texte: string } | null>(null);
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : le bandeau d'échec porte un code FA- (`defaut`) rendu par <MessageDefaut>. / EN: the failure banner carries an FA- code (`defaut`) rendered by <MessageDefaut>.
+  const [messageTransfert, setMessageTransfert] = useState<{ ok: boolean; texte: string; defaut?: ErreurInterpretee } | null>(null);
   async function transferer(piece: GearPiece, cible: Lieu): Promise<void> {
     if (!membership || !piece.itemInstanceId || transfertEnCours) return;
     const id = piece.itemInstanceId;
@@ -517,10 +526,15 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
     setMessageTransfert(null);
     try {
       const r = await deplacerObjet(membership, piece, cible);
-      if (r.lieuFinal) setObjets((prec) => (prec ? prec.map((o) => (o.itemInstanceId === id ? { ...o, origine: r.lieuFinal, equipe: false } : o)) : prec));
-      setMessageTransfert({ ok: r.ok, texte: r.ok ? `✅ « ${piece.nom} » — ${r.message}` : `⚠️ « ${piece.nom} » — ${r.message}` });
+      if (r.lieuFinal) {
+        if (partage) partage.marquerPerime();   // ⚠️ CHANGÉ (15/12/2026, lot B, B3.4) : transfert réussi → relecture partagée (à la place de la mise à jour locale). / EN: successful transfer → shared re-read (instead of the local update).
+        else setObjets((prec) => (prec ? prec.map((o) => (o.itemInstanceId === id ? { ...o, origine: r.lieuFinal, equipe: false } : o)) : prec));
+      }
+      setMessageTransfert({ ok: r.ok, texte: r.ok ? `✅ « ${piece.nom} » — ${r.message}` : `⚠️ « ${piece.nom} » — ${r.message}`, defaut: r.ok ? undefined : r.defaut });
     } catch (e) {
-      setMessageTransfert({ ok: false, texte: e instanceof SessionExpiree ? "⚠️ Votre session Bungie a expiré : reconnectez-vous, puis réessayez. Rien n'a été déplacé." : `⚠️ « ${piece.nom} » — erreur inattendue : ${(e as Error).message}` });
+      // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : session expirée → FA-CNX-01 ; autre erreur → catalogue FA- (contexte transfert). / EN: expired session → FA-CNX-01; other error → FA- catalogue (transfert context).
+      const d = e instanceof SessionExpiree ? { code: "FA-CNX-01" as const, detail: (e as Error).message } : interpreterErreur(e, "transfert");
+      setMessageTransfert({ ok: false, texte: `⚠️ « ${piece.nom} » — ${messageDeCode(d.code, d.valeurs)}`, defaut: d });
     } finally {
       setTransfertEnCours(null);
     }
@@ -549,8 +563,11 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
     armureSansDonneesStatsBrutes: number;
     armureAvecStatsBrutesTotal: number;
   } | null>(null);
-  const [enCours, setEnCours] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [enCoursLocal, setEnCours] = useState(false);
+  const [erreurLocal, setErreur] = useState<string | null>(null);
+  // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : en mode partagé, l'état et l'erreur viennent du fournisseur. / EN: in shared mode, state and error come from the provider.
+  const enCours = partage ? partage.etat === "en-cours" || partage.etat === "perime" : enCoursLocal;
+  const erreur = partage ? (partage.erreur ? (partage.erreur instanceof SessionExpiree ? "⚠️ Votre session Bungie a expiré : reconnectez-vous, puis réessayez." : String((partage.erreur as Error).message ?? partage.erreur)) : null) : erreurLocal;
 
   // FR : ⚠️ AJOUT (03/08/2026) - filtres + recherche limités au Coffre
   // (demande utilisateur : "800 objets dedans, c'est beaucoup"). La
@@ -598,6 +615,8 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
   const [filtreElementInv, setFiltreElementInv] = useState<"tous" | ElementFiltre>("tous");
 
   async function charger() {
+    // ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : avec fournisseur, le chargement passe par le partage (une seule lecture pour toutes les vues). / EN: with a provider, loading goes through the share (one read for all views).
+    if (partage) { await partage.charger(); return; }
     if (!membership || !db) return;
     setEnCours(true);
     setErreur(null);
@@ -821,7 +840,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
 
       {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - le <details>/cadre pilier-carte est remplacé par le composant BlocRepliable du pack v14 (encart à équerres, 4 états, un seul bloc actif ; design : ENCARTS-BLOCS.md fait foi) ; ouvert par défaut comme avant ; la REF d’ancre (défilement « Aller à ») est transmise au composant ; le SOUS-TITRE « personnages + coffre + courrier » passe DU sommaire au corps, EN PREMIÈRE LIGNE (le titre est rendu PAR le composant).
       EN: old <details> card replaced by the v14 pack BlocRepliable (anchor ref preserved); the sub-title moves to the top of the body. */}
-      <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "#b7b3a8" }}>
+      <p data-statut-bloc="" style={{ margin: "0 0 0.6rem", fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
         <span data-sous-titre-inventaire="" style={{ fontSize: "0.75rem", fontWeight: 400, color: "#9a968a" }}>personnages + coffre + courrier</span>
       </p>
 
@@ -850,10 +869,10 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
           {objets ? (
             <BoutonAction id="actions.actualisation-inventaire" libelle="Actualisation de l'inventaire : recharger mon inventaire" onClick={charger} disabled={enCours} hauteur="2.5rem" donnees={{ "actualiser-inventaire": true }} />
           ) : (
-            <button onClick={charger} disabled={enCours} style={{ minHeight: "1.5rem" }}>
+            <BoutonEquerre onClick={charger} disabled={enCours}>
               {enCours && <span className="indicateur-chargement" />}
               {enCours ? "Chargement..." : "Charger mon inventaire"}
-            </button>
+            </BoutonEquerre>
           )}
         </div>
       )}
@@ -862,15 +881,23 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
 
       {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.2) - résultat du dernier transfert (réussite ou échec), avec un bouton pour le fermer. / EN: ⚠️ ADDED - last transfer result banner. */}
       {messageTransfert && (
-        <p role="status" data-bandeau-transfert="" style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", padding: "0.4rem 0.6rem", border: `1px solid ${messageTransfert.ok ? "#4a9e5c" : "#c08040"}`, borderRadius: 6, color: "#e8e6df" }}>
+        messageTransfert.defaut && !messageTransfert.ok ? (
+          // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B7.3) : échec de transfert → <MessageDefaut> (catalogue FA-) + bouton fermer. / EN: transfer failure → <MessageDefaut> (FA- catalogue) + close button.
+          <div role="status" data-bandeau-transfert="" style={{ margin: "0 0 0.6rem" }}>
+            <MessageDefaut code={messageTransfert.defaut.code} detail={messageTransfert.defaut.detail} valeurs={messageTransfert.defaut.valeurs} />
+            <BoutonEquerre onClick={() => setMessageTransfert(null)} style={{ marginTop: "0.3rem" }}>✕ Fermer</BoutonEquerre>
+          </div>
+        ) : (
+        <p role="status" data-bandeau-transfert="" style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", padding: "0.4rem 0.6rem", border: `1px solid ${messageTransfert.ok ? "#4a9e5c" : "#c08040"}`, borderRadius: 6, color: "var(--fa-texte)" }}>
           {messageTransfert.texte}{" "}
-          <button onClick={() => setMessageTransfert(null)} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" }}>✕ Fermer</button>
+          <BoutonEquerre onClick={() => setMessageTransfert(null)} style={{ marginLeft: "0.3rem" }}>✕ Fermer</BoutonEquerre>
         </p>
+        )
       )}
 
       {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - bandeau « Aller à » : dit sur quoi l'inventaire est filtré, combien d'exemplaires (personnages + coffre) existent, et permet de retirer le filtre. Sans inventaire chargé, on explique quoi faire. / EN: "Go to" banner. */}
       {cible && (
-        <p role="status" data-bandeau-aller-a="" style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", padding: "0.4rem 0.6rem", border: "1px solid #d4af37", borderRadius: 6, color: "#e8e6df" }}>
+        <p role="status" data-bandeau-aller-a="" style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", padding: "0.4rem 0.6rem", border: "1px solid #d4af37", borderRadius: 6, color: "var(--fa-texte)" }}>
           🎯 Filtré sur <strong>{cible.nom}</strong> —{" "}
           {!objets
             ? "chargez d'abord votre inventaire pour voir vos exemplaires."
@@ -878,9 +905,9 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 const n = objets.filter((o) => o.itemHash === cible.hash).length;
                 return n === 0 ? "vous n'en possédez aucun exemplaire (personnages et coffre)." : `${n} exemplaire${n > 1 ? "s" : ""} (personnages et coffre).`;
               })()}{" "}
-          <button onClick={() => onEffacerCible?.()} style={{ fontSize: "0.75rem", marginLeft: "0.3rem" , minHeight: "1.5rem"}}>
+          <BoutonEquerre taille="compacte" onClick={() => onEffacerCible?.()} style={{ marginLeft: "0.3rem" }}>
             ✕ Retirer ce filtre
-          </button>
+          </BoutonEquerre>
         </p>
       )}
 
@@ -908,12 +935,12 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
               value={rechercheInventaire}
               onChange={(e) => setRechercheInventaire(e.target.value)}
               placeholder="Rechercher dans Mon Inventaire (nom, perk, effet...)"
-              style={{ flex: "1 1 170px", fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem" }}
+              style={{ flex: "1 1 170px", fontSize: "0.8rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem" }}
             />
             <select
               value={filtreRareteInv}
               onChange={(e) => setFiltreRareteInv(e.target.value)}
-              style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+              style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
             >
               <option value="toutes">Toutes raretés</option>
               {raretesDisponiblesInv.map((r) => (
@@ -952,7 +979,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   onChange={(e) => setFiltreEnsembleInv(e.target.value)}
                   aria-label="Filtrer par ensemble d'armure (Mon Inventaire)"
                   title="Toutes les armures d'un ensemble précis (Armor 3.0)"
-                  style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+                  style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
                 >
                   <option value="tous">Tous les ensembles</option>
                   {ensemblesDisponiblesInv.map((ens) => (
@@ -978,7 +1005,8 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             <MenuDerouantIcone valeur={filtreElementInv} onChanger={(v) => setFiltreElementInv(v as "tous" | ElementFiltre)} largeur="170px" options={optionsElement()} />
           </div>
           <span style={{ display: "inline-flex", gap: "0.4rem", marginBottom: "0.5rem", flexWrap: "wrap" }}>
-            <button
+            <BoutonEquerre
+              taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - rangée de filtres dense. / EN: dense filter row. */
               onClick={() => {
                 setRechercheInventaire("");
                 setFiltreRareteInv("toutes");
@@ -989,10 +1017,9 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 onEffacerCible?.();   // ⚠️ v0.4.0 : retire aussi le filtre « Aller à »
                 setDoublonsSeulementInv(false); setSouhaitsSeulementInv(false);
               }}
-              style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
             >
               ✕ Réinitialiser les filtres
-            </button>
+            </BoutonEquerre>
             {/* FR : ⚠️ AJOUT (04/08/2026) - bouton "doublons", demande de
             l'utilisateur : n'affiche que les objets présents en plusieurs
             exemplaires (même itemHash). Bouton à bascule, état visuel
@@ -1033,7 +1060,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             {(["chasseur", "titan", "arcaniste"] as const).map((classe) => {
               const { equipe, inventaire } = parPersonnage(classe);
               return (
-                <details key={classe} open={cible && (equipe.some((g) => g.items.length > 0) || inventaire.some((g) => g.items.length > 0)) ? true : undefined} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre les personnages qui possèdent l'objet */}
+                <details key={classe} open={cible && (equipe.some((g) => g.items.length > 0) || inventaire.some((g) => g.items.length > 0)) ? true : undefined} className="fa-encart fa-encart--compact" style={{ padding: "0.5rem" }}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre les personnages qui possèdent l'objet ; ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : section en encart à équerres compact (décision Ory) — border/borderRadius retirés du style inline. / EN: section as compact bracket card. */}
                   <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                       <IconeClasse classe={classe} taille={18} />
@@ -1064,7 +1091,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   )}
                   {inventaire.some((g) => g.items.length > 0) && (
                     <>
-                      <strong style={{ fontSize: "0.75rem", color: "#b7b3a8" }}>Inventaire</strong>
+                      <strong style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>Inventaire</strong>
                       {inventaire.map((g) => (
                         <div key={g.slot} style={{ marginBottom: "0.3rem" }}>
                           <div style={{ fontSize: "0.75rem", color: "#9a968a" }}>{LIBELLES_SLOT[g.slot]}</div>
@@ -1094,7 +1121,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
           déplace pas d'ici (il faut d'abord le récupérer en jeu). Le bouton de
           transfert est grisé avec l'explication (voir BoutonTransfert). */}
           {courrierBrut.length > 0 && (
-            <details open style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem", marginBottom: "0.75rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>
+            <details open className="fa-encart fa-encart--compact" style={{ padding: "0.5rem", marginBottom: "0.75rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : section Courrier en encart à équerres compact (décision Ory) — border/borderRadius retirés. / EN: Courrier section as compact bracket card. */}
               <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                   📨 Courrier ({courrierBrut.length} objet{courrierBrut.length > 1 ? "s" : ""})
@@ -1118,7 +1145,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             </details>
           )}
 
-          <details open={cible && coffre.some((g) => g.items.length > 0) ? true : undefined} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre le coffre s'il contient l'objet */}
+          <details open={cible && coffre.some((g) => g.items.length > 0) ? true : undefined} className="fa-encart fa-encart--compact" style={{ padding: "0.5rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>   {/* ⚠️ v0.4.0 : « Aller à » ouvre le coffre s'il contient l'objet ; ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : section Coffre en encart à équerres compact (décision Ory) — border/borderRadius retirés. / EN: vault section as compact bracket card. */}
             <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                 <IconeCoffre taille={16} />
@@ -1133,12 +1160,12 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                 placeholder="Rechercher dans le Coffre (nom, perk, effet...)"
                 value={rechercheCoffre}
                 onChange={(e) => setRechercheCoffre(e.target.value)}
-                style={{ flex: "1 1 170px", fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem" }}
+                style={{ flex: "1 1 170px", fontSize: "0.8rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem" }}
               />
               <select
                 value={filtreRarete}
                 onChange={(e) => setFiltreRarete(e.target.value)}
-                style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+                style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
               >
                 <option value="toutes">Toutes raretés</option>
                 {raretesDisponibles.map((r) => (
@@ -1180,7 +1207,7 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   onChange={(e) => setFiltreEnsemble(e.target.value)}
                   aria-label="Filtrer par ensemble d'armure (Coffre)"
                   title="Toutes les armures d'un ensemble précis (Armor 3.0)"
-                  style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "#e8e6df", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+                  style={{ minHeight: "1.5rem",   fontSize: "0.8rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
                 >
                   <option value="tous">Tous les ensembles</option>
                   {ensemblesDisponiblesCoffre.map((ens) => (
@@ -1214,7 +1241,8 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
             (demande de l'utilisateur), plus seulement quand un filtre
             est actif. */}
             <span style={{ display: "inline-flex", gap: "0.4rem", marginBottom: "0.5rem", flexWrap: "wrap" , minHeight: "1.5rem"}}>
-              <button
+              <BoutonEquerre
+                taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - rangée de filtres dense. / EN: dense filter row. */
                 onClick={() => {
                   setRechercheCoffre("");
                   setFiltreRarete("toutes");
@@ -1226,10 +1254,9 @@ export default function SelecteurInventaire({ membership, db, onAjouterObjet, on
                   onEffacerCible?.();   // ⚠️ v0.4.0 : retire aussi le filtre « Aller à »
                   setDoublonsSeulementCoffre(false); setSouhaitsSeulementCoffre(false);
                 }}
-                style={{ fontSize: "0.75rem" , minHeight: "1.5rem"}}
               >
                 ✕ Réinitialiser les filtres
-              </button>
+              </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - boutons texte → BoutonEquerre (règle 2). / EN: text buttons → BoutonEquerre (rule 2). */}
               <button
                 onClick={() => setDoublonsSeulementCoffre((v) => !v)}
                 style={{

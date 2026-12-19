@@ -34,7 +34,13 @@ const TITRE_PAR_PILIER: Partial<Record<PillarScore["pilier"], CategorieTitre>> =
   stats_2_0: "pilier-5",
 };
 
-export default function PilierCarte({ pilier, stats }: Props) {
+// FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.1) - le rendu du DÉTAIL d'un pilier (la liste
+// groupée « titre + sous-lignes ») est extrait dans `DetailPilier`, exporté : le panneau
+// Résultat (B8) réutilise le MÊME code pour sa vue « Effets du build » (pilier 4), aucun
+// rendu dupliqué. / EN: ⚠️ CHANGED - the pillar DETAIL rendering (grouped "heading +
+// sub-lines" list) is extracted into the exported `DetailPilier`: the Result panel (B8)
+// reuses the SAME code for its "Build effects" view (pillar 4), no duplicated rendering.
+export function DetailPilier({ pilier }: { pilier: PillarScore }) {
   // FR : ⚠️ AJOUT (04/08/2026) - regroupe les détails en "titre + sous-lignes"
   // pour un VRAI retrait visuel (sous-liste imbriquée), plutôt que de simples
   // espaces en début de texte qui ne décalaient presque rien. Une ligne de
@@ -64,7 +70,33 @@ export default function PilierCarte({ pilier, stats }: Props) {
   });
 
   return (
-    <div className="pilier-carte">
+    <ul>
+      {groupes.map((g, i) => (
+        <li key={i}>
+          {avecBadges(g.titre)}
+          {g.titreSimule && <BadgeSimule />}
+          {g.sousLignes.length > 0 && (
+            <ul style={{ marginTop: "0.15rem" }}>
+              {g.sousLignes.map((s, j) => (
+                <li key={j}>
+                  {avecBadges(s.texte)}
+                  {s.simule && <BadgeSimule />}
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function PilierCarte({ pilier, stats }: Props) {
+  return (
+    // FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.1) - `data-pilier` sur la carte : ancre du clic
+    // d'un pilier dans le panneau Résultat (défilement jusqu'ici). / EN: ⚠️ CHANGED - `data-pilier`
+    // on the card: anchor for a pillar click in the Result panel (scrolls here).
+    <div className="pilier-carte" data-pilier={pilier.pilier}>
       <h3>
         {/* FR : ⚠️ CHANGÉ (07/10/2026, v0.3.15) - titre illustré de la carte (1 à 5) ; repli sur le texte si un pilier n'a pas de titre illustré (futur pilier). / EN: ⚠️ CHANGED - illustrated card title; falls back to text for a pillar without one. */}
         {TITRE_PAR_PILIER[pilier.pilier] ? <TitreCategorie categorie={TITRE_PAR_PILIER[pilier.pilier]!} /> : <span>{LIBELLES[pilier.pilier]}</span>}
@@ -98,24 +130,10 @@ export default function PilierCarte({ pilier, stats }: Props) {
           <BadgeSimule title="Ce pilier reflète des ajustements de stats simulés (boutons −/+), pas votre équipement réel." />
         </span>
       )}
-      <ul>
-        {groupes.map((g, i) => (
-          <li key={i}>
-            {avecBadges(g.titre)}
-            {g.titreSimule && <BadgeSimule />}
-            {g.sousLignes.length > 0 && (
-              <ul style={{ marginTop: "0.15rem" }}>
-                {g.sousLignes.map((s, j) => (
-                  <li key={j}>
-                    {avecBadges(s.texte)}
-                    {s.simule && <BadgeSimule />}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
+      {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.1) - détail rendu par `DetailPilier` (même code
+      que la vue « Effets du build » du panneau Résultat). / EN: ⚠️ CHANGED - detail rendered by
+      `DetailPilier` (same code as the Result panel's "Build effects" view). */}
+      <DetailPilier pilier={pilier} />
     </div>
   );
 }

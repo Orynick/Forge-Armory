@@ -1,7 +1,8 @@
 // FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - page de test du VRAI composant `ResumeBuild` (Mon Build) avec un build où UNE arme possédée porte des perks SIMULÉS (copie produite par `appliquerSimulationPiece`, comme le fait la page principale), une autre arme possédée sans simulation, une arme NON possédée et une armure. Les clics sur « Forge » sont notés dans `window.__forge`. / EN: ⚠️ ADDED - test page of the real Mon Build component with one simulated owned weapon.
 import { createRoot } from "react-dom/client";
 import ResumeBuild from "../../src/components/ResumeBuild";
-import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";   // ⚠️ TODO §30 : ResumeBuild consomme `useBlocRepliable` — sans provider au-dessus, la page de test plante au rendu.
+import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
+import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1) : confirmation maison dans la page de test. / EN: in-app confirmation in the test page.   // ⚠️ TODO §30 : ResumeBuild consomme `useBlocRepliable` — sans provider au-dessus, la page de test plante au rendu.
 import { useMemo } from "react";
 import { appliquerSimulationPiece, appliquerSimulations } from "../../src/lib/forge/appliquerSimulation";
 import { useSimulations } from "../../src/lib/forge/storeSimulations";
@@ -39,10 +40,10 @@ function Hote() {
   );   // ⚠️ AJOUT (12/12/2026, A0bis) : onOuvrirOptimiseur câblé sur window.__optimiseur (optimiseur-ecran.py)
 }
 createRoot(document.getElementById("racine")!).render(
-  <BlocsRepliablesProvider><div className="app-shell">
+  <ConfirmationProvider><BlocsRepliablesProvider><div className="app-shell">
     {casqueChat ? <Hote /> : null}
     {casqueChat ? null : <ResumeBuild build={build} membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} personnages={[{ characterId: "p1", classe: "Titan", lumiere: 2000 }]} db={db}
       onOuvrirForge={(p) => (window as unknown as { __forge: GearPiece[] }).__forge.push(p)} onLireLore={/lore/.test(location.search) ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined} />}
-  </div></BlocsRepliablesProvider>
+  </div></BlocsRepliablesProvider></ConfirmationProvider>
 );
 (window as unknown as { __pret: boolean }).__pret = true;

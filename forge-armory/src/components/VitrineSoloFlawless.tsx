@@ -38,8 +38,8 @@ export default function VitrineSoloFlawless({ profil, db }: Props) {
 
       {profil != null && (
         <>
-          <p style={{ fontSize: "0.78rem", color: "#b7b3a8", margin: "0 0 0.6rem" }}>
-            <strong style={{ color: "#e8e6df" }}>
+          <p style={{ fontSize: "0.78rem", color: "var(--fa-texte-2)", margin: "0 0 0.6rem" }}>
+            <strong style={{ color: "var(--fa-texte)" }}>
               {accomplis.length}/{triomphes.length}
             </strong>{" "}
             donjon{accomplis.length > 1 ? "s" : ""} terminé{accomplis.length > 1 ? "s" : ""} en solo, sans
@@ -129,7 +129,7 @@ export default function VitrineSoloFlawless({ profil, db }: Props) {
                       <span
                         style={{
                           fontSize: "0.75rem",
-                          color: t.accompli ? "#e8e6df" : "#b7b3a8",
+                          color: t.accompli ? "var(--fa-texte)" : "var(--fa-texte-2)",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
                           textOverflow: "ellipsis",

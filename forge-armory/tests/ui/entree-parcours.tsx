@@ -1,16 +1,22 @@
 // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) - page COMMUNE des 5 parcours d'interface (spec §A12), paramétrée par l'adresse :
-//   ?parcours=connexion|enregistrer → l'appli complète (`DashboardPage` dans `BlocsRepliablesProvider`, comme App.tsx) avec les faux modules ; `?deconnecte=1` → session expirée simulée ;
-//   ?parcours=arme|perks|equiper → la Forge seule (`PageForge`) avec le faux Manifest sql.js (`creerFausseDb`) : filtres perks, colonnes de perks de la fenêtre Détails et bouton « Appliquer en jeu » y ont besoin (le DashboardPage de test n'a pas de Manifest sql.js).
+//   ?parcours=connexion|enregistrer|perks → l'appli complète (`DashboardPage` dans `BlocsRepliablesProvider`, comme App.tsx) avec les faux modules ; `?deconnecte=1` → session expirée simulée ;
+//   ?parcours=arme|equiper → la Forge seule (`PageForge`) avec le faux Manifest sql.js (`creerFausseDb`) : filtres perks, colonnes de perks de la fenêtre Détails et bouton « Appliquer en jeu » y ont besoin.
+//   ⚠️ CHANGÉ (17/12/2026, lot B, B12b) : `perks` rejoint l'appli complète (la pastille de simulation vit dans le panneau Résultat de Mon Build) ; un brouillon « Mon Build » portant l'arme w1 est semé pour ce parcours, sinon la simulation de la Forge n'activerait pas la pastille (perks simulés indexés par itemInstanceId). / EN: perks joins the full app; a draft carrying w1 is seeded so the Forge simulation really activates the pill.
 //   `window.__simulerPerk` : écrit la simulation d'une perk de « w1 » par le MÊME magasin que le clic dans Détails (`mettreAJourSimulations`) ; `window.__sims` : sonde du magasin (composant `SondeSims`).
 // EN: common page of the 5 interface parcours, parameterized by URL.
 import { createRoot } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";   // ⚠️ AJOUT (15/12/2026, ergonomie lot B, B6.1) : DashboardPage lit la vue dans le chemin (useLocation/useNavigate) — il faut un routeur autour, même en page de test. / EN: DashboardPage reads the view from the path (useLocation/useNavigate) — it needs a router around it, even in a test page.
+import "../../src/styles/charte.css";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97) : la page charge la charte (build.mjs l'embarque alors dans le HTML) — captures avec encarts à équerres. / EN: the page loads the charter (inlined by build.mjs).
 import DashboardPage from "../../src/pages/DashboardPage";
-import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : comme dans App.tsx — DashboardPage consomme lui-même useBlocRepliable, le provider doit l'englober.
+import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
+import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1) : les parcours passent par la confirmation maison (plus de window.confirm). / EN: parcours go through the in-app confirmation.   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : comme dans App.tsx — DashboardPage consomme lui-même useBlocRepliable, le provider doit l'englober.
 import PageForge from "../../src/components/PageForge";
 import SelecteurInventaire from "../../src/components/SelecteurInventaire";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : pour le parcours equiper — SelecteurInventaire passe db + membership à la fenêtre Détails (bouton « Appliquer en jeu » a besoin des deux) ; la Forge (InventaireArmes) ne forward pas membership.
 import { installerFauxBungie } from "./faux/bungie";
 import { mettreAJourSimulations, useSimulations } from "../../src/lib/forge/storeSimulations";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeRevisionAPaliers } from "../logique/fixtures/fauxManifest";
+import { demoBuild } from "../../src/data/demoBuild";   // ⚠️ AJOUT (17/12/2026, lot B, B12b) : brouillon semé pour `perks` (même construction que entree-panneau-resultat). / EN: draft seeded for perks.
+import { CLE_BROUILLON_MON_BUILD } from "../../src/lib/brouillonMonBuild";   // ⚠️ AJOUT (17/12/2026, lot B, B12b). / EN: added.
 import type { Simulations } from "../../src/lib/forge/simulation";
 
 const params = new URLSearchParams(location.search);
@@ -36,14 +42,14 @@ if (parcours === "equiper") {
   ajouterArmeRevisionAPaliers(defs);
   const { db } = creerFausseDb(defs);
   createRoot(document.getElementById("racine")!).render(
-    <BlocsRepliablesProvider>
+    <ConfirmationProvider><BlocsRepliablesProvider>
       <div className="app-shell">
         <SelecteurInventaire membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} db={db} />
         <SondeSims />
       </div>
-    </BlocsRepliablesProvider>
+    </BlocsRepliablesProvider></ConfirmationProvider>
   );
-} else if (parcours === "arme" || parcours === "perks") {
+} else if (parcours === "arme") {
   const defs = manifestArmesDeTest();
   ajouterArmeRevisionAPaliers(defs);
   const { db } = creerFausseDb(defs);
@@ -59,6 +65,14 @@ if (parcours === "equiper") {
   const defsC = manifestArmesDeTest();
   ajouterArmeRevisionAPaliers(defsC);
   (w as unknown as { __manifest?: unknown }).__manifest = { etat: { fr: "a-jour", en: "a-jour" }, appels: [], simulations: [], db: creerFausseDb(defsC).db };   // ⚠️ CHANGÉ (12/12/2026, lot A, revue #76) : "a-jour" = chargement auto depuis le cache au démarrage
-  createRoot(document.getElementById("racine")!).render(<BlocsRepliablesProvider><DashboardPage /></BlocsRepliablesProvider>);
+  // ⚠️ AJOUT (17/12/2026, lot B, B12b) : `?parcours=perks` — le brouillon « Mon Build » porte l'arme w1 (même construction que entree-panneau-resultat.tsx) : la simulation faite dans la Forge active ALORS la pastille du panneau Résultat (Mon Build). / EN: perks — the draft carries w1 so the Forge simulation activates the Result panel pill.
+  if (parcours === "perks") {
+    const b = structuredClone(demoBuild);
+    b.armes[0] = { ...b.armes[0], itemHash: 5010, itemInstanceId: "w1", slot: "energie", perkHashes: [6901, 6912, 6921, 6931], perksParColonne: [{ socketIndex: 1, hash: 6901 }, { socketIndex: 2, hash: 6912 }, { socketIndex: 3, hash: 6921 }, { socketIndex: 4, hash: 6931 }] };   // ⚠️ CHANGÉ (17/12/2026, lot B, B12b) : `perksParColonne` ajoutée — sans elle, `appliquerSimulationPiece` rend la pièce telle quelle et la pastille ne s'active pas. / EN: perksParColonne added — without it the piece is returned unchanged and the pill never activates.
+    localStorage.setItem(CLE_BROUILLON_MON_BUILD, JSON.stringify(b));
+  }
+  // ⚠️ CHANGÉ (15/12/2026, lot B, B1.3) : un seul ConfirmationProvider (le doublon venait d'une édition ; le provider interne suffisait). / EN: single ConfirmationProvider (the duplicate came from an edit; the inner one was enough).
+  // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : MemoryRouter autour de DashboardPage (comme BrowserRouter/HashRouter dans main.tsx). / EN: MemoryRouter around DashboardPage (like BrowserRouter/HashRouter in main.tsx).
+  createRoot(document.getElementById("racine")!).render(<MemoryRouter><ConfirmationProvider><BlocsRepliablesProvider><DashboardPage /><SondeSims /></BlocsRepliablesProvider></ConfirmationProvider></MemoryRouter>);   // ⚠️ CHANGÉ (17/12/2026, lot B, B12b) : `<SondeSims />` ajouté — la sonde `window.__sims` sert aussi à l'appli complète (parcours perks). / EN: SondeSims added — the __sims probe also serves the full app.
 }
 w.__pret = true;
