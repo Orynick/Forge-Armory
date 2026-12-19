@@ -8,6 +8,16 @@
 
 ---
 
+## Tour n° 3 — 2026-12-19 — C1-1, PR #121, commit relu `2c41afc` (correctif dans `0d67179`) — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.**
+
+- `programmerFermeture` annule le minuteur d'ouverture avant le test du mode ; tests « survol rapide » et « balayage » prouvés rouges sur `aab2d41`, verts après correctif.
+- CI verte sur `0d67179` et `2c41afc` (les deux contrôles) : `infobulle-perk` 60/60 en CI, porte 46/46 séries 1087/1087, parcours 5/5 43/43, logique 88/88 suites 1790/1790 — vérifié dans les journaux GitHub.
+- Reste pour la recette d'Ory : la bulle « attrapable » qui peut recouvrir les colonnes du dessous (décision du 19/12, §2.1 et §9).
+
+---
+
 ## Tour n° 2 — 2026-12-19 — C1-1, PR #121, commit relu `aab2d41` — Converge par Claude, codeur Vibe.
 
 **Verdict : non convergé.**

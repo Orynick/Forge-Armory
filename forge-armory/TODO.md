@@ -96,9 +96,13 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
    `documentation/specs/SPEC-ERGONOMIE-LOT-C-2026-12-19.md`) :
    - **C1 → 0.11.0** — spec détaillée **validée** le 19/12/2026
      (`SPEC-ERGONOMIE-LOT-C1-2026-12-19.md`) : C1-0 préparation (fait le 19/12),
-     **C1-1 infobulle (PR ouverte le 19/12, branche `draft-ergo-c1-1-infobulle` —
-     en relecture Converge puis recette, détail au DEVLOG)**, puis C1-2 Build Analyzer,
-     C1-3 Forge / artefact / Doctrine,
+     **C1-1 infobulle (convergée et fusionnée le 19/12, PR #121 — recette Ory
+     restante, détail au DEVLOG)**, **C1-2 Build Analyzer, scindé en deux PR
+     (décision Ory du 19/12, spec §9)** : **C1-2a « Souhaits »** (branche
+     `draft-ergo-c1-2a-souhaits`, PR vers `draft-ergonomie`) puis **C1-2b
+     « Mon Build + Mon Inventaire »** (branche `draft-ergo-c1-2b-build-inventaire`,
+     empilée sur C1-2a) — en relecture Converge puis recette, détail au DEVLOG,
+     puis C1-3 Forge / artefact / Doctrine,
      C1-4 finitions, C1-5 blocage au chargement (fiche
      `documentation/bugs/BUG-BLOCAGE-CHARGEMENT-2026-12-19.md`), livraison.
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,

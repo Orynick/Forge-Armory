@@ -1935,19 +1935,25 @@ const MOTS_PARTICULARITE_ORIGINE = [
 ];
 
 export interface IconesPerksArme {
-  /** FR : perks de colonnes (canon, chargeur, attributs...). / EN: column perks. */
+  /** FR : perks de colonnes (canon, chargeur, attributs...), URLs d'icônes. / EN: column perks, icon URLs. */
   colonnes: string[];
+  /**
+   * FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-2) - les MÊMES perks de colonnes avec leur hash, nom et description, dans le MÊME ordre et la MÊME longueur que `colonnes` (`perks[i].icone === colonnes[i]`) : de quoi ouvrir l'infobulle de perk sur chaque icône de Mon Build / Mon Inventaire (spec C1 §2.2 endroits 4 et 7, critère 12). `colonnes` reste inchangé (Article X : fiche du build et exports n'y touchent pas).
+   * EN: ⚠️ ADDED - the SAME column perks with hash, name and description, same order and length as `colonnes` (`perks[i].icone === colonnes[i]`): enough to open the perk tooltip on each Mon Build / Inventory icon (spec C1 §2.2 places 4 and 7, criterion 12). `colonnes` stays unchanged (Article X).
+   */
+  perks: { hash: number; nom: string; description: string; icone: string }[];
   /**
    * FR : ⚠️ ENRICHI (24/08/2026) - la particularité d'origine porte désormais
    * son NOM et son EFFET, pas seulement l'URL de son icône. L'infobulle
    * affichait « Particularité d'origine » en dur, ce qui n'apprenait rien :
    * l'intérêt est de savoir que « Héritage de Bray » régénère de l'énergie de
    * compétence, pas qu'il s'agit d'une particularité d'origine.
+   * ⚠️ ENRICHI (19/12/2026, lot C1, C1-2) - elle porte aussi son HASH (Clarity de l'infobulle, critère 12).
    * EN: ⚠️ ENRICHED - the origin trait now carries its NAME and EFFECT, not
    * just its icon URL. The tooltip showed a hardcoded generic label, which
-   * taught nothing.
+   * taught nothing. ⚠️ ENRICHED (C1-2) - it also carries its HASH (tooltip's Clarity, criterion 12).
    */
-  origine?: { icone: string; nom: string; description: string };
+  origine?: { hash: number; icone: string; nom: string; description: string };
 }
 
 // FR : ⚠️ AJOUT (24/08/2026, passe de debug) - cache manquant sur la fonction
@@ -1984,9 +1990,10 @@ function calculerIconesPerksArme(db: Database, perkHashes: number[], maximum: nu
   // particularité d'origine à part) est désormais fait par
   // `obtenirPerksArmeNommes`, partagée avec la fiche d'un build. Résultat
   // identique : mêmes filtres, même ordre, même limite.
-  // EN: ⚠️ CHANGED - sorting now done by the shared function; same result.
+  // ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - `perks` (hash, nom, description, icone) est renvoyé en PLUS, aligné sur `colonnes` ; `colonnes` (URLs) est strictement inchangé. Le cache `CACHE_PERKS_ARME` met en cache CE résultat : la nouvelle forme y est donc stockée sans autre changement.
+  // EN: ⚠️ CHANGED - sorting now done by the shared function; same result. ⚠️ CHANGED (C1-2) - `perks` (hash, name, description, icon) is returned IN ADDITION, aligned with `colonnes`; `colonnes` (URLs) strictly unchanged. The cache stores THIS result, so the new shape is cached with no other change.
   const { colonnes, origine } = obtenirPerksArmeNommes(db, perkHashes, maximum);
-  return { colonnes: colonnes.map((c) => c.icone), origine };
+  return { colonnes: colonnes.map((c) => c.icone), perks: colonnes, origine };
 }
 
 /**
@@ -1997,12 +2004,14 @@ function calculerIconesPerksArme(db: Database, perkHashes: number[], maximum: nu
  * EN: ⚠️ ADDED - a weapon's perks (or armor's mods) WITH names, for the
  * build sheet. Single source of the sorting: the icon function uses it too.
  */
+// FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - enrichissement ADDITIF : chaque colonne porte aussi son `hash` et sa `description` (l'infobulle de perk de Mon Build / Mon Inventaire en a besoin, endroits 4 et 7), et l'origine son `hash`. Aucun appelant existant ne change de résultat : `nom` et `icone` sont conservés tels quels, et la fonction n'a aucun appelant hors de ce module (grep vérifié) — la fiche du build et les exports ne lisent pas ces champs (Article X).
+// EN: ⚠️ CHANGED - ADDITIVE enrichment: each column also carries its `hash` and `description` (the Mon Build / Inventory perk tooltip needs them, places 4 and 7), and the origin its `hash`. No existing caller changes result: `nom` and `icone` are kept as-is, and the function has no caller outside this module (grep-checked) — build sheet and exports don't read these fields (Article X).
 export function obtenirPerksArmeNommes(
   db: Database,
   perkHashes: number[],
   maximum: number
-): { colonnes: { nom: string; icone: string }[]; origine?: { icone: string; nom: string; description: string } } {
-  const colonnes: { nom: string; icone: string }[] = [];
+): { colonnes: { hash: number; nom: string; description: string; icone: string }[]; origine?: { hash: number; icone: string; nom: string; description: string } } {
+  const colonnes: { hash: number; nom: string; description: string; icone: string }[] = [];
   let origine: IconesPerksArme["origine"];
 
   for (const hash of perkHashes) {
@@ -2027,6 +2036,7 @@ export function obtenirPerksArmeNommes(
     if (MOTS_PARTICULARITE_ORIGINE.some((m) => type.includes(m) || desc.includes(m))) {
       if (!origine) {
         origine = {
+          hash,
           icone: url,
           nom: def.displayProperties.name ?? "Particularité d'origine",
           description: def.displayProperties.description ?? "",
@@ -2035,7 +2045,7 @@ export function obtenirPerksArmeNommes(
       continue;
     }
 
-    if (colonnes.length < maximum) colonnes.push({ nom: def.displayProperties.name ?? "", icone: url });
+    if (colonnes.length < maximum) colonnes.push({ hash, nom: def.displayProperties.name ?? "", description: def.displayProperties.description ?? "", icone: url });
   }
   return { colonnes, origine };
 }

@@ -30,6 +30,8 @@ icone-faconnee
 identite-visuels
 # ⚠️ AJOUT (19/12/2026, lot C1, C1-1) : infobulle de perk (composant InfobullePerk) dans les fenêtres Détails et Collection — survol/clavier/tactile, Échap, une seule bulle, retrait des title et de la section Clarity. / EN: perk tooltip in Details and Collection windows.
 infobulle-perk
+# ⚠️ AJOUT (19/12/2026, lot C1, C1-2) : infobulle de perk dans Build Analyzer — endroits 3 à 7 (Souhaits, Mon Build icônes/origine/vignette, Mon Inventaire), mentions, retrait des title, résumé de pièce au même texte. / EN: perk tooltip in Build Analyzer — places 3 to 7.
+infobulle-build-analyzer
 inventaire
 lien-score-affichage
 # ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) : onglet Load-outs — boutons charte (compacte) alignés, ◀ ▶ natifs (règle 3). / EN: Load-outs tab — charter buttons, native arrows.
