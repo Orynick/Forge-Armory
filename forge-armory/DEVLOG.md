@@ -1,5 +1,32 @@
 # DEVLOG — Forge Armory
 
+## 19/12/2026 — LIVRAISON : ergonomie lot B → version 0.10.0 (PR finale `draft-ergonomie` → `main`)
+
+**Décision d'Ory (19/12/2026)** : la recette du lot B est terminée sur la préversion (« Les 2 points de la PR117 sont validés ») ; Claude prépare la livraison (« Go pour 1 »), Ory fusionne. **Pourquoi une version mineure** (prévu par la spec, version visée 0.10.0) : changements visibles sur tout le site et le `.exe` — charte à équerres partout, actions en jeu dorées, données du jeu chargées seules, barre « Prêt », espace Compte, une adresse par vue, codes de défaut FA-…, panneau Résultat.
+
+**Contenu du lot B** (spec `SPEC-ERGONOMIE-LOT-B-2026-12-15.md`, détail dans les entrées ci-dessous) : visuels v26 (PR #89) ; B0 composants de la charte (#90) ; B1 actions en jeu dorées, plus aucune boîte du navigateur (#91) ; B2 données du jeu chargées seules, en français (#92) ; B3 inventaire partagé lu une fois (#93) ; B4 barre « Prêt » (#94) ; B5 espace Compte (#95) ; B6 une adresse par vue, brouillon de Mon Build, retour après connexion (#96) ; B7 codes FA-… (#97) ; B8 panneau Résultat (#98) ; B9 pas de défilement horizontal, tiroir (#99) ; B10 Legendarium (#100) ; B11 la charte partout, 5 zones (#101, #102, #103, #105, #106 ; #104, revert de #103, fermée sans fusion) ; B12 textes « données du jeu » et parcours (#107, #108, #109) ; préversion Netlify (#110).
+
+**Recette (17–19/12/2026)** sur la préversion `draft-ergonomie--forge-armory.netlify.app`, par Ory et par Claude (Claude in Chrome, compte d'Ory ; aucune écriture chez Bungie : chaque fenêtre dorée ouverte puis « Annuler »). Finitions issues de la recette, toutes fusionnées dans `draft-ergonomie` :
+- **#113** (décisions d'Ory du 18/12) : équerres adoucies avec un trait en haut et en bas ; taille compacte pour tous les boutons à équerres (sauf les cartes de classe) ; choix actif en cyan ; icône des perks d'artefact au-dessus du nom ; seuil du panneau Résultat **1 100 → 1 000 px** (pour qu'il soit à droite à la largeur habituelle d'Ory, ~1 050 px à 125 %) ; « Réinitialiser Mon Build » / « Optimiser le build » sans icône ; palette des load-outs en cyan ; FA-RES-01 aussi pour le compte quand le réseau est coupé ; bouton d'action des messages dans la barre « Prêt ».
+- **#114** : « Réessayer » branché sur la ligne Inventaire de la barre « Prêt ».
+- **#115** : Mon Build, les icônes de perks d'une arme ne passent plus sous « Détails » / « Équiper » (colonne des boutons 140 → 112 px, retour à la ligne de secours).
+- **#116** (décision d'Ory « Option A ») : Mon Build, stats d'une armure sous la ligne de la pièce, en 2 lignes de 3.
+- **#117** : plus de cadre rectangulaire du navigateur autour des cartes à équerres (`border: 0`) ; « Détail » → « Détails » (barre « Prêt » et barre du score).
+
+**Décisions de recette** : rendu des équerres maintenu tel quel « pour le moment » (Ory, 19/12) ; « Détails » au pluriel sur les deux boutons qui déplient (« Détail technique » des messages reste au singulier) ; images manquantes et code 401 après une longue pause = expiration de l'accès Netlify de la préversion, pas un défaut de l'appli ; « Pas de connexion Internet » affiché quand c'est Bungie qui ne répond pas (vu le 18/12, Bungie lent) : comportement attendu du navigateur, texte à revoir au lot C.
+
+**Notés pour la suite** (TODO §0) : fusion de la PR #77 « Méthode » dans `main` juste après cette livraison, avant la spec du lot C (décision d'Ory du 19/12) ; relecture de la PR #111 ; lot C enrichi (navigation de la Forge — décision d'Ory du 18/12 —, texte FA-RES-01 quand Bungie ne répond pas, blocage d'environ 20 s au chargement — déjà présent en 0.9.0 —, case « Seulement les armes façonnées », menus déroulants, titre « Recherche dans le Manifest », poignée « LOAD-OUTS » qui empiète sur le panneau vers 1 050 px) ; chantier smartphone (barre du score sous Firefox Android, Optimiseur et Legendarium à 380 px).
+
+**Cette livraison** (branche `draft-ergo-livraison-0-10-0`, aucun fichier de `src/`) : fusion de `main` (PR #112, TODO du 17/12, sans conflit) ; `package.json` et `package-lock.json` `0.10.0-provisoire` → **`0.10.0`** ; bloc `[context.draft-ergonomie]` **retiré de `netlify.toml`** (GUIDE-MISE-EN-LIGNE §3.5, étape 2 ; le fichier redevient identique à celui de `main`) ; TODO (§0 réécrit, version courante 0.10.0) ; INDEX (spec du lot B **livrée**).
+
+**Vérifications** : CI de `draft-ergonomie` au commit `7dc1ada` (fusion de la PR #117, run 50461109297) : `tsc -b` 0 erreur, `npm run build` OK, batterie `tests/logique` **86/86 suites, 1760/1760 contrôles** ; tests d'interface de `PORTE-RELEASE.txt` (45 scripts) et 5 parcours : voir la CI de la PR de livraison.
+
+**Validation utilisateur** : A-TESTER 0.10.0 — **toutes les cases hors `.exe` cochées** (82 cases dont 74 cochées le 19/12 — 27 vérifiées par Claude les 18–19/12, les autres par Ory —, puis les 2 points de la PR #117 validés par Ory le 19/12 ; la case de la poignée « LOAD-OUTS » est passée au lot C). Restent les **4 cases `.exe`** du 0.10.0 et les **3 cases `.exe`** du 0.9.0. Cases du 0.9.0 validées pendant cette recette : « Revenir au réel » (A6) et les 5 correctifs A13.
+
+**Après la fusion dans `main`** (Ory) : tag `v0.10.0` posé depuis `main` (GUIDE-MISE-EN-LIGNE §7, jamais sur une version provisoire) ; vérifier que le site public affiche `v0.10.0` ; Netlify : retirer `draft-ergonomie` des branch deploys et ses valeurs « Branch » (§3.5, accord d'Ory requis) ; cases `.exe` sur le logiciel fabriqué par le tag.
+
+---
+
 ## 19/12/2026 — ERGONOMIE LOT B, FINITIONS b5 (deux corrections relevées par Ory en recette) — branche `draft-ergo-finitions-b5` vers `draft-ergonomie`
 
 **Point 1 — cadre rectangulaire autour des cartes à équerres (défaut)** : les ~70 `button.carte-classe.fa-encart.fa-carte` de « Doctrine et Élément » avaient, en plus des équerres, la bordure par défaut du navigateur (`2px outset rgb(255,255,255)`) car `.fa-encart.fa-carte` ne remettait pas la bordure à zéro. → `border: 0; font-family: inherit;` ajouté à la règle `.fa-encart.fa-carte` (charte.css), commentaire ⚠️ CHANGÉ (19/12/2026, lot B, finitions b5, recette d'Ory) FR/EN. Rien d'autre dans la charte. Tests : `charte.test.tsx` +1 contrôle (la règle contient `border: 0` + `font-family: inherit`) ; `panneau-resultat.py` +3 contrôles (chaque `.fa-carte` visible : border 0px des 4 côtés ET background-image non vide — équerres toujours là). Vérifié en style calculé : avant `2px outset rgb(255,255,255)`, après `0px none`.
