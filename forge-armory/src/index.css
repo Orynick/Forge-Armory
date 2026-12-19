@@ -385,3 +385,87 @@ summary > span {
   flex-wrap: wrap;
   min-width: 0;
 }
+
+/* FR : ⚠️ AJOUT (19/12/2026, ergonomie lot C1, sous-lot C1-1) - INFOBULLE DE PERK (`InfobullePerk`, spec C1 §2.1, maquette validée « option 1 ») :
+   le cadre est un encart à équerres (`fa-encart` de la charte) dont le DERNIER layer de fond est remplacé par le fond #0d121b de la spec
+   (les 8 équerres + le filet du bas sont repris tels quels de `charte.css`, avec des bras plus courts pour une bulle compacte) ;
+   specificity `.fa-encart.fa-infobulle` pour gagner contre `.fa-encart` quel que soit l'ordre des feuilles.
+   La bulle est posée en portail dans `document.body`, au-dessus des fenêtres (z-index 1200 > Modale 1100), largeur min(360px, 100vw − 16px),
+   ombre portée ; texte 0,8 rem (≥ 12 px), étiquettes 0,75 rem en capitales var(--fa-texte-2), séparateur fin avant le bloc Clarity.
+   EN: ⚠️ ADDED - PERK TOOLTIP: bracket frame (charter `fa-encart`) whose last background layer is replaced with the spec's #0d121b background
+   (the 8 brackets + bottom rule are copied as-is from `charte.css`, shorter arms for a compact bubble); `.fa-encart.fa-infobulle` specificity
+   wins over `.fa-encart` regardless of stylesheet order. Portal in `document.body`, above windows (z-index 1200 > Modale 1100),
+   width min(360px, 100vw − 16px), drop shadow; text 0.8rem (≥ 12px), labels 0.75rem uppercase var(--fa-texte-2), thin separator before Clarity. */
+.fa-infobulle-declencheur {
+  position: relative;
+  display: inline-flex;
+}
+.fa-encart.fa-infobulle {
+  --fa-bras: 18px;
+  --fa-trait: 2px;
+  position: fixed;
+  z-index: 1200;
+  box-sizing: border-box;
+  width: min(360px, 100vw - 16px);
+  padding: 0.75rem 0.875rem 0.875rem;
+  font-size: 0.8rem;
+  color: var(--fa-texte);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  background:
+    linear-gradient(90deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(270deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(270deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(232 235 239 / 0), rgb(232 235 239 / .55) 20%, rgb(232 235 239 / .55) 80%, rgb(232 235 239 / 0)) bottom center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
+    #0d121b;
+}
+.fa-infobulle__titre { margin: 0 0 0.4rem; font-size: 0.8rem; line-height: 1.45; }
+.fa-infobulle__mention { color: #8ff3ff; font-size: 0.75rem; font-weight: 400; }
+.fa-infobulle__etiquette {
+  margin: 0.5rem 0 0.15rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fa-texte-2);
+}
+.fa-infobulle__texte { margin: 0.15rem 0; font-size: 0.8rem; line-height: 1.45; }
+.fa-infobulle__probable { margin: 0.15rem 0; font-size: 0.75rem; color: var(--fa-texte-2); line-height: 1.45; }
+.fa-infobulle__separateur { border: none; border-top: 1px solid #2a2e38; margin: 0.5rem 0 0.25rem; }
+.fa-infobulle__credit { margin: 0.4rem 0 0; font-size: 0.75rem; color: var(--fa-texte-2); line-height: 1.45; }
+.fa-infobulle a { color: #7aa2f7; }
+
+/* FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-1) - le petit « i » tactile de l'infobulle : 24 × 24 px dans le coin bas-droit du perk,
+   visible SEULEMENT sur écran tactile (`@media (hover: none)` — décision d'Ory du 19/12/2026, Clarify n° 3) ; à la souris, le survol suffit et aucun « i » ne s'affiche.
+   EN: ⚠️ ADDED - the tooltip's touch "i": 24 × 24 px at the perk's bottom-right corner, visible ONLY on touch screens (`@media (hover: none)`); with a mouse, hover suffices and no "i" shows. */
+.fa-infobulle-i {
+  display: none;
+}
+@media (hover: none) {
+  .fa-infobulle-i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    right: -0.35rem;
+    bottom: -0.35rem;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--fa-texte-2);
+    background: #0d121b;
+    color: #8ff3ff;
+    font-size: 0.75rem;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+  }
+}

@@ -17,8 +17,7 @@ import IconeSlotArmure from "./icones/IconeSlotArmure";
 import ColonnesPerks, { ColonneAffichee } from "./ColonnesPerks";
 import SimulationModsArmure from "./SimulationModsArmure";
 import StatsArme from "./StatsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : bloc « Statistiques » des vraies stats du jeu (composant 304), branche arme
-import { SectionClarity, type PerkAffichee } from "./DescriptionClarity";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : encarts « Community Research — Clarity » des perks de l'arme
-import { texteClarityPourHash } from "../lib/clarity/clarity";   // ⚠️ AJOUT (lot 4) : description Clarity dans l'infobulle des puces
+import { LigneCreditClarity, type PerkAffichee } from "./DescriptionClarity";   // ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) : la section « Community Research — Clarity » est retirée (spec §2.3), remplacée par la ligne de crédit ; les chiffres Clarity sont dans l'infobulle de chaque perk
 import { surlignerVerbesConnus } from "./RenduTextePerk";
 import { obtenirBonusSet, obtenirOptionsToutesColonnes, obtenirSource, obtenirIconesPerksArme } from "../lib/manifest/doctrine";
 import { ajouterSouhait, listerSouhaits, memesPerks, perksEquipéesParColonne, type CategorieArme } from "../lib/souhaits/stockage";   // FR : AJOUT (02/12/2026, TODO §29, lot 3 partie 2, spec VALIDÉE) - bouton Souhaits.
@@ -88,7 +87,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
   }, [db, ouverte, voirInutiles, faconnee, estArme]);
   const armeAmelioree = armeEstAmelioree(colonnesAffichees.filter((c) => !c.col.masquee).map((c) => c.items));
   const simulesArme = instance ? simulations.armes[instance] : undefined;
-  // FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) - les perks affichées (base + version améliorée, dédoublonnées par hash) pour la section « Community Research — Clarity ».
+  // FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) - les perks affichées (base + version améliorée, dédoublonnées par hash) ; ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) : elles servent à la LIGNE DE CRÉDIT Clarity (condition : Clarity connaît au moins un perk de l'arme), plus à une section.
   const perksPourClarity = useMemo<PerkAffichee[]>(() => {
     const vus = new Set<number>();
     const liste: PerkAffichee[] = [];
@@ -264,9 +263,10 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
               </div>
             )}
             {colonnesAffichees.length === 0 && <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
-            <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} onApercu={apercuDelta} perksSurlignees={perksSurlignees} texteClarity={texteClarityPourHash} />
-            {/* ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : sous les colonnes, un encart repliable « Community Research — Clarity » par perk connue (crédit + liens visibles dans chaque encart). */}
-            <SectionClarity perks={perksPourClarity} />
+            {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) - plus de prop `texteClarity` (le `title` des puces est remplacé par l'infobulle de perk, spec §2.2 endroit 1). / EN: ⚠️ CHANGED - no more `texteClarity` prop (chips' `title` replaced by the perk tooltip). */}
+            <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} onApercu={apercuDelta} perksSurlignees={perksSurlignees} />
+            {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1, spec §2.3) - la section « Community Research — Clarity » est RETIRÉE ; à sa place, la ligne de crédit (seulement si Clarity connaît au moins un perk de l'arme). / EN: ⚠️ CHANGED - the "Community Research — Clarity" section is REMOVED; in its place, the credit line (only when Clarity knows at least one perk of the weapon). */}
+            <LigneCreditClarity perks={perksPourClarity} />
           </>
         ) : (
           <>

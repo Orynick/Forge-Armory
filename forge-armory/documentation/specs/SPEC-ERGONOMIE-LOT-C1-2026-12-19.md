@@ -45,6 +45,7 @@
 - **Plus d'infobulle du navigateur** (`title`) sur un élément qui a la bulle (pas de double bulle). **Exception — élément désactivé** (perk d'artefact bloqué, mod qui ne tient pas dans l'énergie) : il **garde son `title` actuel** (raison + effet) et n'a pas de bulle — décision d'Ory du 19/12, groupe 2 « inchangé ».
 
 > Décision d'Ory du 19/12/2026 (Clarify n° 3) : le « i » n'apparaît que sur les écrans tactiles (`@media (hover: none)`) ; à la souris, le survol suffit.
+> Décision d'Ory du 19/12/2026 (relecture de la PR #121) : la bulle reste « attrapable » à la souris — on peut passer la souris dessus sans qu'elle disparaisse et y cliquer les liens Clarity (accessibilité d'abord). Contrepartie acceptée : ouverte, elle peut recouvrir les perks situés dessous ; pour les atteindre, on sort la souris de la bulle (elle se ferme 150 ms après), par exemple par le côté.
 > Choix de Claude : « seulement ce qui change » est calculé phrase par phrase (comparaison exacte des phrases, sans interprétation) — c'est le seul calcul fiable sans inventer de texte.
 
 ### 2.2 Où l'infobulle remplace l'infobulle du navigateur (groupe 1 de l'inventaire, 12 endroits)
@@ -258,7 +259,7 @@ Résultat de `templates/CHECKLIST-spec.md`, passé par Claude le 19/12/2026 apr�
 ## 9. Risques et points d'attention
 
 - **Bulle par-dessus les fenêtres et Échap** : la fenêtre Détails ferme sur Échap (A8) ; l'ordre « bulle d'abord, fenêtre ensuite » doit être testé (critère 3).
-- **Survol des puces sélectionnables** : la bulle ne doit pas gêner le clic de simulation (elle s'ouvre sous la puce, pas dessus).
+- **Survol des puces sélectionnables** : la bulle s'ouvre sous la puce, pas dessus ; ouverte, elle peut recouvrir les puces des colonnes du dessous — contrepartie acceptée par Ory le 19/12/2026 (bulle « attrapable », §2.1). À regarder en recette.
 - **Tab plus long** : les icônes de Mon Build, Mon Inventaire et Souhaits deviennent atteignables au clavier ; c'est voulu (accessibilité), mais à regarder en recette.
 - **Taille des PR** : C1-2 touche trois gros fichiers ; si la PR dépasse ≈ 400 lignes de diff, la scinder (Souhaits / Mon Build + Mon Inventaire).
 - **Anglais à la demande** : la première recherche fige la page quelques secondes (ouverture de l'anglais) ; c'est le prix accepté de la piste A, jusqu'au chantier « performance ».

@@ -1,0 +1,70 @@
+# CONVERGENCE — ergonomie lot C1
+
+**Étape :** Converge (bilan après codage) — voir [`../methode/README.md`](../methode/README.md) §2, étape 10.
+**Fichier :** `documentation/specs/CONVERGENCE-ERGONOMIE-LOT-C1.md` — un seul fichier pour tout le chantier C1, **un tour par passage, le plus récent en haut**.
+**Chantier :** ergonomie lot C1 (spec `SPEC-ERGONOMIE-LOT-C1-2026-12-19.md`, validée par Ory le 19/12/2026) — branche d'intégration `draft-ergonomie`, une PR par sous-lot.
+
+> But : comparer ce qui a **réellement** été codé à ce que la spec, les tâches et la Constitution demandent — en lisant le code de la branche, jamais le seul résumé du codeur. Tout ce qui manque devient une tâche ajoutée au fichier TÂCHES. On recommence **coder → converger** jusqu'au verdict **« Convergé »**. Ory ne teste le draft qu'après ce verdict.
+
+---
+
+## Tour n° 2 — 2026-12-19 — C1-1, PR #121, commit relu `aab2d41` — Converge par Claude, codeur Vibe.
+
+**Verdict : non convergé.**
+
+- Bloquant : `programmerFermeture` teste le mode avant d'annuler le minuteur d'ouverture → un survol de moins de 300 ms ouvre quand même la bulle après le départ de la souris, et elle reste ouverte (régression du tour n° 1).
+- Demandé : annuler le minuteur d'ouverture avant le test du mode ; tests « départ à 100 ms » et « balayage de 3 puces », constatés rouges avant le correctif.
+- Conforme : CI verte sur `aab2d41` (infobulle-perk 58/58, porte 46/46 séries 1085/1085, parcours 5/5 43/43, logique 88/88 suites 1790/1790) ; mode d'ouverture souris / clavier / doigt ; bulle fermée après clic sur un lien Clarity ; critère 4 sans puce recouverte ; `texteClarityPourHash` supprimé ; spec §2.1 et §9 mot pour mot.
+
+### Réponse du codeur (Vibe) — corrections apportées sur la même branche `draft-ergo-c1-1-infobulle`
+
+**Bug confirmé dans le code puis prouvé par le test AVANT correction.** Dans `programmerFermeture`, le test `if (refMode.current !== "souris") return;` précédait l'annulation de `minuteurOuverture`. Or `refMode` n'est posé que dans `ouvrirMaintenant` (à l'ouverture réelle) : tant que la bulle n'est pas ouverte (survol < 300 ms), `refMode.current` vaut `null` → sortie précoce **sans annuler le minuteur d'ouverture** → la bulle s'ouvre 300 ms après l'entrée alors que la souris a déjà quitté le perk, et aucun `mouseleave` ne viendra la refermer : elle reste coincée ouverte. Exactement ce que le délai de 300 ms devait empêcher (spec §2.1 : « pas de clignotement en traversant une rangée »). Régression introduite par le tour n° 1 (avant, l'annulation venait en premier).
+
+**Preuve par le test avant correctif** : les deux contrôles demandés ont été ajoutés à `tests/ui/infobulle-perk.py` (partie A) et **exécutés sur `aab2d41` non corrigé** → **rouges tous les deux** (58/60) : « survol rapide » (souris partie après 100 ms vers un point neutre, 500 ms d'attente → 1 bulle ouverte au lieu de 0) et « balayage » (3 puces voisines de la même rangée 6901 → 6903 → 6905 traversées en 80 ms chacune, fin sur un point neutre → 1 bulle ouverte). Les 58 contrôles précédents restaient verts. Récupération par Échap après chaque contrôle pour que la suite tourne.
+
+**Correctif** (dans `programmerFermeture`, `src/components/InfobullePerk.tsx`) : annuler **d'abord** le minuteur d'ouverture (sauf écran tactile), **puis** seulement tester le mode (`if (refMode.current !== "souris") return;`) avant de programmer la fermeture 150 ms. Rien d'autre ne change — commentaire bilingue ⚠️ CHANGÉ daté et signé.
+
+**Vérifications locales après correctif :** `npx tsc -b` **0 erreur** ; `npm run test:logique` **88/88 suites, 1790/1790 contrôles** ; `npm run build` **OK** ; `tests/ui/infobulle-perk.py` **60/60** (58 + 2 nouveaux, les deux anciennement rouges désormais verts) ; tests liés verts (`dialogue-clavier` 14/14, `fenetre-details` 28/28, `forge` 63/63). Diff de ce tour limité à `InfobullePerk.tsx`, `tests/ui/infobulle-perk.py`, `CONVERGENCE-ERGONOMIE-LOT-C1.md`, `TACHES-ERGONOMIE-LOT-C1-1-2026-12-19.md` (T19, T20) et `DEVLOG.md`.
+
+**CI GitHub verte sur le push de ce tour (runs `50536427090` pull_request et `50536421385` push, commit `0d67179`), les deux contrôles** : « tsc + build + batterie logique » pass (88/88 suites, 1790/1790 contrôles) et « Tests d'interface » pass — **`interface · infobulle-perk` 60/60 en CI** (journal lu), porte **46/46 séries, 1087/1087 contrôles**, 5 parcours **5/5 séries, 43/43 contrôles**. Compteur CI reporté dans la PR #121 et le DEVLOG.
+
+**Tâches ajoutées :** T19 (correctif `programmerFermeture`) et T20 (tests « survol rapide » et « balayage » prouvés rouges avant correctif) dans `TACHES-ERGONOMIE-LOT-C1-1-2026-12-19.md`, section « Ajoutées par Converge », cochées.
+
+**Verdict du tour n° 3 :** appartient à Claude (relecture du code réel de ce commit).
+
+---
+
+## Tour n° 1 — 2026-12-19 — C1-1, PR #121, commit relu `0dac872` — Converge par Claude (relecture du code réel), codeur Vibe.
+
+**Verdict : non convergé.**
+
+- Bloquant : CI rouge — `interface · infobulle-perk` arrêté en partie A (hover intercepté par une bulle ouverte avec bloc Clarity) ; parties B à F jamais exécutées en CI.
+- Comportement : la bulle « attrapable » recouvre les perks du dessous — décision d'Ory du 19/12/2026 : garder ce comportement (accessibilité), spec §2.1 et §9 complétées.
+- Demandé : diagnostic de l'étape en échec ; mode d'ouverture mémorisé (souris / clavier / doigt) ; critère 4 testé sans viser une puce recouverte ; contrôle « bulle fermée après clic sur un lien Clarity » ; suppression de `texteClarityPourHash`.
+- Conforme : contenu et ordre de la bulle, `ceQuiChangeAmelioree` (14/14), Échap avant `useDialogueClavier`, légende et ligne de crédit mot pour mot, `SectionClarity` retirée, `clarity.test.tsx` 34/34, `tsc` 0, logique 88/88 suites 1790/1790.
+
+### Réponse du codeur (Vibe) — corrections apportées sur la même branche `draft-ergo-c1-1-infobulle`
+
+**Diagnostic (cause prouvée, reproduite localement avant correction).** Le mechanism du crash CI : après un clic sur un lien Clarity dans la bulle, le lien garde le focus **dans** la bulle ; si le navigateur le tient pour `:focus-visible` (modalité clavier — reproduit localement en pressant une touche après le clic), `programmerFermeture()` → `focusClavierDedans()` refusait de fermer la bulle **ouverte à la souris** ; la bulle restait coincée ouverte et, dans la mise en page CI (polices Linux, bloc Clarity plus haut), recouvrait la puce visée par le `hover()` suivant → « subtree intercepts pointer events », 58 retries, timeout. Le journal CI ne nommait pas l'étape (le lanceur n'imprime que les 15 dernières lignes en cas de crash) — d'où les contrôles explicites ajoutés.
+
+**Corrections livrées :**
+1. **Composant `InfobullePerk.tsx`** : mode d'ouverture mémorisé dans une ref (`"souris"` / `"clavier"` / `"doigt"`, posée par `programmerOuverture` / `surFocus` / `basculer`). Règles : ouverte **à la souris** → fermeture 150 ms après que la souris a quitté le perk ET la bulle, **quel que soit le focus** (un lien cliqué ne bloque plus) ; ouverte **au clavier** → seule la perte du focus (ou Échap) la ferme ; ouverte **au doigt** → le « i » ou un toucher ailleurs. `focusClavierDedans()` **supprimé** (Article VIII — il ne servait qu'à ce cas). Bug reproduit localement avant correction (bulle coincée = 1 après départ de la souris) et **vert après** (0).
+2. **Test `tests/ui/infobulle-perk.py`** : contrôle explicite `ok("aucune bulle ouverte avant : <étape>")` avant **chaque** `hover()` (dans `survoler()` et avant les hovers directs), avec récupération par Échap pour que le script continue et que le journal CI nomme l'étape en ❌ au lieu de planter ; **critère 4** réécrit — preuve souris sur la puce d'armature 6001 (colonne AU-DESSUS, jamais recouverte) avec **précondition `elementFromPoint`** en `ok` explicite, et **preuve clavier** (Tab d'une puce à la suivante : une seule bulle, sur la nouvelle) ; **contrôles du cas (b)** ajoutés : après clic sur le lien Discord + fermeture du popup, la souris quitte la bulle → fermée (et variante avec le lien `:focus-visible` par modalité clavier) ; souris garée éloignée dans `ouvrir_details` et à l'ouverture de la Collection (le re-ciblage du survol au défilement ouvrait une bulle involontaire à 1050 px — attrapé par le nouveau contrôle). **58/58 en local** (42/42 avant).
+3. **Code mort supprimé** (Article VIII) : `texteClarityPourHash` (`src/lib/clarity/clarity.ts`) et son import `texteClarityPourInfobulle` devenu inutilisé — plus aucun appel depuis le retrait de la prop `texteClarity`.
+4. **Spec** : §2.1 (décision d'Ory « bulle attrapable », mot pour mot) et §9 (ligne « Survol des puces sélectionnables » remplacée, mot pour mot) reportés.
+5. **Séparateur « — »** entre les deux liens de la ligne de crédit : accepté par Ory, aucun changement.
+6. **Captures** régénérées depuis le code final (`documentation/captures/c1-1-infobulle/`) — l'aspect de la bulle n'a pas changé.
+
+**Vérifications locales après corrections :** `npx tsc -b` 0 erreur ; `npm run test:logique` 88/88 suites, 1790/1790 contrôles ; `npm run build` OK ; `tests/ui/infobulle-perk.py` **58/58** ; tests liés verts (`forge` 63/63, `forge-inventaire` 72/72, `fenetre-details` 28/28, `detail-popup` 9/9, `dialogue-clavier` 14/14, `parcours-perks` 7/7, `parcours-inventaire` 14/14, `parcours-equiper` 14/14).
+
+**CI GitHub verte sur le push de ce tour (run `50530411914`, PR #121, les deux contrôles)** : « tsc + build + batterie logique » pass (88/88 suites, 1790/1790 contrôles) et « Tests d'interface » pass — **`interface · infobulle-perk` 58/58 en CI**, porte **46/46 séries, 1085/1085 contrôles**, 5 parcours **5/5 séries, 43/43 contrôles** (run push `50530417880` également vert ; `identite-visuels` 13/13 et `titre-svg` 8/8 y sont verts, confirmant que leurs échecs locaux étaient environnementaux). Compteur CI reporté dans la PR #121.
+
+**Tâches ajoutées :** reportées dans `TACHES-ERGONOMIE-LOT-C1-1-2026-12-19.md`, section « Ajoutées par Converge » (T14 → T18), toutes cochées.
+
+**Verdict du tour n° 2 :** appartient à Claude (relecture du code réel de ce commit).
+
+---
+
+## Tours suivants
+
+(a venir — un tour par passage Converge, le plus récent en haut)
