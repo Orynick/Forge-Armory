@@ -7,7 +7,8 @@
 - [ ] `npx tsc -b` : **0 erreur**
 - [ ] `npm run test:logique` : **N/N suites, M/M contrôles** (suites ajoutées/modifiées : ...)
 - [ ] `npm run build` : OK
-- [ ] CI GitHub Actions : verte sur la PR
+- [ ] CI GitHub Actions : verte sur la PR (les deux contrôles : « tsc + build + batterie logique » et « Tests d'interface »)
+- [ ] Tests d'interface (Article IX) : les 5 parcours et la porte `tests/ui/PORTE-RELEASE.txt` passent ; tout écran nouveau ou modifié a son test d'interface, ajouté à la porte
 
 ## Périmètre (Article V — anti-régression)
 
@@ -19,11 +20,18 @@
 
 ## Spec (Article VI)
 
+- [ ] Étapes Clarify et Checklist de la spec faites avant la validation (sections « Clarifications » et « Checklist de la spec » remplies)
 - [ ] Spec validée par l'utilisateur avant codage
 - [ ] Aucun `[À CLARIFIER]` restant dans la spec
 - [ ] Toute règle métier affirmée validée sur plusieurs exemplaires / données réelles (pas généralisée d'un seul cas)
 - [ ] Aucune UI déjà validée par l'utilisateur déplacée/modifiée sans son accord explicite
 - [ ] Comportement livré conforme aux critères d'acceptation de la spec (1 à N)
+
+## Contrôles de la méthode (Article XIII)
+
+- [ ] Fichier `TACHES-<SLUG>-<date>.md` à jour : toutes les tâches cochées, y compris celles ajoutées par Converge
+- [ ] Dernière `ANALYSE-<SLUG>-<date>.md` : **0 constat bloquant ouvert** (refaite si la spec, le plan ou les tâches ont changé de façon notable)
+- [ ] `CONVERGENCE-<SLUG>.md` : dernier tour au verdict **« Convergé »**, sur le dernier commit de la branche, **avant** le test de l'utilisateur
 
 ## Traçabilité (Article VII)
 

@@ -1,5 +1,45 @@
 # DEVLOG — Forge Armory
 
+## 19/12/2026 — Décision : SPEC-NETLIFY-TAGS validée par Ory (PR #111)
+
+**Validation** : Ory a validé la SPEC-NETLIFY-TAGS-2026-12-15 le 19/12/2026, après la relecture (Converge) de Claude du 19/12 — fiche `documentation/specs/CONVERGENCE-NETLIFY-TAGS.md` (Converge par Claude, le codeur étant Vibe ; tour du 19/12 sur le commit `27eab61`, verdict **Convergé**). La solution technique ne change pas : `[build] ignore = "exit 0"` dans `netlify.toml` (docs.netlify.com « Ignore builds » : exit 0 = build ANNULÉ ; un build de build hook n'est jamais annulé par `ignore`), build hook appelé à la DERNIÈRE étape de `release.yml` (règle GITHUB_TOKEN : un événement créé par le token ne déclenche pas d'autre workflow), relance manuelle « Netlify — republier le site » (workflow_dispatch seul).
+
+**Appliqué pour la finalisation** : fusion de `origin/main` (63bce46 : lots A et B livrés en 0.10.0, méthode spec-kit mise en service — aucun conflit) ; note ajoutée à la spec §2 (« le hook construit le dernier état de `main`, pas le commit exact du tag » — acceptable car `main` ne reçoit que du validé, Article XII) ; coquille « ⚠️f » corrigée en « ⚠️ » (3 occurrences : netlify.toml, release.yml, deploy-netlify-release.yml) ; TODO (§0 : étape « Relire la PR #111 » retirée, lot C devient l'étape 1 ; ligne crédits Netlify = réglages à faire par Ory) ; INDEX (statut validée, test après les réglages) ; cette entrée.
+
+**Vérifications** : `npx tsc -b` 0 erreur ; `npm run test:logique` (chiffres dans la description de la PR) ; `npm run build` OK ; CI verte (les deux contrôles) ; `git diff origin/main...HEAD --stat` limité à netlify.toml, release.yml, deploy-netlify-release.yml, netlify-tags.test.ts, spec, CONVERGENCE, INDEX, TODO, GUIDE, DEVLOG.
+
+**Après la fusion (rappel)** : réglages par Ory (build hook Netlify → Project configuration › Build & deploy › Continuous deployment › Build hooks ; secret GitHub `BUILD_HOOK_NETLIFY`) ; **premier test** : un push sur `main` affiche un build ANNULÉ chez Netlify, puis la prochaine version publie le site.
+
+---
+
+## 19/12/2026 — MÉTHODE : variante « chantier en sous-lots » et tests d'interface dans les vérifications (suite des constats de la PR #77)
+
+**Décisions d'Ory (19/12/2026)**, sur les 3 constats de cohérence relevés dans la PR #77 (méthode décrite ≠ pratique des lots A et B de l'ergonomie), recommandations de Claude retenues toutes les trois :
+1. **Branches** — « Ajouter une variante » : le README de la méthode décrit maintenant le **chantier en sous-lots** (branche d'intégration `draft-<chantier>` en version provisoire, une branche et une PR par sous-lot vers la branche d'intégration, Converge sur chaque PR de sous-lot, recette sur préversion avec PR « finitions », PR de livraison puis PR finale vers `main`). Le lot C le suivra.
+2. **Tests d'interface** — « Les ajouter » : étape 11 du README et `templates/CHECKLIST-livraison.md` citent les tests d'interface de la CI (5 parcours, porte `tests/ui/PORTE-RELEASE.txt`, Article IX) ; un écran nouveau ou modifié a son test d'interface, ajouté à la porte.
+3. **Préversion** — « Un renvoi dans la méthode » : la variante renvoie à GUIDE-MISE-EN-LIGNE §3 (accord explicite d'Ory pour tout réglage Netlify), sans recopier les étapes.
+
+**Fichiers** : `documentation/methode/README.md` (date, étape 5, étape 11, paragraphe « Variante : chantier en sous-lots ») ; `documentation/methode/templates/CHECKLIST-livraison.md` (CI : les deux contrôles ; case « Tests d'interface ») ; ce DEVLOG. Constitution **non modifiée** (l'Article IX impose déjà les tests d'interface ; la variante relève du README de la méthode). Documentation uniquement.
+
+---
+
+## 19/12/2026 — MÉTHODE : mise en service des sept étapes de spec-kit (PR #77, décision d'Ory du 19/12/2026)
+
+**Décision d'Ory du 19/12/2026** : fusionner la PR #77 dans `main` maintenant, juste après la livraison du lot B (0.10.0, `main` = be8191c) et **avant d'écrire la spec du lot C** — le lot C sera le **premier chantier mené avec cette méthode**. (Rappel : c'est Ory qui fusionne depuis l'interface GitHub, Article XII ; la PR touche la Constitution, Article XI.)
+
+**Ce qui change dans la PR** (le texte des 7 étapes, l'Article V et les modèles ne changent PAS) :
+- fusion de `origin/main` (be8191c : lots A et B, 0.9.0 puis 0.10.0) ; conflit du DEVLOG résolu : entrées de `main` conservées telles quelles, l'entrée MÉTHODE du 12/12 conservée à sa place chronologique (bas du groupe 12/12), texte inchangé ; INDEX des specs fusionné seul ;
+- **dates de mise en application passées au 19/12/2026** (mise en service ; décision du 12/12/2026 conservée comme date de DÉCISION) : README de la méthode (ligne Inspiration, introduction du §2), §7 « Mise en place » réécrit (premier chantier concerné = lot C ; specs écrites avant le 19/12 gardent leur statut, exemples LOT-A/LOT-B livrées et SPEC-NETLIFY-TAGS PR #111 ouverte qui passe au moins par Converge ; bugs à partir du 19/12 ; idées « sous le coude » inchangées), INDEX des specs (statuts + règle « Une spec validée… ») ;
+- **Constitution (Article XI, même commit)** : titre de l'Article XIII daté « en vigueur depuis le 19/12/2026 », date en tête mise à jour — rien d'autre ;
+- **TODO §0** : l'étape « Fusionner la PR #77 » est retirée (faite par cette PR) ; relecture de la PR #111 devient l'étape 1, lot C l'étape 2.
+
+**Corrections de relecture** : titre du DEVLOG remis en tête, deux retouches de rédaction.
+
+**Vérifications** : diff vs `main` limité à la documentation + DEVLOG + TODO (aucun fichier de `src/`, `electron/`, `tests/`, aucune config) ; liens relatifs contrôlés ; toute occurrence restante de « 12/12/2026 » dans la documentation de la méthode date une DÉCISION, pas un début d'application ; CI verte.
+
+---
+
+
 ## 19/12/2026 — LIVRAISON : ergonomie lot B → version 0.10.0 (PR finale `draft-ergonomie` → `main`)
 
 **Décision d'Ory (19/12/2026)** : la recette du lot B est terminée sur la préversion (« Les 2 points de la PR117 sont validés ») ; Claude prépare la livraison (« Go pour 1 »), Ory fusionne. **Pourquoi une version mineure** (prévu par la spec, version visée 0.10.0) : changements visibles sur tout le site et le `.exe` — charte à équerres partout, actions en jeu dorées, données du jeu chargées seules, barre « Prêt », espace Compte, une adresse par vue, codes de défaut FA-…, panneau Résultat.
@@ -274,6 +314,24 @@ Spec `SPEC-ERGONOMIE-LOT-B-2026-12-15.md` (validée par Ory le 15/12/2026, versi
 
 ---
 
+## 15/12 (corrigé le 17/12/2026) — CHANTIER « Netlify tags » (SPEC-NETLIFY-TAGS-2026-12-15) : builds uniquement sur les tags — EN ATTENTE DE VALIDATION D'ORY
+
+**Demande de l'utilisateur** (15/12, point sur les crédits : ~200 commits sur `main` en décembre, chaque push coûtant un build ; le plan gratuit de 300 min/mois ne tient pas la cadence).
+
+**Première version (15/12) — DEUX DÉFAUTS BLOQUANTS, constatés par la relecture de Claude du 17/12 (transmise par Ory, PR #111)** :
+- **(A) Sémantique Netlify INVERSÉE** : docs.netlify.com « Ignore builds » — exit 0 = build **ANNULÉ**, exit 1 = build **continue**. La garde comparant le SHA aux tags sortait en 1 pour un commit non tagué → il était **construit** : aucune économie ; les replis « disponibilité d'abord » (exit 0) annulaient au contraire les bons builds ;
+- **(B) Workflow jamais déclenché** : la release est créée par `release.yml` avec `GITHUB_TOKEN`, et un événement créé par `GITHUB_TOKEN` ne déclenche pas d'autre workflow (docs GitHub « Triggering a workflow from a workflow ») — le déclencheur `release: published` de `deploy-netlify-release.yml` ne se serait jamais activé.
+
+**Solution corrigée (plus simple, sans git ls-remote)** :
+1. `netlify.toml` : `[build] ignore = "exit 0"` — TOUS les builds de commits (production, branches) sont ANNULÉS ; un build de HOOK n'est jamais soumis à `ignore` : c'est le hook qui publie ;
+2. `release.yml` : le hook est appelé à la **DERNIÈRE ÉTAPE** du job qui publie la release (après l'upload du `.exe`), secret passé par `env:`, sortie propre sans lui ;
+3. `deploy-netlify-release.yml` : uniquement `workflow_dispatch` (« Netlify — republier le site ») pour la relance manuelle ;
+4. Préversions : `ignore = "exit 1"` dans le bloc de contexte de branche (GUIDE-MISE-EN-LIGNE §3.2), jamais sur `main`.
+
+**Conséquence assumée** : un correctif fusionné dans `main` n'arrive sur le site qu'à la version suivante (ou par relance manuelle). **Reste à faire, par Ory, APRÈS validation** : build hook Netlify (Project configuration › Build & deploy › Continuous deployment › Build hooks) + secret GitHub `BUILD_HOOK_NETLIFY` ; **accord explicite d'Ory requis pour toute action Netlify**.
+
+**Vérifié (17/12)** : suite `netlify-tags.test.ts` réécrite pour la nouvelle règle ; tsc 0 ; batterie complète ; build OK ; CI. **Statut : brouillon — aucun merge avant la validation d'Ory.**
+
 ## 13/12/2026 — CHANTIER : ergonomie lot A intégré sur `draft-ergonomie` (A0ter, A1 → A12), en recette — version provisoire `0.9.0-provisoire`
 
 **Contexte** : les sous-lots du lot A (spec `SPEC-ERGONOMIE-LOT-A-2026-12-12.md`, validée le 12/12/2026) ont été codés par Vibe et fusionnés un par un dans la branche d'intégration `draft-ergonomie` (A0 et A0bis étaient déjà sur `main`, PR #63 et #64). Cette entrée trace l'intégration ; l'entrée « LIVRAISON » viendra avec la PR finale `draft-ergonomie` → `main`, après la recette d'Ory (liste A-TESTER 0.9.0). Le détail de chaque sous-lot est dans la description de sa PR.
@@ -330,6 +388,26 @@ Spec `SPEC-ERGONOMIE-LOT-B-2026-12-15.md` (validée par Ory le 15/12/2026, versi
 ## 12/12/2026 — Décision : les tests d'interface tournent en CI (ergonomie lot A, A0 — Article IX de la constitution, décision d'Ory du 11/12/2026)
 
 **Décision consignée ici dans le même commit que la modification de la constitution (Article XI).** (1) les 5 parcours du test utilisateur (`tests/ui/parcours-*.py`) tourneront à chaque envoi sur GitHub (job `interface` de `ci.yml`, mis en place au sous-lot A12), sans écran, avec le faux inventaire ; (2) tous les scripts de `tests/ui/` tournent avant chaque version du `.exe` (job `tests-interface` de `release.yml`, `build-release` en dépend) et la bloquent s'ils échouent ; (3) les séries de `tests/logique/` qui lisent le code source des composants seront remplacées peu à peu par des tests d'écran, au fil des chantiers. En local : `node tests/lancer-interface.mjs` (tous) ou `node tests/lancer-interface.mjs <nom>,<nom>` (nouveau script, sous-lot A0). Le point (1) n'est effectif qu'après le sous-lot A12.
+
+---
+
+## 12/12/2026 — MÉTHODE : sept étapes de spec-kit ajoutées à la méthode générale (Constitution, Article XIII, même commit)
+
+**Décision d'Ory du 12/12/2026, consignée ici dans le même commit que la modification de la constitution (Article XI).** Après comparaison de la méthode du projet (inspirée de spec-kit depuis le 31/10/2026) avec la version actuelle de [github/spec-kit](https://github.com/github/spec-kit), Ory retient sept étapes : **Analyze, Converge, Bug fix, Tasks, Clarify, Checklist, Assess**. Ses mots : « C'est un changement sur la méthode générale cadrant le projet Forge Armory, pas uniquement le chantier Ergonomie. » L'outil `specify` lui-même (Python 3.11+, uv, commandes en terminal) n'est pas installé : les étapes sont suivies à la main, par l'assistant qui travaille (Claude ou Vibe), avec les modèles de `documentation/methode/templates/`.
+
+**Ce qui change** (documentation uniquement, aucun fichier de code touché) :
+- `documentation/methode/README.md` : workflow §2 passé de 9 à 15 étapes (0 Assess facultatif, 2 Clarify, 3 Checklist de la spec, 7 Tasks, 8 Analyze avec règle « 0 constat bloquant », 10 Converge jusqu'à « Convergé » avant le test d'Ory) ; règle « qui fait quoi » (de préférence, l'assistant qui contrôle n'est pas celui qui a écrit) ; §3 rôles des documents ; §4 nommage ; §5 un bug même trivial a d'abord sa fiche ; nouveau §6 Bugs (diagnostiquer → corriger → tester) ; nouveau §7 mise en place.
+- `documentation/methode/CONSTITUTION.md` : nouvel **Article XIII — Contrôles de la méthode** (4 règles de passage) ; Article VI renvoie à l'Article XIII pour les correctifs de bug ; **Article V** (gestion des branches) gagne une règle, décidée par Ory le même jour : un livrable qui remplace des fichiers entiers (ZIP) indique le commit de `main` sur lequel il est construit, et si `main` a changé depuis, les fichiers communs (DEVLOG, INDEX, TODO…) sont fusionnés, jamais écrasés ; date d'en-tête mise à jour.
+- Nouveaux modèles : `IDEE-evaluation.md`, `CLARIFICATIONS-spec.md`, `CHECKLIST-spec.md`, `TACHES-chantier.md`, `ANALYSE-coherence.md`, `CONVERGENCE-chantier.md`, `BUG-correctif.md`.
+- Modèles mis à jour : `SPEC-chantier.md` (statut `clarifiée`, sections « Clarifications » et « Checklist de la spec »), `PLAN-chantier.md` (renvoi vers Tasks et Analyze), `CHECKLIST-livraison.md` (section « Contrôles de la méthode »), `CHECKLIST-correctif-mineur.md` (section « Bug »), `INDEX-specs.md`.
+- Nouveaux dossiers avec index vides : `documentation/idees/INDEX.md`, `documentation/bugs/INDEX.md` ; `documentation/specs/INDEX.md` (statut `clarifiée`, règle de rangement des fichiers liés) ; `documentation/LISEZ-MOI.md` (sous-dossiers `methode/`, `specs/`, `idees/`, `bugs/`) ; `README.md` (ligne `documentation/methode/`).
+
+**Mise en place** (README méthode §7, choix de l'assistant, modifiable par Ory) : tout nouveau chantier, idée ou bug suit la nouvelle méthode dès le 12/12/2026. La spec du lot A d'ergonomie, validée avant, ne refait ni Clarify ni Checklist ; ses sous-lots pas encore ouverts passent par Tasks (la spec peut en tenir lieu), Analyze et Converge ; une PR déjà ouverte passe au moins par Converge avant le test d'Ory.
+
+**Base de ce livrable (Article V)** : `main` au commit `bb30a45` (12/12/2026 08:41).
+
+**Vérifié** : liens relatifs des fichiers nouveaux et modifiés contrôlés ; aucun fichier hors `documentation/`, `README.md` et `DEVLOG.md` modifié. Pas de `tsc`/`build` à relancer (documentation seule).
+
 
 ---
 

@@ -14,6 +14,9 @@
   # Le dossier où se trouve le projet (package.json, vite.config.ts, etc.)
   base = "forge-armory"
 
+  # FR : ⚠️ CORRIGÉ (17/12/2026, relecture de Claude de la PR #111 — la première version avait la sémantique INVERSÉE, cf. docs.netlify.com « Ignore builds » : exit 0 = build ANNULÉ, exit 1 = build CONTINUE) - ignore = "exit 0" : TOUS les builds déclenchés par un push de commit (production `main`, branches) sont ANNULÉS avant de coûter quoi que ce soit ; un build déclenché par un BUILD HOOK n'est JAMAIS soumis à `ignore` (règle Netlify) — c'est donc le hook (appelé à la dernière étape de release.yml, cf. SPEC-NETLIFY-TAGS-2026-12-15) qui publie le site, uniquement à la publication d'une version. Conséquence assumée : un correctif fusionné dans `main` n'arrive sur le site qu'à la version SUIVANTE (ou par la relance manuelle « Netlify — republier le site », onglet Actions). / EN: ignore = "exit 0" cancels ALL commit-triggered builds; build-hook builds ignore this directive entirely — only the hook publishes the site.
+  ignore = "exit 0"
+
   # La commande pour construire le site (génère le dossier dist/)
   command = "npm run build"
 
@@ -25,7 +28,7 @@
   # Doit correspondre au .nvmrc et au engines.node de package.json
   NODE_VERSION = "24.22.1"
 
-  # FR : ⚠️f AJOUT (14/11/2026, TODO §26) - lien du bouton « Télécharger l'application »
+  # FR : ⚠️ AJOUT (14/11/2026, TODO §26) - lien du bouton « Télécharger l'application »
   # (RappelAppliPC) : la page GitHub Releases du dépôt (PUBLIC), qui liste toujours
   # la dernière version. L'installable (.exe) est livré en pièce jointe de chaque
   # release. Sans cette variable, le bouton reste caché (lib/rappelAppliPC.ts).

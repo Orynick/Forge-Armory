@@ -168,3 +168,18 @@ jobs:
           gh release upload "$tag" installateur/*.exe* --clobber --repo "$GITHUB_REPOSITORY"
           echo "--- assets de la release ---"
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '[.assets[] | {name, size}]'
+
+      # FR : ⚠️ AJOUT (17/12/2026, relecture de Claude de la PR #111 — correction B) - DERNIÈRE étape de la release : publier le site Netlify via le BUILD HOOK. Règles officielles : (1) un build déclenché par un build hook n'est PAS soumis au garde `ignore` du netlify.toml (docs Netlify) — c'est donc le hook qui publie le site ; (2) un événement créé par GITHUB_TOKEN ne déclenche PAS d'autre workflow (docs GitHub « Triggering a workflow from a workflow ») — le hook est donc appelé ICI, dans le job qui publie la release, et non par un workflow séparé `release: published` qui ne se serait jamais déclenché. Secret passé par `env:`, jamais interpolé dans le script. Sans le secret : message + sortie propre (réglages dans SPEC-NETLIFY-TAGS-2026-12-15 §3). / EN: last step of the release job: call the Netlify build hook.
+      - name: Netlify — publier le site de la version (build hook)
+        shell: bash
+        env:
+          BUILD_HOOK_NETLIFY: ${{ secrets.BUILD_HOOK_NETLIFY }}
+        run: |
+          if [ -z "$BUILD_HOOK_NETLIFY" ]; then
+            echo "BUILD_HOOK_NETLIFY absent : le site Netlify n'est pas mis à jour automatiquement."
+            echo "À régler une fois (accord d'Ory requis pour toute action Netlify) : (1) Netlify → Project configuration › Build & deploy › Continuous deployment › Build hooks → créer un hook ; (2) GitHub → Settings → Secrets and variables → Actions → BUILD_HOOK_NETLIFY = l'URL du hook."
+            echo "En attendant : relance manuelle « Netlify — republier le site » (onglet Actions, workflow_dispatch)."
+            exit 0
+          fi
+          curl -fsS -X POST -d '{}' "$BUILD_HOOK_NETLIFY"
+          echo "Build hook appelé : Netlify publie le site de la version ${{ github.ref_name }}."
