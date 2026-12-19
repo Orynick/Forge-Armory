@@ -10,7 +10,7 @@
 
 **Correctif** (tâches T19, T20) : dans `programmerFermeture`, annuler **d'abord** le minuteur d'ouverture (sauf écran tactile), **puis** tester le mode avant de programmer la fermeture 150 ms. Rien d'autre ne change. Diff de ce tour limité à `InfobullePerk.tsx`, `tests/ui/infobulle-perk.py`, `CONVERGENCE-ERGONOMIE-LOT-C1.md`, `TACHES-…` et `DEVLOG.md`.
 
-**Vérifications** : `npx tsc -b` **0 erreur** ; `npm run test:logique` **88/88 suites, 1790/1790 contrôles** ; `npm run build` **OK** ; `tests/ui/infobulle-perk.py` **60/60** en local (58 + 2 nouveaux, anciennement rouges désormais verts) ; tests liés verts (`dialogue-clavier` 14/14, `fenetre-details` 28/28, `forge` 63/63). **CI GitHub : à constater sur le push de ce tour** (compteur CI de `infobulle-perk` reporté ici et dans la PR #121 une fois verte). **Ne pas fusionner** : tour de Converge n° 3 de Claude puis fusion par Ory.
+**Vérifications** : `npx tsc -b` **0 erreur** ; `npm run test:logique` **88/88 suites, 1790/1790 contrôles** ; `npm run build` **OK** ; `tests/ui/infobulle-perk.py` **60/60** en local (58 + 2 nouveaux, anciennement rouges désormais verts) ; tests liés verts (`dialogue-clavier` 14/14, `fenetre-details` 28/28, `forge` 63/63). **CI GitHub verte sur le push de ce tour (runs `50536427090` pull_request et `50536421385` push, commit `0d67179`), les deux contrôles** : « tsc + build + batterie logique » pass (tsc 0, build OK, **88/88 suites, 1790/1790 contrôles**) et « Tests d'interface » pass — **`interface · infobulle-perk` 60/60 en CI** (journal lu), porte **46/46 séries, 1087/1087 contrôles**, 5 parcours **5/5 séries, 43/43 contrôles**. Compteur CI reporté dans la PR #121. **Ne pas fusionner** : tour de Converge n° 3 de Claude puis fusion par Ory.
 
 ---
 
