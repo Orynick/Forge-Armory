@@ -29,7 +29,9 @@
 5. **Séparateur « — »** entre les deux liens de la ligne de crédit : accepté par Ory, aucun changement.
 6. **Captures** régénérées depuis le code final (`documentation/captures/c1-1-infobulle/`) — l'aspect de la bulle n'a pas changé.
 
-**Vérifications locales après corrections :** `npx tsc -b` 0 erreur ; `npm run test:logique` 88/88 suites, 1790/1790 contrôles ; `npm run build` OK ; `tests/ui/infobulle-perk.py` **58/58** ; tests liés verts (`forge` 63/63, `forge-inventaire` 72/72, `fenetre-details` 28/28, `detail-popup` 9/9, `dialogue-clavier` 14/14, `parcours-perks` 7/7, `parcours-inventaire` 14/14, `parcours-equiper` 14/14). **CI GitHub : en attente sur le push de ce tour** (compteur CI de `infobulle-perk` reporté dans la PR une fois verte).
+**Vérifications locales après corrections :** `npx tsc -b` 0 erreur ; `npm run test:logique` 88/88 suites, 1790/1790 contrôles ; `npm run build` OK ; `tests/ui/infobulle-perk.py` **58/58** ; tests liés verts (`forge` 63/63, `forge-inventaire` 72/72, `fenetre-details` 28/28, `detail-popup` 9/9, `dialogue-clavier` 14/14, `parcours-perks` 7/7, `parcours-inventaire` 14/14, `parcours-equiper` 14/14).
+
+**CI GitHub verte sur le push de ce tour (run `50530411914`, PR #121, les deux contrôles)** : « tsc + build + batterie logique » pass (88/88 suites, 1790/1790 contrôles) et « Tests d'interface » pass — **`interface · infobulle-perk` 58/58 en CI**, porte **46/46 séries, 1085/1085 contrôles**, 5 parcours **5/5 séries, 43/43 contrôles** (run push `50530417880` également vert ; `identite-visuels` 13/13 et `titre-svg` 8/8 y sont verts, confirmant que leurs échecs locaux étaient environnementaux). Compteur CI reporté dans la PR #121.
 
 **Tâches ajoutées :** reportées dans `TACHES-ERGONOMIE-LOT-C1-1-2026-12-19.md`, section « Ajoutées par Converge » (T14 → T18), toutes cochées.
 
