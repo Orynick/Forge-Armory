@@ -1,6 +1,6 @@
 # Méthode de travail — Forge Armory
 
-**Date :** 31 octobre 2026 (mises à jour : 1er novembre 2026, 6 novembre 2026, 12 décembre 2026)
+**Date :** 31 octobre 2026 (mises à jour : 1er novembre 2026, 6 novembre 2026, 12 décembre 2026, 19 décembre 2026 : variante « chantier en sous-lots », tests d'interface dans les vérifications)
 **Statut :** actif — toute évolution livrée sur `main` suit cette méthode.
 **Inspiration :** [github/spec-kit](https://github.com/github/spec-kit) (Spec-Driven Development), adapté au rythme du projet (un développeur + assistants IA, livraisons fréquentes). Depuis le 19/12/2026 (mise en service ; décision du 12/12/2026), la méthode reprend aussi les étapes Assess, Clarify, Checklist, Tasks, Analyze, Converge et Bug fix de spec-kit (§2 et §6).
 
@@ -21,13 +21,13 @@ Les étapes marquées **(spec-kit)** viennent de spec-kit ; elles ont été ajou
 2. **Clarify (spec-kit)** — l'assistant va chercher les réponses : au plus 5 questions par tour, en français simple, avec la réponse recommandée en premier ; chaque réponse est reportée dans la spec (section « Clarifications »). Modèle : [`templates/CLARIFICATIONS-spec.md`](templates/CLARIFICATIONS-spec.md). On recommence tant qu'une réponse peut changer le codage.
 3. **Checklist de la spec (spec-kit)** — tester le **texte** de la spec (complet, clair, cohérent, conforme à la Constitution, testable) avec [`templates/CHECKLIST-spec.md`](templates/CHECKLIST-spec.md). Chaque case non cochée donne une correction ou une question pour Clarify. La spec passe au statut `clarifiée`.
 4. **Validation** — l'utilisateur valide la spec (décisions verrouillées). Aucun code sur `main` à ce stade.
-5. **Branche** — créer `draft-<slug>` à partir de `main`.
+5. **Branche** — créer `draft-<slug>` à partir de `main` (chantier découpé en sous-lots : voir la variante plus bas).
 6. **Plan** — remplir [`templates/PLAN-chantier.md`](templates/PLAN-chantier.md) (fichiers touchés, ordre de réalisation, risques).
 7. **Tasks (spec-kit)** — découper le plan en tâches numérotées `T01`, `T02`… dans `TACHES-<slug>-<date>.md` (modèle [`templates/TACHES-chantier.md`](templates/TACHES-chantier.md)) : chaque tâche cite ses fichiers, ses dépendances et le critère d'acceptation qu'elle sert.
 8. **Analyze (spec-kit)** — avant la première ligne de code, contrôler que spec, plan, tâches, Constitution et code actuel de `main` disent la même chose et que chaque critère a sa tâche : `ANALYSE-<slug>-<date>.md` (modèle [`templates/ANALYSE-coherence.md`](templates/ANALYSE-coherence.md)). **Règle de passage : 0 constat bloquant ouvert.** L'analyse est refaite si la spec, le plan ou les tâches changent de façon notable.
 9. **Implémentation** — coder sur la branche, tâche par tâche, en commençant par les tests de logique quand la logique évolue ; cocher chaque tâche faite.
 10. **Converge (spec-kit)** — relire le code **réel** de la branche (pas le résumé du codeur) et le comparer aux critères, aux tâches et à la Constitution : `CONVERGENCE-<slug>.md` (modèle [`templates/CONVERGENCE-chantier.md`](templates/CONVERGENCE-chantier.md)). Ce qui manque devient une tâche ajoutée ; on recommence 9 → 10 jusqu'au verdict **« Convergé »**. L'utilisateur ne teste le draft qu'après ce verdict.
-11. **Vérifications** — cocher [`templates/CHECKLIST-livraison.md`](templates/CHECKLIST-livraison.md) : `npx tsc -b` 0 erreur, batterie logique N/N, `npm run build`, CI verte, **diff vs `main` limité au périmètre déclaré**, aucune régression hors périmètre, contrôles de la méthode (tâches, Analyze, Converge).
+11. **Vérifications** — cocher [`templates/CHECKLIST-livraison.md`](templates/CHECKLIST-livraison.md) : `npx tsc -b` 0 erreur, batterie logique N/N, `npm run build`, CI verte **y compris les tests d'interface** (les 5 parcours et la porte `tests/ui/PORTE-RELEASE.txt`, Article IX ; un écran nouveau ou modifié a son test d'interface, ajouté à la porte), **diff vs `main` limité au périmètre déclaré**, aucune régression hors périmètre, contrôles de la méthode (tâches, Analyze, Converge).
 12. **PR** — ouvrir la PR depuis `draft-<slug>` avec la checklist cochée en description.
 13. **Validation utilisateur** — retour chiffré (ex. 8/8) consigné dans le DEVLOG.
 14. **Livraison** — merge dans `main` **depuis l'interface GitHub** (voie par défaut ; Article XII : CI verte et tests passés sur le draft requis). Si l'utilisateur le demande explicitement, l'assistant peut faire le merge lui-même (push du commit de merge), uniquement après CI verte et tests sur le draft, puis **vérification post-merge** : contenu de la PR réellement présent dans `main`, `tsc -b` 0 erreur, batterie N/N, `npm run build` OK, diff limité au périmètre (Article XII.3 et XII.4). Tag de version, entrée DEVLOG, branche supprimée, propagation de `main` sur les branches de chantier actives.
@@ -35,6 +35,12 @@ Les étapes marquées **(spec-kit)** viennent de spec-kit ; elles ont été ajou
 **Qui fait quoi.** L'assistant qui rédige (spec, plan, tâches) n'est de préférence **pas** celui qui fait l'étape Analyze ; l'assistant qui code n'est de préférence **pas** celui qui fait l'étape Converge (ex. Vibe code, Claude converge, ou l'inverse). Quand ce n'est pas possible, on l'écrit en tête du fichier. Seul l'utilisateur décide : Go / Abandon d'une idée, réponses de Clarify, validation de la spec, corrections d'Analyze qui touchent un comportement ou un texte affiché.
 
 **Proportion (Article VIII).** Pour un petit chantier, chaque fichier peut tenir en quelques lignes (une analyse sans constat, un seul tour de convergence), mais aucune étape obligatoire n'est sautée.
+
+**Variante : chantier en sous-lots** (pratiquée aux lots A et B de l'ergonomie ; décrite le 19/12/2026 sur décision de l'utilisateur). Pour un gros chantier dont la spec est découpée en sous-lots (ex. B0 → B12) :
+- **Branche d'intégration** `draft-<chantier>` créée depuis `main` (étape 5). Elle porte une **version provisoire** `X.Y.Z-provisoire` ([GUIDE-MISE-EN-LIGNE](../GUIDE-MISE-EN-LIGNE.md) §6) et ne reçoit que des PR.
+- **Un sous-lot = une branche `draft-<chantier>-<sous-lot>`** créée depuis la branche d'intégration à jour, et **une PR vers la branche d'intégration** (pas vers `main`). Plan, Tasks et Analyze sont faits pour chaque sous-lot avant son code (la spec peut tenir lieu de plan et de tâches si elle détaille déjà fichiers et critères par sous-lot : on l'écrit dans l'analyse) ; **Converge** relit le code réel de chaque PR de sous-lot avant sa fusion, qui est faite par l'utilisateur, CI verte.
+- **Recette** de l'ensemble sur la **préversion** de la branche d'intégration ([GUIDE-MISE-EN-LIGNE](../GUIDE-MISE-EN-LIGNE.md) §3 ; tout réglage Netlify demande l'accord explicite de l'utilisateur), avec la liste `A-TESTER-<version>.pdf`. Les corrections issues de la recette passent par de petites PR « finitions » vers la branche d'intégration, chacune avec son tour de Converge.
+- **Livraison** : une **PR de livraison** vers la branche d'intégration (fusion de `main`, retrait du bloc de préversion de `netlify.toml`, version officielle, TODO, INDEX, DEVLOG), puis la **PR finale** branche d'intégration → `main`, fusionnée par l'utilisateur (étape 14) ; tag de version, préversion fermée (§3.5 du guide), validation chiffrée (Article IX) consignée au DEVLOG.
 
 ## 3. Rôles des documents
 

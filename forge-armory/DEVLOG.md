@@ -1,6 +1,5 @@
 # DEVLOG — Forge Armory
 
-
 ## 19/12/2026 — Décision : SPEC-NETLIFY-TAGS validée par Ory (PR #111)
 
 **Validation** : Ory a validé la SPEC-NETLIFY-TAGS-2026-12-15 le 19/12/2026, après la relecture (Converge) de Claude du 19/12 — fiche `documentation/specs/CONVERGENCE-NETLIFY-TAGS.md` (Converge par Claude, le codeur étant Vibe ; tour du 19/12 sur le commit `27eab61`, verdict **Convergé**). La solution technique ne change pas : `[build] ignore = "exit 0"` dans `netlify.toml` (docs.netlify.com « Ignore builds » : exit 0 = build ANNULÉ ; un build de build hook n'est jamais annulé par `ignore`), build hook appelé à la DERNIÈRE étape de `release.yml` (règle GITHUB_TOKEN : un événement créé par le token ne déclenche pas d'autre workflow), relance manuelle « Netlify — republier le site » (workflow_dispatch seul).
@@ -12,6 +11,18 @@
 **Après la fusion (rappel)** : réglages par Ory (build hook Netlify → Project configuration › Build & deploy › Continuous deployment › Build hooks ; secret GitHub `BUILD_HOOK_NETLIFY`) ; **premier test** : un push sur `main` affiche un build ANNULÉ chez Netlify, puis la prochaine version publie le site.
 
 ---
+
+## 19/12/2026 — MÉTHODE : variante « chantier en sous-lots » et tests d'interface dans les vérifications (suite des constats de la PR #77)
+
+**Décisions d'Ory (19/12/2026)**, sur les 3 constats de cohérence relevés dans la PR #77 (méthode décrite ≠ pratique des lots A et B de l'ergonomie), recommandations de Claude retenues toutes les trois :
+1. **Branches** — « Ajouter une variante » : le README de la méthode décrit maintenant le **chantier en sous-lots** (branche d'intégration `draft-<chantier>` en version provisoire, une branche et une PR par sous-lot vers la branche d'intégration, Converge sur chaque PR de sous-lot, recette sur préversion avec PR « finitions », PR de livraison puis PR finale vers `main`). Le lot C le suivra.
+2. **Tests d'interface** — « Les ajouter » : étape 11 du README et `templates/CHECKLIST-livraison.md` citent les tests d'interface de la CI (5 parcours, porte `tests/ui/PORTE-RELEASE.txt`, Article IX) ; un écran nouveau ou modifié a son test d'interface, ajouté à la porte.
+3. **Préversion** — « Un renvoi dans la méthode » : la variante renvoie à GUIDE-MISE-EN-LIGNE §3 (accord explicite d'Ory pour tout réglage Netlify), sans recopier les étapes.
+
+**Fichiers** : `documentation/methode/README.md` (date, étape 5, étape 11, paragraphe « Variante : chantier en sous-lots ») ; `documentation/methode/templates/CHECKLIST-livraison.md` (CI : les deux contrôles ; case « Tests d'interface ») ; ce DEVLOG. Constitution **non modifiée** (l'Article IX impose déjà les tests d'interface ; la variante relève du README de la méthode). Documentation uniquement.
+
+---
+
 ## 19/12/2026 — MÉTHODE : mise en service des sept étapes de spec-kit (PR #77, décision d'Ory du 19/12/2026)
 
 **Décision d'Ory du 19/12/2026** : fusionner la PR #77 dans `main` maintenant, juste après la livraison du lot B (0.10.0, `main` = be8191c) et **avant d'écrire la spec du lot C** — le lot C sera le **premier chantier mené avec cette méthode**. (Rappel : c'est Ory qui fusionne depuis l'interface GitHub, Article XII ; la PR touche la Constitution, Article XI.)
