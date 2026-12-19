@@ -150,9 +150,10 @@ export default function InfobullePerk({ children, perk, texte }: PropsInfobulleP
 
   const programmerFermeture = useCallback(() => {
     if (estEcranTactile()) return;   // au doigt : pas de fermeture « au survol » (événements souris de compatibilité du tap)
+    // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1, Converge tour n° 2) - annuler D'ABORD le minuteur d'ouverture, AVANT le test du mode : tant que la bulle n'est pas encore ouverte, refMode vaut null et un test du mode en premier sortirait sans annuler le minuteur → la bulle s'ouvrirait 300 ms après l'entrée ALORS QUE la souris a déjà quitté le perk (survol < 300 ms) et resterait coincée ouverte, aucun mouseleave ne viendra la refermer (bug signalé en relecture de la PR #121 ; les tests « survol rapide » et « balayage » de tests/ui/infobulle-perk.py étaient rouges avant ce correctif). / EN: ⚠️ CHANGED - cancel the opening timer FIRST, BEFORE the mode test: while the bubble is not open yet, refMode is null and a mode test first would return without cancelling the timer → the bubble would open 300 ms after entry ALTHOUGH the mouse has already left the perk (hover < 300 ms) and stay stuck open, no mouseleave will come to close it (bug reported in PR #121 review; the "quick hover" and "sweep" tests in tests/ui/infobulle-perk.py were red before this fix).
+    if (minuteurOuverture.current !== null) { window.clearTimeout(minuteurOuverture.current); minuteurOuverture.current = null; }
     // FR : seule une bulle ouverte À LA SOURIS se ferme par la souris — quel que soit le focus (un lien cliqué dans la bulle ne la bloque plus). Ouverte au clavier : seule la perte du focus (ou Échap) la ferme ; au doigt : le « i » ou un toucher ailleurs. / EN: only a MOUSE-opened bubble closes on mouse leave, whatever the focus.
     if (refMode.current !== "souris") return;
-    if (minuteurOuverture.current !== null) { window.clearTimeout(minuteurOuverture.current); minuteurOuverture.current = null; }
     if (minuteurFermeture.current !== null) return;
     minuteurFermeture.current = window.setTimeout(() => { minuteurFermeture.current = null; fermer(); }, 150);
   }, [fermer]);

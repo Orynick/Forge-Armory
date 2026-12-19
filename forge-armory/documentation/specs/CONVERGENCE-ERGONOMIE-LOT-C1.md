@@ -8,6 +8,32 @@
 
 ---
 
+## Tour n° 2 — 2026-12-19 — C1-1, PR #121, commit relu `aab2d41` — Converge par Claude, codeur Vibe.
+
+**Verdict : non convergé.**
+
+- Bloquant : `programmerFermeture` teste le mode avant d'annuler le minuteur d'ouverture → un survol de moins de 300 ms ouvre quand même la bulle après le départ de la souris, et elle reste ouverte (régression du tour n° 1).
+- Demandé : annuler le minuteur d'ouverture avant le test du mode ; tests « départ à 100 ms » et « balayage de 3 puces », constatés rouges avant le correctif.
+- Conforme : CI verte sur `aab2d41` (infobulle-perk 58/58, porte 46/46 séries 1085/1085, parcours 5/5 43/43, logique 88/88 suites 1790/1790) ; mode d'ouverture souris / clavier / doigt ; bulle fermée après clic sur un lien Clarity ; critère 4 sans puce recouverte ; `texteClarityPourHash` supprimé ; spec §2.1 et §9 mot pour mot.
+
+### Réponse du codeur (Vibe) — corrections apportées sur la même branche `draft-ergo-c1-1-infobulle`
+
+**Bug confirmé dans le code puis prouvé par le test AVANT correction.** Dans `programmerFermeture`, le test `if (refMode.current !== "souris") return;` précédait l'annulation de `minuteurOuverture`. Or `refMode` n'est posé que dans `ouvrirMaintenant` (à l'ouverture réelle) : tant que la bulle n'est pas ouverte (survol < 300 ms), `refMode.current` vaut `null` → sortie précoce **sans annuler le minuteur d'ouverture** → la bulle s'ouvre 300 ms après l'entrée alors que la souris a déjà quitté le perk, et aucun `mouseleave` ne viendra la refermer : elle reste coincée ouverte. Exactement ce que le délai de 300 ms devait empêcher (spec §2.1 : « pas de clignotement en traversant une rangée »). Régression introduite par le tour n° 1 (avant, l'annulation venait en premier).
+
+**Preuve par le test avant correctif** : les deux contrôles demandés ont été ajoutés à `tests/ui/infobulle-perk.py` (partie A) et **exécutés sur `aab2d41` non corrigé** → **rouges tous les deux** (58/60) : « survol rapide » (souris partie après 100 ms vers un point neutre, 500 ms d'attente → 1 bulle ouverte au lieu de 0) et « balayage » (3 puces voisines de la même rangée 6901 → 6903 → 6905 traversées en 80 ms chacune, fin sur un point neutre → 1 bulle ouverte). Les 58 contrôles précédents restaient verts. Récupération par Échap après chaque contrôle pour que la suite tourne.
+
+**Correctif** (dans `programmerFermeture`, `src/components/InfobullePerk.tsx`) : annuler **d'abord** le minuteur d'ouverture (sauf écran tactile), **puis** seulement tester le mode (`if (refMode.current !== "souris") return;`) avant de programmer la fermeture 150 ms. Rien d'autre ne change — commentaire bilingue ⚠️ CHANGÉ daté et signé.
+
+**Vérifications locales après correctif :** `npx tsc -b` **0 erreur** ; `npm run test:logique` **88/88 suites, 1790/1790 contrôles** ; `npm run build` **OK** ; `tests/ui/infobulle-perk.py` **60/60** (58 + 2 nouveaux, les deux anciennement rouges désormais verts) ; tests liés verts (`dialogue-clavier` 14/14, `fenetre-details` 28/28, `forge` 63/63). Diff de ce tour limité à `InfobullePerk.tsx`, `tests/ui/infobulle-perk.py`, `CONVERGENCE-ERGONOMIE-LOT-C1.md`, `TACHES-ERGONOMIE-LOT-C1-1-2026-12-19.md` (T19, T20) et `DEVLOG.md`.
+
+**CI GitHub :** à constater sur le push de ce tour (compteur CI de `infobulle-perk` reporté dans la PR #121 et dans le DEVLOG une fois verte).
+
+**Tâches ajoutées :** T19 (correctif `programmerFermeture`) et T20 (tests « survol rapide » et « balayage » prouvés rouges avant correctif) dans `TACHES-ERGONOMIE-LOT-C1-1-2026-12-19.md`, section « Ajoutées par Converge », cochées.
+
+**Verdict du tour n° 3 :** appartient à Claude (relecture du code réel de ce commit).
+
+---
+
 ## Tour n° 1 — 2026-12-19 — C1-1, PR #121, commit relu `0dac872` — Converge par Claude (relecture du code réel), codeur Vibe.
 
 **Verdict : non convergé.**

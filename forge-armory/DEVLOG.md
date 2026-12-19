@@ -1,5 +1,19 @@
 # DEVLOG — Forge Armory
 
+## 19/12/2026 — CHANTIER : ergonomie lot C1, C1-1 — corrections de la relecture (Converge tour n° 2, PR #121)
+
+**Contexte** : relecture Converge de Claude sur la PR #121 (commit relu `aab2d41`) — verdict **non convergé**, un seul point bloquant : une **régression introduite par le correctif du tour n° 1**. Fiche : `documentation/specs/CONVERGENCE-ERGONOMIE-LOT-C1.md` (tour n° 2 + réponse du codeur).
+
+**Bug (confirmé dans le code, prouvé par le test avant correction)** : dans `programmerFermeture` (`src/components/InfobullePerk.tsx`), le test du mode (`refMode.current !== "souris"`) précédait l'annulation du minuteur d'ouverture. Or `refMode` n'est posé qu'à l'ouverture réelle : pour un survol de **moins de 300 ms**, `refMode` vaut `null` → sortie précoce **sans annuler le minuteur** → la bulle s'ouvre 300 ms après l'entrée **alors que la souris a déjà quitté le perk**, et aucun `mouseleave` ne viendra la refermer : elle reste coincée ouverte (balayage d'une rangée de perks à la souris). Exactement ce que le délai de 300 ms devait empêcher (spec §2.1 : « pas de clignotement en traversant une rangée »).
+
+**Preuve avant correctif** : les deux contrôles demandés ajoutés à `tests/ui/infobulle-perk.py` (partie A) puis exécutés sur `aab2d41` **non corrigé** → **rouges tous les deux (58/60)** : « survol rapide » (départ après 100 ms vers un point neutre → 1 bulle ouverte au lieu de 0) et « balayage » (3 puces voisines de la même rangée, 6901 → 6903 → 6905, en 80 ms chacune → 1 bulle ouverte). Les 58 contrôles précédents restaient verts.
+
+**Correctif** (tâches T19, T20) : dans `programmerFermeture`, annuler **d'abord** le minuteur d'ouverture (sauf écran tactile), **puis** tester le mode avant de programmer la fermeture 150 ms. Rien d'autre ne change. Diff de ce tour limité à `InfobullePerk.tsx`, `tests/ui/infobulle-perk.py`, `CONVERGENCE-ERGONOMIE-LOT-C1.md`, `TACHES-…` et `DEVLOG.md`.
+
+**Vérifications** : `npx tsc -b` **0 erreur** ; `npm run test:logique` **88/88 suites, 1790/1790 contrôles** ; `npm run build` **OK** ; `tests/ui/infobulle-perk.py` **60/60** en local (58 + 2 nouveaux, anciennement rouges désormais verts) ; tests liés verts (`dialogue-clavier` 14/14, `fenetre-details` 28/28, `forge` 63/63). **CI GitHub : à constater sur le push de ce tour** (compteur CI de `infobulle-perk` reporté ici et dans la PR #121 une fois verte). **Ne pas fusionner** : tour de Converge n° 3 de Claude puis fusion par Ory.
+
+---
+
 ## 19/12/2026 — CHANTIER : ergonomie lot C1, C1-1 — corrections de la relecture (Converge tour n° 1, PR #121)
 
 **Contexte** : relecture Converge de Claude sur la PR #121 (commit `0dac872`) — verdict **non convergé** : CI GitHub rouge (`interface · infobulle-perk` arrêté en partie A, hover intercepté par une bulle ouverte avec bloc Clarity ; parties B à F jamais exécutées en CI) et décision d'Ory de garder la bulle « attrapable » (elle peut recouvrir les perks du dessous — accessibilité d'abord). Fiche : `documentation/specs/CONVERGENCE-ERGONOMIE-LOT-C1.md` (tour n° 1 + réponse du codeur).
