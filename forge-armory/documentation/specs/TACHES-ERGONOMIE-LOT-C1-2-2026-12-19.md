@@ -42,6 +42,7 @@
 
 | N° | Tâche | Fichiers | Bilan Converge d'origine | Fait |
 |---|---|---|---|---|
+| T12 | Correctif Converge tour n° 1 de C1-2 : `role="img"` sur les deux `<span>` de la vignette (Mon Build, Mon Inventaire) — ARIA 1.2 interdit `aria-label` sur un élément générique ; + 2 contrôles de test « ACCESSIBILITÉ » (role + aria-label = nom de la pièce). Appliqué après re-ciblage de #123 (branche mise à jour sur `origin/draft-ergonomie` par fusion d'abord) | `src/components/ResumeBuild.tsx`, `src/components/SelecteurInventaire.tsx`, `tests/ui/infobulle-build-analyzer.py` | CONVERGENCE tour n° 1 de C1-2 (19/12/2026), C1-2b non convergée | [x] |
 | T.. | … | … | CONVERGENCE du …, écart n° … | [ ] |
 
 ## Exceptions de périmètre signalées (Article V, justifiées dans la PR)

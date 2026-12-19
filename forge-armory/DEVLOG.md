@@ -1,5 +1,15 @@
 # DEVLOG — Forge Armory
 
+## 19/12/2026 — CHANTIER : ergonomie lot C1, C1-2b — correctif Converge tour n° 1 (PR #123, base `draft-ergonomie`)
+
+**Contexte** : relecture Converge de Claude — **C1-2a (#122) convergée** (Ory la fusionne), **C1-2b (#123) non convergée sur un seul point** : l'`aria-label` de la vignette était posé sur une `<span>` sans rôle, or ARIA 1.2 l'interdit sur un élément générique (ignoré par beaucoup de lecteurs d'écran). Fiche : `documentation/specs/CONVERGENCE-ERGONOMIE-LOT-C1.md` (tour n° 1 de C1-2 + réponse du codeur).
+
+**Correctif** (tâche T12) : `role="img"` ajouté sur les deux `<span>` déclencheurs de la vignette (`ResumeBuild.tsx`, `SelecteurInventaire.tsx`), `aria-label={piece.nom ?? "Pièce"}` conservé ; deux contrôles `ok` nommés ajoutés au script UI (role + aria-label = nom de la pièce, pour Mon Build et Mon Inventaire). `VignetteArme.tsx` non modifié. **État** : d'abord préparé en local en attendant le re-ciblage (commentaire de statut sur #123), puis appliqué après la fusion de #122 (`b097397`) et le re-ciblage de #123 vers `draft-ergonomie` : branche `draft-ergo-c1-2b-build-inventaire` mise à jour sur `origin/draft-ergonomie` par **fusion** (`88b5117`, pas de force-push), correctif appliqué par cherry-pick et poussé.
+
+**Vérifications locales du correctif** : `npx tsc -b` **0 erreur** ; `tests/ui/infobulle-build-analyzer.py` **33/33** (31/31 + 2 nouveaux contrôles). **CI sur #123 (base `draft-ergonomie`) : à constater après le push** (compteurs reportés ici et dans la PR).
+
+---
+
 ## 19/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-2b « Mon Build + Mon Inventaire » (infobulle dans Build Analyzer, 2/2)
 
 **Contexte** : seconde moitié du sous-lot C1-2 (scission décidée par Ory le 19/12/2026, spec §9), **empilée sur C1-2a** (branche `draft-ergo-c1-2b-build-inventaire` créée depuis `draft-ergo-c1-2a-souhaits` ; PR dont la base est la branche C1-2a, re-ciblée automatiquement vers `draft-ergonomie` à la fusion de C1-2a). C1-2a a livré les données (`doctrine.ts` : `perks`, `origine.hash`) et l'endroit 3 (Souhaits). La présente **C1-2b** livre les **endroits 4 à 7** de la spec C1 §2.2, composant `InfobullePerk` toujours **réutilisé tel quel**.

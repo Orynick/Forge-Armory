@@ -93,6 +93,8 @@ with sync_playwright() as p:
     resume_ok, detail_resume = verifier_resume(bulle, attendu)
     ok("ENDROIT 6 (Mon Build) : la bulle « résumé de pièce » s'ouvre sur la VIGNETTE avec le MÊME texte qu'avant (titre = 1ʳᵉ ligne du texteSurvol actuel, reste au caractère près — option B)", bulle.count() == 1 and resume_ok, detail_resume)
     ok("ENDROIT 6 (Mon Build) : le titre de la bulle est la 1ʳᵉ ligne du texte (nom de la pièce, suffixe compris) et il n'y a PAS de bloc Clarity", bulle.count() == 1 and bulle.locator("[data-infobulle-titre-piece]").count() == 1 and norm(bulle.locator("[data-infobulle-titre-piece]").inner_text()) == norm(attendu.split("\n")[0]) and bulle.locator("[data-infobulle-clarity]").count() == 0)
+    # ⚠️ AJOUT (19/12/2026, Converge tour n° 1 de C1-2) : role="img" sur la <span> de la vignette — en ARIA 1.2, un aria-label sur un élément générique est interdit et ignoré par beaucoup de lecteurs d'écran ; avec role="img", le nom de la pièce est valide sur ce déclencheur focusable.
+    ok("ACCESSIBILITÉ (Mon Build) : le déclencheur de la vignette a role=\"img\" et un aria-label égal au nom de la pièce", pg.evaluate("(() => { const e = [...document.querySelectorAll('[data-test-monbuild] span[role=\"img\"]')].find(x => x.getAttribute('aria-label') === 'Fusil à paliers'); return !!e && !!e.querySelector('img'); })()"))
     pg.screenshot(path=f"{SORTIE}/capture-monbuild-vignette.png")
 
     ok("CRITÈRE 7 (Mon Build) : le clic sur une icône de perk ne fait RIEN (pas de fenêtre Détails ouverte, aucun ajout)", (pg.locator(f"{MB} img[alt='Canon X']").first.click(), pg.wait_for_timeout(300), pg.locator("[data-fenetre-details]").count() == 0 and pg.evaluate("window.__ajouts.length") == 0)[2])
@@ -117,6 +119,8 @@ with sync_playwright() as p:
     bulle = survoler(f"{INV} span[aria-label='Fusil à paliers']", "le survol de la VIGNETTE (Mon Inventaire, endroit 7 — résumé de pièce)")
     resume_ok, detail_resume = verifier_resume(bulle, attendu)
     ok("ENDROIT 7 (Mon Inventaire) : la bulle « résumé de pièce » sur la vignette a le MÊME texte qu'avant (titre = 1ʳᵉ ligne, reste au caractère près)", bulle.count() == 1 and resume_ok, detail_resume)
+    # ⚠️ AJOUT (19/12/2026, Converge tour n° 1 de C1-2) : même contrôle role="img" + aria-label pour Mon Inventaire.
+    ok("ACCESSIBILITÉ (Mon Inventaire) : le déclencheur de la vignette a role=\"img\" et un aria-label égal au nom de la pièce", pg.evaluate("(() => { const e = [...document.querySelectorAll('[data-test-inventaire] span[role=\"img\"]')].find(x => x.getAttribute('aria-label') === 'Fusil à paliers'); return !!e && !!e.querySelector('img'); })()"))
 
     ok("CRITÈRE 6 (Mon Inventaire) : AUCUN `title` sur la ligne de la pièce ni sur les icônes de perks/origine", pg.evaluate("""(() => {
         const inv = document.querySelector('[data-test-inventaire]');

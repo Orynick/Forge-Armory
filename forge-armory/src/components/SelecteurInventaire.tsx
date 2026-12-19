@@ -332,7 +332,8 @@ function LigneObjet({
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", width: 35, flexShrink: 0 }}>
           {/* FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-2) - la VIGNETTE ouvre la bulle « résumé de pièce » (endroit 6 → 7). `VignetteArme` ne transmet pas les props (Analyze constat 4) : une <span> déclencheur l'enveloppe (tabIndex/aria-describedby posés par InfobullePerk, aria-label = nom de la pièce). / EN: the THUMBNAIL opens the "piece summary" bubble. `VignetteArme` doesn't forward props: a wrapper <span> is the trigger. */}
           <InfobullePerk texte={contenuResumePiece(piece, db)}>
-            <span aria-label={piece.nom ?? "Pièce"} style={{ display: "block", lineHeight: 0 }}>
+            {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2b, Converge tour n° 1) - role="img" ajouté : en ARIA 1.2 un aria-label sur un élément générique (span sans rôle) est interdit et ignoré par beaucoup de lecteurs d'écran ; avec role="img", le nom de la pièce est valide sur ce déclencheur focusable (l'image décorative à l'intérieur, alt="", reste ignorée). / EN: ⚠️ CHANGED - role="img" added: ARIA 1.2 forbids aria-label on a generic element; with role="img" the piece name is valid on this focusable trigger. */}
+            <span role="img" aria-label={piece.nom ?? "Pièce"} style={{ display: "block", lineHeight: 0 }}>
               <VignetteArme icone={piece.icone} taille={31} faconnee={faconnee} db={db} itemHash={piece.itemHash} />
             </span>
           </InfobullePerk>
