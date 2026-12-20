@@ -81,8 +81,9 @@ try:
         q.evaluate("window.__barre.maj({ erreurTest: 'Failed to fetch' })"); q.wait_for_timeout(300)
         barre(q).locator('[data-detail-barre]').click(); q.wait_for_timeout(300)
         msg = q.locator('#detail-barre-pret [data-code-defaut="FA-RES-01"]')
-        ok("ERREUR COMPTE : le détail affiche FA-RES-01 « Pas de connexion Internet. » (pas FA-APP-00) avec « Détail technique » = Failed to fetch", msg.count() == 1 and "Pas de connexion Internet." in msg.inner_text() and "Failed to fetch" in (q.locator('#detail-barre-pret [data-detail-technique]').text_content() or ""), q.locator("#detail-barre-pret").inner_text()[:300] if q.locator("#detail-barre-pret").count() else "détail fermé")   # ⚠️ CHANGÉ (18/12/2026, finitions) : <details> fermée → inner_text vide, on lit text_content. / EN: closed <details> → inner_text empty, read text_content.
+        ok("ERREUR COMPTE : le détail affiche FA-RES-01 « Impossible de joindre Bungie. Vérifiez votre connexion Internet ; si elle fonctionne, les serveurs de Bungie ont peut-être un souci. » (pas FA-APP-00) avec « Détail technique » = Failed to fetch", msg.count() == 1 and "Impossible de joindre Bungie. Vérifiez votre connexion Internet ; si elle fonctionne, les serveurs de Bungie ont peut-être un souci." in msg.inner_text() and "Failed to fetch" in (q.locator('#detail-barre-pret [data-detail-technique]').text_content() or ""), q.locator("#detail-barre-pret").inner_text()[:300] if q.locator("#detail-barre-pret").count() else "détail fermé")   # ⚠️ CHANGÉ (18/12/2026, finitions) : <details> fermée → inner_text vide, on lit text_content. / EN: closed <details> → inner_text empty, read text_content.
         btn = msg.locator("button.fa-eq", has_text="Réessayer")
+        ok("ERREUR COMPTE : « Vos builds enregistrés restent disponibles. » et l'action « Réessayer » sont inchangés", "Vos builds enregistrés restent disponibles." in msg.inner_text() and btn.count() == 1, msg.inner_text()[:300])
         ok("ERREUR COMPTE : le bouton d'action « Réessayer » (BoutonEquerre) est affiché dans le message FA-RES-01", btn.count() == 1, msg.inner_text()[:200])
         btn.click(); q.wait_for_timeout(300)
         ok("ERREUR COMPTE : « Réessayer » relance la même lecture que « Actualiser » (onActualiser)", "actualiser" in clics(q), clics(q))
@@ -94,7 +95,7 @@ try:
         barre(q).locator('[data-detail-barre]').click(); q.wait_for_timeout(300)
         ligne_inv = q.locator("#detail-barre-pret tr", has_text="Inventaire")
         msg_inv = ligne_inv.locator('[data-code-defaut="FA-RES-01"]')
-        ok("ERREUR RÉSEAU INVENTAIRE : la ligne Inventaire affiche FA-RES-01 « Pas de connexion Internet. »", msg_inv.count() == 1 and "Pas de connexion Internet." in msg_inv.inner_text(), ligne_inv.inner_text()[:300])
+        ok("ERREUR RÉSEAU INVENTAIRE : la ligne Inventaire affiche FA-RES-01 « Impossible de joindre Bungie. Vérifiez votre connexion Internet ; si elle fonctionne, les serveurs de Bungie ont peut-être un souci. »", msg_inv.count() == 1 and "Impossible de joindre Bungie. Vérifiez votre connexion Internet ; si elle fonctionne, les serveurs de Bungie ont peut-être un souci." in msg_inv.inner_text(), ligne_inv.inner_text()[:300])
         btn_inv = msg_inv.locator("button.fa-eq", has_text="Réessayer")
         ok("ERREUR RÉSEAU INVENTAIRE : le bouton d'action « Réessayer » (BoutonEquerre) est présent dans le message FA-RES-01 de la ligne Inventaire", btn_inv.count() == 1, msg_inv.inner_text()[:200])
         btn_inv.click(); q.wait_for_timeout(300)

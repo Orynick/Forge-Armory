@@ -103,11 +103,14 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      19/12, PR #123)** — recette Ory restante, détail au DEVLOG, puis **C1-3
      Forge / artefact / Doctrine, scindé en deux PR (décision Ory du 19/12,
      spec §9)** : **C1-3a « Détails armure + simulation » (convergée et fusionnée
-     le 20/12, PR #124)** puis **C1-3b « artefact + Doctrine »** (branche
-     `draft-ergo-c1-3b-artefact-doctrine`, PR vers `draft-ergonomie` — en
-     relecture Converge ; bug préexistant « premier clic avalé dans un bloc
-     Doctrine pas encore actif » documenté, correctif dédié à ordonner),
-     C1-4 finitions, C1-5 blocage au chargement (fiche
+     le 20/12, PR #124)** puis **C1-3b « artefact + Doctrine » (convergée et
+     fusionnée le 20/12, PR #125)** — recette Ory restante, détail au DEVLOG,
+     puis **C1-4 finitions + bug du premier clic en Doctrine** (branche
+     `draft-ergo-c1-4-finitions`, PR vers `draft-ergonomie` — en relecture
+     Converge ; bug préexistant « premier clic avalé dans un bloc Doctrine pas
+     encore actif » **corrigé en C1-4**, fiche
+     `documentation/bugs/BUG-PREMIER-CLIC-DOCTRINE-2026-12-20.md`),
+     C1-5 blocage au chargement (fiche
      `documentation/bugs/BUG-BLOCAGE-CHARGEMENT-2026-12-19.md`), livraison.
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
      menus déroulants à la charte — maquettes à valider avant la spec détaillée.

@@ -112,11 +112,12 @@ w.__attendu = (contexte) => evaluerBuild({ ...buildW1, contexte }, [], db, poids
 w.__simulerPerk = () => mettreAJourSimulations((s) => ({ ...s, armes: { ...s.armes, w1: { ...(s.armes["w1"] ?? {}), 1: { choisi: 6903, effectif: 6904 } } } }));
 w.__simulerMod = () => mettreAJourSimulations((s) => ({ ...s, armures: { ...(s.armures ?? {}), a1: { 2: { choisi: 7414, effectif: 7414 } } } }));
 
+// FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - `?shell=1` reproduce le `.app-shell` de l'application réelle pour mesurer la poignée sans double dégagement. / EN: `?shell=1` reproduces the real app shell for handle measurements without double spacing.
 createRoot(document.getElementById("racine")!).render(
   <MemoryRouter>
     <ConfirmationProvider>
       <BlocsRepliablesProvider>
-        <DashboardPage />
+        {params.has("shell") ? <div className="app-shell"><DashboardPage /></div> : <DashboardPage />}
       </BlocsRepliablesProvider>
     </ConfirmationProvider>
   </MemoryRouter>

@@ -5,6 +5,8 @@ racine = os.getcwd()
 if subprocess.run(["node", "tests/ui/build.mjs", "resumebuild"], capture_output=True).returncode != 0: print("❌ construction de la page impossible"); sys.exit(1)
 chrome = os.environ.get("CHROME_PATH") or next(iter(sorted(glob.glob(os.path.expanduser("~/.cache/puppeteer/chrome/*/chrome-linux64/chrome")))), None)
 res = []
+SORTIE = "/tmp/captures-c1-4"
+os.makedirs(SORTIE, exist_ok=True)
 def ok(nom, cond, detail=""):
     res.append(bool(cond)); print(("✅" if cond else "❌"), nom, ("— " + str(detail)[:420]) if (detail and not cond) else "")
 with sync_playwright() as p:
@@ -70,6 +72,25 @@ with sync_playwright() as p:
     ligne_sans = ps.locator("li").filter(has_text="Casque d'essai").first
     ok("une ARMURE sans identifiant d'exemplaire (elle ne vient pas de l'inventaire réel) n'a NI « Détails » NI bouton Forge : sa ligne existe, mais sans fenêtre à ouvrir", ligne_sans.count() == 1 and ligne_sans.get_by_role("button", name="Détails").count() == 0 and ps.get_by_role("button", name="Forge : choisir les mods de cette armure").count() == 0 and ps.get_by_role("button", name="Forge : choisir les perks de cette arme").count() == 0)
     ps.close()
+    # ---------- FINITIONS C1-4 : énergie dépassée et valeur réelle d'une stat ajustée ----------
+    pf = b.new_page(viewport={"width": 1280, "height": 1000}); pf.on("pageerror", lambda e: erreurs.append(str(e)))
+    pf.route("**/www.bungie.net/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    pf.goto("file://" + racine + "/tests/ui/_sortie/resumebuild.html?finitions=1"); pf.wait_for_function("window.__pret===true"); pf.wait_for_timeout(400)
+    energie = pf.locator("[data-badge-simulation-rejetee]")
+    texte_energie = energie.inner_text().strip() if energie.count() else ""
+    ok("CRITÈRE 15 : la phrase complète d'énergie dépassée est visible, avec N = 3, et le title est retiré", energie.count() == 1 and texte_energie == "⚠️ simulation ignorée : elle dépasse l'énergie de la pièce de 3 (irréalisable en jeu, le score l'ignore)" and energie.get_attribute("title") is None, texte_energie)
+    stat = pf.locator("[data-valeur-stat='sante']")
+    texte_stat = " ".join(stat.inner_text().split()) if stat.count() else ""
+    ok("CRITÈRE 16 : la stat ajustée affiche « 40 (+10) · réel 30 » en petit texte secondaire", texte_stat == "40 (+10) · réel 30" and stat.locator("[data-stat-reel='sante']").count() == 1 and "var(--fa-texte-2)" in (stat.locator("[data-stat-reel='sante']").get_attribute("style") or ""), texte_stat)
+    autre_stat = pf.locator("[data-valeur-stat='melee']")
+    ok("CRITÈRE 16 : une stat non ajustée n'affiche pas de « réel »", "· réel" not in autre_stat.inner_text(), autre_stat.inner_text())
+    pf.locator("[data-colonne-stats-build]").screenshot(path=f"{SORTIE}/capture-c1-4-stat-reel.png")
+    pf.locator("[data-ajustement-moins='sante']").click(); pf.wait_for_timeout(250)
+    texte_apres_moins = " ".join(stat.inner_text().split())
+    ok("CRITÈRE 16 : le bouton − recalcule l'affichage sans changer le total réel (35 (+5) · réel 30)", texte_apres_moins == "35 (+5) · réel 30", texte_apres_moins)
+    pf.locator("[data-ajustement-plus='sante']").click(); pf.wait_for_timeout(250)
+    ok("CRITÈRE 16 : le bouton + rétablit « 40 (+10) · réel 30 »", " ".join(stat.inner_text().split()) == "40 (+10) · réel 30", stat.inner_text())
+    pf.close()
     ok("aucune erreur JavaScript pendant tout le scénario", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

@@ -16,16 +16,18 @@ if subprocess.run(["node", "tests/ui/build.mjs", "panneau-resultat"], capture_ou
 chrome = os.environ.get("CHROME_PATH") or next(iter(sorted(glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome")))), None)
 PAGE = "file://" + racine + "/tests/ui/_sortie/panneau-resultat.html"
 res = []
+SORTIE = "/tmp/captures-c1-4"
+os.makedirs(SORTIE, exist_ok=True)
 def ok(nom, cond, detail=""):
     res.append(bool(cond)); print(("✅" if cond else "❌"), nom, ("— " + str(detail)[:500]) if (detail and not cond) else "")
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=chrome, args=["--no-sandbox", "--disable-dev-shm-usage"]) if chrome else p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
-        def ouvrir(largeur=1150, hauteur=800):
+        def ouvrir(largeur=1150, hauteur=800, shell=False):
             q = b.new_context(viewport={"width": largeur, "height": hauteur}).new_page()
             err = []
             q.on("pageerror", lambda e: (err.append(str(e)), print("PAGEERROR:", str(e)[:200])))
-            q.goto(PAGE); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(400)
+            q.goto(PAGE + ("?shell=1" if shell else "")); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(400)
             return q, err
         panneau = lambda q: q.locator("[data-panneau-resultat]")
         # ---------- 1. score du panneau = score attendu, pour 3 contextes ----------
@@ -156,6 +158,38 @@ try:
         ok("1 050 px : panneau visible dans la colonne de droite (x > 60% de 1050), barre du bas absente", box1050 is not None and box1050["x"] > 0.6 * 1050 and q.locator("[data-barre-basse]").count() == 0, box1050)
         ok("1 050 px : aucune barre de défilement horizontale (scrollWidth <= innerWidth)", q.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), q.evaluate("({sw: document.documentElement.scrollWidth, iw: window.innerWidth})"))
         q.context.close()
+        # ---------- 7b. FINITIONS C1-4 — la poignée Load-outs ne recouvre plus le panneau (critère 18, décision Ory « éviter le double dégagement ») ----------
+        def rectangles_poignee(pg):
+            return pg.evaluate("""() => {
+              const panel = document.querySelector('[data-panneau-resultat].fa-encart');
+              const handle = document.querySelector('button[aria-label^="Loadouts"]');
+              const grid = panel?.parentElement;
+              const shell = grid?.closest('.app-shell');
+              const rect = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+              const p = rect(panel), h = rect(handle);
+              const reservation = shell ? Math.max(0, document.documentElement.clientWidth - shell.getBoundingClientRect().right) + (parseFloat(getComputedStyle(shell).paddingRight) || 0) : 0;
+              return { panel: p, handle: h, gap: h.left - p.right, reservation, marginRight: parseFloat(getComputedStyle(grid).marginRight) || 0, expectedMargin: Math.max(0, h.width + 4 - reservation) };
+            }""")
+        for shell in (False, True):
+            for largeur in (1050, 1400):
+                tag = f"{largeur} px" + (" avec .app-shell" if shell else " sans .app-shell")
+                q, err = ouvrir(largeur, shell=shell)
+                q.wait_for_function("() => { const e = document.querySelector('[data-panneau-resultat] .score-global'); return e && e.textContent.trim() === window.__attendu('neutre') + '/100'; }", timeout=15000)
+                r = rectangles_poignee(q)
+                ok(f"CRITÈRE 18 ({tag}) : marge additionnelle = max(0, largeur réelle + 4 − réservation existante), sans double dégagement", abs(r["marginRight"] - r["expectedMargin"]) <= 1, r)
+                ok(f"CRITÈRE 18 ({tag}) : panneaux disjoints avec au moins 4 px entre le panneau Résultat et la poignée", r["gap"] >= 3.5 and r["panel"]["right"] <= r["handle"]["left"] + 0.5, r)
+                if largeur == 1050:
+                    if shell:
+                        q.evaluate("window.scrollTo(0, 250)"); q.wait_for_timeout(300)
+                        q.screenshot(path=f"{SORTIE}/capture-c1-4-poignee-1050.png")
+                    q.locator('button[aria-label^="Loadouts"]').click(); q.wait_for_selector('[data-tiroir-loadouts]'); q.wait_for_timeout(350)
+                    marge_ouverte = q.evaluate("() => { const p = document.querySelector('[data-panneau-resultat].fa-encart'); return parseFloat(getComputedStyle(p.parentElement).marginRight) || 0; }")
+                    ok(f"CRITÈRE 18 (tiroir ouvert, {tag}) : la poignée n'est plus rendue et la marge additionnelle est remise à zéro", q.locator('button[aria-label^="Loadouts"]').count() == 0 and marge_ouverte == 0 and q.locator('[data-tiroir-loadouts]').is_visible(), marge_ouverte)
+                q.context.close()
+        for shell in (False, True):
+            q, err = ouvrir(990, shell=shell)
+            ok(f"CRITÈRE 18 (sous 1 000 px, shell={shell}) : la barre du bas et la poignée existent comme avant, sans panneau en colonne", q.locator("[data-barre-basse]").is_visible() and q.locator('[data-panneau-resultat].fa-encart').count() == 0 and q.locator('button[aria-label^="Loadouts"]').count() == 1)
+            q.context.close()
         # ---------- 8. cartes à équerres « Doctrine et Élément » : AUCUN cadre rectangulaire navigateur (finitions b5) ----------
         # ⚠️ AJOUT (19/12/2026, lot B, finitions b5, recette d'Ory) : chaque .fa-carte visible a border 0px des 4 côtés (la règle .fa-encart.fa-carte fait border: 0) et garde ses équerres (background-image non vide). / EN: every visible .fa-carte has 0px borders and keeps its brackets.
         q, err = ouvrir(1400)
