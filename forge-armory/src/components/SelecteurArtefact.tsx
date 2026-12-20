@@ -16,7 +16,8 @@ import { DIAGNOSTICS_ACTIFS } from "../lib/diagnosticsArchives";
 import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
 import { useState } from "react";
 import { ARTEFACTS, CONTRAINTES_ARTEFACT, PLAFOND_TIER_PAR_SLOT, Artefact, PerkArtefact } from "../data/artefacts";
-import { infobulleDePerk, texteAffichable } from "../lib/artefacts/infobulle";
+import { infobulleDePerk, texteAffichable, descriptionPourInfobulle } from "../lib/artefacts/infobulle";
+import InfobullePerk from "./InfobullePerk";   // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-3b) : infobulle de perk sur les emplacements remplis et les perks non bloqués de la grille (spec §2.2 endroits 10 et 11). / EN: perk tooltip on filled slots and non-blocked grid perks (spec §2.2 places 10 and 11).
 import { rendreTextePerk } from "./RenduTextePerk";
 import { Database } from "sql.js";
 import { extraireArtefactActif } from "../lib/manifest/doctrine";
@@ -518,10 +519,12 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
             <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: "0.3rem" }}>
               {PLAFOND_TIER_PAR_SLOT.map((plafond, index) => {
                 const perk = perkDeLEmplacement(index);
-                return (
+                // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-3b) - ENDROIT 10 de la spec §2.2 : un emplacement REMPLI ouvre l'infobulle de perk (contenu standard : nom via texteAffichable, description via descriptionPourInfobulle ; pas de hash Manifest → hash optionnel dans InfobullePerk, pas de bloc Clarity) et PERD son `title` ; un emplacement VIDE garde son `title` actuel (« Emplacement vide — accepte les perks jusqu'au Tier N » : il ne montre aucun effet — rappel Converge C1-3a). Le clic garde son rôle (retirer le perk). `data-emplacement` posé pour les tests (artefact.py lit les cellules à travers l'enveloppe InfobullePerk) ; `width: "100%"` préserve le rendu de la grille à 7 colonnes (l'enveloppe devient l'item de grille, l'enfant remplit la cellule). / EN: ⚠️ ADDED - place 10 of spec §2.2: a FILLED slot opens the perk tooltip (standard content: name via texteAffichable, description via descriptionPourInfobulle; no Manifest hash → optional hash in InfobullePerk, no Clarity block) and LOSES its `title`; an EMPTY slot keeps its current `title` ("Emplacement vide — accepte les perks jusqu'au Tier N": it shows no effect — C1-3a Converge reminder). Click keeps its role (remove the perk). `data-emplacement` for tests; `width: "100%"` preserves the 7-column grid rendering.
+                const emplacement = (
                   <div
                     key={index}
-                    title={perk ? infobulleDePerk(perk.nom, perk.description) : `Emplacement vide — accepte les perks jusqu'au Tier ${plafond}`}
+                    data-emplacement={index}
+                    title={perk ? undefined : `Emplacement vide — accepte les perks jusqu'au Tier ${plafond}`}
                     style={{
                       minHeight: 52,
                       border: perk ? "1px solid #7aa2f7" : "1px dashed #3a3f4b",
@@ -532,6 +535,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                       textAlign: "center",
                       cursor: perk ? "pointer" : "default",
                       color: perk ? "var(--fa-texte)" : "#9a968a",
+                      width: "100%",
                     }}
                     onClick={() => {
                       if (!perk) return;
@@ -551,6 +555,13 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                     )}
                     {perk ? texteAffichable(perk.nom) : "vide"}
                   </div>
+                );
+                return perk ? (
+                  <InfobullePerk key={index} perk={{ nom: texteAffichable(perk.nom), description: descriptionPourInfobulle(perk.description) }}>
+                    {emplacement}
+                  </InfobullePerk>
+                ) : (
+                  emplacement
                 );
               })}
             </div>
@@ -573,15 +584,17 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                   const cle = clePerk(artefactChoisi.id, perk.tier, perk.nom);
                   const selectionne = cles.includes(cle);
                   const blocage = selectionne ? null : raisonBlocage(cles, perk.tier);
-                  return (
+                  // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-3b) - ENDROIT 11 de la spec §2.2 : un perk de la grille NON BLOQUÉ ouvre l'infobulle de perk (nom via texteAffichable, description via descriptionPourInfobulle ; pas de hash → pas de Clarity) et PERD son `title` ; un perk BLOQUÉ (raison : palier atteint…) garde son `title` actuel (effet + raison via infobulleDePerk avec avertissement) et n'a PAS de bulle (exception §2.1 — élément bloqué pour une raison, rappel Converge C1-3a). Clic inchangé (basculerPerk). `data-perk-grille` pour les tests (artefact.py) ; `width: "100%"` préserve la grille à 7 colonnes. / EN: ⚠️ ADDED - place 11 of spec §2.2: a NON-BLOCKED grid perk opens the perk tooltip (name via texteAffichable, description via descriptionPourInfobulle; no hash → no Clarity) and LOSES its `title`; a BLOCKED perk (reason: tier reached…) keeps its current `title` (effect + reason via infobulleDePerk with warning) and has NO bubble (§2.1 exception — element blocked for a reason, C1-3a Converge reminder). Click unchanged (basculerPerk). `data-perk-grille` for tests; `width: "100%"` preserves the 7-column grid.
+                  const bouton = (
                     <button
                       key={cle}
+                      data-perk-grille={cle}
                       onClick={() => basculerPerk(artefactChoisi.id, perk)}
                       disabled={!!blocage}
                       // FR : ⚠️ CHANGÉ (05/10/2026) - l'infobulle montre l'EFFET du perk (demande de l'utilisateur),
                       // pas seulement son nom ; l'avertissement de blocage vient après.
                       // EN: ⚠️ CHANGED - the tooltip shows the perk's EFFECT, not just its name.
-                      title={infobulleDePerk(perk.nom, perk.description, blocage)}
+                      title={blocage ? infobulleDePerk(perk.nom, perk.description, blocage) : undefined}
                       style={{
                         minHeight: 46,
                         textAlign: "center",   // ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : "left" → "center" (texte centré dans les 4 grilles). / EN: centered text in all 4 grids.
@@ -592,6 +605,7 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                         background: selectionne ? "#1a2436" : "transparent",
                         color: blocage ? "#4a4f5b" : "var(--fa-texte)",
                         cursor: blocage ? "not-allowed" : "pointer",
+                        width: "100%",
                       }}
                     >
                       {/* FR : ⚠️ AJOUT (25/08/2026) - icône du perk, si disponible. Repli silencieux : aucune icône affichée plutôt
@@ -611,6 +625,13 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
                       {selectionne ? "✓ " : ""}
                       {texteAffichable(perk.nom)}
                     </button>
+                  );
+                  return blocage ? (
+                    bouton
+                  ) : (
+                    <InfobullePerk key={cle} perk={{ nom: texteAffichable(perk.nom), description: descriptionPourInfobulle(perk.description) }}>
+                      {bouton}
+                    </InfobullePerk>
                   );
                 })}
               </div>

@@ -8,6 +8,20 @@
 
 ---
 
+## Point signalé par le codeur (20/12/2026, C1-3b, hors tour Converge) — bug PRÉEXISTANT Doctrine : premier clic avalé dans un bloc pas encore actif — **décision Ory du 20/12/2026 : ne pas fixer dans C1-3b** (périmètre strict), correctif dédié à ordonner.
+
+- **Symptôme** : le premier clic sur une carte d'option Doctrine est avalé quand le bloc n'est pas encore « actif » ; le second clic fonctionne.
+- **Cause racine (préexistante, indépendante de C1-3b — reproduite avec le code d'avant C1-3b, stash appliqué)** : `BlocGroupe` déclaré **dans le corps de rendu** de `GrilleDoctrine` (l.578) et utilisé comme composant (l.738/745) → nouvelle identité de composant à chaque re-render → **remontage complet des cartes d'options** ; combiné à `onFocusCapture={onActiver}` / `onPointerDownCapture={onActiver}` sur `bloc__corps` (BlocRepliable l.70) : le mousedown qui focusse une carte active le bloc → re-render de GrilleDoctrine (consommateur du contexte) → remontage **en plein clic** → mousedown et mouseup sur des nœuds différents → l'événement click n'atteint jamais le bouton. Dès que le bloc est déjà actif, `setActif` ne change pas l'état → pas de re-render → les clics passent.
+- **Décision Ory (20/12/2026)** : ne pas fixer dans C1-3b (périmètre strict, Article V/VI) ; le bug est documenté ici, dans la PR C1-3b et au DEVLOG ; les tests C1-3b activent le bloc d'abord (clic neutre sur l'en-tête du groupe) puis cliquent la carte — le critère 7 (le clic choisit l'option) reste prouvé, comportement inchangé. Correctif dédié à ordonner (piste : appeler `BlocGroupe` comme simple fonction plutôt que comme composant, ou le sortir du corps de rendu).
+
+---
+
+## Tour n° 2 de C1-3a — 2026-12-20 — PR #124, commit relu `8f5c813` (correctif dans `fc27605`) — Converge par Claude.
+
+**Verdict : convergé.** Puces fixes en `<span data-fixe="1">` sous InfobullePerk, même aspect, sans title, clic inerte ; spec §2.1 et §2.2 (ligne 8) complétées ; CI verte (infobulle-perk 80/80, forge-armures 53/53, fenetre-details 28/28, porte 47/47 séries 1140/1140, parcours 5/5 43/43). À vérifier en recette : police Arial des puces fixes identique aux puces voisines sous Windows.
+
+---
+
 ## Tour n° 1 de C1-3a — 2026-12-20 — PR #124, commit relu `06dfcf0` — Converge par Claude, codeur Vibe.
 
 **Verdict : non convergé (trou de spec, pas défaut de code).**

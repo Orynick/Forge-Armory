@@ -2,11 +2,12 @@
 # EN: ⚠️ ADDED - UI test of the PERK TOOLTIP in both weapon windows and the Clarity section removal. Criteria 1, 2 (partial), 3, 4, 5 (touch emulation), 6, 8, 10. ⚠️ CHANGED (PR #121 review): every hover() is preceded by an explicit "no bubble open" ok() control naming the step; criterion 4 never targets a possibly-covered chip; added control "bubble closed after clicking a Clarity link". ⚠️ CHANGED (Converge tour 2): two "quick hover" controls added (leave after 100 ms, then sweep across 3 same-row chips at 80 ms each → no bubble may open after the mouse has left; tour 1 regression where programmerFermeture tested the mode before cancelling the opening timer — proven red on aab2d41 before the fix).
 # ⚠️ CHANGÉ (19/12/2026, lot C1, C1-3a) : parties G (Détails d'une ARMURE, endroit 8) et H (SIMULATION des mods, endroit 9 : bloc « autres », puce non bloquée → bulle, plus de `title` ; puce bloquée → `title` de raison gardé, pas de bulle) — pages `inventaire?casquechatoyant&plugliste` et `simulation-mods?raid=1` construites par le script. / EN: ⚠️ CHANGED - parts G (armor Details, place 8) and H (mod simulation, place 9) added.
 # ⚠️ CHANGÉ (20/12/2026, lot C1, C1-3a, Converge tour n° 1 — décision d'Ory du 20/12/2026) : partie G — les puces FIXES des Détails d'une armure (archétype, amélioration) ont AUSSI la bulle : rendues en `<span data-fixe="1">` sous InfobullePerk (même aspect, sans `title`, focusable au Tab), survol et Tab ouvrent la bulle au contenu standard, clic sans effet ; les puces modifiables gardent leur bouton (clic = simuler). / EN: ⚠️ CHANGED - part G: FIXED chips of armor Details also have the bubble (Ory decision 2026-12-20): rendered as `<span data-fixe="1">` under InfobullePerk (same look, no `title`, Tab-focusable); hover and Tab open the standard bubble, click has no effect; modifiable chips keep their button (click = simulate).
+# ⚠️ AJOUT (20/12/2026, lot C1, C1-3b) : parties I (ARTEFACT, endroits 10/11 : emplacement rempli → bulle sans title ; emplacement vide → title gardé, pas de bulle ; perk de grille non bloqué → bulle sans title ; perk bloqué → title effet+raison gardé, pas de bulle ; clic = basculer) et J (DOCTRINE, endroit 12 : carte d'option → bulle avec mention « 🎮 Équipé en jeu en ce moment » si équipée en jeu, sans title ; Tab → bulle ; clic = choix d'option). Bug préexistant documenté dans la partie J (premier clic avalé dans un bloc pas encore actif — décision Ory du 20/12/2026 : ne pas fixer dans C1-3b). / EN: ⚠️ ADDED - parts I (artifact, places 10/11) and J (Doctrine, place 12 with the "🎮 Equipped in game right now" mention). Pre-existing bug documented in part J (first click swallowed in a not-yet-active block — Ory decision 2026-12-20: not fixed in C1-3b).
 import glob, os, subprocess, sys
 from playwright.sync_api import sync_playwright
 
 racine = os.getcwd()
-for page in ("infobulle-perk", "inventaire", "simulation-mods"):   # ⚠️ AJOUT (19/12/2026, lot C1, C1-3a) : les parties G et H montent aussi les pages inventaire (Détails d'une armure, endroit 8) et simulation-mods (bloc « autres », endroit 9)
+for page in ("infobulle-perk", "inventaire", "simulation-mods", "artefact", "infobulle-doctrine"):   # ⚠️ AJOUT (19/12/2026, lot C1, C1-3a) : les parties G et H montent aussi les pages inventaire (Détails d'une armure, endroit 8) et simulation-mods (bloc « autres », endroit 9) ; ⚠️ AJOUT (20/12/2026, C1-3b) : + artefact (endroits 10/11) et infobulle-doctrine (endroit 12)
     if subprocess.run(["node", "tests/ui/build.mjs", page], capture_output=True).returncode != 0:
         print("❌ construction de la page impossible :", page); sys.exit(1)
 chrome = os.environ.get("CHROME_PATH") or next(iter(sorted(glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux/chrome")))), None)
@@ -315,6 +316,112 @@ with sync_playwright() as p:
     aucune_bulle(pg, "le survol de la puce bloquée 9802 (simulation)")
     pg.locator("[data-bloc=autres] [data-plug='9802']").hover(); pg.wait_for_timeout(500)
     ok("ENDROIT 9 (exception §2.1) : le survol d'une puce BLOQUÉE n'ouvre PAS de bulle (elle garde son `title`)", pg.locator("[data-infobulle-perk]").count() == 0, pg.locator("[data-infobulle-perk]").count())
+    pg.close()
+
+    # ---------- I. ARTEFACT — emplacements et grille (endroits 10 et 11, critères 6 et 7) ----------
+    # ⚠️ AJOUT (20/12/2026, lot C1, C1-3b) : page `artefact` (vraie SelecteurArtefact, 7 perks placés). Rappel Converge C1-3a / décision Ory : emplacement REMPLI → bulle (nom + description nettoyés, pas de hash Manifest → pas de Clarity), plus de title ; emplacement VIDE → title « Emplacement vide — accepte les perks jusqu'au Tier N » gardé, pas de bulle ; perk de grille NON BLOQUÉ → bulle, plus de title ; perk BLOQUÉ (raison) → title gardé (effet + raison), pas de bulle. ORDRE des contrôles : tant que les 7 emplacements sont remplis, tous les perks non sélectionnés sont bloqués — les contrôles « bloqué » passent donc AVANT tout clic qui libererait un emplacement.
+    pg = ctx.new_page()
+    pg.on("pageerror", lambda e: erreurs.append(str(e)))
+    pg.set_viewport_size({"width": 1280, "height": 1400})
+    pg.goto("file://" + racine + "/tests/ui/_sortie/artefact.html")
+    pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(400)
+    pg.mouse.move(5, 5); pg.wait_for_timeout(300)
+    ok("ENDROITS 10/11 (mise en place) : 7 emplacements remplis, perks de grille bloqués et non bloqués présents", pg.locator("[data-emplacement]").count() == 7 and pg.locator("[data-emplacement][title]").count() == 0 and pg.locator("[data-perk-grille][disabled]").count() > 0 and pg.locator("[data-perk-grille]:not([disabled])").count() > 0)
+    ok("CRITÈRE 6 (endroit 10) : les emplacements REMPLIS n'ont plus de `title`", pg.evaluate("[...document.querySelectorAll('[data-emplacement]')].every(e => !e.hasAttribute('title'))"))
+    aucune_bulle(pg, "le survol de l'emplacement 0 (artefact, endroit 10)")
+    pg.locator("[data-emplacement='0']").hover(); pg.wait_for_timeout(500)
+    bulle = pg.locator("[data-infobulle-perk]")
+    ok("ENDROIT 10 : le survol d'un emplacement rempli ouvre la bulle au contenu standard (nom, « Bungie », description ; pas de bloc Clarity — pas de hash Manifest)", bulle.count() == 1 and "profiter de l'avantage" in bulle.inner_text().lower() and "bungie" in bulle.inner_text().lower() and "briser le bouclier" in bulle.inner_text().lower() and bulle.locator("[data-infobulle-clarity]").count() == 0, bulle.inner_text()[:200] if bulle.count() else "absente")
+    ok("ENDROIT 10 (accessibilité) : l'emplacement rempli porte aria-describedby vers la bulle QUAND elle est ouverte", bulle.count() == 1 and pg.locator("[data-emplacement='0']").get_attribute("aria-describedby") == bulle.get_attribute("id"))
+    pg.screenshot(path=f"{SORTIE}/capture-c1-3b-artefact-emplacement.png")
+    pg.mouse.move(5, 5); pg.wait_for_timeout(450)
+    if pg.locator("[data-infobulle-perk]").count() != 0:
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    ok("CRITÈRE 6 (endroit 11) : les perks de grille NON BLOQUÉS n'ont plus de `title`", pg.evaluate("[...document.querySelectorAll('[data-perk-grille]:not([disabled])')].every(e => !e.hasAttribute('title'))"))
+    actif = pg.locator("[data-perk-grille]:not([disabled])").first
+    aucune_bulle(pg, "le survol d'un perk de grille non bloqué (artefact, endroit 11)")
+    actif.hover(); pg.wait_for_timeout(500)
+    bulle = pg.locator("[data-infobulle-perk]")
+    ok("ENDROIT 11 : le survol d'un perk de grille non bloqué ouvre la bulle au contenu standard (nom, « Bungie », description ; pas de Clarity)", bulle.count() == 1 and "bungie" in bulle.inner_text().lower() and bulle.locator("[data-infobulle-clarity]").count() == 0, bulle.inner_text()[:200] if bulle.count() else "absente")
+    pg.screenshot(path=f"{SORTIE}/capture-c1-3b-artefact-grille.png")
+    pg.mouse.move(5, 5); pg.wait_for_timeout(450)
+    if pg.locator("[data-infobulle-perk]").count() != 0:
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    bloque = pg.locator("[data-perk-grille][disabled]").first
+    title_bloque = bloque.get_attribute("title")
+    ok("ENDROIT 11 (perk bloqué, exception §2.1) : le perk BLOQUÉ garde son `title` (effet + raison sur plusieurs lignes)", bool(title_bloque) and len(title_bloque.splitlines()) > 1, title_bloque[:80] if title_bloque else None)
+    aucune_bulle(pg, "le survol d'un perk de grille bloqué (artefact)")
+    bloque.hover(); pg.wait_for_timeout(500)
+    ok("ENDROIT 11 (perk bloqué) : le survol d'un perk bloqué n'ouvre PAS de bulle", pg.locator("[data-infobulle-perk]").count() == 0, pg.locator("[data-infobulle-perk]").count())
+    pg.mouse.move(5, 5); pg.wait_for_timeout(450)
+    # critère 7 (endroit 11) : le clic sur un perk non bloqué bascule toujours sa sélection (tant que les 7 emplacements sont remplis, les perks non bloqués sont les perks SÉLECTIONNÉS : le clic les retire → le nombre de ✓ diminue)
+    nb_coches_avant = pg.evaluate("[...document.querySelectorAll('[data-perk-grille]')].filter(b => b.textContent.trim().startsWith('✓')).length")
+    actif.click(); pg.wait_for_timeout(300)
+    pg.mouse.move(5, 5); pg.wait_for_timeout(450)
+    if pg.locator("[data-infobulle-perk]").count() != 0:
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    nb_coches_apres = pg.evaluate("[...document.querySelectorAll('[data-perk-grille]')].filter(b => b.textContent.trim().startsWith('✓')).length")
+    ok("CRITÈRE 7 (endroit 11) : le clic sur un perk de grille non bloqué fait toujours ce qu'il faisait (basculer la sélection : le nombre de ✓ change)", nb_coches_apres != nb_coches_avant, [nb_coches_avant, nb_coches_apres])
+    # endpoint 10, cas « emplacement vide » (en dernier : vider un emplacement débloque des perks de grille) — clic sur le DERNIER emplacement encore rempli (les remplis n'ont pas de title, les vides en ont un)
+    dernier_rempli = pg.locator("[data-emplacement]:not([title])").last
+    dernier_rempli.click(); pg.wait_for_timeout(300)
+    pg.mouse.move(5, 5); pg.wait_for_timeout(450)
+    if pg.locator("[data-infobulle-perk]").count() != 0:
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    vide = pg.locator("[data-emplacement][title]").first
+    title_vide = vide.get_attribute("title")
+    ok("ENDROIT 10 (emplacement vide, rappel Converge C1-3a) : après retrait du perk, l'emplacement vide GARDE son `title` « Emplacement vide — accepte les perks jusqu'au Tier N »", bool(title_vide) and title_vide.startswith("Emplacement vide — accepte les perks jusqu'au Tier"), title_vide)
+    aucune_bulle(pg, "le survol de l'emplacement vide (artefact)")
+    vide.hover(); pg.wait_for_timeout(500)
+    ok("ENDROIT 10 (emplacement vide) : le survol d'un emplacement vide n'ouvre PAS de bulle (il ne montre aucun effet)", pg.locator("[data-infobulle-perk]").count() == 0, pg.locator("[data-infobulle-perk]").count())
+    pg.mouse.move(5, 5); pg.wait_for_timeout(300)
+    pg.close()
+
+    # ---------- J. DOCTRINE — cartes d'options (endroit 12, critères 6, 7 et 9) ----------
+    # ⚠️ AJOUT (20/12/2026, lot C1, C1-3b) : page `infobulle-doctrine` (vrai GrilleDoctrine, profil Bungie factice : aspect 7701 socketé en jeu → mention « 🎮 Équipé en jeu en ce moment »). Bug PRÉEXISTANT documenté (décision Ory du 20/12/2026 : ne pas fixer dans C1-3b) : le PREMIER clic dans un bloc pas encore « actif » est avalé — BlocGroupe déclaré dans le rendu de GrilleDoctrine (l.578, utilisé l.738/745) change d'identité à chaque re-render → remontage des cartes ; combiné à onFocusCapture={onActiver} (BlocRepliable l.70), le mousedown qui focusse une carte active le bloc → re-render → remontage en plein clic. Reproduit avec le code d'avant C1-3b. Le contrôle du clic active donc le bloc d'abord (clic neutre sur l'en-tête du groupe), puis clique la carte.
+    pg = ctx.new_page()
+    pg.on("pageerror", lambda e: erreurs.append(str(e)))
+    pg.set_viewport_size({"width": 1280, "height": 1400})
+    pg.goto("file://" + racine + "/tests/ui/_sortie/infobulle-doctrine.html")
+    pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(1500)
+    pg.mouse.move(5, 5); pg.wait_for_timeout(300)
+    carteA = pg.locator(".carte-classe", has_text="Aspect solaire A")
+    carteB = pg.locator(".carte-classe", has_text="Aspect solaire B")
+    ok("ENDROIT 12 (mise en place) : 2 cartes d'options, la A marquée 🎮 (équipée en jeu)", carteA.count() == 1 and carteB.count() == 1 and carteA.locator("span[title='Équipé en jeu']").count() == 1)
+    ok("CRITÈRE 6 (endroit 12) : les cartes d'options n'ont pas de `title` — le badge 🎮 garde le sien (complément, groupes 5/6 inchangés)", carteA.evaluate("e => !e.hasAttribute('title')") and carteB.evaluate("e => !e.hasAttribute('title')") and carteA.locator("span[title='Équipé en jeu']").count() == 1)
+    aucune_bulle(pg, "le survol de la carte A (Doctrine, endroit 12)")
+    carteA.hover(); pg.wait_for_timeout(500)
+    bulle = pg.locator("[data-infobulle-perk]")
+    ok("CRITÈRE 9 (endroit 12) : le survol de la carte équipée en jeu ouvre la bulle avec la mention « 🎮 Équipé en jeu en ce moment » + nom + « Bungie » + description", bulle.count() == 1 and "🎮 équipé en jeu en ce moment" in bulle.inner_text().lower() and "aspect solaire a" in bulle.inner_text().lower() and "bungie" in bulle.inner_text().lower() and "effet de l'aspect solaire a." in bulle.inner_text().lower(), bulle.inner_text()[:250] if bulle.count() else "absente")
+    ok("ENDROIT 12 (accessibilité) : la carte porte aria-describedby vers la bulle QUAND elle est ouverte", bulle.count() == 1 and carteA.get_attribute("aria-describedby") == bulle.get_attribute("id"))
+    pg.screenshot(path=f"{SORTIE}/capture-c1-3b-doctrine.png")
+    pg.mouse.move(5, 5); pg.wait_for_timeout(450)
+    if pg.locator("[data-infobulle-perk]").count() != 0:
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    aucune_bulle(pg, "le survol de la carte B (Doctrine)")
+    carteB.hover(); pg.wait_for_timeout(500)
+    bulle = pg.locator("[data-infobulle-perk]")
+    ok("ENDROIT 12 : le survol d'une carte NON équipée en jeu ouvre la bulle SANS mention 🎮", bulle.count() == 1 and "aspect solaire b" in bulle.inner_text().lower() and "équipé en jeu" not in bulle.inner_text().lower(), bulle.inner_text()[:200] if bulle.count() else "absente")
+    pg.mouse.move(5, 5); pg.wait_for_timeout(450)
+    if pg.locator("[data-infobulle-perk]").count() != 0:
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    # Tab jusqu'à une carte d'option : focusable, le focus ouvre la bulle aussitôt
+    for _ in range(90):
+        pg.keyboard.press("Tab"); pg.wait_for_timeout(25)
+        if "Aspect solaire" in (pg.evaluate("document.activeElement?.textContent ?? ''")):
+            break
+    pg.wait_for_timeout(200)
+    ok("ENDROIT 12 (clavier) : Tab atteint une carte d'option et le focus ouvre la bulle AUSSOITÔT", "Aspect solaire" in (pg.evaluate("document.activeElement?.textContent ?? ''")) and pg.locator("[data-infobulle-perk]").count() == 1)
+    if pg.locator("[data-infobulle-perk]").count() != 0:
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    # critère 7 : le clic sur une carte choisit toujours l'option. Bug préexistant (ci-dessus) : on active le bloc d'abord par un clic neutre sur l'en-tête du groupe (son propre clic est avalé, sans effet), puis on clique la carte.
+    pg.locator("strong", has_text="Aspects").first.click(); pg.wait_for_timeout(400)
+    pg.mouse.move(5, 5); pg.wait_for_timeout(300)
+    carteB.click(); pg.wait_for_timeout(400)
+    pg.mouse.move(5, 5); pg.wait_for_timeout(450)
+    if pg.locator("[data-infobulle-perk]").count() != 0:
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    ok("CRITÈRE 7 (endroit 12) : le clic sur une carte d'option fait toujours ce qu'il faisait (choisir l'option : la carte B passe à « selectionnee »)", "selectionnee" in (carteB.get_attribute("class") or ""), carteB.get_attribute("class"))
     pg.close()
 
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])

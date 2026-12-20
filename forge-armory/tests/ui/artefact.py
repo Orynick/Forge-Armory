@@ -1,5 +1,6 @@
 # FR : ⚠️ AJOUT (18/12/2026, lot B, finitions, décision d'Ory) - TEST D'INTERFACE du sélecteur d'artefact (vrai composant SelecteurArtefact + vraie charte, page `artefact`, 7 perks placés) : dans la grille des EMPLACEMENTS ÉQUIPÉS, chaque <img> est AU-DESSUS du nom (bas de l'image <= haut du texte) et CENTRÉE (±2 px), à 20x20 px ; les 3 grilles de Tier ont leur texte centré et la même icône au-dessus. 7 colonnes conservées. Aucun appel réseau réel. Depuis la racine : node tests/ui/build.mjs artefact && python3 tests/ui/artefact.py
 # EN: ⚠️ ADDED (18/12/2026, lot B, finitions) - artifact selector UI test: in the EQUIPPED SLOTS grid, each <img> is ABOVE the name (img bottom <= text top) and CENTERED (±2 px), 20x20 px; the 3 tier grids have centered text and the same icon above. 7 columns kept. No real network call.
+# ⚠️ CHANGÉ (20/12/2026, lot C1, C1-3b) : cellules lues via `data-emplacement` / `data-perk-grille` (posés par SelecteurArtefact) au lieu des enfants directs des grilles — les emplacements remplis et les perks non bloqués sont enveloppés dans InfobullePerk (spec §2.2 endroits 10 et 11), l'enveloppe étant désormais l'enfant direct de la grille. / EN: ⚠️ CHANGED - cells read via `data-emplacement` / `data-perk-grille` instead of direct grid children — filled slots and non-blocked perks are wrapped in InfobullePerk (spec §2.2 places 10 and 11).
 import glob, os, subprocess, sys, traceback
 from playwright.sync_api import sync_playwright
 racine = os.getcwd()
@@ -32,7 +33,7 @@ try:
             }
             return top;
           };
-          const cellules = [...grilleSlots.children].map(c => {
+          const cellules = [...grilleSlots.querySelectorAll('[data-emplacement]')].map(c => {   // ⚠️ CHANGÉ (20/12/2026, lot C1, C1-3b) : les cellules sont lues via data-emplacement (avant : enfants directs de la grille) — les emplacements remplis sont enveloppés dans InfobullePerk (endroit 10 de la spec C1), l'enveloppe est désormais l'enfant direct de la grille
             const img = c.querySelector('img');
             if (!img) return { img: false, name: (c.textContent||'').trim().slice(0, 30) };
             const ri = img.getBoundingClientRect(), rc = c.getBoundingClientRect();
@@ -43,7 +44,7 @@ try:
               taille: ri.width === 20 && ri.height === 20, display: cs.display, name: (c.textContent||'').trim().slice(0, 30) };
           });
           const nbCols = getComputedStyle(grilleSlots).gridTemplateColumns.split(' ').length;
-          const tiers = grilles.filter(g => g !== grilleSlots).map(g => [...g.children].map(c => {
+          const tiers = grilles.filter(g => g !== grilleSlots).map(g => [...g.querySelectorAll('[data-perk-grille]')].map(c => {   // ⚠️ CHANGÉ (20/12/2026, lot C1, C1-3b) : via data-perk-grille (avant : enfants directs) — les perks non bloqués sont enveloppés dans InfobullePerk (endroit 11)
             const img = c.querySelector('img');
             const ri = img ? img.getBoundingClientRect() : null;
             const rc = c.getBoundingClientRect();
