@@ -20,8 +20,21 @@ objets[444] = { itemType: 3, defaultDamageType: 1 };
 if (/saisons/.test(location.search)) ajouterSaisons(defsBase, [111, 333], { sansHash: /saisonsvoisin/.test(location.search), remplissage: /lent/.test(location.search) ? 100 : 0 });   // `?saisonsvoisin` : sans seasonHash, nom déduit d'un autre objet de même filigrane   // ⚠️ v0.4.11 : filigrane et saison pour l'arme 111 (Arme A) et l'armure 333
 // FR : ⚠️ AJOUT (26/10/2026, « Je ne vois pas les nouvelles fenêtres ») - `?casquechatoyant` (+ `&porte` : l'armure est PORTÉE par le Chasseur, équipée, au lieu d'être au Coffre) : la VRAIE fenêtre d'inventaire avec UNE armure : le casque calqué sur le casque chatoyant réel (capacité 11, énergie utilisée 10), fournie par `window.__piecesForge`, pour tester de bout en bout la fenêtre Détails d'une armure. / EN: ⚠️ ADDED - `?casquechatoyant`: the real inventory window with one armor piece (the shared helmet fixture).
 const casqueChat = /casquechatoyant/.test(location.search) ? creerCasqueChatoyant({ avecLore: /lore/.test(location.search) }) : null;   // ⚠️ CHANGÉ (12/12/2026, A0bis) : `?lore` active le Lore du casque (de6a6a4)
+// FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-3a) - `&plugliste` : ajoute au casque une colonne de plugs LISTÉE et MODIFIABLE (rôle « autre » : catégorie de plug hors `enhancements.`, hors mots fixes/cosmétiques, 2 options → `modifiable` et non gérée par la simulation, donc affichée dans les Détails) → puces `data-plug` ACTIVES dans la fenêtre Détails (endroit 8 de la spec C1 ; aucune fixture existante n'en produit). La base est reconstruite pour inclure les deux nouveaux plugs. / EN: ⚠️ ADDED - `&plugliste`: adds a LISTED, MODIFIABLE plug column to the helmet → ACTIVE data-plug chips in the Details window (spec C1 place 8; no existing fixture produces any). The base is rebuilt to include the two new plugs.
+if (casqueChat && /plugliste/.test(location.search)) {
+  const objs = casqueChat.objets as Record<number, Record<string, unknown>>;
+  const plugListe = (nom: string, description: string) => ({ displayProperties: { name: nom, icon: "/icons/x.png", description }, plug: { plugCategoryIdentifier: "plugs.armor_perk" } });
+  objs[9501] = plugListe("Perk listé A", "Effet du perk listé A.");
+  objs[9502] = plugListe("Perk listé B", "Effet du perk listé B.");
+  // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-3a, Converge tour n° 1) : descriptions des plugs FIXES 9001/9002 (vides dans la fixture partagée) pour que la bulle des puces fixes (décision d'Ory du 20/12/2026) ait un contenu « Bungie » à afficher — remplies dans la page d'entrée, pas dans la fixture partagée. / EN: ⚠️ ADDED - descriptions for the FIXED plugs 9001/9002 (empty in the shared fixture) so the fixed-chip bubble (Ory decision 2026-12-20) has "Bungie" content to show — filled in the entry page, not in the shared fixture.
+  for (const [h, description] of [[9001, "Effet de l'archétype Spécialiste."], [9002, "Effet de l'amélioration d'armure."]] as const) {
+    (objs[h] as { displayProperties: { description: string } }).displayProperties.description = description;
+  }
+  casqueChat.c1.perksParColonne = [...(casqueChat.c1.perksParColonne ?? []), { socketIndex: 7, hash: 9501 }];
+  casqueChat.c1.plugsDisponiblesParColonne = { ...(casqueChat.c1.plugsDisponiblesParColonne ?? {}), 7: [9502] };
+}
 if (casqueChat) (window as unknown as { __piecesForge: unknown[] }).__piecesForge = [{ ...casqueChat.c1, origine: /porte/.test(location.search) ? "chasseur" : "coffre", classeRequise: "chasseur", equipe: /porte/.test(location.search) }];
-const fausseDb = (casqueChat ? casqueChat.db : creerFausseDb(defsBase, { ralentirBalayage: /lent/.test(location.search) ? 15 : 0 }).db) as never;   // ⚠️ v0.4.11 (soir) : `?lent` : balayage des saisons ralenti (15 ms par objet de référence)
+const fausseDb = (casqueChat ? (/plugliste/.test(location.search) ? creerFausseDb(casqueChat.defs).db : casqueChat.db) : creerFausseDb(defsBase, { ralentirBalayage: /lent/.test(location.search) ? 15 : 0 }).db) as never;   // ⚠️ v0.4.11 (soir) : `?lent` : balayage des saisons ralenti (15 ms par objet de référence)
 
 function Hote() {
   const [cible, setCible] = useState<CibleInventaire | null>(null);
