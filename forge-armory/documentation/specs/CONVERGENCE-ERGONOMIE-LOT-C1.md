@@ -8,6 +8,22 @@
 
 ---
 
+## Tour n° 1 de C1-3a — 2026-12-20 — PR #124, commit relu `06dfcf0` — Converge par Claude, codeur Vibe.
+
+**Verdict : non convergé (trou de spec, pas défaut de code).**
+- Conforme à la spec : endroits 8 (puces modifiables) et 9 (« autres mods » non bloqués) sous `InfobullePerk`, puces bloquées et mods de stats / « Équilibré » / « − sur » inchangés, clics intacts ; CI verte (`infobulle-perk` 76/76, porte 47/47 séries 1136/1136, parcours 5/5 43/43, logique 89/89 suites 1801/1801).
+- Trou de spec relevé : les puces **fixes** des Détails d'une armure (archétype, amélioration, perk exotique) gardaient leur effet dans le `title` d'un bouton désactivé (inaccessible au clavier et au doigt). Décision d'Ory du 20/12/2026 : elles ont la bulle ; spec §2.1 et §2.2 (ligne 8) complétées.
+- Demandé : puces fixes rendues en `<span data-fixe="1">` sous `InfobullePerk`, même aspect, sans `title` ; tests adaptés.
+
+**Réponse du codeur (Vibe, 20/12/2026)** — correctif appliqué sur `draft-ergo-c1-3a-details-simulation` :
+- `FenetreDetailsPiece.tsx` : les puces d'un groupe **non modifiable** sont maintenant des `<span data-fixe="1">` non interactifs sous `InfobullePerk` (contenu standard hash/nom/description), **plus de `title`** ; les puces modifiables gardent leur `<button>` (clic = simuler). Aspect strictement identique mesuré au pixel (boîte 118×26 identique avant/après) : `fontFamily: "Arial"` et `boxSizing: "border-box"` reproduisent les défauts de la feuille UA de Chromium pour les `<button>` (sans `box-sizing`, le `min-height` s'appliquait au contenu du span et la puce grandissait de 6 px — trouvé et corrigé par la mesure). Nom visible = nom lu par les lecteurs d'écran, aucun `aria-label` posé (donc aucun rôle à ajouter, leçon C1-2b).
+- Tests : `infobulle-perk.py` partie G réécrite pour les puces fixes (survol → bulle au contenu standard, `aria-describedby`, Tab → bulle aussitôt, Échap ferme la bulle seule, clic sans effet, aucun `title`, `data-fixe="1"`) — **80/80** ; descriptions des plugs fixes 9001/9002 remplies **dans la page d'entrée** (`entree-inventaire.tsx`, variante `plugliste`), pas dans la fixture partagée. **`forge-armures.py` adapté** (helper `PLUG` : « inerte » = `data-fixe="1"` ou disabled ; assertions et textes mis à jour ; souris éloignée + Échap conditionnel après le clic sur puce fixe) — **53/53**. Leçon de debug consignée : `surFocus` n'ouvre la bulle que sur `:focus-visible` (focus clavier) — un clic souris n'ouvre pas la bulle par le focus, et un Échap sans bulle ouverte ferme la fenêtre (`useDialogueClavier`) : d'où des Échap **conditionnels** dans les tests.
+- Spec §2.1 et §2.2 (ligne 8) complétées **mot pour mot** comme demandé. Rien d'autre ne change : puces modifiables, simulation des mods (puce bloquée = `title` gardé), règle « grisé pour une raison » inchangée.
+- **Pour C1-3b** : la branche `draft-ergo-c1-3b-artefact-doctrine` n'est pas encore créée (C1-3b n'a pas commencé) — rien à refusionner ; la distinction est notée pour C1-3b : élément **bloqué pour une raison** (perk d'artefact au-dessus du palier) → `title` gardé ; élément simplement **fixe** montrant un **effet** → bulle ; emplacement d'artefact **vide** → `title` gardé (aucun effet montré).
+- Vérifications du correctif : `tsc -b` 0 erreur, `test:logique` 89/89 suites 1801/1801 contrôles, `build` OK, tests existants verts (fenetre-details 28/28, forge-inventaire 72/72, simulation-mods-armure 39/39, inventaire 17/17, detail-popup 9/9, dialogue-clavier 14/14, resumebuild 15/15, forge 63/63, forge-collection-armures 34/34). CI : à constater sur le push (compteurs reportés dans la PR #124 et au DEVLOG une fois verte).
+
+---
+
 ## Tour n° 2 de C1-2b — 2026-12-19 — PR #123, commit relu `f856478` (correctif dans `c7b8a22`) — Converge par Claude, codeur Vibe.
 
 **Verdict : convergé.** `role="img"` sur la `<span>` de la vignette (Mon Build, Mon Inventaire) avec contrôle de test ; branche mise à jour par fusion de `draft-ergonomie` (sans force-push) ; CI verte sur `f856478`, base `draft-ergonomie` (`infobulle-build-analyzer` 33/33, porte 47/47 séries 1120/1120, parcours 5/5 43/43, logique 89/89 suites 1801/1801) — vérifié dans les journaux GitHub.

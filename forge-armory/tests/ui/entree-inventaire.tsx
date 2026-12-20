@@ -26,6 +26,10 @@ if (casqueChat && /plugliste/.test(location.search)) {
   const plugListe = (nom: string, description: string) => ({ displayProperties: { name: nom, icon: "/icons/x.png", description }, plug: { plugCategoryIdentifier: "plugs.armor_perk" } });
   objs[9501] = plugListe("Perk listé A", "Effet du perk listé A.");
   objs[9502] = plugListe("Perk listé B", "Effet du perk listé B.");
+  // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-3a, Converge tour n° 1) : descriptions des plugs FIXES 9001/9002 (vides dans la fixture partagée) pour que la bulle des puces fixes (décision d'Ory du 20/12/2026) ait un contenu « Bungie » à afficher — remplies dans la page d'entrée, pas dans la fixture partagée. / EN: ⚠️ ADDED - descriptions for the FIXED plugs 9001/9002 (empty in the shared fixture) so the fixed-chip bubble (Ory decision 2026-12-20) has "Bungie" content to show — filled in the entry page, not in the shared fixture.
+  for (const [h, description] of [[9001, "Effet de l'archétype Spécialiste."], [9002, "Effet de l'amélioration d'armure."]] as const) {
+    (objs[h] as { displayProperties: { description: string } }).displayProperties.description = description;
+  }
   casqueChat.c1.perksParColonne = [...(casqueChat.c1.perksParColonne ?? []), { socketIndex: 7, hash: 9501 }];
   casqueChat.c1.plugsDisponiblesParColonne = { ...(casqueChat.c1.plugsDisponiblesParColonne ?? {}), 7: [9502] };
 }
