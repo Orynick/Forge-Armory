@@ -1,11 +1,13 @@
 # FR : ⚠️ AJOUT (19/12/2026, ergonomie lot C1, sous-lot C1-1) - TEST D'INTERFACE de l'INFOBULLE DE PERK (`src/components/InfobullePerk.tsx`, spec C1 §2.1, maquette validée « option 1 ») dans les deux fenêtres d'arme (spec §2.2 endroits 1 et 2 : fenêtre Détails et fenêtre de la Collection) et le retrait de la section Clarity (§2.3). Critères couverts : 1 (survol ≈ 300 ms, contenu : nom, « Bungie », description, « Version améliorée » avec seulement ce qui change ou « Même texte… », bloc Clarity + crédit à deux liens, aperçu de stats), 2 en partie (la souris passe du perk à la bulle sans la fermer ; le clic sur le lien Discord ouvre le lien ; après ce clic, la souris qui quitte la bulle la ferme — quel que soit le focus), 3 (Tab ouvre aussitôt, Échap ferme la bulle SEULE, un second Échap ferme la fenêtre), 4 (une seule bulle ouverte — preuve souris sur une puce VÉRIFIÉE non recouverte par elementFromPoint, et preuve clavier par Tab d'une puce à la suivante : une bulle ouverte peut légitimement recouvrir les puces du dessous, décision d'Ory du 19/12/2026 relecture PR #121), 5 (émulation tactile `has_touch` + `hover: none` : « i » de 24 × 24 px, toucher ouvre/ferme, toucher ailleurs ferme ; à la souris aucun « i »), 6 (aucun `title` sur les puces des deux fenêtres), 8 (section Clarity absente, ligne de crédit présente avec la fausse base Clarity de la page `?clarity`, absente sans), 10 (à 1 050 px et 1 400 px : bulle entière à l'écran, marge 8 px, et au-dessus de la fenêtre). ⚠️ CHANGÉ (19/12/2026, relecture PR #121, Converge tour n° 1) : chaque `hover()` est précédé d'un contrôle explicite « aucune bulle ouverte » (message `ok` nommant l'étape — en cas d'échec CI, le journal nomme l'étape au lieu de planter sur un hover intercepté) ; le critère 4 ne vise plus une puce potentiellement recouverte ; contrôle ajouté « bulle fermée après clic sur un lien Clarity ». ⚠️ CHANGÉ (19/12/2026, Converge tour n° 2) : deux contrôles « survol rapide » ajoutés (départ à 100 ms puis balayage de 3 puces de la même rangée en 80 ms chacune → aucune bulle ne doit s'ouvrir après le départ de la souris ; régression du tour n° 1 où programmerFermeture testait le mode avant d'annuler le minuteur d'ouverture — constatés rouges sur aab2d41 avant le correctif). Page montée : `tests/ui/entree-infobulle-perk.tsx` (vraie `PageForge` sur faux Manifest + fausse base Clarity au format réel). Depuis la racine : python3 tests/ui/infobulle-perk.py (le test construit lui-même la page).
 # EN: ⚠️ ADDED - UI test of the PERK TOOLTIP in both weapon windows and the Clarity section removal. Criteria 1, 2 (partial), 3, 4, 5 (touch emulation), 6, 8, 10. ⚠️ CHANGED (PR #121 review): every hover() is preceded by an explicit "no bubble open" ok() control naming the step; criterion 4 never targets a possibly-covered chip; added control "bubble closed after clicking a Clarity link". ⚠️ CHANGED (Converge tour 2): two "quick hover" controls added (leave after 100 ms, then sweep across 3 same-row chips at 80 ms each → no bubble may open after the mouse has left; tour 1 regression where programmerFermeture tested the mode before cancelling the opening timer — proven red on aab2d41 before the fix).
+# ⚠️ CHANGÉ (19/12/2026, lot C1, C1-3a) : parties G (Détails d'une ARMURE, endroit 8 : puces data-plug actives → bulle au contenu standard, plus de `title` ; puces désactivées → `title` gardé, pas de bulle ; clic = simuler inchangé) et H (SIMULATION des mods, endroit 9 : bloc « autres », puce non bloquée → bulle, plus de `title` ; puce bloquée → `title` de raison gardé, pas de bulle) — pages `inventaire?casquechatoyant&plugliste` et `simulation-mods?raid=1` construites par le script. / EN: ⚠️ CHANGED - parts G (armor Details, place 8) and H (mod simulation, place 9) added: active chips open the standard bubble and lose their `title`; disabled/blocked chips keep their `title` and open no bubble; click unchanged.
 import glob, os, subprocess, sys
 from playwright.sync_api import sync_playwright
 
 racine = os.getcwd()
-if subprocess.run(["node", "tests/ui/build.mjs", "infobulle-perk"], capture_output=True).returncode != 0:
-    print("❌ construction de la page impossible"); sys.exit(1)
+for page in ("infobulle-perk", "inventaire", "simulation-mods"):   # ⚠️ AJOUT (19/12/2026, lot C1, C1-3a) : les parties G et H montent aussi les pages inventaire (Détails d'une armure, endroit 8) et simulation-mods (bloc « autres », endroit 9)
+    if subprocess.run(["node", "tests/ui/build.mjs", page], capture_output=True).returncode != 0:
+        print("❌ construction de la page impossible :", page); sys.exit(1)
 chrome = os.environ.get("CHROME_PATH") or next(iter(sorted(glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux/chrome")))), None)
 res = []
 def ok(nom, cond, detail=""):
@@ -233,6 +235,60 @@ with sync_playwright() as p:
         ok(f"CRITÈRE 10 ({largeur} px) : la bulle d'une puce en bas de fenêtre reste ENTIÈRE à l'écran (marge 8 px)", box and box["x"] >= 7 and box["y"] >= 7 and box["x"] + box["width"] <= largeur - 7 and box["y"] + box["height"] <= hauteur - 7, box)
         ok(f"CRITÈRE 10 ({largeur} px) : la bulle passe AU-DESSUS de la fenêtre (z-index 1200 > 1000, elementFromPoint la touche)", pg.evaluate("(() => { const b = document.querySelector('[data-infobulle-perk]'); if (!b) return false; const r = b.getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return getComputedStyle(b).zIndex === '1200' && !!el && b.contains(el); })()"))
         pg.close()
+
+    # ---------- G. DÉTAILS D'UNE ARMURE — puces data-plug (endroit 8, critères 6 et 7) ----------
+    # ⚠️ AJOUT (19/12/2026, lot C1, C1-3a) : page `inventaire?casquechatoyant&plugliste` — le casque porte une colonne de plugs LISTÉE et MODIFIABLE (variante de fixture locale à la page, Analyze C1-3 constat 1 : aucune fixture existante ne produit de puce active) → puces ACTIVES 9501/9502 ; les plugs fixes 9001/9002 sont DÉSACTIVÉS (exception §2.1).
+    pg = ctx.new_page()
+    pg.on("pageerror", lambda e: erreurs.append(str(e)))
+    pg.set_viewport_size({"width": 1280, "height": 1400})
+    pg.goto("file://" + racine + "/tests/ui/_sortie/inventaire.html?casquechatoyant&plugliste")
+    pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(300)
+    pg.get_by_role("button", name="Charger mon inventaire").click(); pg.wait_for_timeout(500)
+    pg.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); pg.wait_for_timeout(200)
+    pg.locator("li").filter(has_text="Casque chatoyant").first.get_by_role("button", name="Détails").click()
+    pg.wait_for_selector("[data-fenetre-details]"); pg.wait_for_timeout(400)
+    pg.mouse.move(5, 5); pg.wait_for_timeout(300)   # souris garée éloignée (même raison que dans ouvrir_details)
+    ok("ENDROIT 8 (mise en place) : la fenêtre Détails de l'armure liste des puces data-plug ACTIVES (9501/9502) et DÉSACTIVÉES (9001/9002)", pg.locator("[data-fenetre-details] [data-plug='9501']:not([disabled])").count() == 1 and pg.locator("[data-fenetre-details] [data-plug='9502']:not([disabled])").count() == 1 and pg.locator("[data-fenetre-details] [data-plug='9001'][disabled]").count() == 1)
+    ok("CRITÈRE 6 (endroit 8) : les puces ACTIVES n'ont PLUS d'attribut `title`", pg.locator("[data-fenetre-details] [data-plug]:not([disabled])").count() > 0 and pg.evaluate("[...document.querySelectorAll('[data-fenetre-details] [data-plug]:not([disabled])')].every(e => !e.hasAttribute('title'))"))
+    ok("CRITÈRE 6 (endroit 8, exception §2.1) : les puces DÉSACTIVÉES gardent leur `title` actuel", pg.locator("[data-fenetre-details] [data-plug='9001']").get_attribute("title") == "Spécialiste" and pg.locator("[data-fenetre-details] [data-plug='9002']").get_attribute("title") == "Amélioration d'armure")
+    aucune_bulle(pg, "le survol de la puce 9501 (Détails armure, endroit 8)")
+    pg.locator("[data-fenetre-details] [data-plug='9501']").hover(); pg.wait_for_timeout(500)
+    bulle = pg.locator("[data-infobulle-perk]")
+    ok("ENDROIT 8 : le survol d'une puce active ouvre la bulle avec le contenu standard (nom, « Bungie », description)", bulle.count() == 1 and "perk listé a" in bulle.inner_text().lower() and "bungie" in bulle.inner_text().lower() and "effet du perk listé a." in bulle.inner_text().lower(), bulle.inner_text()[:200] if bulle.count() else "absente")
+    ok("ENDROIT 8 (accessibilité) : la puce active porte aria-describedby vers la bulle QUAND elle est ouverte", bulle.count() == 1 and pg.locator("[data-fenetre-details] [data-plug='9501']").get_attribute("aria-describedby") == bulle.get_attribute("id"))
+    pg.screenshot(path=f"{SORTIE}/capture-c1-3a-details-armure.png")
+    pg.mouse.move(5, 5); pg.wait_for_timeout(400)
+    aucune_bulle(pg, "le survol de la puce désactivée 9001 (Détails armure)")
+    pg.locator("[data-fenetre-details] [data-plug='9001']").hover(); pg.wait_for_timeout(500)
+    ok("ENDROIT 8 (exception §2.1) : le survol d'une puce DÉSACTIVÉE n'ouvre PAS de bulle (elle garde son `title`)", pg.locator("[data-infobulle-perk]").count() == 0, pg.locator("[data-infobulle-perk]").count())
+    pg.mouse.move(5, 5); pg.wait_for_timeout(300)
+    pg.locator("[data-fenetre-details] [data-plug='9502']").click(); pg.wait_for_timeout(300)
+    ok("CRITÈRE 7 (endroit 8) : le clic sur une puce active fait toujours ce qu'il faisait (simuler : la puce 9502 passe à data-niveau=\"simule\")", pg.locator("[data-fenetre-details] [data-plug='9502']").get_attribute("data-niveau") == "simule", pg.locator("[data-fenetre-details] [data-plug='9502']").get_attribute("data-niveau"))
+    pg.close()
+
+    # ---------- H. SIMULATION DES MODS — puces « autres » (endroit 9, critères 6 et 7) ----------
+    # ⚠️ AJOUT (19/12/2026, lot C1, C1-3a) : page `simulation-mods?raid=1` — le bloc « autres » liste une puce non bloquée (9801) et une puce bloquée (9802, raison d'énergie) ; les descriptions des mods de raid sont remplies par la page pour que la bulle ait un contenu « Bungie ».
+    pg = ctx.new_page()
+    pg.on("pageerror", lambda e: erreurs.append(str(e)))
+    pg.set_viewport_size({"width": 1280, "height": 1400})
+    pg.goto("file://" + racine + "/tests/ui/_sortie/simulation-mods.html?raid=1")
+    pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(300)
+    if pg.locator("[data-simulation-ouverte]").count() == 0:
+        pg.locator("[data-basculer-modifier]").click(); pg.wait_for_timeout(300)
+    pg.mouse.move(5, 5); pg.wait_for_timeout(300)
+    ok("ENDROIT 9 (mise en place) : le bloc « autres » liste une puce non bloquée (9801) et une puce bloquée (9802)", pg.locator("[data-bloc=autres] [data-plug='9801']:not([disabled])").count() == 1 and pg.locator("[data-bloc=autres] [data-plug='9802'][disabled]").count() == 1)
+    ok("CRITÈRE 6 (endroit 9) : la puce non bloquée n'a PLUS d'attribut `title`", pg.locator("[data-bloc=autres] [data-plug='9801']").get_attribute("title") is None)
+    ok("CRITÈRE 6 (endroit 9, exception §2.1) : la puce BLOQUÉE garde son `title` actuel (raison d'énergie)", pg.locator("[data-bloc=autres] [data-plug='9802']").get_attribute("title") == "Pas assez d'énergie : il reste 0", pg.locator("[data-bloc=autres] [data-plug='9802']").get_attribute("title"))
+    aucune_bulle(pg, "le survol de la puce 9801 (simulation, endroit 9)")
+    pg.locator("[data-bloc=autres] [data-plug='9801']").hover(); pg.wait_for_timeout(500)
+    bulle = pg.locator("[data-infobulle-perk]")
+    ok("ENDROIT 9 : le survol d'une puce non bloquée ouvre la bulle avec le contenu standard (nom, « Bungie », description)", bulle.count() == 1 and "mod de raid a" in bulle.inner_text().lower() and "bungie" in bulle.inner_text().lower() and "effet du mod de raid a." in bulle.inner_text().lower(), bulle.inner_text()[:200] if bulle.count() else "absente")
+    pg.screenshot(path=f"{SORTIE}/capture-c1-3a-simulation.png")
+    pg.mouse.move(5, 5); pg.wait_for_timeout(400)
+    aucune_bulle(pg, "le survol de la puce bloquée 9802 (simulation)")
+    pg.locator("[data-bloc=autres] [data-plug='9802']").hover(); pg.wait_for_timeout(500)
+    ok("ENDROIT 9 (exception §2.1) : le survol d'une puce BLOQUÉE n'ouvre PAS de bulle (elle garde son `title`)", pg.locator("[data-infobulle-perk]").count() == 0, pg.locator("[data-infobulle-perk]").count())
+    pg.close()
 
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()

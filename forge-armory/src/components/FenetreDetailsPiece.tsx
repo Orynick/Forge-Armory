@@ -15,6 +15,7 @@ import IconeTitreFaconnee from "./IconeTitreFaconnee";
 import IconesArme from "./IconesArme";
 import IconeSlotArmure from "./icones/IconeSlotArmure";
 import ColonnesPerks, { ColonneAffichee } from "./ColonnesPerks";
+import InfobullePerk from "./InfobullePerk";   // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-3a) : infobulle de perk sur les puces de mods d'armure (spec §2.2 endroit 8). / EN: perk tooltip on armor mod chips (spec §2.2 place 8).
 import SimulationModsArmure from "./SimulationModsArmure";
 import StatsArme from "./StatsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : bloc « Statistiques » des vraies stats du jeu (composant 304), branche arme
 import { LigneCreditClarity, type PerkAffichee } from "./DescriptionClarity";   // ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) : la section « Community Research — Clarity » est retirée (spec §2.3), remplacée par la ligne de crédit ; les chiffres Clarity sont dans l'infobulle de chaque perk
@@ -297,14 +298,16 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
                     const reel = plug.hash === premier.equipe.hash;
                     const simule = groupe.colonnes.some((c) => choixOuverte?.[c.socketIndex]?.choisi === plug.hash);
                     const niveau = simule ? "simule" : reel ? "reel" : plug.theorique ? "theorique" : "disponible";
-                    return (
-                      <button key={plug.hash} type="button" disabled={!groupe.modifiable} onClick={() => (groupe.colonnes.length > 1 ? choisirPlugGroupe(groupe, plug) : choisirPlug(premier, plug))} title={plug.description || plug.nom} data-plug={plug.hash} data-niveau={niveau} data-reel={reel ? "1" : ""} data-theorique={plug.theorique ? "1" : ""}
+                    // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-3a) - ENDROIT 8 de la spec §2.2 : chaque puce NON DÉSACTIVÉE ouvre l'infobulle de perk (contenu standard : hash pour Clarity, nom, description) et PERD son `title` ; une puce DÉSACTIVÉE garde son `title` actuel et n'a PAS de bulle (exception §2.1, décision d'Ory du 19/12/2026). Le clic garde son rôle actuel (simuler). / EN: ⚠️ ADDED - place 8 of spec §2.2: every NON-DISABLED chip opens the perk tooltip (standard content: hash for Clarity, name, description) and LOSES its `title`; a DISABLED chip keeps its current `title` and has NO bubble (§2.1 exception). Click keeps its current role (simulate).
+                    const puce = (
+                      <button key={plug.hash} type="button" disabled={!groupe.modifiable} onClick={() => (groupe.colonnes.length > 1 ? choisirPlugGroupe(groupe, plug) : choisirPlug(premier, plug))} title={groupe.modifiable ? undefined : (plug.description || plug.nom)} data-plug={plug.hash} data-niveau={niveau} data-reel={reel ? "1" : ""} data-theorique={plug.theorique ? "1" : ""}
                         style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", padding: "0.2rem 0.55rem", fontSize: "0.78rem", borderRadius: 999, cursor: groupe.modifiable ? "pointer" : "default", color: simule ? "#f4e3a0" : reel ? "var(--fa-texte)" : groupe.modifiable ? "#b9bcc6" : "#8a8a96", background: simule ? "#2a2412" : "#0d0f14", border: `1px solid ${simule ? "#e8c547" : reel ? "#7aa2f7" : "#4a4f5c"}`, opacity: 1, fontStyle: plug.theorique && !reel ? "italic" : "normal" , minHeight: "1.5rem"}}>
                         {reel && <span style={{ color: "#7aa2f7" }}>✓</span>}
                         {plug.icone && <img src={plug.icone} alt="" width={18} height={18} style={{ borderRadius: 3 }} />}
                         <span>{plug.nom}</span>
                       </button>
                     );
+                    return groupe.modifiable ? <InfobullePerk key={plug.hash} perk={{ hash: plug.hash, nom: plug.nom, description: plug.description }}>{puce}</InfobullePerk> : puce;
                   })}
                 </div>
               </div>
