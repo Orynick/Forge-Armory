@@ -8,6 +8,12 @@
 
 ---
 
+## Tour n° 2 de C1-2b — 2026-12-19 — PR #123, commit relu `f856478` (correctif dans `c7b8a22`) — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.** `role="img"` sur la `<span>` de la vignette (Mon Build, Mon Inventaire) avec contrôle de test ; branche mise à jour par fusion de `draft-ergonomie` (sans force-push) ; CI verte sur `f856478`, base `draft-ergonomie` (`infobulle-build-analyzer` 33/33, porte 47/47 séries 1120/1120, parcours 5/5 43/43, logique 89/89 suites 1801/1801) — vérifié dans les journaux GitHub.
+
+---
+
 ## Tour n° 1 de C1-2 — 2026-12-19 — PR #122 (C1-2a, commit relu `c157f07`) et PR #123 (C1-2b, commit relu `6e4b36b`) — Converge par Claude, codeur Vibe.
 
 - **C1-2a — verdict : convergé.** `IconesPerksArme.perks` aligné sur `colonnes` (URLs inchangées), `origine.hash` ; Souhaits : bulle du perk visé avec « ✔ obtenue sur un de vos exemplaires », plus de `title` ; `icones-perks-arme.test.ts` 11/11 ; CI verte (porte 47/47 séries 1096/1096, `infobulle-build-analyzer` 9/9).
