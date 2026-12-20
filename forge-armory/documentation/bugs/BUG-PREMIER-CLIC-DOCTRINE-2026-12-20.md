@@ -53,11 +53,11 @@ Ce qui a été changé : les deux appels `<BlocGroupe … />` sont remplacés pa
 - [x] Le test du §2 est maintenant **vert** : **106/106 contrôles** dans `tests/ui/infobulle-perk.py`.
 - [x] Le **symptôme d'origine** (§1.1) ne se produit plus, en refaisant la reproduction du §1.2 sur une page fraîche dont le bloc est contrôlé non actif : **un seul clic sélectionne l'option**.
 - [x] **Rendu initial inchangé mesuré** : bundles réels construits depuis `4fe63da` puis depuis le correctif, captures Playwright plein page à **1280 × 1400** comparées pixel par pixel → **aucune différence**, sans erreur JavaScript.
-- [ ] Batterie complète verte : en local `npx tsc -b` **0 erreur**, `npm run test:logique` **89/89 suites, 1801/1801 contrôles**, `npm run build` **OK** et tests UI touchés/non-régression verts ; **CI GitHub de la PR encore à constater** (compteurs à consignier après exécution).
+- [x] Batterie complète verte : en local `npx tsc -b` **0 erreur**, `npm run test:logique` **89/89 suites, 1801/1801 contrôles**, `npm run build` **OK** et tests UI touchés/non-régression verts ; **CI GitHub verte sur `da8f82a`**, deux contrôles sur push (`50607284281`) et pull_request (`50607316034`) — logique **89/89, 1801/1801**, `infobulle-perk` **106/106**, porte **47/47 séries, 1190/1190**, parcours **5/5, 43/43**.
 - [ ] Si le bug était visible par Ory : ligne ajoutée à l'A-TESTER, puis son retour (« OK » / chiffré) consigné — **à faire lors de la recette d'Ory**, le statut « vérifié » ne sera pas revendiqué avant.
 
 ## 4. Traçabilité
 
-- Commit / PR : à renseigner avec la PR C1-4.
+- Commit / PR : `da8f82a` / **PR #126** (`draft-ergo-c1-4-finitions` vers `draft-ergonomie`).
 - Entrée DEVLOG : « 20/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-4 (finitions + bug du premier clic en Doctrine) ».
 - Leçon à proposer pour l'annexe de la Constitution (Article XI) : **oui** — ne jamais déclarer un composant React dans le corps de rendu d'un autre composant lorsque son identité doit rester stable ; préférer une fonction de rendu ou un composant déclaré au niveau module.

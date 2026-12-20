@@ -106,7 +106,7 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      le 20/12, PR #124)** puis **C1-3b « artefact + Doctrine » (convergée et
      fusionnée le 20/12, PR #125)** — recette Ory restante, détail au DEVLOG,
      puis **C1-4 finitions + bug du premier clic en Doctrine** (branche
-     `draft-ergo-c1-4-finitions`, PR vers `draft-ergonomie` — en relecture
+     `draft-ergo-c1-4-finitions`, PR #126 vers `draft-ergonomie` — en relecture
      Converge ; bug préexistant « premier clic avalé dans un bloc Doctrine pas
      encore actif » **corrigé en C1-4**, fiche
      `documentation/bugs/BUG-PREMIER-CLIC-DOCTRINE-2026-12-20.md`),

@@ -6,7 +6,7 @@ Une ligne par fiche de bug, tenue à jour à chaque changement de statut. Modèl
 
 | Fiche | Symptôme (court) | Date | Version | Statut | Cause (fichier) | Correctif (commit / PR) | DEVLOG |
 |---|---|---|---|---|---|---|---|
-| [`BUG-PREMIER-CLIC-DOCTRINE-2026-12-20.md`](BUG-PREMIER-CLIC-DOCTRINE-2026-12-20.md) | premier clic perdu sur une option Doctrine quand le bloc n'est pas actif | 20/12/2026 | 0.10.0 au moins, site et `.exe` | corrigé | `BlocGroupe` déclaré dans le rendu de `GrilleDoctrine.tsx` → remontage des cartes pendant l'activation ; devenu `rendreBlocGroupe` | C1-4, branche `draft-ergo-c1-4-finitions` — PR à venir | à venir — DEVLOG C1-4 |
+| [`BUG-PREMIER-CLIC-DOCTRINE-2026-12-20.md`](BUG-PREMIER-CLIC-DOCTRINE-2026-12-20.md) | premier clic perdu sur une option Doctrine quand le bloc n'est pas actif | 20/12/2026 | 0.10.0 au moins, site et `.exe` | corrigé | `BlocGroupe` déclaré dans le rendu de `GrilleDoctrine.tsx` → remontage des cartes pendant l'activation ; devenu `rendreBlocGroupe` | `da8f82a` / PR #126, branche `draft-ergo-c1-4-finitions` | DEVLOG 20/12/2026 — C1-4 |
 | [`BUG-BLOCAGE-CHARGEMENT-2026-12-19.md`](BUG-BLOCAGE-CHARGEMENT-2026-12-19.md) | page figée au chargement (≈ 12,8 s cumulés sur les 20 premières s, connecté) | 18/12/2026 | 0.9.0 et 0.10.0 | diagnostiqué | réouverture synchrone des deux bases des données du jeu FR + EN (`src/lib/manifest/download.ts`, `src/components/RechercheManifest.tsx`) | à venir — sous-lot C1-5 (anglais à la demande) | DEVLOG 19/12/2026 « CHANTIER : ergonomie lot C1 — spec validée, préparation (C1-0) » |
 
 ## Règles

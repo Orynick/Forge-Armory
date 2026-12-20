@@ -34,7 +34,7 @@
 | T13 | Corriger la cause prouvée : transformer `BlocGroupe` en fonction de rendu `rendreBlocGroupe(groupe)`, appelée comme fonction, avec `key` sur l'élément racine ; ne pas toucher `BlocRepliable` | `src/components/GrilleDoctrine.tsx` | T12 | §2.8 bis, §5.18 bis | [x] |
 | T14 | Retirer le contournement « activer le bloc d'abord » du test Doctrine, ajouter §2.8 bis et le critère 18 bis mot pour mot, puis passer la fiche à « corrigé » après le test vert | `tests/ui/infobulle-perk.py`, `documentation/specs/SPEC-ERGONOMIE-LOT-C1-2026-12-19.md`, `documentation/bugs/BUG-PREMIER-CLIC-DOCTRINE-2026-12-20.md`, `documentation/bugs/INDEX.md` | T13 | §2.8 bis, §5.18 bis, Bug fix §6 | [x] |
 | T15 | Produire les captures demandées (Souhaits + confirmation, load-out introuvable, « · réel », poignée à 1 050 px), mettre à jour DEVLOG et TODO §0, puis vérifier le périmètre et la taille du diff | `documentation/captures/`, `DEVLOG.md`, `TODO.md` | T03, T05, T07, T09, T11, T14 | §6 | [x] |
-| T16 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build` et les tests UI touchés ; ouvrir la PR draft avec Tasks/Analyze/exceptions, attendre les deux contrôles CI verts et reporter leurs compteurs exacts | tous les fichiers du sous-lot | T15 | §6 | [ ] |
+| T16 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build` et les tests UI touchés ; ouvrir la PR draft avec Tasks/Analyze/exceptions, attendre les deux contrôles CI verts et reporter leurs compteurs exacts | tous les fichiers du sous-lot | T15 | §6 | [x] |
 
 ## Ajoutées par Converge
 
