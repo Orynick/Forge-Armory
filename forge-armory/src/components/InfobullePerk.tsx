@@ -18,8 +18,8 @@ export interface VersionAmelioreeInfobulle {
 
 /** FR : le contenu standard « perk » de l'infobulle (spec C1 §2.1). / EN: the standard "perk" tooltip content (spec C1 §2.1). */
 export interface ContenuPerkInfobulle {
-  /** FR : hash du perk de base (clé de la base Clarity). / EN: base perk hash (Clarity base key). */
-  hash: number;
+  /** FR : hash du perk de base (clé de la base Clarity). ⚠️ CHANGÉ (20/12/2026, lot C1, C1-3b) : OPTIONNEL — les perks d'artefact (`PerkArtefact` = tier/nom/description) n'ont pas de hash Manifest : sans hash, pas de bloc Clarity (jamais d'encart vide), le contenu standard (titre + « Bungie » + description) s'affiche quand même. Tous les appelants C1-1/C1-2/C1-3a fournissent un hash : comportement inchangé pour eux. / EN: base perk hash (Clarity base key). ⚠️ CHANGED (2026-12-20, lot C1, C1-3b): OPTIONAL — artifact perks have no Manifest hash: without hash, no Clarity block (never an empty card), the standard content (title + "Bungie" + description) still shows. All C1-1/C1-2/C1-3a callers provide a hash: unchanged behavior for them. */
+  hash?: number;
   nom: string;
   /** FR : mention courte en cyan à droite du nom, si le contexte en donne une. / EN: short cyan mention right of the name, when the context provides one. */
   mention?: string;
@@ -55,7 +55,8 @@ type ModeOuverture = "souris" | "clavier" | "doigt";
 function ContenuPerk({ perk }: { perk: ContenuPerkInfobulle }) {
   const [, setTick] = useState(0);
   useEffect(() => sAbonnerClarity(() => setTick((t) => t + 1)), []);
-  const descriptionBase = obtenirDescriptionClarity(perk.hash);
+  // FR : ⚠️ CHANGÉ (20/12/2026, lot C1, C1-3b) : garde `perk.hash !== undefined` — les perks d'artefact n'ont pas de hash Manifest → pas de bloc Clarity (règle : jamais d'encart vide). / EN: ⚠️ CHANGED - guard `perk.hash !== undefined`: artifact perks have no Manifest hash → no Clarity block (rule: never an empty card).
+  const descriptionBase = perk.hash !== undefined ? obtenirDescriptionClarity(perk.hash) : undefined;
   const descriptionAmelioree = perk.amelioree ? obtenirDescriptionClarity(perk.amelioree.hash) : null;
   const version = versionClarityChargee();
   const changes = perk.amelioree ? ceQuiChangeAmelioree(perk.description ?? "", perk.amelioree.description) : [];

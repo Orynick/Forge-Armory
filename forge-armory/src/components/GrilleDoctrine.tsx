@@ -4,6 +4,7 @@ import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/202
 import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
 import RangeeBoutonsEgaux from "./RangeeBoutonsEgaux";
+import InfobullePerk from "./InfobullePerk";   // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-3b) : infobulle de perk sur chaque carte d'option (spec §2.2 endroit 12, mention « 🎮 Équipé en jeu en ce moment »). / EN: perk tooltip on each option card (spec §2.2 place 12, "🎮 Equipped in game right now" mention).
 // FR : Grille visuelle facon jeu pour choisir la sous-classe (element) et
 // ses aspects/fragments/super/melee/grenade/competence de classe.
 // Rattachee au Pilier 1 (Element & Doctrine) comme convenu - le Pilier 2
@@ -615,12 +616,12 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
                   >
                     {groupe.options.map((opt) => {
                       const selectionne = estSelectionne(groupe.categorie, opt.hash);
-                      return (
+                      // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-3b) - ENDROIT 12 de la spec §2.2 : chaque CARTE D'OPTION ouvre l'infobulle de perk (contenu standard : hash pour Clarity — règle unique, nom, description, mention « 🎮 Équipé en jeu en ce moment » si équipé en jeu) et PERD son `title` ; le clic garde son rôle (choix d'option). Les `title` des compléments internes sont CONSERVÉS (badge 🎮 « Équipé en jeu », « Débloque N emplacements » — groupes 5/6 inchangés). `width: "100%"` préserve la grille (l'enveloppe InfobullePerk devient l'item de grille, la carte remplit la cellule). / EN: ⚠️ ADDED - place 12 of spec §2.2: each OPTION CARD opens the perk tooltip (standard content: hash for Clarity — unique rule, name, description, "🎮 Equipped in game right now" mention if equipped in game) and LOSES its `title`; click keeps its role (option choice). Internal complements keep their `title` (🎮 badge "Equipped in game", "Unlocks N fragment slots" — groups 5/6 unchanged). `width: "100%"` preserves the grid.
+                      const carte = (
                         <button
                           key={opt.hash}
-                          title={opt.equipeEnJeu ? `${opt.description}\n\n🎮 Équipé en jeu en ce moment` : opt.description}
                           className={`carte-classe fa-encart fa-carte${selectionne ? " selectionnee" : ""}`}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) : options en équerres. / EN: option cards as brackets. */
-                          style={{ flexDirection: "column", padding: "0.5rem 0.3rem", fontSize: "0.75rem", textAlign: "center", position: "relative" , minHeight: "1.5rem"}}
+                          style={{ flexDirection: "column", padding: "0.5rem 0.3rem", fontSize: "0.75rem", textAlign: "center", position: "relative" , minHeight: "1.5rem", width: "100%"}}
                           onClick={() => basculerOption(groupe.categorie, opt.hash, nbSlotsReels(groupe))}
                         >
                           {opt.equipeEnJeu && (
@@ -669,6 +670,11 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
                           })()}
                                                     {/* FR : ⚠️ RETIRÉ (23/10/2026, audit) - diagnostic de capacité en fragments archivé supprimé (confirmé correct). / EN: ⚠️ REMOVED - archived fragment-capacity diagnostic deleted. */}
                         </button>
+                      );
+                      return (
+                        <InfobullePerk key={opt.hash} perk={{ hash: opt.hash, nom: opt.nom, description: opt.description, mention: opt.equipeEnJeu ? "🎮 Équipé en jeu en ce moment" : undefined }}>
+                          {carte}
+                        </InfobullePerk>
                       );
                     })}
                   </div>
