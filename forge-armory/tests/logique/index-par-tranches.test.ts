@@ -1,4 +1,4 @@
-// FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B2.6) - tests du sous-lot B2 : (1) `obtenirIndexTableParTranches` rend exactement les mêmes lignes qu'`obtenirIndexTable` (mêmes id, mêmes jsonNormalise, même ordre) sur la fausse base, partage le même cache CACHE_INDEX, et rend la main au moins une fois avec tailleTranche = 1 ; (2) garde du lancement automatique (une seule fois par session, rien sans connexion, pas de relance après annulation) ; (3) `lireCorpsReponse` : octets IDENTIQUES avec et sans Content-Length, progrès « · x / y Mo » au plus toutes les 500 ms, annulation → rejet sans aucun octet ; (4) `estAnnulation` ; (5) contrôle AST : aucune chaîne passée à `setEtapeChargement` / `onProgress` dans src/ ne contient de nom de table Bungie (DestinyInventoryItemDefinition…). / EN: B2 tests: chunked index, auto-launch guard, chunked body read, abort, AST control.
+// FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B2.6) - tests du sous-lot B2 : (1) `obtenirIndexTableParTranches` rend exactement les mêmes lignes qu'`obtenirIndexTable` (mêmes id, mêmes texteNormalise, même ordre) sur la fausse base, partage le même cache CACHE_INDEX, et rend la main au moins une fois avec tailleTranche = 1 ; (2) garde du lancement automatique (une seule fois par session, rien sans connexion, pas de relance après annulation) ; (3) `lireCorpsReponse` : octets IDENTIQUES avec et sans Content-Length, progrès « · x / y Mo » au plus toutes les 500 ms, annulation → rejet sans aucun octet ; (4) `estAnnulation` ; (5) contrôle AST : aucune chaîne passée à `setEtapeChargement` / `onProgress` dans src/ ne contient de nom de table Bungie (DestinyInventoryItemDefinition…). / EN: B2 tests: chunked index, auto-launch guard, chunked body read, abort, AST control.
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -16,8 +16,8 @@ const { db: dbA } = creerFausseDb(defs);
 const { db: dbB } = creerFausseDb(defs);
 const attendu = obtenirIndexTable(dbA as never, T_OBJET);
 const parTranches = await obtenirIndexTableParTranches(dbB as never, T_OBJET, 2);
-const peau = (l: LigneIndexee[]) => JSON.stringify(l.map(({ id, json, jsonNormalise }) => ({ id, json, jsonNormalise })));
-ok(`mêmes lignes (id, json, jsonNormalise, même ordre) — ${nbLignes} objets`, peau(parTranches) === peau(attendu), { attendu: peau(attendu).slice(0, 200), parTranches: peau(parTranches).slice(0, 200) });
+const peau = (l: LigneIndexee[]) => JSON.stringify(l.map(({ id, json, texteNormalise }) => ({ id, json, texteNormalise })));
+ok(`mêmes lignes (id, json, texteNormalise, même ordre) — ${nbLignes} objets`, peau(parTranches) === peau(attendu), { attendu: peau(attendu).slice(0, 200), parTranches: peau(parTranches).slice(0, 200) });
 ok("même cache CACHE_INDEX : après parTranches, obtenirIndexTable rend le même tableau (identité)", obtenirIndexTable(dbB as never, T_OBJET) === parTranches);
 
 // ---------- 2. rend la main au moins une fois avec tailleTranche = 1 ----------

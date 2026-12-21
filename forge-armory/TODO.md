@@ -109,10 +109,12 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      fusionnée le 21/12, PR #126) — recette Ory restante, détail au DEVLOG,
      puis **C1-5 blocage au chargement : anglais à la demande** (convergée et
      fusionnée le 21/12, PR #127) — recette Ory et mesures de chargement
-     restantes, détail au DEVLOG, puis **C1-6 équerres = trait** (branche
-     `draft-ergo-c1-6-equerres`, PR draft #128 vers `draft-ergonomie` — en
-     relecture Converge avant la recette Ory du soir ; feuilles `charte.css`
-     et `index.css` seulement, spec §2.8 ter et critère 18 ter), livraison.
+     restantes, détail au DEVLOG, puis **C1-6 équerres = trait** (convergée et
+     fusionnée le 21/12, PR #128) — recette Ory restante, détail au DEVLOG,
+     puis **C1-7 index de recherche réduit + bilingue au démarrage** (branche
+     `draft-ergo-c1-7-index`, PR draft vers `draft-ergonomie` en préparation ;
+     correctif local et tests ciblés verts, CI/relecture Converge, mesures
+     Chrome de Claude et recette Ory restantes), livraison.
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
      menus déroulants à la charte — maquettes à valider avant la spec détaillée.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58

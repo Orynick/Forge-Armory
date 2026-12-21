@@ -1,23 +1,35 @@
 // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - DÉCISION DE DÉMARRAGE du Manifest (demande de l'utilisateur, 13/10/2026 : « si le Manifest est périmé, et uniquement dans ce cas, téléchargement du nouveau »). Fonctions SANS interface, pour être testées à fond ; `RechercheManifest` n'y branche que ses états.
 // FR : RÈGLES de DÉMARRAGE (état fourni par `etatCachesManifests`) :
 //   - le français est la langue OBLIGATOIRE de l'appli : sans cache français, rien n'est jamais lancé seul (premier téléchargement = un clic) ;
-//   - sur PC COMME sur téléphone, seul le français est chargé au démarrage : à jour depuis le cache, périmé retéléchargé automatiquement ;
-//   - l'anglais n'est NI ouvert NI retéléchargé au démarrage ; sur PC, il sera préparé à la première recherche s'il est en cache ;
-//   - une langue absente n'est JAMAIS téléchargée seule ; état inconnu (hors ligne, Bungie indisponible) : rien, le bouton manuel reste affiché.
-// EN: Startup rules: French is mandatory; on PC AND phone only French loads at startup (current from cache, outdated re-downloaded); English is neither opened nor refreshed until on-demand search; absent languages and unknown states never download silently.
-// FR : ⚠️ CORRIGÉ (21/12/2026, BUG-blocage-chargement) - le PC suit désormais la règle « français seul » déjà utilisée sur téléphone : l'anglais est préparé à la demande, plus au démarrage. Le paramètre `telephone` est conservé pour la compatibilité des appelants. / EN: ⚠️ FIXED (2026-12-21, BUG-blocage-chargement) - PC now follows the phone's French-only startup rule; English is prepared on demand. The `telephone` parameter remains for caller compatibility.
+//   - sur PC, FR et EN en cache sont chargés ensemble ; une langue périmée est retéléchargée, sans jamais ajouter une langue absente ;
+//   - exception décision Ory « Option 2 » (21/12/2026) : FR à jour + EN absent charge EN seul automatiquement, sans rouvrir FR ; raison interne `absent`, sans annonce de mise à jour ;
+//   - FR périmé + EN absent reste FR seul ; sur téléphone, seul le français est chargé et l'anglais est ignoré ;
+//   - état inconnu (hors ligne, Bungie indisponible) : rien, le bouton manuel reste affiché.
+// EN: Startup rules: French is mandatory; on PC cached FR+EN load together and outdated languages refresh; Ory « Option 2 » (2026-12-21) loads EN alone when FR is current and EN is absent, without reopening FR or announcing an update; FR outdated + EN absent remains FR only; phones load French only; unknown state does nothing.
+// FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7, BUG-blocage-chargement) - rétablit le chargement PC FR+EN en cache et ajoute l'exception EN absent validée par Ory. / EN: ⚠️ CHANGED - restores cached PC FR+EN startup and adds Ory's approved absent-EN exception.
 
 import { messageDeCode } from "../codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7) : bandeau de mise à jour en FA-MAN-05. / EN: update banner as FA-MAN-05.
 
 export type LangueManifest = "fr" | "en";
 export type EtatCaches = Partial<Record<LangueManifest, "a-jour" | "perime" | "absent">>;
-export type Decision = { action: "rien" } | { action: "charger"; langues: LangueManifest[]; raison: "a-jour" | "perime" };
+export type Decision = { action: "rien" } | { action: "charger"; langues: LangueManifest[]; raison: "a-jour" | "perime" | "absent" };
 
-export function decider(etat: EtatCaches | null | undefined, _telephone = false): Decision {
+const LANGUES: LangueManifest[] = ["fr", "en"];
+
+export function decider(etat: EtatCaches | null | undefined, telephone = false): Decision {
   if (!etat) return { action: "rien" };
   if (!etat.fr || etat.fr === "absent") return { action: "rien" };
-  if (etat.fr === "perime") return { action: "charger", langues: ["fr"], raison: "perime" };
-  if (etat.fr === "a-jour") return { action: "charger", langues: ["fr"], raison: "a-jour" };
+  // FR : ⚠️ TÉLÉPHONE (spec mobile-phase-0 §2.4) : seul le FRANÇAIS compte ; l'anglais est ignoré, jamais téléchargé ni chargé. / EN: phone: only French matters; English is ignored and never downloaded or loaded.
+  if (telephone) {
+    if (etat.fr === "perime") return { action: "charger", langues: ["fr"], raison: "perime" };
+    if (etat.fr === "a-jour") return { action: "charger", langues: ["fr"], raison: "a-jour" };
+    return { action: "rien" };
+  }
+  // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7, décision Ory « Option 2 ») - FR à jour + EN absent : EN seul, sans rouvrir FR ; `absent` distingue ce téléchargement initial d'une mise à jour. / EN: ⚠️ ADDED - Ory « Option 2 »: current FR + absent EN loads EN only, without reopening FR; `absent` distinguishes this initial download from an update.
+  if (etat.fr === "a-jour" && etat.en === "absent") return { action: "charger", langues: ["en"], raison: "absent" };
+  const presentes = LANGUES.filter((l) => etat[l] && etat[l] !== "absent");
+  if (presentes.some((l) => etat[l] === "perime")) return { action: "charger", langues: presentes, raison: "perime" };
+  if (etat.fr === "a-jour" && etat.en === "a-jour") return { action: "charger", langues: ["fr", "en"], raison: "a-jour" };
   return { action: "rien" };
 }
 
@@ -32,7 +44,8 @@ export interface DependancesDemarrage {
 export async function demarrerManifests(dep: DependancesDemarrage, telephone = false): Promise<Decision & { reussi?: boolean }> {
   const decision = decider(await dep.lireEtat(), telephone);
   if (decision.action === "rien") return decision;
-  if (decision.raison === "a-jour") {
+  // FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7) - `absent` (Option 2) est un chargement initial silencieux, pas une mise à jour : aucun bandeau FA-MAN-05 ni message de réussite/échec de mise à jour. / EN: ⚠️ CHANGED - `absent` (Option 2) is a silent initial load, not an update: no FA-MAN-05 banner or update success/failure message.
+  if (decision.raison === "a-jour" || decision.raison === "absent") {
     dep.annoncer(null);
     return { ...decision, reussi: await dep.charger(decision.langues) };
   }

@@ -8,6 +8,12 @@
 
 ---
 
+## Tour n° 1 de C1-6 — 2026-12-21 — PR #128, commit relu `b361fab` — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.** `charte.css` identique, ligne pour ligne hors commentaires, à la feuille de l'aperçu validé (équerres 1 px, couleur du trait de chaque règle, atténuation à 35 %, bras verticaux sans chevauchement) ; bulle de perk alignée ; preuve rouge (angle bouton +41,5 %, encart +13,7 %) puis verte ; `charte.test.tsx` adapté sans perte de portée ; CI verte (`equerres` 44/44, porte 48/48 séries 1249/1249, parcours 5/5 43/43).
+
+---
+
 ## Tour n° 2 de C1-5 — 2026-12-21 — PR #127, commit relu `fbed72b` (correctif dans `97eb8e8`) — Converge par Claude, codeur Vibe.
 
 **Verdict : convergé.** Bouton « Ajouter l'anglais à la recherche (environ 100 Mo) » visible seulement si l'anglais est absent, inconnu ou après un échec ; clic = anglais seul, français non rouvert (preuve rouge `["fr","fr","en"]` sur `2e78673`, puis `["fr","en"]`) ; premier chargement inchangé ; spec §2.9 complétée ; CI verte (`manifest-demarrage` 33/33, porte 47/47 séries 1205/1205, parcours 5/5 43/43).
