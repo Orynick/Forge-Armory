@@ -28,3 +28,7 @@
 - Critère d’acceptation : **1** (18 ter), couvert par une tâche de test et une tâche CSS par feuille : **100 %**.
 - Constats : **0 bloquant ouvert**, **1 important avec correction prévue**, **1 mineur résolu**.
 - **Verdict : ✅ prêt à coder**, après écriture du test et constat du rouge sur la base.
+
+## 4. Preuve rouge avant CSS
+
+Sur `origin/draft-ergonomie` à `8b05de1`, `tests/ui/equerres.py` donne **1/44 contrôles** (seul l'absence d'erreur JavaScript est vert). Les deux angles sont rouges : bouton **617/436 = +41,5 %**, encart **765/673 = +13,7 %**, au-dessus du seuil de 5 %. L'atténuation est rouge : écart au fond **662 près de l'angle → 183 au bout** (27,6 %), avec un ancien arrêt encore visible au lieu de transparent. Journal : `/tmp/c1-6-rouge-equerres.log`.

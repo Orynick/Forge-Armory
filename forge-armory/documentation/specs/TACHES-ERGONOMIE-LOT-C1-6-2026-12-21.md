@@ -13,7 +13,7 @@
 | N° | Tâche | Fichiers | Dépend de | Critère(s) servi(s) | Fait |
 |---|---|---|---|---|---|
 | T01 | Reporter la clôture C1-5, écrire Tasks/Analyze et ajouter la spec §2.8 ter + critère 18 ter mot pour mot | `CONVERGENCE-ERGONOMIE-LOT-C1.md`, Tasks/Analyze C1-6, `SPEC-ERGONOMIE-LOT-C1-2026-12-19.md` | — | méthode §2, §2.8 ter | [x] |
-| T02 | Créer la page minimale et `equerres.py` : épaisseurs/couleurs calculées, angle net et atténuation à `deviceScaleFactor: 8` ; ajouter le script à la porte et constater le rouge sur `8b05de1` | `tests/ui/entree-equerres.tsx`, `tests/ui/equerres.py`, `tests/ui/PORTE-RELEASE.txt` | T01 | §5.18 ter | [ ] |
+| T02 | Créer la page minimale et `equerres.py` : épaisseurs/couleurs calculées, angle net et atténuation à `deviceScaleFactor: 8` ; ajouter le script à la porte et constater le rouge sur `8b05de1` | `tests/ui/entree-equerres.tsx`, `tests/ui/equerres.py`, `tests/ui/PORTE-RELEASE.txt` | T01 | §5.18 ter | [x] |
 | T03 | Dans `charte.css`, passer les 7 épaisseurs à 1 px et transformer les 120 dégradés de bras/60 bras verticaux selon les couleurs du tableau, sans toucher aux traits horizontaux ni aux autres propriétés | `src/styles/charte.css` | T02 | §2.8 ter, §5.18 ter | [ ] |
 | T04 | Appliquer les 8 dégradés et l’épaisseur de `.fa-encart.fa-infobulle` dans `index.css` | `src/index.css` | T02 | §2.8 ter, §5.18 ter | [ ] |
 | T05 | Faire passer `equerres.py`, exécuter tsc/logique/build et produire puis inspecter les captures bouton, pastille, carte choisie, fenêtres normale/dorée et zooms d’angle | tests UI, `documentation/captures/c1-6-equerres/` | T03, T04 | §5.18 ter, §6 | [ ] |
