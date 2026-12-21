@@ -54,9 +54,10 @@ const indexReussi: Indexer = async () => {};
   let assurances = 0;
   const preparer = creerPreparationAnglaisALaDemande(dep(() => etat, async () => { assurances++; return resultat; }, indexReussi));
   const inconnu = await preparer();
+  const assurancesInconnu = assurances;
   etat = "a-jour";
   const nouvelEssai = await preparer();
-  ok("état INCONNU (décision Ory) : rien sur un doute, ligne FR gérée par l'appelant, puis nouvel essai à la recherche suivante", inconnu === null && assurances === 0 && nouvelEssai === db && assurances === 1, [inconnu, nouvelEssai, assurances]);
+  ok("état INCONNU (décision Ory) : rien sur un doute, ligne FR gérée par l'appelant, puis nouvel essai à la recherche suivante", inconnu === null && assurancesInconnu === 0 && nouvelEssai === db && assurances === 1, [inconnu, nouvelEssai, assurancesInconnu, assurances]);
 }
 
 // ---------- téléphone ----------

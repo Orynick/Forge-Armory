@@ -73,14 +73,16 @@ Essais isolés, dans la même page (lecture seule) : lire le fichier français d
 
 - [ ] Relevé `DUREES_DERNIER_CHARGEMENT` avant correctif (mode diagnostic) consigné ici — **Claude, Chrome d'Ory**
 - [x] Test qui reproduit d'abord (au démarrage, les données anglaises ne sont pas ouvertes tant qu'aucune recherche n'est faite), constaté rouge : **16/27 logique démarrage, 0/11 nouvelle suite (module absent), 17/26 UI** sur `5b54515`
-- [ ] Correctif limité à la cause prouvée
-- [ ] Commentaire `FR : ⚠️ CORRIGÉ (JJ/MM/AAAA, BUG-blocage-chargement) - …` / `EN: …`
+Correctif C1-5 : `decider` ne décide plus que du français sur PC comme sur téléphone ; la nouvelle fabrique sans interface `anglaisALaDemande.ts` partage/mémorise la promesse et la libère après absent, inconnu ou échec ; `RechercheManifest` prépare EN à partir de 2 caractères, conserve les résultats FR, relance le dernier critère et enregistre les durées EN au moment de la préparation. Deux précisions d'Ory du 21/12/2026 sont appliquées : état inconnu → aucun téléchargement/FA- et nouvel essai à la recherche suivante ; bouton manuel FR+EN accessible sur PC tant que EN n'est pas chargé.
+
+- [x] Correctif limité à la cause prouvée : suppression de l'ouverture/indexation EN au démarrage, préparation EN à la première recherche, sans worker ni changement de format/cache
+- [x] Commentaires `FR : ⚠️ CORRIGÉ (21/12/2026, BUG-blocage-chargement) - …` / `EN: …` ajoutés dans les trois fichiers source
 
 ## 3. Tester
 
-- [ ] Test du §2 vert
-- [ ] Mesure refaite dans les mêmes conditions (rechargement connecté) : blocage cumulé et plus long blocage, avant / après
-- [ ] Batterie complète verte ; CI verte
+- [x] Test du §2 vert : `demarrage-manifest.test.ts` **27/27**, `anglais-a-la-demande.test.ts` **11/11**, `manifest-demarrage.py` **28/28** sur les fausses bases. Revue du bouton manuel : **26/28 rouge avant ajout**, puis **28/28 vert**.
+- [ ] Mesure refaite dans les mêmes conditions (rechargement connecté) : blocage cumulé et plus long blocage, avant / après — **Claude, Chrome d'Ory, après fusion sur la préversion**
+- [ ] Batterie complète verte ; CI verte — locaux : `npx tsc -b` **0 erreur**, logique **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**, porte UI en mode CI **47/47 séries, 1200/1200 contrôles** ; **CI GitHub à constater**
 - [ ] Ligne A-TESTER : « la page répond pendant le chargement » ; retour d'Ory consigné
 
 ## 4. Traçabilité

@@ -37,7 +37,7 @@ with sync_playwright() as p:
     ok("FRANÇAIS PÉRIMÉ : l'appli ANNONCE la mise à jour automatique (🔄) en nommant le français seul, sans clic de l'utilisateur", "Bungie a publié une mise à jour des données : téléchargement en cours." in texte and "Manifest" not in texte and "français" in texte and "anglais" not in texte and message(pg).locator('[data-code-defaut="FA-MAN-05"][role="status"]').count() == 1, texte)
     attendre_fin(pg); pg.wait_for_function("document.querySelector('[data-maj-auto-manifest]').innerText.includes('✅')")
     ok("seul le français est téléchargé (l'anglais, jamais téléchargé, ne l'est PAS : « uniquement dans ce cas »), il est chargé, et l'annonce passe à « ✅ mis à jour automatiquement »", appels(pg) == ["fr"] and "FR chargé" in titre(pg) and "FR + EN" not in titre(pg) and "✅" in message(pg).inner_text() and pg.evaluate("window.__charges") == 1, [appels(pg), titre(pg)])
-    ok("le bouton manuel a disparu une fois le Manifest chargé", pg.get_by_role("button", name=re.compile("Charger les données du jeu \\(")).count() == 0); pg.close()
+    ok("le bouton manuel FR+EN reste disponible tant que EN est absent (décision Ory), après le chargement automatique du français", pg.get_by_role("button", name=re.compile("Charger les données du jeu \\(")).count() == 1); pg.close()
     # ---------- G : les deux langues périmées, mais EN seulement à la recherche ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "perime"}}); pg.wait_for_selector("[data-maj-auto-manifest]", timeout=5000); t = message(pg).text_content()
     attendre_fin(pg); pg.wait_for_timeout(800)
@@ -61,6 +61,12 @@ with sync_playwright() as p:
         ok("ANGLAIS ABSENT à la recherche : ligne FR seule exacte, aucune préparation et aucun téléchargement en douce", "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and "Préparation de l'anglais…" not in corps(pg) and appels(pg) == ["fr"], [appels(pg), corps(pg)[-500:]])
     else:
         ok("ANGLAIS ABSENT à la recherche : le champ FR est disponible pour contrôler la ligne et l'absence de téléchargement", False, "champ de recherche absent")
+    ok("décision Ory : le bouton manuel « Charger les données du jeu (FR + EN) » reste accessible sur PC tant que EN est absent", bouton(pg).count() == 1 and bouton(pg).is_enabled(), bouton(pg).all_inner_texts())
+    if bouton(pg).count() == 1:
+        bouton(pg).click(); pg.wait_for_function("window.__manifest.appels.length===3", timeout=5000); pg.wait_for_timeout(400)
+        ok("clic manuel après démarrage FR seul : FR+EN sont bien chargés tous les deux et le bouton disparaît une fois EN prêt", appels(pg) == ["fr", "fr", "en"] and "FR + EN chargés" in titre(pg) and bouton(pg).count() == 0, [appels(pg), titre(pg)])
+    else:
+        ok("clic manuel après démarrage FR seul : le bouton FR+EN devrait permettre d'ajouter EN", False, "bouton absent")
     pg.close()
     # ---------- E : échec du téléchargement automatique, puis reprise manuelle ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "a-jour"}, "echec": True}); pg.wait_for_function("document.querySelector('[data-maj-auto-manifest]') && document.querySelector('[data-maj-auto-manifest]').innerText.includes('échoué')", timeout=8000); pg.wait_for_timeout(1200)
@@ -90,7 +96,7 @@ with sync_playwright() as p:
     ok("échec EN (mise en place) : le démarrage ne tente déjà PLUS l'anglais", appels(pg) == ["fr"] and "FR chargé" in titre(pg), [appels(pg), titre(pg)])
     if champ(pg).count() == 1:
         champ(pg).fill("dévoration"); pg.wait_for_timeout(500)
-        ok("échec de préparation EN : recherche FR conservée, ligne FR seule, AUCUN code FA- et aucune erreur 503 affichée", "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and "Dévoration" in corps(pg) and "503" not in corps(pg) and pg.locator("[data-code-defaut]").count() == 0, corps(pg)[-700:])
+        ok("échec de préparation EN : recherche FR conservée, ligne FR seule, AUCUN code FA- ni erreur 503, et bouton manuel FR+EN toujours actif", "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and "Dévoration" in corps(pg) and "503" not in corps(pg) and pg.locator("[data-code-defaut]").count() == 0 and bouton(pg).count() == 1 and bouton(pg).is_enabled(), corps(pg)[-700:])
         pg.evaluate("window.__manifest.echecEn = false"); champ(pg).fill("devour"); pg.wait_for_timeout(800)
         ok("recherche suivante après échec : l'anglais est RETENTÉ une fois, puis le mot anglais trouve son objet", "Recherche bilingue active" in corps(pg) and "trouvé via l'anglais" in corps(pg) and appels(pg).count("en") == 2, [appels(pg), corps(pg)[-700:]])
     else:
