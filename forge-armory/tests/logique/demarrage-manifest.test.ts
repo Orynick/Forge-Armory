@@ -10,14 +10,16 @@ const d = (fr?: E, en?: E) => decider({ fr, en } as EtatCaches);
 const charge = (x: ReturnType<typeof decider>) => (x.action === "charger" ? `${x.langues.join("+")}/${x.raison}` : "rien");
 
 // ---------- la décision, langue par langue ----------
-ok("FR ET EN à jour : chargement automatique des deux depuis le cache, sans rien annoncer (comportement de la 0.2.2 conservé)", charge(d("a-jour", "a-jour")) === "fr+en/a-jour");
-ok("FR périmé, EN à jour : le français est retéléchargé, puis les deux sont chargés", charge(d("perime", "a-jour")) === "fr+en/perime");
-ok("FR à jour, EN périmé : l'anglais est retéléchargé, puis les deux sont chargés", charge(d("a-jour", "perime")) === "fr+en/perime");
-ok("FR ET EN périmés : les deux sont retéléchargés", charge(d("perime", "perime")) === "fr+en/perime");
-ok("« uniquement dans ce cas » : FR périmé et EN ABSENT : seul le français est retéléchargé, l'anglais n'est PAS téléchargé en douce", charge(d("perime", "absent")) === "fr/perime", charge(d("perime", "absent")));
-ok("FR à jour et EN absent : rien ne se lance (rien n'est périmé ; le bouton manuel reste), comme avant", charge(d("a-jour", "absent")) === "rien");
+// FR : ⚠️ CHANGÉ (21/12/2026, C1-5, BUG-blocage-chargement) - sur PC aussi, seul le FRANÇAIS décide du démarrage ; l'anglais est préparé plus tard à la recherche. / EN: ⚠️ CHANGED - on PC too, only French decides startup; English is prepared later on search.
+ok("PC, FR ET EN à jour : chargement AUTOMATIQUE du français SEUL depuis le cache, sans rien annoncer", charge(d("a-jour", "a-jour")) === "fr/a-jour");
+ok("PC, FR périmé, EN à jour : seul le français est retéléchargé", charge(d("perime", "a-jour")) === "fr/perime");
+ok("PC, FR à jour, EN périmé : le français SEUL est chargé depuis le cache ; l'anglais périmé n'est PAS retéléchargé au démarrage", charge(d("a-jour", "perime")) === "fr/a-jour");
+ok("PC, FR ET EN périmés : seul le français est retéléchargé au démarrage", charge(d("perime", "perime")) === "fr/perime");
+ok("PC, FR périmé et EN ABSENT : seul le français est retéléchargé, l'anglais n'est PAS téléchargé en douce", charge(d("perime", "absent")) === "fr/perime", charge(d("perime", "absent")));
+ok("PC, FR à jour et EN absent : le français SEUL est chargé depuis le cache, sans attendre un clic", charge(d("a-jour", "absent")) === "fr/a-jour");
 ok("FR ABSENT (premier lancement) : rien ne se lance seul, quelle que soit l'anglais (le tout premier téléchargement reste un clic)", [d("absent", "absent"), d("absent", "a-jour"), d("absent", "perime"), d(undefined, "perime")].every((x) => charge(x) === "rien"));
 ok("état inconnu (hors ligne, Bungie indisponible : null) ou vide : rien", charge(decider(null)) === "rien" && charge(decider(undefined)) === "rien" && charge(decider({})) === "rien");
+ok("PC : dans TOUTES les combinaisons FR/EN, la décision ne contient JAMAIS \"en\"", [d("a-jour", "a-jour"), d("a-jour", "perime"), d("a-jour", "absent"), d("perime", "a-jour"), d("perime", "perime"), d("perime", "absent")].every((x) => x.action === "rien" || x.langues.join("+") === "fr"));
 // ---------- l'enchaînement ----------
 const appels: string[] = [];
 // FR : l'abréviation d'un message est son premier SYMBOLE (un émoji peut occuper deux unités de texte). EN: first symbol.
@@ -26,20 +28,22 @@ appels.length = 0; const r1 = await demarrerManifests(fabrique({ fr: "perime", e
 ok("Manifest périmé : annonce 🔄 AVANT de télécharger, télécharge UNE fois (français seul), puis annonce ✅", appels.join("|") === "etat|msg:en-cours|charger:fr|msg:✅" && r1.reussi === true, appels);
 appels.length = 0; const m: string[] = []; await demarrerManifests({ ...fabrique({ fr: "perime", en: "perime" }), annoncer: (x) => { if (x) m.push(x); } });
 // ⚠️ CHANGÉ (15/12/2026, lot B, B7 + demande d'Ory) : l'annonce « en cours » est le message EXACT FA-MAN-05 (plus de mot « Manifest »), suivie des langues et de la taille.
-ok("l'annonce « en cours » est FA-MAN-05 (message exact, sans « Manifest »), suivie des langues et de la taille", m[0].startsWith("Bungie a publié une mise à jour des données : téléchargement en cours.") && !/Manifest/.test(m[0]) && /français et anglais/.test(m[0]) && /100 Mo par langue/.test(m[0]), m);
+ok("l'annonce « en cours » est FA-MAN-05 (message exact, sans « Manifest »), suivie du français SEUL et de la taille, jamais de l'anglais au démarrage", m[0].startsWith("Bungie a publié une mise à jour des données : téléchargement en cours.") && !/Manifest/.test(m[0]) && /français/.test(m[0]) && !/anglais/.test(m[0]) && /100 Mo par langue/.test(m[0]), m);
 appels.length = 0; const r2 = await demarrerManifests(fabrique({ fr: "perime", en: "a-jour" }, false));
-ok("ÉCHEC du téléchargement : message ⚠️ qui renvoie au bouton manuel, aucun second essai automatique", appels.join("|") === "etat|msg:en-cours|charger:fr+en|msg:⚠" && r2.reussi === false, appels);
+ok("ÉCHEC du téléchargement : message ⚠️ qui renvoie au bouton manuel, aucun second essai automatique et jamais l'anglais au démarrage", appels.join("|") === "etat|msg:en-cours|charger:fr|msg:⚠" && r2.reussi === false, appels);
 appels.length = 0; await demarrerManifests(fabrique({ fr: "a-jour", en: "a-jour" }));
-ok("tout à jour : message effacé puis chargement des deux ; AUCUNE annonce de mise à jour", appels.join("|") === "etat|msg:null|charger:fr+en", appels);
-appels.length = 0; await demarrerManifests(fabrique({ fr: "absent", en: "absent" })); await demarrerManifests(fabrique(null)); await demarrerManifests(fabrique({ fr: "a-jour", en: "absent" }));
-ok("premier lancement, état inconnu, ou rien de périmé : AUCUN chargement et AUCUN message (trois démarrages de suite)", !appels.some((a) => a.startsWith("charger") || a.startsWith("msg")) && appels.filter((a) => a === "etat").length === 3, appels);
+ok("tout à jour : message effacé puis chargement du FRANÇAIS SEUL ; AUCUNE annonce de mise à jour", appels.join("|") === "etat|msg:null|charger:fr", appels);
+appels.length = 0; await demarrerManifests(fabrique({ fr: "absent", en: "absent" })); await demarrerManifests(fabrique(null));
+ok("premier lancement ou état inconnu : AUCUN chargement et AUCUN message (deux démarrages de suite)", !appels.some((a) => a.startsWith("charger") || a.startsWith("msg")) && appels.filter((a) => a === "etat").length === 2, appels);
+appels.length = 0; await demarrerManifests(fabrique({ fr: "a-jour", en: "absent" }));
+ok("PC, FR à jour et EN absent : l'enchaînement complet charge le français SEUL, message effacé, sans annonce", appels.join("|") === "etat|msg:null|charger:fr", appels);
 // ---------- ⚠️ TÉLÉPHONE : mode « français seul » (spec mobile-phase-0 §2.4) ----------
 const t = (fr?: E, en?: E) => decider({ fr, en } as EtatCaches, true);
 ok("⚠️ téléphone, FR à jour (même EN absent) : chargement AUTOMATIQUE du français seul depuis le cache — sans ce changement, le téléphone redemanderait un clic à chaque visite", charge(t("a-jour", "absent")) === "fr/a-jour");
 ok("⚠️ téléphone, FR à jour et EN à jour : le français SEUL est chargé (l'anglais n'est jamais chargé sur téléphone)", charge(t("a-jour", "a-jour")) === "fr/a-jour");
 ok("⚠️ téléphone, FR périmé (quel que soit l'anglais) : seul le français est retéléchargé automatiquement", charge(t("perime", "absent")) === "fr/perime" && charge(t("perime", "a-jour")) === "fr/perime" && charge(t("perime", "perime")) === "fr/perime");
 ok("⚠️ téléphone, FR ABSENT (premier lancement) ou état inconnu : rien ne se lance seul (le tout premier téléchargement reste un clic)", [t("absent", "absent"), t("absent", "a-jour"), t(undefined, "perime")].every((x) => charge(x) === "rien") && charge(decider(null, true)) === "rien");
-ok("PC (sans le drapeau téléphone) : les décisions ci-dessus restent celles d'avant — FR à jour + EN absent ne charge RIEN (l'anglais ne se télécharge pas « en douce »)", charge(d("a-jour", "absent")) === "rien");
+ok("PC (sans le drapeau téléphone) : FR à jour + EN absent charge désormais le FRANÇAIS SEUL, comme les autres combinaisons PC", charge(d("a-jour", "absent")) === "fr/a-jour");
 appels.length = 0; await demarrerManifests(fabrique({ fr: "a-jour", en: "absent" }), true);
 ok("⚠️ téléphone : l'enchaînement complet ne charge QUE le français (pas d'annonce de mise à jour, message effacé)", appels.join("|") === "etat|msg:null|charger:fr", appels);
 appels.length = 0; await demarrerManifests(fabrique({ fr: "perime", en: "absent" }), true);

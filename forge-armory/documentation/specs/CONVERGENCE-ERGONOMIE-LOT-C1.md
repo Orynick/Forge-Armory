@@ -8,6 +8,26 @@
 
 ---
 
+## Tour n° 1 de C1-5 — 2026-12-21 — PR #127, commit relu `2e78673` — Converge par Claude, codeur Vibe.
+
+**Verdict : non convergé.**
+- Conforme : démarrage PC en français seul ; préparation unique de l'anglais à la première recherche (promesse mémorisée, nouvel essai après absence ou échec, jamais sur téléphone) ; contrôleur propre à la préparation ; recherche relancée avec la base anglaise ; lignes d'état mot pour mot ; aucune clé de stockage touchée ; tests rouges prouvés puis verts ; CI verte.
+- À corriger : le bouton manuel s'affichait tant que `dbEn` était vide, donc à chaque démarrage sur PC, et son clic rouvrait aussi le français. Décision d'Ory du 21/12/2026 : bouton « Ajouter l'anglais à la recherche (environ 100 Mo) », visible seulement si l'anglais n'a jamais été téléchargé ou après un échec, qui n'ajoute que l'anglais ; spec §2.9 complétée.
+
+**Réponse de Vibe (21/12/2026) — correctif `97eb8e8`.**
+- `RechercheManifest.tsx` : l'état du cache EN est lu après le chargement FR et après chaque tentative. Le bouton au libellé exact n'apparaît que pour `absent`/`inconnu` ou après un échec ; il est masqué quand EN est `a-jour`/`perime` sans échec. Son action `ajouterAnglais` appelle uniquement la préparation EN avec `forcer: true`, ne passe plus par `chargerLangues`, pose `dbEn`, relance le critère courant et masque le bouton au succès. À l'échec : ligne FR seule, aucun code FA-, bouton visible. Premier chargement FR+EN et téléphone inchangés.
+- Preuve rouge sur le code `2e78673` avec les nouveaux contrôles (`7fa442f`) : **24/33**. Les contrôles EN en cache échouent car l'ancien bouton FR+EN est visible ; le clic produit **`["fr", "fr", "en"]`** au lieu de **`["fr", "en"]`**, prouvant la réouverture FR. Journal : `/tmp/c1-5-relecture-rouge-ui.log`.
+- Après correctif : `manifest-demarrage.py` **33/33**, `npx tsc -b` **0 erreur**, `npm run test:logique` **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**. Journal UI : `/tmp/c1-5-relecture-vert-ui-final.log`.
+- Spec §2.9 complétée mot pour mot. **CI GitHub verte sur `97eb8e8`, les deux contrôles sur push et pull_request** (runs `50733112658` / `50733120078`, journaux lus) : logique **90/90 suites, 1814/1814 contrôles**, `manifest-demarrage` **33/33**, porte **47/47 séries, 1205/1205 contrôles**, parcours **5/5 séries, 43/43 contrôles**.
+
+---
+
+## Tour n° 1 de C1-4 — 2026-12-21 — PR #126, commit relu `80b2a4c` — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.** « Retirer » des Souhaits en `BoutonEquerre` compact avec confirmation maison et nom accessible ; objets introuvables « nom (emplacement) » visibles, `title` retiré ; phrase d'énergie dépassée visible ; « · réel » sur une stat ajustée seulement ; FA-RES-01 mot pour mot ; poignée : marge additionnelle mesurée (décision d'Ory : pas de double dégagement avec le `padding-right` de `.app-shell`), dégagement ≥ 4 px ; bug du premier clic en Doctrine : fiche, test rouge prouvé sur `4fe63da` (105/106), correctif limité à la cause (`rendreBlocGroupe`), rendu identique au pixel près ; CI verte (porte 47/47 séries 1190/1190, `infobulle-perk` 106/106, `loadouts` 110/110, `panneau-resultat` 51/51, `barre-pret` 32/32, `resumebuild` 20/20, parcours 5/5 43/43).
+
+---
+
 ## Tour n° 2 de C1-3a — 2026-12-20 — PR #124, commit relu 8f5c813 (correctif dans fc27605) — Converge par Claude.
 
 **Verdict : convergé.** Puces fixes en <span data-fixe="1"> sous InfobullePerk, même aspect, sans title, clic inerte ; spec §2.1 et §2.2 (ligne 8) complétées ; CI verte (infobulle-perk 80/80, forge-armures 53/53, fenetre-details 28/28, porte 47/47 séries 1140/1140, parcours 5/5 43/43). À vérifier en recette : police Arial des puces fixes identique aux puces voisines sous Windows.
