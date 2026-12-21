@@ -36,4 +36,8 @@
 
 | N° | Tâche | Fichiers | Bilan Converge d'origine | Fait |
 |---|---|---|---|---|
+| T12 | Remplacer les contrôles du bouton manuel : EN en cache → aucun bouton ; EN absent → libellé exact, clic EN seul sans réouverture FR, recherche relancée ; échec → bouton visible sans FA- ; prouver les rouges sur le code `2e78673` | `tests/ui/manifest-demarrage.py` | Tour Converge C1-5 n° 1 | §2.9, §5.19–21 | [x] |
+| T13 | Corriger le bouton quand FR est chargé : lire l'état du cache EN après FR et après chaque tentative, afficher le libellé exact seulement si EN absent/inconnu ou après échec, et n'appeler que la préparation EN forcée | `src/components/RechercheManifest.tsx` | T12 | §2.9, §5.19–21 | [ ] |
+| T14 | Reporter la décision mot pour mot dans la spec §2.9, répondre sous le tour Converge et consigner preuves, correctif et vérifications dans la fiche et le DEVLOG | `SPEC-ERGONOMIE-LOT-C1-2026-12-19.md`, `CONVERGENCE-ERGONOMIE-LOT-C1.md`, fiche de bug, `DEVLOG.md` | T13 | §2.9, Bug fix §6 | [ ] |
+| T15 | Exécuter tsc, batterie logique, build et tests UI ; pousser la même branche, attendre les deux contrôles CI et mettre à jour la PR #127 avec les compteurs | tests, CI, PR #127 | T14 | §5.22, §6 | [ ] |
 | T.. | ... | ... | CONVERGENCE du AAAA-MM-JJ, écart n° … | [ ] |

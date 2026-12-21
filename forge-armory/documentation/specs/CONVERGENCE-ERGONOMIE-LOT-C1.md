@@ -8,6 +8,14 @@
 
 ---
 
+## Tour n° 1 de C1-5 — 2026-12-21 — PR #127, commit relu `2e78673` — Converge par Claude, codeur Vibe.
+
+**Verdict : non convergé.**
+- Conforme : démarrage PC en français seul ; préparation unique de l'anglais à la première recherche (promesse mémorisée, nouvel essai après absence ou échec, jamais sur téléphone) ; contrôleur propre à la préparation ; recherche relancée avec la base anglaise ; lignes d'état mot pour mot ; aucune clé de stockage touchée ; tests rouges prouvés puis verts ; CI verte.
+- À corriger : le bouton manuel s'affichait tant que `dbEn` était vide, donc à chaque démarrage sur PC, et son clic rouvrait aussi le français. Décision d'Ory du 21/12/2026 : bouton « Ajouter l'anglais à la recherche (environ 100 Mo) », visible seulement si l'anglais n'a jamais été téléchargé ou après un échec, qui n'ajoute que l'anglais ; spec §2.9 complétée.
+
+---
+
 ## Tour n° 1 de C1-4 — 2026-12-21 — PR #126, commit relu `80b2a4c` — Converge par Claude, codeur Vibe.
 
 **Verdict : convergé.** « Retirer » des Souhaits en `BoutonEquerre` compact avec confirmation maison et nom accessible ; objets introuvables « nom (emplacement) » visibles, `title` retiré ; phrase d'énergie dépassée visible ; « · réel » sur une stat ajustée seulement ; FA-RES-01 mot pour mot ; poignée : marge additionnelle mesurée (décision d'Ory : pas de double dégagement avec le `padding-right` de `.app-shell`), dégagement ≥ 4 px ; bug du premier clic en Doctrine : fiche, test rouge prouvé sur `4fe63da` (105/106), correctif limité à la cause (`rendreBlocGroupe`), rendu identique au pixel près ; CI verte (porte 47/47 séries 1190/1190, `infobulle-perk` 106/106, `loadouts` 110/110, `panneau-resultat` 51/51, `barre-pret` 32/32, `resumebuild` 20/20, parcours 5/5 43/43).

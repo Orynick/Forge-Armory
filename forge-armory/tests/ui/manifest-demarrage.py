@@ -27,6 +27,9 @@ with sync_playwright() as p:
     corps = lambda pg: pg.locator("body").inner_text()
     durees = lambda pg: pg.evaluate("Object.keys(window.__manifest.durees || {})")
     bouton = lambda pg: pg.get_by_role("button", name=re.compile("Charger les données du jeu \\(|Vérification des données"))   # ⚠️ CHANGÉ (16/12/2026, lot B, B11-reste, décision d'Ory) : « Charger le Manifest » → « Charger les données du jeu (FR + EN) » ; la parenthèse évite de confondre avec le bouton « Charger les données du jeu » de la barre « Prêt » (sans parenthèse). / EN: renamed button; parenthesis disambiguates from the Ready bar button.   # ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : nouveau texte d’étape en français simple. / EN: new plain French step text.)
+    # FR : ⚠️ AJOUT (21/12/2026, revue PR #127) - distingue le nouveau bouton EN seul de l'ancien FR+EN et permet de cliquer l'un ou l'autre pendant la preuve rouge. / EN: ⚠️ ADDED - distinguishes the new EN-only button from the old FR+EN one and clicks either during the red proof.
+    boutonAjoutAnglais = lambda pg: pg.get_by_role("button", name="Ajouter l'anglais à la recherche (environ 100 Mo)", exact=True)
+    boutonsManuels = lambda pg: pg.get_by_role("button", name=re.compile("Charger les données du jeu \\(|Ajouter l'anglais à la recherche"))
     attendre_fin = lambda pg: pg.wait_for_function("(() => { const e = document.querySelector('[data-actions-bloc] > span:last-child'); return e && e.innerText.includes('chargé') && !e.innerText.includes('non chargé'); })()", timeout=10000)
     # ---------- A : français périmé, anglais jamais téléchargé ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "absent"}}); pg.wait_for_timeout(100)
@@ -37,14 +40,16 @@ with sync_playwright() as p:
     ok("FRANÇAIS PÉRIMÉ : l'appli ANNONCE la mise à jour automatique (🔄) en nommant le français seul, sans clic de l'utilisateur", "Bungie a publié une mise à jour des données : téléchargement en cours." in texte and "Manifest" not in texte and "français" in texte and "anglais" not in texte and message(pg).locator('[data-code-defaut="FA-MAN-05"][role="status"]').count() == 1, texte)
     attendre_fin(pg); pg.wait_for_function("document.querySelector('[data-maj-auto-manifest]').innerText.includes('✅')")
     ok("seul le français est téléchargé (l'anglais, jamais téléchargé, ne l'est PAS : « uniquement dans ce cas »), il est chargé, et l'annonce passe à « ✅ mis à jour automatiquement »", appels(pg) == ["fr"] and "FR chargé" in titre(pg) and "FR + EN" not in titre(pg) and "✅" in message(pg).inner_text() and pg.evaluate("window.__charges") == 1, [appels(pg), titre(pg)])
-    ok("le bouton manuel FR+EN reste disponible tant que EN est absent (décision Ory), après le chargement automatique du français", pg.get_by_role("button", name=re.compile("Charger les données du jeu \\(")).count() == 1); pg.close()
+    ok("ANGLAIS ABSENT après le FR automatique : le bouton exact « Ajouter l'anglais à la recherche (environ 100 Mo) » est visible et actif", boutonAjoutAnglais(pg).count() == 1 and boutonAjoutAnglais(pg).is_enabled() and boutonsManuels(pg).count() == 1, boutonsManuels(pg).all_inner_texts()); pg.close()
     # ---------- G : les deux langues périmées, mais EN seulement à la recherche ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "perime"}}); pg.wait_for_selector("[data-maj-auto-manifest]", timeout=5000); t = message(pg).text_content()
     attendre_fin(pg); pg.wait_for_timeout(800)
-    ok("FRANÇAIS ET ANGLAIS PÉRIMÉS : au démarrage, l'annonce et le téléchargement ne concernent QUE le français ; l'anglais périmé n'est ni retéléchargé ni ouvert", "français" in t and "anglais" not in t and appels(pg) == ["fr"] and "FR chargé" in titre(pg) and "FR + EN" not in titre(pg), [t, appels(pg), titre(pg)]); pg.close()
+    ok("FRANÇAIS ET ANGLAIS PÉRIMÉS : au démarrage, l'annonce et le téléchargement ne concernent QUE le français ; l'anglais périmé n'est ni retéléchargé ni ouvert", "français" in t and "anglais" not in t and appels(pg) == ["fr"] and "FR chargé" in titre(pg) and "FR + EN" not in titre(pg), [t, appels(pg), titre(pg)])
+    ok("ANGLAIS PÉRIMÉ EN CACHE : après le démarrage, AUCUN bouton manuel « Ajouter l'anglais… » ni ancien bouton FR+EN (la première recherche s'en charge)", boutonsManuels(pg).count() == 0, boutonsManuels(pg).all_inner_texts()); pg.close()
     # ---------- B : tout est à jour, FR seul au démarrage ----------
     pg = ouvrir({"etat": {"fr": "a-jour", "en": "a-jour"}}); attendre_fin(pg); pg.wait_for_timeout(800)
     ok("TOUT À JOUR : chargement automatique du FRANÇAIS SEUL depuis le cache, SANS annonce ni ouverture anglaise au démarrage", appels(pg) == ["fr"] and "FR chargé" in titre(pg) and "FR + EN" not in titre(pg) and message(pg).count() == 0, [appels(pg), titre(pg), message(pg).count()])
+    ok("ANGLAIS À JOUR EN CACHE : après le démarrage, AUCUN bouton manuel « Ajouter l'anglais… » ni ancien bouton FR+EN", boutonsManuels(pg).count() == 0, boutonsManuels(pg).all_inner_texts())
     ok("le bouton de simulation du mode développement n'existe PAS dans la version normale (ni dans le logiciel installé)", pg.get_by_role("button", name=re.compile("Manifest périmé")).count() == 0); pg.close()
     # ---------- C : premier lancement, rien en cache ----------
     pg = ouvrir({"etat": {"fr": "absent", "en": "absent"}}); pg.wait_for_timeout(1000)
@@ -61,12 +66,15 @@ with sync_playwright() as p:
         ok("ANGLAIS ABSENT à la recherche : ligne FR seule exacte, aucune préparation et aucun téléchargement en douce", "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and "Préparation de l'anglais…" not in corps(pg) and appels(pg) == ["fr"], [appels(pg), corps(pg)[-500:]])
     else:
         ok("ANGLAIS ABSENT à la recherche : le champ FR est disponible pour contrôler la ligne et l'absence de téléchargement", False, "champ de recherche absent")
-    ok("décision Ory : le bouton manuel « Charger les données du jeu (FR + EN) » reste accessible sur PC tant que EN est absent", bouton(pg).count() == 1 and bouton(pg).is_enabled(), bouton(pg).all_inner_texts())
-    if bouton(pg).count() == 1:
-        bouton(pg).click(); pg.wait_for_function("window.__manifest.appels.length===3", timeout=5000); pg.wait_for_timeout(400)
-        ok("clic manuel après démarrage FR seul : FR+EN sont bien chargés tous les deux et le bouton disparaît une fois EN prêt", appels(pg) == ["fr", "fr", "en"] and "FR + EN chargés" in titre(pg) and bouton(pg).count() == 0, [appels(pg), titre(pg)])
+    ok("ANGLAIS ABSENT : le bouton exact « Ajouter l'anglais à la recherche (environ 100 Mo) » est visible, sans ancien bouton FR+EN", boutonAjoutAnglais(pg).count() == 1 and boutonAjoutAnglais(pg).is_enabled() and boutonsManuels(pg).count() == 1, boutonsManuels(pg).all_inner_texts())
+    frAvantClic = appels(pg).count("fr")
+    if boutonsManuels(pg).count() == 1:
+        boutonsManuels(pg).first.click(); pg.wait_for_function("window.__manifest.appels.filter((l) => l === 'en').length === 1", timeout=5000); pg.wait_for_function("document.body.innerText.includes('Recherche bilingue active')", timeout=5000); pg.wait_for_timeout(500)
+        ok("clic manuel après démarrage FR seul : SEUL l'anglais est ajouté, le français n'est PAS rouvert (compteur d'appels FR inchangé)", appels(pg) == ["fr", "en"] and appels(pg).count("fr") == frAvantClic, [appels(pg), frAvantClic])
+        ok("succès du clic manuel : ligne bilingue, recherche saisie relancée avec le mot anglais trouvé et bouton masqué", "Recherche bilingue active — tapez en français ou en anglais, l'affichage reste en français." in corps(pg) and "trouvé via l'anglais" in corps(pg) and "FR + EN chargés" in titre(pg) and boutonsManuels(pg).count() == 0, [appels(pg), corps(pg)[-700:]])
     else:
-        ok("clic manuel après démarrage FR seul : le bouton FR+EN devrait permettre d'ajouter EN", False, "bouton absent")
+        ok("clic manuel après démarrage FR seul : SEUL l'anglais devrait être ajouté", False, "bouton absent")
+        ok("succès du clic manuel : recherche relancée et bouton masqué", False, "bouton absent")
     pg.close()
     # ---------- E : échec du téléchargement automatique, puis reprise manuelle ----------
     pg = ouvrir({"etat": {"fr": "perime", "en": "a-jour"}, "echec": True}); pg.wait_for_function("document.querySelector('[data-maj-auto-manifest]') && document.querySelector('[data-maj-auto-manifest]').innerText.includes('échoué')", timeout=8000); pg.wait_for_timeout(1200)
@@ -94,13 +102,23 @@ with sync_playwright() as p:
     # ---------- I : échec EN silencieux puis nouvel essai à la recherche suivante ----------
     pg = ouvrir({"etat": {"fr": "a-jour", "en": "a-jour"}, "rechercheBilingue": True, "echecEn": True, "delai": 100, "delaiEtat": 50}); pg.wait_for_timeout(1200)
     ok("échec EN (mise en place) : le démarrage ne tente déjà PLUS l'anglais", appels(pg) == ["fr"] and "FR chargé" in titre(pg), [appels(pg), titre(pg)])
+    ok("ANGLAIS EN CACHE avant toute tentative : aucun bouton manuel ; il ne sera visible qu'après un échec", boutonsManuels(pg).count() == 0, boutonsManuels(pg).all_inner_texts())
     if champ(pg).count() == 1:
         champ(pg).fill("dévoration"); pg.wait_for_timeout(500)
-        ok("échec de préparation EN : recherche FR conservée, ligne FR seule, AUCUN code FA- ni erreur 503, et bouton manuel FR+EN toujours actif", "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and "Dévoration" in corps(pg) and "503" not in corps(pg) and pg.locator("[data-code-defaut]").count() == 0 and bouton(pg).count() == 1 and bouton(pg).is_enabled(), corps(pg)[-700:])
+        ok("échec de préparation EN : recherche FR conservée, ligne FR seule, AUCUN code FA- ni erreur 503, et bouton exact « Ajouter l'anglais… » toujours actif", "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and "Dévoration" in corps(pg) and "503" not in corps(pg) and pg.locator("[data-code-defaut]").count() == 0 and boutonAjoutAnglais(pg).count() == 1 and boutonAjoutAnglais(pg).is_enabled(), corps(pg)[-700:])
         pg.evaluate("window.__manifest.echecEn = false"); champ(pg).fill("devour"); pg.wait_for_timeout(800)
-        ok("recherche suivante après échec : l'anglais est RETENTÉ une fois, puis le mot anglais trouve son objet", "Recherche bilingue active" in corps(pg) and "trouvé via l'anglais" in corps(pg) and appels(pg).count("en") == 2, [appels(pg), corps(pg)[-700:]])
+        ok("recherche suivante après échec : l'anglais est RETENTÉ une fois, le mot anglais trouve son objet et le bouton est masqué", "Recherche bilingue active" in corps(pg) and "trouvé via l'anglais" in corps(pg) and appels(pg).count("en") == 2 and boutonsManuels(pg).count() == 0, [appels(pg), corps(pg)[-700:]])
     else:
         ok("échec EN : le champ FR reste disponible", False, "champ absent"); ok("recherche suivante après échec : nouvel essai possible", False, "champ absent")
+    pg.close()
+    # ---------- J : échec du clic manuel « Ajouter l'anglais » ----------
+    pg = ouvrir({"etat": {"fr": "a-jour", "en": "absent"}, "rechercheBilingue": True, "echecEn": True, "delai": 100, "delaiEtat": 50}); pg.wait_for_timeout(1200)
+    frAvantClic = appels(pg).count("fr")
+    if boutonsManuels(pg).count() == 1:
+        boutonsManuels(pg).first.click(); pg.wait_for_function("window.__manifest.appels.filter((l) => l === 'en').length === 1", timeout=5000); pg.wait_for_timeout(500)
+        ok("ÉCHEC du clic manuel : seul EN est tenté, FR n'est pas rouvert, ligne FR seule sans FA-, et le bouton « Ajouter l'anglais… » reste visible et actif", appels(pg) == ["fr", "en"] and appels(pg).count("fr") == frAvantClic and "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and "503" not in corps(pg) and pg.locator("[data-code-defaut]").count() == 0 and boutonAjoutAnglais(pg).count() == 1 and boutonAjoutAnglais(pg).is_enabled(), [appels(pg), corps(pg)[-700:]])
+    else:
+        ok("ÉCHEC du clic manuel : le bouton devrait rester visible après l'échec", False, "bouton absent")
     pg.close()
     ok("aucune erreur dans la console du navigateur pendant tous les scénarios", len(erreurs) == 0, erreurs[:3])
     b.close()
