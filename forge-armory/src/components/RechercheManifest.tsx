@@ -280,7 +280,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     void relireEtatCacheAnglais();
   }, [dbFr, telephone]);
 
-  // FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7) - le chargement exécute uniquement les langues demandées : FR seul, EN seul (Option 2) ou FR+EN ; `chargerManifests` conserve le premier chargement manuel FR+EN sur PC. / EN: ⚠️ CHANGED - loading executes only requested languages: FR only, EN only (Option 2), or FR+EN; `chargerManifests` keeps the manual PC first load FR+EN.
+  // FR : ⚠️ CHANGÉ (22/12/2026, lot C1, C1-7, clarification Ory) - le chargement exécute les langues demandées : FR seul ou FR+EN ; toute décision sans FR est refusée défensivement. `chargerManifests` conserve le premier chargement manuel FR+EN sur PC. / EN: ⚠️ CHANGED - loading executes requested languages: FR only or FR+EN; any decision without FR is defensively rejected. `chargerManifests` keeps the manual PC first load FR+EN.
   // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7) - ouverture/indexation EN directe pour le démarrage et le premier chargement ; la fabrique à la demande reste réservée aux filets manuels. / EN: ⚠️ ADDED - direct EN open/indexing for startup and first load; the on-demand factory remains reserved for manual fallbacks.
   async function ouvrirEtIndexerAnglais(controleur: AbortController): Promise<Database> {
     const resultatEn = await assurerManifestAJour((etape) => setEtapeChargement(etape), "en", controleur.signal);
@@ -313,14 +313,10 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     let frCharge = false;
     let anglaisTente = false;
     try {
-      // FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7) - toute décision sans FR retourne avant le bloc FR ; sur téléphone, même une demande EN anormale ne charge rien. / EN: ⚠️ CHANGED - every decision without FR returns before the FR block; on phones, even an abnormal EN request loads nothing.
+      // FR : ⚠️ CHANGÉ (22/12/2026, lot C1, C1-7, clarification Ory) - `decider` ne produit plus de décision sans FR ; cette garde défensive ne charge rien et renvoie false si un appelant anormal en fournit une. / EN: ⚠️ CHANGED - `decider` no longer produces a decision without FR; this defensive guard loads nothing and returns false if an abnormal caller supplies one.
       if (!langues.includes("fr")) {
-        if (!telephone && langues.includes("en") && !anglaisPretRef.current) {
-          anglaisTente = true;
-          await finaliserAnglaisDirect(controleur);
-        }
         setEtapeChargement(null);
-        return true;
+        return false;
       }
       const resultatFr = await assurerManifestAJour((etape) => setEtapeChargement(etape), "fr", controleur.signal);
       controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : après chaque chargement. / EN: after each load.
@@ -365,7 +361,6 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       onManifestCharge?.(baseFr);
       frCharge = true;
 
-      // FR : ⚠️ CHOIX VIBE (21/12/2026, C1-7, à faire relire) - l'Option 2 peut laisser EN prête sans FR : le bouton initial et la pastille restent basés sur dbFr ; si EN est déjà prête, le clic initial charge le FR sans la rouvrir. / EN: ⚠️ VIBE CHOICE (2026-12-21, C1-7, for review) - Option 2 can leave EN ready without FR: the initial button and indicator remain based on dbFr; if EN is already ready, the next click loads FR without reopening it.
       if (langues.includes("en") && !telephone && !anglaisPretRef.current) {
         controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : avant l'anglais. / EN: before English.
         anglaisTente = true;
@@ -588,7 +583,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     };
   }, []);
 
-  // FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7) - `demarrerManifests` suit la décision FR/EN de `decider` : FR+EN en cache sur PC, exception EN seul si FR à jour et EN absent, FR seul sur téléphone ; le verrou conserve la protection contre le double lancement en mode strict React. / EN: ⚠️ CHANGED - `demarrerManifests` follows `decider`: cached FR+EN on PC, EN-only Option 2 when FR is current and EN absent, FR only on phones; the ref still prevents double startup in React strict mode.
+  // FR : ⚠️ CHANGÉ (22/12/2026, lot C1, C1-7, clarification Ory) - `demarrerManifests` suit la décision FR/EN de `decider` : FR+EN en cache sur PC, FR depuis le cache puis EN si FR est à jour et EN absent, FR seul sur téléphone ; le verrou conserve la protection contre le double lancement en mode strict React. / EN: ⚠️ CHANGED - `demarrerManifests` follows `decider`: cached FR+EN on PC, cached FR then EN when FR is current and EN absent, FR only on phones; the ref still prevents double startup in React strict mode.
   const verificationDemarrageFaite = useRef(false);
   useEffect(() => {
     if (verificationDemarrageFaite.current) return;

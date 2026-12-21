@@ -1,4 +1,4 @@
-// FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - test de la MISE À JOUR AUTOMATIQUE du Manifest PÉRIMÉ et des règles de démarrage FR/EN. ⚠️ CHANGÉ (21/12/2026, C1-7) : sur PC, FR+EN sont chargés quand EN est en cache ; décision Ory « Option 2 » : FR à jour + EN absent charge EN seul automatiquement, sans rouvrir FR. EN: ⚠️ ADDED - automatic Manifest refresh and FR/EN startup rules; ⚠️ CHANGED - PC loads FR+EN when EN is cached; Ory « Option 2 » loads EN alone automatically when FR is current and EN is absent, without reopening FR.
+// FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - test de la MISE À JOUR AUTOMATIQUE du Manifest PÉRIMÉ et des règles de démarrage FR/EN. ⚠️ CHANGÉ (22/12/2026, C1-7, clarification Ory) : sur PC, FR+EN sont chargés quand EN est en cache ; FR à jour + EN absent ouvre FR depuis le cache puis télécharge EN automatiquement, sans annonce de mise à jour. EN: ⚠️ ADDED - automatic Manifest refresh and FR/EN startup rules; ⚠️ CHANGED - PC loads FR+EN when EN is cached; Ory clarification loads cached FR then downloads EN automatically when FR is current and EN is absent, without an update announcement.
 import { decider, demarrerManifests, EtatCaches, LangueManifest } from "../../src/lib/manifest/demarrage";
 import { etatCachesManifests, simulerManifestPerime, DependancesCacheManifest } from "../../src/lib/manifest/download";
 
@@ -14,10 +14,10 @@ ok("PC, FR périmé, EN à jour : le français est retéléchargé, puis les deu
 ok("PC, FR à jour, EN périmé : l'anglais est retéléchargé, puis les deux sont chargés", charge(d("a-jour", "perime")) === "fr+en/perime");
 ok("PC, FR ET EN périmés : les deux sont retéléchargés", charge(d("perime", "perime")) === "fr+en/perime");
 ok("PC, FR périmé et EN ABSENT : seul le français est retéléchargé, l'anglais n'est PAS téléchargé en douce", charge(d("perime", "absent")) === "fr/perime", charge(d("perime", "absent")));
-ok("PC, FR à jour et EN absent : décision Ory « Option 2 », EN seul est chargé automatiquement sans rouvrir FR", charge(d("a-jour", "absent")) === "en/absent");
+ok("PC, FR à jour et EN absent : clarification Ory du 22/12, FR depuis le cache puis EN téléchargé automatiquement, raison absent", charge(d("a-jour", "absent")) === "fr+en/absent");
 ok("FR ABSENT (premier lancement) : rien ne se lance seul, quelle que soit l'anglais (le tout premier téléchargement reste un clic)", [d("absent", "absent"), d("absent", "a-jour"), d("absent", "perime"), d(undefined, "perime")].every((x) => charge(x) === "rien"));
 ok("état inconnu (hors ligne, Bungie indisponible : null) ou vide : rien", charge(decider(null)) === "rien" && charge(decider(undefined)) === "rien" && charge(decider({})) === "rien");
-ok("PC : seul le cas FR à jour / EN absent autorise EN seul ; FR périmé / EN absent reste FR seul", charge(d("a-jour", "absent")) === "en/absent" && charge(d("perime", "absent")) === "fr/perime" && charge(d("a-jour", "a-jour")) === "fr+en/a-jour" && charge(d("a-jour", "perime")) === "fr+en/perime");
+ok("PC : FR à jour / EN absent charge FR+EN avec raison absent ; FR périmé / EN absent reste FR seul", charge(d("a-jour", "absent")) === "fr+en/absent" && charge(d("perime", "absent")) === "fr/perime" && charge(d("a-jour", "a-jour")) === "fr+en/a-jour" && charge(d("a-jour", "perime")) === "fr+en/perime");
 // ---------- l'enchaînement ----------
 const appels: string[] = [];
 // FR : l'abréviation d'un message est son premier SYMBOLE (un émoji peut occuper deux unités de texte). EN: first symbol.
@@ -33,7 +33,7 @@ ok("tout à jour : message effacé puis chargement des DEUX langues ; AUCUNE ann
 appels.length = 0; await demarrerManifests(fabrique({ fr: "absent", en: "absent" })); await demarrerManifests(fabrique(null));
 ok("premier lancement ou état inconnu : AUCUN chargement et AUCUN message", !appels.some((a) => a.startsWith("charger") || a.startsWith("msg")) && appels.filter((a) => a === "etat").length === 2, appels);
 appels.length = 0; await demarrerManifests(fabrique({ fr: "a-jour", en: "absent" }));
-ok("PC, FR à jour et EN absent : l'enchaînement charge EN SEUL, message effacé, sans aucun appel FR", appels.join("|") === "etat|msg:null|charger:en", appels);
+ok("PC, FR à jour et EN absent : l'enchaînement charge FR+EN, message effacé, sans annonce de mise à jour", appels.join("|") === "etat|msg:null|charger:fr+en", appels);
 // ---------- ⚠️ TÉLÉPHONE : mode « français seul » inchangé ----------
 const t = (fr?: E, en?: E) => decider({ fr, en } as EtatCaches, true);
 ok("⚠️ téléphone, FR à jour (même EN absent) : chargement AUTOMATIQUE du français seul depuis le cache", charge(t("a-jour", "absent")) === "fr/a-jour");

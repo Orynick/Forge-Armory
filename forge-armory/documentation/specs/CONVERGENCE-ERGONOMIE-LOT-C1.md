@@ -8,6 +8,17 @@
 
 ---
 
+## Tour n° 1 de C1-7 — 2026-12-22 — PR #129, commit relu `f262892` — Converge par Claude, codeur Vibe.
+
+**Verdict : à corriger.** Partie A (index réduit, `search_v4`, nettoyage) et cas nominaux de la partie B validés ; CI verte (91/91, 1837/1837 ; porte 48/48, 1249/1249). Écart : FR à jour + EN absent chargeait EN seul sans ouvrir FR (appli démarrée sans Manifest). Clarification d'Ory du 22/12 : FR depuis le cache puis EN téléchargé automatiquement.
+
+**Réponse de Vibe (22/12/2026) — correctif de relecture.**
+- `decider` renvoie désormais `charger ["fr", "en"]` avec la raison `absent` pour FR à jour + EN absent, toujours sans annonce de mise à jour ; FR périmé + EN absent reste FR seul et le téléphone inchangé.
+- `RechercheManifest.tsx` supprime le chemin EN seul : une décision anormale sans FR ne charge rien et renvoie `false`. Le bloc FR complet (ouverture, indexation, perks, `setDbFr`, `onManifestCharge`) précède toujours `finaliserAnglaisDirect` ; une panne EN reste silencieuse avec FR utilisable et le bouton de reprise.
+- Preuves sur `f262892` avant correctif : logique **23/26**, UI **30/34** (`/tmp/c1-7-relecture-rouge-logique.log`, `/tmp/c1-7-relecture-rouge-ui.log`). Après correctif : logique **26/26**, UI **34/34** (`/tmp/c1-7-relecture-vert-ui.log`). La CI du nouveau commit reste à constater.
+
+---
+
 ## Tour n° 1 de C1-6 — 2026-12-21 — PR #128, commit relu `b361fab` — Converge par Claude, codeur Vibe.
 
 **Verdict : convergé.** `charte.css` identique, ligne pour ligne hors commentaires, à la feuille de l'aperçu validé (équerres 1 px, couleur du trait de chaque règle, atténuation à 35 %, bras verticaux sans chevauchement) ; bulle de perk alignée ; preuve rouge (angle bouton +41,5 %, encart +13,7 %) puis verte ; `charte.test.tsx` adapté sans perte de portée ; CI verte (`equerres` 44/44, porte 48/48 séries 1249/1249, parcours 5/5 43/43).

@@ -128,11 +128,10 @@ Diagnostic (fiche de bug, 19/12) : à chaque chargement, l'appli rouvre en mémo
 
 **Mesure de la piste B (par Claude, sans changer l'appli)** : taille par table des données françaises et liste des tables lues par l'appli (`grep` du code) → gain attendu chiffré, consigné dans la fiche de bug, décision d'Ory pour après le lot C.
 
-### 2.9 bis Bug du chargement, suite : index de recherche réduit et bilingue au démarrage (décisions d'Ory du 21/12/2026)
+### 2.9 bis Bug du chargement, suite : index de recherche réduit et bilingue au démarrage (décisions d'Ory des 21 et 22/12/2026)
 - Mesures du 21/12 (fiche §1.5) : la réouverture des bases est courte ; le blocage vient de la relecture des index de recherche, qui contenaient une copie normalisée de la fiche JSON complète de chaque objet (420 millions de caractères pour FR + EN). C1-5 seul n'a fait gagner qu'environ 3 s.
 - **Index réduit aux textes** : le pré-filtre de la recherche ne garde que les textes de chaque définition (toutes les chaînes, sauf les chemins d'icônes `/common…` et les adresses `http…`), soit environ 17 fois moins. Les résultats sont identiques, sauf le bruit dû aux noms de champs et aux chemins (« perk », « icon »). Nouvelle version du cache `search_v4_…` ; l'ancien `search_v3_…` est effacé.
-- **Bilingue au démarrage** sur PC (comme en 0.10.0) : français et anglais prêts dès le chargement. Le bouton « Ajouter l'anglais à la recherche (environ 100 Mo) » (anglais jamais téléchargé) et la préparation à la première recherche (seulement après un échec au démarrage) restent comme filets. Téléphone inchangé.
-- **Exception « Option 2 » décidée par Ory le 21/12/2026** : sur PC, si le français est à jour et l'anglais absent du cache, le démarrage charge **l'anglais seul automatiquement** (`charger ["en"]`), sans rouvrir le français. Cette décision prioritaire remplace la règle initiale « anglais absent jamais téléchargé en douce » pour ce cas précis seulement ; FR périmé + EN absent reste FR seul, le premier lancement et le téléphone sont inchangés.
+- **Bilingue au démarrage** sur PC (comme en 0.10.0) : français et anglais prêts dès le chargement. Le bouton « Ajouter l'anglais à la recherche (environ 100 Mo) » (anglais jamais téléchargé) et la préparation à la première recherche (seulement après un échec au démarrage) restent comme filets. Téléphone inchangé. Si le français est à jour et l'anglais absent, le français est ouvert depuis le cache puis l'anglais est téléchargé automatiquement (clarification d'Ory du 22/12/2026) ; si le français est périmé et l'anglais absent, français seul et bouton.
 
 > Les règles de démarrage du §2.9 décrivaient C1-5 ; le présent §2.9 bis les supersède pour C1-7, tout en conservant les textes et les filets manuels compatibles.
 
@@ -246,7 +245,7 @@ Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 
 
 **Index réduit et chargement (C1-7)**
 23. Pour les 30 recherches de référence de la fiche (§1.5), le pré-filtre réduit retient exactement les mêmes lignes que l'ancien, sauf « perk » et « icon » (lignes retirées seulement, aucune ajoutée). *(comparaison fournie par Claude + tests de logique sur fausse base)*
-24. Sur PC, les décisions du §2.9 bis sont appliquées : avec le français et l'anglais à jour, l'anglais est prêt au démarrage (« Recherche bilingue active… » sans recherche préalable) ; dans le cas « Option 2 » (français à jour, anglais absent), seul l'anglais est chargé automatiquement sans rouvrir le français. Mesure refaite par Claude : blocage cumulé des 20 premières secondes et plus long blocage, avant et après, consignés dans la fiche. *(test UI + test de logique + mesure)*
+24. Sur PC, les décisions du §2.9 bis sont appliquées : avec le français et l'anglais à jour, l'anglais est prêt au démarrage (« Recherche bilingue active… » sans recherche préalable) ; si le français est à jour et l'anglais absent, le français est ouvert depuis le cache puis l'anglais est téléchargé automatiquement, sans annonce de mise à jour ; si le français est périmé et l'anglais absent, seul le français est chargé et le bouton reste disponible. Mesure refaite par Claude : blocage cumulé des 20 premières secondes et plus long blocage, avant et après, consignés dans la fiche. *(test UI + test de logique + mesure)*
 
 ## 6. Vérifications requises (remplies à chaque sous-lot et à la livraison)
 

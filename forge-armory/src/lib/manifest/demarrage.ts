@@ -2,11 +2,11 @@
 // FR : RÈGLES de DÉMARRAGE (état fourni par `etatCachesManifests`) :
 //   - le français est la langue OBLIGATOIRE de l'appli : sans cache français, rien n'est jamais lancé seul (premier téléchargement = un clic) ;
 //   - sur PC, FR et EN en cache sont chargés ensemble ; une langue périmée est retéléchargée, sans jamais ajouter une langue absente ;
-//   - exception décision Ory « Option 2 » (21/12/2026) : FR à jour + EN absent charge EN seul automatiquement, sans rouvrir FR ; raison interne `absent`, sans annonce de mise à jour ;
+//   - clarification d'Ory du 22/12/2026 : FR à jour + EN absent → FR depuis le cache, puis EN téléchargé automatiquement ; raison interne `absent`, sans annonce de mise à jour ;
 //   - FR périmé + EN absent reste FR seul ; sur téléphone, seul le français est chargé et l'anglais est ignoré ;
 //   - état inconnu (hors ligne, Bungie indisponible) : rien, le bouton manuel reste affiché.
-// EN: Startup rules: French is mandatory; on PC cached FR+EN load together and outdated languages refresh; Ory « Option 2 » (2026-12-21) loads EN alone when FR is current and EN is absent, without reopening FR or announcing an update; FR outdated + EN absent remains FR only; phones load French only; unknown state does nothing.
-// FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7, BUG-blocage-chargement) - rétablit le chargement PC FR+EN en cache et ajoute l'exception EN absent validée par Ory. / EN: ⚠️ CHANGED - restores cached PC FR+EN startup and adds Ory's approved absent-EN exception.
+// EN: Startup rules: French is mandatory; on PC cached FR+EN load together and outdated languages refresh; Ory clarification (2026-12-22) loads cached FR then downloads EN automatically when FR is current and EN is absent, without an update announcement; FR outdated + EN absent remains FR only; phones load French only; unknown state does nothing.
+// FR : ⚠️ CHANGÉ (22/12/2026, lot C1, C1-7, BUG-blocage-chargement) - applique la clarification Ory : FR à jour + EN absent charge FR depuis le cache puis EN, sans annonce. / EN: ⚠️ CHANGED - applies Ory's clarification: current FR + absent EN loads cached FR then EN, silently.
 
 import { messageDeCode } from "../codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7) : bandeau de mise à jour en FA-MAN-05. / EN: update banner as FA-MAN-05.
 
@@ -25,8 +25,8 @@ export function decider(etat: EtatCaches | null | undefined, telephone = false):
     if (etat.fr === "a-jour") return { action: "charger", langues: ["fr"], raison: "a-jour" };
     return { action: "rien" };
   }
-  // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7, décision Ory « Option 2 ») - FR à jour + EN absent : EN seul, sans rouvrir FR ; `absent` distingue ce téléchargement initial d'une mise à jour. / EN: ⚠️ ADDED - Ory « Option 2 »: current FR + absent EN loads EN only, without reopening FR; `absent` distinguishes this initial download from an update.
-  if (etat.fr === "a-jour" && etat.en === "absent") return { action: "charger", langues: ["en"], raison: "absent" };
+  // FR : ⚠️ CHANGÉ (22/12/2026, lot C1, C1-7, clarification Ory) - FR à jour + EN absent : FR depuis le cache, puis EN téléchargé automatiquement ; `absent` distingue ce chargement initial d'une mise à jour. / EN: ⚠️ CHANGED - Ory clarification: current FR + absent EN loads cached FR, then downloads EN automatically; `absent` distinguishes this initial load from an update.
+  if (etat.fr === "a-jour" && etat.en === "absent") return { action: "charger", langues: ["fr", "en"], raison: "absent" };
   const presentes = LANGUES.filter((l) => etat[l] && etat[l] !== "absent");
   if (presentes.some((l) => etat[l] === "perime")) return { action: "charger", langues: presentes, raison: "perime" };
   if (etat.fr === "a-jour" && etat.en === "a-jour") return { action: "charger", langues: ["fr", "en"], raison: "a-jour" };
@@ -44,7 +44,7 @@ export interface DependancesDemarrage {
 export async function demarrerManifests(dep: DependancesDemarrage, telephone = false): Promise<Decision & { reussi?: boolean }> {
   const decision = decider(await dep.lireEtat(), telephone);
   if (decision.action === "rien") return decision;
-  // FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7) - `absent` (Option 2) est un chargement initial silencieux, pas une mise à jour : aucun bandeau FA-MAN-05 ni message de réussite/échec de mise à jour. / EN: ⚠️ CHANGED - `absent` (Option 2) is a silent initial load, not an update: no FA-MAN-05 banner or update success/failure message.
+  // FR : ⚠️ CHANGÉ (22/12/2026, lot C1, C1-7) - `absent` (clarification Ory) est un chargement initial silencieux, pas une mise à jour : aucun bandeau FA-MAN-05 ni message de réussite/échec de mise à jour. / EN: ⚠️ CHANGED - `absent` (Ory clarification) is a silent initial load, not an update: no FA-MAN-05 banner or update success/failure message.
   if (decision.raison === "a-jour" || decision.raison === "absent") {
     dep.annoncer(null);
     return { ...decision, reussi: await dep.charger(decision.langues) };

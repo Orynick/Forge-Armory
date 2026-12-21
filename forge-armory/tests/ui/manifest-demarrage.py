@@ -1,4 +1,4 @@
-# FR : ⚠️ CHANGÉ (21/12/2026, C1-7) - tests du vrai composant RechercheManifest avec doubles réseau/disque/indexation : démarrage FR+EN, exception Ory « Option 2 » EN seul si FR à jour + EN absent, filets manuels et reprise après échec. EN: ⚠️ CHANGED - real RechercheManifest startup tests with network/disk/indexing doubles: FR+EN startup, Ory « Option 2 » EN-only exception, manual fallbacks and retry after failure.
+# FR : ⚠️ CHANGÉ (22/12/2026, C1-7, clarification Ory) - tests du vrai composant RechercheManifest avec doubles réseau/disque/indexation : démarrage FR+EN, FR depuis le cache puis EN automatique si FR à jour + EN absent, filets manuels et reprise après échec. EN: ⚠️ CHANGED - real RechercheManifest startup tests with network/disk/indexing doubles: FR+EN startup, cached FR then automatic EN when FR is current and EN absent, manual fallbacks and retry after failure.
 # Aucun réseau externe ni vraie base Bungie : les compteurs ci-dessous utilisent uniquement tests/ui/faux/. EN: no external network or real Bungie database; all counters use tests/ui/faux/ only.
 import glob, json, os, re, subprocess, sys
 from playwright.sync_api import sync_playwright
@@ -61,13 +61,23 @@ with sync_playwright() as p:
     attendre_appels(pg, 2); attendre_bilingue(pg); pg.wait_for_timeout(150)
     ok("C1-7 B1 — FR+EN périmés : annonce FA-MAN-05 exacte et chargement concernent le français ET l'anglais", "Bungie a publié une mise à jour des données : téléchargement en cours." in texte_maj and "Manifest" not in texte_maj and "français et anglais" in texte_maj and annonce_statut and appels(pg) == ["fr", "en"] and "FR + EN" in titre(pg), [texte_maj, annonce_statut, appels(pg), titre(pg)]); pg.close()
 
-    # C — exception Ory « Option 2 » : FR à jour + EN absent charge EN seul, jamais FR.
+    # C — clarification Ory du 22/12 : FR à jour + EN absent ouvre FR depuis le cache, puis télécharge EN.
     pg = ouvrir({"etat": {"fr": "a-jour", "en": "absent"}, "rechercheBilingue": True})
-    attendre_appels(pg, 1); pg.wait_for_timeout(250)
-    ok("C1-7 C1 — Option 2 : FR à jour + EN absent déclenche automatiquement EN SEUL", appels(pg) == ["en"], appels(pg))
-    ok("C1-7 C2 — Option 2 : aucun appel/ouverture FR et aucune notification onManifestCharge FR", appels(pg).count("fr") == 0 and "ouverture (FR)" not in durees(pg) and pg.evaluate("window.__charges") == 0, [appels(pg), durees(pg), pg.evaluate("window.__charges")])
-    ok("C1-7 C3 — Option 2 : EN est bien ouvert et indexé malgré l'absence de FR dans cette décision", "ouverture (EN)" in durees(pg) and "indexation (EN)" in durees(pg), durees(pg))
-    ok("C1-7 C4 — le bouton initial FR+EN reste disponible pour charger ensuite le français", bouton_initial(pg).count() == 1 and bouton_initial(pg).is_enabled(), boutons_manuels(pg).all_inner_texts()); pg.close()
+    attendre_appels(pg, 2); attendre_bilingue(pg); pg.wait_for_timeout(150)
+    ok("C1-7 C1 — FR à jour + EN absent : les appels sont FR puis EN, dans cet ordre", appels(pg) == ["fr", "en"], appels(pg))
+    ok("C1-7 C2 — FR est ouvert et notifié, puis le titre final est FR + EN chargés", pg.evaluate("window.__charges") == 1 and "ouverture (FR)" in durees(pg) and "FR + EN" in titre(pg), [pg.evaluate("window.__charges"), durees(pg), titre(pg)])
+    ok("C1-7 C3 — EN est ouvert et indexé après le bloc FR", "ouverture (EN)" in durees(pg) and "indexation (EN)" in durees(pg), durees(pg))
+    ok("C1-7 C4 — après le succès, aucun bouton manuel ni bandeau de mise à jour", boutons_manuels(pg).count() == 0 and pg.locator("[data-maj-auto-manifest]").count() == 0, [boutons_manuels(pg).all_inner_texts(), pg.locator("[data-maj-auto-manifest]").count()]); pg.close()
+
+    # C5 — même cas avec une panne EN : FR reste utilisable et le bouton de reprise est visible sans FA-.
+    pg = ouvrir({"etat": {"fr": "a-jour", "en": "absent"}, "rechercheBilingue": True, "echecEn": True, "delai": 400})
+    attendre_appels(pg, 2, 3500); pg.wait_for_timeout(700)
+    if champ(pg).count() == 1:
+        champ(pg).fill("dévoration"); pg.wait_for_timeout(450)
+        ok("C1-7 C5 — échec EN après FR cache : résultat FR, ligne FR seule exacte, bouton Ajouter l'anglais actif et aucun code FA-", appels(pg) == ["fr", "en"] and "FR chargé" in titre(pg) and pg.evaluate("window.__charges") == 1 and "Dévoration" in corps(pg) and "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and bouton_ajout(pg).count() == 1 and bouton_ajout(pg).is_enabled() and pg.locator("[data-code-defaut]").count() == 0, [appels(pg), titre(pg), corps(pg)[-700:]])
+    else:
+        ok("C1-7 C5 — échec EN après FR cache : le champ FR doit rester utilisable", False, [appels(pg), titre(pg), corps(pg)[-500:]])
+    pg.close()
 
     # D — autre cas EN absent : FR périmé reste FR seul, puis le bouton manuel ajoute EN sans rouvrir FR.
     pg = ouvrir({"etat": {"fr": "perime", "en": "absent"}, "rechercheBilingue": True})
