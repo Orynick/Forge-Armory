@@ -4,7 +4,7 @@
 **Fichier cible :** `documentation/bugs/BUG-BLOCAGE-CHARGEMENT-2026-12-19.md`.
 **Date du signalement :** 2026-12-18 — **Signalé par :** Claude, en recette du lot B (page figée environ 20 s au chargement) ; présent aussi sur le site public 0.9.0.
 **Version concernée :** 0.10.0 (site public, `main` = `d1d2695`) ; même comportement en 0.9.0 et sur la préversion. Site ; `.exe` non mesuré (même code).
-**Statut :** **diagnostiqué** (cause très probable, mesures du 19/12/2026) — confirmation chiffrée prévue au §1.3 ; correctif décidé par Ory le 19/12/2026 (§1.4) : piste A dans **C1**, B après mesure, C en chantier « performance ».
+**Statut :** **corrigé** (tests et CI verts ; mesure après correctif par Claude et retour A-TESTER d'Ory encore ouverts, donc pas « vérifié »). Correctif décidé par Ory le 19/12/2026 (§1.4) : piste A dans **C1**, B après mesure, C en chantier « performance ».
 
 ---
 
@@ -82,11 +82,11 @@ Correctif C1-5 : `decider` ne décide plus que du français sur PC comme sur té
 
 - [x] Test du §2 vert : `demarrage-manifest.test.ts` **27/27**, `anglais-a-la-demande.test.ts` **11/11**, `manifest-demarrage.py` **28/28** sur les fausses bases. Revue du bouton manuel : **26/28 rouge avant ajout**, puis **28/28 vert**.
 - [ ] Mesure refaite dans les mêmes conditions (rechargement connecté) : blocage cumulé et plus long blocage, avant / après — **Claude, Chrome d'Ory, après fusion sur la préversion**
-- [ ] Batterie complète verte ; CI verte — locaux : `npx tsc -b` **0 erreur**, logique **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**, porte UI en mode CI **47/47 séries, 1200/1200 contrôles** ; **CI GitHub à constater**
+- [x] Batterie complète verte ; CI verte — locaux : `npx tsc -b` **0 erreur**, logique **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**, porte UI en mode CI **47/47 séries, 1200/1200 contrôles**, parcours **5/5, 43/43** ; **CI GitHub verte sur `280b07c`, deux contrôles sur push et pull_request** (runs `50719405791` / `50719437950`) : logique **90/90, 1814/1814**, `anglais-a-la-demande` **11/11**, `demarrage-manifest` **27/27**, `manifest-demarrage` **28/28**, porte **47/47 séries, 1200/1200**, parcours **5/5, 43/43**
 - [ ] Ligne A-TESTER : « la page répond pendant le chargement » ; retour d'Ory consigné
 
 ## 4. Traçabilité
 
-- Commit / PR : …
-- Entrée DEVLOG : …
+- Commit / PR : `280b07c` / PR #127, branche `draft-ergo-c1-5-chargement`
+- Entrée DEVLOG : 21/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-5 (blocage au chargement : anglais à la demande)
 - Leçon proposée pour l'annexe de la Constitution : mesurer le temps de chargement (blocages) à chaque version qui touche aux données du jeu.

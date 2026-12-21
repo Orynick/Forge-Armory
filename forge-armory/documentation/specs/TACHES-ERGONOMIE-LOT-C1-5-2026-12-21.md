@@ -29,8 +29,8 @@
 | T07 | Créer la fabrique sans interface `anglaisALaDemande.ts` : état du cache, promesse mémorisée, partage des appels, réinitialisation après absent/échec, jamais sur téléphone ; option de chargement manuel forcé | `src/lib/manifest/anglaisALaDemande.ts` | T05 | §2.9, §5.20, §5.21 | [x] |
 | T08 | Brancher la préparation dans `RechercheManifest` à partir de 2 caractères : résultats FR immédiats, texte de préparation exact, ouverture + indexation EN et durées, relance avec le dernier critère, texte bilingue exact ; échec silencieux sans FA ; bouton manuel FR+EN inchangé et **restant accessible sur PC tant que EN est absent** (décision Ory du 21/12) ; pastille de diagnostic inchangée | `src/components/RechercheManifest.tsx` | T06, T07 | §2.9, §5.19–21 | [x] |
 | T09 | Faire passer les tests ciblés verts et les non-régressions liées au Manifest ; vérifier les textes mot pour mot et l'absence de nouvelle clé de stockage | tests T02–T04 et suites liées | T08 | §5.19–21, Article X | [x] |
-| T10 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build` ; relever le diff ; passer la fiche à « corrigé » sans cocher les mesures Claude/retour Ory ; mettre à jour INDEX, TODO §0 et DEVLOG | tous les fichiers du sous-lot | T09 | §5.22, §6 | [ ] |
-| T11 | Committer par chemins, pousser `draft-ergo-c1-5-chargement`, ouvrir la PR draft avec Tasks/Analyze/preuves rouges/exceptions, attendre les deux contrôles CI verts et reporter les compteurs exacts | tous les fichiers du sous-lot | T10 | §6 | [ ] |
+| T10 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build` ; relever le diff ; passer la fiche à « corrigé » sans cocher les mesures Claude/retour Ory ; mettre à jour INDEX, TODO §0 et DEVLOG | tous les fichiers du sous-lot | T09 | §5.22, §6 | [x] |
+| T11 | Committer par chemins, pousser `draft-ergo-c1-5-chargement`, ouvrir la PR draft avec Tasks/Analyze/preuves rouges/exceptions, attendre les deux contrôles CI verts et reporter les compteurs exacts | tous les fichiers du sous-lot | T10 | §6 | [x] |
 
 ## Ajoutées par Converge
 
