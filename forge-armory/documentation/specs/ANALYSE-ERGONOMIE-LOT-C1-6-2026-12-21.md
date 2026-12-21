@@ -1,0 +1,30 @@
+# ANALYSE de cohérence — ergonomie lot C1, sous-lot C1-6 (équerres = trait)
+
+**Étape :** Analyze — voir [`../README.md`](../README.md) §2, étape 8.
+**Documents analysés :** mission C1-6 et décision d’Ory du 21/12/2026 · spec C1 · Tasks C1-6 · aperçu validé · CSS réelle de `origin/draft-ergonomie` à `8b05de1`.
+**Fait par :** Vibe — relecture Converge par Claude sur la PR.
+
+---
+
+## 1. Contrôles faits avant le code
+
+1. **Couverture** : le critère 18 ter est couvert par T02 (test rouge), T03/T04 (CSS), T05 (pixels et captures) et T06 (CI). Aucun `.tsx` de production ni module logique n’est dans le périmètre.
+2. **Comptes réels** : `charte.css` contient 7 déclarations `--fa-trait` à 2/3 px, 60 dégradés avec taille `var(--fa-bras) var(--fa-trait)` et 60 avec `var(--fa-trait) var(--fa-bras)`. `index.css` en contient 1 déclaration et 4 + 4 pour `.fa-encart.fa-infobulle`.
+3. **Couleurs** : les 15 blocs de fond de la charte correspondent aux teintes du tableau : neutre, cyan, doré, désactivé, six pastilles, carte choisie, encart normal et encart doré. Les variantes `.fa-eq:hover:not(:disabled)` et `.fa-eq--enjeu:hover:not(:disabled)` partagent les blocs `:focus-visible` et seront nommées dans la PR.
+4. **Invariants** : seuls les dégradés de bras et les positions des bras verticaux changent. Les traits horizontaux, fonds, titres, lueurs, textes, `--fa-bras`, tailles et marges restent identiques.
+5. **Mesure pixel** : le test utilisera de vraies captures Chromium à `deviceScaleFactor: 8`, la somme R+G+B pour l’angle et l’écart au fond pour l’atténuation. Les coordonnées seront vérifiées sur la base ; le rouge initial sera consigné sans assouplir les seuils demandés.
+6. **Aperçu** : le fichier téléversé est un JPEG de 1024 × 897. Sa conversion en PNG au chemin demandé est un changement de conteneur sans retouche ; il ne sera pas présenté comme une nouvelle maquette.
+7. **Constitution** : Articles III (test d’abord), V (fichiers listés), VI (textes mot pour mot), IX (vrai navigateur) et X (aucune donnée/clé touchée). Aucun calcul métier ni écriture externe.
+
+## 2. Constats
+
+| N° | Sévérité | Constat | Correction | Décision |
+|---|---|---|---|---|
+| 1 | Important | Le chevauchement et l’atténuation doivent être mesurés sur des pixels, pas déduits des seules chaînes CSS | Capture à échelle 8, échantillons dans le premier tiers et au bout du bras, preuve rouge sur `8b05de1` avant CSS | Assistant, seuils de la mission inchangés |
+| 2 | Mineur | L’aperçu fourni est JPEG alors que le chemin validé demande `.png` | Conversion PNG sans retouche, dimensions conservées | Résolu |
+
+## 3. Bilan
+
+- Critère d’acceptation : **1** (18 ter), couvert par une tâche de test et une tâche CSS par feuille : **100 %**.
+- Constats : **0 bloquant ouvert**, **1 important avec correction prévue**, **1 mineur résolu**.
+- **Verdict : ✅ prêt à coder**, après écriture du test et constat du rouge sur la base.

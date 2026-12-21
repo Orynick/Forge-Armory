@@ -8,6 +8,12 @@
 
 ---
 
+## Tour n° 2 de C1-5 — 2026-12-21 — PR #127, commit relu `fbed72b` (correctif dans `97eb8e8`) — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.** Bouton « Ajouter l'anglais à la recherche (environ 100 Mo) » visible seulement si l'anglais est absent, inconnu ou après un échec ; clic = anglais seul, français non rouvert (preuve rouge `["fr","fr","en"]` sur `2e78673`, puis `["fr","en"]`) ; premier chargement inchangé ; spec §2.9 complétée ; CI verte (`manifest-demarrage` 33/33, porte 47/47 séries 1205/1205, parcours 5/5 43/43).
+
+---
+
 ## Tour n° 1 de C1-5 — 2026-12-21 — PR #127, commit relu `2e78673` — Converge par Claude, codeur Vibe.
 
 **Verdict : non convergé.**
