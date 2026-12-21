@@ -64,8 +64,15 @@ Essais isolés, dans la même page (lecture seule) : lire le fichier français d
 
 ## 2. Corriger
 
-- [ ] Relevé `DUREES_DERNIER_CHARGEMENT` avant correctif (mode diagnostic) consigné ici
-- [ ] Test qui reproduit d'abord (ex. : au démarrage, les données anglaises ne sont pas ouvertes tant qu'aucune recherche en anglais n'est faite), constaté rouge
+### Preuves rouges C1-5 (21/12/2026, base `5b54515`, sans correctif)
+
+- `tests/logique/demarrage-manifest.test.ts` : **16/27 contrôles** ; les 11 échecs sont les anciennes décisions PC qui chargent/retéléchargent EN ou ne chargent pas FR seul. Téléphone inchangé et vert.
+- `tests/logique/anglais-a-la-demande.test.ts` : **0/11 contrôles exécutés** ; la compilation échoue car `src/lib/manifest/anglaisALaDemande.ts` n'existe pas encore (`Could not resolve`).
+- `tests/ui/manifest-demarrage.py` : **17/26 contrôles** sur les fausses bases FR/EN distinctes ; les 9 échecs prouvent le chargement EN au démarrage, l'absence de préparation à la première recherche et l'absence de nouvel essai après échec. Le mot anglais trouve déjà son objet dans l'ancien chemin FR+EN, ce qui valide la fixture.
+- Journaux locaux : `/tmp/c1-5-rouge-demarrage.log`, `/tmp/c1-5-rouge-anglais.log`, `/tmp/c1-5-rouge-ui.log`. Ces compteurs utilisent uniquement les doubles de test, pas le compte ni le Chrome d'Ory.
+
+- [ ] Relevé `DUREES_DERNIER_CHARGEMENT` avant correctif (mode diagnostic) consigné ici — **Claude, Chrome d'Ory**
+- [x] Test qui reproduit d'abord (au démarrage, les données anglaises ne sont pas ouvertes tant qu'aucune recherche n'est faite), constaté rouge : **16/27 logique démarrage, 0/11 nouvelle suite (module absent), 17/26 UI** sur `5b54515`
 - [ ] Correctif limité à la cause prouvée
 - [ ] Commentaire `FR : ⚠️ CORRIGÉ (JJ/MM/AAAA, BUG-blocage-chargement) - …` / `EN: …`
 
