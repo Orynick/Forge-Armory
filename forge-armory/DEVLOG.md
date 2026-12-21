@@ -1,5 +1,15 @@
 # DEVLOG — Forge Armory
 
+## 21/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-6 (équerres = trait)
+
+**Contexte** : branche `draft-ergo-c1-6-equerres` depuis `origin/draft-ergonomie` (`8b05de1`, fusion C1-5/PR #127), PR draft #128 vers `draft-ergonomie`. Tasks/Analyze et spec §2.8 ter + critère 18 ter commités dans `e4d354f` ; page de test et preuve rouge dans `c0d2e5a`. L'aperçu téléversé était un JPEG 1024 × 897 : converti en PNG sans retouche dans `documentation/specs/apercus/equerres-actuel-vs-trait.png`.
+
+**CSS seulement en production** : `charte.css` passe **7 épaisseurs à 1 px**, transforme **120 dégradés de bras** en `C, C 35%, C0` et raccourcit **60 bras verticaux** ; `index.css` applique **1 épaisseur**, **8 dégradés** et **4 bras verticaux** à `.fa-encart.fa-infobulle`. Couleurs `/ .55` du tableau, y compris cyan, doré, pastilles, désactivé et variante hover partageant le focus. Traits horizontaux, fonds, `.fa-encart__ligne`, `filter`, textes, `--fa-bras`, tailles et marges comparés à la base et inchangés. Aucun `.tsx` de production ni module logique modifié.
+
+**Preuves pixel** : rouge sur `8b05de1` à **1/44** — angle bouton **617/436 = +41,5 %**, angle encart **765/673 = +13,7 %**, atténuation **662 → 183 = 27,6 %**. Vert après CSS à **44/44** — angle bouton **426/423 = +0,71 %**, angle encart **424/423 = +0,24 %**, atténuation **347 → 6 = 1,73 %**. Journaux `/tmp/c1-6-rouge-equerres.log` et `/tmp/c1-6-vert-equerres-final.log`. Trois assertions de `tests/logique/charte.test.tsx` figeaient l'ancienne CSS : adaptation nommée dans la PR, **32/35 → 35/35**, sans autre fichier de logique touché.
+
+**Vérifications locales** : `npx tsc -b` **0 erreur**, `npm run test:logique` **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**, `equerres.py` **44/44** ajouté à `PORTE-RELEASE.txt`. Cinq vues et deux zooms inspectés dans `documentation/captures/c1-6-equerres/` : teintes adoucies, atténuation et jonction homogène, y compris fenêtre dorée. **CI GitHub verte sur `abc1a33`, les deux contrôles sur les deux événements** (runs `50765575671` push + `50765635804` pull_request, journaux lus) : logique **90/90 suites, 1814/1814 contrôles**, `equerres` **44/44**, porte **48/48 séries, 1249/1249 contrôles**, parcours **5/5 séries, 43/43 contrôles** ; tous les tests UI existants restent verts. **Ne pas fusionner.**
+
 ## 21/12/2026 — RELECTURE PR #127 : C1-5 (bouton manuel « Ajouter l'anglais »)
 
 **Contexte** : tour n° 1 de C1-5 sur `2e78673`, un seul point à corriger. Les nouveaux contrôles UI ont d'abord été exécutés sur le code relu : **24/33 contrôles**. Ils prouvent l'ancien bouton FR+EN visible quand EN est à jour ou périmé en cache et, après clic avec EN absent, les appels **`["fr", "fr", "en"]`** au lieu de **`["fr", "en"]`** : le français était rouvert. Journal : `/tmp/c1-5-relecture-rouge-ui.log` ; tests et décision spec consignés dans `7fa442f`.
