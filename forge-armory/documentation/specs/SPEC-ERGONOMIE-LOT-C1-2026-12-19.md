@@ -110,6 +110,9 @@
 ### 2.8 bis Bug : le premier clic perdu dans la Doctrine (décision d'Ory du 20/12/2026)
 - Trouvé par Vibe pendant C1-3b, présent avant le lot C : quand le bloc Doctrine n'est pas encore « actif », le premier clic sur un aspect, un fragment ou une option est perdu. Corrigé dans C1-4, en Bug fix (fiche `documentation/bugs/BUG-PREMIER-CLIC-DOCTRINE-2026-12-20.md`) : un seul clic suffit, que le bloc soit actif ou non ; rendu inchangé.
 
+### 2.8 ter Charte : les équerres prennent la forme du trait (décision d'Ory du 21/12/2026)
+- Toutes les équerres (boutons, pastilles, cartes, fenêtres y compris dorées, bulle de perk) prennent la forme et la couleur du trait horizontal : 1 px, couleur du trait de la même règle (`/ .55`) pleine à l'angle sur le premier tiers du bras, puis atténuée jusqu'à transparent au bout du bras, comme le trait ; les équerres de couleur (cyan, doré, pastilles, désactivé) gardent leur teinte. Le bras vertical ne recouvre plus le bras horizontal : l'angle n'a plus de petit carré plus clair. Aperçu validé : `apercus/equerres-actuel-vs-trait.png`. Feuille de style seulement (`charte.css`, `index.css`).
+
 ### 2.9 Bug : le blocage au chargement — l'anglais à la demande (piste A)
 
 Diagnostic (fiche de bug, 19/12) : à chaque chargement, l'appli rouvre en mémoire **les deux** bases des données du jeu (FR 347 Mo, EN 343 Mo) et prépare leurs index ; l'ouverture est d'un seul bloc et fige la page. L'anglais ne sert qu'à la **recherche bilingue** de « Recherche dans le Manifest » (`rechercherBilingue`). Décision d'Ory du 19/12 : **dans C1, l'anglais à la demande** ; l'allègement des données (piste B) est **mesuré** pendant C1, sans changer l'appli ; le travail en arrière-plan (piste C) est un chantier « performance » après le lot C.
@@ -170,6 +173,10 @@ Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 
 - `documentation/bugs/BUG-BLOCAGE-CHARGEMENT-2026-12-19.md` (relevés avant / après, cases cochées).
 - Tests : `tests/logique/demarrage-manifest.test.ts` (règles PC mises à jour), `tests/logique/anglais-a-la-demande.test.ts` (nouveau), `tests/ui/manifest-demarrage.py` (mis à jour).
 
+**C1-6**
+- `src/styles/charte.css` et `src/index.css` — équerres alignées sur le trait : 1 px, teinte `/ .55`, atténuation et angles sans chevauchement (§2.8 ter).
+- Tests : `tests/ui/equerres.py` et `tests/ui/entree-equerres.tsx` (nouveaux), ajout à `tests/ui/PORTE-RELEASE.txt` ; aperçu `documentation/specs/apercus/equerres-actuel-vs-trait.png`.
+
 **Chaque sous-lot** : son entrée DEVLOG ; TODO tenue à jour.
 
 ### 3.2 Hors périmètre (explicite — Article V)
@@ -212,6 +219,7 @@ Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 
 17. Coupure réseau : FA-RES-01 affiche le nouveau texte, « Vos builds enregistrés restent disponibles. » et « Réessayer ». *(test UI `barre-pret.py` mis à jour)*
 18. À 1 050 px et 1 400 px, la poignée « LOAD-OUTS » ne recouvre aucun pixel du panneau Résultat. *(test UI : rectangles disjoints + A-TESTER)*
 18 bis. Bloc Doctrine non actif : un seul clic sur une carte d'option la choisit. *(test UI, constaté rouge avant le correctif + A-TESTER)*
+18 ter. Toutes les équerres font 1 px, dans la couleur du trait de leur règle, pleines à l'angle et atténuées vers le bout des bras ; à l'angle, le pixel n'est pas plus clair que les pixels voisins du bras (pas de petit carré). *(test UI + A-TESTER)*
 
 **Chargement (C1-5)**
 19. Sur PC, avec français et anglais à jour en cache : au démarrage, l'anglais n'est pas ouvert (`dbEn` vide, pas d'étape « ouverture (EN) » dans le relevé) ; la première recherche affiche les résultats français puis, après « Préparation de l'anglais… », la ligne « Recherche bilingue active… », et un mot anglais (ex. « devour ») trouve son objet. *(test de logique + test UI + A-TESTER)*

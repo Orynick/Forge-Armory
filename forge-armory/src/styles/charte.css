@@ -10,269 +10,291 @@
 
 /* Bouton écrit à équerres (4 coins) */
 /* ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décisions d'Ory) : (1) taille compacte appliquée à TOUS les .fa-eq (les anciennes valeurs de .fa-eq--compacte deviennent la base) ; (2) équerres au repos adoucies — même teinte que le trait horizontal (rgb(232 235 239 / .62→.25)) au lieu du blanc #ffffff ; (3) trait horizontal AUSSI en haut (top center), symétrique du trait du bas. Les fonds (plaques) ne changent pas. / EN: compact size on ALL .fa-eq; softened rest brackets (same tint as the horizontal line); horizontal line ALSO on top; backgrounds unchanged. */
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-eq {
-  --fa-bras: 7px; --fa-trait: 2px;
+  --fa-bras: 7px; --fa-trait: 1px;
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
   min-height: 1.5rem; padding: 0.125rem 0.5rem; box-sizing: border-box;
   font: inherit; font-size: var(--fa-t-petit); font-weight: 500; letter-spacing: 0.02em; line-height: 1.2;
   color: #d4d9df; border: 0; border-radius: 0; cursor: pointer;
 }
 
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-eq {
   background:
-    linear-gradient(90deg, rgb(232 235 239 / .62), rgb(232 235 239 / .55) 45%, rgb(232 235 239 / .25)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, rgb(232 235 239 / .62), rgb(232 235 239 / .55) 45%, rgb(232 235 239 / .25)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, rgb(232 235 239 / .62), rgb(232 235 239 / .55) 45%, rgb(232 235 239 / .25)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, rgb(232 235 239 / .62), rgb(232 235 239 / .55) 45%, rgb(232 235 239 / .25)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, rgb(232 235 239 / .62), rgb(232 235 239 / .55) 45%, rgb(232 235 239 / .25)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, rgb(232 235 239 / .62), rgb(232 235 239 / .55) 45%, rgb(232 235 239 / .25)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, rgb(232 235 239 / .62), rgb(232 235 239 / .55) 45%, rgb(232 235 239 / .25)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, rgb(232 235 239 / .62), rgb(232 235 239 / .55) 45%, rgb(232 235 239 / .25)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     linear-gradient(90deg, rgb(232 235 239 / 0), rgb(232 235 239 / .55) 20%, rgb(232 235 239 / .55) 80%, rgb(232 235 239 / 0)) top center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     linear-gradient(90deg, rgb(232 235 239 / 0), rgb(232 235 239 / .55) 20%, rgb(232 235 239 / .55) 80%, rgb(232 235 239 / 0)) bottom center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     var(--fa-plaque);
 }
 
 /* ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décisions d'Ory) : survol/focus adouci (cyan rgb(143 243 255 / .7→.25) au lieu de #8ff3ff vif) + trait horizontal en haut comme en bas. / EN: softer hover/focus + top line too. */
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-eq:hover:not(:disabled),
 .fa-eq:focus-visible {
   color: #e6fbff; outline: none; filter: drop-shadow(0 0 5px rgb(63 220 255 / .55));
   background:
-    linear-gradient(90deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     linear-gradient(90deg, rgb(143 243 255 / 0), rgb(143 243 255 / .55) 20%, rgb(143 243 255 / .55) 80%, rgb(143 243 255 / 0)) top center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     linear-gradient(90deg, rgb(143 243 255 / 0), rgb(143 243 255 / .55) 20%, rgb(143 243 255 / .55) 80%, rgb(143 243 255 / 0)) bottom center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     var(--fa-plaque);
 }
 
 /* ⚠️ AJOUT (18/12/2026, lot B, finitions, décision d'Ory) : bouton à équerres ACTIF (aria-selected="true" ou aria-pressed="true") affiché comme au survol — équerres et traits cyan adoucis (valeurs du survol ci-dessus), texte #8ff3ff. Cas principal : bascule « Score / Effets du build » du panneau Résultat. / EN: ACTIVE bracket button shown like hover (softened cyan), text #8ff3ff. Main case: the Result panel's "Score / Build effects" switch. */
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-eq[aria-selected="true"],
 .fa-eq[aria-pressed="true"] {
   color: #8ff3ff; outline: none; filter: drop-shadow(0 0 5px rgb(63 220 255 / .55));
   background:
-    linear-gradient(90deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, rgb(143 243 255 / .7), rgb(143 243 255 / .6) 45%, rgb(143 243 255 / .25)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     linear-gradient(90deg, rgb(143 243 255 / 0), rgb(143 243 255 / .55) 20%, rgb(143 243 255 / .55) 80%, rgb(143 243 255 / 0)) top center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     linear-gradient(90deg, rgb(143 243 255 / 0), rgb(143 243 255 / .55) 20%, rgb(143 243 255 / .55) 80%, rgb(143 243 255 / 0)) bottom center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     var(--fa-plaque);
 }
 
 /* ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décisions d'Ory) : équerres dorées au repos adoucies (rgb(255 233 168 / .7→.25), teinte du trait) + trait horizontal en haut. Le survol doré garde ses couleurs actuelles (juste le trait haut ajouté). / EN: softer gold rest brackets + top line; gold hover keeps its colors. */
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-eq--enjeu {
   color: #fff3c4; font-weight: 600;
   background:
-    linear-gradient(90deg, rgb(255 233 168 / .7), rgb(255 233 168 / .6) 45%, rgb(255 233 168 / .25)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, rgb(255 233 168 / .7), rgb(255 233 168 / .6) 45%, rgb(255 233 168 / .25)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, rgb(255 233 168 / .7), rgb(255 233 168 / .6) 45%, rgb(255 233 168 / .25)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, rgb(255 233 168 / .7), rgb(255 233 168 / .6) 45%, rgb(255 233 168 / .25)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, rgb(255 233 168 / .7), rgb(255 233 168 / .6) 45%, rgb(255 233 168 / .25)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, rgb(255 233 168 / .7), rgb(255 233 168 / .6) 45%, rgb(255 233 168 / .25)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, rgb(255 233 168 / .7), rgb(255 233 168 / .6) 45%, rgb(255 233 168 / .25)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, rgb(255 233 168 / .7), rgb(255 233 168 / .6) 45%, rgb(255 233 168 / .25)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     linear-gradient(90deg, rgb(255 233 168 / 0), rgb(255 233 168 / .55) 20%, rgb(255 233 168 / .55) 80%, rgb(255 233 168 / 0)) top center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     linear-gradient(90deg, rgb(255 233 168 / 0), rgb(255 233 168 / .55) 20%, rgb(255 233 168 / .55) 80%, rgb(255 233 168 / 0)) bottom center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     linear-gradient(#1a1608, #0b0905);
 }
 
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-eq--enjeu:hover:not(:disabled),
 .fa-eq--enjeu:focus-visible {
   color: #fffbe6; filter: drop-shadow(0 0 5px rgb(255 200 58 / .6));
   background:
-    linear-gradient(90deg, #fffbe6, rgb(255 200 58 / .95) 45%, rgb(255 200 58 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #fffbe6, rgb(255 200 58 / .95) 45%, rgb(255 200 58 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #fffbe6, rgb(255 200 58 / .95) 45%, rgb(255 200 58 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #fffbe6, rgb(255 200 58 / .95) 45%, rgb(255 200 58 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, #fffbe6, rgb(255 200 58 / .95) 45%, rgb(255 200 58 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #fffbe6, rgb(255 200 58 / .95) 45%, rgb(255 200 58 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #fffbe6, rgb(255 200 58 / .95) 45%, rgb(255 200 58 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #fffbe6, rgb(255 200 58 / .95) 45%, rgb(255 200 58 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     linear-gradient(90deg, rgb(255 233 168 / 0), rgb(255 233 168 / .55) 20%, rgb(255 233 168 / .55) 80%, rgb(255 233 168 / 0)) top center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     linear-gradient(90deg, rgb(255 233 168 / 0), rgb(255 233 168 / .55) 20%, rgb(255 233 168 / .55) 80%, rgb(255 233 168 / 0)) bottom center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     linear-gradient(#1a1608, #0b0905);
 }   /* ⚠️ CHANGÉ (18/12/2026, lot B, finitions) : couleurs du survol doré inchangées ; seul le trait « top center » est ajouté. / EN: gold hover colors unchanged; only the top line added. */
 
 /* ⚠️ CHANGÉ (18/12/2026, lot B, finitions) : état désactivé — équerres inchangées, traits horizontaux ajoutés en haut ET en bas (même teinte que les équerres de cet état). / EN: disabled state — brackets unchanged, horizontal lines added top AND bottom (same tint as this state's brackets). */
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-eq:disabled {
   color: #7d7a70; cursor: default; filter: none;
   background:
-    linear-gradient(90deg, #5a5f6b, rgb(58 63 75 / .95) 45%, rgb(58 63 75 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #5a5f6b, rgb(58 63 75 / .95) 45%, rgb(58 63 75 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #5a5f6b, rgb(58 63 75 / .95) 45%, rgb(58 63 75 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #5a5f6b, rgb(58 63 75 / .95) 45%, rgb(58 63 75 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, #5a5f6b, rgb(58 63 75 / .95) 45%, rgb(58 63 75 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #5a5f6b, rgb(58 63 75 / .95) 45%, rgb(58 63 75 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #5a5f6b, rgb(58 63 75 / .95) 45%, rgb(58 63 75 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #5a5f6b, rgb(58 63 75 / .95) 45%, rgb(58 63 75 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(90 95 107 / .55), rgb(90 95 107 / .55) 35%, rgb(90 95 107 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(90 95 107 / .55), rgb(90 95 107 / .55) 35%, rgb(90 95 107 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(90 95 107 / .55), rgb(90 95 107 / .55) 35%, rgb(90 95 107 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(90 95 107 / .55), rgb(90 95 107 / .55) 35%, rgb(90 95 107 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(90 95 107 / .55), rgb(90 95 107 / .55) 35%, rgb(90 95 107 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(90 95 107 / .55), rgb(90 95 107 / .55) 35%, rgb(90 95 107 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(90 95 107 / .55), rgb(90 95 107 / .55) 35%, rgb(90 95 107 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(90 95 107 / .55), rgb(90 95 107 / .55) 35%, rgb(90 95 107 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     linear-gradient(90deg, rgb(90 95 107 / 0), rgb(90 95 107 / .55) 20%, rgb(90 95 107 / .55) 80%, rgb(90 95 107 / 0)) top center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     linear-gradient(90deg, rgb(90 95 107 / 0), rgb(90 95 107 / .55) 20%, rgb(90 95 107 / .55) 80%, rgb(90 95 107 / 0)) bottom center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     linear-gradient(#11141a, #0a0c10);
 }
 
 /* ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décisions d'Ory) : la taille compacte est désormais CELLE DE TOUS LES .fa-eq (voir .fa-eq ci-dessus : --fa-bras 7px, min-height 1.5rem, etc.) ; la classe fa-eq--compacte et la prop `taille` de BoutonEquerre sont CONSERVÉES telles quelles mais sans effet visible (pas de renommage). / EN: compact size is now the BASE .fa-eq size; the fa-eq--compacte class and BoutonEquerre's `taille` prop stay but have no visible effect (no renaming). */
-.fa-eq.fa-eq--compacte { --fa-bras: 7px; --fa-trait: 2px; min-height: 1.5rem; padding: 0.125rem 0.5rem; font-size: var(--fa-t-petit); gap: 0.3rem; line-height: 1.2; }
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
+.fa-eq.fa-eq--compacte { --fa-bras: 7px; --fa-trait: 1px; min-height: 1.5rem; padding: 0.125rem 0.5rem; font-size: var(--fa-t-petit); gap: 0.3rem; line-height: 1.2; }
 .fa-eq--compacte .fa-eq__losange { width: 0.625rem; height: 0.625rem; }
 
 .fa-eq__losange { width: 0.625rem; height: 0.625rem; flex: 0 0 auto; }   /* ⚠️ CHANGÉ (18/12/2026, lot B, finitions) : 0.75rem → 0.625rem (losange compact partout). / EN: 0.75rem → 0.625rem (compact diamond everywhere). */
 .fa-raison { font-size: var(--fa-t-petit); color: var(--fa-texte-2); margin-left: 0.5rem; }
 
 /* Pastille d'état à équerres (pas un bouton : pas de survol) */
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-pastille {
-  --fa-bras: 9px; --fa-trait: 2px;
+  --fa-bras: 9px; --fa-trait: 1px;
   display: inline-flex; align-items: center; gap: 0.375rem; min-height: 1.75rem; padding: 0.25rem 0.875rem;
   box-sizing: border-box; font-size: var(--fa-t-normal); white-space: nowrap;
 }
 
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-pastille--pret {
   color: #7fd88f;
   background:
-    linear-gradient(90deg, #e9ffd2, rgb(127 216 143 / .95) 45%, rgb(127 216 143 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #e9ffd2, rgb(127 216 143 / .95) 45%, rgb(127 216 143 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #e9ffd2, rgb(127 216 143 / .95) 45%, rgb(127 216 143 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #e9ffd2, rgb(127 216 143 / .95) 45%, rgb(127 216 143 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, #e9ffd2, rgb(127 216 143 / .95) 45%, rgb(127 216 143 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #e9ffd2, rgb(127 216 143 / .95) 45%, rgb(127 216 143 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #e9ffd2, rgb(127 216 143 / .95) 45%, rgb(127 216 143 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #e9ffd2, rgb(127 216 143 / .95) 45%, rgb(127 216 143 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(127 216 143 / .55), rgb(127 216 143 / .55) 35%, rgb(127 216 143 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(127 216 143 / .55), rgb(127 216 143 / .55) 35%, rgb(127 216 143 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(127 216 143 / .55), rgb(127 216 143 / .55) 35%, rgb(127 216 143 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(127 216 143 / .55), rgb(127 216 143 / .55) 35%, rgb(127 216 143 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(127 216 143 / .55), rgb(127 216 143 / .55) 35%, rgb(127 216 143 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(127 216 143 / .55), rgb(127 216 143 / .55) 35%, rgb(127 216 143 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(127 216 143 / .55), rgb(127 216 143 / .55) 35%, rgb(127 216 143 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(127 216 143 / .55), rgb(127 216 143 / .55) 35%, rgb(127 216 143 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     var(--fa-plaque);
 }
 
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-pastille--en-cours {
   color: #93b4f9;
   background:
-    linear-gradient(90deg, #e3ecff, rgb(147 180 249 / .95) 45%, rgb(147 180 249 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #e3ecff, rgb(147 180 249 / .95) 45%, rgb(147 180 249 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #e3ecff, rgb(147 180 249 / .95) 45%, rgb(147 180 249 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #e3ecff, rgb(147 180 249 / .95) 45%, rgb(147 180 249 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, #e3ecff, rgb(147 180 249 / .95) 45%, rgb(147 180 249 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #e3ecff, rgb(147 180 249 / .95) 45%, rgb(147 180 249 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #e3ecff, rgb(147 180 249 / .95) 45%, rgb(147 180 249 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #e3ecff, rgb(147 180 249 / .95) 45%, rgb(147 180 249 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(147 180 249 / .55), rgb(147 180 249 / .55) 35%, rgb(147 180 249 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(147 180 249 / .55), rgb(147 180 249 / .55) 35%, rgb(147 180 249 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(147 180 249 / .55), rgb(147 180 249 / .55) 35%, rgb(147 180 249 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(147 180 249 / .55), rgb(147 180 249 / .55) 35%, rgb(147 180 249 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(147 180 249 / .55), rgb(147 180 249 / .55) 35%, rgb(147 180 249 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(147 180 249 / .55), rgb(147 180 249 / .55) 35%, rgb(147 180 249 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(147 180 249 / .55), rgb(147 180 249 / .55) 35%, rgb(147 180 249 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(147 180 249 / .55), rgb(147 180 249 / .55) 35%, rgb(147 180 249 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     var(--fa-plaque);
 }
 
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-pastille--perime {
   color: #e8c547;
   background:
-    linear-gradient(90deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     var(--fa-plaque);
 }
 
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-pastille--simule {
   color: #e8c547;
   background:
-    linear-gradient(90deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #fff3c4, rgb(232 197 71 / .95) 45%, rgb(232 197 71 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(232 197 71 / .55), rgb(232 197 71 / .55) 35%, rgb(232 197 71 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     var(--fa-plaque);
 }
 
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-pastille--erreur {
   color: #f08a8a;
   background:
-    linear-gradient(90deg, #ffd6d6, rgb(240 138 138 / .95) 45%, rgb(240 138 138 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #ffd6d6, rgb(240 138 138 / .95) 45%, rgb(240 138 138 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #ffd6d6, rgb(240 138 138 / .95) 45%, rgb(240 138 138 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #ffd6d6, rgb(240 138 138 / .95) 45%, rgb(240 138 138 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, #ffd6d6, rgb(240 138 138 / .95) 45%, rgb(240 138 138 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #ffd6d6, rgb(240 138 138 / .95) 45%, rgb(240 138 138 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #ffd6d6, rgb(240 138 138 / .95) 45%, rgb(240 138 138 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #ffd6d6, rgb(240 138 138 / .95) 45%, rgb(240 138 138 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(240 138 138 / .55), rgb(240 138 138 / .55) 35%, rgb(240 138 138 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(240 138 138 / .55), rgb(240 138 138 / .55) 35%, rgb(240 138 138 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(240 138 138 / .55), rgb(240 138 138 / .55) 35%, rgb(240 138 138 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(240 138 138 / .55), rgb(240 138 138 / .55) 35%, rgb(240 138 138 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(240 138 138 / .55), rgb(240 138 138 / .55) 35%, rgb(240 138 138 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(240 138 138 / .55), rgb(240 138 138 / .55) 35%, rgb(240 138 138 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(240 138 138 / .55), rgb(240 138 138 / .55) 35%, rgb(240 138 138 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(240 138 138 / .55), rgb(240 138 138 / .55) 35%, rgb(240 138 138 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     var(--fa-plaque);
 }
 
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-pastille--attente {
   color: #9a968a;
   background:
-    linear-gradient(90deg, #d9dde2, rgb(107 111 122 / .95) 45%, rgb(107 111 122 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #d9dde2, rgb(107 111 122 / .95) 45%, rgb(107 111 122 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #d9dde2, rgb(107 111 122 / .95) 45%, rgb(107 111 122 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #d9dde2, rgb(107 111 122 / .95) 45%, rgb(107 111 122 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, #d9dde2, rgb(107 111 122 / .95) 45%, rgb(107 111 122 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #d9dde2, rgb(107 111 122 / .95) 45%, rgb(107 111 122 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #d9dde2, rgb(107 111 122 / .95) 45%, rgb(107 111 122 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #d9dde2, rgb(107 111 122 / .95) 45%, rgb(107 111 122 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(107 111 122 / .55), rgb(107 111 122 / .55) 35%, rgb(107 111 122 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(107 111 122 / .55), rgb(107 111 122 / .55) 35%, rgb(107 111 122 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(107 111 122 / .55), rgb(107 111 122 / .55) 35%, rgb(107 111 122 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(107 111 122 / .55), rgb(107 111 122 / .55) 35%, rgb(107 111 122 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(107 111 122 / .55), rgb(107 111 122 / .55) 35%, rgb(107 111 122 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(107 111 122 / .55), rgb(107 111 122 / .55) 35%, rgb(107 111 122 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(107 111 122 / .55), rgb(107 111 122 / .55) 35%, rgb(107 111 122 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(107 111 122 / .55), rgb(107 111 122 / .55) 35%, rgb(107 111 122 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     var(--fa-plaque);
 }
 
 /* Encart des fenêtres (4 coins) */
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-encart {
-  --fa-bras: 44px; --fa-trait: 3px;
+  --fa-bras: 44px; --fa-trait: 1px;
   position: relative; padding: 1.5rem 1.625rem 1.75rem; box-sizing: border-box;
 }
 
 /* Encart à équerres compact : sections repliables de l'inventaire (décision d'Ory du 16/12/2026) */
-.fa-encart.fa-encart--compact { --fa-bras: 18px; --fa-trait: 2px; padding: 0.625rem 0.875rem 0.75rem; }
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
+.fa-encart.fa-encart--compact { --fa-bras: 18px; --fa-trait: 1px; padding: 0.625rem 0.875rem 0.75rem; }
 
 /* Cartes de choix à équerres (classe, sous-classe, options de la Doctrine) — décision d'Ory du 16/12/2026 */
 /* ⚠️ CHANGÉ (19/12/2026, lot B, finitions b5, recette d'Ory) : `border: 0; font-family: inherit;` ajoutés — sinon les <button class="… fa-carte"> gardaient la bordure rectangulaire par défaut du navigateur (1.6px outset) EN PLUS des équerres (constaté en recette sur les ~70 cartes de « Doctrine et Élément »). Seule la variante fa-carte--compacte avait border: 0. / EN: CHANGED - border reset + inherit font, otherwise <button> cards kept the browser's default rectangular border on top of the corner brackets. */
-.fa-encart.fa-carte { --fa-bras: 14px; --fa-trait: 2px; padding: 0.75rem 0.5rem; color: var(--fa-texte-2); border: 0; font-family: inherit; }
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
+.fa-encart.fa-carte { --fa-bras: 14px; --fa-trait: 1px; padding: 0.75rem 0.5rem; color: var(--fa-texte-2); border: 0; font-family: inherit; }
 .fa-encart.fa-carte:hover { color: var(--fa-texte); }
 .fa-encart.fa-carte:focus-visible { outline: 2px solid #8ff3ff; outline-offset: 2px; }
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-encart.fa-carte.selectionnee {
   color: #e6fbff; filter: drop-shadow(0 0 5px rgb(63 220 255 / .55));
   background:
-    linear-gradient(90deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #8ff3ff, rgb(28 198 255 / .95) 45%, rgb(28 198 255 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(28 198 255 / .55), rgb(28 198 255 / .55) 35%, rgb(28 198 255 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(28 198 255 / .55), rgb(28 198 255 / .55) 35%, rgb(28 198 255 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(28 198 255 / .55), rgb(28 198 255 / .55) 35%, rgb(28 198 255 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(28 198 255 / .55), rgb(28 198 255 / .55) 35%, rgb(28 198 255 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(28 198 255 / .55), rgb(28 198 255 / .55) 35%, rgb(28 198 255 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(28 198 255 / .55), rgb(28 198 255 / .55) 35%, rgb(28 198 255 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(28 198 255 / .55), rgb(28 198 255 / .55) 35%, rgb(28 198 255 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(28 198 255 / .55), rgb(28 198 255 / .55) 35%, rgb(28 198 255 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     linear-gradient(rgb(19 25 35 / .96), rgb(8 11 17 / .96));
 }
 
 /* ⚠️ AJOUT (lot B, B11-forge, décision d'Ory du 16/12/2026) : carte de choix compacte (classe et exotique de l'Optimiseur d'armures) — même aspect que les cartes de Doctrine, en plus petit. */
-.fa-encart.fa-carte.fa-carte--compacte { --fa-bras: 9px; --fa-trait: 2px; padding: 0.3rem 0.75rem; min-height: 1.5rem; font-size: 0.8rem; font-weight: 600; border: 0; font-family: inherit; cursor: pointer; }
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
+.fa-encart.fa-carte.fa-carte--compacte { --fa-bras: 9px; --fa-trait: 1px; padding: 0.3rem 0.75rem; min-height: 1.5rem; font-size: 0.8rem; font-weight: 600; border: 0; font-family: inherit; cursor: pointer; }
 
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-encart {
   background:
-    linear-gradient(90deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #ffffff, rgb(217 221 226 / .95) 45%, rgb(217 221 226 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(232 235 239 / .55), rgb(232 235 239 / .55) 35%, rgb(232 235 239 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     linear-gradient(90deg, rgb(232 235 239 / 0), rgb(232 235 239 / .55) 20%, rgb(232 235 239 / .55) 80%, rgb(232 235 239 / 0)) bottom center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     linear-gradient(rgb(19 25 35 / .96), rgb(8 11 17 / .96));
 }
 
+/* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-encart--enjeu {
   background:
-    linear-gradient(90deg, #fff3c4, rgb(232 181 58 / .95) 45%, rgb(232 181 58 / .3)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #fff3c4, rgb(232 181 58 / .95) 45%, rgb(232 181 58 / .3)) top left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #fff3c4, rgb(232 181 58 / .95) 45%, rgb(232 181 58 / .3)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(180deg, #fff3c4, rgb(232 181 58 / .95) 45%, rgb(232 181 58 / .3)) top right / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(90deg, #fff3c4, rgb(232 181 58 / .95) 45%, rgb(232 181 58 / .3)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #fff3c4, rgb(232 181 58 / .95) 45%, rgb(232 181 58 / .3)) bottom left / var(--fa-trait) var(--fa-bras) no-repeat,
-    linear-gradient(270deg, #fff3c4, rgb(232 181 58 / .95) 45%, rgb(232 181 58 / .3)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
-    linear-gradient(0deg, #fff3c4, rgb(232 181 58 / .95) 45%, rgb(232 181 58 / .3)) bottom right / var(--fa-trait) var(--fa-bras) no-repeat,
+    linear-gradient(90deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) left 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) top right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(180deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) right 0 top var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(90deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) bottom left / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) left 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
+    linear-gradient(270deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) bottom right / var(--fa-bras) var(--fa-trait) no-repeat,
+    linear-gradient(0deg, rgb(255 233 168 / .55), rgb(255 233 168 / .55) 35%, rgb(255 233 168 / 0)) right 0 bottom var(--fa-trait) / var(--fa-trait) calc(var(--fa-bras) - var(--fa-trait)) no-repeat,
     linear-gradient(90deg, rgb(255 233 168 / 0), rgb(255 233 168 / .55) 20%, rgb(255 233 168 / .55) 80%, rgb(255 233 168 / 0)) bottom center / calc(100% - 3 * var(--fa-bras)) 1px no-repeat,
     linear-gradient(rgb(26 22 8 / .96), rgb(8 9 12 / .96));
 }
