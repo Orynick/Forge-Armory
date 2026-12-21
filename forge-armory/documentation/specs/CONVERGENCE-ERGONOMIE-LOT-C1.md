@@ -8,6 +8,12 @@
 
 ---
 
+## Tour n° 1 de C1-4 — 2026-12-21 — PR #126, commit relu `80b2a4c` — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.** « Retirer » des Souhaits en `BoutonEquerre` compact avec confirmation maison et nom accessible ; objets introuvables « nom (emplacement) » visibles, `title` retiré ; phrase d'énergie dépassée visible ; « · réel » sur une stat ajustée seulement ; FA-RES-01 mot pour mot ; poignée : marge additionnelle mesurée (décision d'Ory : pas de double dégagement avec le `padding-right` de `.app-shell`), dégagement ≥ 4 px ; bug du premier clic en Doctrine : fiche, test rouge prouvé sur `4fe63da` (105/106), correctif limité à la cause (`rendreBlocGroupe`), rendu identique au pixel près ; CI verte (porte 47/47 séries 1190/1190, `infobulle-perk` 106/106, `loadouts` 110/110, `panneau-resultat` 51/51, `barre-pret` 32/32, `resumebuild` 20/20, parcours 5/5 43/43).
+
+---
+
 ## Tour n° 2 de C1-3a — 2026-12-20 — PR #124, commit relu 8f5c813 (correctif dans fc27605) — Converge par Claude.
 
 **Verdict : convergé.** Puces fixes en <span data-fixe="1"> sous InfobullePerk, même aspect, sans title, clic inerte ; spec §2.1 et §2.2 (ligne 8) complétées ; CI verte (infobulle-perk 80/80, forge-armures 53/53, fenetre-details 28/28, porte 47/47 séries 1140/1140, parcours 5/5 43/43). À vérifier en recette : police Arial des puces fixes identique aux puces voisines sous Windows.
