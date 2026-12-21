@@ -1,5 +1,13 @@
 # DEVLOG — Forge Armory
 
+## 21/12/2026 — RELECTURE PR #127 : C1-5 (bouton manuel « Ajouter l'anglais »)
+
+**Contexte** : tour n° 1 de C1-5 sur `2e78673`, un seul point à corriger. Les nouveaux contrôles UI ont d'abord été exécutés sur le code relu : **24/33 contrôles**. Ils prouvent l'ancien bouton FR+EN visible quand EN est à jour ou périmé en cache et, après clic avec EN absent, les appels **`["fr", "fr", "en"]`** au lieu de **`["fr", "en"]`** : le français était rouvert. Journal : `/tmp/c1-5-relecture-rouge-ui.log` ; tests et décision spec consignés dans `7fa442f`.
+
+**Correctif `97eb8e8`** : `RechercheManifest.tsx` lit l'état du cache EN après FR chargé et après chaque tentative. Quand FR est déjà chargé, le bouton **« Ajouter l'anglais à la recherche (environ 100 Mo) »** n'apparaît que si EN est absent/inconnu ou après un échec ; il est masqué si EN est en cache sans échec. `ajouterAnglais` appelle seulement la préparation EN avec `forcer: true`, jamais `chargerLangues` ; au succès, `dbEn` est posé, la recherche courante est relancée et le bouton masqué. À l'échec, la ligne FR seule reste sans code FA- et le bouton reste visible. Le bloc de premier chargement FR+EN et le téléphone sont inchangés. Spec §2.9 complétée mot pour mot.
+
+**Vérifications locales et CI** : `manifest-demarrage.py` **33/33** (journal local `/tmp/c1-5-relecture-vert-ui-final.log`), `npx tsc -b` **0 erreur**, `npm run test:logique` **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**. **CI GitHub verte sur `97eb8e8`, les deux contrôles sur les deux événements** (runs `50733112658` push + `50733120078` pull_request, journaux lus) : logique **90/90 suites, 1814/1814 contrôles**, `manifest-demarrage` **33/33**, porte **47/47 séries, 1205/1205 contrôles**, parcours **5/5 séries, 43/43 contrôles**. Les mesures Chrome de Claude et le retour A-TESTER d'Ory restent ouverts. **Ne pas fusionner.**
+
 ## 21/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-5 (blocage au chargement : anglais à la demande)
 
 **Contexte** : Bug fix de `documentation/bugs/BUG-BLOCAGE-CHARGEMENT-2026-12-19.md`, branche `draft-ergo-c1-5-chargement` créée depuis `origin/draft-ergonomie` (`5b54515`, après fusion de C1-4/#126), PR draft #127 vers `draft-ergonomie`. Tasks et Analyze écrits avant le code (`ea3c5e3`), tests et preuves rouges commités ensuite (`976904e`), puis correctif (`280b07c`). Le relevé `DUREES_DERNIER_CHARGEMENT` sur le site public et le Chrome d'Ory reste à la charge de Claude ; les mesures locales utilisent uniquement les fausses bases de `tests/ui/faux/`.

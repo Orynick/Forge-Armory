@@ -78,15 +78,22 @@ Correctif C1-5 : `decider` ne décide plus que du français sur PC comme sur té
 - [x] Correctif limité à la cause prouvée : suppression de l'ouverture/indexation EN au démarrage, préparation EN à la première recherche, sans worker ni changement de format/cache
 - [x] Commentaires `FR : ⚠️ CORRIGÉ (21/12/2026, BUG-blocage-chargement) - …` / `EN: …` ajoutés dans les trois fichiers source
 
+### Relecture PR #127 — bouton manuel (21/12/2026)
+
+- **Rouge sur le code `2e78673`** avec les nouveaux contrôles (`7fa442f`) : `manifest-demarrage.py` **24/33**. EN à jour ou périmé en cache → ancien bouton FR+EN encore visible ; EN absent → le clic produit **`["fr", "fr", "en"]`** au lieu de **`["fr", "en"]`**, prouvant la réouverture FR. Journal : `/tmp/c1-5-relecture-rouge-ui.log`.
+- **Correctif `97eb8e8`** : cette relecture remplace le comportement du bouton décrit au paragraphe précédent. L'état du cache EN est relu après FR chargé et après chaque tentative ; le bouton **« Ajouter l'anglais à la recherche (environ 100 Mo) »** n'apparaît que si EN est absent/inconnu ou après un échec. Il appelle uniquement la préparation EN forcée, jamais `chargerLangues` quand FR est déjà chargé. Succès → `dbEn`, ligne bilingue, recherche courante relancée et bouton masqué ; échec → ligne FR seule, aucun FA-, bouton visible. Premier chargement et téléphone inchangés ; spec §2.9 complétée mot pour mot.
+
 ## 3. Tester
 
 - [x] Test du §2 vert : `demarrage-manifest.test.ts` **27/27**, `anglais-a-la-demande.test.ts` **11/11**, `manifest-demarrage.py` **28/28** sur les fausses bases. Revue du bouton manuel : **26/28 rouge avant ajout**, puis **28/28 vert**.
+- [x] Test de la relecture PR #127 : `manifest-demarrage.py` **33/33** après le correctif `97eb8e8` ; `npx tsc -b` **0 erreur**, logique **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**.
 - [ ] Mesure refaite dans les mêmes conditions (rechargement connecté) : blocage cumulé et plus long blocage, avant / après — **Claude, Chrome d'Ory, après fusion sur la préversion**
 - [x] Batterie complète verte ; CI verte — locaux : `npx tsc -b` **0 erreur**, logique **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**, porte UI en mode CI **47/47 séries, 1200/1200 contrôles**, parcours **5/5, 43/43** ; **CI GitHub verte sur `280b07c`, deux contrôles sur push et pull_request** (runs `50719405791` / `50719437950`) : logique **90/90, 1814/1814**, `anglais-a-la-demande` **11/11**, `demarrage-manifest` **27/27**, `manifest-demarrage` **28/28**, porte **47/47 séries, 1200/1200**, parcours **5/5, 43/43**
+- [x] CI du correctif de relecture `97eb8e8` — **deux contrôles verts sur push et pull_request** (runs `50733112658` / `50733120078`, journaux lus) : logique **90/90 suites, 1814/1814 contrôles**, `manifest-demarrage` **33/33**, porte **47/47 séries, 1205/1205 contrôles**, parcours **5/5 séries, 43/43 contrôles**
 - [ ] Ligne A-TESTER : « la page répond pendant le chargement » ; retour d'Ory consigné
 
 ## 4. Traçabilité
 
-- Commit / PR : `280b07c` / PR #127, branche `draft-ergo-c1-5-chargement`
-- Entrée DEVLOG : 21/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-5 (blocage au chargement : anglais à la demande)
+- Commit / PR : `280b07c`, `97eb8e8` / PR #127, branche `draft-ergo-c1-5-chargement`
+- Entrée DEVLOG : 21/12/2026 — CHANTIER C1-5 et 21/12/2026 — RELECTURE PR #127 : C1-5 (bouton manuel « Ajouter l'anglais »)
 - Leçon proposée pour l'annexe de la Constitution : mesurer le temps de chargement (blocages) à chaque version qui touche aux données du jeu.
