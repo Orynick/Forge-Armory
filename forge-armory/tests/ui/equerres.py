@@ -16,7 +16,7 @@ def normalise(texte):
     return re.sub(r"\s+", "", texte or "").lower()
 def couleur_presente(fond, rgb, alpha):
     n = normalise(fond); r, g, b = rgb
-    formes = {f"{alpha:.2f}", f"{alpha:.2f}".lstrip("0")}
+    formes = {f"{alpha:g}", f"{alpha:.2f}", f"{alpha:.2f}".lstrip("0")}
     for a in formes:
         if any(v in n for v in (f"rgb({r},{g},{b}/{a})", f"rgb({r},{g},{b},{a})", f"rgba({r},{g},{b},{a})")):
             return True
@@ -81,13 +81,14 @@ with sync_playwright() as p:
         ok(f"{nom} : 8 bras C/C 35%/C0, teinte {rgb} à /.55, sans ancienne couleur vive", couleurs_ok and forme_ok and anciens_absents, style["fond"][:450])
 
     # FR : angle haut-droit — la référence est hors de l'ancien bras vertical (2/3 px) mais dans le premier tiers du nouveau. / EN: top-right corner — reference is outside the old vertical arm but inside the new full-intensity third.
-    for identifiant, nom, décalage, zoom in (("eq", "eq", 2.25, 24), ("encart", "encart", 14, 64)):
+    for identifiant, nom, décalage, zoom_largeur, zoom_hauteur in (("eq", "eq", 2.25, 24, 24), ("encart", "encart", 14, 20, 44)):
         im, box = capture(page, "#" + identifiant, f"angle-{nom}.png")
         angle = somme(im.getpixel((im.width - 1, 0)))
         reference = somme(echantillon(im, box, box["width"] - décalage, 0))
         ok(f"ANGLE NET {nom} : somme R+G+B du pixel d'angle ≤ 105 % du bras plein voisin (échelle 8)", reference > 0 and angle <= reference * 1.05, {"angle": angle, "reference": reference, "ratio": round(angle / max(1, reference), 3)})
-        largeur_zoom = round(zoom * im.width / box["width"]); hauteur_zoom = round(zoom * im.height / box["height"])
-        im.crop((max(0, im.width - largeur_zoom), 0, im.width, min(im.height, hauteur_zoom))).save(sortie + f"/zoom-angle-{nom}.png")
+        largeur_zoom = round(zoom_largeur * im.width / box["width"]); hauteur_zoom = round(zoom_hauteur * im.height / box["height"])
+        zoom = im.crop((max(0, im.width - largeur_zoom), 0, im.width, min(im.height, hauteur_zoom)))
+        zoom.resize((zoom.width * 2, zoom.height * 2), Image.Resampling.NEAREST).save(sortie + f"/zoom-angle-{nom}.png")
 
     # FR : atténuation du bras horizontal haut-gauche de l'encart, avec arrivée effective à transparent en plus des 50 % demandés. / EN: attenuation of the encart's top-left horizontal arm, including effective transparency in addition to the required 50% drop.
     im, box = capture(page, "#encart", "attenuation-encart.png")

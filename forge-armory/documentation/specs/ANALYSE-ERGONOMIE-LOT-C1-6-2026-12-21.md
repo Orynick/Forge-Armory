@@ -22,6 +22,7 @@
 |---|---|---|---|---|
 | 1 | Important | Le chevauchement et l’atténuation doivent être mesurés sur des pixels, pas déduits des seules chaînes CSS | Capture à échelle 8, échantillons dans le premier tiers et au bout du bras, preuve rouge sur `8b05de1` avant CSS | Assistant, seuils de la mission inchangés |
 | 2 | Mineur | L’aperçu fourni est JPEG alors que le chemin validé demande `.png` | Conversion PNG sans retouche, dimensions conservées | Résolu |
+| 3 | Important | Trois assertions de `tests/logique/charte.test.tsx` figent l’ancienne épaisseur, les anciennes positions et le blanc de `.fa-encart` | Adapter seulement ces trois contrôles aux valeurs C1-6, sans réduire leur portée, et nommer le fichier dans la PR | Résolu après échec démontré : 32/35 puis 35/35 |
 
 ## 3. Bilan
 
@@ -32,3 +33,10 @@
 ## 4. Preuve rouge avant CSS
 
 Sur `origin/draft-ergonomie` à `8b05de1`, `tests/ui/equerres.py` donne **1/44 contrôles** (seul l'absence d'erreur JavaScript est vert). Les deux angles sont rouges : bouton **617/436 = +41,5 %**, encart **765/673 = +13,7 %**, au-dessus du seuil de 5 %. L'atténuation est rouge : écart au fond **662 près de l'angle → 183 au bout** (27,6 %), avec un ancien arrêt encore visible au lieu de transparent. Journal : `/tmp/c1-6-rouge-equerres.log`.
+
+## 5. Résultats après CSS
+
+- `equerres.py` : **44/44**. Angle bouton **426/423 = +0,71 %**, angle encart **424/423 = +0,24 %** ; atténuation **347 → 6 = 1,73 %** du contraste initial. Journal : `/tmp/c1-6-vert-equerres-final.log`.
+- Comptes validés : `charte.css` **7 épaisseurs à 1 px, 120 arrêts à 35 %, 60 bras verticaux raccourcis** ; `index.css` **1 épaisseur, 8 arrêts, 4 bras verticaux**. Les traits horizontaux, `.fa-encart__ligne` et les `filter` sont identiques à la base.
+- `npx tsc -b` **0 erreur**, `npm run test:logique` **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**. Les trois assertions logique adaptées passent **35/35** dans `charte.test.tsx`.
+- Cinq vues et deux zooms inspectés dans `documentation/captures/c1-6-equerres/` : teintes adoucies, atténuation visible et jonction homogène, y compris sur la fenêtre dorée.
