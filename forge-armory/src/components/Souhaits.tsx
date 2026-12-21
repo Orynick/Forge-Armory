@@ -2,6 +2,7 @@
 // EN: the Forge's "Souhaits" (wishlist) view: slot-ordered weapon wish list with per-perk and complete-instance badges (§3.6), 2/3 columns (preview decision), localStorage + JSON export/import.
 import { useEffect, useMemo, useState } from "react";
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
+import { useConfirmation } from "./charte/Confirmation";   // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - confirmation maison avant de retirer un souhait. / EN: in-app confirmation before removing a wish.
 import { Database } from "sql.js";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { DestinyMembership } from "../lib/bungie/api";
@@ -55,6 +56,7 @@ function nomPerk(db: Database | null, hash: number): string {
 }
 
 export default function Souhaits({ membership, db }: Props) {
+  const confirmer = useConfirmation();   // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - demande de confirmation avant suppression. / EN: confirmation request before deletion.
   const [souhaits, setSouhaits] = useState<Souhait[]>(() => listerSouhaits());
   const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, l'inventaire vient du partage (lecture unique). / EN: when not null, the inventory comes from the share (single read).
   const [objetsLocaux, setObjets] = useState<GearPiece[] | null>(null);
@@ -285,9 +287,6 @@ export default function Souhaits({ membership, db }: Props) {
                       <strong style={{ display: "block", fontSize: "0.85rem", color: "var(--fa-texte)" }}>{souhait.nomArme}</strong>
                       <IconesArme db={db} itemHash={souhait.hashArme} type={infosArmeParHash[souhait.hashArme]?.type} slot={souhait.categorie} texteAccessible={[infosArmeParHash[souhait.hashArme]?.type, LIBELLES_CATEGORIE[souhait.categorie]].filter(Boolean).join(", ")} />
                     </span>
-                    <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits" onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }} style={{ background: "none", border: "none", color: "#9a968a", cursor: "pointer", fontSize: "0.8rem", alignSelf: "flex-start" , minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center"}}>
-                      ✕
-                    </button>
                   </div>
 
                   {/* FR : perks visées uniquement, dessinées par le composant partagé (ColonnesPerks) — même présentation que la fenêtre Détails/Collection ; badge §3.6 : la possession reste donnée par la ligne ci-dessous. / EN: only the wished perks, drawn by the shared component. */}
@@ -333,9 +332,23 @@ export default function Souhaits({ membership, db }: Props) {
                   </p>
 
                   <div style={{ marginTop: '0.4rem' }}>
-                    <BoutonEquerre taille="compacte" data-editer-souhait={souhait.id} onClick={() => setEditionOuverte(editionOuverte === souhait.id ? null : souhait.id)} aria-expanded={editionOuverte === souhait.id}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue 3) : cible 24 px. */}
-                      {editionOuverte === souhait.id ? '▾ Masquer les perks visées' : '▸ Régler les perks visées'}
-                    </BoutonEquerre>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
+                      <BoutonEquerre taille="compacte" data-editer-souhait={souhait.id} onClick={() => setEditionOuverte(editionOuverte === souhait.id ? null : souhait.id)} aria-expanded={editionOuverte === souhait.id}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue 3) : cible 24 px. */}
+                        {editionOuverte === souhait.id ? '▾ Masquer les perks visées' : '▸ Régler les perks visées'}
+                      </BoutonEquerre>
+                      {/* FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - « Retirer » compact à droite de l'éditeur, avec confirmation maison et nom accessible ; aucun title. / EN: compact “Remove” button to the right of the editor, with in-app confirmation and accessible name; no title. */}
+                      <BoutonEquerre taille="compacte" data-retirer-souhait={souhait.id} aria-label={`Retirer ${souhait.nomArme} des Souhaits`} style={{ marginLeft: "auto" }} onClick={async () => {
+                        const confirme = await confirmer({
+                          titre: `Retirer « ${souhait.nomArme} » des Souhaits`,
+                          message: <p>Retirer « {souhait.nomArme} » de votre liste de Souhaits ? Ses perks visées seront perdues.</p>,
+                          libelleConfirmer: "Retirer",
+                          variante: "standard",
+                        });
+                        if (confirme) { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }
+                      }}>
+                        Retirer
+                      </BoutonEquerre>
+                    </div>
                     {editionOuverte === souhait.id && (db ? (
                       <div data-editeur-perks='' style={{ display: 'grid', gap: '0.35rem', marginTop: '0.4rem' }}>
                         {obtenirOptionsToutesColonnes(db, souhait.hashArme, [], { toutesSources: true }).map((colonne) => (

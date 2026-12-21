@@ -37,6 +37,7 @@ import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (15/12/2026, lot 
 import { interpreterErreur, type ContexteErreur, type ErreurInterpretee } from "../lib/codesDefaut";   // ⚠️ AJOUT (15/12/2026, lot B, B7.3) : catalogue FA-. / EN: FA- catalogue.
 import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : relecture partagée après un équipement de loadout réussi. / EN: shared re-read after a successful loadout equip.
 import { urlVisuel } from "../lib/visuelsForge";
+import { LIBELLES_SLOT } from "../data/libellesUI";   // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - libellés d'emplacement visibles pour les objets introuvables (décision d'Ory). / EN: visible slot labels for missing items (Ory's decision).
 // FR : ⚠️ AJOUT (01/12/2026, pack v20) puis CHANGÉ (01/12/2026, demande utilisateur + capture) - boutons-ICÔNES des CARTES
 // de load-out (décision : « icône seule », pas de plaque) : `icones.charger` / `icones.voir` / `icones.modifier` /
 // `icones.supprimer` / `icones.exporter`. ⚠️ TAILLE HARMONISÉE : toutes les icônes de la carte font 30 px
@@ -108,10 +109,12 @@ interface Props {
   mode?: "tiroir" | "page";
   /** FR : ⚠️ AJOUT (06/10/2026) - appelé juste après « Charger » : dans l'onglet « Load-out », la page revient au Build Analyzer pour montrer le build chargé. / EN: ⚠️ ADDED - called right after "Charger". */
   onApresCharger?: () => void;
+  /** FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - marge additionnelle mesurée pour éviter que la poignée ne recouvre le panneau Résultat. / EN: additional measured margin to keep the handle from covering the Result panel. */
+  onMargePoignee?: (marge: number) => void;
 }
 
 /** FR : première lettre en majuscule. Les éléments sont stockés en minuscules ("abyssal") mais s'affichent capitalisés. / EN: capitalises the first letter. */
-export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, membership, personnages = [], db = null, auteur = null, build, buildAvecSimulation, mode = "tiroir", onApresCharger }: Props) {
+export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, membership, personnages = [], db = null, auteur = null, build, buildAvecSimulation, mode = "tiroir", onApresCharger, onMargePoignee }: Props) {
   const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
   const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3/B3.4) : inventaire partagé. / EN: shared inventory.
   const [ouvert, setOuvert] = useState(false);
@@ -433,6 +436,7 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
         compteur={`(${loadouts.length})`}
         cote="right"
         onClick={() => setOuvert(true)}
+        onMargeChange={onMargePoignee}
       />
     );
   }
@@ -812,11 +816,11 @@ export default function PanneauLoadouts({ objetsPossedes, onChargerLoadout, memb
             {manquantes.length > 0 && (
               <div
                 style={{ fontSize: "0.75rem", color: "#e08080", marginBottom: "0.35rem" }}
-                title={manquantes.map((m) => `${m.nom} (${m.slot})`).join("\n")}
               >
                 ⚠️ {manquantes.length} objet(s) introuvable(s) sur le compte
                 <div style={{ color: "var(--fa-texte-2)", fontSize: "0.75rem" }}>
-                  {manquantes.map((m) => m.nom).join(", ")}
+                  {/* FR : ⚠️ CHANGÉ (20/12/2026, lot C1, C1-4) - chaque objet introuvable affiche son nom ET son emplacement avec les libellés UI validés ; le title du bloc est retiré. / EN: each missing item shows its name AND slot using the validated UI labels; the block title is removed. */}
+                  {manquantes.map((m) => `${m.nom} (${LIBELLES_SLOT[m.slot as keyof typeof LIBELLES_SLOT] ?? m.slot})`).join(", ")}
                 </div>
                 {/* FR : ⚠️ CHANGÉ (24/08/2026) - remplace l'instruction
                 manuelle par une VRAIE réparation automatique, suite à la

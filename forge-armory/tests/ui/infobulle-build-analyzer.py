@@ -150,6 +150,31 @@ with sync_playwright() as p:
     ok("TAB (Souhaits) : Tab atteint l'icône de la perk visée et ouvre la bulle", tab_jusqua("document.activeElement?.dataset?.perkVisee === '6901'", 400) and (pg.wait_for_timeout(250), pg.locator("[data-infobulle-perk]").count() == 1 and "canon x" in pg.locator("[data-infobulle-perk]").inner_text().lower())[1])
     pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
 
+    # ---------- D. FINITIONS C1-4 — SOUHAITS (critère 13) ----------
+    carte_souhait = pg.locator(f"{SOU} [data-carte-souhait]").first
+    bouton_retirer = carte_souhait.locator("[data-retirer-souhait]")
+    classe_retirer = bouton_retirer.get_attribute("class") or ""
+    ok("CRITÈRE 13 : « Retirer » est un BoutonEquerre compact, avec le nom accessible exact, data-retirer-souhait conservé et aucun title", bouton_retirer.count() == 1 and bouton_retirer.inner_text().strip() == "Retirer" and "fa-eq" in classe_retirer and "fa-eq--compacte" in classe_retirer and bouton_retirer.get_attribute("aria-label") == "Retirer Fusil à paliers des Souhaits" and bouton_retirer.get_attribute("data-retirer-souhait") == "s1" and not bouton_retirer.get_attribute("title"))
+    boxes = pg.evaluate("""() => {
+      const carte = document.querySelector('[data-test-souhaits] [data-carte-souhait]');
+      const edit = carte.querySelector('[data-editer-souhait]').getBoundingClientRect();
+      const retirer = carte.querySelector('[data-retirer-souhait]').getBoundingClientRect();
+      return { edit: { x: edit.x, y: edit.y, right: edit.right }, retirer: { x: retirer.x, y: retirer.y } };
+    }""")
+    ok("CRITÈRE 13 : « Retirer » est sur la ligne du bas, à droite de « ▸ Régler les perks visées »", boxes["retirer"]["x"] >= boxes["edit"]["right"] and abs(boxes["retirer"]["y"] - boxes["edit"]["y"]) <= 2, boxes)
+    carte_souhait.scroll_into_view_if_needed(); pg.wait_for_timeout(200)
+    pg.screenshot(path=f"{SORTIE}/capture-c1-4-souhaits-retirer.png")
+    bouton_retirer.click(); pg.wait_for_selector('[role="dialog"]'); pg.wait_for_timeout(200)
+    modale = pg.locator('[role="dialog"]').last
+    texte_modale = modale.inner_text()
+    ok("CRITÈRE 13 : la confirmation a le titre, le message et le bouton « Retirer » exacts, en variante standard", "Retirer « Fusil à paliers » des Souhaits" in texte_modale and "Retirer « Fusil à paliers » de votre liste de Souhaits ? Ses perks visées seront perdues." in texte_modale and modale.get_by_role("button", name="Retirer", exact=True).count() == 1 and "fa-encart--enjeu" not in (modale.get_attribute("class") or ""), texte_modale[:500])
+    pg.screenshot(path=f"{SORTIE}/capture-c1-4-souhaits-confirmation.png")
+    modale.get_by_role("button", name="Annuler", exact=True).click(); pg.wait_for_timeout(250)
+    ok("CRITÈRE 13 : « Annuler » ne retire rien", pg.locator(f"{SOU} [data-carte-souhait]").count() == 1 and pg.evaluate("JSON.parse(localStorage.getItem('forge-armory.souhaits.v1')).souhaits.length") == 1)
+    bouton_retirer.click(); pg.wait_for_selector('[role="dialog"]'); pg.wait_for_timeout(200)
+    pg.locator('[role="dialog"]').last.get_by_role("button", name="Retirer", exact=True).click(); pg.wait_for_timeout(300)
+    ok("CRITÈRE 13 : « Retirer » confirme la suppression de la carte et du souhait stocké", pg.locator(f"{SOU} [data-carte-souhait]").count() == 0 and pg.evaluate("JSON.parse(localStorage.getItem('forge-armory.souhaits.v1')).souhaits.length") == 0)
+
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()
 

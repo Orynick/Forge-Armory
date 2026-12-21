@@ -445,8 +445,9 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               {/* ⚠️ AJOUT (branche draft-mod-armures) - badge « simulé » sur une ARMURE dont des mods sont simulés (même repère que les armes). */}
               {/* FR : ⚠️ AJOUT (27/10/2026) - la simulation de cette armure DÉPASSE son énergie : le score l'ignore (garde-fou de `appliquerSimulationArmure`). / EN: ⚠️ ADDED - this armor's simulation exceeds its energy: ignored by the score. */}
               {piece.simulationRejetee && (
-                <span data-badge-simulation-rejetee="" title={`La simulation dépasse l'énergie de la pièce de ${piece.energieDepassee ?? 0} : ce n'est pas réalisable en jeu, le score l'ignore.`} style={{ fontSize: "0.75rem", color: "#e0a080", cursor: "help" }}>
-                  ⚠️ simulation ignorée (énergie dépassée de {piece.energieDepassee ?? 0})
+                // FR : ⚠️ CHANGÉ (20/12/2026, lot C1, C1-4) - l'avertissement d'énergie dépassée est entièrement visible et son title est retiré. / EN: the exceeded-energy warning is fully visible and its title is removed.
+                <span data-badge-simulation-rejetee="" style={{ fontSize: "0.75rem", color: "#e0a080" }}>
+                  ⚠️ simulation ignorée : elle dépasse l'énergie de la pièce de {piece.energieDepassee ?? 0} (irréalisable en jeu, le score l'ignore)
                 </span>
               )}
               {piece.modsSimules && (
@@ -894,6 +895,12 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                               {ajuste && (
                                 <span style={{ color: "#e8c547" }} data-delta-stat={cle}>
                                   {` (${delta > 0 ? "+" : ""}${delta})`}
+                                </span>
+                              )}
+                              {ajuste && (
+                                // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - après la valeur et son delta manuel, afficher le total réel en petit texte secondaire ; uniquement quand la stat est ajustée. / EN: after the value and manual delta, show the real total in small secondary text; only when the stat is adjusted.
+                                <span data-stat-reel={cle} style={{ color: "var(--fa-texte-2)", fontSize: "0.75rem" }}>
+                                  {` · réel ${totaux[cle]}`}
                                 </span>
                               )}
                               {(deltaSimulation[cle] ?? 0) !== 0 && (

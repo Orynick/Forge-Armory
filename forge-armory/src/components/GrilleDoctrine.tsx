@@ -573,11 +573,12 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
           )}
 
           {(() => {
+            // FR : ⚠️ CORRIGÉ (20/12/2026, BUG-premier-clic-doctrine) - BlocGroupe était déclaré dans le corps de rendu : sa nouvelle identité React remontait les cartes pendant le premier clic. Il devient une simple fonction de rendu, sans hook, avec la key sur l'élément racine. / EN: ⚠️ FIXED (2026-12-20, BUG-premier-clic-doctrine) - BlocGroupe was declared inside the render body: its new React identity remounted cards during the first click. It is now a plain render function, without hooks, with the key on the root element.
             // FR : rendu d'un seul groupe (extrait pour être réutilisé ligne par ligne).
             // EN: renders a single group (extracted to be reused row by row).
-            function BlocGroupe({ groupe }: { groupe: GroupeSocket }) {
+            function rendreBlocGroupe(groupe: GroupeSocket) {
               return (
-                <div style={{ flex: 1, minWidth: "160px" }}>
+                <div key={groupe.categorie} style={{ flex: 1, minWidth: "160px" }}>
                   <strong style={{ fontSize: "0.85rem" }}>
                     {groupe.categorie === "autre" ? groupe.nomReel : LIBELLES_CATEGORIE[groupe.categorie]}{" "}
                     <span style={{ color: "#9a968a", fontWeight: 400 }}>
@@ -734,15 +735,13 @@ export default function GrilleDoctrine({ membership, db, classeActuelle, subclas
                   if (groupesLigne.length === 0) return null;
                   return (
                     <div key={i} style={{ display: "flex", gap: "1.5rem", marginBottom: "1rem", flexWrap: "wrap" }}>
-                      {groupesLigne.map((groupe) => (
-                        <BlocGroupe key={groupe.categorie} groupe={groupe} />
-                      ))}
+                      {groupesLigne.map((groupe) => rendreBlocGroupe(groupe))}
                     </div>
                   );
                 })}
                 {groupesRestants.map((groupe) => (
                   <div key={groupe.categorie} style={{ marginBottom: "1rem" }}>
-                    <BlocGroupe groupe={groupe} />
+                    {rendreBlocGroupe(groupe)}
                   </div>
                 ))}
               </>

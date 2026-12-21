@@ -3,6 +3,7 @@
 # ⚠️ CHANGÉ (19/12/2026, lot C1, C1-3a) : parties G (Détails d'une ARMURE, endroit 8) et H (SIMULATION des mods, endroit 9 : bloc « autres », puce non bloquée → bulle, plus de `title` ; puce bloquée → `title` de raison gardé, pas de bulle) — pages `inventaire?casquechatoyant&plugliste` et `simulation-mods?raid=1` construites par le script. / EN: ⚠️ CHANGED - parts G (armor Details, place 8) and H (mod simulation, place 9) added.
 # ⚠️ CHANGÉ (20/12/2026, lot C1, C1-3a, Converge tour n° 1 — décision d'Ory du 20/12/2026) : partie G — les puces FIXES des Détails d'une armure (archétype, amélioration) ont AUSSI la bulle : rendues en `<span data-fixe="1">` sous InfobullePerk (même aspect, sans `title`, focusable au Tab), survol et Tab ouvrent la bulle au contenu standard, clic sans effet ; les puces modifiables gardent leur bouton (clic = simuler). / EN: ⚠️ CHANGED - part G: FIXED chips of armor Details also have the bubble (Ory decision 2026-12-20): rendered as `<span data-fixe="1">` under InfobullePerk (same look, no `title`, Tab-focusable); hover and Tab open the standard bubble, click has no effect; modifiable chips keep their button (click = simulate).
 # ⚠️ AJOUT (20/12/2026, lot C1, C1-3b) : parties I (ARTEFACT, endroits 10/11 : emplacement rempli → bulle sans title ; emplacement vide → title gardé, pas de bulle ; perk de grille non bloqué → bulle sans title ; perk bloqué → title effet+raison gardé, pas de bulle ; clic = basculer) et J (DOCTRINE, endroit 12 : carte d'option → bulle avec mention « 🎮 Équipé en jeu en ce moment » si équipée en jeu, sans title ; Tab → bulle ; clic = choix d'option). Bug préexistant documenté dans la partie J (premier clic avalé dans un bloc pas encore actif — décision Ory du 20/12/2026 : ne pas fixer dans C1-3b). / EN: ⚠️ ADDED - parts I (artifact, places 10/11) and J (Doctrine, place 12 with the "🎮 Equipped in game right now" mention). Pre-existing bug documented in part J (first click swallowed in a not-yet-active block — Ory decision 2026-12-20: not fixed in C1-3b).
+# ⚠️ CHANGÉ (20/12/2026, lot C1, C1-4, BUG-premier-clic-doctrine) : ajout du contrôle J0 sur page fraîche — constaté rouge sur 4fe63da (105/106, seul le critère 18 bis échoue), vert après le correctif (106/106) ; le contournement « activer le bloc d'abord » de la partie J est retiré. / EN: ⚠️ CHANGED - fresh-page J0 control, proven red on 4fe63da then green after the fix; the old “activate the block first” workaround is removed.
 import glob, os, subprocess, sys
 from playwright.sync_api import sync_playwright
 
@@ -377,8 +378,24 @@ with sync_playwright() as p:
     pg.mouse.move(5, 5); pg.wait_for_timeout(300)
     pg.close()
 
+    # ---------- J0. BUG DOCTRINE — un seul clic sur une page fraîche (critère 18 bis) ----------
+    pg_clic = ctx.new_page()
+    pg_clic.on("pageerror", lambda e: erreurs.append(str(e)))
+    pg_clic.set_viewport_size({"width": 1280, "height": 1400})
+    pg_clic.goto("file://" + racine + "/tests/ui/_sortie/infobulle-doctrine.html")
+    pg_clic.wait_for_function("window.__pret===true"); pg_clic.wait_for_timeout(1500)
+    carte_clic = pg_clic.locator(".carte-classe", has_text="Aspect solaire B")
+    ok("CRITÈRE 18 bis (précondition) : le bloc Doctrine est bien NON ACTIF avant le clic", pg_clic.locator('[data-bloc-repliable="doctrine"]').evaluate("e => !e.classList.contains('bloc--actif')"))
+    try:
+        carte_clic.click(); pg_clic.wait_for_timeout(400)
+        classe_apres_clic = carte_clic.get_attribute("class") or ""
+    except Exception as e:
+        classe_apres_clic = f"clic intercepté par le remontage : {e}"
+    ok("CRITÈRE 18 bis — bloc Doctrine non actif → UN SEUL clic sur une carte d'option → l'option est choisie", "selectionnee" in classe_apres_clic, classe_apres_clic)
+    pg_clic.close()
+
     # ---------- J. DOCTRINE — cartes d'options (endroit 12, critères 6, 7 et 9) ----------
-    # ⚠️ AJOUT (20/12/2026, lot C1, C1-3b) : page `infobulle-doctrine` (vrai GrilleDoctrine, profil Bungie factice : aspect 7701 socketé en jeu → mention « 🎮 Équipé en jeu en ce moment »). Bug PRÉEXISTANT documenté (décision Ory du 20/12/2026 : ne pas fixer dans C1-3b) : le PREMIER clic dans un bloc pas encore « actif » est avalé — BlocGroupe déclaré dans le rendu de GrilleDoctrine (l.578, utilisé l.738/745) change d'identité à chaque re-render → remontage des cartes ; combiné à onFocusCapture={onActiver} (BlocRepliable l.70), le mousedown qui focusse une carte active le bloc → re-render → remontage en plein clic. Reproduit avec le code d'avant C1-3b. Le contrôle du clic active donc le bloc d'abord (clic neutre sur l'en-tête du groupe), puis clique la carte.
+    # ⚠️ CHANGÉ (20/12/2026, lot C1, C1-4, BUG-premier-clic-doctrine) : page `infobulle-doctrine` (vrai GrilleDoctrine, profil Bungie factice : aspect 7701 socketé en jeu → mention « 🎮 Équipé en jeu en ce moment »). Le bug du premier clic est corrigé par `rendreBlocGroupe` ; J0 prouve le cas sur page fraîche et la partie J ci-dessous ne l'active plus artificiellement. / EN: ⚠️ CHANGED - the first-click bug is fixed by `rendreBlocGroupe`; J0 proves the fresh-page case and part J no longer activates the block artificially.
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: erreurs.append(str(e)))
     pg.set_viewport_size({"width": 1280, "height": 1400})
@@ -414,8 +431,7 @@ with sync_playwright() as p:
     ok("ENDROIT 12 (clavier) : Tab atteint une carte d'option et le focus ouvre la bulle AUSSOITÔT", "Aspect solaire" in (pg.evaluate("document.activeElement?.textContent ?? ''")) and pg.locator("[data-infobulle-perk]").count() == 1)
     if pg.locator("[data-infobulle-perk]").count() != 0:
         pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
-    # critère 7 : le clic sur une carte choisit toujours l'option. Bug préexistant (ci-dessus) : on active le bloc d'abord par un clic neutre sur l'en-tête du groupe (son propre clic est avalé, sans effet), puis on clique la carte.
-    pg.locator("strong", has_text="Aspects").first.click(); pg.wait_for_timeout(400)
+    # critère 7 : le clic sur une carte choisit toujours l'option, sans activation préalable du bloc (bug corrigé en C1-4).
     pg.mouse.move(5, 5); pg.wait_for_timeout(300)
     carteB.click(); pg.wait_for_timeout(400)
     pg.mouse.move(5, 5); pg.wait_for_timeout(450)
