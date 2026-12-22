@@ -95,9 +95,10 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
 1. 🟡 **Lot C**, découpé en trois versions (décision d'Ory du 19/12/2026, cadrage
    `documentation/specs/SPEC-ERGONOMIE-LOT-C-2026-12-19.md`) :
    - **C1 → 0.11.0** — **livré le 22/12/2026** (spec `SPEC-ERGONOMIE-LOT-C1-2026-12-19.md`,
-     13 sous-lots C1-1 à C1-13, PR #121 à #134 et #<n°> ; C1-1 à C1-12 convergées,
+     13 sous-lots C1-1 à C1-13, PR #121 à #134 et #136 ; C1-1 à C1-12 convergées,
      C1-13 en relecture (rouge 119/122, verts 122/122 et 39/39, porte 51/51 –
-     1318/1318) ; PR draft et CI à venir ; détail au DEVLOG,
+     1318/1318) ; PR draft #136, CI initiale verte sur `1e75cde` (runs
+     `51085705292` et `51085760217`), head documentaire à revérifier ; détail au DEVLOG,
      entrée « LIVRAISON 0.11.0 »). **Reste** : la recette d'Ory (`A-TESTER-0.11.0.pdf`,
      12 cases site + cases `.exe` après le tag `v0.11.0`).
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,

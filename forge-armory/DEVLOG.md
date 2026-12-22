@@ -2,7 +2,7 @@
 
 ## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-13 (bulle sur les mods cumulables), ajouté après la PR de livraison #135
 
-**Contexte** : oubli de la spec C1 vu en recette le 22/12/2026, branche `draft-ergo-c1-13-cumulables` depuis `origin/draft-ergonomie` (`8197bfc`, livraison 0.11.0/PR #135). Spec §2.2 endroit 9, §2.9 septies et critère 32, Tasks et Analyze écrits avant le code. PR draft à ouvrir vers `draft-ergonomie`. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.
+**Contexte** : oubli de la spec C1 vu en recette le 22/12/2026, branche `draft-ergo-c1-13-cumulables` depuis `origin/draft-ergonomie` (`8197bfc`, livraison 0.11.0/PR #135). Spec §2.2 endroit 9, §2.9 septies et critère 32, Tasks et Analyze écrits avant le code. PR draft **#136** vers `draft-ergonomie`. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.
 
 **Cause prouvée** : dans `SimulationModsArmure.tsx`, le bouton `data-cumulable` non bloqué porte encore `title={o.description || o.nom}` et n'est pas enveloppé dans `InfobullePerk`, contrairement aux puces `data-plug` du bloc « autres ». Son texte d'effet n'est donc pas atteignable au clavier ni au doigt. Les puces bloquées par les emplacements pleins ou l'énergie portent légitimement leur raison dans `title`.
 
@@ -12,7 +12,9 @@
 
 **Verts et non-régressions** : `infobulle-perk` **122/122**, `simulation-mods-armure` **39/39**, six séries ciblées **275/275 contrôles** et `npx tsc -b` **0 erreur** (`/tmp/c1-13-vert-infobulle.log`, `/tmp/c1-13-vert-simulation.log`, `/tmp/c1-13-non-regressions.log`, `/tmp/c1-13-tsc-cible.log`). La bulle affiche le nom, « Bungie » et « Effet du Siphon harmonieux. » ; Tab l'ouvre et Échap la ferme ; sur PC, aucun « i » ni enveloppe `.fa-infobulle-declencheur` ; le compteur suit toujours 2/3 → 3/3 au clic.
 
-**Vérifications locales finales** : batterie **91/91 suites, 1849/1849 contrôles**, `npm run build` **OK** en version **0.11.0** inchangée, porte **51/51 séries, 1318/1318 contrôles** dont `infobulle-perk` **122/122** et `simulation-mods-armure` **39/39**, cinq parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-13-logique-final.log`, `/tmp/c1-13-build-final.log`, `/tmp/c1-13-porte-final.log`, `/tmp/c1-13-parcours-final.log`). **CI GitHub à venir sur la PR draft ; aucun verdict « convergé » revendiqué. Ne pas fusionner.**
+**Vérifications locales finales** : batterie **91/91 suites, 1849/1849 contrôles**, `npm run build` **OK** en version **0.11.0** inchangée, porte **51/51 séries, 1318/1318 contrôles** dont `infobulle-perk` **122/122** et `simulation-mods-armure` **39/39**, cinq parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-13-logique-final.log`, `/tmp/c1-13-build-final.log`, `/tmp/c1-13-porte-final.log`, `/tmp/c1-13-parcours-final.log`).
+
+**CI GitHub initiale verte sur `1e75cdeb66da717e417acfdab68d3b5dcc64b696`**, dans la PR draft **#136** : [push `51085705292`](https://github.com/Orynick/Forge-Armory/actions/runs/51085705292) et [`pull_request` `51085760217`](https://github.com/Orynick/Forge-Armory/actions/runs/51085760217), deux contrôles verts sur chaque événement. Journaux lus : logique **91/91 suites, 1849/1849 contrôles** ; `infobulle-perk` **122/122**, `simulation-mods-armure` **39/39** ; porte **51/51 séries, 1318/1318 contrôles**, parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-13-ci-initial-push-logique.log`, `/tmp/c1-13-ci-initial-pr-logique.log`, `/tmp/c1-13-ci-initial-push-interface.log`, `/tmp/c1-13-ci-initial-pr-interface.log`). Le head documentaire est soumis à confirmation séparée dans la PR. Aucun verdict « convergé » revendiqué. **Ne pas fusionner.**
 
 ## 22/12/2026 — LIVRAISON 0.11.0 : ergonomie lot C1 (infobulle de perk, finitions, chargement)
 
@@ -24,7 +26,7 @@
 - **C1-6** (PR #128) : équerres = trait (1 px, couleur du trait, atténuation, angle net) ;
 - **C1-8** (PR #130) : infobulle unique pour toute l'appli, sans « i » sur PC (régression de performance de C1 corrigée) ;
 - **C1-9 à C1-12** (PR #131 à #134), défauts vus en recette : « Rayon du souffle » en tête des stats ; fenêtres plein écran au-dessus des titres de blocs ; bouton « Ajouter aux Souhaits » au style de la charte (visuels de la conversation charte, branche `assets-c1-10-souhaits`) ; « − » d'une stat ajustée annulable ; roll ajouté aux Souhaits reconnu.
-- **C1-13** (PR #<n°>, après la PR de livraison) : bulle de perk sur les mods cumulables de la simulation d'armure (oubli de la spec).
+- **C1-13** (PR #136, après la PR de livraison) : bulle de perk sur les mods cumulables de la simulation d'armure (oubli de la spec).
 
 **Dans cette PR** :
 - **Version** : `0.11.0-provisoire` → **`0.11.0`** (`package.json`, `package-lock.json`). Mineure : chantier majeur (lot C1).

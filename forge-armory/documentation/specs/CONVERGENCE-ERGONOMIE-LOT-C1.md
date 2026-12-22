@@ -10,11 +10,12 @@
 
 ## C1-13 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
 
-**État : prêt pour relecture après vérifications locales ; CI GitHub à venir, aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-13-cumulables` depuis `origin/draft-ergonomie` (`8197bfc`, livraison 0.11.0/PR #135).
+**État : prêt pour relecture ; CI initiale verte, head documentaire à revérifier, aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-13-cumulables` depuis `origin/draft-ergonomie` (`8197bfc`, livraison 0.11.0/PR #135).
 
 - Spec §2.2 endroit 9, §2.9 septies et critère 32, Tasks et Analyze écrits avant le code. Rouge sur le worktree `8197bfc` avec seulement les tests modifiés : `infobulle-perk` **119/122** ; la puce active garde son `title` et n'ouvre aucune bulle au survol ou au focus Tab. `simulation-mods-armure` reste **39/39** (`/tmp/c1-13-rouge-infobulle.log`, `/tmp/c1-13-rouge-simulation.log`).
 - Correctif `0699da3` : le bouton cumulable existant est retourné seul si bloqué, sinon enveloppé dans `InfobullePerk` avec hash, nom et description ; son `title` actif est retiré. Bouton « − », autres puces, clics, énergie, compteurs et styles inchangés.
-- Verts : `infobulle-perk` **122/122**, `simulation-mods-armure` **39/39**, non-régressions **275/275**, `tsc` **0**, batterie **91/91 – 1849/1849**, build **OK**, porte **51/51 – 1318/1318**, parcours **5/5 – 43/43**. Les puces pleines ou trop chères gardent leur raison sans bulle ; sur PC, aucun « i » ni enveloppe ; le clic conserve le compteur 2/3 → 3/3. **Ne pas fusionner.**
+- Verts : `infobulle-perk` **122/122**, `simulation-mods-armure` **39/39**, non-régressions **275/275**, `tsc` **0**, batterie **91/91 – 1849/1849**, build **OK**, porte **51/51 – 1318/1318**, parcours **5/5 – 43/43**. Les puces pleines ou trop chères gardent leur raison sans bulle ; sur PC, aucun « i » ni enveloppe ; le clic conserve le compteur 2/3 → 3/3.
+- **CI GitHub initiale verte sur `1e75cde`**, PR draft **#136** : [push `51085705292`](https://github.com/Orynick/Forge-Armory/actions/runs/51085705292) et [`pull_request` `51085760217`](https://github.com/Orynick/Forge-Armory/actions/runs/51085760217), deux contrôles verts sur chaque événement, journaux lus. Compteurs identiques : logique **91/91 – 1849/1849**, `infobulle-perk` **122/122**, `simulation-mods-armure` **39/39**, porte **51/51 – 1318/1318**, parcours **5/5 – 43/43**. Le head documentaire est soumis à confirmation séparée. **Ne pas fusionner.**
 
 ---
 
