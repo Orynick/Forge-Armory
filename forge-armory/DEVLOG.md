@@ -21,7 +21,7 @@
 
 **Mesures (Claude, Chrome d'Ory, 22/12/2026, fiche §1.7 à §1.9)** : indexation FR 0,3 s et EN 0,2 à 0,6 s (au lieu de 2 à 3 s et 7 s) ; recherche bilingue prête 8 s plus tôt ; 31 513 éléments au lieu de 41 236 après C1-8 ; rendu après l'inventaire au niveau de 0.10.0. Le blocage cumulé au démarrage (12 à 14 s) est commun à 0.10.0 et 0.11.0 : chantier performance.
 
-**Recette** : Claude a vérifié dans le Chrome d'Ory, sur la préversion, 36 cases de `A-TESTER-0.11.0` et chaque correctif C1-7 à C1-12 après fusion ; Ory a validé les équerres et le lien Discord. **Reste à Ory** : 12 cases site et les cases `.exe` (après le tag). La validation chiffrée d'Ory sera consignée ici à son retour (Article IX).
+**Recette** : Claude a vérifié dans le Chrome d'Ory, sur la préversion, 24 cases de `A-TESTER-0.11.0` (sur 48, ajouts de C1-9 et C1-10 compris) et chaque correctif C1-7 à C1-12 après fusion ; Ory a validé les équerres et le lien Discord. **Reste à Ory** : 12 cases site et les cases `.exe` (après le tag). La validation chiffrée d'Ory sera consignée ici à son retour (Article IX).
 
 **Vérifications** : aucun fichier de code ni de test modifié ; `npx tsc -b`, batterie logique, build et porte UI : CI GitHub de cette PR (chiffres relevés dans la PR).
 
