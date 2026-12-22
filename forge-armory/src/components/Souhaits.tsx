@@ -264,7 +264,7 @@ export default function Souhaits({ membership, db }: Props) {
 
       {souhaits.length === 0 && (
         <p style={{ fontSize: "0.85rem", color: "var(--fa-texte-2)" }}>
-          Aucun souhait pour l'instant. Ouvrez la fiche Détails d'un modèle d'arme dans la Collection et utilisez « ★ Ajouter aux Souhaits ».
+          Aucun souhait pour l'instant. Ouvrez la fiche Détails d'un modèle d'arme dans la Collection et utilisez « Ajouter aux Souhaits ».
         </p>
       )}
 

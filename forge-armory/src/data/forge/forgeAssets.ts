@@ -318,6 +318,30 @@ export const FORGE_ASSETS: readonly ForgeAsset[] = [
   "format": "svg"
  },
  {
+  "id": "actions.ajouter-souhaits",
+  "famille": "actions",
+  "label": "Ajouter aux Souhaits",
+  "etat": null,
+  "fichier": "assets/actions/bouton-ajouter-souhaits.svg",
+  "largeur": 4281,
+  "hauteur": 1024,
+  "ratio": 4.1807,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "actions.ajouter-roll-souhaits",
+  "famille": "actions",
+  "label": "Ajouter ce roll aux Souhaits",
+  "etat": null,
+  "fichier": "assets/actions/bouton-ajouter-roll-souhaits.svg",
+  "largeur": 5293,
+  "hauteur": 1024,
+  "ratio": 5.1689,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
   "id": "actions.modifier",
   "famille": "actions",
   "label": "Modifier",

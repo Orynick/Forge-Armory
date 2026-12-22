@@ -216,13 +216,16 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
             {(onAjouterAuBuild || dansBuild) && instance && (dansBuild
               ? <span data-mettre-dans-build="" data-deja="1" style={{ fontSize: "0.8rem", color: "#7fd88f" }}>✓ Déjà dans Mon Build</span>
               : <BoutonAction id="actions.mettre-dans-mon-build" libelle="Mettre dans Mon Build" onClick={() => { onAjouterAuBuild?.(ouverte); setAjoutee(true); setMessageBuild(`✅ « ${ouverte.nom} » est dans Mon Build : le score tient compte de votre simulation, en temps réel. Rien n'est équipé en jeu.`); }} hauteur="2.5rem" donnees={{ "mettre-dans-build": true }} />)}
-            {/* FR : ⚠️ AJOUT (02/12/2026, TODO §29, lot 3 partie 2) - « ★ Ajouter aux Souhaits » : ARMES uniquement, possédée ou simple modèle (Collection). Placeholder TEXTE en attendant le visuel de la charte (BoutonAction n'a pas de repli texte). / EN: the add-to-Souhaits button, weapons only. */}
             {estArme && (memeRollDejaSouhaite
               ? <span data-deja-souhaite='' style={{ fontSize: '0.8rem', color: '#7fd88f' }}>★ Déjà dans les Souhaits (ce roll)</span>
-              : <BoutonEquerre {...{ "data-ajouter-souhait": "" }} onClick={gererAjouterSouhait} title={armeDejaSouhaiteeAutreRoll ? 'Ajouter un AUTRE roll souhaité de cette arme (perks visées : le roll équipé de cet exemplaire)' : 'Ajouter cette arme à la liste de Souhaits (perks visées : le roll équipé de cet exemplaire)'}>
-                  {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : bouton texte → BoutonEquerre, même texte, même data-ajouter-souhait. / EN: text button → corner button, same text and data attr. */}
-                  {armeDejaSouhaiteeAutreRoll ? '★ Ajouter ce roll aux Souhaits' : '★ Ajouter aux Souhaits'}
-                </BoutonEquerre>)}
+              : <BoutonAction
+                  id={armeDejaSouhaiteeAutreRoll ? "actions.ajouter-roll-souhaits" : "actions.ajouter-souhaits"}
+                  libelle={armeDejaSouhaiteeAutreRoll ? "Ajouter ce roll aux Souhaits" : "Ajouter aux Souhaits"}
+                  onClick={gererAjouterSouhait}
+                  hauteur="2.5rem"
+                  title={armeDejaSouhaiteeAutreRoll ? 'Ajouter un AUTRE roll souhaité de cette arme (perks visées : le roll équipé de cet exemplaire)' : 'Ajouter cette arme à la liste de Souhaits (perks visées : le roll équipé de cet exemplaire)'}
+                  donnees={{ "ajouter-souhait": true }}
+                />)}
             {messageSouhait && <span data-message-souhait='' style={{ fontSize: '0.75rem', color: messageSouhait.startsWith('✅') ? '#7fd88f' : '#e0c080' }}>{messageSouhait}</span>}
             {/* ⚠️ 30/10/2026 : visuel de la charte pour l'ARMURE (`boutons-action.forgemods`) ; ⚠️ 02/11/2026 (pack v11) : l'ARME a elle aussi son visuel (`boutons-action.forgeperks`, 8e bouton) — le bouton texte « 🔨 … » est supprimé. Les deux à hauteur "2.5rem" = barre Forge. */}
             {onOuvrirForge && instance && (
