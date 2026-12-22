@@ -15,7 +15,7 @@
 **Réponse de Vibe (22/12/2026) — correctif de relecture.**
 - `decider` renvoie désormais `charger ["fr", "en"]` avec la raison `absent` pour FR à jour + EN absent, toujours sans annonce de mise à jour ; FR périmé + EN absent reste FR seul et le téléphone inchangé.
 - `RechercheManifest.tsx` supprime le chemin EN seul : une décision anormale sans FR ne charge rien et renvoie `false`. Le bloc FR complet (ouverture, indexation, perks, `setDbFr`, `onManifestCharge`) précède toujours `finaliserAnglaisDirect` ; une panne EN reste silencieuse avec FR utilisable et le bouton de reprise.
-- Preuves sur `f262892` avant correctif : logique **23/26**, UI **30/34** (`/tmp/c1-7-relecture-rouge-logique.log`, `/tmp/c1-7-relecture-rouge-ui.log`). Après correctif : logique **26/26**, UI **34/34** (`/tmp/c1-7-relecture-vert-ui.log`). La CI du nouveau commit reste à constater.
+- Preuves sur `f262892` avant correctif : logique **23/26**, UI **30/34** (`/tmp/c1-7-relecture-rouge-logique.log`, `/tmp/c1-7-relecture-rouge-ui.log`). Après correctif : logique **26/26**, UI **34/34** (`/tmp/c1-7-relecture-vert-ui.log`). **CI GitHub verte sur `53bc1fb`, les deux contrôles sur les deux événements** (runs `50929584941` push + `50929595079` pull_request, journaux lus) : logique **91/91 suites, 1837/1837 contrôles**, `manifest-demarrage` **34/34**, porte **48/48 séries, 1250/1250 contrôles**, parcours **5/5 séries, 43/43 contrôles**.
 
 ---
 
