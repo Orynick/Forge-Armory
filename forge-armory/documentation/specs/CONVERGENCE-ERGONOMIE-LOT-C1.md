@@ -8,6 +8,18 @@
 
 ---
 
+## C1-9 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
+
+**État : prêt pour relecture, aucun verdict « convergé » revendiqué.** Deux bugs antérieurs au lot C1, aussi présents sur le public 0.10.0 ; bouton « Ajouter aux Souhaits » réservé à C1-10.
+
+**Réponse de Vibe (22/12/2026).**
+- Sur `1c7b696` sans correctif : logique **29/31** ; UI finale **18/21**. `elementFromPoint` prouve les titres au-dessus de Détails, Modale et RappelDoctrine (`/tmp/c1-9-rouge-1c7b696-logique.log`, `/tmp/c1-9-rouge-1c7b696-ui-final.log`).
+- Canal 1 : ajout de « rayon du souffle » en conservant « rayon de souffle ». Les cinq canaux sont vérifiés dans le `DestinyStatDefinition` français public, sans clé API ; aucune autre variante n'est changée. Trois portails seulement : `FenetreDetailsPiece`, `Modale`, `RappelDoctrine`, styles et z-index inchangés, aucun CSS de bloc.
+- Verts : logique ciblée **31/31**, UI **21/21**, non-régressions **10/10 séries – 351/351**, `tsc` **0**, batterie **91/91 – 1839/1839**, build **OK**, porte **50/50 – 1285/1285**, parcours **5/5 – 43/43**. Aucun sélecteur existant adapté.
+- Captures avant/après sur `vibe/c1-9-captures`, head `1c26aea` ([avant](https://github.com/Orynick/Forge-Armory/tree/1c26aea3294b9b6b78f78b66661477626577b9b6/forge-armory/documentation/specs/apercus/c1-9/avant), [après](https://github.com/Orynick/Forge-Armory/tree/1c26aea3294b9b6b78f78b66661477626577b9b6/forge-armory/documentation/specs/apercus/c1-9/apres)). **CI GitHub à constater sur le head poussé ; ne pas fusionner.**
+
+---
+
 ## Tour n° 2 de C1-8 — 2026-12-22 — PR #130, commits relus `68c7af0` et `f8e3eb0` — Converge par Claude, codeur Vibe.
 
 **Verdict : convergé.** `matchMedia("(hover: none)")` créé une seule fois, puis lu par `.matches` : rouge 10/11 (2 100 appels) sur `b33050b`, vert 11/11 (1 appel) ; 28 captures déplacées sur `vibe/c1-8-captures` (sans réécriture d'historique) ; commentaire FR/EN des règles CSS ajouté ; CI verte (91/91, 1838/1838 ; porte 49/49, 1264/1264 ; parcours 5/5, 43/43). Mesure de Claude après fusion (fiche §1.9) : 31 513 éléments au lieu de 41 236, aucun « i » sur PC, rendu après l'inventaire 2,2 à 2,9 s, au niveau du public 0.10.0 mesuré dans la même séance (3,4 s).
