@@ -31,7 +31,7 @@ import { Database } from "sql.js";
 import { BuildDraft, GearPiece, SlotArme, SlotArmure, StatKey } from "../types/build";
 import { LIBELLES_ELEMENT_FR as LIBELLES_ELEMENT } from "../data/libellesElements";
 import { LIBELLES_SLOT, LIBELLES_CATEGORIE } from "../data/libellesUI";
-import { STAT_MAX, sommerStatsArmure, PAS_AJUSTEMENT_STAT, appliquerAjustementsStats, aDesAjustementsStats } from "../lib/scoring/stats";
+import { STAT_MAX, sommerStatsArmure, PAS_AJUSTEMENT_STAT, appliquerAjustementsStats, aDesAjustementsStats, bornesAjustementStat } from "../lib/scoring/stats";
 import { obtenirChampionsCouverts } from "../lib/scoring/verbes";
 import { obtenirBonusSetsActifs } from "../lib/scoring/armorSets";
 import RappelDoctrine from "./RappelDoctrine";
@@ -66,7 +66,8 @@ import IconeAntiChampion, { TypeChampion, LIBELLES_CHAMPION } from "./icones/Ico
 import { DestinyMembership, Personnage } from "../lib/bungie/api";
 import { equiperObjet, equiperPlusieursObjets, diagnostiquerExistenceObjet } from "../lib/bungie/equiper";
 import { obtenirOptionsSousClasse, CategorieSocket, GroupeSocket, obtenirAntiChampion, obtenirAntiChampionArmure, obtenirIconesPerksArme, raccourcirNom, obtenirBonusSet, obtenirBonusStatsDoctrine, obtenirTypeMunition, obtenirCategoriesObjet } from "../lib/manifest/doctrine";
-import { texteSurvol } from "./SelecteurInventaire";
+import { contenuResumePiece } from "./SelecteurInventaire";   // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - `texteSurvol` retiré de l'import (son seul usage était le `title` de ligne, supprimé), `contenuResumePiece` ajouté : contenu texte de la bulle « résumé de pièce » sur la vignette (endroit 6, option B décidée par Ory). / EN: `texteSurvol` removed from the import (its only use was the row `title`, deleted), `contenuResumePiece` added: text content of the "piece summary" tooltip on the thumbnail (place 6, option B decided by Ory).
+import InfobullePerk from "./InfobullePerk";   // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-2) - l'infobulle de perk remplace les `title` de Mon Build (spec §2.2 endroits 4, 5, 6). / EN: the perk tooltip replaces Mon Build's `title`s (spec §2.2 places 4, 5, 6).
 import { urlVisuel } from "../lib/visuelsForge";   // ⚠️ AJOUT (29/10/2026) : icône du bouton « Optimiseur »
 // ⚠️ AJOUT (branche draft-mod-armures) : édition des MODS d'armure dans la pop-up Détails de Mon Build (même magasin partagé que la Forge).
 import { deltaStatsArmure, pieceReelle } from "../lib/forge/appliquerSimulation";   // ⚠️ AJOUT (27/10/2026) ; ⚠️ AJOUT (30/10/2026) : `pieceReelle` (la fenêtre UNIQUE reçoit la pièce réelle)
@@ -408,9 +409,20 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
         its own line, above the whole icon+name block, so both columns
         start at exactly the same height. */}
         <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{LIBELLES_SLOT[piece.slot]}</span>
-        <div title={db ? texteSurvol(piece, db) : undefined} style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
+        {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - le `title` de la ligne (texteSurvol) est RETIRÉ (critère 6) : le résumé de pièce s'ouvre sur la VIGNETTE via l'infobulle (spec §2.2 endroit 6), contenu texte option B (`contenuResumePiece`). Sans `db`, rien ne change (pas de bulle). / EN: ⚠️ CHANGED - the row's `title` is REMOVED: the piece summary opens on the THUMBNAIL via the tooltip. Without `db`, nothing changes (no bubble). */}
+        <div style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", width: 35, flexShrink: 0 }}>
-            <VignetteArme icone={piece.icone} taille={31} faconnee={faconnee} db={db} itemHash={piece.itemHash} />
+            {db ? (
+              // FR : `VignetteArme` ne transmet pas les props (Analyze C1-2 constat 4) : une <span> déclencheur l'enveloppe (tabIndex/aria-describedby posés par InfobullePerk, aria-label = nom de la pièce). / EN: `VignetteArme` doesn't forward props: a wrapper <span> is the trigger.
+              <InfobullePerk texte={contenuResumePiece(piece, db)}>
+                {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2b, Converge tour n° 1) - role="img" ajouté : en ARIA 1.2 un aria-label sur un élément générique (span sans rôle) est interdit et ignoré par beaucoup de lecteurs d'écran ; avec role="img", le nom de la pièce est valide sur ce déclencheur focusable (l'image décorative à l'intérieur, alt="", reste ignorée). / EN: ⚠️ CHANGED - role="img" added: ARIA 1.2 forbids aria-label on a generic element; with role="img" the piece name is valid on this focusable trigger. */}
+                <span role="img" aria-label={piece.nom ?? "Pièce"} style={{ display: "block", lineHeight: 0 }}>
+                  <VignetteArme icone={piece.icone} taille={31} faconnee={faconnee} db={db} itemHash={piece.itemHash} />
+                </span>
+              </InfobullePerk>
+            ) : (
+              <VignetteArme icone={piece.icone} taille={31} faconnee={faconnee} db={db} itemHash={piece.itemHash} />
+            )}
             {!estArme && <IconeSlotArmure slot={piece.slot as SlotArmure} taille={20} />}
             {estArme && <IconeTypeArme typeArme={piece.typeArme} slot={piece.slot} munition={db ? obtenirTypeMunition(db, piece.itemHash) : undefined} categories={db ? obtenirCategoriesObjet(db, piece.itemHash) : undefined} {...(db ? obtenirSecoursTypeArme(db, piece.itemHash) : {})} taille={35} />}
           </div>
@@ -433,8 +445,9 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               {/* ⚠️ AJOUT (branche draft-mod-armures) - badge « simulé » sur une ARMURE dont des mods sont simulés (même repère que les armes). */}
               {/* FR : ⚠️ AJOUT (27/10/2026) - la simulation de cette armure DÉPASSE son énergie : le score l'ignore (garde-fou de `appliquerSimulationArmure`). / EN: ⚠️ ADDED - this armor's simulation exceeds its energy: ignored by the score. */}
               {piece.simulationRejetee && (
-                <span data-badge-simulation-rejetee="" title={`La simulation dépasse l'énergie de la pièce de ${piece.energieDepassee ?? 0} : ce n'est pas réalisable en jeu, le score l'ignore.`} style={{ fontSize: "0.75rem", color: "#e0a080", cursor: "help" }}>
-                  ⚠️ simulation ignorée (énergie dépassée de {piece.energieDepassee ?? 0})
+                // FR : ⚠️ CHANGÉ (20/12/2026, lot C1, C1-4) - l'avertissement d'énergie dépassée est entièrement visible et son title est retiré. / EN: the exceeded-energy warning is fully visible and its title is removed.
+                <span data-badge-simulation-rejetee="" style={{ fontSize: "0.75rem", color: "#e0a080" }}>
+                  ⚠️ simulation ignorée : elle dépasse l'énergie de la pièce de {piece.energieDepassee ?? 0} (irréalisable en jeu, le score l'ignore)
                 </span>
               )}
               {piece.modsSimules && (
@@ -479,20 +492,23 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
               return (
                 // ⚠️ CHANGÉ (18/12/2026, lot B, finitions b3, recette) : flexWrap "wrap" + rowGap "2px" — filet de sécurité si une arme a plus d'icônes (avant : la rangée débordait sous la colonne des boutons à 1 387 px). / EN: CHANGED - wrap + row gap as a safety net (the row used to overflow under the buttons column).
                 <span style={{ display: "flex", flexWrap: "wrap", gap: "2px", rowGap: "2px", alignItems: "center" }}>
-                  {perksArme.colonnes.map((src, i) => (
-                    <img key={i} src={src} alt="" width={16} height={16} style={{ borderRadius: 3 }} />
+                  {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - chaque icône de perk/mod ouvre l'infobulle de perk (endroit 4) : perk réel TEL QUEL (hash, nom, description ; pas de rubrique « Version améliorée », pas d'appariement ici). `alt` = nom du perk (nom lisible par les lecteurs d'écran). / EN: ⚠️ CHANGED - each perk/mod icon opens the perk tooltip (place 4): real perk AS-IS; `alt` = perk name. */}
+                  {perksArme.perks.map((p, i) => (
+                    <InfobullePerk key={i} perk={{ hash: p.hash, nom: p.nom, description: p.description }}>
+                      <img src={p.icone} alt={p.nom} width={16} height={16} style={{ borderRadius: 3 }} />
+                    </InfobullePerk>
                   ))}
                   {perksArme.origine && (
-                    <img
-                      src={perksArme.origine.icone}
-                      alt={perksArme.origine.nom}
-                      title={`${perksArme.origine.nom} (particularité d'origine)${
-                        perksArme.origine.description ? `\n\n${perksArme.origine.description}` : ""
-                      }`}
-                      width={16}
-                      height={16}
-                      style={{ borderRadius: 3, marginLeft: "3px" }}
-                    />
+                    // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - la particularité d'origine ouvre l'infobulle de perk avec la mention « particularité d'origine » (endroit 5) ; plus de `title`. / EN: ⚠️ CHANGED - the origin trait opens the perk tooltip with the "particularité d'origine" mention (place 5); no more `title`.
+                    <InfobullePerk perk={{ hash: perksArme.origine.hash, nom: perksArme.origine.nom, description: perksArme.origine.description, mention: "particularité d'origine" }}>
+                      <img
+                        src={perksArme.origine.icone}
+                        alt={perksArme.origine.nom}
+                        width={16}
+                        height={16}
+                        style={{ borderRadius: 3, marginLeft: "3px" }}
+                      />
+                    </InfobullePerk>
                   )}
                   {(champion || championArmure) && (perksArme.colonnes.length > 0 || perksArme.origine) && (
                     <span style={{ color: "#3a3f4b", margin: "0 2px", fontSize: "0.8rem" }}>—</span>
@@ -816,9 +832,10 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                   return ORDRE.map((cle) => {
                     const delta = Math.round((ajustements[cle] ?? 0) / PAS_AJUSTEMENT_STAT) * PAS_AJUSTEMENT_STAT;
                     const ajuste = delta !== 0;
-                    const totalAjuste = Math.max(0, Math.min(STAT_MAX, (totaux[cle] ?? 0) + delta));
-                    const peutMonter = onChangerAjustement ? totalAjuste + PAS_AJUSTEMENT_STAT <= STAT_MAX : false;
-                    const peutDescendre = onChangerAjustement ? totalAjuste - PAS_AJUSTEMENT_STAT >= 0 : false;
+                    const bornes = bornesAjustementStat(totaux[cle] ?? 0, delta);
+                    const totalAjuste = bornes.totalAjuste;
+                    const peutMonter = onChangerAjustement ? bornes.peutMonter : false;
+                    const peutDescendre = onChangerAjustement ? bornes.peutDescendre : false;
                     // FR : ⚠️ AJOUT (04/08/2026) - barres de progression,
                     // demande de l'utilisateur. On réutilise STAT_MAX du
                     // module de scoring plutôt qu'un 200 codé en dur ici :
@@ -879,6 +896,12 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                               {ajuste && (
                                 <span style={{ color: "#e8c547" }} data-delta-stat={cle}>
                                   {` (${delta > 0 ? "+" : ""}${delta})`}
+                                </span>
+                              )}
+                              {ajuste && (
+                                // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - après la valeur et son delta manuel, afficher le total réel en petit texte secondaire ; uniquement quand la stat est ajustée. / EN: after the value and manual delta, show the real total in small secondary text; only when the stat is adjusted.
+                                <span data-stat-reel={cle} style={{ color: "var(--fa-texte-2)", fontSize: "0.75rem" }}>
+                                  {` · réel ${totaux[cle]}`}
                                 </span>
                               )}
                               {(deltaSimulation[cle] ?? 0) !== 0 && (

@@ -41,7 +41,7 @@ total = 0
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
     ctx = b.new_context(viewport={"width": 1150, "height": 1000})
-    # base Clarity factice (une description pour le perk 6903) pour couvrir l'encart Clarity en fenêtre Détails
+    # base Clarity factice (une description pour le perk 6903) — ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) : l'encart Clarity de Détails est devenu l'infobulle de perk ; ce semis IndexedDB reste inerte dans les pages de test (voir note plus bas), conservé pour le jour où une page de test chargera la base
     ctx.add_init_script("""(async () => {
       try {
         const req = indexedDB.open("d2-build-analyzer", 3);
@@ -64,6 +64,15 @@ with sync_playwright() as p:
     pg.set_viewport_size({"width": 1150, "height": 1000})
     # Détails d'une arme possédée
     pg.locator('[data-arme-possedee="w1"]').first.click(); pg.wait_for_selector("[role=dialog]", timeout=8000); pg.wait_for_timeout(400)
+    # ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) : l'encart Clarity de Détails est devenu l'INFOBULLE DE PERK (spec §2.3) — on ouvre la bulle d'une puce (survol, 300 ms) pour mesurer ses cibles aussi, puis on referme avant de continuer.
+    # Note : le semis IndexedDB ci-dessus n'alimente PAS la base en mémoire dans les pages de test (demarrerClarity n'y est jamais appelé et idb y est factice) — le bloc Clarity de la bulle est couvert par tests/ui/infobulle-perk.py (fausse base servie par fetch factice).
+    try:
+        pg.locator("[role=dialog] [data-perk]").first.hover(); pg.wait_for_timeout(500)
+        total += len(mesurer(pg, "Forge › Détails, infobulle de perk ouverte (1150px)"))
+        pg.screenshot(path=f"{SORTIE}/apres-forge-details-infobulle-1150.png", full_page=False)
+        pg.mouse.move(5, 5); pg.wait_for_timeout(300)   # la bulle se ferme (150 ms après avoir quitté la puce)
+    except Exception as e:
+        print(f"  (infobulle non ouverte: {str(e)[:60]})")
     total += len(mesurer(pg, "Forge › Détails (1150px)"))
     try:  # ajoute l'arme aux Souhaits pour couvrir l'éditeur de perks visées ensuite
         pg.locator("[data-ajouter-souhait]").first.click(timeout=5000); pg.wait_for_timeout(500)

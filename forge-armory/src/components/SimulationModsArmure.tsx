@@ -12,6 +12,7 @@ import type { ChoixColonne } from "../lib/forge/simulation";
 import { infoAjustement } from "../lib/forge/ajustement";   // ⚠️ AJOUT (26/10/2026)
 import { ajouterCumulable, coutMod, deltaEnergie, hashEffectif, modeleSimulation, retirerCumulable, tientDansLEnergie, versionsStandard, type Changement } from "../lib/forge/energieMods";
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT (31/10/2026, retour utilisateur : « le bouton stylisé Modifier n'est pas branché ») : le visuel de la charte `boutons-action.modifier`
+import InfobullePerk from "./InfobullePerk";   // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-3a) : infobulle de perk sur les puces « autres » non bloquées (spec §2.2 endroit 9). / EN: perk tooltip on non-blocked "other" chips (spec §2.2 place 9).
 
 interface Props {
   db: Database;
@@ -240,14 +241,17 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
                     const plein = cu.nbLibres < 1;
                     const trop = !tientDansLEnergie(e, cout);
                     const bloque = plein || trop;
-                    return (
-                      <span key={o.hash} style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-                        <button type="button" data-cumulable={o.hash} data-n={n} data-cout={cout} disabled={bloque} title={plein ? `${nbCumul} emplacements pleins : retirez-en un` : trop ? raison(cout) : (o.description || o.nom)} aria-label={`Ajouter ${o.nom}, coût ${cout}${n > 0 ? `, déjà posé ${n} fois` : ""}`} onClick={() => { const c = ajouterCumulable(cu, o.hash); if (c) onChanger(c); }} style={{ ...style.puce(n > 0, OR, "#2a2616", bloque), padding: "0.12rem 0.55rem 0.12rem 0.25rem" , minHeight: "1.5rem"}}>
+                    const puce = (
+                      <button type="button" data-cumulable={o.hash} data-n={n} data-cout={cout} disabled={bloque} title={plein ? `${nbCumul} emplacements pleins : retirez-en un` : trop ? raison(cout) : undefined} aria-label={`Ajouter ${o.nom}, coût ${cout}${n > 0 ? `, déjà posé ${n} fois` : ""}`} onClick={() => { const c = ajouterCumulable(cu, o.hash); if (c) onChanger(c); }} style={{ ...style.puce(n > 0, OR, "#2a2616", bloque), padding: "0.12rem 0.55rem 0.12rem 0.25rem" , minHeight: "1.5rem"}}>
                           <span aria-hidden="true" style={style.rond}>{cout}</span>
                           {o.icone && <img src={o.icone} alt="" width={16} height={16} style={{ borderRadius: 3 }} />}
                           <span>{o.nom}</span>
                           {n > 0 && <strong style={{ color: OR }}>× {n}</strong>}
-                        </button>
+                      </button>
+                    );
+                    return (
+                      <span key={o.hash} style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                        {bloque ? puce : <InfobullePerk perk={{ hash: o.hash, nom: o.nom, description: o.description }}>{puce}</InfobullePerk>}
                         {n > 0 && <button type="button" data-cumulable-retirer={o.hash} aria-label={`Retirer un ${o.nom}`} onClick={() => { const c = retirerCumulable(cu, o.hash); if (c) onChanger(c); }} style={{ padding: 0, borderRadius: 999,   /* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px (était 22×22). */ border: "1px solid #3a3f4b", background: "#161922", color: TEXTE, fontSize: "0.9rem", lineHeight: 1, cursor: "pointer" }}>−</button>}
                       </span>
                     );
@@ -269,12 +273,14 @@ export default function SimulationModsArmure({ db, piece, colonnes, choix, stats
                           const actif = p.hash === eff;
                           const delta = deltaEnergie(db, eff, p.hash);
                           const bloque = !actif && !tientDansLEnergie(e, delta);
-                          return (
-                            <button key={p.hash} type="button" data-plug={p.hash} aria-pressed={actif} disabled={bloque} title={bloque ? raison(delta) : (p.description || p.nom)} onClick={() => clicAutre(col, p)} style={{ ...style.puce(actif, OR, "#2a2616", bloque), padding: "0.12rem 0.55rem 0.12rem 0.25rem" , minHeight: "1.5rem"}}>
+                          // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-3a) - ENDROIT 9 de la spec §2.2 : chaque puce NON BLOQUÉE du bloc « autres » ouvre l'infobulle de perk (contenu standard : hash pour Clarity, nom, description) et PERD son `title` ; une puce BLOQUÉE garde son `title` actuel (raison d'énergie) et n'a PAS de bulle (exception §2.1). Les puces de statistique, « Aucun », « Équilibré » et « − sur » restent en infobulle navigateur (spec §2.2). Le clic garde son rôle actuel. / EN: ⚠️ ADDED - place 9 of spec §2.2: every NON-BLOCKED chip of the "others" block opens the perk tooltip (standard content: hash for Clarity, name, description) and LOSES its `title`; a BLOCKED chip keeps its current `title` (energy reason) and has NO bubble (§2.1 exception). Stat chips, "None", "Balanced" and "− on" stay on browser tooltips (spec §2.2). Click keeps its current role.
+                          const puce = (
+                            <button key={p.hash} type="button" data-plug={p.hash} aria-pressed={actif} disabled={bloque} title={bloque ? raison(delta) : undefined} onClick={() => clicAutre(col, p)} style={{ ...style.puce(actif, OR, "#2a2616", bloque), padding: "0.12rem 0.55rem 0.12rem 0.25rem" , minHeight: "1.5rem"}}>
                               <span aria-hidden="true" style={style.rond}>{coutMod(db, p.hash)}</span>
                               <span>{p.nom}</span>
                             </button>
                           );
+                          return bloque ? puce : <InfobullePerk key={p.hash} perk={{ hash: p.hash, nom: p.nom, description: p.description }}>{puce}</InfobullePerk>;
                         })}
                       </div>
                     </div>

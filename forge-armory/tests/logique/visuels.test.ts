@@ -3,6 +3,7 @@
 // EN: ⚠️ ADDED - portable test of the visuals (assets vs generated catalogue vs supplement, plus charter rules). Run from the project root.
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { FORGE_ASSETS } from "../../src/data/forge/forgeAssets";
 import { FORGE_ASSETS_COMPLEMENT, FORGE_ASSETS_REMPLACES } from "../../src/data/forge/forgeAssetsComplement";
 // @ts-ignore - outil de lecture des lettres des titres (module .mjs sans types)
@@ -61,6 +62,22 @@ ok("INVENTAIRE : le COFFRE est celui de ton icône « Mon Inventaire » : ses tr
 const refsCassees = (f: string) => { const t = lire(f), ids = new Set([...t.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])); return [...t.matchAll(/url\(#([^)]+)\)|href="#([^"]+)"|aria-labelledby="([^"]+)"/g)].flatMap((m) => (m[1] ?? m[2] ?? m[3]).split(/\s+/)).filter((r) => !ids.has(r)); };   // `aria-labelledby` peut citer plusieurs identifiants séparés par des espaces (titre et description)
 ok("INVENTAIRE : chaque référence interne (url(#…), aria-labelledby) pointe vers un identifiant défini dans le même fichier : sinon le coffre ou sa lueur serait invisible", FICHIERS_INV.every((f) => refsCassees(f).length === 0), FICHIERS_INV.map(refsCassees));
 ok("INVENTAIRE : aucun reste du bouton « Load-outs » ni de l'icône d'origine dans les identifiants, et les titres annoncent bien « Inventaire » (et « sélectionné » pour le second)", FICHIERS_INV.every((f) => !/bouton-loadouts|icone-inventaire/.test(lire(f))) && /<title[^>]*>[^<]*Inventaire[^<]*<\/title>/.test(lire(FICHIERS_INV[0])) && /<title[^>]*>[^<]*Inventaire[^<]*sélectionné[^<]*<\/title>/.test(lire(FICHIERS_INV[1])));
+const racineAssets = path.resolve(".");
+const racinesSouhaits = [
+  PUB,
+  path.join(racineAssets, "ressources-installateur/forge-armory/app-assets") + path.sep,
+  path.join(racineAssets, "ressources-installateur/forge-armory/app-assets/forge-armory-app-assets") + path.sep,
+];
+const casBoutonsSouhaits = [
+  { id: "actions.ajouter-souhaits", label: "Ajouter aux Souhaits", fichier: "assets/actions/bouton-ajouter-souhaits.svg", largeur: 4281, hauteur: 1024, ratio: 4.1807, sha1: "0905f98c392e98a1e1bd9c099a9da131b8302a62" },
+  { id: "actions.ajouter-roll-souhaits", label: "Ajouter ce roll aux Souhaits", fichier: "assets/actions/bouton-ajouter-roll-souhaits.svg", largeur: 5293, hauteur: 1024, ratio: 5.1689, sha1: "086d94a09b4a36a0132fe25b97a0fc29dfe5d8ca" },
+];
+for (const cas of casBoutonsSouhaits) {
+  const entree = TOUS.find((a) => a.id === cas.id);
+  const fichiers = racinesSouhaits.map((base) => path.join(base, cas.fichier));
+  const empreintes = fichiers.map((f) => fs.existsSync(f) ? crypto.createHash("sha1").update(fs.readFileSync(f)).digest("hex") : null);
+  ok(`C1-10 : registre, ratio arrondi et SHA-1 aux trois emplacements de « ${cas.label} »`, !!entree && entree.label === cas.label && entree.famille === "actions" && entree.etat === null && entree.fichier === cas.fichier && entree.largeur === cas.largeur && entree.hauteur === cas.hauteur && entree.ratio === cas.ratio && entree.ratio === Number((entree.largeur / entree.hauteur).toFixed(4)) && entree.hauteurMinPx === 40 && entree.format === "svg" && empreintes.every((h) => h === cas.sha1), { entree, empreintes });
+}
 for (const [nom, c] of resultats) console.log(c ? "✅" : "❌", nom);
 const reussis = resultats.filter((r) => r[1]).length;
 console.log(`\n${reussis}/${resultats.length} contrôles réussis`);

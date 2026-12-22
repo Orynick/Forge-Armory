@@ -6,7 +6,7 @@
 // EN: ⚠️ ADDED - VIEW SELECTOR with the user's NEW BUTTONS: one SVG per button and state (title as paths, no font), same frame, shown at the same height, glow stays inside the frame so size never changes on click;
 // both states are stacked and cross-faded (no flicker).
 
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 // FR : ⚠️ AJOUT (pack v19) - le catalogue déclare désormais les onglets verticaux des tiroirs
 // (`selecteur.tiroir-loadouts` / `selecteur.tiroir-solo`, cadre transposé 1024 × 4316, `orientation: "verticale"`).
 // EN: the v19 catalogue declares the vertical drawer tabs (transposed 1024 × 4316 frame).
@@ -112,11 +112,30 @@ export default function SelecteurVues({ vue, onChanger }: { vue: VueApp; onChang
  * Le compteur dynamique (nombre de load-outs, score Solo) reste en texte HTML à côté : le texte de
  * l'image est en tracés, donc fixe. / EN: vertical tab of a side drawer; the dynamic counter stays HTML text.
  */
-export function BoutonTiroir({ id, libelle, infobulle, compteur, cote, onClick }: { id: "selecteur.tiroir-loadouts" | "selecteur.tiroir-solo"; libelle: string; infobulle: string; compteur?: string; cote: "left" | "right"; onClick: () => void }) {
+export function BoutonTiroir({ id, libelle, infobulle, compteur, cote, onClick, onMargeChange }: { id: "selecteur.tiroir-loadouts" | "selecteur.tiroir-solo"; libelle: string; infobulle: string; compteur?: string; cote: "left" | "right"; onClick: () => void; onMargeChange?: (marge: number) => void }) {
   const a = forgeAsset(id);
   const hauteur = a?.hauteurMinPx ?? 160;
+  const refBouton = useRef<HTMLButtonElement>(null);
+  // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - mesurer la largeur réelle et ne transmettre que la marge additionnelle manquante, sans double dégagement avec le `.app-shell` (décision d'Ory). / EN: measure the real width and report only the missing additional margin, without double spacing with the app shell (Ory's decision).
+  useEffect(() => {
+    const bouton = refBouton.current;
+    if (!bouton || !onMargeChange) return;
+    const mesurer = () => {
+      const shell = bouton.closest(".app-shell");
+      const reservation = shell
+        ? Math.max(0, document.documentElement.clientWidth - shell.getBoundingClientRect().right) + (parseFloat(getComputedStyle(shell).paddingRight) || 0)
+        : 0;
+      onMargeChange(Math.max(0, bouton.getBoundingClientRect().width + 4 - reservation));
+    };
+    mesurer();
+    const observateur = new ResizeObserver(mesurer);
+    observateur.observe(bouton);
+    window.addEventListener("resize", mesurer);
+    return () => { observateur.disconnect(); window.removeEventListener("resize", mesurer); onMargeChange(0); };
+  }, [onMargeChange]);
   return (
     <button
+      ref={refBouton}
       type="button"
       aria-label={libelle}
       title={infobulle}

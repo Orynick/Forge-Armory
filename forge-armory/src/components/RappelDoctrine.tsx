@@ -8,6 +8,7 @@
 // ResumeBuild.tsx too, for consistency between the two equip buttons.
 
 import { Database } from "sql.js";
+import { createPortal } from "react-dom";
 // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : bouton « C'est équipé » en BoutonEquerre. / EN: "It's equipped" button as BoutonEquerre.
 import { SubclassConfig } from "../types/build";
@@ -81,7 +82,7 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
   const aspects = (subclass.aspectHashes ?? []).map(nom).filter(Boolean) as string[];
   const fragments = (subclass.fragmentHashes ?? []).map(nom).filter(Boolean) as string[];
 
-  return (
+  const contenu = (
     <div
       style={{
         position: "fixed",
@@ -160,4 +161,5 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
       </div>
     </div>
   );
+  return typeof document === "undefined" ? contenu : createPortal(contenu, document.body);
 }

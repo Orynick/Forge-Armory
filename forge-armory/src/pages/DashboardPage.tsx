@@ -182,6 +182,8 @@ export default function DashboardPage() {
   }, [ponderations, monBuild.contexte]);
   // ⚠️ CHANGÉ (18/12/2026, lot B, finitions, décision d'Ory) : la constante LARGEUR_PANNEAU du panneau (1 000) remplace le 1 100 écrit en dur ; renommé auDessusDuSeuil. / EN: CHANGED - the panel's LARGEUR_PANNEAU constant (1000) replaces the hard-coded 1100; renamed auDessusDuSeuil.
   const auDessusDuSeuil = useAuDessusDe(LARGEUR_PANNEAU);
+  // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - marge additionnelle mesurée pour que la poignée Load-outs ne recouvre pas le panneau Résultat, sans double dégagement. / EN: measured additional margin so the Load-outs handle does not cover the Result panel, without double spacing.
+  const [margePoigneeLoadouts, setMargePoigneeLoadouts] = useState(0);
 
   // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - clic sur un pilier du panneau : défilement
   // jusqu'à sa PilierCarte (les cartes ne sont pas repliables : « l'ouvrir » = l'amener à
@@ -886,7 +888,7 @@ export default function DashboardPage() {
       pas de grille, le panneau rend sa barre fixée en bas de l'écran (B8.2).
       EN: ⚠️ CHANGED - from LARGEUR_PANNEAU the view becomes a grid: content left, Result panel in the
       2nd column (20rem). Narrower: no grid, the panel renders its bottom-fixed bar (B8.2). */}
-      <div style={auDessusDuSeuil ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr) 20rem", gap: "1.5rem", alignItems: "start" } : undefined}>
+      <div style={auDessusDuSeuil ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr) 20rem", gap: "1.5rem", alignItems: "start", marginRight: margePoigneeLoadouts } : undefined}>
       <div>
       <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} demandeAnnulation={demandeAnnulation} onEtapesPassees={setEtapesPassees} />   {/* ⚠️ CHANGÉ (15/12/2026, lot B, B4.2) : annulation + étapes passées pour la barre « Prêt ». / EN: cancel + past steps for the Ready bar. */}   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
 
@@ -1023,6 +1025,7 @@ export default function DashboardPage() {
         // EN: the build WITH the simulation applied, so the save zone detects simulated perks and marks the save.
         buildAvecSimulation={buildEffectif}
         auteur={connecte ? (nomBungie ?? resume?.compte ?? null) : null}
+        onMargePoignee={setMargePoigneeLoadouts}
       />
 
       {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.3) - le bloc « Score global » a déménagé en haut

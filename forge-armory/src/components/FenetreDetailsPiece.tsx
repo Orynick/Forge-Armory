@@ -1,6 +1,7 @@
 // FR : ⚠️ AJOUT (30/10/2026, demande de l'utilisateur : « les pop-up de détails qui sont dans le Build Analyzer et Forge devraient être identiques et montrer les mêmes infos aux mêmes endroits ») - LA FENÊTRE DE DÉTAILS UNIQUE d'une arme ou d'une armure : utilisée par l'Inventaire / le Coffre et Mon Build (Build Analyzer) ET par les Forges des armes et des armures. Avant : QUATRE copies différentes (deux dans Build Analyzer, deux dans la Forge) qui ne montraient ni les mêmes informations ni aux mêmes endroits. ORDRE UNIQUE : (1) titre (icône des armes façonnées, nom, saison, icônes de l'objet) et croix ; (2) « Lire le Lore » sous la croix, justifié à droite ; (3) ligne descriptive (type, classe, rareté, lieu, équipée, ensemble) puis la SOURCE ; (4) ensemble et bonus de set (armure) OU particularité d'origine (arme) ; (5) ligne d'actions : « Retour à … », « Mettre dans Mon Build », « Forge : choisir… » ; (6) explication de la simulation ; (7) le corps : simulation des perks (arme) ou des mods (armure) puis, pour l'armure, les emplacements fixes. Les boutons d'ACTION utilisent les visuels de la charte (`BoutonAction`). Rien n'est modifié en jeu.
 // EN: ⚠️ ADDED - THE single details window of a weapon or armor piece, used by Build Analyzer (Inventory, My Build) AND the Forge: same information, same places.
 import { useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
 import type { Database } from "sql.js";
 import type { DestinyMembership } from "../lib/bungie/api";   // ⚠️ AJOUT (03/11/2026, mods-phase-2)
@@ -15,10 +16,10 @@ import IconeTitreFaconnee from "./IconeTitreFaconnee";
 import IconesArme from "./IconesArme";
 import IconeSlotArmure from "./icones/IconeSlotArmure";
 import ColonnesPerks, { ColonneAffichee } from "./ColonnesPerks";
+import InfobullePerk from "./InfobullePerk";   // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-3a) : infobulle de perk sur les puces de mods d'armure (spec §2.2 endroit 8). / EN: perk tooltip on armor mod chips (spec §2.2 place 8).
 import SimulationModsArmure from "./SimulationModsArmure";
 import StatsArme from "./StatsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 1) : bloc « Statistiques » des vraies stats du jeu (composant 304), branche arme
-import { SectionClarity, type PerkAffichee } from "./DescriptionClarity";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : encarts « Community Research — Clarity » des perks de l'arme
-import { texteClarityPourHash } from "../lib/clarity/clarity";   // ⚠️ AJOUT (lot 4) : description Clarity dans l'infobulle des puces
+import { LigneCreditClarity, type PerkAffichee } from "./DescriptionClarity";   // ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) : la section « Community Research — Clarity » est retirée (spec §2.3), remplacée par la ligne de crédit ; les chiffres Clarity sont dans l'infobulle de chaque perk
 import { surlignerVerbesConnus } from "./RenduTextePerk";
 import { obtenirBonusSet, obtenirOptionsToutesColonnes, obtenirSource, obtenirIconesPerksArme } from "../lib/manifest/doctrine";
 import { ajouterSouhait, listerSouhaits, memesPerks, perksEquipéesParColonne, type CategorieArme } from "../lib/souhaits/stockage";   // FR : AJOUT (02/12/2026, TODO §29, lot 3 partie 2, spec VALIDÉE) - bouton Souhaits.
@@ -88,7 +89,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
   }, [db, ouverte, voirInutiles, faconnee, estArme]);
   const armeAmelioree = armeEstAmelioree(colonnesAffichees.filter((c) => !c.col.masquee).map((c) => c.items));
   const simulesArme = instance ? simulations.armes[instance] : undefined;
-  // FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) - les perks affichées (base + version améliorée, dédoublonnées par hash) pour la section « Community Research — Clarity ».
+  // FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) - les perks affichées (base + version améliorée, dédoublonnées par hash) ; ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) : elles servent à la LIGNE DE CRÉDIT Clarity (condition : Clarity connaît au moins un perk de l'arme), plus à une section.
   const perksPourClarity = useMemo<PerkAffichee[]>(() => {
     const vus = new Set<number>();
     const liste: PerkAffichee[] = [];
@@ -145,11 +146,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
   // FR : ⚠️ AJOUT (02/12/2026, TODO §29, lot 3 partie 2, spec §6.3 VALIDÉE) - bouton « ★ Ajouter aux Souhaits » : toute ARME (possédée OU modèle de la Collection). Préremplit les perks visées avec le ROLL ÉQUIPÉ de l'exemplaire inspecté ; modèle non possédé → souhait vide, perks réglées dans l'onglet. Déjà souhaité → le bouton MET À JOUR le roll visé. / EN: the add-to-Souhaits button; prefills the target roll.
   const [messageSouhait, setMessageSouhait] = useState<string | null>(null);
   // FR : CHANGÉ (02/12/2026, retour d'aperçu) - la vérif de doublon est PAR ROLL : la même arme peut être souhaitée avec PLUSIEURS rolls (PvP + PvE) ; seul le même modèle + le même roll est déjà là.
-  const rollActuel = perksEquipéesParColonne(ouverte);
-  const memeRollDejaSouhaite = listerSouhaits().some((x) => x.hashArme === ouverte.itemHash && memesPerks(x.perksVisées, rollActuel));
-  const armeDejaSouhaiteeAutreRoll = !memeRollDejaSouhaite && listerSouhaits().some((x) => x.hashArme === ouverte.itemHash);
-  function gererAjouterSouhait() {
-    // FR : ⚠️ CORRIGÉ (02/12/2026, 5e retour d'aperçu : « il reste des numéros hash — j'ai l'impression qu'il s'agit de perks cosmétiques ») - le roll équipé est capturé PAR LES COLONNES UTILES DU MODÈLE (colonnesAffichees, déjà calculées par la fenêtre) : les prises COSMÉTIQUES / ORNEMENT (masquées, ex. teintes) ne sont plus copiées dans le souhait — elles ne résolvent aucune icône et s'affichaient en « perk 12345 ». La version AMÉLIORÉE équipée est visée par SON hash. Repli : sans Manifest (colonnesAffichees vide), le roll complet.
+  function rollSouhaitable(): Record<number, number> {
     const perks: Record<number, number> = {};
     for (const c of colonnesAffichees) {
       if (c.col.masquee) continue;
@@ -158,13 +155,21 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
       perks[c.col.socketIndex] = item.ameliore?.equipeEnJeu ? item.ameliore.hash : item.option.hash;
     }
     if (Object.keys(perks).length === 0) Object.assign(perks, perksEquipéesParColonne(ouverte));
+    return perks;
+  }
+  const rollActuel = rollSouhaitable();
+  const memeRollDejaSouhaite = listerSouhaits().some((x) => x.hashArme === ouverte.itemHash && memesPerks(x.perksVisées, rollActuel));
+  const armeDejaSouhaiteeAutreRoll = !memeRollDejaSouhaite && listerSouhaits().some((x) => x.hashArme === ouverte.itemHash);
+  function gererAjouterSouhait() {
+    // FR : ⚠️ CORRIGÉ (02/12/2026, 5e retour d'aperçu : « il reste des numéros hash — j'ai l'impression qu'il s'agit de perks cosmétiques ») - le roll équipé est capturé PAR LES COLONNES UTILES DU MODÈLE (colonnesAffichees, déjà calculées par la fenêtre) : les prises COSMÉTIQUES / ORNEMENT (masquées, ex. teintes) ne sont plus copiées dans le souhait — elles ne résolvent aucune icône et s'affichaient en « perk 12345 ». La version AMÉLIORÉE équipée est visée par SON hash. Repli : sans Manifest (colonnesAffichees vide), le roll complet.
+    const perks = rollSouhaitable();
     const r = ajouterSouhait({ hashArme: ouverte.itemHash, nomArme: ouverte.nom ?? `arme ${ouverte.itemHash}`, categorie: ouverte.slot as CategorieArme, perksVisées: perks });   // FR : doublon PAR ROLL (02/12) : un roll différent de la même arme crée un NOUVEAU souhait.
     setMessageSouhait(r.ok ? `\u2705 « ${ouverte.nom} » ajouté aux Souhaits${Object.keys(perks).length > 0 ? " — le roll équipé sert de perks visées (modifiable dans l'onglet Souhaits)" : " — les perks visées se règlent dans l'onglet Souhaits"}.` : `\u26a0\ufe0f ${r.erreur}`);
   }
 
   const fermer = () => { setDiagnostic(null); setMessageBuild(null); onFermer(); };
 
-  return (
+  const contenu = (
     <div data-fenetre-details="" onClick={fermer} style={{ position: "fixed", inset: 0, background: "rgba(13,15,20,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
       <div ref={refBoite} role="dialog" aria-modal="true" aria-label={estArme ? `Simulation des perks de ${ouverte.nom}` : `Simulation des mods de ${ouverte.nom}`} onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: `1px solid ${couleurRarete(ouverte)}`, borderRadius: 10, padding: "1rem", width: "min(52rem, 94vw)", maxHeight: "88vh", overflowY: "auto", color: "var(--fa-texte)", boxShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
         {/* (1) titre et croix */}
@@ -215,13 +220,16 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
             {(onAjouterAuBuild || dansBuild) && instance && (dansBuild
               ? <span data-mettre-dans-build="" data-deja="1" style={{ fontSize: "0.8rem", color: "#7fd88f" }}>✓ Déjà dans Mon Build</span>
               : <BoutonAction id="actions.mettre-dans-mon-build" libelle="Mettre dans Mon Build" onClick={() => { onAjouterAuBuild?.(ouverte); setAjoutee(true); setMessageBuild(`✅ « ${ouverte.nom} » est dans Mon Build : le score tient compte de votre simulation, en temps réel. Rien n'est équipé en jeu.`); }} hauteur="2.5rem" donnees={{ "mettre-dans-build": true }} />)}
-            {/* FR : ⚠️ AJOUT (02/12/2026, TODO §29, lot 3 partie 2) - « ★ Ajouter aux Souhaits » : ARMES uniquement, possédée ou simple modèle (Collection). Placeholder TEXTE en attendant le visuel de la charte (BoutonAction n'a pas de repli texte). / EN: the add-to-Souhaits button, weapons only. */}
             {estArme && (memeRollDejaSouhaite
               ? <span data-deja-souhaite='' style={{ fontSize: '0.8rem', color: '#7fd88f' }}>★ Déjà dans les Souhaits (ce roll)</span>
-              : <BoutonEquerre {...{ "data-ajouter-souhait": "" }} onClick={gererAjouterSouhait} title={armeDejaSouhaiteeAutreRoll ? 'Ajouter un AUTRE roll souhaité de cette arme (perks visées : le roll équipé de cet exemplaire)' : 'Ajouter cette arme à la liste de Souhaits (perks visées : le roll équipé de cet exemplaire)'}>
-                  {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : bouton texte → BoutonEquerre, même texte, même data-ajouter-souhait. / EN: text button → corner button, same text and data attr. */}
-                  {armeDejaSouhaiteeAutreRoll ? '★ Ajouter ce roll aux Souhaits' : '★ Ajouter aux Souhaits'}
-                </BoutonEquerre>)}
+              : <BoutonAction
+                  id={armeDejaSouhaiteeAutreRoll ? "actions.ajouter-roll-souhaits" : "actions.ajouter-souhaits"}
+                  libelle={armeDejaSouhaiteeAutreRoll ? "Ajouter ce roll aux Souhaits" : "Ajouter aux Souhaits"}
+                  onClick={gererAjouterSouhait}
+                  hauteur="2.5rem"
+                  title={armeDejaSouhaiteeAutreRoll ? 'Ajouter un AUTRE roll souhaité de cette arme (perks visées : le roll équipé de cet exemplaire)' : 'Ajouter cette arme à la liste de Souhaits (perks visées : le roll équipé de cet exemplaire)'}
+                  donnees={{ "ajouter-souhait": true }}
+                />)}
             {messageSouhait && <span data-message-souhait='' style={{ fontSize: '0.75rem', color: messageSouhait.startsWith('✅') ? '#7fd88f' : '#e0c080' }}>{messageSouhait}</span>}
             {/* ⚠️ 30/10/2026 : visuel de la charte pour l'ARMURE (`boutons-action.forgemods`) ; ⚠️ 02/11/2026 (pack v11) : l'ARME a elle aussi son visuel (`boutons-action.forgeperks`, 8e bouton) — le bouton texte « 🔨 … » est supprimé. Les deux à hauteur "2.5rem" = barre Forge. */}
             {onOuvrirForge && instance && (
@@ -264,9 +272,10 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
               </div>
             )}
             {colonnesAffichees.length === 0 && <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Aucune option trouvée pour cette arme.</p>}
-            <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} onApercu={apercuDelta} perksSurlignees={perksSurlignees} texteClarity={texteClarityPourHash} />
-            {/* ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 4) : sous les colonnes, un encart repliable « Community Research — Clarity » par perk connue (crédit + liens visibles dans chaque encart). */}
-            <SectionClarity perks={perksPourClarity} />
+            {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) - plus de prop `texteClarity` (le `title` des puces est remplacé par l'infobulle de perk, spec §2.2 endroit 1). / EN: ⚠️ CHANGED - no more `texteClarity` prop (chips' `title` replaced by the perk tooltip). */}
+            <ColonnesPerks colonnes={colonnesAffichees} simules={simulesArme} disponibles={ouverte.plugsDisponiblesParColonne} onChoisir={choisirPerk} onApercu={apercuDelta} perksSurlignees={perksSurlignees} />
+            {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1, spec §2.3) - la section « Community Research — Clarity » est RETIRÉE ; à sa place, la ligne de crédit (seulement si Clarity connaît au moins un perk de l'arme). / EN: ⚠️ CHANGED - the "Community Research — Clarity" section is REMOVED; in its place, the credit line (only when Clarity knows at least one perk of the weapon). */}
+            <LigneCreditClarity perks={perksPourClarity} />
           </>
         ) : (
           <>
@@ -297,14 +306,13 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
                     const reel = plug.hash === premier.equipe.hash;
                     const simule = groupe.colonnes.some((c) => choixOuverte?.[c.socketIndex]?.choisi === plug.hash);
                     const niveau = simule ? "simule" : reel ? "reel" : plug.theorique ? "theorique" : "disponible";
-                    return (
-                      <button key={plug.hash} type="button" disabled={!groupe.modifiable} onClick={() => (groupe.colonnes.length > 1 ? choisirPlugGroupe(groupe, plug) : choisirPlug(premier, plug))} title={plug.description || plug.nom} data-plug={plug.hash} data-niveau={niveau} data-reel={reel ? "1" : ""} data-theorique={plug.theorique ? "1" : ""}
-                        style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", padding: "0.2rem 0.55rem", fontSize: "0.78rem", borderRadius: 999, cursor: groupe.modifiable ? "pointer" : "default", color: simule ? "#f4e3a0" : reel ? "var(--fa-texte)" : groupe.modifiable ? "#b9bcc6" : "#8a8a96", background: simule ? "#2a2412" : "#0d0f14", border: `1px solid ${simule ? "#e8c547" : reel ? "#7aa2f7" : "#4a4f5c"}`, opacity: 1, fontStyle: plug.theorique && !reel ? "italic" : "normal" , minHeight: "1.5rem"}}>
-                        {reel && <span style={{ color: "#7aa2f7" }}>✓</span>}
-                        {plug.icone && <img src={plug.icone} alt="" width={18} height={18} style={{ borderRadius: 3 }} />}
-                        <span>{plug.nom}</span>
-                      </button>
-                    );
+                    // FR : ⚠️ CHANGÉ (20/12/2026, lot C1, C1-3a, Converge tour n° 1 — décision d'Ory du 20/12/2026, relecture PR #124) - ENDROIT 8 de la spec §2.2 : TOUTES les puces ont l'infobulle de perk (contenu standard : hash pour Clarity, nom, description) et AUCUNE n'a de `title`. Puce MODIFIABLE : `<button>` (clic = simuler, rôle inchangé). Puce FIXE (groupe non modifiable : archétype, amélioration d'armure, perk exotique, cosmétique) : `<span data-fixe="1">` non interactive, MÊME aspect — un `<button disabled>` ne prend pas le focus et Chrome ne lui envoie pas d'événements souris fiables, la bulle ne marcherait ni au Tab ni au survol ; `fontFamily: "Arial"` et `boxSizing: "border-box"` reproduisent les défauts de la feuille UA de Chromium pour les `<button>` (sinon le `min-height` s'applique au contenu du `<span>` et la puce grandit de 6 px) pour un aspect strictement identique, le nom visible restant lu par les lecteurs d'écran (aucun aria-label, donc aucun rôle à poser). / EN: ⚠️ CHANGED (2026-12-20, lot C1, C1-3a, Converge tour 1 — Ory decision 2026-12-20, PR #124 review) - place 8 of spec §2.2: ALL chips have the perk tooltip (standard content: hash for Clarity, name, description) and NONE has a `title`. MODIFIABLE chip: `<button>` (click = simulate, unchanged role). FIXED chip (non-modifiable group: archetype, armor upgrade, exotic perk, cosmetic): non-interactive `<span data-fixe="1">`, SAME look — a `<button disabled>` takes no focus and Chrome sends it no reliable mouse events, the bubble would work neither on Tab nor on hover; `fontFamily: "Arial"` and `boxSizing: "border-box"` reproduce the Chromium UA sheet defaults for `<button>` (otherwise `min-height` applies to the `<span>` content and the chip grows by 6 px) for a strictly identical look, the visible name remaining read by screen readers (no aria-label, so no role to add).
+                    const stylePuce = { display: "inline-flex", alignItems: "center", gap: "0.35rem", padding: "0.2rem 0.55rem", fontSize: "0.78rem", borderRadius: 999, cursor: groupe.modifiable ? "pointer" : "default", color: simule ? "#f4e3a0" : reel ? "var(--fa-texte)" : groupe.modifiable ? "#b9bcc6" : "#8a8a96", background: simule ? "#2a2412" : "#0d0f14", border: `1px solid ${simule ? "#e8c547" : reel ? "#7aa2f7" : "#4a4f5c"}`, opacity: 1, fontStyle: plug.theorique && !reel ? "italic" : "normal", minHeight: "1.5rem" };
+                    const contenuPuce = (<>{reel && <span style={{ color: "#7aa2f7" }}>✓</span>}{plug.icone && <img src={plug.icone} alt="" width={18} height={18} style={{ borderRadius: 3 }} />}<span>{plug.nom}</span></>);
+                    const puce = groupe.modifiable
+                      ? <button key={plug.hash} type="button" onClick={() => (groupe.colonnes.length > 1 ? choisirPlugGroupe(groupe, plug) : choisirPlug(premier, plug))} data-plug={plug.hash} data-niveau={niveau} data-reel={reel ? "1" : ""} data-theorique={plug.theorique ? "1" : ""} style={stylePuce}>{contenuPuce}</button>
+                      : <span key={plug.hash} data-fixe="1" data-plug={plug.hash} data-niveau={niveau} data-reel={reel ? "1" : ""} data-theorique={plug.theorique ? "1" : ""} style={{ ...stylePuce, fontFamily: "Arial", boxSizing: "border-box" }}>{contenuPuce}</span>;
+                    return <InfobullePerk key={plug.hash} perk={{ hash: plug.hash, nom: plug.nom, description: plug.description }}>{puce}</InfobullePerk>;
                   })}
                 </div>
               </div>
@@ -315,4 +323,5 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
       </div>
     </div>
   );
+  return typeof document === "undefined" ? contenu : createPortal(contenu, document.body);
 }

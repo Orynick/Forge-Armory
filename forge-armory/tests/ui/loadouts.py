@@ -14,15 +14,18 @@ racine = os.getcwd()
 if subprocess.run(["node", "tests/ui/build.mjs", "parcours"], capture_output=True).returncode != 0: print("❌ construction impossible"); sys.exit(1)
 chrome = os.environ.get("CHROME_PATH") or next(iter(sorted(glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome")))), None)
 res = []
+SORTIE = "/tmp/captures-c1-4"
+os.makedirs(SORTIE, exist_ok=True)
 def ok(nom, cond, detail=""):
     res.append(bool(cond)); print(("✅" if cond else "❌"), nom, ("— " + str(detail)[:500]) if (detail and not cond) else "")
 
 SOUCRICE = (
     'const build = (id, nom) => ({ id, nom, contexte: "neutre", subclass: { classe: "titan", element: "solaire", subclassItemHash: 0, superHash: 0, aspectHashes: [0,0], fragmentHashes: [0,0,0], meleeHash: 0, grenadeHash: 0, classeHash: 0, sautHash: 0 }, artifact: { perkCles: [] }, armes: [], armure: [] });'
     'const manquante = { itemHash: 999999, itemInstanceId: "manquante1", nom: "Relique introuvable", slot: "cinetique", stats: {}, perkHashes: [], isExotic: false };'
+    'const manquanteCasque = { itemHash: 999998, itemInstanceId: "manquante2", nom: "Casque de l\'aube", slot: "casque", stats: {}, perkHashes: [], isExotic: false };'
     'const loadouts = ['
     '  { id: "l1", nom: "Build Raid Solaire", description: "Pour le raid", classeFigee: "titan", elementFige: "solaire", iconeChoisie: "🔥", auteur: "Test#1234", stockeEnJeu: true, enregistreLe: "2026-12-10T10:00:00.000Z", build: build("b1", "Build Raid Solaire") },'
-    '  { id: "l2", nom: "Build PvP", classeFigee: "titan", elementFige: "solaire", enregistreLe: "2026-12-11T10:00:00.000Z", build: { ...build("b2", "Build PvP"), armes: [manquante] } },'
+    '  { id: "l2", nom: "Build PvP", classeFigee: "titan", elementFige: "solaire", enregistreLe: "2026-12-11T10:00:00.000Z", build: { ...build("b2", "Build PvP"), armes: [manquante], armure: [manquanteCasque] } },'
     '];'
     'localStorage.setItem("d2-build-analyzer.loadouts.v1", JSON.stringify(loadouts));'
 )
@@ -56,6 +59,10 @@ try:
         # --- « 🔧 Réparer automatiquement » (pièce introuvable) en compacte ---
         btn_reparer = q.locator('button:has-text("🔧 Réparer automatiquement")')
         ok("carte avec objet introuvable : « 🔧 Réparer automatiquement » en fa-eq--compacte", btn_reparer.count() == 1 and "fa-eq--compacte" in (btn_reparer.first.get_attribute("class") or ""), btn_reparer.first.get_attribute("class") if btn_reparer.count() else "absent")
+        avertissement = q.locator('[data-carte-loadout="l2"] div').filter(has_text="⚠️ 2 objet(s) introuvable(s) sur le compte").first
+        texte_introuvables = avertissement.inner_text()
+        ok("CRITÈRE 14 : la liste visible donne « nom (emplacement) » avec les libellés UI validés et des virgules, sans title", "Relique introuvable (Arme cinétique), Casque de l'aube (Casque)" in texte_introuvables and avertissement.get_attribute("title") is None, texte_introuvables)
+        q.locator('[data-carte-loadout="l2"]').screenshot(path=f"{SORTIE}/capture-c1-4-loadout-introuvable.png")
 
         # --- bas de panneau : « ⬇ Exporter tout » (fa-eq) et <label> « ⬆ Importer » (fa-eq fa-eq--compacte), même top ±2 px ---
         btn_export = q.locator('button:has-text("⬇ Exporter tout")')

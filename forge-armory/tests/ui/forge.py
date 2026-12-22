@@ -95,7 +95,8 @@ with sync_playwright() as p:
     # ---------- 5. fenêtre des colonnes ----------
     pg.locator('[data-arme="5001"]').click(); pg.wait_for_timeout(200)
     dlg = pg.get_by_role("dialog")
-    cols = lambda: pg.evaluate("[...document.querySelectorAll('[data-colonne]')].map(c => ({ n: c.dataset.colonne, m: c.dataset.masquee, e: c.querySelector('strong').textContent, o: [...c.querySelectorAll('span[title]')].map(s => s.textContent.trim()) }))")
+    # ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1, critère 6) : les puces n'ont PLUS de `title` (remplacé par l'infobulle de perk) — on les sélective par `[data-perk]`.
+    cols = lambda: pg.evaluate("[...document.querySelectorAll('[data-colonne]')].map(c => ({ n: c.dataset.colonne, m: c.dataset.masquee, e: c.querySelector('strong').textContent, o: [...c.querySelectorAll('[data-perk]')].map(s => s.textContent.trim()) }))")
     c = cols()
     ok("la fenêtre de l'arme s'ouvre, en consultation seule, avec ses colonnes dans la MÊME logique que la popup Détails : « Colonne 1 » à « Colonne 4 » puis « Mods utilisables » EN BAS", dlg.count() == 1 and [x["e"] for x in c] == ["Colonne 1", "Colonne 2", "Colonne 3", "Colonne 4", "Mods utilisables"] and "consultation seule" in dlg.inner_text(), [x["e"] for x in c])
     ok("chaque colonne montre toutes ses options possibles (canons, chargeurs, traits, mods) ; l'armature est la colonne 1", c[0]["o"] == ["Armature adaptative"] and c[1]["o"] == ["Canon A", "Canon B"] and c[2]["o"] == ["Chargeur A", "Chargeur B"] and c[3]["o"] == ["Trait 1a", "Trait 1b", "Trait 1c"] and c[4]["o"] == ["Crosse de contrepoids", "Poignée de sprint"], c)
@@ -139,21 +140,34 @@ with sync_playwright() as p:
     # ---------- 7 ter. perks AMÉLIORÉS (v0.4.4) : structure réelle relevée dans les diagnostics de l'utilisateur ----------
     pg = ouvrir("?paliers=1")
     pg.get_by_label("Rechercher une arme", exact=True).fill("paliers"); pg.wait_for_timeout(100); pg.locator('[data-arme="5010"]').click(); pg.wait_for_timeout(200)
-    COLS = "[...document.querySelectorAll('[data-colonne]')].map(e => ({ titre: e.querySelector('strong').innerText, masq: e.dataset.masquee, puces: [...e.querySelectorAll('[data-perk]')].map(s => ({ nom: [...s.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), am: s.dataset.ameliore, inc: s.dataset.incertain, fleche: !!s.querySelector('[data-amelioration]'), titre: s.getAttribute('title') })) }))"
+    # ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1, critère 6) : plus de `title` lu sur les puces — le contenu se lit dans l'infobulle de perk (voir les contrôles au survol plus bas).
+    COLS = "[...document.querySelectorAll('[data-colonne]')].map(e => ({ titre: e.querySelector('strong').innerText, masq: e.dataset.masquee, puces: [...e.querySelectorAll('[data-perk]')].map(s => ({ nom: [...s.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), am: s.dataset.ameliore, inc: s.dataset.incertain, fleche: !!s.querySelector('[data-amelioration]') })) }))"
     cols = lambda: pg.evaluate(COLS)
     par = lambda titre: next(c for c in cols() if c["titre"].startswith(titre))["puces"]
     ok("PERKS AMÉLIORÉS : la légende « ▲ = ce perk existe aussi en version améliorée » annonce 6 perks (2 canons, 2 chargeurs, 1 attribut, 1 mod)", "(6)" in pg.locator("[data-legende-amelioration]").inner_text(), pg.locator("[data-legende-amelioration]").all_inner_texts())
     can = par("Colonne 2")
     ok("PERKS AMÉLIORÉS : colonne des canons : 2 puces (Canon X, Canon Y), chacune avec sa version améliorée incluse (▲), et les 2 canons améliorés ne sont PAS listés à part", [x["nom"] for x in can] == ["Canon X", "Canon Y"] and all(x["fleche"] for x in can) and [x["am"] for x in can] == ["6902", "6904"], can)
     chg = par("Colonne 3")
-    ok("PERKS AMÉLIORÉS : colonne des chargeurs : le cas AMBIGU « Chargeur abandonné » (même type pour les deux) est fusionné d'après la position et marqué « probable » (non confirmé) ; le chargeur normal ne l'est pas", [x["nom"] for x in chg] == ["Chargeur X", "Chargeur abandonné"] and chg[0]["inc"] == "" and chg[1]["inc"] == "1" and chg[1]["am"] == "6914" and "probable" in chg[1]["titre"] and "probable" not in chg[0]["titre"], chg)
+    ok("PERKS AMÉLIORÉS : colonne des chargeurs : le cas AMBIGU « Chargeur abandonné » (même type pour les deux) est fusionné d'après la position et marqué « probable » (non confirmé, `data-incertain`) ; le chargeur normal ne l'est pas", [x["nom"] for x in chg] == ["Chargeur X", "Chargeur abandonné"] and chg[0]["inc"] == "" and chg[1]["inc"] == "1" and chg[1]["am"] == "6914", chg)
     att = par("Colonne 4")
     ok("PERKS AMÉLIORÉS : un attribut SANS jumeau (Trait Q) reste une puce ordinaire, sans ▲", [x["nom"] for x in att] == ["Trait P", "Trait Q"] and att[0]["fleche"] and not att[1]["fleche"] and att[1]["am"] == "", att)
     mods = par("Mods utilisables")
     ok("PERKS AMÉLIORÉS : mods : la paire est fusionnée (Crosse de contrepoids ▲) ; un mod amélioré SANS base (« Stabilité améliorée ») reste une puce ordinaire", [x["nom"] for x in mods] == ["Crosse de contrepoids", "Stabilité améliorée"] and mods[0]["fleche"] and not mods[1]["fleche"], mods)
     org = par("Colonne 7")
     ok("GARDE : deux homonymes SANS aucun perk amélioré dans la colonne (Particularité X ×2) ne sont PAS fusionnés : rien ne prouve qu'ils soient jumeaux", [x["nom"] for x in org] == ["Particularité X", "Particularité X"] and not any(x["fleche"] for x in org), org)
-    ok("PERKS AMÉLIORÉS : le survol (title) d'un perk lit les DEUX versions (base, puis « Version améliorée »)", "Un canon X." in can[0]["titre"] and "Version améliorée" in can[0]["titre"] and "version améliorée." in can[0]["titre"], can[0]["titre"])
+    # ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1, critère 6) : le contenu des deux versions se lit dans l'INFOBULLE DE PERK au survol (plus dans un `title`).
+    def survoler(h):
+        pg.mouse.move(5, 5); pg.wait_for_timeout(250)   # laisser la bulle précédente se fermer (150 ms)
+        pg.locator(f'[data-colonne] [data-perk="{h}"]').hover(); pg.wait_for_timeout(450)   # ouverture au survol : 300 ms
+        return pg.locator("[data-infobulle-perk]")
+    bulle = survoler(6901)
+    # ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) : les étiquettes sont en capitales (text-transform) — comparaison insensible à la casse.
+    ok("PERKS AMÉLIORÉS : le survol d'un perk ouvre l'INFOBULLE qui lit les DEUX versions (base, puis « Version améliorée ») et la puce n'a PLUS de `title`", bulle.count() == 1 and "un canon x." in bulle.inner_text().lower() and "version améliorée" in bulle.inner_text().lower() and "un canon x, version améliorée." in bulle.inner_text().lower() and pg.locator('[data-perk="6901"]').get_attribute("title") is None, bulle.inner_text()[:300] if bulle.count() else "pas de bulle")
+    bulle = survoler(6913)
+    ok("PERKS AMÉLIORÉS : l'infobulle du cas AMBIGU « Chargeur abandonné » porte la ligne « probable »", bulle.count() == 1 and "(probable :" in bulle.inner_text(), bulle.inner_text()[:300] if bulle.count() else "pas de bulle")
+    bulle = survoler(6911)
+    ok("PERKS AMÉLIORÉS : l'infobulle du chargeur normal ne porte PAS la ligne « probable »", bulle.count() == 1 and "(probable :" not in bulle.inner_text(), bulle.inner_text()[:300] if bulle.count() else "pas de bulle")
+    pg.mouse.move(5, 5); pg.wait_for_timeout(250)
     ok("la colonne cosmétique (Souvenir du champion ×2) est MASQUÉE par défaut", all(c["masq"] == "" for c in cols()) and not any(c["titre"].startswith("Colonne 6") for c in cols()), [c["titre"] for c in cols()])
     pg.get_by_label("Afficher les perks inutiles", exact=True).check(); pg.wait_for_timeout(150)
     inut = next(c for c in cols() if c["titre"].startswith("Colonne 6"))

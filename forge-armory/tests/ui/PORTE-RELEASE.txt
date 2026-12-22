@@ -8,6 +8,7 @@ badge-verbe-simule
 artefact
 # ⚠️ AJOUT (15/12/2026, lot B, B4.4) : barre « Prêt » (nouveau composant BarrePret + états + détail + annulation). / EN: "Ready" bar.
 barre-pret
+bouton-souhaits
 connexion-boutons
 # ⚠️ AJOUT (15/12/2026, lot B, B5.4) : espace « Compte » (5ᵉ onglet, rubriques, Connexion, Déconnexion). / EN: Account space (5th tab).
 compte
@@ -20,7 +21,10 @@ detail-popup
 dialogue-clavier
 diagnostic-energie
 diagnostic-stats-base
+# ⚠️ AJOUT (21/12/2026, lot C1, C1-6) : équerres = trait — 1 px, teinte /.55, atténuation et angles sans chevauchement mesurés à l'échelle 8. / EN: brackets matching the rule — 1px, /.55 tint, attenuation and clean corners measured at scale 8.
+equerres
 faconnee-listes
+fenetre-au-dessus
 fenetre-details
 forge
 forge-armures
@@ -28,6 +32,12 @@ forge-collection-armures
 forge-inventaire
 icone-faconnee
 identite-visuels
+# ⚠️ AJOUT (19/12/2026, lot C1, C1-1) : infobulle de perk (composant InfobullePerk) dans les fenêtres Détails et Collection — survol/clavier/tactile, Échap, une seule bulle, retrait des title et de la section Clarity. / EN: perk tooltip in Details and Collection windows.
+infobulle-perk
+# ⚠️ AJOUT (19/12/2026, lot C1, C1-2) : infobulle de perk dans Build Analyzer — endroits 3 à 7 (Souhaits, Mon Build icônes/origine/vignette, Mon Inventaire), mentions, retrait des title, résumé de pièce au même texte. / EN: perk tooltip in Build Analyzer — places 3 to 7.
+infobulle-build-analyzer
+# ⚠️ AJOUT (22/12/2026, lot C1, C1-8) : infobulle unique — sur PC, aucun « i » ni enveloppe dans le DOM, compte d'éléments ≤ référence et médiane de cinq montages affichée ; enveloppe, « i » et ouverture conservés sur tactile. / EN: single tooltip — on PC, no "i" or wrapper in the DOM, element count within reference and median of five mounts reported; wrapper, "i" and opening kept on touch.
+infobulle-poids
 inventaire
 lien-score-affichage
 # ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) : onglet Load-outs — boutons charte (compacte) alignés, ◀ ▶ natifs (règle 3). / EN: Load-outs tab — charter buttons, native arrows.

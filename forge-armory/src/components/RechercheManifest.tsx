@@ -5,8 +5,8 @@ import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (16/12/2026, lot 
 import { messageDeCode } from "../lib/codesDefaut";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97). / EN: added.
 // FR : Champ de recherche dans le Manifest - trouve un objet precis par nom,
 // ou tout ce qui contient un mot (nom, description, perks, aspects,
-// fragments, perks d'artefact...). Charge les Manifests a la demande
-// (bouton dedie) plutot qu'au demarrage de l'appli.
+// fragments, perks d'artefact...). Charge les Manifests au démarrage selon
+// l'état des caches, ou à la demande par les boutons de secours.
 //
 // ⚠️ AJOUT (02/08/2026) : recherche BILINGUE (français + anglais) - permet
 // de croiser une source externe en anglais (ex: knowledge-base/) avec le
@@ -17,8 +17,8 @@ import { messageDeCode } from "../lib/codesDefaut";   // ⚠️ AJOUT (16/12/202
 //
 // EN: Manifest search field - finds a specific item by name, or anything
 // containing a word (name, description, perks, aspects, fragments,
-// artifact perks...). Loads the Manifests on demand (dedicated button)
-// rather than on app startup.
+// artifact perks...). Loads the Manifests at startup according to cache
+// state, or on demand through the fallback buttons.
 //
 // ⚠️ ADDED (2026-08-02): BILINGUAL search (French + English) - lets you
 // cross-reference an external English source (e.g. knowledge-base/) with
@@ -32,11 +32,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { obtenirElementFiltre, ELEMENTS_FILTRE, ElementFiltre } from "../lib/manifest/doctrine";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : filtre d'élément
 import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";
 import { Database } from "sql.js";
-import { assurerManifestAJour, etatCachesManifests, simulerManifestPerime, telechargerManifestsEnFichiers, DUREES_DERNIER_CHARGEMENT, enregistrerDureeEtape, maintenantMs, estAnnulation } from "../lib/manifest/download";   // ⚠️ AJOUT (15/12/2026, lot B, B2.4) : estAnnulation pour distinguer une annulation d'une vraie erreur. / EN: abort detection.
+import { assurerManifestAJour, etatCachesManifests, simulerManifestPerime, telechargerManifestsEnFichiers, DUREES_DERNIER_CHARGEMENT, enregistrerDureeEtape, maintenantMs, estAnnulation, type EtatCacheManifest } from "../lib/manifest/download";   // ⚠️ AJOUT (15/12/2026, lot B, B2.4) : estAnnulation pour distinguer une annulation d'une vraie erreur. / EN: abort detection.
 // FR : ⚠️ AJOUT (05/11/2026, spec mobile-phase-0 §2.4) - sur un TÉLÉPHONE, le Manifest est chargé en FRANÇAIS SEUL (l'anglais n'y est jamais téléchargé ni proposé) ; la détection vit dans lib/appareil.ts (testable seule). / EN: on a phone the Manifest loads in French only.
 import { estTelephone, largeurEcran } from "../lib/appareil";
 import type { EtatManifest } from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : état du Manifest remonté vers la page
 import { demarrerManifests, LangueManifest } from "../lib/manifest/demarrage";   // ⚠️ AJOUT (13/10/2026, v0.4.3) : mise à jour automatique d'un Manifest PÉRIMÉ
+import { creerPreparationAnglaisALaDemande, type OptionsPreparationAnglais, type PreparationAnglaisALaDemande } from "../lib/manifest/anglaisALaDemande";   // FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7) - fabrique conservée pour le bouton manuel et la reprise après échec, pas pour le chemin normal de démarrage. / EN: ⚠️ CHANGED - factory kept for the manual button and retry after failure, not for the normal startup path.
 import { rechercherBilingue, indexerManifest, ModeRecherche, ResultatRechercheBilingue, CategorieResultat, diagnostiquerCorrespondances, DiagnosticCorrespondance, TABLES_RECHERCHE_PAR_DEFAUT } from "../lib/manifest/search";
 // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - la catégorie de SOURCE d'un objet (d2-additional-info, MIT) affichée à côté de la chaîne brute, et le filtre `source:`.
 import { sourceObjetParHash, jointureSource } from "../data/sourceObjet";
@@ -95,6 +96,9 @@ interface Props {
 export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA, onEtatChargement, demandeChargement, demandeAnnulation, onEtapesPassees }: Props) {
   const [dbFr, setDbFr] = useState<Database | null>(null);
   const [dbEn, setDbEn] = useState<Database | null>(null);
+  // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7) - la ref permet à une recherche relancée pendant le chargement initial d'utiliser le FR qui vient d'être posé, sans attendre un nouveau rendu. / EN: ⚠️ ADDED - the ref lets a search rerun during initial loading use the just-set FR DB before the next render.
+  const dbFrRef = useRef<Database | null>(null);
+  dbFrRef.current = dbFr;
   const [etapeChargement, setEtapeChargement] = useState<string | null>(null);
 
   // FR : ⚠️ AJOUT (15/12/2026, lot B, B4.2) - étapes déjà passées : quand l'étape change, la précédente (libellé sans la progression « : x / y » / « · x / y Mo ») est archivée ; remise à zéro à chaque nouvelle demande de chargement. / EN: past steps: when the step changes, the previous one (label without progress) is archived; reset on each new load request.
@@ -210,14 +214,110 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
 
   const minuteurDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // FR : ⚠️ CHANGÉ (13/10/2026, v0.4.3) - le chargement prend maintenant la liste des langues à charger (le FRANÇAIS est toujours chargé : c'est la langue de l'appli) et dit s'il a RÉUSSI ; `chargerManifests` (sans paramètre, utilisé par le bouton) garde son rôle : français puis anglais. Raison : la mise à jour automatique d'un Manifest périmé ne doit retélécharger que les langues réellement présentes en cache, jamais une langue que l'utilisateur n'a pas encore téléchargée.
-  // EN: ⚠️ CHANGED - loading takes the list of languages (French is always loaded) and reports success; the parameterless `chargerManifests` keeps its role for the button.
+  // FR : ⚠️ CORRIGÉ (21/12/2026, BUG-blocage-chargement) - une seule fabrique EN par session ; les refs conservent le DERNIER critère pour la relance et évitent les doubles appels pendant la préparation. / EN: ⚠️ FIXED - one EN factory per session; refs keep the LATEST search criteria for the rerun and prevent duplicate calls during preparation.
+  const [anglaisEnPreparation, setAnglaisEnPreparation] = useState(false);
+  // FR : ⚠️ CORRIGÉ (21/12/2026, revue PR #127, BUG-blocage-chargement) - l'état du cache EN pilote le bouton manuel indépendamment de dbEn ; « inconnu » couvre null/undefined et null signifie que la lecture n'a pas encore eu lieu. / EN: ⚠️ FIXED - EN cache state drives the manual button independently of dbEn; "inconnu" covers null/undefined and null means the read has not happened yet.
+  const [etatCacheAnglais, setEtatCacheAnglais] = useState<EtatCacheManifest | "inconnu" | null>(null);
+  const [echecPreparationAnglais, setEchecPreparationAnglais] = useState(false);
+  const anglaisPretRef = useRef(false);
+  const demandeAnglaisRef = useRef(false);
+  // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7) - pendant le chargement direct au démarrage, la première frappe ne doit pas créer une seconde préparation EN. / EN: ⚠️ ADDED - during direct startup loading, the first keystroke must not create a second EN preparation.
+  const chargementLanguesRef = useRef(false);
+  const motCleRef = useRef(motCle);
+  const modeRef = useRef(mode);
+  const categorieRef = useRef(categorie);
+  motCleRef.current = motCle;
+  modeRef.current = mode;
+  categorieRef.current = categorie;
+  const preparationAnglaisRef = useRef<PreparationAnglaisALaDemande | null>(null);
+  if (!preparationAnglaisRef.current) {
+    preparationAnglaisRef.current = creerPreparationAnglaisALaDemande({
+      telephone,
+      lireEtat: async () => (await etatCachesManifests(["en"]))?.en,
+      assurerAJour: async ({ signal, onProgress }) => {
+        setAnglaisEnPreparation(true);
+        try {
+          return await assurerManifestAJour(onProgress, "en", signal);
+        } catch (e) {
+          setAnglaisEnPreparation(false);
+          throw e;
+        }
+      },
+      indexer: async (resultat, { signal, onProgress }) => {
+        try {
+          onProgress?.("Préparation de la recherche (anglais)…");
+          await new Promise((r) => setTimeout(r, 0));
+          const debutIndexationEn = maintenantMs();
+          await indexerManifest(resultat.db, "en", resultat.version, undefined, undefined, signal);
+          signal?.throwIfAborted();
+          enregistrerDureeEtape("indexation (EN)", debutIndexationEn);
+        } finally {
+          setAnglaisEnPreparation(false);
+        }
+      },
+    });
+  }
+
+  // FR : ⚠️ CORRIGÉ (21/12/2026, revue PR #127, BUG-blocage-chargement) - relire EN après FR chargé et après chaque tentative ; le bouton reste masqué pendant la première lecture et quand EN est en cache sans échec. / EN: ⚠️ FIXED - reread EN after FR loads and after every attempt; the button stays hidden during the first read and when EN is cached without failure.
+  async function relireEtatCacheAnglais() {
+    const etats = await etatCachesManifests(["en"]);
+    setEtatCacheAnglais(etats?.en ?? "inconnu");
+  }
+
+  async function appelerPreparationAnglais(options: OptionsPreparationAnglais = {}) {
+    try {
+      return await preparationAnglaisRef.current!(options);
+    } finally {
+      await relireEtatCacheAnglais();
+    }
+  }
+
+  useEffect(() => {
+    if (!dbFr || telephone) {
+      setEtatCacheAnglais(null);
+      return;
+    }
+    void relireEtatCacheAnglais();
+  }, [dbFr, telephone]);
+
+  // FR : ⚠️ CHANGÉ (22/12/2026, lot C1, C1-7, clarification Ory) - le chargement exécute les langues demandées : FR seul ou FR+EN ; toute décision sans FR est refusée défensivement. `chargerManifests` conserve le premier chargement manuel FR+EN sur PC. / EN: ⚠️ CHANGED - loading executes requested languages: FR only or FR+EN; any decision without FR is defensively rejected. `chargerManifests` keeps the manual PC first load FR+EN.
+  // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7) - ouverture/indexation EN directe pour le démarrage et le premier chargement ; la fabrique à la demande reste réservée aux filets manuels. / EN: ⚠️ ADDED - direct EN open/indexing for startup and first load; the on-demand factory remains reserved for manual fallbacks.
+  async function ouvrirEtIndexerAnglais(controleur: AbortController): Promise<Database> {
+    const resultatEn = await assurerManifestAJour((etape) => setEtapeChargement(etape), "en", controleur.signal);
+    controleur.signal.throwIfAborted();
+    setEtapeChargement("Préparation de la recherche (anglais)…");
+    await new Promise((r) => setTimeout(r, 0));
+    const debutIndexationEn = maintenantMs();
+    await indexerManifest(resultatEn.db, "en", resultatEn.version, undefined, undefined, controleur.signal);
+    controleur.signal.throwIfAborted();
+    enregistrerDureeEtape("indexation (EN)", debutIndexationEn);
+    return resultatEn.db;
+  }
+
+  async function finaliserAnglaisDirect(controleur: AbortController): Promise<void> {
+    const baseEn = await ouvrirEtIndexerAnglais(controleur);
+    controleur.signal.throwIfAborted();
+    anglaisPretRef.current = true;
+    setEchecPreparationAnglais(false);
+    setDbEn(baseEn);
+    await relireEtatCacheAnglais().catch(() => {});
+    relancerRechercheAvecAnglais(baseEn);
+  }
+
   async function chargerLangues(langues: LangueManifest[]): Promise<boolean> {
     setErreurChargement(null);
     // ⚠️ AJOUT (15/12/2026, lot B, B2.4) : contrôleur d'annulation, transmis à assurerManifestAJour (fetch). / EN: abort controller, forwarded to assurerManifestAJour (fetch).
     const controleur = new AbortController();
     controleurAnnulation.current = controleur;
+    chargementLanguesRef.current = true;
+    let frCharge = false;
+    let anglaisTente = false;
     try {
+      // FR : ⚠️ CHANGÉ (22/12/2026, lot C1, C1-7, clarification Ory) - `decider` ne produit plus de décision sans FR ; cette garde défensive ne charge rien et renvoie false si un appelant anormal en fournit une. / EN: ⚠️ CHANGED - `decider` no longer produces a decision without FR; this defensive guard loads nothing and returns false if an abnormal caller supplies one.
+      if (!langues.includes("fr")) {
+        setEtapeChargement(null);
+        return false;
+      }
       const resultatFr = await assurerManifestAJour((etape) => setEtapeChargement(etape), "fr", controleur.signal);
       controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : après chaque chargement. / EN: after each load.
       const baseFr = resultatFr.db;
@@ -257,38 +357,38 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       enregistrerDureeEtape("indexation des perks (FR)", debutIndexationPerks);
       controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : SURTOUT avant de poser dbFr / onManifestCharge — une annulation à ce moment finit en « absent », l'étape ne réapparaît pas. / EN: especially before setDbFr / onManifestCharge — a cancel here ends in "absent", the step does not reappear.
       setDbFr(baseFr);
+      dbFrRef.current = baseFr;
       onManifestCharge?.(baseFr);
+      frCharge = true;
 
-      if (langues.includes("en")) {
+      if (langues.includes("en") && !telephone && !anglaisPretRef.current) {
         controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : avant l'anglais. / EN: before English.
-        const resultatEn = await assurerManifestAJour((etape) => setEtapeChargement(etape), "en", controleur.signal);   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4) : signal transmis. / EN: signal forwarded.
-        controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92)
-        const baseEn = resultatEn.db;
-        // ⚠️ CHANGÉ (15/12/2026, lot B, B2.2) : « Préparation de la recherche (anglais)… ». / EN: plain French step.
-        setEtapeChargement("Préparation de la recherche (anglais)…");
-        await new Promise((r) => setTimeout(r, 0));
-        const debutIndexationEn = maintenantMs();
-        await indexerManifest(baseEn, "en", resultatEn.version, undefined, undefined, controleur.signal);   // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4, revue #92) : signal transmis. / EN: signal forwarded.
-        controleur.signal.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92)
-        enregistrerDureeEtape("indexation (EN)", debutIndexationEn);
-        setDbEn(baseEn);
+        anglaisTente = true;
+        // FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7) - après le bloc FR, le chemin FR+EN ouvre directement EN ; la fabrique à la demande n'est pas consommée. / EN: ⚠️ CHANGED - after the FR block, the FR+EN path opens EN directly and does not consume the on-demand factory.
+        await finaliserAnglaisDirect(controleur);
       }
 
       setEtapeChargement(null);
       return true;
     } catch (e) {
       // ⚠️ CHANGÉ (15/12/2026, lot B, B2.4) : une ANNULATION n'est pas une erreur — retour à « absent », erreurChargement = null. / EN: a cancel is not an error — back to "absent", erreurChargement = null.
-      if (estAnnulation(controleur.signal, e)) setErreurChargement(null);
-      else setErreurChargement((e as Error).message);
+      const annulation = estAnnulation(controleur.signal, e);
+      if (anglaisTente && !annulation) setEchecPreparationAnglais(true);
+      if (annulation) setErreurChargement(null);
+      // FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7) - si FR est déjà posé, une panne EN reste silencieuse : ligne FR seule, bouton de reprise, aucun code FA-. / EN: ⚠️ CHANGED - if FR is already set, an EN failure stays silent: French-only line, retry button, no FA code.
+      else if (!frCharge) setErreurChargement((e as Error).message);
       setEtapeChargement(null);
+      if (anglaisTente) await relireEtatCacheAnglais().catch(() => {});
       return false;
     } finally {
+      chargementLanguesRef.current = false;
+      setAnglaisEnPreparation(false);
       if (controleurAnnulation.current === controleur) controleurAnnulation.current = null;
     }
   }
 
   async function chargerManifests() {
-    // FR : ⚠️ CHANGÉ (05/11/2026, spec mobile-phase-0 §2.4) - sur TÉLÉPHONE, le bouton « Charger le Manifest » télécharge le FRANÇAIS SEUL (~100 Mo) ; l'anglais n'y est jamais proposé. Sur PC : inchangé, FR + EN. / EN: on a phone the button loads French only.
+    // FR : ⚠️ CHANGÉ (05/11/2026, spec mobile-phase-0 §2.4) - sur TÉLÉPHONE, le bouton « Charger le Manifest » télécharge le FRANÇAIS SEUL (~100 Mo) ; l'anglais n'y est jamais proposé. Sur PC : FR + EN seulement quand rien n'est encore chargé. / EN: on a phone the button loads French only; on PC, FR+EN only when nothing is loaded yet.
     await chargerLangues(telephone ? ["fr"] : ["fr", "en"]);
     // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - la passe de vérification de péremption couvre AUSSI les tables de sources : `node data/rebuild-source-filters.ts --check` compare le source-filters.json EMBARQUÉ à l'état actuel de d2-additional-info ; s'il est périmé, un AVERTISSEMENT s'affiche (comme l'alerte de péremption du Manifest), jamais un blocage — la régénération se fait côté développement. / EN: the staleness pass also checks the shipped source tables; a warning, never a blocker.
     try {
@@ -301,10 +401,11 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     } catch { /* hors ligne : aucune vérification, aucune erreur */ }
   }
 
-  function executerRecherche(valeur: string, modeActuel: ModeRecherche, categorieActuelle: CategorieResultat | "toutes") {
+  function executerRecherche(valeur: string, modeActuel: ModeRecherche, categorieActuelle: CategorieResultat | "toutes", baseAnglaise: Database | null = dbEn) {
     // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - le filtre source: est EXTRAIT du texte : les autres mots cherchent normalement, le filtre s'applique ensuite côté client (voir resultatsAffiches). « source: » seul ne compte pas dans les 2 caractères minimum. / EN: the source: filter is extracted from the text; the remaining words search normally.
     // FR : ⚠️ CHANGÉ (19/10/2026, second retour de test, demande de l'utilisateur) - le filtre de source vit maintenant dans un MENU DÉROULANT (comme la catégorie, les champions, les éléments) ; la syntaxe « source: » dans le champ de texte est RETIRÉE : plus d'extraction, plus d'alias, plus d'autocomplétion. Le menu filtre les RÉSULTATS de la recherche ; pour lister une source sans mot-clé, le menu suffit (la recherche garde son seuil de 2 caractères : taper un mot OU choisir une source d'abord puis effacer le mot — le filtre reste actif sur les résultats déjà trouvés). / EN: the source filter is now a dropdown menu; the source: text syntax is removed.
-    if (!dbFr || valeur.trim().length < 2) {
+    const baseFr = dbFrRef.current;
+    if (!baseFr || valeur.trim().length < 2) {
       setResultats([]);
       setResultatsMasques([]);
       setRechercheEnCours(false);
@@ -319,7 +420,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     setTimeout(() => {
       try {
         // FR : ⚠️ CHANGÉ (06/10/2026) - `true` : les résultats des catégories masquées par défaut sont renvoyés AUSSI (marqués `masque`) pour être listés à part au lieu de disparaître en silence.
-        const tousResultats = rechercherBilingue(dbFr, dbEn, valeur, modeActuel, undefined, categorieActuelle, true);
+        const tousResultats = rechercherBilingue(baseFr, baseAnglaise, valeur, modeActuel, undefined, categorieActuelle, true);
         const brut = tousResultats.filter((r) => !r.masque);
         const masques = tousResultats.filter((r) => r.masque);
         // FR : ⚠️ AJOUT (03/08/2026) - dédoublonnage supplémentaire : le
@@ -336,7 +437,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
         // the other an inspect/collections-only variant that isn't. We
         // keep whichever has a reverse-index match rather than the first
         // one encountered.
-        const indexInverse = dbFr ? obtenirIndexInversePerksEnCache(dbFr) : new Map();
+        const indexInverse = obtenirIndexInversePerksEnCache(baseFr);
         // FR : détermine quels hash exclure (doublons sans slot, moins bons
         // que leur équivalent avec correspondance dans l'index inversé),
         // puis filtre le tableau ORIGINAL pour garder l'ordre de pertinence.
@@ -369,6 +470,67 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     }, 0);
   }
 
+  // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7) - une seule relance pour le démarrage direct, le filet et le bouton manuel, avec les derniers critères et sans recherche sous deux caractères. / EN: ⚠️ ADDED - one rerun helper for direct startup, fallback and manual button, using the latest criteria and no search below two characters.
+  function relancerRechercheAvecAnglais(baseEn: Database) {
+    if (motCleRef.current.trim().length < 2) return;
+    if (minuteurDebounce.current) clearTimeout(minuteurDebounce.current);
+    executerRecherche(motCleRef.current, modeRef.current, categorieRef.current, baseEn);
+  }
+
+  // FR : ⚠️ CORRIGÉ (21/12/2026, BUG-blocage-chargement) - à la première recherche, préparer EN sans bloquer les résultats FR ; au succès, relancer avec le DERNIER texte/mode/catégorie et la base nouvellement prête. / EN: ⚠️ FIXED - on first search, prepare EN without blocking FR results; on success, rerun with the LATEST text/mode/category and the newly ready DB.
+  async function preparerAnglaisPourRecherche() {
+    if (telephone || anglaisPretRef.current || demandeAnglaisRef.current || chargementLanguesRef.current) return;
+    demandeAnglaisRef.current = true;
+    const controleur = new AbortController();
+    if (!controleurAnnulation.current) controleurAnnulation.current = controleur;
+    try {
+      const baseEn = await appelerPreparationAnglais({ signal: controleur.signal });
+      controleur.signal.throwIfAborted();
+      if (!baseEn) return;
+      anglaisPretRef.current = true;
+      setEchecPreparationAnglais(false);
+      setDbEn(baseEn);
+      relancerRechercheAvecAnglais(baseEn);
+    } catch (e) {
+      if (!estAnnulation(controleur.signal, e)) setEchecPreparationAnglais(true);
+      // FR : ⚠️ CORRIGÉ (21/12/2026, revue PR #127, BUG-blocage-chargement) - échec ou annulation silencieux : la recherche FR et la ligne « anglais non chargées » restent, aucun code FA-, le bouton est visible après un échec et la fabrique permettra un nouvel essai. / EN: ⚠️ FIXED - silent failure or cancellation: FR search and the "English not loaded" line remain, no FA code, the button is shown after failure and the factory allows a retry.
+    } finally {
+      setAnglaisEnPreparation(false);
+      demandeAnglaisRef.current = false;
+      if (controleurAnnulation.current === controleur) controleurAnnulation.current = null;
+    }
+  }
+
+  // FR : ⚠️ CORRIGÉ (21/12/2026, revue PR #127, BUG-blocage-chargement) - quand FR est déjà chargé, le bouton manuel force UNIQUEMENT la préparation EN, puis relance le critère courant ; jamais chargerLangues ni une réouverture FR. / EN: ⚠️ FIXED - when FR is already loaded, the manual button forces ONLY EN preparation, then reruns the current criterion; never chargerLangues or an FR reopening.
+  async function ajouterAnglais() {
+    if (telephone || anglaisPretRef.current || demandeAnglaisRef.current || chargementLanguesRef.current) return;
+    demandeAnglaisRef.current = true;
+    const controleur = new AbortController();
+    controleurAnnulation.current = controleur;
+    setAnglaisEnPreparation(true);
+    setEtapeChargement("Préparation de l'anglais…");
+    try {
+      const baseEn = await appelerPreparationAnglais({
+        forcer: true,
+        signal: controleur.signal,
+        onProgress: (etape) => setEtapeChargement(etape),
+      });
+      controleur.signal.throwIfAborted();
+      if (!baseEn) return;
+      anglaisPretRef.current = true;
+      setEchecPreparationAnglais(false);
+      setDbEn(baseEn);
+      relancerRechercheAvecAnglais(baseEn);
+    } catch (e) {
+      if (!estAnnulation(controleur.signal, e)) setEchecPreparationAnglais(true);
+    } finally {
+      setEtapeChargement(null);
+      setAnglaisEnPreparation(false);
+      demandeAnglaisRef.current = false;
+      if (controleurAnnulation.current === controleur) controleurAnnulation.current = null;
+    }
+  }
+
   function surChangementTexte(valeur: string) {
     setMotCle(valeur);
     if (minuteurDebounce.current) clearTimeout(minuteurDebounce.current);
@@ -388,6 +550,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       return;
     }
 
+    void preparerAnglaisPourRecherche();
     minuteurDebounce.current = setTimeout(() => executerRecherche(valeur, mode, categorie), DELAI_DEBOUNCE_MS);
   }
 
@@ -420,22 +583,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     };
   }, []);
 
-  // FR : ⚠️ CHANGÉ (13/10/2026, v0.4.3), demande de l'utilisateur : « si le Manifest est périmé, et UNIQUEMENT dans ce cas, téléchargement du nouveau ». La décision est dans `lib/manifest/demarrage.ts` (testée) : une langue EN CACHE mais d'une autre version est retéléchargée automatiquement ; une langue ABSENTE n'est jamais
-  // téléchargée seule (le tout premier téléchargement, ~200 Mo, reste un clic) ; hors ligne ou état inconnu : rien. Cette règle remplace celle de la 0.2.2 (« jamais sans un clic »), dont le reste est conservé :
-  // FR ET EN à jour : chargement automatique depuis le cache.
-  // FR : ⚠️ AJOUT (26/09/2026, v0.2.2) - chargement AUTOMATIQUE au démarrage,
-  // à une condition stricte : les Manifests FR ET EN sont déjà en cache et à
-  // jour (règle d'origine, complétée ci-dessus pour le cas périmé).
-  // Pourquoi exiger les DEUX langues : `chargerManifests` enchaîne FR puis
-  // EN ; si seul le FR était en cache, le lancer automatiquement
-  // déclencherait le téléchargement de l'anglais sans demander.
-  // Le verrou (useRef) évite un double lancement : en développement, le
-  // mode strict de React exécute volontairement ce bloc deux fois.
-  // EN: ⚠️ ADDED - AUTOMATIC load at startup, only if BOTH FR and EN caches
-  // exist and are current; otherwise nothing happens and the manual button
-  // stays. The big download is NEVER started without a click. Both languages
-  // are required because chargerManifests chains FR then EN. The ref guard
-  // prevents a double run (React strict mode runs effects twice in dev).
+  // FR : ⚠️ CHANGÉ (22/12/2026, lot C1, C1-7, clarification Ory) - `demarrerManifests` suit la décision FR/EN de `decider` : FR+EN en cache sur PC, FR depuis le cache puis EN si FR est à jour et EN absent, FR seul sur téléphone ; le verrou conserve la protection contre le double lancement en mode strict React. / EN: ⚠️ CHANGED - `demarrerManifests` follows `decider`: cached FR+EN on PC, cached FR then EN when FR is current and EN absent, FR only on phones; the ref still prevents double startup in React strict mode.
   const verificationDemarrageFaite = useRef(false);
   useEffect(() => {
     if (verificationDemarrageFaite.current) return;
@@ -561,11 +709,21 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
 
       {dbFr && (
         <>
+          {/* FR : ⚠️ CORRIGÉ (21/12/2026, BUG-blocage-chargement) - texte de préparation pendant l'ouverture/indexation EN, puis ligne bilingue ; absent, inconnu ou échec → ligne FR seule. / EN: ⚠️ FIXED - preparation text during EN open/indexing, then bilingual line; absent, unknown or failure → French-only line. */}
           <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
             {dbEn
               ? "Recherche bilingue active — tapez en français ou en anglais, l'affichage reste en français."
-              : "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant."}
+              : anglaisEnPreparation
+                ? "Préparation de l'anglais… la recherche en anglais s'ajoutera dans quelques secondes."
+                : "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant."}
           </p>
+          {!telephone && !dbEn && (etatCacheAnglais === "absent" || etatCacheAnglais === "inconnu" || echecPreparationAnglais) && (
+            // FR : ⚠️ CORRIGÉ (21/12/2026, revue PR #127, BUG-blocage-chargement, décision Ory) - bouton EN seul visible seulement si EN absent/inconnu ou après échec ; masqué si EN est en cache, car la première recherche le prépare. / EN: ⚠️ FIXED (Ory decision) - EN-only button shown only when EN is absent/unknown or after failure; hidden when EN is cached because the first search prepares it.
+            <BoutonEquerre onClick={ajouterAnglais} disabled={!!etapeChargement || anglaisEnPreparation} style={{ margin: "0 0 0.5rem" }}>
+              {etapeChargement && <span className="indicateur-chargement" />}
+              {etapeChargement ?? "Ajouter l'anglais à la recherche (environ 100 Mo)"}
+            </BoutonEquerre>
+          )}
           <div style={{ display: "flex", gap: "0.75rem", margin: "0.5rem 0", flexWrap: "wrap" }}>
             <input
               type="text"

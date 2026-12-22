@@ -213,6 +213,26 @@ export function normaliserRecherche(texte: string): string {
   );
 }
 
+// FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7) - index limité aux textes : parcours récursif des valeurs, sans clés, nombres, booléens, chemins Bungie ni URL ; flavorText reste inclus. / EN: ⚠️ ADDED - text-only index: recursive values, excluding keys, numbers, booleans, Bungie paths and URLs; flavorText remains included.
+export function texteRecherchableDefinition(def: unknown): string {
+  const textes: string[] = [];
+  function parcourir(valeur: unknown): void {
+    if (typeof valeur === "string") {
+      if (valeur.trim().length > 0 && !valeur.startsWith("/common") && !valeur.startsWith("http")) textes.push(valeur);
+      return;
+    }
+    if (Array.isArray(valeur)) {
+      for (const enfant of valeur) parcourir(enfant);
+      return;
+    }
+    if (valeur !== null && typeof valeur === "object") {
+      for (const enfant of Object.values(valeur)) parcourir(enfant);
+    }
+  }
+  parcourir(def);
+  return normaliserRecherche(textes.join("\n"));
+}
+
 export function normaliser(texte: string): string {
   return texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
@@ -252,17 +272,8 @@ export function positionsMotCleStrict(texteNormalise: string, motCleNormalise: s
 export type ModeRecherche = "nom" | "plein_texte";
 
 /**
- * FR : ⚠️ Une recherche "plein texte" doit par nature parcourir tout le
- * texte de la table au moins une fois (impossible de savoir à l'avance où
- * se trouve un mot). Pour rester rapide malgré tout, on ne parse le JSON
- * (JSON.parse) QUE pour les lignes déjà identifiées comme correspondantes
- * par un simple test de sous-chaîne sur le texte brut — le filtrage
- * grossier est donc bien moins coûteux qu'un parsing systématique.
- * EN: ⚠️ A "full text" search inherently has to scan all the table's text
- * at least once (no way to know in advance where a word sits). To stay
- * fast anyway, we only JSON.parse the rows already identified as matches by
- * a plain substring test on the raw text — so the coarse filtering is far
- * cheaper than parsing every row systematically.
+ * FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7) - une recherche "plein texte" parcourt l'index `texteNormalise`. Le JSON est parsé pour extraire les textes lors de la construction initiale, puis seulement pour les lignes identifiées comme correspondantes par le pré-filtre.
+ * EN: ⚠️ CHANGED - a "full text" search scans the `texteNormalise` index. JSON is parsed to extract texts during the initial build, then only for rows identified as matches by the pre-filter.
  */
 // FR : ⚠️ OPTIMISATION (02/08/2026) : la recherche restait lente malgré le
 // filtre grossier, car ce filtre lui-même (normaliser() = décomposition
@@ -283,11 +294,11 @@ export interface LigneIndexee {
    * Les index persistés ne stockent plus une seconde copie de toutes les
    * définitions du Manifest. */
   json?: string;
-  jsonNormalise: string;
+  texteNormalise: string;
 }
 
-// FR : ⚠️ CHANGÉ (06/10/2026) : "v3" (était "v2") - le texte normalisé de l'index vient maintenant de `normaliserRecherche` : l'ancien index persisté est ignoré et reconstruit une fois au prochain chargement du Manifest.
-const VERSION_INDEX_RECHERCHE = "v3";
+// FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7) - « v4 » : l'index ne contient plus que les textes des définitions ; les anciens index sont ignorés puis supprimés après une écriture v4 réussie. / EN: ⚠️ CHANGED - "v4": the index now contains definition texts only; old indexes are ignored and removed after a successful v4 write.
+const VERSION_INDEX_RECHERCHE = "v4";
 const CACHE_INDEX = new WeakMap<Database, Map<string, LigneIndexee[]>>();
 
 /** FR : préremplit le cache en mémoire d'une table avec un index déjà calculé (ex: relu depuis IndexedDB) - évite de le reconstruire. / EN: pre-fills a table's in-memory cache with an already-computed index (e.g. re-read from IndexedDB) - avoids rebuilding it. */
@@ -322,7 +333,7 @@ export function obtenirIndexTable(db: Database, table: string): LigneIndexee[] {
     while (stmt.step()) {
       const row = stmt.getAsObject();
       const json = row.json as string;
-      index.push({ id: Number(row.id), json, jsonNormalise: normaliserRecherche(json) });
+      index.push({ id: Number(row.id), json, texteNormalise: texteRecherchableDefinition(JSON.parse(json)) });
     }
     stmt.free();
     parTable.set(table, index);
@@ -332,7 +343,7 @@ export function obtenirIndexTable(db: Database, table: string): LigneIndexee[] {
 
 /**
  * FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B2.5) - variante ASYNCHRONE d'`obtenirIndexTable` :
- * MÊME résultat (mêmes id, mêmes jsonNormalise, même ordre) et MÊME cache `CACHE_INDEX`,
+ * MÊME résultat (mêmes id, mêmes texteNormalise, même ordre) et MÊME cache `CACHE_INDEX`,
  * mais rend la main (`await new Promise((r) => setTimeout(r, 0))`) toutes les `tailleTranche`
  * lignes, pour ne pas figer la page pendant la préparation de la recherche.
  * `obtenirIndexTable` reste inchangée pour ses autres appelants (synchrone).
@@ -353,7 +364,7 @@ export async function obtenirIndexTableParTranches(db: Database, table: string, 
   while (stmt.step()) {
     const row = stmt.getAsObject();
     const json = row.json as string;
-    index.push({ id: Number(row.id), json, jsonNormalise: normaliserRecherche(json) });
+    index.push({ id: Number(row.id), json, texteNormalise: texteRecherchableDefinition(JSON.parse(json)) });
     depuisRendu++;
     if (depuisRendu >= tailleTranche) {
       depuisRendu = 0;
@@ -415,11 +426,15 @@ export async function indexerManifest(
   tables: string[] = TABLES_RECHERCHE_PAR_DEFAUT,
   // FR : ⚠️ AJOUT (14/11/2026, retour de test mobile) - progression par table : sur un téléphone, l'indexation prend des minutes ; le message doit AVANCER au lieu de figer l'onglet. / EN: per-table progress callback.
   onProgress?: (info: { table: string; fait: number; total: number }) => void,
-  signal?: AbortSignal   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : testé ENTRE LES TABLES (et avant toute lecture) — une annulation arrête l'indexation, rien n'est posé comme prêt. / EN: checked between tables (and before any read) — a cancel stops indexing.
+  signal?: AbortSignal,   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : testé ENTRE LES TABLES (et avant toute lecture) — une annulation arrête l'indexation, rien n'est posé comme prêt. / EN: checked between tables (and before any read) — a cancel stops indexing.
+  // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7) - injection facultative pour tester la persistance sans IndexedDB réelle. / EN: ⚠️ ADDED - optional injection for testing persistence without real IndexedDB.
+  dependances?: { ouvrirDB?: typeof ouvrirDB }
 ): Promise<void> {
   signal?.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92)
-  const idbDb = await ouvrirDB();
+  const idbDb = await (dependances?.ouvrirDB ?? ouvrirDB)();
   let fait = 0;
+  let indexV4Disponible = false;
+  let ecritureV4Echouee = false;
   for (const table of tables) {
     signal?.throwIfAborted();   // ⚠️ AJOUT (15/12/2026, lot B, B2.4, revue #92) : entre deux tables. / EN: between two tables.
     if (onProgress) onProgress({ table, fait, total: tables.length });
@@ -434,8 +449,9 @@ export async function indexerManifest(
         definirIndexTableEnCache(
           db,
           table,
-          (lignesBrutes as LigneIndexee[]).map(({ id, jsonNormalise }) => ({ id, jsonNormalise }))
+          (lignesBrutes as LigneIndexee[]).map(({ id, texteNormalise }) => ({ id, texteNormalise }))
         );
+        indexV4Disponible = true;
         continue;
       }
     } catch {
@@ -447,11 +463,31 @@ export async function indexerManifest(
     // JSON faisait doublon avec SQLite et gonflait fortement IndexedDB.
     // EN: persist only id + normalized text. Keeping the full JSON duplicated
     // SQLite data and made the IndexedDB cache unnecessarily large.
-    const compact = lignes.map(({ id, jsonNormalise }) => ({ id, jsonNormalise }));
-    idbDb.put("searchIndex", compact, cle).catch(() => {});
+    const compact = lignes.map(({ id, texteNormalise }) => ({ id, texteNormalise }));
+    try {
+      await idbDb.put("searchIndex", compact, cle);
+      indexV4Disponible = true;
+    } catch {
+      // FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7) - une écriture échouée ne bloque pas la recherche en mémoire et interdit le nettoyage des anciens index. / EN: ⚠️ CHANGED - a failed write does not block the in-memory search and forbids cleaning old indexes.
+      ecritureV4Echouee = true;
+    }
     fait++;
     // FR : ⚠️ (14/11/2026) rend la main ENTRE les tables : le message de progression se rafraîchit, l'onglet reste réactif. / EN: yields between tables so the progress message can update.
     if (fait < tables.length) await new Promise((r) => setTimeout(r, 0));
+  }
+  signal?.throwIfAborted();
+  if (indexV4Disponible && !ecritureV4Echouee) {
+    // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7) - après les écritures v4 réussies, supprimer seulement les anciennes clés search_ de CE magasin ; perkSource_ et les autres magasins sont intouchés. / EN: ⚠️ ADDED - after successful v4 writes, remove only old search_ keys from THIS store; perkSource_ and other stores are untouched.
+    try {
+      const cles = await idbDb.getAllKeys("searchIndex");
+      await Promise.all(
+        cles
+          .filter((cle) => typeof cle === "string" && cle.startsWith("search_") && !cle.startsWith("search_v4_"))
+          .map((cle) => idbDb.delete("searchIndex", cle))
+      );
+    } catch {
+      // FR : le nettoyage est best-effort ; un échec ne doit pas rendre l'index v4 inutilisable. / EN: cleanup is best-effort; a failure must not make the v4 index unusable.
+    }
   }
 }
 
@@ -562,7 +598,7 @@ export function rechercherDansManifest(
     const index = obtenirIndexTable(db, table);
     for (const ligne of index) {
       // Filtre grossier et rapide, sur du texte déjà normalisé (pas de re-calcul).
-      if (!tout && !ligne.jsonNormalise.includes(motNormalise)) continue;
+      if (!tout && !ligne.texteNormalise.includes(motNormalise)) continue;
 
       const def = ligne.json
         ? JSON.parse(ligne.json)
@@ -840,7 +876,7 @@ export function diagnostiquerCorrespondances(
     for (const table of tables) {
       const index = obtenirIndexTable(db, table);
       for (const ligne of index) {
-        if (!ligne.jsonNormalise.includes(motNormalise)) continue;
+        if (!ligne.texteNormalise.includes(motNormalise)) continue;
         if (diagnostics.length >= 60) return diagnostics; // FR : garde-fou global
 
         const def = ligne.json

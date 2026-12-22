@@ -3,16 +3,19 @@ import { createRoot } from "react-dom/client";
 import ResumeBuild from "../../src/components/ResumeBuild";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1) : confirmation maison dans la page de test. / EN: in-app confirmation in the test page.   // ⚠️ TODO §30 : ResumeBuild consomme `useBlocRepliable` — sans provider au-dessus, la page de test plante au rendu.
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { appliquerSimulationPiece, appliquerSimulations } from "../../src/lib/forge/appliquerSimulation";
 import { useSimulations } from "../../src/lib/forge/storeSimulations";
 import { demoBuild } from "../../src/data/demoBuild";
 import { creerCasqueChatoyant } from "../logique/fixtures/casqueChatoyant";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeRevisionAPaliers, ajouterArmeFaconnee, ajouterSaisons } from "../logique/fixtures/fauxManifest";
-import type { GearPiece } from "../../src/types/build";
+import type { BuildDraft, GearPiece } from "../../src/types/build";
+import { PAS_AJUSTEMENT_STAT } from "../../src/lib/scoring/stats";
 
 // FR : ⚠️ AJOUT (14/10/2026, v0.4.10) - `?faconnees` : « Fusil d'essai » (w2) devient une arme FAÇONNÉE (perk équipé « Arme façonnée », 4029346515) ; `?faconnees=2` : le « Fusil à paliers » (w1), celui aux perks SIMULÉS, l'est aussi (l'icône est lue sur ses perks RÉELS). / EN: ⚠️ ADDED - crafted weapons in Mon Build.
 const faconnees = new URLSearchParams(location.search).get("faconnees");
+const modeFinitions = new URLSearchParams(location.search).has("finitions");
+const modeNegatif = new URLSearchParams(location.search).has("negatif");
 const defs = manifestArmesDeTest();
 ajouterArmeRevisionAPaliers(defs);
 ajouterArmeFaconnee(defs);   // ⚠️ v0.4.11 : l'arme façonnée d'essai 5020 (utilisée avec `?pool`)
@@ -39,10 +42,31 @@ function Hote() {
       onOuvrirForge={(p) => (window as unknown as { __forge: GearPiece[] }).__forge.push(p)} onLireLore={/lore/.test(location.search) ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined} onOuvrirOptimiseur={() => ((window as unknown as { __optimiseur?: number }).__optimiseur = ((window as unknown as { __optimiseur?: number }).__optimiseur ?? 0) + 1)} />
   );   // ⚠️ AJOUT (12/12/2026, A0bis) : onOuvrirOptimiseur câblé sur window.__optimiseur (optimiseur-ecran.py)
 }
+function HoteFinitions({ negatif = false }: { negatif?: boolean }) {
+  const [buildFinitions, setBuildFinitions] = useState<BuildDraft>(() => ({
+    ...structuredClone(demoBuild),
+    armes: [],
+    armure: [{ ...casque, stats: { sante: negatif ? -10 : 30 }, ...(negatif ? {} : { simulationRejetee: true, energieDepassee: 3 }) } as GearPiece],
+    ajustementsStats: negatif ? undefined : { sante: 10 },
+  }));
+  return (
+    <ResumeBuild build={buildFinitions} membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} personnages={[{ characterId: "p1", classe: "Titan", lumiere: 2000 }]} db={db}
+      onChangerAjustement={(cle, delta) => setBuildFinitions((b) => {
+        const ajustements = { ...b.ajustementsStats };
+        const nouveau = Math.round(delta / PAS_AJUSTEMENT_STAT) * PAS_AJUSTEMENT_STAT;
+        if (nouveau === 0) delete ajustements[cle];
+        else ajustements[cle] = nouveau;
+        return { ...b, ajustementsStats: Object.keys(ajustements).length === 0 ? undefined : ajustements };
+      })} />
+  );
+}
+
 createRoot(document.getElementById("racine")!).render(
   <ConfirmationProvider><BlocsRepliablesProvider><div className="app-shell">
     {casqueChat ? <Hote /> : null}
-    {casqueChat ? null : <ResumeBuild build={build} membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} personnages={[{ characterId: "p1", classe: "Titan", lumiere: 2000 }]} db={db}
+    {modeFinitions ? <HoteFinitions /> : null}
+    {modeNegatif ? <HoteFinitions negatif /> : null}
+    {casqueChat || modeFinitions || modeNegatif ? null : <ResumeBuild build={build} membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} personnages={[{ characterId: "p1", classe: "Titan", lumiere: 2000 }]} db={db}
       onOuvrirForge={(p) => (window as unknown as { __forge: GearPiece[] }).__forge.push(p)} onLireLore={/lore/.test(location.search) ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined} />}
   </div></BlocsRepliablesProvider></ConfirmationProvider>
 );

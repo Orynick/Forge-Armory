@@ -2,6 +2,7 @@
 // EN: the Forge's "Souhaits" (wishlist) view: slot-ordered weapon wish list with per-perk and complete-instance badges (§3.6), 2/3 columns (preview decision), localStorage + JSON export/import.
 import { useEffect, useMemo, useState } from "react";
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
+import { useConfirmation } from "./charte/Confirmation";   // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - confirmation maison avant de retirer un souhait. / EN: in-app confirmation before removing a wish.
 import { Database } from "sql.js";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { DestinyMembership } from "../lib/bungie/api";
@@ -20,6 +21,7 @@ import { ordonnerColonnesPourAffichage } from "../lib/manifest/colonnesArme";   
 import { apparierPerksAmeliores, typeEstAmeliore, type OptionJumelee } from "../lib/manifest/perksAmeliores";
 import { type ColonneAffichee } from "./ColonnesPerks";   // FR : CHANGÉ (02/12/2026, 3e retour : « présentation CALQUÉE sur Inventaire / Mon Build ») - le composant PARTAGÉ dessine les perks (mêmes puces icône+nom que partout).   // FR : CHANGÉ (02/12/2026, 2e retour d’aperçu : « uniquement les perks visées, en icônes ») - seul le TYPE reste utilisé.
 import IconesArme from "./IconesArme";
+import InfobullePerk from "./InfobullePerk";   // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-2) - l'infobulle de perk remplace le `title` des icônes de perks visées (spec §2.2 endroit 3). / EN: the perk tooltip replaces the wished-perk icons' `title` (spec §2.2 place 3).
 import VignetteArme from "./VignetteArme";   // FR : AJOUT (02/12/2026, 3e retour) - vignette de l'arme, MÊME composant que la vue Inventaire.   // FR : AJOUT (02/12/2026, retour d’utilisateur) - icônes d’élément, type d’arme, munitions, anti-champion sur les cartes.   // FR : AJOUT (02/12/2026, retour d’aperçu) - les perks des souhaits s’affichent comme dans Mon build / Inventaire (ICÔNES, jamais de numéro de hash).
 import { urlIcone } from "../lib/manifest/search";   // FR : AJOUT (02/12/2026, lot 4) - URL de l’icône du modèle (https://www.bungie.net/...).   // FR : AJOUT (02/12/2026, lot 3 partie 2) - options de perks PAR COLONNE du modele (meme source que la fenetre Details).
 import { GearPiece } from "../types/build";
@@ -54,6 +56,7 @@ function nomPerk(db: Database | null, hash: number): string {
 }
 
 export default function Souhaits({ membership, db }: Props) {
+  const confirmer = useConfirmation();   // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - demande de confirmation avant suppression. / EN: confirmation request before deletion.
   const [souhaits, setSouhaits] = useState<Souhait[]>(() => listerSouhaits());
   const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, l'inventaire vient du partage (lecture unique). / EN: when not null, the inventory comes from the share (single read).
   const [objetsLocaux, setObjets] = useState<GearPiece[] | null>(null);
@@ -261,7 +264,7 @@ export default function Souhaits({ membership, db }: Props) {
 
       {souhaits.length === 0 && (
         <p style={{ fontSize: "0.85rem", color: "var(--fa-texte-2)" }}>
-          Aucun souhait pour l'instant. Ouvrez la fiche Détails d'un modèle d'arme dans la Collection et utilisez « ★ Ajouter aux Souhaits ».
+          Aucun souhait pour l'instant. Ouvrez la fiche Détails d'un modèle d'arme dans la Collection et utilisez « Ajouter aux Souhaits ».
         </p>
       )}
 
@@ -284,9 +287,6 @@ export default function Souhaits({ membership, db }: Props) {
                       <strong style={{ display: "block", fontSize: "0.85rem", color: "var(--fa-texte)" }}>{souhait.nomArme}</strong>
                       <IconesArme db={db} itemHash={souhait.hashArme} type={infosArmeParHash[souhait.hashArme]?.type} slot={souhait.categorie} texteAccessible={[infosArmeParHash[souhait.hashArme]?.type, LIBELLES_CATEGORIE[souhait.categorie]].filter(Boolean).join(", ")} />
                     </span>
-                    <button type="button" data-retirer-souhait={souhait.id} title="Retirer des Souhaits" onClick={() => { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }} style={{ background: "none", border: "none", color: "#9a968a", cursor: "pointer", fontSize: "0.8rem", alignSelf: "flex-start" , minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center"}}>
-                      ✕
-                    </button>
                   </div>
 
                   {/* FR : perks visées uniquement, dessinées par le composant partagé (ColonnesPerks) — même présentation que la fenêtre Détails/Collection ; badge §3.6 : la possession reste donnée par la ligne ci-dessous. / EN: only the wished perks, drawn by the shared component. */}
@@ -302,12 +302,15 @@ export default function Souhaits({ membership, db }: Props) {
                         const description = ameliore?.description ?? opt?.description;
                         const trouvee = rapprochement.perksTrouvées[c] === true;
                         if (!item && colonnesParSouhait[souhait.id] !== undefined) return null;   // FR : CORRIGÉ (02/12, 5e retour) - une perk visée sans colonne utile (prise cosmétique/données anciennes) n'est PAS affichée : elle ne résout ni icône ni nom, et le repli « perk hash » disparaît avec elle.
+                        // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - l'icône de la perk VISÉE ouvre l'infobulle de perk (spec §2.2 endroit 3) : contenu standard du perk visé TEL QUEL (hash visé pour Clarity, nom, description — pas de rubrique « Version améliorée » : le hash visé peut être lui-même une version améliorée, voir Analyze C1-2 constat 3), mention « ✔ obtenue sur un de vos exemplaires » quand l'icône est marquée obtenue. Plus de `title` (critère 6) ; le nom masqué (lecteurs d'écran) et le badge ✔ visible sont conservés ; le clic ne change pas (critère 7). / EN: ⚠️ CHANGED - the wished perk's icon opens the perk tooltip (spec §2.2 place 3): standard content of the wished perk AS-IS (wished hash for Clarity, name, description — no "Enhanced version" section), "✔ obtenue…" mention when marked obtained. No more `title`; hidden name and visible ✔ badge kept; click unchanged.
                         return (
-                          <span key={colonne} data-perk-visee={hash} title={`${nom}${description ? `\n${description}` : ""}${trouvee ? "\n\n✔ obtenue sur un de vos exemplaires" : ""}`} style={{ position: "relative", display: "inline-flex" }}>
-                            {icone ? <img src={icone} alt="" width={18} height={18} draggable={false} style={{ borderRadius: 3 }} /> : <span style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>{nom}</span>}
-                            <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{nom}</span>
-                            {trouvee && <span aria-hidden="true" style={{ position: "absolute", top: -5, right: -5, fontSize: "0.75rem", color: "#8ff3ff" }}>✔</span>}
-                          </span>
+                          <InfobullePerk key={colonne} perk={{ hash: Number(hash), nom, description, mention: trouvee ? "✔ obtenue sur un de vos exemplaires" : undefined }}>
+                            <span data-perk-visee={hash} style={{ position: "relative", display: "inline-flex" }}>
+                              {icone ? <img src={icone} alt="" width={18} height={18} draggable={false} style={{ borderRadius: 3 }} /> : <span style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>{nom}</span>}
+                              <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{nom}</span>
+                              {trouvee && <span aria-hidden="true" style={{ position: "absolute", top: -5, right: -5, fontSize: "0.75rem", color: "#8ff3ff" }}>✔</span>}
+                            </span>
+                          </InfobullePerk>
                         );
                       })}
                     </div>
@@ -329,9 +332,23 @@ export default function Souhaits({ membership, db }: Props) {
                   </p>
 
                   <div style={{ marginTop: '0.4rem' }}>
-                    <BoutonEquerre taille="compacte" data-editer-souhait={souhait.id} onClick={() => setEditionOuverte(editionOuverte === souhait.id ? null : souhait.id)} aria-expanded={editionOuverte === souhait.id}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue 3) : cible 24 px. */}
-                      {editionOuverte === souhait.id ? '▾ Masquer les perks visées' : '▸ Régler les perks visées'}
-                    </BoutonEquerre>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
+                      <BoutonEquerre taille="compacte" data-editer-souhait={souhait.id} onClick={() => setEditionOuverte(editionOuverte === souhait.id ? null : souhait.id)} aria-expanded={editionOuverte === souhait.id}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue 3) : cible 24 px. */}
+                        {editionOuverte === souhait.id ? '▾ Masquer les perks visées' : '▸ Régler les perks visées'}
+                      </BoutonEquerre>
+                      {/* FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - « Retirer » compact à droite de l'éditeur, avec confirmation maison et nom accessible ; aucun title. / EN: compact “Remove” button to the right of the editor, with in-app confirmation and accessible name; no title. */}
+                      <BoutonEquerre taille="compacte" data-retirer-souhait={souhait.id} aria-label={`Retirer ${souhait.nomArme} des Souhaits`} style={{ marginLeft: "auto" }} onClick={async () => {
+                        const confirme = await confirmer({
+                          titre: `Retirer « ${souhait.nomArme} » des Souhaits`,
+                          message: <p>Retirer « {souhait.nomArme} » de votre liste de Souhaits ? Ses perks visées seront perdues.</p>,
+                          libelleConfirmer: "Retirer",
+                          variante: "standard",
+                        });
+                        if (confirme) { supprimerSouhait(souhait.id); setSouhaits(listerSouhaits()); }
+                      }}>
+                        Retirer
+                      </BoutonEquerre>
+                    </div>
                     {editionOuverte === souhait.id && (db ? (
                       <div data-editeur-perks='' style={{ display: 'grid', gap: '0.35rem', marginTop: '0.4rem' }}>
                         {obtenirOptionsToutesColonnes(db, souhait.hashArme, [], { toutesSources: true }).map((colonne) => (

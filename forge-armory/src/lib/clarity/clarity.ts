@@ -6,7 +6,6 @@ import {
   URL_DESCRIPTIONS_CLARITY,
   URL_VERSIONS_CLARITY,
   resoudreBaseClarity,
-  texteClarityPourInfobulle,
   type CacheClarity,
   type DescriptionClarity,
 } from "./baseClarity";
@@ -39,10 +38,7 @@ export function versionClarityChargee(): number | null {
   return version;
 }
 
-/** FR : texte brut de la description d'une perk pour une infobulle (`title` des puces de perks) ; null si inconnue. / EN: plain text of a perk's description for a tooltip; null if unknown. */
-export function texteClarityPourHash(hash: number): string | null {
-  return texteClarityPourInfobulle(obtenirDescriptionClarity(hash));
-}
+// FR : ⚠️ RETIRÉ (19/12/2026, lot C1, C1-1, relecture PR #121, Article VIII) - `texteClarityPourHash` (texte brut d'une description pour le `title` des puces) n'a plus aucun appel depuis le retrait de la prop `texteClarity` de `ColonnesPerks` : les puces ont l'infobulle de perk (`InfobullePerk`), qui lit la base via `obtenirDescriptionClarity`. / EN: ⚠️ REMOVED - `texteClarityPourHash` had no caller left since the `texteClarity` prop removal: chips have the perk tooltip (`InfobullePerk`), which reads the base via `obtenirDescriptionClarity`.
 
 async function lireCacheIdb(): Promise<CacheClarity | null> {
   try {

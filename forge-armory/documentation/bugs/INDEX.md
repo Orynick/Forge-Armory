@@ -6,6 +6,8 @@ Une ligne par fiche de bug, tenue à jour à chaque changement de statut. Modèl
 
 | Fiche | Symptôme (court) | Date | Version | Statut | Cause (fichier) | Correctif (commit / PR) | DEVLOG |
 |---|---|---|---|---|---|---|---|
+| [`BUG-PREMIER-CLIC-DOCTRINE-2026-12-20.md`](BUG-PREMIER-CLIC-DOCTRINE-2026-12-20.md) | premier clic perdu sur une option Doctrine quand le bloc n'est pas actif | 20/12/2026 | 0.10.0 au moins, site et `.exe` | corrigé | `BlocGroupe` déclaré dans le rendu de `GrilleDoctrine.tsx` → remontage des cartes pendant l'activation ; devenu `rendreBlocGroupe` | `da8f82a` / PR #126, branche `draft-ergo-c1-4-finitions` | DEVLOG 20/12/2026 — C1-4 |
+| [`BUG-BLOCAGE-CHARGEMENT-2026-12-19.md`](BUG-BLOCAGE-CHARGEMENT-2026-12-19.md) | page figée au chargement (≈ 12,8 s cumulés sur les 20 premières s, connecté) | 18/12/2026 | 0.9.0 et 0.10.0 | corrigé et vérifié pour C1 (0.11.0) ; fond reporté au chantier performance | index de recherche persisté depuis le JSON complet (`src/lib/manifest/search.ts`) et infobulles montées sur chaque perk ; C1-5, puis index v4 réduits aux textes et bilingue au démarrage (C1-7), puis infobulle unique (C1-8) | C1-5 : PR #127 ; C1-7 : PR #129 (fusion `8842359`) ; C1-8 : PR #130 (fusion `1c7b696`) | DEVLOG 21/12/2026 — C1-5 et C1-7 ; 22/12/2026 — C1-8 ; LIVRAISON 0.11.0 |
 
 ## Règles
 
