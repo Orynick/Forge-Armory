@@ -48,6 +48,8 @@
 > Décision d'Ory du 19/12/2026 (relecture de la PR #121) : la bulle reste « attrapable » à la souris — on peut passer la souris dessus sans qu'elle disparaisse et y cliquer les liens Clarity (accessibilité d'abord). Contrepartie acceptée : ouverte, elle peut recouvrir les perks situés dessous ; pour les atteindre, on sort la souris de la bulle (elle se ferme 150 ms après), par exemple par le côté.
 > Choix de Claude : « seulement ce qui change » est calculé phrase par phrase (comparaison exacte des phrases, sans interprétation) — c'est le seul calcul fiable sans inventer de texte.
 
+> **Décision d'Ory du 22/12/2026 (C1-8, performance)** : l'infobulle de perk est **une bulle unique pour toute l'appli**. Les perks ne portent que des attributs et des gestionnaires légers, sans mécanique propre ; le bouton « i » n'existe dans la page que sur écran tactile. Raison : mesure du 22/12 (fiche §1.8), 4 872 infobulles montées dans la page, dont 4 821 dans Mon Inventaire, et un premier affichage de 3 à 5 s au lieu de 2 s. Pour l'utilisateur, aucun changement : règles, contenu, position et apparence identiques.
+
 ### 2.2 Où l'infobulle remplace l'infobulle du navigateur (groupe 1 de l'inventaire, 12 endroits)
 
 | # | Endroit | Élément déclencheur | Mention / particularités |
@@ -246,6 +248,8 @@ Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 
 **Index réduit et chargement (C1-7)**
 23. Pour les 30 recherches de référence de la fiche (§1.5), le pré-filtre réduit retient exactement les mêmes lignes que l'ancien, sauf « perk » et « icon » (lignes retirées seulement, aucune ajoutée). *(comparaison fournie par Claude + tests de logique sur fausse base)*
 24. Sur PC, les décisions du §2.9 bis sont appliquées : avec le français et l'anglais à jour, l'anglais est prêt au démarrage (« Recherche bilingue active… » sans recherche préalable) ; si le français est à jour et l'anglais absent, le français est ouvert depuis le cache puis l'anglais est téléchargé automatiquement, sans annonce de mise à jour ; si le français est périmé et l'anglais absent, seul le français est chargé et le bouton reste disponible. Mesure refaite par Claude : blocage cumulé des 20 premières secondes et plus long blocage, avant et après, consignés dans la fiche. *(test UI + test de logique + mesure)*
+25. Sur PC, aucun bouton « i » ni enveloppe d'infobulle dans la page ; sur écran tactile, un « i » par perk. Les comportements du §2.1 sont inchangés (tests `infobulle-*` verts sans perte de portée) ; captures PC avant/après identiques. *(test UI)*
+26. Mesure refaite par Claude après fusion : nombre d'éléments de la page et durée du rendu au démarrage, comparés au public 0.10.0 dans la même séance, consignés dans la fiche. *(mesure)*
 
 ## 6. Vérifications requises (remplies à chaque sous-lot et à la livraison)
 

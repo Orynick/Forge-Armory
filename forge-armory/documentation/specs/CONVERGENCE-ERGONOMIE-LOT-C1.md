@@ -8,6 +8,24 @@
 
 ---
 
+## Tour n° 1 de C1-8 — 2026-12-22 — PR #130, commit relu `b33050b` — Converge par Claude, codeur Vibe.
+
+**Verdict : à corriger.** Infobulle unique validée (sans crochet, montage unique, règles §2.1 conservées, rouge puis vert : 12 703 → 8 503 éléments, 2 100 → 0 « i » sur PC, médiane 189,4 → 135,3 ms ; captures 14/14 identiques ; CI verte 91/91, 1838/1838 ; porte 49/49, 1263/1263). Écarts : `matchMedia` recréé à chaque rendu de chaque perk ; 28 captures PNG versées dans la branche de code au lieu d'une branche de captures.
+
+**Réponse de Vibe (22/12/2026) — correctifs de relecture.**
+- `requeteTactile` est créée paresseusement une seule fois dans `InfobulleGlobale`, puis seule sa propriété `.matches` est lue. Nouveau contrôle rouge sur `b33050b` : **10/11**, **2 100 appels** au montage (`/tmp/c1-8-relecture-rouge-matchmedia.log`) ; vert après correctif : **11/11**, **1 appel** (`/tmp/c1-8-relecture-vert-matchmedia.log`). `npx tsc -b` **0 erreur**, logique **91/91 suites, 1838/1838 contrôles**, build **OK**, `infobulle-perk` **109/109**, Build Analyzer **38/38**.
+- Les 28 PNG sont poussés sur **`vibe/c1-8-captures`**, commit **`83bd8f05d1639ed4202f96d2709b8ced67099abd`**, puis retirés de l'arbre de la branche de code par `git rm -r`, **sans réécriture d'historique ni force-push**. Analyze, fiche et PR pointent vers les permaliens `avant`/`après` ; `tests/ui/infobulle-captures.py` reste dans la branche de code.
+- Le bloc `@media (hover: hover)` reçoit seulement le commentaire FR/EN demandé sur l'ancien repère `relative` et l'ancien calcul de largeur de l'enveloppe `inline-flex`.
+- **CI GitHub verte sur le head de correction `68c7af0`**, deux contrôles sur push et `pull_request` (runs `51004283705` / `51004295063`, journaux lus) : logique **91/91 suites, 1838/1838 contrôles**, `infobulle-poids` **11/11**, `infobulle-perk` **109/109**, Build Analyzer **38/38**, porte **49/49 séries, 1264/1264 contrôles**, parcours **5/5 séries, 43/43 contrôles**. Tout head documentaire ultérieur est revérifié séparément dans la PR #130. **Aucun nouveau verdict « convergé » n'est revendiqué. Ne pas fusionner.**
+
+---
+
+## Tour n° 2 de C1-7 — 2026-12-22 — PR #129, commits relus `53bc1fb` et `25be466` — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.** FR à jour + EN absent : FR depuis le cache puis EN téléchargé, sans annonce ; chemin « EN seul » supprimé ; panne EN silencieuse avec bouton de reprise (C5) ; rouge 23/26 et 30/34 sur `f262892`, puis vert 26/26 et 34/34 ; CI verte (91/91, 1837/1837 ; porte 48/48, 1250/1250 ; parcours 5/5, 43/43) ; diff limité à 8 fichiers. Mesure de Claude après fusion (fiche §1.7) : indexation FR 0,3 s et EN 0,2 à 0,6 s (au lieu de 2 à 3 s et 7 s), recherche bilingue prête 8 s plus tôt.
+
+---
+
 ## Tour n° 1 de C1-7 — 2026-12-22 — PR #129, commit relu `f262892` — Converge par Claude, codeur Vibe.
 
 **Verdict : à corriger.** Partie A (index réduit, `search_v4`, nettoyage) et cas nominaux de la partie B validés ; CI verte (91/91, 1837/1837 ; porte 48/48, 1249/1249). Écart : FR à jour + EN absent chargeait EN seul sans ouvrir FR (appli démarrée sans Manifest). Clarification d'Ory du 22/12 : FR depuis le cache puis EN téléchargé automatiquement.

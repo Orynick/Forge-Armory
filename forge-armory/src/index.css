@@ -400,6 +400,19 @@ summary > span {
   position: relative;
   display: inline-flex;
 }
+/* FR : C1-8 — l’ancienne enveloppe inline-flex servait de repère relative et ramenait la largeur des puces à leur contenu. Sur PC, le déclencheur cloné conserve ce repère et border-box ; pour data-emplacement/data-perk-grille, width:auto et content-box restituent l’ancien calcul flex.
+   EN: C1-8 — the former inline-flex wrapper provided the relative positioning reference and shrank chips to their content width. On PC, the cloned trigger preserves that reference and border-box; for data-emplacement/data-perk-grille, width:auto and content-box restore the former flex calculation. */
+@media (hover: hover) {
+  [data-infobulle-declencheur] {
+    position: relative;
+    box-sizing: border-box;
+  }
+  [data-emplacement][data-infobulle-declencheur],
+  [data-perk-grille][data-infobulle-declencheur] {
+    width: auto !important;
+    box-sizing: content-box;
+  }
+}
 /* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-encart.fa-infobulle {
   --fa-bras: 18px;

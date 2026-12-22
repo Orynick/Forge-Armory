@@ -6,6 +6,7 @@ import { useSimulations } from "../../src/lib/forge/storeSimulations";
 import { appliquerSimulations, nbArmesSimulees } from "../../src/lib/forge/appliquerSimulation";
 import { demoBuild } from "../../src/data/demoBuild";
 import PageForge from "../../src/components/PageForge";
+import InfobulleGlobale from "../../src/components/InfobulleGlobale";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeRevisionAPaliers, ajouterArmeFaconnee, ajouterCatalogueArmures, ajouterSaisons, T_OBJET, T_PLUGSET } from "../logique/fixtures/fauxManifest";
 
 const params = new URLSearchParams(location.search);
@@ -112,5 +113,5 @@ function Hote() {
     </div>
   );
 }
-createRoot(document.getElementById("racine")!).render(<Hote />);
+createRoot(document.getElementById("racine")!).render(<><Hote /><InfobulleGlobale /></>);
 (window as unknown as { __pret: boolean }).__pret = true;

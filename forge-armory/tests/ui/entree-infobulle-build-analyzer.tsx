@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import ResumeBuild from "../../src/components/ResumeBuild";
 import SelecteurInventaire, { texteSurvol } from "../../src/components/SelecteurInventaire";
 import Souhaits from "../../src/components/Souhaits";
+import InfobulleGlobale from "../../src/components/InfobulleGlobale";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";
 import { demoBuild } from "../../src/data/demoBuild";
@@ -53,6 +54,7 @@ createRoot(document.getElementById("racine")!).render(
         <Souhaits membership={membership} db={db as never} />
       </section>
     </div>
+    <InfobulleGlobale />
   </BlocsRepliablesProvider></ConfirmationProvider>
 );
 (window as unknown as { __pret: boolean }).__pret = true;

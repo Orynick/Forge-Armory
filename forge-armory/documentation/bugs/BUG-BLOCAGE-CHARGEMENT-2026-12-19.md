@@ -84,7 +84,40 @@ Les mesures suivantes sont fournies par Claude sur le Manifest réel `245114.26.
 
 Comparaison réelle fournie par Claude sur **30 recherches** : **28/30 identiques au nombre près** ; `perk` passe de **38 887 à 1 255** lignes et `icon` de **50 265 à 21 EN / 36 FR**, ce qui est du bruit retiré (clés et chemins), **aucune ligne gagnée**. Les recherches de référence sont : `dévoration`, `fusil automatique`, `solaire`, `rapidité de tir`, `surcharge d'arme`, `orbe de puissance`, `grenade`, `chasseur`, `exotique`, `cryo-électrique`, `incandescence`, `la gouvernante`, `rétroneuf`, `catalyseur`, `raid`, `one-two`, `cœur`, `l'aube` ; en anglais `devour`, `auto rifle`, `incandescent`, `weapon surge`, `orb of power`, `rampage`, `kill clip`, `hunter`, `exotic`. Cette comparaison n'a pas été refaite par Vibe sur les données réelles.
 
+### 1.7 Mesure après C1-7 (22/12/2026, Claude, Chrome d'Ory)
+
+Après la fusion de C1-7, l'indexation passe à **0,3 s en français** et **0,2 à 0,6 s en anglais**, au lieu de **2 à 3 s** et **7 s** précédemment. La recherche bilingue est prête **8 s plus tôt**. Ces mesures sont fournies par Claude sur le Chrome d'Ory, pas refaites localement par Vibe.
+
+### 1.8 Régression de performance des infobulles (22/12/2026, Claude, Chrome d'Ory, lecture seule)
+
+| Page chargée | Public 0.10.0 | Préversion 0.11.0 |
+|---|---|---|
+| Éléments dans la page | 29 955 | **41 236 (+38 %)** |
+| `[data-infobulle-declencheur]` | 0 | **4 872**, dont **4 821 dans `#bloc-corps-inventaire`** |
+| `[data-infobulle-i]` (bouton tactile) | 0 | **4 872, tous en `display: none`** sur PC |
+| Rendu React au démarrage, après l'inventaire | 2,0 à 2,2 s | **2,9 à 5,2 s** |
+| « Actualiser » l'inventaire (mise à jour sans montage) | 1,2 à 2,3 s | 1,1 à 2,7 s |
+
+Cause probable : chaque perk monte une `InfobullePerk` complète, même fermée, avec une enveloppe, un bouton « i » caché sur PC et environ 20 crochets React. Le lien de cause devra être prouvé par le test rouge puis par la mesure après correctif C1-8 sur le même code de test.
+
 ## 2. Corriger
+
+### 2 ter Correctif C1-8 — infobulle unique (22/12/2026)
+
+**Cause prouvée sur le faux inventaire de test (§1.8)** : chaque déclencheur montait une `InfobullePerk` complète avec ses crochets React, une enveloppe et un bouton « i » même sur PC. Sur la base `8842359`, sans correctif, les nouveaux contrôles sont rouges : logique **14/15** (`/tmp/c1-8-rouge-8842359-logique.log`) et UI **7/10** (`/tmp/c1-8-rouge-8842359-poids.log`). La page de poids compte **12 703 éléments**, dont **2 100 enveloppes** et **2 100 boutons « i »** ; cinq montages donnent **158,50, 142,70, 321,60, 207,90, 189,40 ms**, médiane **189,40 ms**.
+
+**Correctif limité à la cause** : un gestionnaire au niveau du module conserve l'unique état actif, les minuteurs, le mode et le déclencheur ; `InfobulleGlobale`, monté une fois dans `App`, rend le portail et ne monte `ContenuPerk` que pendant l'ouverture. `InfobullePerk` est une fonction sans crochet qui clone l'enfant et compose les anciens gestionnaires. Sur PC, l'enfant est rendu seul ; sur tactile, l'enveloppe et le « i » sont conservés, avec un seul attribut `data-infobulle-declencheur` par déclencheur. Échap, toucher ailleurs, position et `aria-describedby` sont conservés ; les écouteurs et le `MutationObserver` ne sont actifs que pendant l'ouverture. Les **13 appelants de production sont inchangés**. Les règles `@media (hover: hover)` de `index.css` reproducent le calcul flex des grilles après suppression de l'enveloppe.
+
+- [x] Vert local sur le même faux inventaire : logique **15/15**, poids UI **10/10**, **8 503 éléments**, **0 enveloppe** et **0 « i »** sur PC ; tactile **2 100 déclencheurs/enveloppes/« i »** et ouverture verte. Médiane finale de cinq montages **135,30 ms** (`/tmp/c1-8-final-infobulle-poids.log`), soit **−4 200 éléments (−33,1 %)** et **−54,10 ms (−28,6 %)** par rapport au rouge. Mesures locales sans seuil bloquant, non substituables à Chrome d'Ory.
+- [x] Comportement et non-régression ciblée : `infobulle-perk.py` **109/109** (Doctrine, Artefact et « fenêtre fermée → bulle libérée » inclus), `infobulle-build-analyzer.py` **38/38**, `forge.py` **63/63**.
+- [x] Captures PC des sept endroits fermés/ouverts : **14/14 pixel-identiques**, confirmées sur deux passes à viewport 1 400 × 1 600 et `deviceScaleFactor=2` (`/tmp/c1-8-captures-scale2.log`, `/tmp/c1-8-captures-scale2-confirmation.log`). Les essais à échelle 1 présentaient des résidus de rasterisation de ±1 par canal sur des bords fractionnaires, y compris entre témoins identiques ; ils ne sont pas revendiqués comme validés. Images archivées sur **`vibe/c1-8-captures`**, commit **`83bd8f05d1639ed4202f96d2709b8ced67099abd`**, sous `forge-armory/documentation/specs/apercus/c1-8/` : [avant](https://github.com/Orynick/Forge-Armory/tree/83bd8f05d1639ed4202f96d2709b8ced67099abd/forge-armory/documentation/specs/apercus/c1-8/avant) et [après](https://github.com/Orynick/Forge-Armory/tree/83bd8f05d1639ed4202f96d2709b8ced67099abd/forge-armory/documentation/specs/apercus/c1-8/apres) ; retirées de l'arbre de la branche de code par `git rm -r`, sans réécriture d'historique.
+- [x] Vérifications locales : `npx tsc -b` **0 erreur**, `npm run test:logique` **91/91 suites, 1838/1838 contrôles**, `npm run build` **OK** ; porte UI en mode CI **49/49 séries, 1263/1263 contrôles** (quatre lots dans le sandbox), parcours **5/5 séries, 43/43 contrôles**. Journaux `/tmp/c1-8-porte-final-lot-*.log` et `/tmp/c1-8-parcours-final.log`.
+- [x] Batterie CI verte sur le head de code `7c1e429`, sur push et `pull_request` (runs `50955031827` / `50955074044`, journaux lus) : logique **91/91 suites, 1838/1838 contrôles** ; `infobulle-perk` **109/109**, `infobulle-poids` **10/10**, Build Analyzer **38/38**, porte **49/49 séries, 1263/1263 contrôles**, parcours **5/5 séries, 43/43 contrôles**. Tout head documentaire ultérieur est revérifié séparément dans la PR.
+- [x] PR draft **#130** vers `draft-ergonomie` sur `draft-ergo-c1-8-infobulle-unique`.
+- [x] Correctif du tour Converge n° 1 sur `b33050b` : `requeteTactile` est créée une seule fois, au premier appel, puis `.matches` est lu. Nouveau contrôle rouge **10/11** avec **2 100 appels** (`/tmp/c1-8-relecture-rouge-matchmedia.log`), puis vert **11/11** avec **1 appel** (`/tmp/c1-8-relecture-vert-matchmedia.log`) ; `npx tsc -b` **0 erreur**, logique **91/91 suites, 1838/1838 contrôles**, build **OK**, `infobulle-perk` **109/109**, Build Analyzer **38/38**.
+- [x] CI GitHub verte sur le head de correction `68c7af0`, sur push et `pull_request` (runs `51004283705` / `51004295063`, journaux lus) : logique **91/91 suites, 1838/1838 contrôles**, `infobulle-poids` **11/11**, `infobulle-perk` **109/109**, Build Analyzer **38/38**, porte **49/49 séries, 1264/1264 contrôles**, parcours **5/5 séries, 43/43 contrôles**. Tout head documentaire ultérieur est revérifié séparément dans la PR #130.
+- [ ] Seconde relecture Converge de Claude après ces deux correctifs. **Ne pas fusionner.**
+- [ ] Mesure après correction dans les mêmes conditions par Claude sur le Chrome d'Ory après fusion, et retour A-TESTER d'Ory : ouvertes ; statut **corrigé**, pas **vérifié**.
 
 ### Preuves rouges C1-5 (21/12/2026, base `5b54515`, sans correctif)
 
@@ -127,6 +160,7 @@ Ces trois rouges ont été rejoués avec les versions finales des tests sur un w
 
 ## 3. Tester
 
+- [x] Tests C1-8 locaux : logique ciblée **15/15**, poids **10/10**, infobulles **109/109**, Build Analyzer **38/38**, captures **14/14**, logique complète **91/91 suites, 1838/1838 contrôles**, `npx tsc -b` **0 erreur**, build **OK**, porte **49/49 séries, 1263/1263 contrôles**, parcours **5/5 séries, 43/43 contrôles**. CI GitHub verte sur le head de code `7c1e429` avec les mêmes compteurs ; tout head documentaire ultérieur est constaté séparément dans la PR #130.
 - [x] Test du §2 vert : `demarrage-manifest.test.ts` **27/27**, `anglais-a-la-demande.test.ts` **11/11**, `manifest-demarrage.py` **28/28** sur les fausses bases. Revue du bouton manuel : **26/28 rouge avant ajout**, puis **28/28 vert**.
 - [x] Test de la relecture PR #127 : `manifest-demarrage.py` **33/33** après le correctif `97eb8e8` ; `npx tsc -b` **0 erreur**, logique **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**.
 - [x] Tests C1-7 locaux : `index-recherche.test.ts` **24/24**, `demarrage-manifest.test.ts` **26/26**, `manifest-demarrage.py` **33/33** ; logique complète **91/91 suites, 1837/1837 contrôles**, `npx tsc -b` **0 erreur**, `npm run build` **OK**, porte UI en mode CI local **48/48 séries, 1249/1249 contrôles**. La CI GitHub C1-7 reste à constater séparément.
@@ -137,6 +171,6 @@ Ces trois rouges ont été rejoués avec les versions finales des tests sur un w
 
 ## 4. Traçabilité
 
-- Commit / PR : `280b07c`, `97eb8e8` / PR #127, branche `draft-ergo-c1-5-chargement` ; C1-7 : branche `draft-ergo-c1-7-index`, commit et PR draft à renseigner après livraison.
-- Entrée DEVLOG : 21/12/2026 — CHANTIER C1-5 et 21/12/2026 — RELECTURE PR #127 : C1-5 (bouton manuel « Ajouter l'anglais ») ; 21/12/2026 — CHANTIER C1-7 (index réduit + bilingue au démarrage).
+- Commit / PR : `280b07c`, `97eb8e8` / PR #127, branche `draft-ergo-c1-5-chargement` ; C1-7 : branche `draft-ergo-c1-7-index`, commit et PR draft à renseigner après livraison ; C1-8 : branche `draft-ergo-c1-8-infobulle-unique`, cadrage/preuves `6535278` et `954d775`, correctif `7c1e429` / PR draft **#130**.
+- Entrée DEVLOG : 21/12/2026 — CHANTIER C1-5 et 21/12/2026 — RELECTURE PR #127 : C1-5 (bouton manuel « Ajouter l'anglais ») ; 21/12/2026 — CHANTIER C1-7 (index réduit + bilingue au démarrage) ; 22/12/2026 — CHANTIER C1-8 (infobulle unique).
 - Leçon proposée pour l'annexe de la Constitution : mesurer le temps de chargement (blocages) à chaque version qui touche aux données du jeu.

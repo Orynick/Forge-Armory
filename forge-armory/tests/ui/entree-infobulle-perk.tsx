@@ -5,6 +5,7 @@
 import { createRoot } from "react-dom/client";
 import "../../src/styles/charte.css";   // la charte (équerres `fa-encart` de la bulle, var(--fa-texte-2)) — build.mjs l'embarque dans le HTML
 import PageForge from "../../src/components/PageForge";
+import InfobulleGlobale from "../../src/components/InfobulleGlobale";
 import { demarrerClarity } from "../../src/lib/clarity/clarity";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeRevisionAPaliers, T_OBJET, T_PLUGSET } from "../logique/fixtures/fauxManifest";
 
@@ -68,6 +69,7 @@ const membership = { membershipId: "1", membershipType: 3, displayName: "Test#12
 createRoot(document.getElementById("racine")!).render(
   <div className="app-shell">
     <PageForge db={db} membership={membership} />
+    <InfobulleGlobale />
   </div>
 );
 (window as unknown as { __pret: boolean }).__pret = true;

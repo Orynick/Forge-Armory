@@ -1,5 +1,6 @@
 // FR : ⚠️ AJOUT (19/12/2026, ergonomie lot C1, sous-lot C1-1) - tests de la fonction pure `ceQuiChangeAmelioree` (`src/lib/manifest/perksAmeliores.ts`) : les phrases de la description AMÉLIORÉE absentes de la description de base, affichées dans la rubrique « Version améliorée » de l'infobulle de perk (spec C1 §2.1 point 3, critère 11). Découpe sur « . », « ! », « ? », « ; » SUIVIS d'un espace ou d'une fin de ligne ; comparaison après `trim` ; ordre conservé.
 // EN: ⚠️ ADDED (2026-12-19, ergonomics lot C1, sub-lot C1-1) - tests of the pure function `ceQuiChangeAmelioree`: sentences of the ENHANCED description absent from the base description, shown in the "Enhanced version" section of the perk tooltip (spec C1 §2.1 point 3, criterion 11).
+import { readFileSync } from "node:fs";
 import { ceQuiChangeAmelioree } from "../../src/lib/manifest/perksAmeliores";
 
 const res: boolean[] = [];
@@ -28,6 +29,10 @@ ok("« ! » et « ? » suivies d'un espace découpent", JSON.stringify(ceQuiChan
 ok("« ; » suivi d'un espace découpe", JSON.stringify(ceQuiChangeAmelioree("Base.", "Base. Puissance ; contrôle.")) === JSON.stringify(["Puissance ;", "contrôle."]));
 ok("une ponctuation SANS espace derrière ne découpe PAS (« d2clarity.com » reste une seule phrase)", JSON.stringify(ceQuiChangeAmelioree("Voir d2clarity.com.", "Voir d2clarity.com. Nouvelle phrase.")) === JSON.stringify(["Nouvelle phrase."]));
 ok("un point en fin de texte découpe (fin de ligne)", JSON.stringify(ceQuiChangeAmelioree("Fin.", "Fin. Suite")) === JSON.stringify(["Suite"]));
+
+const sourceInfobulle = readFileSync("src/components/InfobullePerk.tsx", "utf-8");
+const corpsInfobullePerk = sourceInfobulle.split("export default function InfobullePerk")[1] ?? "";
+ok("C1-8 : le corps d'InfobullePerk ne contient aucun crochet React", !/\buse[A-Z][A-Za-z0-9]*\s*\(/.test(corpsInfobullePerk));
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
