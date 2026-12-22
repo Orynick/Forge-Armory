@@ -400,6 +400,17 @@ summary > span {
   position: relative;
   display: inline-flex;
 }
+@media (hover: hover) {
+  [data-infobulle-declencheur] {
+    position: relative;
+    box-sizing: border-box;
+  }
+  [data-emplacement][data-infobulle-declencheur],
+  [data-perk-grille][data-infobulle-declencheur] {
+    width: auto !important;
+    box-sizing: content-box;
+  }
+}
 /* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-encart.fa-infobulle {
   --fa-bras: 18px;

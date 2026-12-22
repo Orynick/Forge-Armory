@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import "../../src/styles/charte.css";   // la charte (cartes à équerres fa-encart fa-carte) — build.mjs l'embarque dans le HTML
 import GrilleDoctrine from "../../src/components/GrilleDoctrine";
+import InfobulleGlobale from "../../src/components/InfobulleGlobale";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";
 import { creerFausseDb, manifestArmesDeTest, T_OBJET } from "../logique/fixtures/fauxManifest";
@@ -57,5 +58,5 @@ function Hote() {
     </div>
   );
 }
-createRoot(document.getElementById("racine")!).render(<ConfirmationProvider><BlocsRepliablesProvider><Hote /></BlocsRepliablesProvider></ConfirmationProvider>);
+createRoot(document.getElementById("racine")!).render(<ConfirmationProvider><BlocsRepliablesProvider><Hote /><InfobulleGlobale /></BlocsRepliablesProvider></ConfirmationProvider>);
 (window as unknown as { __pret: boolean }).__pret = true;

@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import SimulationModsArmure from "../../src/components/SimulationModsArmure";
+import InfobulleGlobale from "../../src/components/InfobulleGlobale";
 import { colonnesArmure, statsSimulees } from "../../src/lib/forge/armure";
 import { appliquerChangements } from "../../src/lib/forge/energieMods";
 import { SIMULATIONS_VIDES, nbColonnesSimulees, reinitialiserArme, type Simulations } from "../../src/lib/forge/simulation";
@@ -39,5 +40,5 @@ function Hote() {
     </div>
   );
 }
-createRoot(document.getElementById("racine")!).render(<Hote />);
+createRoot(document.getElementById("racine")!).render(<><Hote /><InfobulleGlobale /></>);
 w.__pret = true;

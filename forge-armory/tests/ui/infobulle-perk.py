@@ -170,6 +170,18 @@ with sync_playwright() as p:
     ok("CRITÈRE 3 : un second Échap ferme la fenêtre Détails (comme aujourd'hui)", pg.locator("[data-fenetre-details]").count() == 0)
     pg.close()
 
+    pg = nouvelle_page(ctx)
+    ouvrir_details(pg)
+    pg.locator("[data-fenetre-details] [data-perk='6901']").hover()
+    pg.wait_for_timeout(500)
+    ok("C1-8 (précondition) : la bulle est ouverte avant la fermeture de la fenêtre", pg.locator("[data-infobulle-perk]").count() == 1)
+    pg.locator("[data-fenetre-details]").get_by_role("button", name="Fermer", exact=True).evaluate("e => e.click()")
+    pg.wait_for_timeout(500)
+    ok("C1-8 : fenêtre fermée pendant l'ouverture → bulle libérée et déclencheur déconnecté", pg.locator("[data-fenetre-details]").count() == 0 and pg.locator("[data-infobulle-perk]").count() == 0)
+    pg.wait_for_timeout(400)
+    ok("C1-8 : minuteurs annulés après la disparition du déclencheur, aucune réouverture tardive", pg.locator("[data-infobulle-perk]").count() == 0)
+    pg.close()
+
     # ---------- C. TACTILE (critère 5) ----------
     ctx_touch = b.new_context(has_touch=True, viewport={"width": 1280, "height": 1400})
     pg = nouvelle_page(ctx_touch)
@@ -195,7 +207,7 @@ with sync_playwright() as p:
 
     pg = nouvelle_page(ctx)
     ouvrir_details(pg)
-    ok("CRITÈRE 5 (souris) : à la souris, AUCUN « i » visible (le survol suffit — décision d'Ory du 19/12/2026)", pg.locator("[data-infobulle-i]:visible").count() == 0 and pg.locator("[data-infobulle-i]").count() > 0)
+    ok("CRITÈRE 5 (souris, C1-8) : à la souris, AUCUN « i » dans le DOM (le survol suffit)", pg.locator("[data-infobulle-i]").count() == 0)
     pg.close()
 
     # ---------- D. fenêtre de la COLLECTION (critères 6 et 8) ----------

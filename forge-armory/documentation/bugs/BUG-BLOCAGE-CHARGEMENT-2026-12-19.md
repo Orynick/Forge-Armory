@@ -102,6 +102,20 @@ Cause probable : chaque perk monte une `InfobullePerk` complète, même fermée,
 
 ## 2. Corriger
 
+### 2 ter Correctif C1-8 — infobulle unique (22/12/2026)
+
+**Cause prouvée sur le faux inventaire de test (§1.8)** : chaque déclencheur montait une `InfobullePerk` complète avec ses crochets React, une enveloppe et un bouton « i » même sur PC. Sur la base `8842359`, sans correctif, les nouveaux contrôles sont rouges : logique **14/15** (`/tmp/c1-8-rouge-8842359-logique.log`) et UI **7/10** (`/tmp/c1-8-rouge-8842359-poids.log`). La page de poids compte **12 703 éléments**, dont **2 100 enveloppes** et **2 100 boutons « i »** ; cinq montages donnent **158,50, 142,70, 321,60, 207,90, 189,40 ms**, médiane **189,40 ms**.
+
+**Correctif limité à la cause** : un gestionnaire au niveau du module conserve l'unique état actif, les minuteurs, le mode et le déclencheur ; `InfobulleGlobale`, monté une fois dans `App`, rend le portail et ne monte `ContenuPerk` que pendant l'ouverture. `InfobullePerk` est une fonction sans crochet qui clone l'enfant et compose les anciens gestionnaires. Sur PC, l'enfant est rendu seul ; sur tactile, l'enveloppe et le « i » sont conservés, avec un seul attribut `data-infobulle-declencheur` par déclencheur. Échap, toucher ailleurs, position et `aria-describedby` sont conservés ; les écouteurs et le `MutationObserver` ne sont actifs que pendant l'ouverture. Les **13 appelants de production sont inchangés**. Les règles `@media (hover: hover)` de `index.css` reproducent le calcul flex des grilles après suppression de l'enveloppe.
+
+- [x] Vert local sur le même faux inventaire : logique **15/15**, poids UI **10/10**, **8 503 éléments**, **0 enveloppe** et **0 « i »** sur PC ; tactile **2 100 déclencheurs/enveloppes/« i »** et ouverture verte. Médiane finale de cinq montages **135,30 ms** (`/tmp/c1-8-final-infobulle-poids.log`), soit **−4 200 éléments (−33,1 %)** et **−54,10 ms (−28,6 %)** par rapport au rouge. Mesures locales sans seuil bloquant, non substituables à Chrome d'Ory.
+- [x] Comportement et non-régression ciblée : `infobulle-perk.py` **109/109** (Doctrine, Artefact et « fenêtre fermée → bulle libérée » inclus), `infobulle-build-analyzer.py` **38/38**, `forge.py` **63/63**.
+- [x] Captures PC des sept endroits fermés/ouverts : **14/14 pixel-identiques**, confirmées sur deux passes à viewport 1 400 × 1 600 et `deviceScaleFactor=2` (`/tmp/c1-8-captures-scale2.log`, `/tmp/c1-8-captures-scale2-confirmation.log`). Les essais à échelle 1 présentaient des résidus de rasterisation de ±1 par canal sur des bords fractionnaires, y compris entre témoins identiques ; ils ne sont pas revendiqués comme validés. Images : `documentation/specs/apercus/c1-8/avant/` et `apres/`.
+- [x] Vérifications locales : `npx tsc -b` **0 erreur**, `npm run test:logique` **91/91 suites, 1838/1838 contrôles**, `npm run build` **OK** ; porte UI en mode CI **49/49 séries, 1263/1263 contrôles** (quatre lots dans le sandbox), parcours **5/5 séries, 43/43 contrôles**. Journaux `/tmp/c1-8-porte-final-lot-*.log` et `/tmp/c1-8-parcours-final.log`.
+- [ ] Batterie CI verte sur push et `pull_request` ; compteurs réel lus dans les journaux GitHub à ajouter après exécution sur le head final.
+- [ ] PR draft vers `draft-ergonomie` sur `draft-ergo-c1-8-infobulle-unique`, puis relecture Converge de Claude. **Ne pas fusionner.**
+- [ ] Mesure après correction dans les mêmes conditions par Claude sur le Chrome d'Ory après fusion, et retour A-TESTER d'Ory : ouvertes ; statut **corrigé**, pas **vérifié**.
+
 ### Preuves rouges C1-5 (21/12/2026, base `5b54515`, sans correctif)
 
 - `tests/logique/demarrage-manifest.test.ts` : **16/27 contrôles** ; les 11 échecs sont les anciennes décisions PC qui chargent/retéléchargent EN ou ne chargent pas FR seul. Téléphone inchangé et vert.
@@ -143,6 +157,7 @@ Ces trois rouges ont été rejoués avec les versions finales des tests sur un w
 
 ## 3. Tester
 
+- [x] Tests C1-8 locaux : logique ciblée **15/15**, poids **10/10**, infobulles **109/109**, Build Analyzer **38/38**, captures **14/14**, logique complète **91/91 suites, 1838/1838 contrôles**, `npx tsc -b` **0 erreur**, build **OK**, porte **49/49 séries, 1263/1263 contrôles**, parcours **5/5 séries, 43/43 contrôles**. La CI GitHub C1-8 reste à constater séparément sur le head final.
 - [x] Test du §2 vert : `demarrage-manifest.test.ts` **27/27**, `anglais-a-la-demande.test.ts` **11/11**, `manifest-demarrage.py` **28/28** sur les fausses bases. Revue du bouton manuel : **26/28 rouge avant ajout**, puis **28/28 vert**.
 - [x] Test de la relecture PR #127 : `manifest-demarrage.py` **33/33** après le correctif `97eb8e8` ; `npx tsc -b` **0 erreur**, logique **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**.
 - [x] Tests C1-7 locaux : `index-recherche.test.ts` **24/24**, `demarrage-manifest.test.ts` **26/26**, `manifest-demarrage.py` **33/33** ; logique complète **91/91 suites, 1837/1837 contrôles**, `npx tsc -b` **0 erreur**, `npm run build` **OK**, porte UI en mode CI local **48/48 séries, 1249/1249 contrôles**. La CI GitHub C1-7 reste à constater séparément.
@@ -153,6 +168,6 @@ Ces trois rouges ont été rejoués avec les versions finales des tests sur un w
 
 ## 4. Traçabilité
 
-- Commit / PR : `280b07c`, `97eb8e8` / PR #127, branche `draft-ergo-c1-5-chargement` ; C1-7 : branche `draft-ergo-c1-7-index`, commit et PR draft à renseigner après livraison.
-- Entrée DEVLOG : 21/12/2026 — CHANTIER C1-5 et 21/12/2026 — RELECTURE PR #127 : C1-5 (bouton manuel « Ajouter l'anglais ») ; 21/12/2026 — CHANTIER C1-7 (index réduit + bilingue au démarrage).
+- Commit / PR : `280b07c`, `97eb8e8` / PR #127, branche `draft-ergo-c1-5-chargement` ; C1-7 : branche `draft-ergo-c1-7-index`, commit et PR draft à renseigner après livraison ; C1-8 : branche `draft-ergo-c1-8-infobulle-unique`, cadrage/preuves `6535278` et `954d775`, head de correctif et PR draft à renseigner après livraison.
+- Entrée DEVLOG : 21/12/2026 — CHANTIER C1-5 et 21/12/2026 — RELECTURE PR #127 : C1-5 (bouton manuel « Ajouter l'anglais ») ; 21/12/2026 — CHANTIER C1-7 (index réduit + bilingue au démarrage) ; 22/12/2026 — CHANTIER C1-8 (infobulle unique).
 - Leçon proposée pour l'annexe de la Constitution : mesurer le temps de chargement (blocages) à chaque version qui touche aux données du jeu.

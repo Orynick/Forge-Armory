@@ -8,6 +8,17 @@
 
 ---
 
+## C1-8 — 2026-12-22 — implémentation Vibe en attente de relecture Converge
+
+**Branche :** `draft-ergo-c1-8-infobulle-unique`, depuis `8842359` ; PR draft vers `draft-ergonomie` à ouvrir. **Aucun verdict de Converge n'est revendiqué : la relecture de Claude est à venir.**
+
+- Unique gestionnaire de module et `InfobulleGlobale` monté une fois ; `InfobullePerk` ne contient aucun crochet React. Sur PC, l'enfant est cloné seul, sans enveloppe ni bouton « i » ; sur tactile, enveloppe et « i » sont conservés. Les **13 appelants de production sont inchangés**.
+- Rouge prouvé sur `8842359` : logique **14/15**, poids UI **7/10**, **12 703 éléments**, **2 100 enveloppes**, **2 100 « i »**, médiane **189,40 ms**. Vert local : logique **15/15**, poids **10/10**, **8 503 éléments**, zéro enveloppe/« i » sur PC, médiane finale **135,30 ms**. Mesures locales sur faux inventaire, sans seuil bloquant ; mesure Chrome d'Ory après fusion toujours ouverte.
+- Comportement : `infobulle-perk` **109/109** (Doctrine/Artefact et libération à la fermeture inclus), `infobulle-build-analyzer` **38/38**, `forge` **63/63**. Captures des sept endroits fermés/ouverts : **14/14 pixel-identiques**, deux passes à viewport 1 400 × 1 600 et `deviceScaleFactor=2` ; les résidus de rasterisation à échelle 1 sont documentés dans Analyze, non présentés comme validés.
+- Vérifications locales : `npx tsc -b` **0 erreur**, logique **91/91 suites, 1838/1838 contrôles**, build **OK**, porte **49/49 séries, 1263/1263 contrôles**, parcours **5/5 séries, 43/43 contrôles**. Compteurs CI GitHub à relever sur le head poussé ; ne pas fusionner.
+
+---
+
 ## Tour n° 2 de C1-7 — 2026-12-22 — PR #129, commits relus `53bc1fb` et `25be466` — Converge par Claude, codeur Vibe.
 
 **Verdict : convergé.** FR à jour + EN absent : FR depuis le cache puis EN téléchargé, sans annonce ; chemin « EN seul » supprimé ; panne EN silencieuse avec bouton de reprise (C5) ; rouge 23/26 et 30/34 sur `f262892`, puis vert 26/26 et 34/34 ; CI verte (91/91, 1837/1837 ; porte 48/48, 1250/1250 ; parcours 5/5, 43/43) ; diff limité à 8 fichiers. Mesure de Claude après fusion (fiche §1.7) : indexation FR 0,3 s et EN 0,2 à 0,6 s (au lieu de 2 à 3 s et 7 s), recherche bilingue prête 8 s plus tôt.

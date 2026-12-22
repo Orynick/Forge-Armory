@@ -1,14 +1,19 @@
 import os, struct, subprocess, sys, zlib
 from playwright.sync_api import sync_playwright
 
-racine = os.getcwd()
-sortie = os.path.abspath(sys.argv[1])
-os.makedirs(sortie, exist_ok=True)
-reference = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else None
-for page in ("infobulle-build-analyzer", "infobulle-doctrine", "inventaire", "simulation-mods", "artefact"):
-    if subprocess.run(["node", "tests/ui/build.mjs", page], capture_output=True).returncode != 0:
-        print("❌ construction impossible :", page)
-        sys.exit(1)
+if len(sys.argv) != 5:
+    print("usage : infobulle-captures.py <racine-avant> <racine-apres> <sortie-avant> <sortie-apres>")
+    sys.exit(2)
+racine_avant, racine_apres = map(os.path.abspath, sys.argv[1:3])
+sortie_avant, sortie_apres = map(os.path.abspath, sys.argv[3:5])
+os.makedirs(sortie_avant, exist_ok=True)
+os.makedirs(sortie_apres, exist_ok=True)
+
+def construire(racine):
+    for page in ("infobulle-build-analyzer", "infobulle-doctrine", "inventaire", "simulation-mods", "artefact"):
+        if subprocess.run(["node", "tests/ui/build.mjs", page], cwd=racine, capture_output=True).returncode != 0:
+            print("❌ construction impossible :", racine, page)
+            sys.exit(1)
 
 def lire_png(chemin):
     data = open(chemin, "rb").read()
@@ -57,11 +62,10 @@ def lire_png(chemin):
                 raise ValueError("Filtre PNG inconnu")
         resultat.extend(ligne)
         precedent = ligne
-    return largeur, hauteur, bytes(resultat)
+    return largeur, hauteur, bpp, bytes(resultat)
 
-with sync_playwright() as p:
-    navigateur = p.chromium.launch()
-    ctx = navigateur.new_context(viewport={"width": 1400, "height": 1600})
+def capturer_serie(navigateur, racine, sortie):
+    ctx = navigateur.new_context(viewport={"width": 1400, "height": 1600}, device_scale_factor=2)
     erreurs = []
 
     def page(nom, params=""):
@@ -72,12 +76,19 @@ with sync_playwright() as p:
         pg.wait_for_timeout(600)
         return pg
 
+    def stabiliser(pg):
+        pg.evaluate("document.fonts.ready")
+        pg.wait_for_function("Array.from(document.images).every(i => i.complete)")
+        pg.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+
     def capturer(pg, nom, selecteur):
         cible = pg.locator(selecteur).first
         cible.wait_for(state="attached")
+        cible.evaluate("e => e.scrollIntoView({ block: 'center' })")
         pg.mouse.move(5, 5)
         pg.wait_for_timeout(400)
-        pg.screenshot(path=os.path.join(sortie, nom + "-ferme.png"), full_page=True, animations="disabled")
+        stabiliser(pg)
+        pg.screenshot(path=os.path.join(sortie, nom + "-ferme.png"), animations="disabled")
         cible.hover()
         pg.wait_for_timeout(550)
         bulle = pg.locator("[data-infobulle-perk]")
@@ -86,8 +97,9 @@ with sync_playwright() as p:
         box = bulle.bounding_box()
         pg.mouse.move(box["x"] + 18, box["y"] + 18)
         pg.wait_for_timeout(250)
-        pg.screenshot(path=os.path.join(sortie, nom + "-ouvert.png"), full_page=True, animations="disabled")
-        print("CAPTURE", nom)
+        stabiliser(pg)
+        pg.screenshot(path=os.path.join(sortie, nom + "-ouvert.png"), animations="disabled")
+        print("CAPTURE", os.path.basename(racine), nom)
         pg.mouse.move(5, 5)
         pg.wait_for_timeout(400)
         if pg.locator("[data-infobulle-perk]").count():
@@ -99,7 +111,6 @@ with sync_playwright() as p:
     pg.locator("[data-test-inventaire]").get_by_role("button", name="Charger mon inventaire").click()
     pg.wait_for_timeout(700)
     capturer(pg, "mon-build", "[data-test-monbuild] img[alt='Canon X']")
-    pg.close()
 
     pg = page("infobulle-build-analyzer")
     pg.locator("[data-test-inventaire]").get_by_role("button", name="Charger mon inventaire").click()
@@ -107,16 +118,13 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelectorAll('[data-test-inventaire] details:not([open]) > summary').forEach(s => s.click())")
     pg.wait_for_timeout(300)
     capturer(pg, "mon-inventaire", "[data-test-inventaire] img[alt='Canon X']")
-    pg.close()
 
     pg = page("infobulle-build-analyzer")
     capturer(pg, "souhaits", "[data-test-souhaits] [data-perk-visee='6901']")
-    pg.close()
 
     pg = page("infobulle-doctrine")
     pg.wait_for_timeout(1200)
     capturer(pg, "doctrine", ".carte-classe:has-text('Aspect solaire A')")
-    pg.close()
 
     pg = page("inventaire", "?casquechatoyant&plugliste")
     pg.get_by_role("button", name="Charger mon inventaire").click()
@@ -126,39 +134,45 @@ with sync_playwright() as p:
     pg.wait_for_selector("[data-fenetre-details]")
     pg.wait_for_timeout(400)
     capturer(pg, "details-armure", "[data-fenetre-details] [data-plug='9501']")
-    pg.close()
 
     pg = page("simulation-mods", "?raid=1")
     if pg.locator("[data-simulation-ouverte]").count() == 0:
         pg.locator("[data-basculer-modifier]").click()
         pg.wait_for_timeout(300)
     capturer(pg, "simulation", "[data-bloc=autres] [data-plug='9801']")
-    pg.close()
 
     pg = page("artefact")
     capturer(pg, "artefact", "[data-emplacement='0']")
-    pg.close()
-
     ctx.close()
-    navigateur.close()
     if erreurs:
         print("❌ erreurs JavaScript", erreurs[:5])
         sys.exit(1)
 
-if reference:
-    echecs = 0
-    for nom in ("mon-build", "mon-inventaire", "souhaits", "doctrine", "details-armure", "simulation", "artefact"):
-        for etat in ("ferme", "ouvert"):
-            fichier = nom + "-" + etat + ".png"
-            a = lire_png(os.path.join(reference, fichier))
-            b = lire_png(os.path.join(sortie, fichier))
-            identiques = a == b
-            if not identiques:
-                echecs += 1
-            details = "identiques" if identiques else "différents"
-            if a[:2] == b[:2] and not identiques:
-                differences = sum(x != y for x, y in zip(a[2], b[2]))
-                details += f" ({differences} octets de pixels)"
-            print(("✅" if identiques else "❌"), "COMPARAISON", fichier, details)
-    print(f"\n{14 - echecs}/14 comparaisons pixel identiques")
-    sys.exit(0 if echecs == 0 else 1)
+construire(racine_avant)
+construire(racine_apres)
+with sync_playwright() as p:
+    navigateur = p.chromium.launch()
+    capturer_serie(navigateur, racine_avant, sortie_avant)
+    capturer_serie(navigateur, racine_apres, sortie_apres)
+    navigateur.close()
+
+echecs = 0
+for nom in ("mon-build", "mon-inventaire", "souhaits", "doctrine", "details-armure", "simulation", "artefact"):
+    for etat in ("ferme", "ouvert"):
+        fichier = nom + "-" + etat + ".png"
+        a = lire_png(os.path.join(sortie_avant, fichier))
+        b = lire_png(os.path.join(sortie_apres, fichier))
+        identiques = a == b
+        if not identiques:
+            echecs += 1
+        details = "identiques" if identiques else "différents"
+        if a[:2] == b[:2] and not identiques:
+            bpp = a[2]
+            pixels = [(i // bpp) for i in range(0, len(a[3]), bpp) if a[3][i:i + bpp] != b[3][i:i + bpp]]
+            xs = [pixel % a[0] for pixel in pixels]
+            ys = [pixel // a[0] for pixel in pixels]
+            zone = f"x={min(xs)}..{max(xs)}, y={min(ys)}..{max(ys)}" if pixels else "zone vide"
+            details += f" ({len(pixels)} pixels, {zone})"
+        print(("✅" if identiques else "❌"), "COMPARAISON", fichier, details)
+print(f"\n{14 - echecs}/14 comparaisons pixel identiques")
+sys.exit(0 if echecs == 0 else 1)

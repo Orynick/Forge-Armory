@@ -4,6 +4,7 @@ import "../../src/styles/charte.css";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import SelecteurArtefact, { clePerk } from "../../src/components/SelecteurArtefact";
+import InfobulleGlobale from "../../src/components/InfobulleGlobale";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
 import type { ArtifactSelection } from "../../src/types/build";
 
@@ -29,6 +30,7 @@ function App() {
       <BlocsRepliablesProvider>
         <SelecteurArtefact artifact={artifact} elementBuild="arc" onChanger={setArtifact} />
       </BlocsRepliablesProvider>
+      <InfobulleGlobale />
     </div>
   );
 }

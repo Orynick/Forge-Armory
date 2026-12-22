@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import "../../src/styles/charte.css";
 import SelecteurInventaire from "../../src/components/SelecteurInventaire";
+import InfobulleGlobale from "../../src/components/InfobulleGlobale";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
 import { InventairePartageContext, type InventairePartage } from "../../src/lib/inventairePartage";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeRevisionAPaliers } from "../logique/fixtures/fauxManifest";
@@ -28,6 +29,7 @@ function InventaireTest() {
           <SelecteurInventaire membership={membership} db={db as never} onAjouterObjet={(_piece: GearPiece) => {}} />
         </div>
       </BlocsRepliablesProvider>
+      <InfobulleGlobale />
     </InventairePartageContext.Provider>
   );
 }

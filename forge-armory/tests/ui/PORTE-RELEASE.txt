@@ -34,6 +34,8 @@ identite-visuels
 infobulle-perk
 # ⚠️ AJOUT (19/12/2026, lot C1, C1-2) : infobulle de perk dans Build Analyzer — endroits 3 à 7 (Souhaits, Mon Build icônes/origine/vignette, Mon Inventaire), mentions, retrait des title, résumé de pièce au même texte. / EN: perk tooltip in Build Analyzer — places 3 to 7.
 infobulle-build-analyzer
+# ⚠️ AJOUT (22/12/2026, lot C1, C1-8) : infobulle unique — sur PC, aucun « i » ni enveloppe dans le DOM, compte d'éléments ≤ référence et médiane de cinq montages affichée ; enveloppe, « i » et ouverture conservés sur tactile. / EN: single tooltip — on PC, no "i" or wrapper in the DOM, element count within reference and median of five mounts reported; wrapper, "i" and opening kept on touch.
+infobulle-poids
 inventaire
 lien-score-affichage
 # ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) : onglet Load-outs — boutons charte (compacte) alignés, ◀ ▶ natifs (règle 3). / EN: Load-outs tab — charter buttons, native arrows.
