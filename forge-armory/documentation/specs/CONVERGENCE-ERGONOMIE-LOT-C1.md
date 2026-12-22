@@ -16,7 +16,7 @@
 - `requeteTactile` est créée paresseusement une seule fois dans `InfobulleGlobale`, puis seule sa propriété `.matches` est lue. Nouveau contrôle rouge sur `b33050b` : **10/11**, **2 100 appels** au montage (`/tmp/c1-8-relecture-rouge-matchmedia.log`) ; vert après correctif : **11/11**, **1 appel** (`/tmp/c1-8-relecture-vert-matchmedia.log`). `npx tsc -b` **0 erreur**, logique **91/91 suites, 1838/1838 contrôles**, build **OK**, `infobulle-perk` **109/109**, Build Analyzer **38/38**.
 - Les 28 PNG sont poussés sur **`vibe/c1-8-captures`**, commit **`83bd8f05d1639ed4202f96d2709b8ced67099abd`**, puis retirés de l'arbre de la branche de code par `git rm -r`, **sans réécriture d'historique ni force-push**. Analyze, fiche et PR pointent vers les permaliens `avant`/`après` ; `tests/ui/infobulle-captures.py` reste dans la branche de code.
 - Le bloc `@media (hover: hover)` reçoit seulement le commentaire FR/EN demandé sur l'ancien repère `relative` et l'ancien calcul de largeur de l'enveloppe `inline-flex`.
-- **CI GitHub du head de correction à constater dans la PR #130. Aucun nouveau verdict « convergé » n'est revendiqué. Ne pas fusionner.**
+- **CI GitHub verte sur le head de correction `68c7af0`**, deux contrôles sur push et `pull_request` (runs `51004283705` / `51004295063`, journaux lus) : logique **91/91 suites, 1838/1838 contrôles**, `infobulle-poids` **11/11**, `infobulle-perk` **109/109**, Build Analyzer **38/38**, porte **49/49 séries, 1264/1264 contrôles**, parcours **5/5 séries, 43/43 contrôles**. Tout head documentaire ultérieur est revérifié séparément dans la PR #130. **Aucun nouveau verdict « convergé » n'est revendiqué. Ne pas fusionner.**
 
 ---
 
