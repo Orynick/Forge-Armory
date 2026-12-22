@@ -8,6 +8,7 @@ badge-verbe-simule
 artefact
 # ⚠️ AJOUT (15/12/2026, lot B, B4.4) : barre « Prêt » (nouveau composant BarrePret + états + détail + annulation). / EN: "Ready" bar.
 barre-pret
+bouton-souhaits
 connexion-boutons
 # ⚠️ AJOUT (15/12/2026, lot B, B5.4) : espace « Compte » (5ᵉ onglet, rubriques, Connexion, Déconnexion). / EN: Account space (5th tab).
 compte

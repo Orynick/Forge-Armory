@@ -1,5 +1,29 @@
 # DEVLOG — Forge Armory
 
+## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-10 (bouton « Ajouter aux Souhaits » au style de la charte)
+
+**Contexte** : branche `draft-ergo-c1-10-souhaits` créée depuis `origin/draft-ergonomie` à jour (`39f7566`, fusion de C1-9/PR #131), puis fusion sans rebase de `origin/assets-c1-10-souhaits` (`350cd19`) dans `e89329c`. Spec §2.9 quater et critère 29, Tasks et Analyze écrits avant le code. PR draft **#132** vers `draft-ergonomie`. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.
+
+**Note de la charte, décision d'Ory du 22/12/2026** :
+- Logo : variante B, le viseur étoilé Souhaits (option D) agrandi à ×1,40 dans le cercle. Le logo validé lui-même n'est pas modifié.
+- **Étoile « ★ » retirée** des libellés : le logo la remplace.
+- Cas « déjà dans les Souhaits (ce roll) » : **on garde le texte vert actuel**, aucun visuel.
+- Visuels livrés : `bouton-ajouter-souhaits.svg` (4281 × 1024, ratio 4,1807) ; `bouton-ajouter-roll-souhaits.svg` (5293 × 1024, ratio 5,1689). Famille `actions`, 40 px, pas d'état sélectionné. Gabarit : `bouton-forge-perks-arme.svg`.
+
+**Intégration des assets** : les six SVG sont présents sans retouche dans `public/assets/actions/` et les deux arborescences de l'installateur. Empreintes SHA-1 vérifiées aux trois emplacements : `0905f98c392e98a1e1bd9c099a9da131b8302a62` pour « Ajouter aux Souhaits », `086d94a09b4a36a0132fe25b97a0fc29dfe5d8ca` pour « Ajouter ce roll aux Souhaits ». Après leur seule fusion, `visuels.test.ts` est rouge **19/20** tant que le registre ne les déclare pas ; `reproductibilite-visuels.test.ts` reste vert **7/7**.
+
+**Exception de périmètre autorisée par Ory** : `src/components/BoutonAction.tsx` a été modifié uniquement pour étendre `IdBoutonAction` avec `"actions.ajouter-souhaits" | "actions.ajouter-roll-souhaits"`, afin que le JSX demandé passe le typage strict. Aucun transtypage dans `FenetreDetailsPiece.tsx`, aucun autre changement dans `BoutonAction.tsx`.
+
+**Rouges prouvés avant le correctif** : avec les six SVG présents mais sans changement de production, `visuels.test.ts` **19/22** et `bouton-souhaits.py` **4/10** (`/tmp/c1-10-rouge-logique.log`, `/tmp/c1-10-rouge-ui.log`). Le bouton est un `button.fa-eq` de 24 px, sans image ni nom accessible, avec « ★ » dans les deux libellés et dans l'aide. Le clic, le message de confirmation et le texte vert sont déjà conformes.
+
+**Correctif et verts** : commit `a651a56`. Le registre reçoit les deux entrées exactes, `FenetreDetailsPiece.tsx` remplace seulement le bouton Souhaits par `BoutonAction` en conservant `data-ajouter-souhait`, les deux `title`, le texte vert, `messageSouhait` et l'ordre, et `Souhaits.tsx` retire l'étoile de l'aide. Visuels **22/22**, UI **10/10**, reproductibilité **7/7**, `charte` **35/35**, `npx tsc -b` **0 erreur**. Sept séries de non-régression chiffrées : **197/197 contrôles** ; `mesure-a11.py` clique aussi le nouveau bouton sans erreur. Aucun sélecteur existant adapté.
+
+**Vérifications locales finales** : batterie **91/91 suites, 1841/1841 contrôles**, `npm run build` **OK**, porte **51/51 séries, 1295/1295 contrôles** dont `bouton-souhaits` **10/10**, cinq parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-10-logique-final.log`, `/tmp/c1-10-build-final.log`, `/tmp/c1-10-porte-final.log`, `/tmp/c1-10-parcours-final.log`).
+
+**Captures** : avant/après des cas « absent » et « autre roll » sur `vibe/c1-10-captures`, head `acdcb25c560aa2c72c9de87233590f9571d6247b` : [avant](https://github.com/Orynick/Forge-Armory/tree/acdcb25c560aa2c72c9de87233590f9571d6247b/forge-armory/documentation/specs/apercus/c1-10/avant) et [après](https://github.com/Orynick/Forge-Armory/tree/acdcb25c560aa2c72c9de87233590f9571d6247b/forge-armory/documentation/specs/apercus/c1-10/apres). Même fixture et viewport 1 400 × 1 000 ; aucune image dans la branche de code.
+
+**CI GitHub initiale verte sur `d4f3f27d5bc07445effbe86996e06bbbc2509f48`**, dans la PR draft **#132** : [push `51042150112`](https://github.com/Orynick/Forge-Armory/actions/runs/51042150112) et [`pull_request` `51042199029`](https://github.com/Orynick/Forge-Armory/actions/runs/51042199029), deux contrôles verts sur chaque événement. Journaux lus : logique **91/91 suites, 1841/1841 contrôles**, visuels **22/22**, reproductibilité **7/7**, `charte` **35/35** ; `bouton-souhaits` **10/10**, `fenetre-au-dessus` **21/21**, `fenetre-details` **28/28**, Build Analyzer **38/38** ; porte **51/51 séries, 1295/1295 contrôles**, parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-10-ci-initial-push-logique.log`, `/tmp/c1-10-ci-initial-pr-logique.log`, `/tmp/c1-10-ci-initial-push-ui.log`, `/tmp/c1-10-ci-initial-pr-ui.log`). Le head documentaire est soumis à confirmation séparée dans la PR. Aucun verdict « convergé » revendiqué. **Ne pas fusionner.**
+
 ## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-9 (défauts de recette : Rayon du souffle, fenêtres au-dessus des blocs)
 
 **Contexte** : deux bugs antérieurs au lot C1, présents aussi sur le public 0.10.0, branche `draft-ergo-c1-9-recette` depuis `origin/draft-ergonomie` (`1c7b696`, fusion C1-8/PR #130), PR draft vers `draft-ergonomie`. Spec, Tasks et Analyze commités avant le code dans `116a58a` ; tests dans `baed78f` et `7b6ce4d` ; correctif dans `ef8b8db`. Le bouton « Ajouter aux Souhaits » est réservé à C1-10 et n'a pas été touché. **Ne pas fusionner** : relecture Converge de Claude et recette Ory ouvertes.

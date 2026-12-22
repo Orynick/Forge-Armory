@@ -8,6 +8,18 @@
 
 ---
 
+## C1-10 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
+
+**État : prêt pour relecture ; CI initiale verte, head documentaire à revérifier, aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-10-souhaits` depuis `origin/draft-ergonomie` (`39f7566`, C1-9 fusionnée), avec les six SVG de `assets-c1-10-souhaits` fusionnés sans retouche dans `e89329c`.
+
+- Spec §2.9 quater et critère 29, Tasks et Analyze écrits avant le code. Rouges sur la base avec SVG mais sans correctif : visuels **19/22**, UI **4/10** ; ancien `button.fa-eq` de 24 px, sans image ni nom accessible, avec « ★ ».
+- Correctif `a651a56` : deux entrées de registre, deux membres dans `IdBoutonAction` (exception autorisée par Ory, sans transtypage), seul bouton Souhaits remplacé et aide sans étoile. Textes verts, `messageSouhait`, `title`, `data-ajouter-souhait`, autres boutons et ordre inchangés.
+- Verts : visuels **22/22**, UI **10/10**, reproductibilité **7/7**, `charte` **35/35**, non-régressions chiffrées **197/197**, `tsc` **0**, batterie **91/91 – 1841/1841**, build **OK**, porte **51/51 – 1295/1295**, parcours **5/5 – 43/43**. Aucun sélecteur existant adapté.
+- Captures avant/après des deux cas sur `vibe/c1-10-captures`, head `acdcb25` ([avant](https://github.com/Orynick/Forge-Armory/tree/acdcb25c560aa2c72c9de87233590f9571d6247b/forge-armory/documentation/specs/apercus/c1-10/avant), [après](https://github.com/Orynick/Forge-Armory/tree/acdcb25c560aa2c72c9de87233590f9571d6247b/forge-armory/documentation/specs/apercus/c1-10/apres)).
+- **CI GitHub initiale verte sur `d4f3f27`**, PR draft **#132** : [push `51042150112`](https://github.com/Orynick/Forge-Armory/actions/runs/51042150112) et [`pull_request` `51042199029`](https://github.com/Orynick/Forge-Armory/actions/runs/51042199029), journaux lus. Dans chaque événement : logique **91/91 – 1841/1841**, visuels **22/22**, reproductibilité **7/7**, `charte` **35/35** ; `bouton-souhaits` **10/10**, `fenetre-au-dessus` **21/21**, `fenetre-details` **28/28**, Build Analyzer **38/38** ; porte **51/51 – 1295/1295**, parcours **5/5 – 43/43**. Le head documentaire est soumis à confirmation séparée dans la PR. **Ne pas fusionner.**
+
+---
+
 ## C1-9 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
 
 **État : prêt pour relecture, aucun verdict « convergé » revendiqué.** Deux bugs antérieurs au lot C1, aussi présents sur le public 0.10.0 ; bouton « Ajouter aux Souhaits » réservé à C1-10.
