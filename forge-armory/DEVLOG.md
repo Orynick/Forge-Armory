@@ -44,6 +44,8 @@
 
 **Suite** : PR finale `draft-ergonomie` → `main` après la recette d'Ory, puis tag `v0.11.0` par Ory (le `.exe` est fabriqué par la CI sur le tag).
 
+
+**Relecture Converge (Claude, 22/12/2026)** : **convergé** sur `08df7d3` (verdict consigné dans `CONVERGENCE-ERGONOMIE-LOT-C1.md` ; TODO §0 : C1 complet, 13 sous-lots, recette restante). PR #136 fusionnée par Ory (`ec56b1c`).
 ---
 
 ## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-12 (roll ajouté aux Souhaits reconnu)
