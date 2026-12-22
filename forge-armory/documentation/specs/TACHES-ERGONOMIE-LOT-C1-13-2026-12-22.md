@@ -13,11 +13,11 @@
 | N° | Tâche | Fichiers | Dépend de | Critère(s) servi(s) | Fait |
 |---|---|---|---|---|---|
 | T01 | Vérifier la base 0.11.0, créer la branche et écrire spec, Tasks, Analyze, CONVERGENCE, DEVLOG, INDEX et TODO avant le code | documents autorisés | — | méthode §2, §2.2.9, §2.9 septies, §5.32 | [x] |
-| T02 | Donner une description à la puce cumulable de test et ajouter les contrôles souris, Tab/Échap, PC, bloqués et clic dans la partie H d'`infobulle-perk.py` | `tests/ui/entree-simulation-mods.tsx`, `tests/ui/infobulle-perk.py` | T01 | §5.32 | [ ] |
-| T03 | Exécuter les tests modifiés sur `8197bfc` sans correctif et consigner le rouge exact sans interrompre les autres contrôles | journaux `/tmp/c1-13-*` | T02 | §5.32, Bug fix | [ ] |
-| T04 | Envelopper seulement le `button[data-cumulable]` non bloqué dans `InfobullePerk` et retirer son `title` | `src/components/SimulationModsArmure.tsx` | T03 | §2.2.9, §5.32 | [ ] |
-| T05 | Rejouer `infobulle-perk`, `simulation-mods-armure` et les non-régressions sans perte de portée | tests UI concernés | T04 | §5.32 | [ ] |
-| T06 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build`, la porte `PORTE-RELEASE.txt` et les cinq parcours | journaux `/tmp/c1-13-*` | T05 | §6 | [ ] |
+| T02 | Donner une description à la puce cumulable de test et ajouter les contrôles souris, Tab/Échap, PC, bloqués et clic dans la partie H d'`infobulle-perk.py` | `tests/ui/entree-simulation-mods.tsx`, `tests/ui/infobulle-perk.py` | T01 | §5.32 | [x] |
+| T03 | Exécuter les tests modifiés sur `8197bfc` sans correctif et consigner le rouge exact sans interrompre les autres contrôles | journaux `/tmp/c1-13-*` | T02 | §5.32, Bug fix | [x] |
+| T04 | Envelopper seulement le `button[data-cumulable]` non bloqué dans `InfobullePerk` et retirer son `title` | `src/components/SimulationModsArmure.tsx` | T03 | §2.2.9, §5.32 | [x] |
+| T05 | Rejouer `infobulle-perk`, `simulation-mods-armure` et les non-régressions sans perte de portée | tests UI concernés | T04 | §5.32 | [x] |
+| T06 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build`, la porte `PORTE-RELEASE.txt` et les cinq parcours | journaux `/tmp/c1-13-*` | T05 | §6 | [x] |
 | T07 | Compléter Tasks, Analyze, CONVERGENCE, DEVLOG, INDEX et TODO avec les preuves réelles, relire le diff fermé, committer par chemins et pousser | documents et fichiers du sous-lot | T06 | §6, Articles V/VII | [ ] |
 | T08 | Ouvrir la PR draft vers `draft-ergonomie`, vérifier son numéro et son head, obtenir les deux contrôles verts et lire les compteurs CI dans les journaux | PR C1-13, documents autorisés si un head documentaire est nécessaire | T07 | §6 | [ ] |
 
