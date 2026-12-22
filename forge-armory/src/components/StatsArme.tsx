@@ -71,7 +71,7 @@ export function listerStatsArme(db: Database | null, itemHash: number, statsJeuA
  * FR : ⚠️ AJOUT (02/12/2026, retour utilisateur sur le draft) - le tableau des stats est en DEUX PARTIES. Partie GAUCHE, 5 lignes « canon » UNIQUEMENT (une stat par ligne), remplies par le PREMIER nom trouvé parmi les variantes selon le type d'arme : 1. impact (ou rayon de souffle), 2. portée (ou vélocité, vitesse de coup, précision), 3. stabilité (ou résistance de la garde), 4. maniement (ou endurance de la garde, vitesse de charge, persistance), 5. rechargement (ou vitesse de charge). Partie DROITE : TOUTES les autres stats (cadence de tir, taille du chargeur, aide à la visée, zoom…), une par ligne, dans l'ordre du jeu. Noms comparés normalisés (sans accents), le nom affiché reste celui du Manifest. / EN: the stats table has TWO parts: LEFT, ONLY the 5 canonical rows; RIGHT, all other stats.
  */
 export const CANAUX_STATS_GAUCHE: string[][] = [
-  ["impact", "rayon de souffle"],
+  ["impact", "rayon du souffle", "rayon de souffle"],
   ["portee", "velocite", "vitesse de coup", "precision"],
   ["stabilite", "resistance de la garde"],
   ["maniement", "endurance de la garde", "vitesse de charge", "persistance"],

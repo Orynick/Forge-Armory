@@ -7,6 +7,7 @@
 // backdrop click closes only with `fermerSurFond`.
 
 import { ReactNode, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
 import BoutonAction from "./BoutonAction";
 
@@ -30,7 +31,7 @@ export default function Modale({ titre, onFermer, children, largeur = 420, ferme
   const refBoite = useRef<HTMLDivElement>(null);
   useDialogueClavier(refBoite, onFermer);
 
-  return (
+  const contenu = (
     <div
       onClick={fermerSurFond ? onFermer : undefined}
       style={{
@@ -70,4 +71,5 @@ export default function Modale({ titre, onFermer, children, largeur = 420, ferme
       </div>
     </div>
   );
+  return typeof document === "undefined" ? contenu : createPortal(contenu, document.body);
 }
