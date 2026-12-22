@@ -41,3 +41,14 @@
 - T02 et T03 modifient seulement les tests ; T04 les exécute sur `3950b42` sans fonction ni correctif de production.
 - T05 ajoute la fonction pure avec le même total borné. T06 remplace seulement les trois lignes de calcul dans `ResumeBuild.tsx` et son import.
 - Les résultats chiffrés et les compteurs CI seront ajoutés après exécution ; aucun verdict « convergé » ne sera revendiqué par Vibe.
+
+## 5. Résultats après implémentation (22/12/2026)
+
+- **Rouges prouvés sur le worktree détaché `3950b42`, avec seulement les trois fichiers de test modifiés** : `ajustements-stats.test.ts` **28/31** (`/tmp/c1-11-rouge-logique.log`) et `resumebuild.py` **21/23** (`/tmp/c1-11-rouge-ui.log`). L'export est absent, les cas (−10, +5) et (210, −5) échouent avec l'ancienne règle. Dans l'UI, l'affichage `0 (+5) · réel -10` est correct mais `moins_actif = false`, le delta et la mention « réel » restent présents. Les 20 contrôles UI historiques restent verts.
+- **Correctif limité** : commit `61957e4`. `bornesAjustementStat` conserve le même total borné et rend toujours possible le retrait d'un delta positif ou négatif. `ResumeBuild.tsx` utilise ses trois retours avec `onChangerAjustement` toujours requis. `appliquerAjustementsStats`, le scoring, les gestionnaires, l'affichage, les `title`, les `aria-label`, les couleurs et le pas de 5 sont inchangés.
+- **Verts ciblés** : logique **31/31**, UI **23/23**, `npx tsc -b` **0 erreur** (`/tmp/c1-11-vert-logique.log`, `/tmp/c1-11-vert-ui.log`, `/tmp/c1-11-tsc-cible.log`). Après « + » puis « − », l'UI revient à **−10**, sans `[data-delta-stat]` ni `[data-stat-reel]`, avec les permissions initiales. Cinq séries de non-régression donnent **168/168 contrôles** (`/tmp/c1-11-non-regressions.log`). Aucun sélecteur existant n'a été adapté.
+- **Vérifications locales finales** : `npm run test:logique` **91/91 suites, 1849/1849 contrôles** ; `npm run build` **OK** ; porte **51/51 séries, 1298/1298 contrôles**, dont `resumebuild` **23/23** ; cinq parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-11-logique-final.log`, `/tmp/c1-11-build-final.log`, `/tmp/c1-11-porte-final.log`, `/tmp/c1-11-parcours-final.log`).
+
+## 6. CI GitHub
+
+- Les deux contrôles du head initial et les compteurs lus dans leurs journaux seront consignés ici après l'ouverture de la PR. Aucun verdict « convergé » n'est revendiqué par Vibe.

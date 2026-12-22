@@ -8,7 +8,13 @@
 
 **Correctif prévu, limité à la cause** : extraire `bornesAjustementStat(totalReel, delta)` dans `src/lib/scoring/stats.ts`, en conservant exactement le même `totalAjuste`. `peutDescendre` sera vrai si `delta > 0` ou si le total permet de descendre ; `peutMonter` sera vrai si `delta < 0` ou si le total permet de monter. `ResumeBuild.tsx` utilisera cette fonction avec `onChangerAjustement` toujours requis. Aucun changement de `appliquerAjustementsStats`, du scoring, de l'affichage, des `title`, des `aria-label`, des couleurs ou du pas de 5.
 
-**État initial** : suites de référence sur `3950b42` vertes, `ajustements-stats.test.ts` **23/23** et `resumebuild.py` **20/20**. Huit contrôles logiques et trois contrôles UI sont à ajouter puis à constater rouges avant le correctif. Vérifications locales et CI à consigner ensuite. Aucun verdict « convergé » revendiqué.
+**Rouges prouvés sur `3950b42`** : dans un worktree détaché avec seulement les tests modifiés, `ajustements-stats.test.ts` **28/31** et `resumebuild.py` **21/23** (`/tmp/c1-11-rouge-logique.log`, `/tmp/c1-11-rouge-ui.log`). L'export est absent et les deux cas hors bornes échouent. Dans l'UI, `0 (+5) · réel -10` s'affiche mais « − » reste inactif, avec delta et mention « réel » toujours présents ; les 20 contrôles historiques restent verts.
+
+**Correctif et verts** : commit `61957e4`. `bornesAjustementStat` conserve le même total borné et autorise toujours le retrait d'un delta positif ou négatif ; `ResumeBuild.tsx` l'utilise avec `onChangerAjustement` toujours requis. Logique **31/31**, UI **23/23**, `npx tsc -b` **0 erreur**. Après « + » puis « − », retour à **−10** sans delta ni mention « réel ». Cinq séries de non-régression : **168/168 contrôles**, aucun sélecteur adapté.
+
+**Vérifications locales finales** : batterie **91/91 suites, 1849/1849 contrôles**, `npm run build` **OK**, porte **51/51 séries, 1298/1298 contrôles** dont `resumebuild` **23/23**, cinq parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-11-logique-final.log`, `/tmp/c1-11-build-final.log`, `/tmp/c1-11-porte-final.log`, `/tmp/c1-11-parcours-final.log`).
+
+**CI GitHub** : les deux contrôles du head initial et les compteurs lus dans les journaux seront consignés après l'ouverture de la PR. Aucun verdict « convergé » revendiqué. **Ne pas fusionner.**
 
 ## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-10 (bouton « Ajouter aux Souhaits » au style de la charte)
 

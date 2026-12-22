@@ -18,9 +18,9 @@
 | T04 | Exécuter les deux suites modifiées sur `3950b42` sans correctif et consigner les rouges exacts sans interrompre les autres contrôles | journaux `/tmp/c1-11-*` | T02, T03 | §5.30, Bug fix | [x] |
 | T05 | Extraire la fonction pure `bornesAjustementStat` avec le même `totalAjuste` et les règles de retrait des deltas positifs/négatifs | `src/lib/scoring/stats.ts` | T04 | §5.30 | [x] |
 | T06 | Utiliser la fonction dans `ResumeBuild.tsx` avec `onChangerAjustement` toujours requis pour activer les boutons ; ne changer aucun affichage, titre, aria-label, couleur ou pas | `src/components/ResumeBuild.tsx` | T05 | §5.30 | [x] |
-| T07 | Rejouer les suites ciblées et les non-régressions sans perte de portée ni adaptation de sélecteur | tests logique/UI concernés | T05, T06 | §5.30 | [ ] |
-| T08 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build`, la porte `PORTE-RELEASE.txt` et les cinq parcours | journaux `/tmp/c1-11-*` | T07 | §6 | [ ] |
-| T09 | Compléter Tasks, Analyze, CONVERGENCE, DEVLOG et TODO avec les preuves réelles, relire le diff fermé, committer par chemins et pousser | documents et fichiers du sous-lot | T08 | §6, Articles V/VII | [ ] |
+| T07 | Rejouer les suites ciblées et les non-régressions sans perte de portée ni adaptation de sélecteur | tests logique/UI concernés | T05, T06 | §5.30 | [x] |
+| T08 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build`, la porte `PORTE-RELEASE.txt` et les cinq parcours | journaux `/tmp/c1-11-*` | T07 | §6 | [x] |
+| T09 | Compléter Tasks, Analyze, CONVERGENCE, DEVLOG et TODO avec les preuves réelles, relire le diff fermé, committer par chemins et pousser | documents et fichiers du sous-lot | T08 | §6, Articles V/VII | [x] |
 | T10 | Ouvrir la PR draft vers `draft-ergonomie`, vérifier son existence et son head, obtenir les deux contrôles verts et lire les compteurs CI dans les journaux avant de les reporter | PR C1-11, documents autorisés si un head documentaire est nécessaire | T09 | §6 | [ ] |
 
 ## Règles de livraison

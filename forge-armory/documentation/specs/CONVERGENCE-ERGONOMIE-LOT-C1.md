@@ -22,11 +22,12 @@
 
 ## C1-11 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
 
-**État : chantier Bug fix ouvert, tests rouges et correctif à venir ; aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-11-ajustement` depuis `origin/draft-ergonomie` (`3950b42`, C1-10 fusionnée).
+**État : prêt pour relecture après les vérifications locales ; CI initiale à venir, aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-11-ajustement` depuis `origin/draft-ergonomie` (`3950b42`, C1-10 fusionnée).
 
-- Cause lue dans `ResumeBuild.tsx` : les boutons regardent le total borné au lieu du delta. Avec un réel −10 et delta +5, le total ajusté vaut 0 et « − » est grisé ; le cas symétrique existe au-dessus de 200 avec un delta négatif.
-- Spec §2.9 quinquies et critère 30, Tasks et Analyze écrits avant le code. Correctif prévu : fonction pure `bornesAjustementStat` dans `stats.ts`, puis utilisation dans `ResumeBuild.tsx` avec la garde `onChangerAjustement` inchangée.
-- Périmètre fermé : `stats.ts`, `ResumeBuild.tsx`, tests, spec, Tasks/Analyze, CONVERGENCE, DEVLOG et TODO. Aucun autre affichage, `title`, `aria-label`, couleur ou pas de 5 ne changera.
+- Rouges sur le worktree `3950b42` avec seulement les tests modifiés : logique **28/31**, UI **21/23**. Export absent, cas (−10, +5) et (210, −5) bloqués ; dans l'UI, `0 (+5) · réel -10` s'affiche mais « − » est inactif.
+- Correctif `61957e4` : fonction pure `bornesAjustementStat` avec le même total borné, utilisée dans `ResumeBuild.tsx` avec `onChangerAjustement` toujours requis. Scoring, gestionnaires, affichage, `title`, `aria-label`, couleurs et pas de 5 inchangés.
+- Verts : logique **31/31**, UI **23/23**, non-régressions **168/168**, `tsc` **0**, batterie **91/91 – 1849/1849**, build **OK**, porte **51/51 – 1298/1298**, parcours **5/5 – 43/43**. Après « + » puis « − », retour à −10 sans delta ni mention « réel ». Aucun sélecteur existant adapté.
+- **CI GitHub initiale à consigner après l'ouverture de la PR**, avec compteurs lus dans les journaux. **Ne pas fusionner.**
 
 ---
 
