@@ -114,10 +114,10 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      puis **C1-7 index de recherche réduit + bilingue au démarrage** (convergée et
      fusionnée le 22/12, PR #129) — mesure Chrome de Claude consignée dans la fiche,
      recette Ory restante, détail au DEVLOG, puis **C1-8 infobulle unique**
-     (branche `draft-ergo-c1-8-infobulle-unique`, correctif codé : rouge/vert,
-     mesures locales et 14/14 captures pixel-identiques acquis ; CI GitHub,
-     relecture Converge, mesure Chrome après fusion et recette Ory restants),
-     livraison.
+     (PR draft **#130**, branche `draft-ergo-c1-8-infobulle-unique`, correctif
+     `7c1e429` : rouge/vert, mesures locales, 14/14 captures et CI verte sur ce
+     head de code ; relecture Converge, mesure Chrome après fusion et recette
+     Ory restantes), livraison.
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
      menus déroulants à la charte — maquettes à valider avant la spec détaillée.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58

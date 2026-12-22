@@ -10,12 +10,12 @@
 
 ## C1-8 — 2026-12-22 — implémentation Vibe en attente de relecture Converge
 
-**Branche :** `draft-ergo-c1-8-infobulle-unique`, depuis `8842359` ; PR draft vers `draft-ergonomie` à ouvrir. **Aucun verdict de Converge n'est revendiqué : la relecture de Claude est à venir.**
+**Branche :** `draft-ergo-c1-8-infobulle-unique`, depuis `8842359` ; PR draft **#130** vers `draft-ergonomie`, head de code `7c1e429`. **Aucun verdict de Converge n'est revendiqué : la relecture de Claude est à venir.**
 
 - Unique gestionnaire de module et `InfobulleGlobale` monté une fois ; `InfobullePerk` ne contient aucun crochet React. Sur PC, l'enfant est cloné seul, sans enveloppe ni bouton « i » ; sur tactile, enveloppe et « i » sont conservés. Les **13 appelants de production sont inchangés**.
 - Rouge prouvé sur `8842359` : logique **14/15**, poids UI **7/10**, **12 703 éléments**, **2 100 enveloppes**, **2 100 « i »**, médiane **189,40 ms**. Vert local : logique **15/15**, poids **10/10**, **8 503 éléments**, zéro enveloppe/« i » sur PC, médiane finale **135,30 ms**. Mesures locales sur faux inventaire, sans seuil bloquant ; mesure Chrome d'Ory après fusion toujours ouverte.
 - Comportement : `infobulle-perk` **109/109** (Doctrine/Artefact et libération à la fermeture inclus), `infobulle-build-analyzer` **38/38**, `forge` **63/63**. Captures des sept endroits fermés/ouverts : **14/14 pixel-identiques**, deux passes à viewport 1 400 × 1 600 et `deviceScaleFactor=2` ; les résidus de rasterisation à échelle 1 sont documentés dans Analyze, non présentés comme validés.
-- Vérifications locales : `npx tsc -b` **0 erreur**, logique **91/91 suites, 1838/1838 contrôles**, build **OK**, porte **49/49 séries, 1263/1263 contrôles**, parcours **5/5 séries, 43/43 contrôles**. Compteurs CI GitHub à relever sur le head poussé ; ne pas fusionner.
+- Vérifications locales : `npx tsc -b` **0 erreur**, logique **91/91 suites, 1838/1838 contrôles**, build **OK**, porte **49/49 séries, 1263/1263 contrôles**, parcours **5/5 séries, 43/43 contrôles**. **CI GitHub verte sur `7c1e429`**, deux contrôles sur push et `pull_request` (runs `50955031827` / `50955074044`, journaux lus) avec les mêmes compteurs, dont `infobulle-perk` **109/109** et `infobulle-poids` **10/10** ; compteurs reportés dans la PR #130. Tout head documentaire ultérieur est revérifié séparément ; ne pas fusionner.
 
 ---
 

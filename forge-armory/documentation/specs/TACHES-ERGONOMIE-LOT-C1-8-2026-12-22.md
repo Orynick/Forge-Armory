@@ -3,7 +3,7 @@
 **Étape :** Tasks — voir [`../methode/README.md`](../methode/README.md) §2, étape 7.
 **Spec associée :** `SPEC-ERGONOMIE-LOT-C1-2026-12-19.md` — §2.1, décision C1-8 et §5 critères 25–26.
 **Fiche Bug fix :** `documentation/bugs/BUG-BLOCAGE-CHARGEMENT-2026-12-19.md` §1.8 et §2 ter.
-**Branche :** `draft-ergo-c1-8-infobulle-unique`, créée depuis `origin/draft-ergonomie` (`8842359`, fusion de C1-7/PR #129), PR draft vers `draft-ergonomie`.
+**Branche :** `draft-ergo-c1-8-infobulle-unique`, créée depuis `origin/draft-ergonomie` (`8842359`, fusion de C1-7/PR #129), PR draft **#130** vers `draft-ergonomie`.
 
 > Régression de performance du lot C1 : test rouge sur `8842359` avant le correctif, correctif limité à la cause, puis mesures et captures avant/après. Les mesures du Chrome d'Ory sont fournies par Claude ; les médianes de montage de Vibe utilisent uniquement le faux inventaire de test et n’ont aucun seuil bloquant.
 
@@ -21,7 +21,7 @@
 | T06 | Adapter seulement les sélecteurs devenus invalides, conserver tous les contrôles de comportement, ajouter le cas « déclencheur retiré → bulle libérée » et ajouter `infobulle-poids` à la porte après vert | `tests/ui/infobulle-perk.py`, `infobulle-build-analyzer.py`, autres tests touchés, `tests/ui/PORTE-RELEASE.txt` | T05 | §2.1, §5.25 | [x] |
 | T07 | Faire passer les tests ciblés et la logique, prendre les captures après et comparer pixel à pixel les sept endroits fermés/ouverts ; ajuster `index.css` seulement si une différence de mise en page est mesurée | tests UI/logique, `documentation/specs/apercus/c1-8/apres/`, `src/index.css` si indispensable | T06 | §5.25, A.6, D | [x] |
 | T08 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build` et les non-régressions UI ; compléter §2 ter, Tasks, Analyze, CONVERGENCE, TODO et DEVLOG avec les chiffres réels, sans verdict Converge ni mesure Claude après fusion | tous les fichiers du sous-lot | T07 | §5.25–26, §6 | [x] |
-| T09 | Relire le diff, committer par chemins, pousser `draft-ergo-c1-8-infobulle-unique`, ouvrir la PR draft, attendre les deux contrôles CI et reporter les compteurs lus dans les journaux | tous les fichiers du sous-lot, PR C1-8 | T08 | §6 | [ ] |
+| T09 | Relire le diff, committer par chemins, pousser `draft-ergo-c1-8-infobulle-unique`, ouvrir la PR draft, attendre les deux contrôles CI et reporter les compteurs lus dans les journaux | tous les fichiers du sous-lot, PR C1-8 #130 | T08 | §6 | [x] |
 
 ## Règles de livraison
 
