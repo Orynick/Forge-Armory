@@ -1,5 +1,21 @@
 # DEVLOG — Forge Armory
 
+## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-11 (ajustement de stat annulable)
+
+**Contexte** : Bug fix d'un défaut antérieur au lot C1, branche `draft-ergo-c1-11-ajustement` depuis `origin/draft-ergonomie` (`3950b42`, fusion de C1-10/PR #132). Spec §2.9 quinquies et critère 30, Tasks et Analyze écrits avant le code. PR draft **#133** vers `draft-ergonomie`. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.
+
+**Cause prouvée** : dans Mon Build, une Santé réelle de −10 avec un ajustement manuel +5 affiche `0 (+5) · réel −10`, mais le bouton « − » est grisé. `ResumeBuild.tsx` calcule les deux permissions à partir du total borné au lieu du delta : `totalAjuste = 0` rend `peutDescendre` faux alors que le +5 est toujours présent. Le cas symétrique existe avec un réel au-dessus de 200 et un delta négatif, qui grise « + ». Les gestionnaires modifient bien le delta par pas de 5 et `DashboardPage` supprime la clé lorsque celui-ci revient à zéro.
+
+**Correctif prévu, limité à la cause** : extraire `bornesAjustementStat(totalReel, delta)` dans `src/lib/scoring/stats.ts`, en conservant exactement le même `totalAjuste`. `peutDescendre` sera vrai si `delta > 0` ou si le total permet de descendre ; `peutMonter` sera vrai si `delta < 0` ou si le total permet de monter. `ResumeBuild.tsx` utilisera cette fonction avec `onChangerAjustement` toujours requis. Aucun changement de `appliquerAjustementsStats`, du scoring, de l'affichage, des `title`, des `aria-label`, des couleurs ou du pas de 5.
+
+**Rouges prouvés sur `3950b42`** : dans un worktree détaché avec seulement les tests modifiés, `ajustements-stats.test.ts` **28/31** et `resumebuild.py` **21/23** (`/tmp/c1-11-rouge-logique.log`, `/tmp/c1-11-rouge-ui.log`). L'export est absent et les deux cas hors bornes échouent. Dans l'UI, `0 (+5) · réel -10` s'affiche mais « − » reste inactif, avec delta et mention « réel » toujours présents ; les 20 contrôles historiques restent verts.
+
+**Correctif et verts** : commit `61957e4`. `bornesAjustementStat` conserve le même total borné et autorise toujours le retrait d'un delta positif ou négatif ; `ResumeBuild.tsx` l'utilise avec `onChangerAjustement` toujours requis. Logique **31/31**, UI **23/23**, `npx tsc -b` **0 erreur**. Après « + » puis « − », retour à **−10** sans delta ni mention « réel ». Cinq séries de non-régression : **168/168 contrôles**, aucun sélecteur adapté.
+
+**Vérifications locales finales** : batterie **91/91 suites, 1849/1849 contrôles**, `npm run build` **OK**, porte **51/51 séries, 1298/1298 contrôles** dont `resumebuild` **23/23**, cinq parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-11-logique-final.log`, `/tmp/c1-11-build-final.log`, `/tmp/c1-11-porte-final.log`, `/tmp/c1-11-parcours-final.log`).
+
+**CI GitHub initiale verte sur `dc6e8f11e6d9724654eee4344c2398d5ee021350`**, dans la PR draft **#133** : [push `51053473199`](https://github.com/Orynick/Forge-Armory/actions/runs/51053473199) et [`pull_request` `51053525073`](https://github.com/Orynick/Forge-Armory/actions/runs/51053525073), deux contrôles verts sur chaque événement. Journaux lus : `ajustements-stats` **31/31**, logique **91/91 suites, 1849/1849 contrôles** ; `resumebuild` **23/23**, `fenetre-details` **28/28**, `mon-build-largeur` **20/20**, `optimiseur-ecran` **59/59**, Build Analyzer **38/38** ; porte **51/51 séries, 1298/1298 contrôles**, parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-11-ci-initial-push-logique.log`, `/tmp/c1-11-ci-initial-pr-logique.log`, `/tmp/c1-11-ci-initial-push-ui.log`, `/tmp/c1-11-ci-initial-pr-ui.log`). Le head documentaire est soumis à confirmation séparée dans la PR. Aucun verdict « convergé » revendiqué. **Ne pas fusionner.**
+
 ## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-10 (bouton « Ajouter aux Souhaits » au style de la charte)
 
 **Contexte** : branche `draft-ergo-c1-10-souhaits` créée depuis `origin/draft-ergonomie` à jour (`39f7566`, fusion de C1-9/PR #131), puis fusion sans rebase de `origin/assets-c1-10-souhaits` (`350cd19`) dans `e89329c`. Spec §2.9 quater et critère 29, Tasks et Analyze écrits avant le code. PR draft **#132** vers `draft-ergonomie`. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.

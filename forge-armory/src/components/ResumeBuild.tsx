@@ -31,7 +31,7 @@ import { Database } from "sql.js";
 import { BuildDraft, GearPiece, SlotArme, SlotArmure, StatKey } from "../types/build";
 import { LIBELLES_ELEMENT_FR as LIBELLES_ELEMENT } from "../data/libellesElements";
 import { LIBELLES_SLOT, LIBELLES_CATEGORIE } from "../data/libellesUI";
-import { STAT_MAX, sommerStatsArmure, PAS_AJUSTEMENT_STAT, appliquerAjustementsStats, aDesAjustementsStats } from "../lib/scoring/stats";
+import { STAT_MAX, sommerStatsArmure, PAS_AJUSTEMENT_STAT, appliquerAjustementsStats, aDesAjustementsStats, bornesAjustementStat } from "../lib/scoring/stats";
 import { obtenirChampionsCouverts } from "../lib/scoring/verbes";
 import { obtenirBonusSetsActifs } from "../lib/scoring/armorSets";
 import RappelDoctrine from "./RappelDoctrine";
@@ -832,9 +832,10 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
                   return ORDRE.map((cle) => {
                     const delta = Math.round((ajustements[cle] ?? 0) / PAS_AJUSTEMENT_STAT) * PAS_AJUSTEMENT_STAT;
                     const ajuste = delta !== 0;
-                    const totalAjuste = Math.max(0, Math.min(STAT_MAX, (totaux[cle] ?? 0) + delta));
-                    const peutMonter = onChangerAjustement ? totalAjuste + PAS_AJUSTEMENT_STAT <= STAT_MAX : false;
-                    const peutDescendre = onChangerAjustement ? totalAjuste - PAS_AJUSTEMENT_STAT >= 0 : false;
+                    const bornes = bornesAjustementStat(totaux[cle] ?? 0, delta);
+                    const totalAjuste = bornes.totalAjuste;
+                    const peutMonter = onChangerAjustement ? bornes.peutMonter : false;
+                    const peutDescendre = onChangerAjustement ? bornes.peutDescendre : false;
                     // FR : ⚠️ AJOUT (04/08/2026) - barres de progression,
                     // demande de l'utilisateur. On réutilise STAT_MAX du
                     // module de scoring plutôt qu'un 200 codé en dur ici :

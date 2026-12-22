@@ -8,6 +8,29 @@
 
 ---
 
+## Tour n° 1 de C1-10 — 2026-12-22 — PR #132, commit relu `2c48a0c` — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.** Visuels de la charte repris de `assets-c1-10-souhaits` (`350cd19`) par fusion sans rebase, SHA-1 identiques aux trois emplacements ; registre conforme à la livraison de la charte ; `BoutonEquerre` remplacé par `BoutonAction` (40 px, `title` et `data-ajouter-souhait` conservés, texte vert inchangé, ★ retirée) ; `IdBoutonAction` étendu (exception de périmètre accordée par Ory) ; rouge 4/10 et 19/22, puis vert 10/10 et 22/22 ; captures sur `vibe/c1-10-captures` ; CI verte (91/91, 1841/1841 ; porte 51/51, 1295/1295 ; parcours 5/5, 43/43). Vérifié par Claude dans le Chrome d'Ory : bouton à 40 px comme Forge, ajout du souhait correct.
+
+---
+
+## Tour n° 1 de C1-9 — 2026-12-22 — PR #131, commit relu `e9d4480` — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.** « Rayon du souffle » reconnu (79 noms de stats vérifiés sur les données publiques, sans clé d'API) ; `FenetreDetailsPiece`, `Modale` et `RappelDoctrine` rendues dans `document.body`, sans CSS de bloc touché ; rouge 29/31 et 18/21, puis vert 31/31 et 21/21 ; captures sur `vibe/c1-9-captures` ; CI verte (91/91, 1839/1839 ; porte 50/50, 1285/1285 ; parcours 5/5, 43/43). Vérifié par Claude dans le Chrome d'Ory : « Rayon du souffle » en tête de la partie gauche ; titre de bloc sous la fenêtre (`elementFromPoint`) ; clic sur le fond ferme.
+
+---
+
+## C1-11 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
+
+**État : prêt pour relecture ; CI initiale verte, head documentaire à revérifier, aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-11-ajustement` depuis `origin/draft-ergonomie` (`3950b42`, C1-10 fusionnée).
+
+- Rouges sur le worktree `3950b42` avec seulement les tests modifiés : logique **28/31**, UI **21/23**. Export absent, cas (−10, +5) et (210, −5) bloqués ; dans l'UI, `0 (+5) · réel -10` s'affiche mais « − » est inactif.
+- Correctif `61957e4` : fonction pure `bornesAjustementStat` avec le même total borné, utilisée dans `ResumeBuild.tsx` avec `onChangerAjustement` toujours requis. Scoring, gestionnaires, affichage, `title`, `aria-label`, couleurs et pas de 5 inchangés.
+- Verts : logique **31/31**, UI **23/23**, non-régressions **168/168**, `tsc` **0**, batterie **91/91 – 1849/1849**, build **OK**, porte **51/51 – 1298/1298**, parcours **5/5 – 43/43**. Après « + » puis « − », retour à −10 sans delta ni mention « réel ». Aucun sélecteur existant adapté.
+- **CI GitHub initiale verte sur `dc6e8f1`**, PR draft **#133** : [push `51053473199`](https://github.com/Orynick/Forge-Armory/actions/runs/51053473199) et [`pull_request` `51053525073`](https://github.com/Orynick/Forge-Armory/actions/runs/51053525073), journaux lus. Dans chaque événement : `ajustements-stats` **31/31**, logique **91/91 – 1849/1849** ; `resumebuild` **23/23**, `fenetre-details` **28/28**, `mon-build-largeur` **20/20**, `optimiseur-ecran` **59/59**, Build Analyzer **38/38** ; porte **51/51 – 1298/1298**, parcours **5/5 – 43/43**. Le head documentaire est soumis à confirmation séparée dans la PR. **Ne pas fusionner.**
+
+---
+
 ## C1-10 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
 
 **État : prêt pour relecture ; CI initiale verte, head documentaire à revérifier, aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-10-souhaits` depuis `origin/draft-ergonomie` (`39f7566`, C1-9 fusionnée), avec les six SVG de `assets-c1-10-souhaits` fusionnés sans retouche dans `e89329c`.

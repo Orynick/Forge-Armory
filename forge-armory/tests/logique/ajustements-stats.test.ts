@@ -9,6 +9,7 @@
 // EN: test of MANUAL stat adjustments (the \u2212/+ bar buttons, 5-point granularity, [0,200] clamp on the
 // ADJUSTED total, Armor Charge overcharges EXCLUDED) and of the "simulation"-marked save.
 import { appliquerAjustementsStats, aDesAjustementsStats, PAS_AJUSTEMENT_STAT, STAT_MAX } from "../../src/lib/scoring/stats";
+import * as statsScoring from "../../src/lib/scoring/stats";
 import { evaluerBuild } from "../../src/lib/scoring/pillars";
 import { construireLoadout, enregistrerLoadout, serialiserUnLoadout, importerLoadouts, listerLoadouts } from "../../src/lib/loadouts/stockage";
 import { demoBuild, demoExigences } from "../../src/data/demoBuild";
@@ -32,6 +33,28 @@ const clampBas = appliquerAjustementsStats(statsBase, { classe: -100 });
 ok("PUR : le TOTAL ajust\u00e9 est clamp\u00e9 \u00e0 0 (Classe 20 \u2212 100 \u2192 0, pas \u221280)", clampBas.classe === 0, clampBas.classe);
 ok("PUR : aDesAjustementsStats d\u00e9tecte un ajustement non nul (apr\u00e8s arrondi) et en ignore un nul", aDesAjustementsStats({ super: 5 }) === true && aDesAjustementsStats({ super: 2 }) === false && aDesAjustementsStats(undefined) === false && aDesAjustementsStats({}) === false);
 ok("PUR : le pas d'ajustement est bien 5", PAS_AJUSTEMENT_STAT === 5);
+
+const moduleBornes = statsScoring as unknown as {
+  bornesAjustementStat?: (totalReel: number, delta: number) => { totalAjuste: number; peutMonter: boolean; peutDescendre: boolean };
+};
+const bornesAjustementStat = moduleBornes.bornesAjustementStat ?? ((totalReel: number, delta: number) => {
+  const totalAjuste = Math.max(0, Math.min(STAT_MAX, totalReel + delta));
+  return { totalAjuste, peutMonter: totalAjuste + PAS_AJUSTEMENT_STAT <= STAT_MAX, peutDescendre: totalAjuste - PAS_AJUSTEMENT_STAT >= 0 };
+});
+ok("C1-11 : bornesAjustementStat est exportée par le module de scoring", typeof moduleBornes.bornesAjustementStat === "function");
+const casBornes: Array<[number, number, number, boolean, boolean, string]> = [
+  [-10, 5, 0, true, true, "réel −10 avec +5 : total borné à 0 et retrait du +5 possible"],
+  [-10, 0, 0, true, false, "réel −10 sans delta : montée possible, descente interdite"],
+  [210, -5, 200, true, true, "réel 210 avec −5 : total borné à 200 et retrait du −5 possible"],
+  [50, 0, 50, true, true, "total 50 sans delta : règles inchangées"],
+  [0, 0, 0, true, false, "total 0 sans delta : pas de descente sous 0"],
+  [200, 0, 200, false, true, "total 200 sans delta : pas de montée au-dessus de 200"],
+  [100, 5, 105, true, true, "total 100 avec +5 : les deux directions possibles"],
+];
+for (const [totalReel, delta, totalAttendu, monterAttendu, descendreAttendu, nom] of casBornes) {
+  const obtenu = bornesAjustementStat(totalReel, delta);
+  ok(`C1-11 : ${nom}`, obtenu.totalAjuste === totalAttendu && obtenu.peutMonter === monterAttendu && obtenu.peutDescendre === descendreAttendu, obtenu);
+}
 
 // ---------- 2. le score ----------
 const buildSans = { ...structuredClone(demoBuild), armure: [] } as BuildDraft;
