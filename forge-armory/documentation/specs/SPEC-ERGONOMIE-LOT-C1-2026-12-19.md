@@ -62,7 +62,7 @@
 | 6 | **Mon Build** — résumé de la pièce (nom, source, stats, bonus d'ensemble, perks d'exotique) | **la vignette de la pièce** (au lieu de toute la ligne) | titre = nom de la pièce ; contenu = le texte actuel de `texteSurvol`, retours à la ligne gardés ; pas de bloc Clarity |
 | 7 | **Mon Inventaire / Coffre** (`SelecteurInventaire`) — icônes de perks, origine, résumé | comme 4, 5, 6 | même rendu que Mon Build |
 | 8 | **Fenêtre Détails d'une armure** — mods et emplacements (`FenetreDetailsPiece`, puces `data-plug`) | chaque puce : modifiable, ou **fixe** (archétype, amélioration d'armure, perk exotique — décision d'Ory du 20/12/2026) | — |
-| 9 | **Simulation des mods d'armure** — autres mods (`SimulationModsArmure`, puces `data-plug`) | chaque puce non bloquée | — |
+| 9 | **Simulation des mods d'armure** — autres mods et **mods cumulables** (`SimulationModsArmure`, puces `data-plug` et `data-cumulable`) | chaque puce non bloquée | — |
 | 10 | **Artefact** — emplacements remplis | chaque emplacement | — ; emplacement vide : `title` actuel gardé (« Emplacement vide — accepte les perks jusqu'au Tier N ») |
 | 11 | **Artefact** — perks de la grille | chaque perk non bloqué | perk bloqué : `title` actuel gardé (exception §2.1) |
 | 12 | **Doctrine** — aspects, fragments, options (`GrilleDoctrine`) | chaque carte d'option | mention « 🎮 Équipé en jeu en ce moment » si équipé en jeu |
@@ -149,6 +149,9 @@ Diagnostic (fiche de bug, 19/12) : à chaque chargement, l'appli rouvre en mémo
 
 ### 2.9 sexies Souhaits : le roll ajouté est reconnu (défaut vu en recette, 22/12/2026, sous-lot C1-12)
 - Dans la fenêtre Détails d'une arme possédée, le roll enregistré par « Ajouter aux Souhaits » et le roll comparé pour afficher « Déjà dans les Souhaits (ce roll) » sont calculés de la même façon (perks équipées des colonnes utiles, version améliorée comprise) : juste après l'ajout, et à chaque réouverture, la fenêtre affiche « Déjà dans les Souhaits (ce roll) » au lieu du bouton.
+
+### 2.9 septies Mods cumulables (oubli de la spec, vu en recette le 22/12/2026, sous-lot C1-13)
+- Dans la simulation des mods d'une armure, les mods cumulables non bloqués ouvrent l'infobulle de perk comme les « autres mods » (endroit 9) ; une puce bloquée (emplacements pleins, énergie) garde son `title` avec la raison.
 
 ## 3. Périmètre
 
@@ -268,6 +271,7 @@ Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 
 29. La ligne de boutons de la fenêtre Détails d'une arme n'a plus que des boutons d'action de la charte, à la même hauteur ; « Ajouter aux Souhaits » / « Ajouter ce roll aux Souhaits » selon le cas, comportement inchangé. *(test UI + recette)*
 30. Mon Build : avec une stat réelle négative, « + » puis « − » ramène la stat à son état réel (aucun ajustement restant). *(test de logique + test UI)*
 31. Arme possédée : après « Ajouter aux Souhaits », la fenêtre affiche « ★ Déjà dans les Souhaits (ce roll) » (et plus le bouton), y compris après fermeture et réouverture ; un autre roll du même modèle déjà souhaité garde « Ajouter ce roll aux Souhaits ». *(test UI)*
+32. Simulation des mods d'armure, emplacement cumulable libre : un mod cumulable actif ouvre la bulle (souris et clavier) et n'a plus de `title` ; une puce bloquée garde sa raison. *(test UI)*
 
 ## 6. Vérifications requises (remplies à chaque sous-lot et à la livraison)
 
