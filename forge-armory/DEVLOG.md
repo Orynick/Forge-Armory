@@ -1,5 +1,13 @@
 # DEVLOG — Forge Armory
 
+## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-12 (roll ajouté aux Souhaits reconnu)
+
+**Contexte** : Bug fix d'un défaut antérieur au lot C1, branche `draft-ergo-c1-12-souhaits-roll` depuis `origin/draft-ergonomie` (`e78da5e`, fusion de C1-11/PR #133). Spec §2.9 sexies et critère 31, Tasks et Analyze écrits avant le code. PR draft à ouvrir vers `draft-ergonomie`. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.
+
+**Cause prouvée** : dans `FenetreDetailsPiece.tsx`, `gererAjouterSouhait` enregistre les perks équipées des colonnes utiles, version améliorée comprise, avec repli sur le roll complet si aucune colonne n'est disponible. L'affichage compare au contraire `perksEquipéesParColonne(ouverte)`, qui inclut aussi les prises cosmétiques. Pour une arme possédée, les deux dictionnaires diffèrent donc et `memesPerks` ne reconnaît pas le roll qui vient d'être ajouté.
+
+**Correctif prévu, limité à la cause** : extraire le calcul actuel de l'enregistrement dans `rollSouhaitable()`, puis l'utiliser à la fois dans `gererAjouterSouhait` et dans `rollActuel`. `ajouterSouhait`, `memesPerks`, `stockage.ts`, le format enregistré, les visuels C1-10, le texte vert et le message de confirmation restent inchangés. Les preuves rouges sur `e78da5e`, les verts et les compteurs CI seront ajoutés après exécution.
+
 ## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-11 (ajustement de stat annulable)
 
 **Contexte** : Bug fix d'un défaut antérieur au lot C1, branche `draft-ergo-c1-11-ajustement` depuis `origin/draft-ergonomie` (`3950b42`, fusion de C1-10/PR #132). Spec §2.9 quinquies et critère 30, Tasks et Analyze écrits avant le code. PR draft **#133** vers `draft-ergonomie`. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.

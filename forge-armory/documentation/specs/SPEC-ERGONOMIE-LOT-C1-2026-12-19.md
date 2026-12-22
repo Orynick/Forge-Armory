@@ -147,6 +147,9 @@ Diagnostic (fiche de bug, 19/12) : à chaque chargement, l'appli rouvre en mémo
 ### 2.9 quinquies Ajustement de stat annulable (défaut vu en recette, 22/12/2026, sous-lot C1-11)
 - Dans Mon Build, un ajustement manuel (−/+) peut toujours être retiré, même quand le total réel de la stat est hors des bornes 0 à 200 (ex. Santé réelle −10 après un mod « +Super / −Santé ») : « − » reste actif tant qu'un ajustement positif existe, « + » tant qu'un ajustement négatif existe.
 
+### 2.9 sexies Souhaits : le roll ajouté est reconnu (défaut vu en recette, 22/12/2026, sous-lot C1-12)
+- Dans la fenêtre Détails d'une arme possédée, le roll enregistré par « Ajouter aux Souhaits » et le roll comparé pour afficher « Déjà dans les Souhaits (ce roll) » sont calculés de la même façon (perks équipées des colonnes utiles, version améliorée comprise) : juste après l'ajout, et à chaque réouverture, la fenêtre affiche « Déjà dans les Souhaits (ce roll) » au lieu du bouton.
+
 ## 3. Périmètre
 
 ### 3.0 Découpage en sous-lots
@@ -264,6 +267,7 @@ Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 
 28. Une fenêtre Détails ouverte depuis Mon Inventaire couvre les titres des blocs ; clic sur le fond, Échap et focus piégé inchangés. *(test UI)*
 29. La ligne de boutons de la fenêtre Détails d'une arme n'a plus que des boutons d'action de la charte, à la même hauteur ; « Ajouter aux Souhaits » / « Ajouter ce roll aux Souhaits » selon le cas, comportement inchangé. *(test UI + recette)*
 30. Mon Build : avec une stat réelle négative, « + » puis « − » ramène la stat à son état réel (aucun ajustement restant). *(test de logique + test UI)*
+31. Arme possédée : après « Ajouter aux Souhaits », la fenêtre affiche « ★ Déjà dans les Souhaits (ce roll) » (et plus le bouton), y compris après fermeture et réouverture ; un autre roll du même modèle déjà souhaité garde « Ajouter ce roll aux Souhaits ». *(test UI)*
 
 ## 6. Vérifications requises (remplies à chaque sous-lot et à la livraison)
 

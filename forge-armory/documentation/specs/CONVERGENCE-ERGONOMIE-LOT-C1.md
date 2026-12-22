@@ -8,6 +8,17 @@
 
 ---
 
+**Tour n° 1 de C1-11 — 2026-12-22 — PR #133, commit relu `a22a470` — Converge par Claude, codeur Vibe.**
+**Verdict : convergé.** `bornesAjustementStat` (stats.ts) : « − » actif tant qu'un ajustement positif existe, « + » tant qu'un ajustement négatif existe, bornes 0 et 200 inchangées sans ajustement ; `ResumeBuild.tsx` l'utilise, affichage inchangé ; rouge 28/31 et 21/23, puis vert 31/31 et 23/23 ; CI verte (91/91, 1849/1849 ; porte 51/51, 1298/1298 ; parcours 5/5, 43/43). Remarque non bloquante : la copie de l'ancienne règle, gardée dans le test pour la preuve rouge, est désormais inutile. Vérifié par Claude dans le Chrome d'Ory : Santé réelle −10, « + » donne « 0 (+5) · réel −10 », « − » actif, retour à −10 sans ajustement.
+
+---
+
+## C1-12 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
+
+**État : cadrage écrit avant le code ; aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-12-souhaits-roll` depuis `origin/draft-ergonomie` (`e78da5e`, C1-11 fusionnée). Le calcul du roll enregistré et celui du roll comparé seront unifiés sans changer le stockage, les visuels ni les messages. Les preuves rouges, les verts et les compteurs CI seront consignés après exécution. **Ne pas fusionner.**
+
+---
+
 ## Tour n° 1 de C1-10 — 2026-12-22 — PR #132, commit relu `2c48a0c` — Converge par Claude, codeur Vibe.
 
 **Verdict : convergé.** Visuels de la charte repris de `assets-c1-10-souhaits` (`350cd19`) par fusion sans rebase, SHA-1 identiques aux trois emplacements ; registre conforme à la livraison de la charte ; `BoutonEquerre` remplacé par `BoutonAction` (40 px, `title` et `data-ajouter-souhait` conservés, texte vert inchangé, ★ retirée) ; `IdBoutonAction` étendu (exception de périmètre accordée par Ory) ; rouge 4/10 et 19/22, puis vert 10/10 et 22/22 ; captures sur `vibe/c1-10-captures` ; CI verte (91/91, 1841/1841 ; porte 51/51, 1295/1295 ; parcours 5/5, 43/43). Vérifié par Claude dans le Chrome d'Ory : bouton à 40 px comme Forge, ajout du souhait correct.
