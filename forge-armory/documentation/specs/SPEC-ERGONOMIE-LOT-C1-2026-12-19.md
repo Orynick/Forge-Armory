@@ -144,6 +144,9 @@ Diagnostic (fiche de bug, 19/12) : à chaque chargement, l'appli rouvre en mémo
 ### 2.9 quater Bouton « Ajouter aux Souhaits » au style de la charte (décision d'Ory du 22/12/2026, sous-lot C1-10)
 - Dans la fenêtre Détails d'une arme, « Ajouter aux Souhaits » et « Ajouter ce roll aux Souhaits » deviennent des boutons d'action de la charte (logo Souhaits, viseur étoilé option D agrandi ×1,40, lettrage gravé), comme « Forge : choisir les perks de cette arme » et « Appliquer en jeu ». L'étoile « ★ » disparaît des libellés ; le texte vert « Déjà dans les Souhaits (ce roll) » reste un texte.
 
+### 2.9 quinquies Ajustement de stat annulable (défaut vu en recette, 22/12/2026, sous-lot C1-11)
+- Dans Mon Build, un ajustement manuel (−/+) peut toujours être retiré, même quand le total réel de la stat est hors des bornes 0 à 200 (ex. Santé réelle −10 après un mod « +Super / −Santé ») : « − » reste actif tant qu'un ajustement positif existe, « + » tant qu'un ajustement négatif existe.
+
 ## 3. Périmètre
 
 ### 3.0 Découpage en sous-lots
@@ -260,6 +263,7 @@ Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 
 27. « Rayon du souffle » est en tête de la partie gauche des statistiques d'un lance-grenades et d'un lance-roquettes. *(test de logique + recette)*
 28. Une fenêtre Détails ouverte depuis Mon Inventaire couvre les titres des blocs ; clic sur le fond, Échap et focus piégé inchangés. *(test UI)*
 29. La ligne de boutons de la fenêtre Détails d'une arme n'a plus que des boutons d'action de la charte, à la même hauteur ; « Ajouter aux Souhaits » / « Ajouter ce roll aux Souhaits » selon le cas, comportement inchangé. *(test UI + recette)*
+30. Mon Build : avec une stat réelle négative, « + » puis « − » ramène la stat à son état réel (aucun ajustement restant). *(test de logique + test UI)*
 
 ## 6. Vérifications requises (remplies à chaque sous-lot et à la livraison)
 

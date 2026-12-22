@@ -1,5 +1,15 @@
 # DEVLOG — Forge Armory
 
+## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-11 (ajustement de stat annulable)
+
+**Contexte** : Bug fix d'un défaut antérieur au lot C1, branche `draft-ergo-c1-11-ajustement` depuis `origin/draft-ergonomie` (`3950b42`, fusion de C1-10/PR #132). Spec §2.9 quinquies et critère 30, Tasks et Analyze écrits avant le code. PR draft vers `draft-ergonomie` à ouvrir après vérifications. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.
+
+**Cause prouvée** : dans Mon Build, une Santé réelle de −10 avec un ajustement manuel +5 affiche `0 (+5) · réel −10`, mais le bouton « − » est grisé. `ResumeBuild.tsx` calcule les deux permissions à partir du total borné au lieu du delta : `totalAjuste = 0` rend `peutDescendre` faux alors que le +5 est toujours présent. Le cas symétrique existe avec un réel au-dessus de 200 et un delta négatif, qui grise « + ». Les gestionnaires modifient bien le delta par pas de 5 et `DashboardPage` supprime la clé lorsque celui-ci revient à zéro.
+
+**Correctif prévu, limité à la cause** : extraire `bornesAjustementStat(totalReel, delta)` dans `src/lib/scoring/stats.ts`, en conservant exactement le même `totalAjuste`. `peutDescendre` sera vrai si `delta > 0` ou si le total permet de descendre ; `peutMonter` sera vrai si `delta < 0` ou si le total permet de monter. `ResumeBuild.tsx` utilisera cette fonction avec `onChangerAjustement` toujours requis. Aucun changement de `appliquerAjustementsStats`, du scoring, de l'affichage, des `title`, des `aria-label`, des couleurs ou du pas de 5.
+
+**État initial** : suites de référence sur `3950b42` vertes, `ajustements-stats.test.ts` **23/23** et `resumebuild.py` **20/20**. Huit contrôles logiques et trois contrôles UI sont à ajouter puis à constater rouges avant le correctif. Vérifications locales et CI à consigner ensuite. Aucun verdict « convergé » revendiqué.
+
 ## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-10 (bouton « Ajouter aux Souhaits » au style de la charte)
 
 **Contexte** : branche `draft-ergo-c1-10-souhaits` créée depuis `origin/draft-ergonomie` à jour (`39f7566`, fusion de C1-9/PR #131), puis fusion sans rebase de `origin/assets-c1-10-souhaits` (`350cd19`) dans `e89329c`. Spec §2.9 quater et critère 29, Tasks et Analyze écrits avant le code. PR draft **#132** vers `draft-ergonomie`. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.

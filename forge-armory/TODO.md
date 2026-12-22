@@ -115,16 +115,15 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      fusionnée le 22/12, PR #129) — mesure Chrome de Claude consignée dans la fiche,
      recette Ory restante, détail au DEVLOG, puis **C1-8 infobulle unique**
      (convergée et fusionnée le 22/12, PR #130) — recette Ory restante, détail
-     au DEVLOG, puis **C1-9 deux défauts vus en recette** (fusionnée le 22/12,
-     PR **#131**, merge `39f7566`) — recette Ory restante, détail au DEVLOG,
-     puis **C1-10 bouton « Ajouter aux Souhaits » au style de la charte**
-     (branche `draft-ergo-c1-10-souhaits` depuis `39f7566`, six SVG de
-     `assets-c1-10-souhaits` fusionnés sans retouche dans `e89329c` ; rouges
-     19/22 et 4/10, verts locaux 22/22 et 10/10, batterie 91/91 – 1841/1841,
-     porte 51/51 – 1295/1295, parcours 5/5 – 43/43 ; captures sur
-     `vibe/c1-10-captures` `acdcb25` ; PR draft **#132**, CI initiale verte
-     sur `d4f3f27` (runs `51042150112` et `51042199029`, mêmes compteurs),
-     head documentaire à revérifier), livraison.
+     au DEVLOG, puis **C1-9 deux défauts vus en recette** (convergée et
+     fusionnée le 22/12, PR **#131**, merge `39f7566`) — vérification dans le
+     Chrome de Claude consignée, puis **C1-10 bouton « Ajouter aux Souhaits »
+     au style de la charte** (convergée et fusionnée le 22/12, PR **#132**,
+     merge `3950b42`) — bouton de 40 px et ajout du souhait vérifiés par Claude,
+     puis **C1-11 ajustement de stat annulable** (branche
+     `draft-ergo-c1-11-ajustement` depuis `3950b42` : le total borné grise le
+     bouton qui devrait retirer le delta ; spec, Tasks et Analyze écrits avant
+     le code ; tests rouges et correctif à venir), livraison.
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
      menus déroulants à la charte — maquettes à valider avant la spec détaillée.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58

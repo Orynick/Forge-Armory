@@ -8,6 +8,28 @@
 
 ---
 
+## Tour n° 1 de C1-10 — 2026-12-22 — PR #132, commit relu `2c48a0c` — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.** Visuels de la charte repris de `assets-c1-10-souhaits` (`350cd19`) par fusion sans rebase, SHA-1 identiques aux trois emplacements ; registre conforme à la livraison de la charte ; `BoutonEquerre` remplacé par `BoutonAction` (40 px, `title` et `data-ajouter-souhait` conservés, texte vert inchangé, ★ retirée) ; `IdBoutonAction` étendu (exception de périmètre accordée par Ory) ; rouge 4/10 et 19/22, puis vert 10/10 et 22/22 ; captures sur `vibe/c1-10-captures` ; CI verte (91/91, 1841/1841 ; porte 51/51, 1295/1295 ; parcours 5/5, 43/43). Vérifié par Claude dans le Chrome d'Ory : bouton à 40 px comme Forge, ajout du souhait correct.
+
+---
+
+## Tour n° 1 de C1-9 — 2026-12-22 — PR #131, commit relu `e9d4480` — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.** « Rayon du souffle » reconnu (79 noms de stats vérifiés sur les données publiques, sans clé d'API) ; `FenetreDetailsPiece`, `Modale` et `RappelDoctrine` rendues dans `document.body`, sans CSS de bloc touché ; rouge 29/31 et 18/21, puis vert 31/31 et 21/21 ; captures sur `vibe/c1-9-captures` ; CI verte (91/91, 1839/1839 ; porte 50/50, 1285/1285 ; parcours 5/5, 43/43). Vérifié par Claude dans le Chrome d'Ory : « Rayon du souffle » en tête de la partie gauche ; titre de bloc sous la fenêtre (`elementFromPoint`) ; clic sur le fond ferme.
+
+---
+
+## C1-11 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
+
+**État : chantier Bug fix ouvert, tests rouges et correctif à venir ; aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-11-ajustement` depuis `origin/draft-ergonomie` (`3950b42`, C1-10 fusionnée).
+
+- Cause lue dans `ResumeBuild.tsx` : les boutons regardent le total borné au lieu du delta. Avec un réel −10 et delta +5, le total ajusté vaut 0 et « − » est grisé ; le cas symétrique existe au-dessus de 200 avec un delta négatif.
+- Spec §2.9 quinquies et critère 30, Tasks et Analyze écrits avant le code. Correctif prévu : fonction pure `bornesAjustementStat` dans `stats.ts`, puis utilisation dans `ResumeBuild.tsx` avec la garde `onChangerAjustement` inchangée.
+- Périmètre fermé : `stats.ts`, `ResumeBuild.tsx`, tests, spec, Tasks/Analyze, CONVERGENCE, DEVLOG et TODO. Aucun autre affichage, `title`, `aria-label`, couleur ou pas de 5 ne changera.
+
+---
+
 ## C1-10 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
 
 **État : prêt pour relecture ; CI initiale verte, head documentaire à revérifier, aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-10-souhaits` depuis `origin/draft-ergonomie` (`39f7566`, C1-9 fusionnée), avec les six SVG de `assets-c1-10-souhaits` fusionnés sans retouche dans `e89329c`.
