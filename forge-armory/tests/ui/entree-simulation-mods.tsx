@@ -11,15 +11,15 @@ import { creerFausseDb } from "../logique/fixtures/fauxManifest";
 import type { GearPiece } from "../../src/types/build";
 
 const params = new URLSearchParams(location.search);
-const { db: dbInitiale, base, socles, dispoTuning, c1, objets, defs } = creerCasqueChatoyant();
+const { base, socles, dispoTuning, c1, objets, defs } = creerCasqueChatoyant();
 // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-3a) - `?raid=1` : descriptions des deux mods de raid (vides dans la fixture partagée) pour que l'infobulle de l'endroit 9 de la spec C1 ait un contenu « Bungie » à afficher ; la base est reconstruite pour les inclure. / EN: ⚠️ ADDED - `?raid=1`: descriptions for the two raid mods (empty in the shared fixture) so the place-9 tooltip has "Bungie" content to show; the base is rebuilt to include them.
-let db = dbInitiale;
+const objs = objets as Record<number, { displayProperties: { description: string } }>;
+objs[9203].displayProperties.description = "Effet du Siphon harmonieux.";
 if (params.has("raid")) {
-  const objs = objets as Record<number, { displayProperties: { description: string } }>;
   objs[9801].displayProperties.description = "Effet du mod de raid A.";
   objs[9802].displayProperties.description = "Effet du mod de raid B.";
-  db = creerFausseDb(defs).db;
 }
+const db = creerFausseDb(defs).db;
 let piece: GearPiece = c1;
 if (params.has("exotique")) piece = { ...c1, itemHash: 5401, itemInstanceId: "e1", nom: "Plastron exotique d'essai", isExotic: true, perksParColonne: [{ socketIndex: 0, hash: 9001 }, { socketIndex: 1, hash: 9002 }, { socketIndex: 2, hash: 9101 }, { socketIndex: 3, hash: 9301 }], plugsDisponiblesParColonne: { 3: [9301, 9302, 9311, 9312, 9306] }, energie: { capacite: 11, utilisee: 3 } } as unknown as GearPiece;
 if (params.has("inconnu")) piece = { ...c1, itemHash: 5401, itemInstanceId: "e2", nom: "Casque légendaire à ajustement équilibré d'essai", isExotic: false, perksParColonne: [{ socketIndex: 0, hash: 9001 }, { socketIndex: 1, hash: 9002 }, { socketIndex: 2, hash: 9101 }, { socketIndex: 3, hash: 9306 }], plugsDisponiblesParColonne: { 3: [9306, 9301, 9302, 9311, 9312] }, energie: { capacite: 11, utilisee: 3 } } as unknown as GearPiece;   // ⚠️ AJOUT (26/10/2026) : exotique dont l'ajustement ÉQUIPÉ est « équilibré » et dont l'API liste des « + » différents : le « + » de la pièce est ILLISIBLE

@@ -331,6 +331,52 @@ with sync_playwright() as p:
     ok("ENDROIT 9 (exception §2.1) : le survol d'une puce BLOQUÉE n'ouvre PAS de bulle (elle garde son `title`)", pg.locator("[data-infobulle-perk]").count() == 0, pg.locator("[data-infobulle-perk]").count())
     pg.close()
 
+    pg = ctx.new_page()
+    pg.on("pageerror", lambda e: erreurs.append(str(e)))
+    pg.set_viewport_size({"width": 1280, "height": 1400})
+    pg.goto("file://" + racine + "/tests/ui/_sortie/simulation-mods.html")
+    pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(300)
+    if pg.locator("[data-simulation-ouverte]").count() == 0:
+        pg.locator("[data-basculer-modifier]").click(); pg.wait_for_timeout(300)
+    pg.mouse.move(5, 5); pg.wait_for_timeout(300)
+    ok("ENDROIT 9 (cumulables pleins) : les quatre puces sont disabled avec la raison « 3 emplacements pleins : retirez-en un »", pg.locator("[data-cumulable][disabled]").count() == 4 and pg.evaluate("[...document.querySelectorAll('[data-cumulable]')].every(b => b.title === '3 emplacements pleins : retirez-en un')"), pg.evaluate("[...document.querySelectorAll('[data-cumulable]')].map(b => ({ hash: b.dataset.cumulable, disabled: b.disabled, title: b.title }))"))
+    aucune_bulle(pg, "le survol d'un cumulable lorsque les trois emplacements sont pleins")
+    pg.locator("[data-cumulable='9201']").hover(); pg.wait_for_timeout(500)
+    ok("ENDROIT 9 (cumulables pleins) : le survol d'une puce bloquée n'ouvre PAS de bulle", pg.locator("[data-infobulle-perk]").count() == 0, pg.locator("[data-infobulle-perk]").count())
+
+    pg.locator("[data-cumulable-retirer='9203']").click(); pg.wait_for_timeout(300)
+    pg.mouse.move(5, 5); pg.wait_for_timeout(300)
+    ok("ENDROIT 9 (cumulable actif) : après retrait du Siphon, la puce 9203 est active, avec 2 énergies restantes, et n'a PLUS de `title`", pg.locator("[data-cumulable='9203']:not([disabled])").count() == 1 and pg.locator("[data-energie]").get_attribute("data-energie-restante") == "2" and pg.locator("[data-cumulable='9203']").get_attribute("title") is None, pg.locator("[data-cumulable='9203']").get_attribute("title"))
+    aucune_bulle(pg, "le survol du cumulable actif 9203")
+    pg.locator("[data-cumulable='9203']").hover(); pg.wait_for_timeout(500)
+    bulle = pg.locator("[data-infobulle-perk]")
+    ok("ENDROIT 9 (cumulable actif) : le survol ouvre la bulle avec le nom, « Bungie » et la description du mod", bulle.count() == 1 and "siphon harmonieux" in bulle.inner_text().lower() and "bungie" in bulle.inner_text().lower() and "effet du siphon harmonieux." in bulle.inner_text().lower(), bulle.inner_text()[:240] if bulle.count() else "absente")
+    ok("ENDROIT 9 (cumulables, PC) : aucun « i » et aucune enveloppe `.fa-infobulle-declencheur` dans le DOM", pg.locator("[data-infobulle-i]").count() == 0 and pg.locator(".fa-infobulle-declencheur").count() == 0, {"i": pg.locator("[data-infobulle-i]").count(), "enveloppes": pg.locator(".fa-infobulle-declencheur").count()})
+
+    pg.mouse.move(5, 5); pg.wait_for_timeout(450)
+    aucune_bulle(pg, "le focus clavier du cumulable 9203")
+    if pg.locator("[data-infobulle-perk]").count() != 0:
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    pg.evaluate("document.activeElement?.blur()")
+    for _ in range(80):
+        pg.keyboard.press("Tab"); pg.wait_for_timeout(20)
+        if pg.evaluate("document.activeElement?.dataset?.cumulable ?? null") == "9203":
+            break
+    ouverte_clavier = pg.evaluate("document.activeElement?.dataset?.cumulable ?? null") == "9203" and pg.locator("[data-infobulle-perk]").count() == 1
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    ok("ENDROIT 9 (cumulable actif, clavier) : Tab atteint la puce et ouvre la bulle ; Échap la ferme sans fermer la simulation", ouverte_clavier and pg.locator("[data-infobulle-perk]").count() == 0 and pg.locator("[data-simulation-ouverte]").count() == 1, {"focus": pg.evaluate("document.activeElement?.dataset?.cumulable ?? null"), "bulle_ouverte_avant_echap": ouverte_clavier})
+
+    ok("ENDROIT 9 (cumulable trop cher) : les puces 9201 et 9206 gardent disabled et la raison « Pas assez d'énergie : il reste 2 »", pg.locator("[data-cumulable='9201'][disabled]").count() == 1 and pg.locator("[data-cumulable='9206'][disabled]").count() == 1 and pg.locator("[data-cumulable='9201']").get_attribute("title") == "Pas assez d'énergie : il reste 2" and pg.locator("[data-cumulable='9206']").get_attribute("title") == "Pas assez d'énergie : il reste 2", pg.evaluate("[...document.querySelectorAll('[data-cumulable]')].map(b => ({ hash: b.dataset.cumulable, disabled: b.disabled, title: b.title }))"))
+    aucune_bulle(pg, "le survol du cumulable trop cher 9201")
+    pg.locator("[data-cumulable='9201']").hover(); pg.wait_for_timeout(500)
+    ok("ENDROIT 9 (cumulable trop cher) : le survol d'une puce bloquée par l'énergie n'ouvre PAS de bulle", pg.locator("[data-infobulle-perk]").count() == 0, pg.locator("[data-infobulle-perk]").count())
+
+    compteur_avant = pg.locator("[data-compteur]").inner_text()
+    pg.locator("[data-cumulable='9203']").click(); pg.wait_for_timeout(300)
+    compteur_apres = pg.locator("[data-compteur]").inner_text()
+    ok("ENDROIT 9 (cumulable actif) : le clic ajoute toujours le mod et le compteur suit le même comportement (2 / 3 puis 3 / 3)", compteur_avant.startswith("2 / 3 emplacements cumulables") and compteur_apres.startswith("3 / 3 emplacements cumulables") and pg.locator("[data-cumulable='9203']").get_attribute("data-n") == "1", {"avant": compteur_avant, "apres": compteur_apres, "n": pg.locator("[data-cumulable='9203']").get_attribute("data-n")})
+    pg.close()
+
     # ---------- I. ARTEFACT — emplacements et grille (endroits 10 et 11, critères 6 et 7) ----------
     # ⚠️ AJOUT (20/12/2026, lot C1, C1-3b) : page `artefact` (vraie SelecteurArtefact, 7 perks placés). Rappel Converge C1-3a / décision Ory : emplacement REMPLI → bulle (nom + description nettoyés, pas de hash Manifest → pas de Clarity), plus de title ; emplacement VIDE → title « Emplacement vide — accepte les perks jusqu'au Tier N » gardé, pas de bulle ; perk de grille NON BLOQUÉ → bulle, plus de title ; perk BLOQUÉ (raison) → title gardé (effet + raison), pas de bulle. ORDRE des contrôles : tant que les 7 emplacements sont remplis, tous les perks non sélectionnés sont bloqués — les contrôles « bloqué » passent donc AVANT tout clic qui libererait un emplacement.
     pg = ctx.new_page()
