@@ -137,6 +137,10 @@ Diagnostic (fiche de bug, 19/12) : à chaque chargement, l'appli rouvre en mémo
 
 > Les règles de démarrage du §2.9 décrivaient C1-5 ; le présent §2.9 bis les supersède pour C1-7, tout en conservant les textes et les filets manuels compatibles.
 
+### 2.9 ter Défauts vus en recette (22/12/2026, sous-lot C1-9)
+- **Statistiques d'arme** : « Rayon du souffle » (nom réel du jeu) est rangé en tête de la partie gauche, comme « Impact » ; la variante « rayon de souffle » de la règle du 02/12/2026 ne correspondait pas au nom du Manifest.
+- **Fenêtres au-dessus des blocs** : les fenêtres plein écran (Détails, fenêtres d'objet, `Modale`…) sont rendues dans la page entière, et non plus dans le corps du bloc qui les ouvre ; les titres des blocs ne passent plus par-dessus. Défaut présent depuis le lot B, corrigé sans toucher à la mise en page des blocs.
+
 ## 3. Périmètre
 
 ### 3.0 Découpage en sous-lots
@@ -250,6 +254,8 @@ Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 
 24. Sur PC, les décisions du §2.9 bis sont appliquées : avec le français et l'anglais à jour, l'anglais est prêt au démarrage (« Recherche bilingue active… » sans recherche préalable) ; si le français est à jour et l'anglais absent, le français est ouvert depuis le cache puis l'anglais est téléchargé automatiquement, sans annonce de mise à jour ; si le français est périmé et l'anglais absent, seul le français est chargé et le bouton reste disponible. Mesure refaite par Claude : blocage cumulé des 20 premières secondes et plus long blocage, avant et après, consignés dans la fiche. *(test UI + test de logique + mesure)*
 25. Sur PC, aucun bouton « i » ni enveloppe d'infobulle dans la page ; sur écran tactile, un « i » par perk. Les comportements du §2.1 sont inchangés (tests `infobulle-*` verts sans perte de portée) ; captures PC avant/après identiques. *(test UI)*
 26. Mesure refaite par Claude après fusion : nombre d'éléments de la page et durée du rendu au démarrage, comparés au public 0.10.0 dans la même séance, consignés dans la fiche. *(mesure)*
+27. « Rayon du souffle » est en tête de la partie gauche des statistiques d'un lance-grenades et d'un lance-roquettes. *(test de logique + recette)*
+28. Une fenêtre Détails ouverte depuis Mon Inventaire couvre les titres des blocs ; clic sur le fond, Échap et focus piégé inchangés. *(test UI)*
 
 ## 6. Vérifications requises (remplies à chaque sous-lot et à la livraison)
 

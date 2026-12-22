@@ -8,6 +8,27 @@
 
 ---
 
+## C1-9 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
+
+**État : prêt pour relecture, aucun verdict « convergé » revendiqué.** Deux bugs antérieurs au lot C1, aussi présents sur le public 0.10.0 ; bouton « Ajouter aux Souhaits » réservé à C1-10.
+
+**Réponse de Vibe (22/12/2026).**
+- Sur `1c7b696` sans correctif : logique **29/31** ; UI finale **18/21**. `elementFromPoint` prouve les titres au-dessus de Détails, Modale et RappelDoctrine (`/tmp/c1-9-rouge-1c7b696-logique.log`, `/tmp/c1-9-rouge-1c7b696-ui-final.log`).
+- Canal 1 : ajout de « rayon du souffle » en conservant « rayon de souffle ». Les cinq canaux sont vérifiés dans le `DestinyStatDefinition` français public, sans clé API ; aucune autre variante n'est changée. Trois portails seulement : `FenetreDetailsPiece`, `Modale`, `RappelDoctrine`, styles et z-index inchangés, aucun CSS de bloc.
+- Verts : logique ciblée **31/31**, UI **21/21**, non-régressions **10/10 séries – 351/351**, `tsc` **0**, batterie **91/91 – 1839/1839**, build **OK**, porte **50/50 – 1285/1285**, parcours **5/5 – 43/43**. Aucun sélecteur existant adapté.
+- Captures avant/après sur `vibe/c1-9-captures`, head `1c26aea` ([avant](https://github.com/Orynick/Forge-Armory/tree/1c26aea3294b9b6b78f78b66661477626577b9b6/forge-armory/documentation/specs/apercus/c1-9/avant), [après](https://github.com/Orynick/Forge-Armory/tree/1c26aea3294b9b6b78f78b66661477626577b9b6/forge-armory/documentation/specs/apercus/c1-9/apres)).
+- **CI GitHub verte sur le head initial `5836bf9`**, deux contrôles sur [push `51028820339`](https://github.com/Orynick/Forge-Armory/actions/runs/51028820339) et [`pull_request` `51028884621`](https://github.com/Orynick/Forge-Armory/actions/runs/51028884621), journaux lus : logique **91/91 – 1839/1839**, stats **31/31**, `charte` **35/35** ; `fenetre-au-dessus` **21/21**, `fenetre-details` **28/28**, `infobulle-perk` **109/109**, Build Analyzer **38/38**, porte **50/50 – 1285/1285**, parcours **5/5 – 43/43**. CI de confirmation également verte sur le head documentaire `4e124b2` ([push `51031005455`](https://github.com/Orynick/Forge-Armory/actions/runs/51031005455), [`pull_request` `51031018579`](https://github.com/Orynick/Forge-Armory/actions/runs/51031018579)), mêmes compteurs relus dans les journaux finaux et reportés dans la PR #131. **Ne pas fusionner.**
+
+---
+
+## Tour n° 2 de C1-8 — 2026-12-22 — PR #130, commits relus `68c7af0` et `f8e3eb0` — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.** `matchMedia("(hover: none)")` créé une seule fois, puis lu par `.matches` : rouge 10/11 (2 100 appels) sur `b33050b`, vert 11/11 (1 appel) ; 28 captures déplacées sur `vibe/c1-8-captures` (sans réécriture d'historique) ; commentaire FR/EN des règles CSS ajouté ; CI verte (91/91, 1838/1838 ; porte 49/49, 1264/1264 ; parcours 5/5, 43/43). Mesure de Claude après fusion (fiche §1.9) : 31 513 éléments au lieu de 41 236, aucun « i » sur PC, rendu après l'inventaire 2,2 à 2,9 s, au niveau du public 0.10.0 mesuré dans la même séance (3,4 s).
+
+**Note de périmètre C1-9** : la référence « fiche §1.9 » est celle de la mission de relecture. La mesure est conservée ici et dans l'Analyze C1-9 ; la fiche de bug n'est pas modifiée, car le diff final imposé à C1-9 ne la cite pas.
+
+---
+
 ## Tour n° 1 de C1-8 — 2026-12-22 — PR #130, commit relu `b33050b` — Converge par Claude, codeur Vibe.
 
 **Verdict : à corriger.** Infobulle unique validée (sans crochet, montage unique, règles §2.1 conservées, rouge puis vert : 12 703 → 8 503 éléments, 2 100 → 0 « i » sur PC, médiane 189,4 → 135,3 ms ; captures 14/14 identiques ; CI verte 91/91, 1838/1838 ; porte 49/49, 1263/1263). Écarts : `matchMedia` recréé à chaque rendu de chaque perk ; 28 captures PNG versées dans la branche de code au lieu d'une branche de captures.

@@ -23,6 +23,7 @@ diagnostic-stats-base
 # ⚠️ AJOUT (21/12/2026, lot C1, C1-6) : équerres = trait — 1 px, teinte /.55, atténuation et angles sans chevauchement mesurés à l'échelle 8. / EN: brackets matching the rule — 1px, /.55 tint, attenuation and clean corners measured at scale 8.
 equerres
 faconnee-listes
+fenetre-au-dessus
 fenetre-details
 forge
 forge-armures
