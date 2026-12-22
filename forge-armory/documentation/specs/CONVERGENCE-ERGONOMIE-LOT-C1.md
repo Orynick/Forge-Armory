@@ -8,6 +8,11 @@
 
 ---
 
+**Tour n° 1 de C1-12 — 2026-12-22 — PR #134, commit relu `b0ccef1` — Converge par Claude, codeur Vibe.**
+**Verdict : convergé.** `rollSouhaitable()` reprend exactement le calcul d'enregistrement de `gererAjouterSouhait` (colonnes utiles, version améliorée comprise, repli inchangé) et sert aussi à `rollActuel` : enregistrement et reconnaissance utilisent le même roll ; `stockage.ts`, format des souhaits, bouton de C1-10 et texte vert inchangés ; rouge 15/17 sur `e78da5e`, puis vert 17/17 (texte vert après le clic et après réouverture, prise cosmétique exclue, autre roll et Collection inchangés) ; CI verte sur `b0ccef1` (91/91, 1849/1849 ; porte 51/51, 1305/1305 dont `bouton-souhaits` 17/17 ; parcours 5/5, 43/43). Vérifié par Claude dans le Chrome d'Ory après fusion (`4fbb1e3`) : « Le Sommet », texte vert « ★ Déjà dans les Souhaits (ce roll) » juste après l'ajout et après réouverture ; souhait de test retiré ensuite.
+
+---
+
 **Tour n° 1 de C1-11 — 2026-12-22 — PR #133, commit relu `a22a470` — Converge par Claude, codeur Vibe.**
 **Verdict : convergé.** `bornesAjustementStat` (stats.ts) : « − » actif tant qu'un ajustement positif existe, « + » tant qu'un ajustement négatif existe, bornes 0 et 200 inchangées sans ajustement ; `ResumeBuild.tsx` l'utilise, affichage inchangé ; rouge 28/31 et 21/23, puis vert 31/31 et 23/23 ; CI verte (91/91, 1849/1849 ; porte 51/51, 1298/1298 ; parcours 5/5, 43/43). Remarque non bloquante : la copie de l'ancienne règle, gardée dans le test pour la preuve rouge, est désormais inutile. Vérifié par Claude dans le Chrome d'Ory : Santé réelle −10, « + » donne « 0 (+5) · réel −10 », « − » actif, retour à −10 sans ajustement.
 

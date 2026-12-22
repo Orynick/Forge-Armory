@@ -4,7 +4,7 @@
 **Fichier cible :** `documentation/bugs/BUG-BLOCAGE-CHARGEMENT-2026-12-19.md`.
 **Date du signalement :** 2026-12-18 — **Signalé par :** Claude, en recette du lot B (page figée environ 20 s au chargement) ; présent aussi sur le site public 0.9.0.
 **Version concernée :** 0.10.0 (site public, `main` = `d1d2695`) ; même comportement en 0.9.0 et sur la préversion. Site ; `.exe` non mesuré (même code).
-**Statut :** **corrigé** (tests et CI verts ; mesure après correctif par Claude et retour A-TESTER d'Ory encore ouverts, donc pas « vérifié »). Correctif décidé par Ory le 19/12/2026 (§1.4) : piste A dans **C1**, B après mesure, C en chantier « performance ».
+**Statut :** **corrigé et vérifié pour le lot C1** (22/12/2026) : les deux causes propres au lot C1 (index de recherche, C1-7 ; infobulles, C1-8) sont corrigées, testées et mesurées par Claude dans le Chrome d'Ory (§1.7 à §1.9). Le blocage de fond, commun à 0.10.0 et 0.11.0 (lectures IndexedDB, rendu de l'inventaire monté même replié), est **reporté au chantier « performance »** (TODO §0, après le lot C). Ligne A-TESTER « ressenti au démarrage » d'Ory encore ouverte. Correctif décidé par Ory le 19/12/2026 (§1.4) : piste A dans **C1**, B après mesure, C en chantier « performance ».
 
 ---
 
@@ -100,6 +100,23 @@ Après la fusion de C1-7, l'indexation passe à **0,3 s en français** et **0,2 
 
 Cause probable : chaque perk monte une `InfobullePerk` complète, même fermée, avec une enveloppe, un bouton « i » caché sur PC et environ 20 crochets React. Le lien de cause devra être prouvé par le test rouge puis par la mesure après correctif C1-8 sur le même code de test.
 
+### 1.9 Mesure après C1-8 (Claude, 22/12/2026 vers 9 h 30, Chrome d'Ory, connecté, en alternance)
+
+Préversion `draft-ergonomie` à `1c7b696` (PR #130 fusionnée), public 0.10.0. Le premier chargement de chaque site est mis à part : préversion, indexation EN 7,9 s (index reconstruit une fois) ; public, reconnexion Bungie puis indexation FR 11,2 s et un bloc de 8,7 s.
+
+| Rechargement connecté | Éléments dans la page | « i » sur PC | Rendu après l'inventaire | Blocage cumulé (32 s) | Recherche bilingue prête |
+|---|---|---|---|---|---|
+| Public 0.10.0, n° 1 | 29 976 | 0 | 3,4 s | 12,7 s | 10,9 s |
+| Public 0.10.0, n° 2 | 29 976 | 0 | 3,4 s | 14,5 s | 13,6 s |
+| Préversion C1-8, n° 1 | 31 513 | 0 | 2,6 s (+ 1,5 s) | 11,7 s | 7,8 s |
+| Préversion C1-8, n° 2 | 31 513 | 0 | 2,2 s (+ 0,5 s) | 12,1 s | 9,1 s |
+| Préversion C1-8, n° 3 | 31 513 | 0 | 2,9 s (+ 2,3 s) | 14,2 s | 17,5 s |
+
+- **C1-8 vérifié** : 31 513 éléments au lieu de 41 236 (+5 % par rapport au public, au lieu de +38 %), aucun « i » sur PC, 4 872 déclencheurs toujours présents. Le rendu après l'inventaire revient au niveau du public mesuré dans la même séance (2,2 à 2,9 s contre 3,4 s).
+- **À surveiller** : dans 2 essais sur 3, la préversion a un second bloc de rendu (0,5 à 2,3 s) quelques secondes après le premier ; le public n'en a qu'un. Ce bloc suit probablement une seconde réponse de l'inventaire ou l'arrivée de l'anglais. Pas de diagnostic à ce stade.
+- **Ce qui reste, commun à 0.10.0 et 0.11.0** : 3 à 5 lectures IndexedDB de 0,8 à 2,2 s et le rendu de l'inventaire (2 à 3,5 s). Le blocage cumulé reste de 12 à 14 s des deux côtés : c'est le chantier performance, après le lot C.
+- Bilan du bug pour C1 : les deux causes propres au lot C1 (index de recherche C1-7, infobulles C1-8) sont corrigées et vérifiées. Statut : **corrigé pour C1** ; le blocage de fond est reporté au chantier performance.
+
 ## 2. Corriger
 
 ### 2 ter Correctif C1-8 — infobulle unique (22/12/2026)
@@ -164,13 +181,13 @@ Ces trois rouges ont été rejoués avec les versions finales des tests sur un w
 - [x] Test du §2 vert : `demarrage-manifest.test.ts` **27/27**, `anglais-a-la-demande.test.ts` **11/11**, `manifest-demarrage.py` **28/28** sur les fausses bases. Revue du bouton manuel : **26/28 rouge avant ajout**, puis **28/28 vert**.
 - [x] Test de la relecture PR #127 : `manifest-demarrage.py` **33/33** après le correctif `97eb8e8` ; `npx tsc -b` **0 erreur**, logique **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**.
 - [x] Tests C1-7 locaux : `index-recherche.test.ts` **24/24**, `demarrage-manifest.test.ts` **26/26**, `manifest-demarrage.py` **33/33** ; logique complète **91/91 suites, 1837/1837 contrôles**, `npx tsc -b` **0 erreur**, `npm run build` **OK**, porte UI en mode CI local **48/48 séries, 1249/1249 contrôles**. La CI GitHub C1-7 reste à constater séparément.
-- [ ] Mesure refaite dans les mêmes conditions (rechargement connecté) : blocage cumulé et plus long blocage, avant / après — **Claude, Chrome d'Ory, après fusion sur la préversion**
+- [x] Mesure refaite dans les mêmes conditions (rechargement connecté), en alternance avec le public 0.10.0 dans la même séance — **Claude, Chrome d'Ory, 22/12/2026** : après C1-7, indexation FR 0,3 s et EN 0,2 à 0,6 s (au lieu de 2 à 3 s et 7 s), recherche bilingue prête 8 s plus tôt (§1.7) ; après C1-8, 31 513 éléments au lieu de 41 236, rendu après l'inventaire 2,2 à 2,9 s, au niveau du public (§1.8, §1.9). Le blocage cumulé reste de 12 à 14 s des deux côtés (cause commune, reportée au chantier performance).
 - [x] Batterie complète verte ; CI verte — locaux : `npx tsc -b` **0 erreur**, logique **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**, porte UI en mode CI **47/47 séries, 1200/1200 contrôles**, parcours **5/5, 43/43** ; **CI GitHub verte sur `280b07c`, deux contrôles sur push et pull_request** (runs `50719405791` / `50719437950`) : logique **90/90, 1814/1814**, `anglais-a-la-demande` **11/11**, `demarrage-manifest` **27/27**, `manifest-demarrage` **28/28**, porte **47/47 séries, 1200/1200**, parcours **5/5, 43/43**
 - [x] CI du correctif de relecture `97eb8e8` — **deux contrôles verts sur push et pull_request** (runs `50733112658` / `50733120078`, journaux lus) : logique **90/90 suites, 1814/1814 contrôles**, `manifest-demarrage` **33/33**, porte **47/47 séries, 1205/1205 contrôles**, parcours **5/5 séries, 43/43 contrôles**
 - [ ] Ligne A-TESTER : « la page répond pendant le chargement » ; retour d'Ory consigné
 
 ## 4. Traçabilité
 
-- Commit / PR : `280b07c`, `97eb8e8` / PR #127, branche `draft-ergo-c1-5-chargement` ; C1-7 : branche `draft-ergo-c1-7-index`, commit et PR draft à renseigner après livraison ; C1-8 : branche `draft-ergo-c1-8-infobulle-unique`, cadrage/preuves `6535278` et `954d775`, correctif `7c1e429` / PR draft **#130**.
+- Commit / PR : `280b07c`, `97eb8e8` / PR #127, branche `draft-ergo-c1-5-chargement` ; C1-7 : branche `draft-ergo-c1-7-index`, commit et PR draft à renseigner après livraison ; C1-8 : branche `draft-ergo-c1-8-infobulle-unique`, cadrage/preuves `6535278` et `954d775`, correctif `7c1e429` / PR draft **#130**. ; livraison : PR #129 (C1-7, fusion `8842359`) et PR #130 (C1-8, fusion `1c7b696`), livrées en 0.11.0.
 - Entrée DEVLOG : 21/12/2026 — CHANTIER C1-5 et 21/12/2026 — RELECTURE PR #127 : C1-5 (bouton manuel « Ajouter l'anglais ») ; 21/12/2026 — CHANTIER C1-7 (index réduit + bilingue au démarrage) ; 22/12/2026 — CHANTIER C1-8 (infobulle unique).
 - Leçon proposée pour l'annexe de la Constitution : mesurer le temps de chargement (blocages) à chaque version qui touche aux données du jeu.

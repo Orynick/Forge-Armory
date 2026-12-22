@@ -1,5 +1,34 @@
 # DEVLOG — Forge Armory
 
+## 22/12/2026 — LIVRAISON 0.11.0 : ergonomie lot C1 (infobulle de perk, finitions, chargement)
+
+**Demande d'Ory** (22/12/2026, « Go ») : préparer la PR de livraison du lot C1 vers `draft-ergonomie`, avant la PR finale vers `main` et le tag `v0.11.0`. Branche `draft-ergo-livraison-0-11-0` depuis `draft-ergonomie` à `4fbb1e3` (fusion de C1-12, PR #134). Préparée par Claude. Aucun code applicatif modifié.
+
+**Livré dans `draft-ergonomie`** (12 sous-lots, une PR chacun, tous convergés par Claude, fusionnés par Ory) :
+- **C1-1 à C1-4** (PR #121 à #126) : infobulle de perk avec Clarity aux 12 endroits de l'inventaire ⑦ (souris, clavier, « i » au doigt), section Clarity retirée des fenêtres d'arme, puces fixes avec bulle, « Retirer » des Souhaits avec confirmation, objets introuvables écrits en clair, énergie dépassée et « réel » des stats ajustées, texte de FA-RES-01, poignée LOAD-OUTS, bug du premier clic en Doctrine ;
+- **C1-5** (PR #127) et **C1-7** (PR #129) : bug du blocage au chargement — index de recherche réduit aux textes (`search_v4`, ÷ 17), bilingue au démarrage, préparation de l'anglais en secours ;
+- **C1-6** (PR #128) : équerres = trait (1 px, couleur du trait, atténuation, angle net) ;
+- **C1-8** (PR #130) : infobulle unique pour toute l'appli, sans « i » sur PC (régression de performance de C1 corrigée) ;
+- **C1-9 à C1-12** (PR #131 à #134), défauts vus en recette : « Rayon du souffle » en tête des stats ; fenêtres plein écran au-dessus des titres de blocs ; bouton « Ajouter aux Souhaits » au style de la charte (visuels de la conversation charte, branche `assets-c1-10-souhaits`) ; « − » d'une stat ajustée annulable ; roll ajouté aux Souhaits reconnu.
+
+**Dans cette PR** :
+- **Version** : `0.11.0-provisoire` → **`0.11.0`** (`package.json`, `package-lock.json`). Mineure : chantier majeur (lot C1).
+- **`netlify.toml`** : retrait de l'exception temporaire `[context.draft-ergonomie]` (C1-0, 19/12/2026), comme prévu (GUIDE-MISE-EN-LIGNE §3.2 et §3.5). Après fusion, les commits de `draft-ergonomie` ne reconstruisent plus la préversion ; son dernier déploiement (`4fbb1e3`, code identique à cette PR) reste en ligne pour la recette d'Ory. Le site public reste publié par le build hook à la sortie d'une version.
+- **Converge** : verdict « convergé » de C1-12 (PR #134, `b0ccef1`) ajouté à `CONVERGENCE-ERGONOMIE-LOT-C1.md`.
+- **Fiche de bug** `BUG-BLOCAGE-CHARGEMENT-2026-12-19.md` : §1.9 (mesure après C1-8), case de mesure cochée, statut « corrigé et vérifié pour le lot C1 », fond reporté au chantier performance ; `documentation/bugs/INDEX.md` à jour.
+- **`documentation/specs/INDEX.md`** : spec C1 **livrée** (0.11.0, 22/12/2026).
+- **`TODO.md`** : C1 livré ; ajouts de la recette du lot B traités en C1 retirés ; molette au-dessus d'une bulle (vu en recette, 🔵) ; pistes mesurées pour le chantier performance ; cases `.exe` 0.11.0 ; fermeture de la préversion conditionnée au choix d'Ory pour C2.
+
+**Mesures (Claude, Chrome d'Ory, 22/12/2026, fiche §1.7 à §1.9)** : indexation FR 0,3 s et EN 0,2 à 0,6 s (au lieu de 2 à 3 s et 7 s) ; recherche bilingue prête 8 s plus tôt ; 31 513 éléments au lieu de 41 236 après C1-8 ; rendu après l'inventaire au niveau de 0.10.0. Le blocage cumulé au démarrage (12 à 14 s) est commun à 0.10.0 et 0.11.0 : chantier performance.
+
+**Recette** : Claude a vérifié dans le Chrome d'Ory, sur la préversion, 24 cases de `A-TESTER-0.11.0` (sur 48, ajouts de C1-9 et C1-10 compris) et chaque correctif C1-7 à C1-12 après fusion ; Ory a validé les équerres et le lien Discord. **Reste à Ory** : 12 cases site et les cases `.exe` (après le tag). La validation chiffrée d'Ory sera consignée ici à son retour (Article IX).
+
+**Vérifications** : aucun fichier de code ni de test modifié ; `npx tsc -b`, batterie logique, build et porte UI : CI GitHub de cette PR (chiffres relevés dans la PR).
+
+**Suite** : PR finale `draft-ergonomie` → `main` après la recette d'Ory, puis tag `v0.11.0` par Ory (le `.exe` est fabriqué par la CI sur le tag).
+
+---
+
 ## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-12 (roll ajouté aux Souhaits reconnu)
 
 **Contexte** : Bug fix d'un défaut antérieur au lot C1, branche `draft-ergo-c1-12-souhaits-roll` depuis `origin/draft-ergonomie` (`e78da5e`, fusion de C1-11/PR #133). Spec §2.9 sexies et critère 31, Tasks et Analyze écrits avant le code. PR draft à ouvrir vers `draft-ergonomie`. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.
