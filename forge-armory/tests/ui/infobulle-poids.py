@@ -18,9 +18,20 @@ with sync_playwright() as p:
     ctx = navigateur.new_context(viewport={"width": 1280, "height": 1400})
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: erreurs.append(str(e)))
+    pg.add_init_script("""
+window.__appelsMatchMediaHoverNone = 0;
+const matchMediaOriginal = window.matchMedia.bind(window);
+window.matchMedia = (requete) => {
+  if (requete === "(hover: none)") window.__appelsMatchMediaHoverNone += 1;
+  return matchMediaOriginal(requete);
+};
+""")
     pg.goto(URL)
     pg.wait_for_function("window.__pret===true")
     pg.wait_for_function("document.querySelectorAll('#bloc-corps-inventaire [data-infobulle-declencheur]').length === 2100")
+    appels_match_media = pg.evaluate("window.__appelsMatchMediaHoverNone")
+    print(f"MESURE PC matchMedia (hover: none) appels au montage={appels_match_media}")
+    ok("PC : matchMedia « (hover: none) » est appelé au plus 2 fois pendant le montage", appels_match_media <= 2, appels_match_media)
     ok("PC : la requête (hover: none) est fausse", pg.evaluate("matchMedia('(hover: none)').matches") is False)
     ok("PC : 300 armes produisent 2 100 déclencheurs (1 800 perks/origines + 300 résumés)", pg.locator("#bloc-corps-inventaire [data-infobulle-declencheur]").count() == 2100)
     total = pg.locator("#bloc-corps-inventaire *").count()

@@ -400,6 +400,8 @@ summary > span {
   position: relative;
   display: inline-flex;
 }
+/* FR : C1-8 — l’ancienne enveloppe inline-flex servait de repère relative et ramenait la largeur des puces à leur contenu. Sur PC, le déclencheur cloné conserve ce repère et border-box ; pour data-emplacement/data-perk-grille, width:auto et content-box restituent l’ancien calcul flex.
+   EN: C1-8 — the former inline-flex wrapper provided the relative positioning reference and shrank chips to their content width. On PC, the cloned trigger preserves that reference and border-box; for data-emplacement/data-perk-grille, width:auto and content-box restore the former flex calculation. */
 @media (hover: hover) {
   [data-infobulle-declencheur] {
     position: relative;

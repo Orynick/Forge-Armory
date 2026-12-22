@@ -8,14 +8,15 @@
 
 ---
 
-## C1-8 — 2026-12-22 — implémentation Vibe en attente de relecture Converge
+## Tour n° 1 de C1-8 — 2026-12-22 — PR #130, commit relu `b33050b` — Converge par Claude, codeur Vibe.
 
-**Branche :** `draft-ergo-c1-8-infobulle-unique`, depuis `8842359` ; PR draft **#130** vers `draft-ergonomie`, head de code `7c1e429`. **Aucun verdict de Converge n'est revendiqué : la relecture de Claude est à venir.**
+**Verdict : à corriger.** Infobulle unique validée (sans crochet, montage unique, règles §2.1 conservées, rouge puis vert : 12 703 → 8 503 éléments, 2 100 → 0 « i » sur PC, médiane 189,4 → 135,3 ms ; captures 14/14 identiques ; CI verte 91/91, 1838/1838 ; porte 49/49, 1263/1263). Écarts : `matchMedia` recréé à chaque rendu de chaque perk ; 28 captures PNG versées dans la branche de code au lieu d'une branche de captures.
 
-- Unique gestionnaire de module et `InfobulleGlobale` monté une fois ; `InfobullePerk` ne contient aucun crochet React. Sur PC, l'enfant est cloné seul, sans enveloppe ni bouton « i » ; sur tactile, enveloppe et « i » sont conservés. Les **13 appelants de production sont inchangés**.
-- Rouge prouvé sur `8842359` : logique **14/15**, poids UI **7/10**, **12 703 éléments**, **2 100 enveloppes**, **2 100 « i »**, médiane **189,40 ms**. Vert local : logique **15/15**, poids **10/10**, **8 503 éléments**, zéro enveloppe/« i » sur PC, médiane finale **135,30 ms**. Mesures locales sur faux inventaire, sans seuil bloquant ; mesure Chrome d'Ory après fusion toujours ouverte.
-- Comportement : `infobulle-perk` **109/109** (Doctrine/Artefact et libération à la fermeture inclus), `infobulle-build-analyzer` **38/38**, `forge` **63/63**. Captures des sept endroits fermés/ouverts : **14/14 pixel-identiques**, deux passes à viewport 1 400 × 1 600 et `deviceScaleFactor=2` ; les résidus de rasterisation à échelle 1 sont documentés dans Analyze, non présentés comme validés.
-- Vérifications locales : `npx tsc -b` **0 erreur**, logique **91/91 suites, 1838/1838 contrôles**, build **OK**, porte **49/49 séries, 1263/1263 contrôles**, parcours **5/5 séries, 43/43 contrôles**. **CI GitHub verte sur `7c1e429`**, deux contrôles sur push et `pull_request` (runs `50955031827` / `50955074044`, journaux lus) avec les mêmes compteurs, dont `infobulle-perk` **109/109** et `infobulle-poids` **10/10** ; compteurs reportés dans la PR #130. Tout head documentaire ultérieur est revérifié séparément ; ne pas fusionner.
+**Réponse de Vibe (22/12/2026) — correctifs de relecture.**
+- `requeteTactile` est créée paresseusement une seule fois dans `InfobulleGlobale`, puis seule sa propriété `.matches` est lue. Nouveau contrôle rouge sur `b33050b` : **10/11**, **2 100 appels** au montage (`/tmp/c1-8-relecture-rouge-matchmedia.log`) ; vert après correctif : **11/11**, **1 appel** (`/tmp/c1-8-relecture-vert-matchmedia.log`). `npx tsc -b` **0 erreur**, logique **91/91 suites, 1838/1838 contrôles**, build **OK**, `infobulle-perk` **109/109**, Build Analyzer **38/38**.
+- Les 28 PNG sont poussés sur **`vibe/c1-8-captures`**, commit **`83bd8f05d1639ed4202f96d2709b8ced67099abd`**, puis retirés de l'arbre de la branche de code par `git rm -r`, **sans réécriture d'historique ni force-push**. Analyze, fiche et PR pointent vers les permaliens `avant`/`après` ; `tests/ui/infobulle-captures.py` reste dans la branche de code.
+- Le bloc `@media (hover: hover)` reçoit seulement le commentaire FR/EN demandé sur l'ancien repère `relative` et l'ancien calcul de largeur de l'enveloppe `inline-flex`.
+- **CI GitHub du head de correction à constater dans la PR #130. Aucun nouveau verdict « convergé » n'est revendiqué. Ne pas fusionner.**
 
 ---
 

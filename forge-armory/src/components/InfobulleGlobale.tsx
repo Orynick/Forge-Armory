@@ -62,8 +62,11 @@ function obtenirEtat() {
   return etat;
 }
 
+let requeteTactile: MediaQueryList | null = null;
 export function estEcranTactile() {
-  return typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
+  if (typeof window === "undefined") return false;
+  requeteTactile ??= window.matchMedia("(hover: none)");
+  return requeteTactile.matches;
 }
 
 function annulerMinuteurs() {
