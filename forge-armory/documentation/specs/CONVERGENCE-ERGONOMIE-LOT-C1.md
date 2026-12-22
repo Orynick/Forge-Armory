@@ -8,6 +8,16 @@
 
 ---
 
+## C1-10 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
+
+**État : chantier ouvert, tests et correctif à venir ; aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-10-souhaits` depuis `origin/draft-ergonomie` (`39f7566`, C1-9 fusionnée), avec les six SVG de `assets-c1-10-souhaits` fusionnés sans retouche dans `e89329c`.
+
+- Spec §2.9 quater et critère 29, Tasks et Analyze écrits avant le code. Les SHA-1 des deux visuels sont conformes aux trois emplacements.
+- Exception de diff autorisée par Ory : `BoutonAction.tsx` sera modifié uniquement pour étendre `IdBoutonAction` avec les deux identifiants Souhaits, sans transtypage ni autre changement.
+- Le texte vert actuel, `messageSouhait`, les `title`, `data-ajouter-souhait`, les autres boutons et l'ordre de la ligne restent inchangés. Captures prévues sur `vibe/c1-10-captures` uniquement.
+
+---
+
 ## C1-9 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
 
 **État : prêt pour relecture, aucun verdict « convergé » revendiqué.** Deux bugs antérieurs au lot C1, aussi présents sur le public 0.10.0 ; bouton « Ajouter aux Souhaits » réservé à C1-10.
