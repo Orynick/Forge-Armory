@@ -8,6 +8,12 @@
 
 ---
 
+## C1-13 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
+
+**État : cadrage écrit avant le code ; aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-13-cumulables` depuis `origin/draft-ergonomie` (`8197bfc`, livraison 0.11.0/PR #135). Seul le bloc des mods cumulables non bloqués recevra la même `InfobullePerk` que les « autres mods » ; les puces bloquées gardent leur raison. Les preuves rouges, les verts et les compteurs CI seront consignés après exécution. **Ne pas fusionner.**
+
+---
+
 **Tour n° 1 de C1-12 — 2026-12-22 — PR #134, commit relu `b0ccef1` — Converge par Claude, codeur Vibe.**
 **Verdict : convergé.** `rollSouhaitable()` reprend exactement le calcul d'enregistrement de `gererAjouterSouhait` (colonnes utiles, version améliorée comprise, repli inchangé) et sert aussi à `rollActuel` : enregistrement et reconnaissance utilisent le même roll ; `stockage.ts`, format des souhaits, bouton de C1-10 et texte vert inchangés ; rouge 15/17 sur `e78da5e`, puis vert 17/17 (texte vert après le clic et après réouverture, prise cosmétique exclue, autre roll et Collection inchangés) ; CI verte sur `b0ccef1` (91/91, 1849/1849 ; porte 51/51, 1305/1305 dont `bouton-souhaits` 17/17 ; parcours 5/5, 43/43). Vérifié par Claude dans le Chrome d'Ory après fusion (`4fbb1e3`) : « Le Sommet », texte vert « ★ Déjà dans les Souhaits (ce roll) » juste après l'ajout et après réouverture ; souhait de test retiré ensuite.
 

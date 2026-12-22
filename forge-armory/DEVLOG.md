@@ -1,5 +1,13 @@
 # DEVLOG — Forge Armory
 
+## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-13 (bulle sur les mods cumulables), ajouté après la PR de livraison #135
+
+**Contexte** : oubli de la spec C1 vu en recette le 22/12/2026, branche `draft-ergo-c1-13-cumulables` depuis `origin/draft-ergonomie` (`8197bfc`, livraison 0.11.0/PR #135). Spec §2.2 endroit 9, §2.9 septies et critère 32, Tasks et Analyze écrits avant le code. PR draft à ouvrir vers `draft-ergonomie`. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.
+
+**Cause prouvée** : dans `SimulationModsArmure.tsx`, le bouton `data-cumulable` non bloqué porte encore `title={o.description || o.nom}` et n'est pas enveloppé dans `InfobullePerk`, contrairement aux puces `data-plug` du bloc « autres ». Son texte d'effet n'est donc pas atteignable au clavier ni au doigt. Les puces bloquées par les emplacements pleins ou l'énergie portent légitimement leur raison dans `title`.
+
+**Correctif prévu, limité à la cause** : envelopper seulement le bouton cumulable non bloqué dans `<InfobullePerk perk={{ hash: o.hash, nom: o.nom, description: o.description }}>` et retirer son `title`, comme pour les « autres ». Les puces bloquées, le bouton « − », les puces de statistique, « Équilibré », « − sur », les comportements, l'énergie, les compteurs et les styles restent inchangés. Les preuves rouges sur `8197bfc`, les verts et les compteurs CI seront ajoutés après exécution.
+
 ## 22/12/2026 — LIVRAISON 0.11.0 : ergonomie lot C1 (infobulle de perk, finitions, chargement)
 
 **Demande d'Ory** (22/12/2026, « Go ») : préparer la PR de livraison du lot C1 vers `draft-ergonomie`, avant la PR finale vers `main` et le tag `v0.11.0`. Branche `draft-ergo-livraison-0-11-0` depuis `draft-ergonomie` à `4fbb1e3` (fusion de C1-12, PR #134). Préparée par Claude. Aucun code applicatif modifié.
@@ -10,6 +18,7 @@
 - **C1-6** (PR #128) : équerres = trait (1 px, couleur du trait, atténuation, angle net) ;
 - **C1-8** (PR #130) : infobulle unique pour toute l'appli, sans « i » sur PC (régression de performance de C1 corrigée) ;
 - **C1-9 à C1-12** (PR #131 à #134), défauts vus en recette : « Rayon du souffle » en tête des stats ; fenêtres plein écran au-dessus des titres de blocs ; bouton « Ajouter aux Souhaits » au style de la charte (visuels de la conversation charte, branche `assets-c1-10-souhaits`) ; « − » d'une stat ajustée annulable ; roll ajouté aux Souhaits reconnu.
+- **C1-13** (PR #<n°>, après la PR de livraison) : bulle de perk sur les mods cumulables de la simulation d'armure (oubli de la spec).
 
 **Dans cette PR** :
 - **Version** : `0.11.0-provisoire` → **`0.11.0`** (`package.json`, `package-lock.json`). Mineure : chantier majeur (lot C1).
