@@ -60,6 +60,15 @@ export function palier(valeur: number): number {
  */
 export const PAS_AJUSTEMENT_STAT = 5;
 
+export function bornesAjustementStat(totalReel: number, delta: number): { totalAjuste: number; peutMonter: boolean; peutDescendre: boolean } {
+  const totalAjuste = Math.max(0, Math.min(STAT_MAX, totalReel + delta));
+  return {
+    totalAjuste,
+    peutMonter: delta < 0 || totalAjuste + PAS_AJUSTEMENT_STAT <= STAT_MAX,
+    peutDescendre: delta > 0 || totalAjuste - PAS_AJUSTEMENT_STAT >= 0,
+  };
+}
+
 export function appliquerAjustementsStats(stats: StatBlock, ajustements?: Partial<Record<StatKey, number>>): StatBlock {
   if (!ajustements) return stats;
   let change = false;
