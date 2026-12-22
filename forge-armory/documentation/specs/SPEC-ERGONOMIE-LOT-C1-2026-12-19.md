@@ -128,6 +128,13 @@ Diagnostic (fiche de bug, 19/12) : à chaque chargement, l'appli rouvre en mémo
 
 **Mesure de la piste B (par Claude, sans changer l'appli)** : taille par table des données françaises et liste des tables lues par l'appli (`grep` du code) → gain attendu chiffré, consigné dans la fiche de bug, décision d'Ory pour après le lot C.
 
+### 2.9 bis Bug du chargement, suite : index de recherche réduit et bilingue au démarrage (décisions d'Ory des 21 et 22/12/2026)
+- Mesures du 21/12 (fiche §1.5) : la réouverture des bases est courte ; le blocage vient de la relecture des index de recherche, qui contenaient une copie normalisée de la fiche JSON complète de chaque objet (420 millions de caractères pour FR + EN). C1-5 seul n'a fait gagner qu'environ 3 s.
+- **Index réduit aux textes** : le pré-filtre de la recherche ne garde que les textes de chaque définition (toutes les chaînes, sauf les chemins d'icônes `/common…` et les adresses `http…`), soit environ 17 fois moins. Les résultats sont identiques, sauf le bruit dû aux noms de champs et aux chemins (« perk », « icon »). Nouvelle version du cache `search_v4_…` ; l'ancien `search_v3_…` est effacé.
+- **Bilingue au démarrage** sur PC (comme en 0.10.0) : français et anglais prêts dès le chargement. Le bouton « Ajouter l'anglais à la recherche (environ 100 Mo) » (anglais jamais téléchargé) et la préparation à la première recherche (seulement après un échec au démarrage) restent comme filets. Téléphone inchangé. Si le français est à jour et l'anglais absent, le français est ouvert depuis le cache puis l'anglais est téléchargé automatiquement (clarification d'Ory du 22/12/2026) ; si le français est périmé et l'anglais absent, français seul et bouton.
+
+> Les règles de démarrage du §2.9 décrivaient C1-5 ; le présent §2.9 bis les supersède pour C1-7, tout en conservant les textes et les filets manuels compatibles.
+
 ## 3. Périmètre
 
 ### 3.0 Découpage en sous-lots
@@ -140,6 +147,8 @@ Diagnostic (fiche de bug, 19/12) : à chaque chargement, l'appli rouvre en mémo
 | **C1-3** Forge, artefact, Doctrine | endroits 8 à 12 | Vibe |
 | **C1-4** finitions | §2.4 à §2.8 | Vibe |
 | **C1-5** chargement | §2.9, en **Bug fix** (fiche de bug : relevé avant, test rouge, correctif, mesure après) | Vibe (+ Claude : relevé et mesure) |
+| **C1-6** équerres | §2.8 ter, feuille de style seulement | Vibe |
+| **C1-7** index réduit + bilingue | §2.9 bis, en **Bug fix** de la même fiche (cause mesurée, tests rouges, correctif, mesure après) | Vibe (+ Claude : mesures réelles) |
 | livraison | PR de livraison `0.11.0` (version, retrait du bloc Netlify, DEVLOG, INDEX, TODO), puis PR finale vers `main` | Claude |
 
 Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 et C1-5 dans cet ordre, une PR à la fois.
@@ -177,6 +186,13 @@ Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 
 - `src/styles/charte.css` et `src/index.css` — équerres alignées sur le trait : 1 px, teinte `/ .55`, atténuation et angles sans chevauchement (§2.8 ter).
 - Tests : `tests/ui/equerres.py` et `tests/ui/entree-equerres.tsx` (nouveaux), ajout à `tests/ui/PORTE-RELEASE.txt` ; aperçu `documentation/specs/apercus/equerres-actuel-vs-trait.png`.
 
+**C1-7**
+- `src/lib/manifest/search.ts` — extraction des seuls textes, renommage du pré-filtre en `texteNormalise`, cache `search_v4_…` et nettoyage des anciens index de recherche après écriture v4.
+- `src/lib/manifest/typeArmeSecours.ts` — lecture du nouveau champ de pré-filtre, sans changer le secours de type.
+- `src/lib/manifest/demarrage.ts` et `src/components/RechercheManifest.tsx` — FR+EN au démarrage sur PC quand EN est en cache ; bouton manuel et filet après échec conservés ; téléphone inchangé.
+- Tests : `tests/logique/index-recherche.test.ts` (nouveau), `tests/logique/demarrage-manifest.test.ts`, `tests/ui/manifest-demarrage.py` et doubles de test si nécessaires.
+- `documentation/bugs/BUG-BLOCAGE-CHARGEMENT-2026-12-19.md` — mesures §1.5, correctif §2 bis et cases de test.
+
 **Chaque sous-lot** : son entrée DEVLOG ; TODO tenue à jour.
 
 ### 3.2 Hors périmètre (explicite — Article V)
@@ -191,7 +207,7 @@ Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 
 
 - **Article II** : aucune écriture chez Bungie. L'infobulle ne fait que lire ; « Équiper », « Appliquer en jeu », « Transférer » inchangés.
 - **Article I / scoring** : aucun changement. `ceQuiChangeAmelioree` ne sert qu'à l'affichage.
-- **Article X** : aucune clé de stockage nouvelle ni renommée (l'anglais garde ses clés `sqlite_en_v2`, `search_v3_…`) ; rien de nouveau dans les builds enregistrés, exportés ou partagés (`colonnes` de `IconesPerksArme` inchangé).
+- **Article X** : aucune clé de stockage utilisateur nouvelle ni renommée (l'anglais garde `sqlite_en_v2`) ; rien de nouveau dans les builds enregistrés, exportés ou partagés (`colonnes` de `IconesPerksArme` inchangé). **Exception C1-7 décidée par Ory le 21/12/2026** : le cache technique de recherche passe de `search_v3_…` à `search_v4_…`, car il est intégralement recalculé depuis les données publiques du jeu ; cette exception est justifiée dans l'Analyze C1-7 et ne concerne aucune donnée utilisateur.
 - **Clarity** : texte anglais affiché tel quel, jamais modifié ni traduit ; crédit visible (bulle + ligne de crédit des fenêtres d'arme).
 - **Vouvoiement** et termes du jeu en français officiel dans tous les textes ajoutés.
 
@@ -221,11 +237,15 @@ Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 
 18 bis. Bloc Doctrine non actif : un seul clic sur une carte d'option la choisit. *(test UI, constaté rouge avant le correctif + A-TESTER)*
 18 ter. Toutes les équerres font 1 px, dans la couleur du trait de leur règle, pleines à l'angle et atténuées vers le bout des bras ; à l'angle, le pixel n'est pas plus clair que les pixels voisins du bras (pas de petit carré). *(test UI + A-TESTER)*
 
-**Chargement (C1-5)**
+**Chargement (C1-5 — critères 19 à 22 historiques, supersédés par §2.9 bis pour C1-7)**
 19. Sur PC, avec français et anglais à jour en cache : au démarrage, l'anglais n'est pas ouvert (`dbEn` vide, pas d'étape « ouverture (EN) » dans le relevé) ; la première recherche affiche les résultats français puis, après « Préparation de l'anglais… », la ligne « Recherche bilingue active… », et un mot anglais (ex. « devour ») trouve son objet. *(test de logique + test UI + A-TESTER)*
 20. Deux recherches rapides pendant la préparation : une seule préparation (une seule étape « ouverture (EN) »). *(test de logique)*
 21. Anglais absent : aucune préparation, aucun téléchargement, ligne « Données du jeu en anglais non chargées… ». Téléphone : jamais d'anglais. *(test de logique)*
 22. Mesure refaite dans les mêmes conditions que le 19/12 (rechargement connecté, Chrome d'Ory) : le cumul de blocage des 20 premières secondes baisse, et l'écart est consigné dans la fiche de bug, avant / après. *(mesure de Claude, consignée)*
+
+**Index réduit et chargement (C1-7)**
+23. Pour les 30 recherches de référence de la fiche (§1.5), le pré-filtre réduit retient exactement les mêmes lignes que l'ancien, sauf « perk » et « icon » (lignes retirées seulement, aucune ajoutée). *(comparaison fournie par Claude + tests de logique sur fausse base)*
+24. Sur PC, les décisions du §2.9 bis sont appliquées : avec le français et l'anglais à jour, l'anglais est prêt au démarrage (« Recherche bilingue active… » sans recherche préalable) ; si le français est à jour et l'anglais absent, le français est ouvert depuis le cache puis l'anglais est téléchargé automatiquement, sans annonce de mise à jour ; si le français est périmé et l'anglais absent, seul le français est chargé et le bouton reste disponible. Mesure refaite par Claude : blocage cumulé des 20 premières secondes et plus long blocage, avant et après, consignés dans la fiche. *(test UI + test de logique + mesure)*
 
 ## 6. Vérifications requises (remplies à chaque sous-lot et à la livraison)
 
@@ -247,7 +267,7 @@ Ordre : C1-0, puis C1-1 (les sous-lots 2 et 3 en dépendent) ; C1-2, C1-3, C1-4 
 | 2 | « Retirer des Souhaits » : confirmation avant le retrait (règle du 15/12), ou retrait immédiat comme aujourd'hui ? | **Avec confirmation** | §2.4 |
 | 3 | Le petit « i » : seulement sur écran tactile, ou aussi à la souris ? | **Tactile seulement** | §2.1 |
 
-Valeurs par défaut retenues sans question : ouverture au survol après 300 ms, fermeture 150 ms après ; bulle de 360 px au plus, sous le perk ; « ce qui change » calculé phrase par phrase ; ligne de crédit Clarity en bas des fenêtres d'arme ; résumé de pièce ouvert depuis la vignette ; puces de statistique, « Équilibré » et « − sur » de la simulation des mods laissées en infobulle du navigateur ; Mon Inventaire traité en C1 bien qu'il soit remplacé en C2 (même code que Mon Build, l'explorateur reprendra la bulle) ; anglais périmé retéléchargé à la première recherche, pas au démarrage.
+Valeurs par défaut retenues sans question : ouverture au survol après 300 ms, fermeture 150 ms après ; bulle de 360 px au plus, sous le perk ; « ce qui change » calculé phrase par phrase ; ligne de crédit Clarity en bas des fenêtres d'arme ; résumé de pièce ouvert depuis la vignette ; puces de statistique, « Équilibré » et « − sur » de la simulation des mods laissées en infobulle du navigateur ; Mon Inventaire traité en C1 bien qu'il soit remplacé en C2 (même code que Mon Build, l'explorateur reprendra la bulle) ; anglais périmé retéléchargé à la première recherche, pas au démarrage **(règle C1-5, supersédée par §2.9 bis pour C1-7)**.
 
 ## 8. Checklist de la spec
 
@@ -259,7 +279,7 @@ Résultat de `templates/CHECKLIST-spec.md`, passé par Claude le 19/12/2026 apr�
 **Constitution** — [x] Article I (aucun calcul confié à l'IA) · [x] Article II (aucune écriture) · [x] Article III (suites de logique prévues : `infobulle-perk`, `anglais-a-la-demande`, `demarrage-manifest`, `clarity`, suite d'`obtenirIconesPerksArme`) · [x] Article X (aucune clé ni export touché) · [x] aucune UI validée déplacée sans accord (la section Clarity et le « ✕ » des Souhaits changent sur décision d'Ory des 11 et 19/12).
 **Testabilité** — [x] chaque critère vérifiable, résultat attendu écrit · [x] données de test : faux inventaire et fausse base Clarity existants (`tests/ui/faux/`, `mesure-a11.py`) ; le faux Manifest anglais est à vérifier en Tasks de C1-5 (sinon à créer dans `tests/ui/faux/`).
 
-**Cas limites traités** : base Clarity absente (hors ligne, premier lancement) → ni bloc Clarity ni ligne de crédit ; données du jeu en chargement (Mon Build sans `db`) → pas de perks affichés, donc pas de bulle (actuel) ; non connecté → Mon Build et Mon Inventaire vides (actuel), fenêtres de la Collection et Doctrine fonctionnent ; erreur Bungie → FA-RES-01 (nouveau texte) ; anglais absent, périmé, en échec, téléphone → §2.9.
+**Cas limites traités** : base Clarity absente (hors ligne, premier lancement) → ni bloc Clarity ni ligne de crédit ; données du jeu en chargement (Mon Build sans `db`) → pas de perks affichés, donc pas de bulle (actuel) ; non connecté → Mon Build et Mon Inventaire vides (actuel), fenêtres de la Collection et Doctrine fonctionnent ; erreur Bungie → FA-RES-01 (nouveau texte) ; anglais absent, périmé, en échec, téléphone → §2.9 pour l'historique C1-5, §2.9 bis pour C1-7.
 
 | Case non cochée au premier passage | Correction faite dans la spec / question envoyée à Clarify |
 |---|---|
@@ -276,5 +296,5 @@ Résultat de `templates/CHECKLIST-spec.md`, passé par Claude le 19/12/2026 apr�
 - **Survol des puces sélectionnables** : la bulle s'ouvre sous la puce, pas dessus ; ouverte, elle peut recouvrir les puces des colonnes du dessous — contrepartie acceptée par Ory le 19/12/2026 (bulle « attrapable », §2.1). À regarder en recette.
 - **Tab plus long** : les icônes de Mon Build, Mon Inventaire et Souhaits deviennent atteignables au clavier ; c'est voulu (accessibilité), mais à regarder en recette.
 - **Taille des PR** : C1-2 touche trois gros fichiers ; si la PR dépasse ≈ 400 lignes de diff, la scinder (Souhaits / Mon Build + Mon Inventaire).
-- **Anglais à la demande** : la première recherche fige la page quelques secondes (ouverture de l'anglais) ; c'est le prix accepté de la piste A, jusqu'au chantier « performance ».
+- **Anglais à la demande (risque historique C1-5)** : la première recherche figeait la page quelques secondes (ouverture de l'anglais) ; C1-7 rétablit le bilingue au démarrage dans le cas normal, tandis que le filet après échec conserve ce risque jusqu'au chantier « performance ».
 - **Préversion Netlify** : la règle `ignore` par contexte est documentée (GUIDE-MISE-EN-LIGNE) mais n'a encore jamais servi : vérifier au premier push de C1-0 que la préversion se construit.

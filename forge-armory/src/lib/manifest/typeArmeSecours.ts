@@ -94,7 +94,7 @@ export function typeParNom(db: Database, hash: number, nom: string): { libelle?:
   const formes = new Map<string, string>();
   let examines = 0;
   for (const ligne of obtenirIndexTable(db, TABLE_OBJETS)) {
-    if (!ligne.jsonNormalise.includes(brut) && (cle === brut || !ligne.jsonNormalise.includes(cle))) continue;
+    if (!ligne.texteNormalise.includes(brut) && (cle === brut || !ligne.texteNormalise.includes(cle))) continue;
     const autreHash = idSqliteVersHash(ligne.id);
     if (autreHash === hash) continue;
     if (++examines > MAX_CANDIDATS) break;

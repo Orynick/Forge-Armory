@@ -43,9 +43,11 @@ Taille de ce que l'appli relit à **chaque** chargement (stockage du navigateur,
 
 Essais isolés, dans la même page (lecture seule) : lire le fichier français dans IndexedDB = **0,5 s** ; en faire une copie en mémoire = **0,2 s** ; relire et décoder l'index des perks = **0,3 + 0,6 s**.
 
-### 1.3 Cause
+### 1.3 Cause — diagnostic initial du 19/12, supersédé par §1.5
 
-- **Cause retenue (très probable) :** à chaque chargement, l'appli **rouvre en mémoire les deux bases SQLite complètes** (347 + 343 Mo) avec `new SQL.Database(new Uint8Array(cacheBrut))` (`src/lib/manifest/download.ts`, ≈ l. 325, branche « Données du jeu à jour »). Cette ouverture est **synchrone** : le moteur SQLite (WebAssembly) agrandit sa mémoire et y recopie tout le fichier, et la page ne peut rien faire pendant ce temps. Elle est appelée pour le français puis pour l'anglais par `chargerLangues` (`src/components/RechercheManifest.tsx`, ≈ l. 215–270), avec, entre les deux, la relecture des index de recherche (`indexerManifest`, `src/lib/manifest/search.ts`) et de l'index des perks (`construireIndexInversePerks`, `src/lib/manifest/perkSource.ts`).
+> **Attention :** les mesures du 21/12 consignées en §1.5 invalident l'hypothèse initiale ci-dessous. L'ouverture SQLite est courte ; le blocage principal vient de la relecture des index de recherche. Ce paragraphe est conservé pour tracer l'historique du diagnostic, pas comme cause retenue pour C1-7.
+
+- **Cause initialement retenue (très probable au 19/12, invalidée le 21/12) :** à chaque chargement, l'appli **rouvre en mémoire les deux bases SQLite complètes** (347 + 343 Mo) avec `new SQL.Database(new Uint8Array(cacheBrut))` (`src/lib/manifest/download.ts`, ≈ l. 325, branche « Données du jeu à jour »). Cette ouverture est **synchrone** : le moteur SQLite (WebAssembly) agrandit sa mémoire et y recopie tout le fichier, et la page ne peut rien faire pendant ce temps. Elle est appelée pour le français puis pour l'anglais par `chargerLangues` (`src/components/RechercheManifest.tsx`, ≈ l. 215–270), avec, entre les deux, la relecture des index de recherche (`indexerManifest`, `src/lib/manifest/search.ts`) et de l'index des perks (`construireIndexInversePerks`, `src/lib/manifest/perkSource.ts`).
 - **Preuve :** le blocage de 4,3 s commence juste après la lecture du fichier français et se produit **à l'identique connecté ou déconnecté** (il ne dépend pas du compte) ; il est bien plus long que la lecture (0,5 s) et la copie (0,2 s) du même fichier mesurées à part : le reste est l'ouverture par SQLite. Le relevé `DUREES_DERNIER_CHARGEMENT` du code (étapes « ouverture (FR) », « ouverture (EN) », « indexation… »), visible en mode diagnostic, doit confirmer les chiffres : **à relever avant le correctif** (§2).
 - **Hypothèses écartées :** le réseau (les lectures chez Bungie durent 5–6 s mais ne bloquent pas la page) ; l'affichage (React) : petits blocages seulement (< 0,5 s) ; la relecture de l'index des perks : ≈ 0,9 s, réelle mais secondaire.
 
@@ -61,6 +63,26 @@ Essais isolés, dans la même page (lecture seule) : lire le fichier français d
 - **C1** : **piste A** (anglais à la demande) + **mesure** de la piste B (taille par table, durée d'ouverture attendue), sans rien changer à l'appli.
 - **Après le lot C** : **piste B**, décidée sur les chiffres de la mesure ; puis **piste C** en **chantier « performance »** à part, avec sa spec, **avant ou avec le chantier smartphone** (les téléphones bloquent encore plus longtemps), testé de près sur le `.exe` et sur téléphone.
 **Trivial au sens du README §5 ?** Non (comportement visible, données du jeu) → sous-lot de C1, branche + PR + `CHECKLIST-livraison.md`.
+
+### 1.5 Mesures du 21/12/2026 — cause réelle et taille des index (Claude, Chrome d'Ory, données réelles)
+
+Les mesures suivantes sont fournies par Claude sur le Manifest réel `245114.26.10.13.2000-1-bnet.66137` ; elles ne sont pas présentées comme des mesures locales de Vibe. Elles supersèdent le diagnostic initial §1.3.
+
+- Le relevé `DUREES_DERNIER_CHARGEMENT` montre une réouverture SQLite courte : **ouverture (FR) 0,4 à 1,3 s**, **ouverture (EN) 0,3 s**. Le gros du blocage vient de **indexation (FR) jusqu'à 8,4 s** et **indexation (EN) 8 à 10 s**, c'est-à-dire de la relecture des index `search_v3_…` depuis IndexedDB ; les blocs longs sont attribués à `IDBRequest.onsuccess`.
+- C1-5 n'a fait gagner qu'environ **3 s de blocage cumulé** : **17,6/18,3 s avant**, **15,6/14,8 s après** ; la première recherche paie encore environ **10 s**.
+- Cause prouvée : `LigneIndexee.jsonNormalise` est construit par `normaliserRecherche(json)` dans `obtenirIndexTable` / `obtenirIndexTableParTranches`, donc chaque index persiste une copie normalisée de la fiche JSON complète.
+
+| Index | Lignes | `jsonNormalise` actuel | Textes seuls | Relecture (`structuredClone` ≈ IndexedDB), actuel → textes |
+|---|---:|---:|---:|---:|
+| InventoryItem FR | 38 894 | 200,3 M caractères | 11,8 M | 0,97 s → 0,07 s |
+| InventoryItem EN | 38 894 | 198,6 M | 10,1 M | 1,11 s → 0,10 s |
+| Record FR / EN | 6 168 | 8,4 / 8,3 M | 0,7 / 0,5 M | 0,07 / 0,02 s → 0,01 s |
+| SandboxPerk FR / EN | 5 203 | 2,5 / 2,4 M | 0,5 / 0,4 M | 0,04 / 0,01 s → 0,00 s |
+| **Total** | | **420 M** | **24 M (÷ 17)** | **2,2 s → 0,2 s** (page au calme ; plusieurs fois plus au démarrage) |
+
+« Textes seuls » = toutes les valeurs de type chaîne de la définition, sauf celles qui commencent par `/common` (chemins d'icônes) ou `http` (adresses), jointes par `\n`, puis normalisées. Les nombres, booléens, `null` et noms de clés sont exclus ; `flavorText` est conservé.
+
+Comparaison réelle fournie par Claude sur **30 recherches** : **28/30 identiques au nombre près** ; `perk` passe de **38 887 à 1 255** lignes et `icon` de **50 265 à 21 EN / 36 FR**, ce qui est du bruit retiré (clés et chemins), **aucune ligne gagnée**. Les recherches de référence sont : `dévoration`, `fusil automatique`, `solaire`, `rapidité de tir`, `surcharge d'arme`, `orbe de puissance`, `grenade`, `chasseur`, `exotique`, `cryo-électrique`, `incandescence`, `la gouvernante`, `rétroneuf`, `catalyseur`, `raid`, `one-two`, `cœur`, `l'aube` ; en anglais `devour`, `auto rifle`, `incandescent`, `weapon surge`, `orb of power`, `rampage`, `kill clip`, `hunter`, `exotic`. Cette comparaison n'a pas été refaite par Vibe sur les données réelles.
 
 ## 2. Corriger
 
@@ -83,10 +105,31 @@ Correctif C1-5 : `decider` ne décide plus que du français sur PC comme sur té
 - **Rouge sur le code `2e78673`** avec les nouveaux contrôles (`7fa442f`) : `manifest-demarrage.py` **24/33**. EN à jour ou périmé en cache → ancien bouton FR+EN encore visible ; EN absent → le clic produit **`["fr", "fr", "en"]`** au lieu de **`["fr", "en"]`**, prouvant la réouverture FR. Journal : `/tmp/c1-5-relecture-rouge-ui.log`.
 - **Correctif `97eb8e8`** : cette relecture remplace le comportement du bouton décrit au paragraphe précédent. L'état du cache EN est relu après FR chargé et après chaque tentative ; le bouton **« Ajouter l'anglais à la recherche (environ 100 Mo) »** n'apparaît que si EN est absent/inconnu ou après un échec. Il appelle uniquement la préparation EN forcée, jamais `chargerLangues` quand FR est déjà chargé. Succès → `dbEn`, ligne bilingue, recherche courante relancée et bouton masqué ; échec → ligne FR seule, aucun FA-, bouton visible. Premier chargement et téléphone inchangés ; spec §2.9 complétée mot pour mot.
 
+### 2 bis Correctif C1-7 — index réduit et bilingue au démarrage (21/12/2026)
+
+**Cause prouvée (§1.5, mesures Claude sur données réelles) :** le pré-filtre persistait `normaliserRecherche(json)` pour chaque fiche complète ; les 420 M de caractères FR+EN étaient relus depuis IndexedDB et bloquaient le démarrage. C1-7 limite ce cache aux valeurs textuelles et restaure le bilingue au démarrage sur PC. **Décision Ory « Option 2 » du 21/12/2026, prioritaire sur la règle initiale EN absent :** FR à jour + EN absent → chargement automatique EN seul (`["en"]`), sans rouvrir FR ; les autres cas EN absent et le téléphone restent inchangés.
+
+**Choix Vibe soumis à relecture, non décision d'Ory :** la raison interne de ce chargement est `absent`, sans annonce de mise à jour ni code FA-. Ce cas peut laisser EN prête sans FR ; le bouton initial et la pastille existants restent basés sur `dbFr`, et le clic initial suivant ne rouvre pas EN si elle est déjà prête. La disponibilité du bouton est testée (C4), mais ce libellé/pastille et ce choix de non-réouverture sont à valider en revue.
+
+**Preuves rouges sur `origin/draft-ergonomie` `a0c16ca`, avant tout correctif :**
+- `tests/logique/index-recherche.test.ts` : **0/24 contrôles** ; fonction d'extraction absente, ancien pré-filtre JSON et absence de persistance v4/nettoyage démontrés. Journal final : `/tmp/c1-7-rouge-index-final.log`.
+- `tests/logique/demarrage-manifest.test.ts` : **16/26 contrôles** ; les décisions FR+EN et l'exception EN seul « Option 2 » échouent sur l'ancien `decider`. Journal final : `/tmp/c1-7-rouge-demarrage-final.log`.
+- `tests/ui/manifest-demarrage.py` : **22/33 contrôles** sur les doubles `tests/ui/faux/` ; démarrage FR+EN, EN seul et filet après échec rouges, tandis que ajout manuel, premier chargement, échec/reprise FR et téléphone restent verts. Journal final : `/tmp/c1-7-rouge-ui-final.log`.
+
+Ces trois rouges ont été rejoués avec les versions finales des tests sur un worktree détaché à `a0c16ca`, sans correctif de production.
+
+- [x] Correctif limité à `search.ts`, `typeArmeSecours.ts`, `demarrage.ts` et `RechercheManifest.tsx` (fabrique EN conservée pour le bouton et le filet après échec, sans modification).
+- [x] Tests ciblés verts : index **24/24**, démarrage **26/26**, UI Manifest **33/33**. Mesure sur la petite fausse base : **4 681 → 1 035 caractères**, construction par tranches **0,5 ms** ; ce chrono local n'est pas une mesure du Manifest réel. Journaux : `/tmp/c1-7-vert-index-final.log`, `/tmp/c1-7-vert-ui-final.log`.
+- [x] Vérifications locales : `npx tsc -b` **0 erreur**, `npm run test:logique` **91/91 suites, 1837/1837 contrôles**, `npm run build` **OK**. Porte UI en mode CI local (`GITHUB_ACTIONS=true`, sauts documentés) : **48/48 séries, 1249/1249 contrôles**, dont Manifest **33/33** (`/tmp/c1-7-porte-ui-ci-local-final.log`). Hors mode CI, `identite-visuels` et `titre-svg` ont les mêmes échecs sur la base `a0c16ca` (reproductibilité/rendu d'images, hors C1-7), consignés dans `/tmp/c1-7-base-visuels.log`.
+- [ ] Batterie CI verte sur push et pull_request ; compteurs CI à ajouter après exécution.
+- [ ] PR draft vers `draft-ergonomie` : lien à ajouter après création. **Ne pas fusionner.**
+- [ ] Mesure après correction dans les mêmes conditions par Claude sur la préversion après fusion, et retour A-TESTER d'Ory : ouvertes, statut **corrigé** et non **vérifié**.
+
 ## 3. Tester
 
 - [x] Test du §2 vert : `demarrage-manifest.test.ts` **27/27**, `anglais-a-la-demande.test.ts` **11/11**, `manifest-demarrage.py` **28/28** sur les fausses bases. Revue du bouton manuel : **26/28 rouge avant ajout**, puis **28/28 vert**.
 - [x] Test de la relecture PR #127 : `manifest-demarrage.py` **33/33** après le correctif `97eb8e8` ; `npx tsc -b` **0 erreur**, logique **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**.
+- [x] Tests C1-7 locaux : `index-recherche.test.ts` **24/24**, `demarrage-manifest.test.ts` **26/26**, `manifest-demarrage.py` **33/33** ; logique complète **91/91 suites, 1837/1837 contrôles**, `npx tsc -b` **0 erreur**, `npm run build` **OK**, porte UI en mode CI local **48/48 séries, 1249/1249 contrôles**. La CI GitHub C1-7 reste à constater séparément.
 - [ ] Mesure refaite dans les mêmes conditions (rechargement connecté) : blocage cumulé et plus long blocage, avant / après — **Claude, Chrome d'Ory, après fusion sur la préversion**
 - [x] Batterie complète verte ; CI verte — locaux : `npx tsc -b` **0 erreur**, logique **90/90 suites, 1814/1814 contrôles**, `npm run build` **OK**, porte UI en mode CI **47/47 séries, 1200/1200 contrôles**, parcours **5/5, 43/43** ; **CI GitHub verte sur `280b07c`, deux contrôles sur push et pull_request** (runs `50719405791` / `50719437950`) : logique **90/90, 1814/1814**, `anglais-a-la-demande` **11/11**, `demarrage-manifest` **27/27**, `manifest-demarrage` **28/28**, porte **47/47 séries, 1200/1200**, parcours **5/5, 43/43**
 - [x] CI du correctif de relecture `97eb8e8` — **deux contrôles verts sur push et pull_request** (runs `50733112658` / `50733120078`, journaux lus) : logique **90/90 suites, 1814/1814 contrôles**, `manifest-demarrage` **33/33**, porte **47/47 séries, 1205/1205 contrôles**, parcours **5/5 séries, 43/43 contrôles**
@@ -94,6 +137,6 @@ Correctif C1-5 : `decider` ne décide plus que du français sur PC comme sur té
 
 ## 4. Traçabilité
 
-- Commit / PR : `280b07c`, `97eb8e8` / PR #127, branche `draft-ergo-c1-5-chargement`
-- Entrée DEVLOG : 21/12/2026 — CHANTIER C1-5 et 21/12/2026 — RELECTURE PR #127 : C1-5 (bouton manuel « Ajouter l'anglais »)
+- Commit / PR : `280b07c`, `97eb8e8` / PR #127, branche `draft-ergo-c1-5-chargement` ; C1-7 : branche `draft-ergo-c1-7-index`, commit et PR draft à renseigner après livraison.
+- Entrée DEVLOG : 21/12/2026 — CHANTIER C1-5 et 21/12/2026 — RELECTURE PR #127 : C1-5 (bouton manuel « Ajouter l'anglais ») ; 21/12/2026 — CHANTIER C1-7 (index réduit + bilingue au démarrage).
 - Leçon proposée pour l'annexe de la Constitution : mesurer le temps de chargement (blocages) à chaque version qui touche aux données du jeu.
