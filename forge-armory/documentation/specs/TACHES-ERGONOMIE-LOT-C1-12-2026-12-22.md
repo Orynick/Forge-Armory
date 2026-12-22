@@ -13,13 +13,13 @@
 | N° | Tâche | Fichiers | Dépend de | Critère(s) servi(s) | Fait |
 |---|---|---|---|---|---|
 | T01 | Vérifier la fusion de C1-11, créer la branche, consigner son verdict et écrire spec, Tasks, Analyze, DEVLOG et TODO avant le code | CONVERGENCE, spec C1, Tasks/Analyze C1-12, DEVLOG, TODO | — | méthode §2, §2.9 sexies, §5.31 | [x] |
-| T02 | Étendre la fixture Souhaits avec le faux Manifest réel de test, une arme possédée à perk amélioré et souvenir cosmétique, la fermeture/réouverture et le modèle de Collection | `tests/ui/entree-bouton-souhaits.tsx` | T01 | §5.31 | [ ] |
-| T03 | Ajouter les contrôles UI du roll reconnu après clic et réouverture, en conservant les dix contrôles C1-10, l'autre roll et la Collection | `tests/ui/bouton-souhaits.py` | T02 | §5.31 | [ ] |
-| T04 | Exécuter la suite sur `e78da5e` sans correctif et consigner le rouge exact sans interrompre les autres contrôles | journal `/tmp/c1-12-*` | T02, T03 | §5.31, Bug fix | [ ] |
-| T05 | Extraire le calcul actuel de l'enregistrement dans `rollSouhaitable()`, repli compris | `src/components/FenetreDetailsPiece.tsx` | T04 | §5.31 | [ ] |
-| T06 | Utiliser ce même calcul dans `gererAjouterSouhait` et `rollActuel`, sans changer stockage, comparaisons, visuels ou messages | `src/components/FenetreDetailsPiece.tsx` | T05 | §5.31 | [ ] |
-| T07 | Rejouer la suite ciblée et les non-régressions sans perte de portée ni adaptation de sélecteur | tests UI concernés | T05, T06 | §5.31 | [ ] |
-| T08 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build`, la porte `PORTE-RELEASE.txt` et les cinq parcours | journaux `/tmp/c1-12-*` | T07 | §6 | [ ] |
+| T02 | Étendre la fixture Souhaits avec le faux Manifest réel de test, une arme possédée à perk amélioré et souvenir cosmétique, la fermeture/réouverture et le modèle de Collection | `tests/ui/entree-bouton-souhaits.tsx` | T01 | §5.31 | [x] |
+| T03 | Ajouter les contrôles UI du roll reconnu après clic et réouverture, en conservant les dix contrôles C1-10, l'autre roll et la Collection | `tests/ui/bouton-souhaits.py` | T02 | §5.31 | [x] |
+| T04 | Exécuter la suite sur `e78da5e` sans correctif et consigner le rouge exact sans interrompre les autres contrôles | journal `/tmp/c1-12-*` | T02, T03 | §5.31, Bug fix | [x] |
+| T05 | Extraire le calcul actuel de l'enregistrement dans `rollSouhaitable()`, repli compris | `src/components/FenetreDetailsPiece.tsx` | T04 | §5.31 | [x] |
+| T06 | Utiliser ce même calcul dans `gererAjouterSouhait` et `rollActuel`, sans changer stockage, comparaisons, visuels ou messages | `src/components/FenetreDetailsPiece.tsx` | T05 | §5.31 | [x] |
+| T07 | Rejouer la suite ciblée et les non-régressions sans perte de portée ni adaptation de sélecteur | tests UI concernés | T05, T06 | §5.31 | [x] |
+| T08 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build`, la porte `PORTE-RELEASE.txt` et les cinq parcours | journaux `/tmp/c1-12-*` | T07 | §6 | [x] |
 | T09 | Compléter Tasks, Analyze, CONVERGENCE, DEVLOG et TODO avec les preuves réelles, relire le diff fermé, committer par chemins et pousser | documents et fichiers du sous-lot | T08 | §6, Articles V/VII | [ ] |
 | T10 | Ouvrir la PR draft vers `draft-ergonomie`, vérifier son existence et son head, obtenir les deux contrôles verts et lire les compteurs CI dans les journaux avant de les reporter | PR C1-12, documents autorisés si un head documentaire est nécessaire | T09 | §6 | [ ] |
 

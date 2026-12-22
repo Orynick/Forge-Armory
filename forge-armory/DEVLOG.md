@@ -6,7 +6,13 @@
 
 **Cause prouvée** : dans `FenetreDetailsPiece.tsx`, `gererAjouterSouhait` enregistre les perks équipées des colonnes utiles, version améliorée comprise, avec repli sur le roll complet si aucune colonne n'est disponible. L'affichage compare au contraire `perksEquipéesParColonne(ouverte)`, qui inclut aussi les prises cosmétiques. Pour une arme possédée, les deux dictionnaires diffèrent donc et `memesPerks` ne reconnaît pas le roll qui vient d'être ajouté.
 
-**Correctif prévu, limité à la cause** : extraire le calcul actuel de l'enregistrement dans `rollSouhaitable()`, puis l'utiliser à la fois dans `gererAjouterSouhait` et dans `rollActuel`. `ajouterSouhait`, `memesPerks`, `stockage.ts`, le format enregistré, les visuels C1-10, le texte vert et le message de confirmation restent inchangés. Les preuves rouges sur `e78da5e`, les verts et les compteurs CI seront ajoutés après exécution.
+**Correctif réalisé, limité à la cause** : commit `e50fd03`. `rollSouhaitable()` extrait le calcul actuel de l'enregistrement, repli compris, puis sert à la fois dans `gererAjouterSouhait` et dans `rollActuel`. `ajouterSouhait`, `memesPerks`, les deux lectures de `listerSouhaits`, `stockage.ts`, le format enregistré, les visuels C1-10, le texte vert et le message de confirmation restent inchangés.
+
+**Rouge prouvé sur `e78da5e`** : dans le worktree détaché avec seulement les deux fichiers UI modifiés, `bouton-souhaits.py` **15/17** (`/tmp/c1-12-rouge-ui.log`). Les dix contrôles C1-10 historiques, le stockage, l'autre roll, la Collection, l'aide et l'absence d'erreur JavaScript restent verts. Après le clic sur l'arme possédée avec Manifest, le texte vert est absent et « Ajouter ce roll aux Souhaits » reste affiché ; le même échec persiste après fermeture/réouverture.
+
+**Fixture et verts** : le roll réel contient les perks `6901`, `6912` (version améliorée), `6921`, `6931` et le souvenir cosmétique `6941` en prise 5. Le stockage reste exactement `{ 1: 6901, 2: 6912, 3: 6921, 4: 6931 }`, sans la prise cosmétique. Après correctif, UI **17/17** : texte vert exact immédiatement et après réouverture, bouton absent, autre roll et Collection inchangés. Six séries de non-régression : **278/278 contrôles**, aucun sélecteur adapté (`/tmp/c1-12-vert-ui.log`, `/tmp/c1-12-non-regressions.log`).
+
+**Vérifications locales finales** : `npx tsc -b` **0 erreur**, batterie **91/91 suites, 1849/1849 contrôles**, `npm run build` **OK**, porte **51/51 séries, 1305/1305 contrôles** dont `bouton-souhaits` **17/17**, cinq parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-12-logique-final.log`, `/tmp/c1-12-build-final.log`, `/tmp/c1-12-porte-final.log`, `/tmp/c1-12-parcours-final.log`). **CI GitHub à venir sur la PR draft ; aucun verdict « convergé » revendiqué. Ne pas fusionner.**
 
 ## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-11 (ajustement de stat annulable)
 

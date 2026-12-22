@@ -123,8 +123,9 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      puis **C1-11 ajustement de stat annulable** (convergée et fusionnée le
      22/12, PR **#133**, merge `e78da5e`) — retrait des ajustements vérifié
      par Claude, puis **C1-12 roll ajouté aux Souhaits reconnu** (branche
-     `draft-ergo-c1-12-souhaits-roll` depuis `e78da5e` ; cadrage écrit avant
-     le code, preuves et PR draft à venir), livraison.
+     `draft-ergo-c1-12-souhaits-roll` depuis `e78da5e` ; rouge 15/17 sur la
+     base, vert 17/17, batterie 91/91 – 1849/1849, porte 51/51 – 1305/1305,
+     parcours 5/5 – 43/43 ; PR draft et CI à venir), livraison.
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
      menus déroulants à la charte — maquettes à valider avant la spec détaillée.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58

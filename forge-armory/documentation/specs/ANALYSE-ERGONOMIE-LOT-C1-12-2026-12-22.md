@@ -40,3 +40,16 @@
 - T02 et T03 modifient seulement les tests ; T04 les exécute sur `e78da5e` sans correctif de production.
 - T05 extrait le calcul existant ; T06 remplace seulement son duplication et l'affectation de `rollActuel`.
 - Les résultats chiffrés et les compteurs CI seront ajoutés après exécution ; aucun verdict « convergé » ne sera revendiqué par Vibe.
+
+## 5. Résultats après implémentation (22/12/2026)
+
+- **Rouge prouvé sur le worktree détaché `e78da5e`, avec seulement les deux fichiers UI modifiés** : `bouton-souhaits.py` **15/17** (`/tmp/c1-12-rouge-ui.log`). Les dix contrôles C1-10 historiques, le stockage du roll, l'autre roll, la Collection, l'aide et l'absence d'erreur JavaScript restent verts. Après le clic sur l'arme possédée réelle, le texte vert est absent et « Ajouter ce roll aux Souhaits » reste affiché ; le même échec persiste après fermeture/réouverture.
+- **Fixture probante** : le roll réel contient Canon X `6901`, Chargeur X amélioré `6912`, Trait P `6921`, Crosse `6931` et le souvenir cosmétique `6941` en prise 5. Le stockage attendu et constaté est exactement `{ 1: 6901, 2: 6912, 3: 6921, 4: 6931 }` : la version améliorée est conservée et la prise cosmétique exclue. L'ancien affichage comparait ce dictionnaire à un roll complet contenant aussi la clé 5.
+- **Correctif limité** : commit `e50fd03`. `rollSouhaitable()` reproduit le calcul d'enregistrement existant, repli compris ; `gererAjouterSouhait` et `rollActuel` l'utilisent tous deux. `ajouterSouhait`, `memesPerks`, les deux lectures de `listerSouhaits`, `stockage.ts`, le format, les visuels, les textes et les messages sont inchangés.
+- **Verts ciblés** : UI **17/17** et `npx tsc -b` **0 erreur** (`/tmp/c1-12-vert-ui.log`, `/tmp/c1-12-tsc-cible.log`). L'affichage vert exact apparaît immédiatement et après réouverture, sans `[data-ajouter-souhait]` ; l'autre roll garde son bouton et le modèle de Collection conserve son souhait vide puis son texte vert.
+- **Non-régressions ciblées** : six séries, **278/278 contrôles** — `bouton-souhaits` 17/17, `fenetre-details` 28/28, `forge` 63/63, `infobulle-perk` 109/109, `infobulle-build-analyzer` 38/38, `resumebuild` 23/23 (`/tmp/c1-12-non-regressions.log`). Aucun sélecteur existant n'a été adapté.
+- **Vérifications locales finales** : `npm run test:logique` **91/91 suites, 1849/1849 contrôles** ; `npm run build` **OK** ; porte **51/51 séries, 1305/1305 contrôles**, dont `bouton-souhaits` **17/17** ; cinq parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-12-logique-final.log`, `/tmp/c1-12-build-final.log`, `/tmp/c1-12-porte-final.log`, `/tmp/c1-12-parcours-final.log`).
+
+## 6. CI GitHub
+
+- Les deux contrôles et leurs compteurs seront relus dans les journaux GitHub après l'ouverture de la PR draft ; aucune estimation locale ne sera présentée comme un résultat CI. Aucun verdict « convergé » n'est revendiqué par Vibe.

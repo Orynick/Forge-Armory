@@ -15,7 +15,11 @@
 
 ## C1-12 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
 
-**État : cadrage écrit avant le code ; aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-12-souhaits-roll` depuis `origin/draft-ergonomie` (`e78da5e`, C1-11 fusionnée). Le calcul du roll enregistré et celui du roll comparé seront unifiés sans changer le stockage, les visuels ni les messages. Les preuves rouges, les verts et les compteurs CI seront consignés après exécution. **Ne pas fusionner.**
+**État : prêt pour relecture après vérifications locales ; CI GitHub à venir, aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-12-souhaits-roll` depuis `origin/draft-ergonomie` (`e78da5e`, C1-11 fusionnée).
+
+- Spec §2.9 sexies et critère 31, Tasks et Analyze écrits avant le code. Rouge sur le worktree `e78da5e` avec seulement les tests modifiés : **15/17** ; après clic et après réouverture, « Ajouter ce roll aux Souhaits » reste affiché au lieu du texte vert. Les dix contrôles C1-10, l'autre roll et la Collection restent verts (`/tmp/c1-12-rouge-ui.log`).
+- Correctif `e50fd03` : `rollSouhaitable()` extrait le calcul actuel de l'enregistrement, repli compris, et sert à `gererAjouterSouhait` comme à `rollActuel`. Stockage, `memesPerks`, lectures de souhaits, visuels et messages inchangés.
+- Verts : UI **17/17**, non-régressions **278/278**, `tsc` **0**, batterie **91/91 – 1849/1849**, build **OK**, porte **51/51 – 1305/1305** dont Souhaits **17/17**, parcours **5/5 – 43/43**. Le roll enregistré garde la version améliorée `6912` et exclut le souvenir cosmétique `6941` ; le texte vert exact apparaît après clic et réouverture. **Ne pas fusionner.**
 
 ---
 
