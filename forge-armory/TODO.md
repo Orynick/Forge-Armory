@@ -119,8 +119,8 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      `draft-ergo-c1-9-recette` depuis `1c7b696` : « Rayon du souffle » et
      fenêtres au-dessus des titres de blocs ; rouges 29/31 et 18/21 sur la base,
      verts locaux 31/31 et 21/21, porte 50/50 – 1285/1285 ; PR draft **#131**,
-     CI initiale verte sur push et `pull_request`, head documentaire final à
-     revérifier), livraison.
+     CI verte sur le head initial `5836bf9` et le head documentaire `4e124b2`,
+     sur push et `pull_request`), livraison.
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
      menus déroulants à la charte — maquettes à valider avant la spec détaillée.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58
