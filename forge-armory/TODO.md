@@ -120,13 +120,12 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      Chrome de Claude consignée, puis **C1-10 bouton « Ajouter aux Souhaits »
      au style de la charte** (convergée et fusionnée le 22/12, PR **#132**,
      merge `3950b42`) — bouton de 40 px et ajout du souhait vérifiés par Claude,
-     puis **C1-11 ajustement de stat annulable** (branche
-     `draft-ergo-c1-11-ajustement` depuis `3950b42` ; rouges 28/31 et 21/23,
-     verts locaux 31/31 et 23/23, batterie 91/91 – 1849/1849, porte 51/51 –
-     1298/1298, parcours 5/5 – 43/43 ; retour à −10 sans delta prouvé ;
-     PR draft **#133**, CI initiale verte sur `dc6e8f1` (runs `51053473199`
-     et `51053525073`, mêmes compteurs), head documentaire à revérifier),
-     livraison.
+     puis **C1-11 ajustement de stat annulable** (convergée et fusionnée le
+     22/12, PR **#133**, merge `e78da5e`) — retrait des ajustements vérifié
+     par Claude, puis **C1-12 roll ajouté aux Souhaits reconnu** (branche
+     `draft-ergo-c1-12-souhaits-roll` depuis `e78da5e` ; rouge 15/17 sur la
+     base, vert 17/17, batterie 91/91 – 1849/1849, porte 51/51 – 1305/1305,
+     parcours 5/5 – 43/43 ; PR draft et CI à venir), livraison.
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
      menus déroulants à la charte — maquettes à valider avant la spec détaillée.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58

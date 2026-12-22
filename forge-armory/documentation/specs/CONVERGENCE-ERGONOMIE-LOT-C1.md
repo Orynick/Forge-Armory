@@ -8,6 +8,21 @@
 
 ---
 
+**Tour n° 1 de C1-11 — 2026-12-22 — PR #133, commit relu `a22a470` — Converge par Claude, codeur Vibe.**
+**Verdict : convergé.** `bornesAjustementStat` (stats.ts) : « − » actif tant qu'un ajustement positif existe, « + » tant qu'un ajustement négatif existe, bornes 0 et 200 inchangées sans ajustement ; `ResumeBuild.tsx` l'utilise, affichage inchangé ; rouge 28/31 et 21/23, puis vert 31/31 et 23/23 ; CI verte (91/91, 1849/1849 ; porte 51/51, 1298/1298 ; parcours 5/5, 43/43). Remarque non bloquante : la copie de l'ancienne règle, gardée dans le test pour la preuve rouge, est désormais inutile. Vérifié par Claude dans le Chrome d'Ory : Santé réelle −10, « + » donne « 0 (+5) · réel −10 », « − » actif, retour à −10 sans ajustement.
+
+---
+
+## C1-12 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
+
+**État : prêt pour relecture après vérifications locales ; CI GitHub à venir, aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-12-souhaits-roll` depuis `origin/draft-ergonomie` (`e78da5e`, C1-11 fusionnée).
+
+- Spec §2.9 sexies et critère 31, Tasks et Analyze écrits avant le code. Rouge sur le worktree `e78da5e` avec seulement les tests modifiés : **15/17** ; après clic et après réouverture, « Ajouter ce roll aux Souhaits » reste affiché au lieu du texte vert. Les dix contrôles C1-10, l'autre roll et la Collection restent verts (`/tmp/c1-12-rouge-ui.log`).
+- Correctif `e50fd03` : `rollSouhaitable()` extrait le calcul actuel de l'enregistrement, repli compris, et sert à `gererAjouterSouhait` comme à `rollActuel`. Stockage, `memesPerks`, lectures de souhaits, visuels et messages inchangés.
+- Verts : UI **17/17**, non-régressions **278/278**, `tsc` **0**, batterie **91/91 – 1849/1849**, build **OK**, porte **51/51 – 1305/1305** dont Souhaits **17/17**, parcours **5/5 – 43/43**. Le roll enregistré garde la version améliorée `6912` et exclut le souvenir cosmétique `6941` ; le texte vert exact apparaît après clic et réouverture. **Ne pas fusionner.**
+
+---
+
 ## Tour n° 1 de C1-10 — 2026-12-22 — PR #132, commit relu `2c48a0c` — Converge par Claude, codeur Vibe.
 
 **Verdict : convergé.** Visuels de la charte repris de `assets-c1-10-souhaits` (`350cd19`) par fusion sans rebase, SHA-1 identiques aux trois emplacements ; registre conforme à la livraison de la charte ; `BoutonEquerre` remplacé par `BoutonAction` (40 px, `title` et `data-ajouter-souhait` conservés, texte vert inchangé, ★ retirée) ; `IdBoutonAction` étendu (exception de périmètre accordée par Ory) ; rouge 4/10 et 19/22, puis vert 10/10 et 22/22 ; captures sur `vibe/c1-10-captures` ; CI verte (91/91, 1841/1841 ; porte 51/51, 1295/1295 ; parcours 5/5, 43/43). Vérifié par Claude dans le Chrome d'Ory : bouton à 40 px comme Forge, ajout du souhait correct.
