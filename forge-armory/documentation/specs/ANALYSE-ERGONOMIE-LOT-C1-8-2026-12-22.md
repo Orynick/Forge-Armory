@@ -38,4 +38,5 @@
 ## 4. Suite donnée
 
 - T01 ajoute la clôture C1-7, la décision et les critères C1-8, les mesures §1.7/§1.8 et le présent plan avant tout code de production.
-- Le rouge T03 sera rejoué sur un worktree détaché à `8842359` avec les tests, sans correctif de production. Les captures « avant » utiliseront les mêmes entrées et le même viewport que les captures « après ».
+- **Rouge constaté sur le worktree détaché à `8842359`, sans correctif de production** : logique `infobulle-perk.test.ts` **14/15** (`/tmp/c1-8-rouge-8842359-logique.log`) ; UI `infobulle-poids.py` **7/10** (`/tmp/c1-8-rouge-8842359-poids.log`). Les trois échecs UI sont les 2 100 boutons « i » sur PC, les 2 100 enveloppes et le compte **12 703 éléments contre 8 503 de référence**. Cinq montages : **158,50, 142,70, 321,60, 207,90, 189,40 ms**, médiane **189,40 ms**, sans seuil bloquant. Le tactile est vert.
+- Les **14 captures PC « avant »** (sept endroits, fermés et ouverts) sont dans `documentation/specs/apercus/c1-8/avant/` (`/tmp/c1-8-captures-avant.log`). Les captures « après » utiliseront les mêmes entrées et le même viewport 1 400 × 1 600.
