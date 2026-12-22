@@ -20,8 +20,8 @@
 | T06 | Rendre dans `document.body` par `createPortal` les trois couches atteintes, styles et z-index inchangés ; ne modifier aucun CSS de bloc | `src/components/FenetreDetailsPiece.tsx`, `src/components/Modale.tsx`, `src/components/RappelDoctrine.tsx` | T04 | §5.28 | [x] |
 | T07 | Rejouer les tests ciblés et les non-régressions ; adapter seulement un sélectateur réellement invalidé par le portail, ligne par ligne et sans perte de portée | tests UI/logique concernés | T05, T06 | §5.27–28 | [x] |
 | T08 | Prendre la capture « après » dans les mêmes conditions sur `vibe/c1-9-captures`, exécuter `npx tsc -b`, la batterie logique complète, la porte UI, les parcours et `npm run build`, et ajouter le nouveau test à `PORTE-RELEASE.txt` pour validation CI | captures externes, journaux `/tmp/c1-9-*`, `tests/ui/PORTE-RELEASE.txt` | T07 | §6 | [x] |
-| T09 | Compléter Tasks, Analyze, CONVERGENCE, DEVLOG et TODO avec les preuves réelles, relire le diff limité, committer par chemins et pousser | documents et fichiers du sous-lot | T08 | §6, Articles V/VII | [ ] |
-| T10 | Ouvrir la PR draft vers `draft-ergonomie`, attendre les contrôles push et `pull_request`, lire les compteurs CI dans les journaux et les reporter sans fusionner | PR C1-9, documents autorisés si un head documentaire est nécessaire | T09 | §6 | [ ] |
+| T09 | Compléter Tasks, Analyze, CONVERGENCE, DEVLOG et TODO avec les preuves réelles, relire le diff limité, committer par chemins et pousser | documents et fichiers du sous-lot | T08 | §6, Articles V/VII | [x] |
+| T10 | Ouvrir la PR draft vers `draft-ergonomie`, obtenir les deux contrôles verts sur le head initial, lire les compteurs CI dans les journaux et les reporter ; faire revérifier séparément le head documentaire final dans la PR | PR C1-9 #131, documents autorisés pour le head documentaire | T09 | §6 | [x] |
 
 ## Règles de livraison
 
