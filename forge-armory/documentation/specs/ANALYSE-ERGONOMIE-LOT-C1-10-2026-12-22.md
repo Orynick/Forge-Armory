@@ -52,4 +52,6 @@
 
 ## 6. CI GitHub
 
-- Les deux contrôles du head initial et les compteurs lus dans leurs journaux seront consignés ici après l'ouverture de la PR. Aucun verdict « convergé » n'est revendiqué par Vibe.
+- **CI initiale verte sur le head `d4f3f27d5bc07445effbe86996e06bbbc2509f48`**, dans la PR draft **#132** : [push `51042150112`](https://github.com/Orynick/Forge-Armory/actions/runs/51042150112) et [`pull_request` `51042199029`](https://github.com/Orynick/Forge-Armory/actions/runs/51042199029), deux contrôles **success** sur chaque événement. Journaux lus : `/tmp/c1-10-ci-initial-push-logique.log`, `/tmp/c1-10-ci-initial-pr-logique.log`, `/tmp/c1-10-ci-initial-push-ui.log`, `/tmp/c1-10-ci-initial-pr-ui.log`.
+- Compteurs identiques sur les deux événements : logique **91/91 suites, 1841/1841 contrôles**, visuels **22/22**, reproductibilité **7/7**, `charte` **35/35** ; `bouton-souhaits` **10/10**, `fenetre-au-dessus` **21/21**, `fenetre-details` **28/28**, Build Analyzer **38/38** ; porte **51/51 séries, 1295/1295 contrôles** ; parcours **5/5 séries, 43/43 contrôles**.
+- Le head documentaire qui consigne ces résultats est soumis à une nouvelle vérification des deux contrôles ; son résultat final est reporté dans la PR #132. Aucun verdict « convergé » n'est revendiqué par Vibe.
