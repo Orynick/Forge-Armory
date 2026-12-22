@@ -13,7 +13,7 @@ passages retirés ou condensés lors du nettoyage du 06/10/2026 dans
 `documentation/todo/ARCHIVE-TODO-2026-10-06.md`. Conception du scoring :
 section « Le scoring » de `NOTES-CONCEPTION.md`. Tests en cours :
 `A-TESTER-<version>.pdf` (le numéro de version de l'appli est dans le nom ;
-version courante : 0.10.0 ; 0.11.0 en recette sur la préversion).
+version courante : 0.11.0 ; recette d'Ory en cours sur la préversion).
 
 ---
 
@@ -86,78 +86,55 @@ doctrine, scoring des 5 piliers, partage et exports).
 
 ## 🟡 Important
 
-### 0. Chantier ergonomie — après le lot B (0.10.0) : méthode, PR #111, lot C
+### 0. Chantier ergonomie — lot C (C1 livré en 0.11.0 ; C2, C3 à venir)
 
-Lot A livré en 0.9.0 (15/12/2026), lot B livré en 0.10.0 (19/12/2026), détail au
-DEVLOG. Le lot C est sur le canevas « Forge Armory — audit ergonomique » (planche 6,
+Lot A livré en 0.9.0 (15/12/2026), lot B livré en 0.10.0 (19/12/2026), lot C1 livré
+en 0.11.0 (22/12/2026), détail au DEVLOG. Le lot C est sur le canevas « Forge Armory — audit ergonomique » (planche 6,
 Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de marche
 (décision d'Ory du 19/12/2026) :
 1. 🟡 **Lot C**, découpé en trois versions (décision d'Ory du 19/12/2026, cadrage
    `documentation/specs/SPEC-ERGONOMIE-LOT-C-2026-12-19.md`) :
-   - **C1 → 0.11.0** — spec détaillée **validée** le 19/12/2026
-     (`SPEC-ERGONOMIE-LOT-C1-2026-12-19.md`) : C1-0 préparation (fait le 19/12),
-     **C1-1 infobulle (convergée et fusionnée le 19/12, PR #121 — recette Ory
-     restante, détail au DEVLOG)**, **C1-2 Build Analyzer, scindé en deux PR
-     (décision Ory du 19/12, spec §9)** : **C1-2a « Souhaits » (fusionnée le
-     19/12, PR #122)** puis **C1-2b « Mon Build + Mon Inventaire » (fusionnée le
-     19/12, PR #123)** — recette Ory restante, détail au DEVLOG, puis **C1-3
-     Forge / artefact / Doctrine, scindé en deux PR (décision Ory du 19/12,
-     spec §9)** : **C1-3a « Détails armure + simulation » (convergée et fusionnée
-     le 20/12, PR #124)** puis **C1-3b « artefact + Doctrine » (convergée et
-     fusionnée le 20/12, PR #125)** — recette Ory restante, détail au DEVLOG,
-     puis **C1-4 finitions + bug du premier clic en Doctrine** (convergée et
-     fusionnée le 21/12, PR #126) — recette Ory restante, détail au DEVLOG,
-     puis **C1-5 blocage au chargement : anglais à la demande** (convergée et
-     fusionnée le 21/12, PR #127) — recette Ory et mesures de chargement
-     restantes, détail au DEVLOG, puis **C1-6 équerres = trait** (convergée et
-     fusionnée le 21/12, PR #128) — recette Ory restante, détail au DEVLOG,
-     puis **C1-7 index de recherche réduit + bilingue au démarrage** (convergée et
-     fusionnée le 22/12, PR #129) — mesure Chrome de Claude consignée dans la fiche,
-     recette Ory restante, détail au DEVLOG, puis **C1-8 infobulle unique**
-     (convergée et fusionnée le 22/12, PR #130) — recette Ory restante, détail
-     au DEVLOG, puis **C1-9 deux défauts vus en recette** (convergée et
-     fusionnée le 22/12, PR **#131**, merge `39f7566`) — vérification dans le
-     Chrome de Claude consignée, puis **C1-10 bouton « Ajouter aux Souhaits »
-     au style de la charte** (convergée et fusionnée le 22/12, PR **#132**,
-     merge `3950b42`) — bouton de 40 px et ajout du souhait vérifiés par Claude,
-     puis **C1-11 ajustement de stat annulable** (convergée et fusionnée le
-     22/12, PR **#133**, merge `e78da5e`) — retrait des ajustements vérifié
-     par Claude, puis **C1-12 roll ajouté aux Souhaits reconnu** (branche
-     `draft-ergo-c1-12-souhaits-roll` depuis `e78da5e` ; rouge 15/17 sur la
-     base, vert 17/17, batterie 91/91 – 1849/1849, porte 51/51 – 1305/1305,
-     parcours 5/5 – 43/43 ; PR draft et CI à venir), livraison.
+   - **C1 → 0.11.0** — **livré le 22/12/2026** (spec `SPEC-ERGONOMIE-LOT-C1-2026-12-19.md`,
+     12 sous-lots C1-1 à C1-12, PR #121 à #134, toutes convergées ; détail au DEVLOG,
+     entrée « LIVRAISON 0.11.0 »). **Reste** : la recette d'Ory (`A-TESTER-0.11.0.pdf`,
+     12 cases site + cases `.exe` après le tag `v0.11.0`).
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
      menus déroulants à la charte — maquettes à valider avant la spec détaillée.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58
      et #59, gardées en brouillon) — maquettes avant la spec détaillée.
    - **Après le lot C** (décision d'Ory du 19/12/2026, fiche de bug) : données du jeu
      allégées (décision sur la mesure faite pendant C1), puis chantier « performance »
-     (données du jeu en arrière-plan), avant ou avec le chantier smartphone.
-   **Ajouts de la recette du lot B (18–19/12/2026)**, répartis dans C1 et C2 :
+     (données du jeu en arrière-plan), avant ou avec le chantier smartphone. Pistes
+     mesurées par Claude le 22/12 (fiche `BUG-BLOCAGE-CHARGEMENT-2026-12-19.md` §1.8,
+     §1.9) : 12 à 14 s de page figée au démarrage, **communs à 0.10.0 et 0.11.0** —
+     3 à 5 lectures IndexedDB de 0,8 à 2,2 s chacune (contenu exact à identifier) ;
+     **Mon Inventaire monté au démarrage même replié** (la page compte ≈ 31 500 éléments, dont l'essentiel dans Mon Inventaire) ; second bloc
+     de rendu (0,5 à 2,3 s) vu dans 2 essais sur 3 sur la préversion, à diagnostiquer.
+   **Ajouts de la recette du lot B (18–19/12/2026)** restant pour C2 (FA-RES-01, blocage
+   au chargement et poignée LOAD-OUTS traités en C1) :
    - **Navigation de la Forge** (décision d'Ory du 18/12) : Collection (1 860 armes du
      jeu) et Inventaire (armes possédées) pourraient devenir une seule liste avec un
      filtre « Possédées » ; revoir la vue d'ouverture (aujourd'hui Collection alors
      que l'inventaire est déjà chargé) et l'effet d'« Inventaire » depuis Souhaits ou
      Optimisation (il ramène aux Armes).
-   - **Texte de FA-RES-01** quand c'est Bungie qui ne répond pas : le navigateur ne
-     distingue pas une panne chez Bungie d'une coupure chez l'utilisateur, l'appli
-     affiche « Pas de connexion Internet » alors que la connexion va bien (vu le
-     18/12). Piste : « Impossible de joindre Bungie : vérifiez votre connexion
-     Internet, ou Bungie a un souci. » (texte à décider avec Ory).
-   - **Blocage d'environ 20 s au chargement de la page** (même chose sur le site
-     public 0.9.0, pas une régression du lot B).
    - **Grande case grise « Seulement les armes façonnées »** et **menus déroulants
      des filtres** à passer dans la charte.
    - **Titre dessiné « Recherche dans le Manifest »** à remplacer (« données du jeu »).
-   - **Poignée verticale « LOAD-OUTS »** : elle empiète sur le bord droit du panneau
-     Résultat vers 1 050 px (Ory, 19/12 : « pas forcément un souci à ce stade »).
+   **Vu pendant la recette du lot C1 (22/12/2026)** :
+   - 🔵 **Molette au-dessus d'une bulle de perk** ouverte dans une fenêtre Détails : elle
+     fait défiler la page derrière la fenêtre, pas la fenêtre (probablement antérieur au
+     lot C1 ; bulle rendue dans `document.body`). À traiter en C2 ou avec l'Article XIV.
 - 🟡 **Chantier smartphone** (à part, décision d'Ory du 17–18/12/2026) : sous Firefox
   Android, la barre du score en bas de l'écran disparaît sous la barre d'adresse quand
   on remonte la page (garder le score en bas, « Détails » qui déplie) ; Optimiseur
   d'armures et Legendarium à 380 px de large (rien ne doit déborder ni se couper).
-- 🔵 **Cases `.exe` restantes** : A-TESTER 0.10.0 (4 cases, après le tag `v0.10.0`)
-  et A-TESTER 0.9.0 (3 cases, sur le `.exe` `v0.9.0` ou directement sur le 0.10.0).
-- 🔵 **Fermer la préversion Netlify** (GUIDE-MISE-EN-LIGNE §3.5, étapes 1 et 3) :
+- 🔵 **Cases `.exe` restantes** : A-TESTER 0.11.0 (2 cases, après le tag `v0.11.0`),
+  0.10.0 (4 cases) et 0.9.0 (3 cases), regroupées dans `A-TESTER-0.11.0.pdf` ; elles
+  peuvent se faire directement sur le `.exe` 0.11.0.
+- 🔵 **Fermer la préversion Netlify** (GUIDE-MISE-EN-LIGNE §3.5, étapes 1 et 3) — sauf si
+  Ory la garde pour la recette de C2 (son choix du 19/12 pour le lot C ; le bloc
+  `[context.draft-ergonomie]` de `netlify.toml` est retiré à la livraison 0.11.0 et
+  sera remis par la préparation de C2 si besoin) :
   retirer `draft-ergonomie` des branch deploys et les valeurs « Branch » des
   variables (accord d'Ory requis) ; garder ou supprimer l'application Bungie de
   préversion.
