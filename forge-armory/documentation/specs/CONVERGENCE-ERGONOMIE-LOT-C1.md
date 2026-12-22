@@ -8,6 +8,11 @@
 
 ---
 
+**Tour n° 1 de C1-13 — 2026-12-22 — PR #136, commit relu `08df7d3` — Converge par Claude, codeur Vibe.**
+**Verdict : convergé.** Bloc cumulables de `SimulationModsArmure.tsx` : puce non bloquée enveloppée dans `InfobullePerk` (hash, nom, description) et sans `title` ; puce bloquée (emplacements pleins, énergie) inchangée, `title` avec la raison et sans bulle ; bouton « − », puces de statistique et d'ajustement inchangés ; commentaire de l'endroit 9 corrigé (il rangeait à tort les cumulables parmi les infobulles du navigateur : oubli de la spec, erreur de Claude) ; rouge 119/122 sur `8197bfc`, puis vert 122/122, `simulation-mods-armure` 39/39 ; CI verte sur `08df7d3` (91/91, 1849/1849 ; porte 51/51, 1318/1318 ; parcours 5/5, 43/43). Non vérifié dans le Chrome d'Ory : la préversion n'est plus reconstruite depuis la livraison (#135) ; à voir sur le site ou le `.exe` 0.11.0.
+
+---
+
 ## C1-13 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
 
 **État : prêt pour relecture ; CI initiale verte, head documentaire à revérifier, aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-13-cumulables` depuis `origin/draft-ergonomie` (`8197bfc`, livraison 0.11.0/PR #135).
