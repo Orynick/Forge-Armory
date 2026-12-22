@@ -146,11 +146,7 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
   // FR : ⚠️ AJOUT (02/12/2026, TODO §29, lot 3 partie 2, spec §6.3 VALIDÉE) - bouton « ★ Ajouter aux Souhaits » : toute ARME (possédée OU modèle de la Collection). Préremplit les perks visées avec le ROLL ÉQUIPÉ de l'exemplaire inspecté ; modèle non possédé → souhait vide, perks réglées dans l'onglet. Déjà souhaité → le bouton MET À JOUR le roll visé. / EN: the add-to-Souhaits button; prefills the target roll.
   const [messageSouhait, setMessageSouhait] = useState<string | null>(null);
   // FR : CHANGÉ (02/12/2026, retour d'aperçu) - la vérif de doublon est PAR ROLL : la même arme peut être souhaitée avec PLUSIEURS rolls (PvP + PvE) ; seul le même modèle + le même roll est déjà là.
-  const rollActuel = perksEquipéesParColonne(ouverte);
-  const memeRollDejaSouhaite = listerSouhaits().some((x) => x.hashArme === ouverte.itemHash && memesPerks(x.perksVisées, rollActuel));
-  const armeDejaSouhaiteeAutreRoll = !memeRollDejaSouhaite && listerSouhaits().some((x) => x.hashArme === ouverte.itemHash);
-  function gererAjouterSouhait() {
-    // FR : ⚠️ CORRIGÉ (02/12/2026, 5e retour d'aperçu : « il reste des numéros hash — j'ai l'impression qu'il s'agit de perks cosmétiques ») - le roll équipé est capturé PAR LES COLONNES UTILES DU MODÈLE (colonnesAffichees, déjà calculées par la fenêtre) : les prises COSMÉTIQUES / ORNEMENT (masquées, ex. teintes) ne sont plus copiées dans le souhait — elles ne résolvent aucune icône et s'affichaient en « perk 12345 ». La version AMÉLIORÉE équipée est visée par SON hash. Repli : sans Manifest (colonnesAffichees vide), le roll complet.
+  function rollSouhaitable(): Record<number, number> {
     const perks: Record<number, number> = {};
     for (const c of colonnesAffichees) {
       if (c.col.masquee) continue;
@@ -159,6 +155,14 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
       perks[c.col.socketIndex] = item.ameliore?.equipeEnJeu ? item.ameliore.hash : item.option.hash;
     }
     if (Object.keys(perks).length === 0) Object.assign(perks, perksEquipéesParColonne(ouverte));
+    return perks;
+  }
+  const rollActuel = rollSouhaitable();
+  const memeRollDejaSouhaite = listerSouhaits().some((x) => x.hashArme === ouverte.itemHash && memesPerks(x.perksVisées, rollActuel));
+  const armeDejaSouhaiteeAutreRoll = !memeRollDejaSouhaite && listerSouhaits().some((x) => x.hashArme === ouverte.itemHash);
+  function gererAjouterSouhait() {
+    // FR : ⚠️ CORRIGÉ (02/12/2026, 5e retour d'aperçu : « il reste des numéros hash — j'ai l'impression qu'il s'agit de perks cosmétiques ») - le roll équipé est capturé PAR LES COLONNES UTILES DU MODÈLE (colonnesAffichees, déjà calculées par la fenêtre) : les prises COSMÉTIQUES / ORNEMENT (masquées, ex. teintes) ne sont plus copiées dans le souhait — elles ne résolvent aucune icône et s'affichaient en « perk 12345 ». La version AMÉLIORÉE équipée est visée par SON hash. Repli : sans Manifest (colonnesAffichees vide), le roll complet.
+    const perks = rollSouhaitable();
     const r = ajouterSouhait({ hashArme: ouverte.itemHash, nomArme: ouverte.nom ?? `arme ${ouverte.itemHash}`, categorie: ouverte.slot as CategorieArme, perksVisées: perks });   // FR : doublon PAR ROLL (02/12) : un roll différent de la même arme crée un NOUVEAU souhait.
     setMessageSouhait(r.ok ? `\u2705 « ${ouverte.nom} » ajouté aux Souhaits${Object.keys(perks).length > 0 ? " — le roll équipé sert de perks visées (modifiable dans l'onglet Souhaits)" : " — les perks visées se règlent dans l'onglet Souhaits"}.` : `\u26a0\ufe0f ${r.erreur}`);
   }
