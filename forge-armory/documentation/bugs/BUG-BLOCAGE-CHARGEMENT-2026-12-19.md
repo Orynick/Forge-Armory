@@ -84,6 +84,22 @@ Les mesures suivantes sont fournies par Claude sur le Manifest réel `245114.26.
 
 Comparaison réelle fournie par Claude sur **30 recherches** : **28/30 identiques au nombre près** ; `perk` passe de **38 887 à 1 255** lignes et `icon` de **50 265 à 21 EN / 36 FR**, ce qui est du bruit retiré (clés et chemins), **aucune ligne gagnée**. Les recherches de référence sont : `dévoration`, `fusil automatique`, `solaire`, `rapidité de tir`, `surcharge d'arme`, `orbe de puissance`, `grenade`, `chasseur`, `exotique`, `cryo-électrique`, `incandescence`, `la gouvernante`, `rétroneuf`, `catalyseur`, `raid`, `one-two`, `cœur`, `l'aube` ; en anglais `devour`, `auto rifle`, `incandescent`, `weapon surge`, `orb of power`, `rampage`, `kill clip`, `hunter`, `exotic`. Cette comparaison n'a pas été refaite par Vibe sur les données réelles.
 
+### 1.7 Mesure après C1-7 (22/12/2026, Claude, Chrome d'Ory)
+
+Après la fusion de C1-7, l'indexation passe à **0,3 s en français** et **0,2 à 0,6 s en anglais**, au lieu de **2 à 3 s** et **7 s** précédemment. La recherche bilingue est prête **8 s plus tôt**. Ces mesures sont fournies par Claude sur le Chrome d'Ory, pas refaites localement par Vibe.
+
+### 1.8 Régression de performance des infobulles (22/12/2026, Claude, Chrome d'Ory, lecture seule)
+
+| Page chargée | Public 0.10.0 | Préversion 0.11.0 |
+|---|---|---|
+| Éléments dans la page | 29 955 | **41 236 (+38 %)** |
+| `[data-infobulle-declencheur]` | 0 | **4 872**, dont **4 821 dans `#bloc-corps-inventaire`** |
+| `[data-infobulle-i]` (bouton tactile) | 0 | **4 872, tous en `display: none`** sur PC |
+| Rendu React au démarrage, après l'inventaire | 2,0 à 2,2 s | **2,9 à 5,2 s** |
+| « Actualiser » l'inventaire (mise à jour sans montage) | 1,2 à 2,3 s | 1,1 à 2,7 s |
+
+Cause probable : chaque perk monte une `InfobullePerk` complète, même fermée, avec une enveloppe, un bouton « i » caché sur PC et environ 20 crochets React. Le lien de cause devra être prouvé par le test rouge puis par la mesure après correctif C1-8 sur le même code de test.
+
 ## 2. Corriger
 
 ### Preuves rouges C1-5 (21/12/2026, base `5b54515`, sans correctif)

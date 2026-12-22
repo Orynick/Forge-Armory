@@ -8,6 +8,12 @@
 
 ---
 
+## Tour n° 2 de C1-7 — 2026-12-22 — PR #129, commits relus `53bc1fb` et `25be466` — Converge par Claude, codeur Vibe.
+
+**Verdict : convergé.** FR à jour + EN absent : FR depuis le cache puis EN téléchargé, sans annonce ; chemin « EN seul » supprimé ; panne EN silencieuse avec bouton de reprise (C5) ; rouge 23/26 et 30/34 sur `f262892`, puis vert 26/26 et 34/34 ; CI verte (91/91, 1837/1837 ; porte 48/48, 1250/1250 ; parcours 5/5, 43/43) ; diff limité à 8 fichiers. Mesure de Claude après fusion (fiche §1.7) : indexation FR 0,3 s et EN 0,2 à 0,6 s (au lieu de 2 à 3 s et 7 s), recherche bilingue prête 8 s plus tôt.
+
+---
+
 ## Tour n° 1 de C1-7 — 2026-12-22 — PR #129, commit relu `f262892` — Converge par Claude, codeur Vibe.
 
 **Verdict : à corriger.** Partie A (index réduit, `search_v4`, nettoyage) et cas nominaux de la partie B validés ; CI verte (91/91, 1837/1837 ; porte 48/48, 1249/1249). Écart : FR à jour + EN absent chargeait EN seul sans ouvrir FR (appli démarrée sans Manifest). Clarification d'Ory du 22/12 : FR depuis le cache puis EN téléchargé automatiquement.
