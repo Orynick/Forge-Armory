@@ -4,6 +4,8 @@ import "../../src/styles/charte.css";
 import SelecteurInventaire from "../../src/components/SelecteurInventaire";
 import { BlocRepliable, BlocsRepliablesProvider, useBlocRepliable } from "../../src/components/BlocRepliable";
 import Modale from "../../src/components/Modale";
+import RappelDoctrine from "../../src/components/RappelDoctrine";
+import type { SubclassConfig } from "../../src/types/build";
 import InfobulleGlobale from "../../src/components/InfobulleGlobale";
 import { installerFauxBungie } from "./faux/bungie";
 import { creerCasqueChatoyant } from "../logique/fixtures/casqueChatoyant";
@@ -43,12 +45,24 @@ function BlocModale() {
   );
 }
 
+function BlocRappel() {
+  const [ouvert, setOuvert] = useState(false);
+  const subclass = { element: "solaire" } as SubclassConfig;
+  return (
+    <BlocRepliable id="mon-build" {...useBlocRepliable("mon-build")}>
+      <button type="button" data-ouvrir-rappel="" onClick={() => setOuvert(true)}>Ouvrir le rappel Doctrine</button>
+      {ouvert && <RappelDoctrine nomContexte="Build test" subclass={subclass} db={null} onFermer={() => setOuvert(false)} />}
+    </BlocRepliable>
+  );
+}
+
 function Hote() {
   return (
     <div className="app-shell">
       <BlocManifest />
       <SelecteurInventaire membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} db={fausseDb} onAjouterObjet={() => undefined} />
       <BlocModale />
+      <BlocRappel />
     </div>
   );
 }

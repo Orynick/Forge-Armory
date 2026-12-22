@@ -121,6 +121,21 @@ with sync_playwright() as p:
     q.keyboard.press("Escape")
     q.wait_for_timeout(150)
     ok("MODALE : Échap ferme la fenêtre", q.locator('[role="dialog"][aria-label="Modale depuis un bloc"]').count() == 0)
+
+    q.locator("[data-ouvrir-rappel]").click()
+    q.wait_for_selector("text=À configurer à la main en jeu")
+    ok("RAPPEL DOCTRINE ouvert depuis Mon Build", q.locator("text=À configurer à la main en jeu").count() == 1)
+    q.evaluate("""() => {
+      const strong = Array.from(document.querySelectorAll('strong')).find(e => e.textContent === 'À configurer à la main en jeu');
+      strong.parentElement.parentElement.id = 'rappel-test-couche';
+    }""")
+    q.locator('[data-bloc-repliable="manifest"] .bloc__titre').evaluate("e => e.scrollIntoView({ block: 'center' })")
+    q.wait_for_timeout(150)
+    hr = mesure_hit(q, "#rappel-test-couche", '[data-bloc-repliable="manifest"] .bloc__titre')
+    ok("RAPPEL DOCTRINE : elementFromPoint au centre du titre touche la couche, jamais le titre", not hr.get("absent") and hr["dansDialogue"] and not hr["dansTitre"], hr)
+    q.locator("button").filter(has_text="C'est équipé").click()
+    q.wait_for_timeout(150)
+    ok("RAPPEL DOCTRINE : le bouton C'est équipé ferme la couche", q.locator("text=À configurer à la main en jeu").count() == 0)
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()
 
