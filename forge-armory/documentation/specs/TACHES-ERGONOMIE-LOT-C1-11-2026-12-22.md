@@ -21,7 +21,7 @@
 | T07 | Rejouer les suites ciblées et les non-régressions sans perte de portée ni adaptation de sélecteur | tests logique/UI concernés | T05, T06 | §5.30 | [x] |
 | T08 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build`, la porte `PORTE-RELEASE.txt` et les cinq parcours | journaux `/tmp/c1-11-*` | T07 | §6 | [x] |
 | T09 | Compléter Tasks, Analyze, CONVERGENCE, DEVLOG et TODO avec les preuves réelles, relire le diff fermé, committer par chemins et pousser | documents et fichiers du sous-lot | T08 | §6, Articles V/VII | [x] |
-| T10 | Ouvrir la PR draft vers `draft-ergonomie`, vérifier son existence et son head, obtenir les deux contrôles verts et lire les compteurs CI dans les journaux avant de les reporter | PR C1-11, documents autorisés si un head documentaire est nécessaire | T09 | §6 | [ ] |
+| T10 | Ouvrir la PR draft vers `draft-ergonomie`, vérifier son existence et son head, obtenir les deux contrôles verts et lire les compteurs CI dans les journaux avant de les reporter | PR C1-11 #133, documents autorisés si un head documentaire est nécessaire | T09 | §6 | [x] |
 
 ## Règles de livraison
 

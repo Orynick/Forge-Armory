@@ -2,7 +2,7 @@
 
 ## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-11 (ajustement de stat annulable)
 
-**Contexte** : Bug fix d'un défaut antérieur au lot C1, branche `draft-ergo-c1-11-ajustement` depuis `origin/draft-ergonomie` (`3950b42`, fusion de C1-10/PR #132). Spec §2.9 quinquies et critère 30, Tasks et Analyze écrits avant le code. PR draft vers `draft-ergonomie` à ouvrir après vérifications. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.
+**Contexte** : Bug fix d'un défaut antérieur au lot C1, branche `draft-ergo-c1-11-ajustement` depuis `origin/draft-ergonomie` (`3950b42`, fusion de C1-10/PR #132). Spec §2.9 quinquies et critère 30, Tasks et Analyze écrits avant le code. PR draft **#133** vers `draft-ergonomie`. **Ne pas fusionner** : relecture Converge de Claude puis décision d'Ory.
 
 **Cause prouvée** : dans Mon Build, une Santé réelle de −10 avec un ajustement manuel +5 affiche `0 (+5) · réel −10`, mais le bouton « − » est grisé. `ResumeBuild.tsx` calcule les deux permissions à partir du total borné au lieu du delta : `totalAjuste = 0` rend `peutDescendre` faux alors que le +5 est toujours présent. Le cas symétrique existe avec un réel au-dessus de 200 et un delta négatif, qui grise « + ». Les gestionnaires modifient bien le delta par pas de 5 et `DashboardPage` supprime la clé lorsque celui-ci revient à zéro.
 
@@ -14,7 +14,7 @@
 
 **Vérifications locales finales** : batterie **91/91 suites, 1849/1849 contrôles**, `npm run build` **OK**, porte **51/51 séries, 1298/1298 contrôles** dont `resumebuild` **23/23**, cinq parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-11-logique-final.log`, `/tmp/c1-11-build-final.log`, `/tmp/c1-11-porte-final.log`, `/tmp/c1-11-parcours-final.log`).
 
-**CI GitHub** : les deux contrôles du head initial et les compteurs lus dans les journaux seront consignés après l'ouverture de la PR. Aucun verdict « convergé » revendiqué. **Ne pas fusionner.**
+**CI GitHub initiale verte sur `dc6e8f11e6d9724654eee4344c2398d5ee021350`**, dans la PR draft **#133** : [push `51053473199`](https://github.com/Orynick/Forge-Armory/actions/runs/51053473199) et [`pull_request` `51053525073`](https://github.com/Orynick/Forge-Armory/actions/runs/51053525073), deux contrôles verts sur chaque événement. Journaux lus : `ajustements-stats` **31/31**, logique **91/91 suites, 1849/1849 contrôles** ; `resumebuild` **23/23**, `fenetre-details` **28/28**, `mon-build-largeur` **20/20**, `optimiseur-ecran` **59/59**, Build Analyzer **38/38** ; porte **51/51 séries, 1298/1298 contrôles**, parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-11-ci-initial-push-logique.log`, `/tmp/c1-11-ci-initial-pr-logique.log`, `/tmp/c1-11-ci-initial-push-ui.log`, `/tmp/c1-11-ci-initial-pr-ui.log`). Le head documentaire est soumis à confirmation séparée dans la PR. Aucun verdict « convergé » revendiqué. **Ne pas fusionner.**
 
 ## 22/12/2026 — CHANTIER : ergonomie lot C1, sous-lot C1-10 (bouton « Ajouter aux Souhaits » au style de la charte)
 

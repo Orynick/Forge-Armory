@@ -124,7 +124,9 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      `draft-ergo-c1-11-ajustement` depuis `3950b42` ; rouges 28/31 et 21/23,
      verts locaux 31/31 et 23/23, batterie 91/91 – 1849/1849, porte 51/51 –
      1298/1298, parcours 5/5 – 43/43 ; retour à −10 sans delta prouvé ;
-     PR draft et CI initiale à ouvrir), livraison.
+     PR draft **#133**, CI initiale verte sur `dc6e8f1` (runs `51053473199`
+     et `51053525073`, mêmes compteurs), head documentaire à revérifier),
+     livraison.
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
      menus déroulants à la charte — maquettes à valider avant la spec détaillée.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58

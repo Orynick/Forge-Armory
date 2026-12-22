@@ -22,12 +22,12 @@
 
 ## C1-11 — 2026-12-22 — implémentation Vibe, relecture Converge de Claude à venir
 
-**État : prêt pour relecture après les vérifications locales ; CI initiale à venir, aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-11-ajustement` depuis `origin/draft-ergonomie` (`3950b42`, C1-10 fusionnée).
+**État : prêt pour relecture ; CI initiale verte, head documentaire à revérifier, aucun verdict « convergé » revendiqué.** Branche `draft-ergo-c1-11-ajustement` depuis `origin/draft-ergonomie` (`3950b42`, C1-10 fusionnée).
 
 - Rouges sur le worktree `3950b42` avec seulement les tests modifiés : logique **28/31**, UI **21/23**. Export absent, cas (−10, +5) et (210, −5) bloqués ; dans l'UI, `0 (+5) · réel -10` s'affiche mais « − » est inactif.
 - Correctif `61957e4` : fonction pure `bornesAjustementStat` avec le même total borné, utilisée dans `ResumeBuild.tsx` avec `onChangerAjustement` toujours requis. Scoring, gestionnaires, affichage, `title`, `aria-label`, couleurs et pas de 5 inchangés.
 - Verts : logique **31/31**, UI **23/23**, non-régressions **168/168**, `tsc` **0**, batterie **91/91 – 1849/1849**, build **OK**, porte **51/51 – 1298/1298**, parcours **5/5 – 43/43**. Après « + » puis « − », retour à −10 sans delta ni mention « réel ». Aucun sélecteur existant adapté.
-- **CI GitHub initiale à consigner après l'ouverture de la PR**, avec compteurs lus dans les journaux. **Ne pas fusionner.**
+- **CI GitHub initiale verte sur `dc6e8f1`**, PR draft **#133** : [push `51053473199`](https://github.com/Orynick/Forge-Armory/actions/runs/51053473199) et [`pull_request` `51053525073`](https://github.com/Orynick/Forge-Armory/actions/runs/51053525073), journaux lus. Dans chaque événement : `ajustements-stats` **31/31**, logique **91/91 – 1849/1849** ; `resumebuild` **23/23**, `fenetre-details` **28/28**, `mon-build-largeur` **20/20**, `optimiseur-ecran` **59/59**, Build Analyzer **38/38** ; porte **51/51 – 1298/1298**, parcours **5/5 – 43/43**. Le head documentaire est soumis à confirmation séparée dans la PR. **Ne pas fusionner.**
 
 ---
 
