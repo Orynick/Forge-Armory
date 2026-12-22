@@ -41,3 +41,15 @@
 - T02 et T03 écrivent les tests avant tout correctif ; T04 les exécute sur la branche avec les SVG mais sans les changements de production et archive les captures avant hors de la branche de code.
 - T05 ajoute uniquement les deux entrées et les deux membres de l'union. T06 remplace uniquement le bouton Souhaits et retire l'étoile de la phrase d'aide.
 - Les résultats chiffrés, les liens de captures et les compteurs CI seront ajoutés après exécution ; aucun verdict « convergé » ne sera revendiqué par Vibe.
+
+## 5. Résultats après implémentation (22/12/2026)
+
+- **Rouges prouvés avec les SVG présents mais sans correctif de production** : `visuels.test.ts` **19/22** (`/tmp/c1-10-rouge-logique.log`) et `bouton-souhaits.py` **4/10** (`/tmp/c1-10-rouge-ui.log`). Le bouton est un `button.fa-eq` de **24 px**, sans image ni `aria-label`, avec « ★ » dans les deux libellés et dans l'aide. Le clic, le stockage local, le message et le texte vert sont déjà verts.
+- **Correctif limité** : commit `a651a56`. Deux entrées exactes dans `forgeAssets.ts`, deux membres ajoutés à `IdBoutonAction` dans le fichier autorisé par Ory, remplacement du seul bouton Souhaits par `BoutonAction` et retrait de l'étoile dans `Souhaits.tsx`. Aucun transtypage, aucun autre bouton, aucun SVG retouché. `BoutonEquerre` reste utilisé ailleurs dans le fichier et son import est conservé.
+- **Verts ciblés** : visuels **22/22**, UI **10/10**, reproductibilité **7/7**, `charte` **35/35**, `npx tsc -b` **0 erreur** (`/tmp/c1-10-vert-logique.log`, `/tmp/c1-10-vert-ui.log`, `/tmp/c1-10-vert-reproductibilite.log`, `/tmp/c1-10-vert-charte.log`, `/tmp/c1-10-tsc-cible.log`). Sept séries de non-régression chiffrées donnent **197/197 contrôles** ; `mesure-a11.py` est aussi exécuté directement et clique `[data-ajouter-souhait]` sans erreur, avec zéro cible de moins de 24 px dans Détails (`/tmp/c1-10-non-regressions.log`, `/tmp/c1-10-mesure-a11.log`). Aucun sélecteur existant n'a été adapté.
+- **Vérifications locales finales** : `npm run test:logique` **91/91 suites, 1841/1841 contrôles** ; `npm run build` **OK** ; porte **51/51 séries, 1295/1295 contrôles**, dont `bouton-souhaits` **10/10** ; cinq parcours **5/5 séries, 43/43 contrôles** (`/tmp/c1-10-logique-final.log`, `/tmp/c1-10-build-final.log`, `/tmp/c1-10-porte-final.log`, `/tmp/c1-10-parcours-final.log`).
+- **Captures finales** sur `vibe/c1-10-captures`, head `acdcb25c560aa2c72c9de87233590f9571d6247b` : [avant](https://github.com/Orynick/Forge-Armory/tree/acdcb25c560aa2c72c9de87233590f9571d6247b/forge-armory/documentation/specs/apercus/c1-10/avant) et [après](https://github.com/Orynick/Forge-Armory/tree/acdcb25c560aa2c72c9de87233590f9571d6247b/forge-armory/documentation/specs/apercus/c1-10/apres). Mêmes fixture et viewport 1 400 × 1 000 pour les deux cas, cadrage avec marge de 8 px ; aucune image dans la branche de code.
+
+## 6. CI GitHub
+
+- Les deux contrôles du head initial et les compteurs lus dans leurs journaux seront consignés ici après l'ouverture de la PR. Aucun verdict « convergé » n'est revendiqué par Vibe.

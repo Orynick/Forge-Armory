@@ -119,8 +119,10 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      PR **#131**, merge `39f7566`) — recette Ory restante, détail au DEVLOG,
      puis **C1-10 bouton « Ajouter aux Souhaits » au style de la charte**
      (branche `draft-ergo-c1-10-souhaits` depuis `39f7566`, six SVG de
-     `assets-c1-10-souhaits` fusionnés sans retouche dans `e89329c` ; spec,
-     Tasks et Analyze écrits avant le code ; tests, captures et CI en cours),
+     `assets-c1-10-souhaits` fusionnés sans retouche dans `e89329c` ; rouges
+     19/22 et 4/10, verts locaux 22/22 et 10/10, batterie 91/91 – 1841/1841,
+     porte 51/51 – 1295/1295, parcours 5/5 – 43/43 ; captures sur
+     `vibe/c1-10-captures` `acdcb25` ; PR draft et CI initiale à ouvrir),
      livraison.
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
      menus déroulants à la charte — maquettes à valider avant la spec détaillée.
