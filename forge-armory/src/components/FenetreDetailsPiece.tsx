@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
+import { useVueVisible } from "./VueVisible";   // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - visibilité de la vue propriétaire. / EN: owner-view visibility.
 import type { Database } from "sql.js";
 import type { DestinyMembership } from "../lib/bungie/api";   // ⚠️ AJOUT (03/11/2026, mods-phase-2)
 import type { GearPiece } from "../types/build";
@@ -78,7 +79,9 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
   const [voirCosmetiques, setVoirCosmetiques] = useState(false);
   // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A8) - l'ancien écouteur window « Escape » est RETIRÉ : `useDialogueClavier` gère Échap (pile de fenêtres) + Tab/Shift+Tab + focus, sur la boîte `role="dialog"`. / EN: the old window "Escape" listener is REMOVED: `useDialogueClavier` handles Escape + Tab cycling + focus on the `role="dialog"` box.
   const refBoite = useRef<HTMLDivElement>(null);
-  useDialogueClavier(refBoite, onFermer);
+  // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - une vue masquée désactive le clavier de sa fenêtre, sans changer son état ni la démonter. / EN: a hidden view disables its window's keyboard handling without changing its state or unmounting it.
+  const visible = useVueVisible();
+  useDialogueClavier(refBoite, onFermer, visible);
 
   // ---------- ARME ----------
   const faconnee = estArme && estFaconnee(db, ouverte.perkHashes);
@@ -169,8 +172,9 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
 
   const fermer = () => { setDiagnostic(null); setMessageBuild(null); onFermer(); };
 
+  // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - le portail reste monté dans document.body mais son fond est masqué avec la vue ; tout le reste du style est inchangé. / EN: the portal stays mounted in document.body but its backdrop is hidden with the view; all other styling is unchanged.
   const contenu = (
-    <div data-fenetre-details="" onClick={fermer} style={{ position: "fixed", inset: 0, background: "rgba(13,15,20,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
+    <div data-fenetre-details="" onClick={fermer} style={{ position: "fixed", inset: 0, background: "rgba(13,15,20,0.6)", display: visible ? "flex" : "none", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
       <div ref={refBoite} role="dialog" aria-modal="true" aria-label={estArme ? `Simulation des perks de ${ouverte.nom}` : `Simulation des mods de ${ouverte.nom}`} onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: `1px solid ${couleurRarete(ouverte)}`, borderRadius: 10, padding: "1rem", width: "min(52rem, 94vw)", maxHeight: "88vh", overflowY: "auto", color: "var(--fa-texte)", boxShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
         {/* (1) titre et croix */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
