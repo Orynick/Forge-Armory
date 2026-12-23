@@ -63,7 +63,9 @@ Les étapes marquées **(spec-kit)** viennent de spec-kit ; elles ont été ajou
 
 ## 4. Règles de nommage
 
-- Branche de chantier **piloté par l'utilisateur** : `draft-<slug>` (ex. `draft-mod-armures`). Cette règle ne vise que ces chantiers. Les branches créées par les outils ou l'assistant (`vibe/...`, `ccr-...`, etc.) ne sont pas soumises à ce préfixe ; elles suivent le nom que l'outil impose et ne remplacent pas la branche `draft-<slug>` d'un chantier que l'utilisateur pilote.
+- Branche de chantier **piloté par l'utilisateur** : `draft-<slug>` (ex. `draft-mod-armures`). Une branche créée par un outil qui impose son nom (ex. `ccr-...`) garde ce nom, mais ne remplace pas la branche `draft-<slug>` du chantier.
+- **Aucune branche ne commence par `vibe/` ni `claude/`** (décision du 22/12/2026) : le codeur et l'assistant travaillent sur les branches `draft-...` du chantier.
+- **Captures d'écran de relecture** : toutes dans la branche permanente **`captures`** (sans code, jamais fusionnée, jamais supprimée), dans un dossier par PR, `pr-NNN/` (ex. `pr-139/avant/`, `pr-139/apres/`). Les descriptions et commentaires de PR pointent vers cette branche (`https://raw.githubusercontent.com/Orynick/Forge-Armory/captures/pr-NNN/...`). On n'ajoute pas de captures dans une branche de code, et on ne crée pas une branche de captures par PR. Un lien de plus de 150 caractères est mal affiché dans les PR : garder des noms de dossiers et de fichiers courts.
 - Spec : `documentation/specs/SPEC-<SLUG>-<AAAA-MM-JJ>.md`, référencée dans `documentation/specs/INDEX.md` (modèle : [`templates/INDEX-specs.md`](templates/INDEX-specs.md)).
 - Fichiers du même chantier, rangés à côté de la spec avec le même `<SLUG>` : `PLAN-<SLUG>-<date>.md`, `TACHES-<SLUG>-<date>.md`, `ANALYSE-<SLUG>-<date>.md` (un par passage), `CONVERGENCE-<SLUG>.md` (un seul, tours empilés, le plus récent en haut), éventuellement `CHECKLIST-SPEC-<SLUG>-<date>.md`.
 - Idée : `documentation/idees/IDEE-<SLUG>-<AAAA-MM-JJ>.md` · Bug : `documentation/bugs/BUG-<SLUG>-<AAAA-MM-JJ>.md`, branche `draft-bug-<slug>` si le correctif n'est pas trivial.
