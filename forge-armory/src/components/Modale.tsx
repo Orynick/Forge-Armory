@@ -9,6 +9,7 @@
 import { ReactNode, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
+import { useVueVisible } from "./VueVisible";   // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - visibilité de la vue propriétaire. / EN: owner-view visibility.
 import BoutonAction from "./BoutonAction";
 
 interface Props {
@@ -29,8 +30,11 @@ interface Props {
 export default function Modale({ titre, onFermer, children, largeur = 420, fermerSurFond = false, variante = "standard", pied }: Props) {
   // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A8) - l'ancien écouteur window « Escape » est RETIRÉ : c'est `useDialogueClavier` qui gère Échap (pile de fenêtres) + Tab/Shift+Tab + focus. / EN: the old window "Escape" listener is REMOVED: `useDialogueClavier` handles Escape (window stack) + Tab cycling + focus.
   const refBoite = useRef<HTMLDivElement>(null);
-  useDialogueClavier(refBoite, onFermer);
+  // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - le clavier suit la visibilité de la vue, sans fermer ni réinitialiser la modale. / EN: keyboard handling follows view visibility without closing or resetting the modal.
+  const visible = useVueVisible();
+  useDialogueClavier(refBoite, onFermer, visible);
 
+  // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - seul le display du portail change ; position, z-index et montage sont conservés. / EN: only the portal's display changes; position, z-index and mounting are preserved.
   const contenu = (
     <div
       onClick={fermerSurFond ? onFermer : undefined}
@@ -39,7 +43,7 @@ export default function Modale({ titre, onFermer, children, largeur = 420, ferme
         inset: 0,
         background: "rgba(13,15,20,0.75)",
         zIndex: 1100,
-        display: "flex",
+        display: visible ? "flex" : "none",
         alignItems: "center",
         justifyContent: "center",
         padding: "1rem",

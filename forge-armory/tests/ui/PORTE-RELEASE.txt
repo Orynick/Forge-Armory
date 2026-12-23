@@ -26,6 +26,8 @@ equerres
 faconnee-listes
 fenetre-au-dessus
 fenetre-details
+# FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - la série vérifie qu'une fenêtre portee par portail suit la visibilite de sa vue. / EN: the new series checks that a portaled window follows its view's visibility.
+fenetre-vue-cachee
 forge
 forge-armures
 forge-collection-armures

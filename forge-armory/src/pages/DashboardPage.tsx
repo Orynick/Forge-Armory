@@ -13,6 +13,7 @@ import { useLocation, useNavigate } from "react-router-dom";   // ⚠️ AJOUT (
 import { cheminDeVue, estCheminConnu, memoriserCheminRetour, vueDeChemin } from "../lib/adresses";   // ⚠️ AJOUT (15/12/2026, lot B, B6.1/B6.3) : table vue ↔ chemin + retour après connexion. / EN: view ↔ path table + post-login return.
 import { effacerBrouillonMonBuild, lireBrouillonMonBuild, programmerEcritureAntiRebond } from "../lib/brouillonMonBuild";   // ⚠️ AJOUT (15/12/2026, lot B, B6.2) : brouillon de « Mon Build » (anti-rebond 500 ms). / EN: "My Build" draft (500 ms debounce).
 import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : fenêtres au clavier. / EN: keyboard dialogs.
+import { VueVisibleContext } from "../components/VueVisible";   // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - visibilité de la vue propriétaire des portails. / EN: owner-view visibility for portals.
 import { Database } from "sql.js";
 import { evaluerBuild } from "../lib/scoring/pillars";
 // FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - lien Forge → score : les simulations de la Forge (magasin partagé) sont appliquées au build pour le SCORE et l'affichage de Mon Build ; le build réel (enregistrement, partage, équipement en jeu) n'est jamais modifié. / EN: Forge → score link: simulations applied to the build for scoring and display only.
@@ -883,6 +884,8 @@ export default function DashboardPage() {
       inventory, the Doctrine grid, the current search... and the Manifest,
       loaded by the search block below and needed by the Library. */}
       <div style={{ display: vue === "analyseur" ? "block" : "none" }}>
+      {/* FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - le provider couvre TOUT le contenu masqué : ses portails connaissent la visibilité de leur vue sans être démontés. / EN: the provider covers ALL the hidden content: its portals know their view's visibility without being unmounted. */}
+      <VueVisibleContext.Provider value={vue === "analyseur"}>
       {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.1 ; seuil 1 100 → 1 000 le 18/12/2026, finitions) - à partir de LARGEUR_PANNEAU la vue devient une
       grille : contenu à gauche, panneau Résultat dans la 2ᵉ colonne (20 rem). Plus étroit :
       pas de grille, le panneau rend sa barre fixée en bas de l'écran (B8.2).
@@ -1084,6 +1087,8 @@ export default function DashboardPage() {
         onOuvrirContexte={ouvrirContexteDepuisPanneau}
       />
       </div>
+      {/* FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - fin du provider au terme exact du contenu masqué, avant la fermeture de son divisor. / EN: end of the provider at the exact end of the hidden content, before its wrapper closes. */}
+      </VueVisibleContext.Provider>
       </div>
 
       {/* FR : ⚠️ AJOUT (08/09/2026) - crédit d'auteur, demande explicite de

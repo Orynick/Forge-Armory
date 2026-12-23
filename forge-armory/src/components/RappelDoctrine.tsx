@@ -14,6 +14,7 @@ import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/202
 import { SubclassConfig } from "../types/build";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import { obtenirDefinition } from "../lib/manifest/download";
+import { useVueVisible } from "./VueVisible";   // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - visibilité de la vue propriétaire. / EN: owner-view visibility.
 
 function majuscule(texte: string): string {
   return texte.charAt(0).toUpperCase() + texte.slice(1);
@@ -62,6 +63,8 @@ interface Props {
  * after equipping. The API equips neither the subclass nor its abilities.
  */
 export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: Props) {
+  // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - le rappel reste ouvert et monté, mais son portail est masqué si sa vue ne l'est plus. / EN: the reminder stays open and mounted, but its portal is hidden when its view is no longer visible.
+  const visible = useVueVisible();
   const nom = (hash?: number) => {
     if (!hash || !db) return null;
     const d = obtenirDefinition<{ displayProperties?: { name?: string } }>(
@@ -89,7 +92,7 @@ export default function RappelDoctrine({ nomContexte, subclass, db, onFermer }: 
         inset: 0,
         background: "rgba(13,15,20,0.75)",
         zIndex: 1100,
-        display: "flex",
+        display: visible ? "flex" : "none",
         alignItems: "center",
         justifyContent: "center",
         padding: "1rem",
