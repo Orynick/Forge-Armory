@@ -4,7 +4,7 @@
 **Fichier cible :** `documentation/bugs/BUG-FENETRE-VUE-CACHEE-2026-12-23.md`, référencé dans `documentation/bugs/INDEX.md`.
 **Date du signalement :** 2026-12-23 — **Signalé par :** Ory, pendant la recette 0.11.0 (site public).
 **Version concernée :** 0.11.0 — site et `.exe` (régression introduite par C1-9, PR #131, commit `ef8b8db`).
-**Statut :** **diagnostiqué**.
+**Statut :** **corrigé**.
 
 > But : ne jamais passer directement du signalement au correctif. On **prouve la cause**, on corrige **juste cette cause**, puis on vérifie que **le symptôme d'origine** a disparu.
 
@@ -41,21 +41,21 @@
 
 ## 2. Corriger
 
-- [ ] **Test qui reproduit le bug écrit d'abord**, et constaté **rouge** avant le correctif (`tests/ui/`)
-- [ ] Correctif limité à la cause prouvée
-- [ ] Commentaire `FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - …` / `EN: …` dans le code
+- [x] **Test qui reproduit le bug écrit d'abord**, et constaté **rouge** avant le correctif (`tests/ui/`) : sur le worktree détaché `1aad14c94c291a581f6792bbf895301806b9356b`, avec seulement le test et son inscription à la porte copiés, `fenetre-vue-cachee` obtient **6/8 contrôles**. Les échecs sont exactement l'étape 2 (**2 fenêtres visibles** au lieu d'une) et l'étape 4 (**1 fenêtre visible** après Échap dans la Forge au lieu de 0) ; les six autres contrôles passent.
+- [x] Correctif limité à la cause prouvée : commit `cc57f98`.
+- [x] Commentaire `FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - …` / `EN: …` dans le code
 
-Ce qui a été changé : …
+Ce qui a été changé : le nouveau `VueVisible.tsx` expose un contexte vrai par défaut et `useVueVisible()`. `DashboardPage.tsx` fournit `vue === "analyseur"` autour de **tout le contenu du divisor masqué**, sans déplacer ce divisor ni le pied de page. `FenetreDetailsPiece.tsx`, `Modale.tsx` et `RappelDoctrine.tsx` appliquent seulement `display: visible ? "flex" : "none"` à leur portail ; Details et Modale transmettent aussi `visible` comme troisième argument de `useDialogueClavier`. Les portails restent montés dans `document.body`, leurs état et `z-index` sont inchangés. Aucune modification de `InfobulleGlobale.tsx` : la vérification d'une bulle réellement ouverte avant un clic de changement de vue confirme sa fermeture par les mécanismes existants.
 
 ## 3. Tester
 
-- [ ] Le test du §2 est maintenant **vert**
-- [ ] Le **symptôme d'origine** (§1.1) ne se produit plus, en refaisant la reproduction du §1.2
-- [ ] Batterie complète verte : `npx tsc -b` 0 · `npm run test:logique` N/N · `npm run build` OK · porte de release N/N · CI verte
-- [ ] Ligne ajoutée à l'A-TESTER 0.11.1, puis retour d'Ory consigné
+- [x] Le test du §2 est maintenant **vert** : `fenetre-vue-cachee` **8/8 contrôles**. Captures 1280×1000 — étape 2 : [avant](https://raw.githubusercontent.com/Orynick/Forge-Armory/captures/pr-140/avant/etape-2.png) · [après](https://raw.githubusercontent.com/Orynick/Forge-Armory/captures/pr-140/apres/etape-2.png) ; étape 5 : [avant](https://raw.githubusercontent.com/Orynick/Forge-Armory/captures/pr-140/avant/etape-5.png) · [après](https://raw.githubusercontent.com/Orynick/Forge-Armory/captures/pr-140/apres/etape-5.png).
+- [x] Le **symptôme d'origine** (§1.1) ne se produit plus dans la reproduction automatisée du §1.2 : à l'étape 2, seule la fenêtre Forge est visible ; Échap la ferme sans rouvrir celle du Build Analyzer ; au retour, la fenêtre Details conservée redevient l'unique fenêtre visible. Vérification supplémentaire **7/7** : Modale et RappelDoctrine restent montés mais invisibles, Échap n'agit pas sur la Modale inactive, la saisie et l'état sont restaurés, et une infobulle réellement ouverte se ferme au changement de vue.
+- [x] Batterie complète verte en local : `npx tsc -b` **0 erreur** · `npm run test:logique` **91/91 suites, 1849/1849 contrôles** · `npm run build` **OK en 0.11.1** · porte de release **52/52 suites, 1326/1326 contrôles**, dont `fenetre-vue-cachee` **8/8** et les six parcours **57/57**. Non-régressions ciblées : **8/8 suites, 364/364 contrôles**. **CI GitHub initiale verte sur `38c74a8f4d97eb3d4b812405f4d8adebcb92ab00`** : push `51459716562` et pull_request `51459742738` ; dans les deux cas, logique **91/91 — 1849/1849**, build **0.11.1**, `fenetre-vue-cachee` **8/8**, porte **52/52 — 1326/1326**, parcours CI séparés **5/5 — 43/43**. Le head documentaire final est vérifié séparément dans la PR.
+- [ ] Ligne ajoutée à l'A-TESTER 0.11.1, puis retour d'Ory consigné — **laissé à Claude**, hors du présent diff.
 
 ## 4. Traçabilité
 
-- Commit / PR : …
-- Entrée DEVLOG : …
+- Commit / PR : diagnostic `94871f8`, test rouge `a7a9e3e`, correctif `cc57f98`, version `38c74a8` ; PR draft **#140** vers `main` ([lien](https://github.com/Orynick/Forge-Armory/pull/140)), head initial `38c74a8f4d97eb3d4b812405f4d8adebcb92ab00`. Captures : branche permanente `captures`, commit `3e23c96`, dossier `pr-140/`.
+- Entrée DEVLOG : [`DEVLOG.md`](../../DEVLOG.md), **23/12/2026 — CORRECTIF 0.11.1 : fenêtre restée affichée après un changement de vue (BUG-FENETRE-VUE-CACHEE)**.
 - Leçon proposée pour l'annexe de la Constitution : oui — « Une fenêtre rendue hors de sa vue (portail) doit suivre la visibilité de sa vue : une vue masquée et non démontée doit masquer ses fenêtres. Toute sortie d'un élément de son conteneur se vérifie en changeant de vue. »
