@@ -1,5 +1,13 @@
 # DEVLOG — Forge Armory
 
+## 23/12/2026 — CORRECTIF 0.11.1 : fenêtre restée affichée après un changement de vue (BUG-FENETRE-VUE-CACHEE)
+
+**Contexte** : régression introduite par C1-9, signalée par Ory pendant la recette 0.11.0. Branche `draft-bug-fenetre-vue-cachee` depuis `origin/main` (`1aad14c`), PR à ouvrir vers `main`. Fiche : [`documentation/bugs/BUG-FENETRE-VUE-CACHEE-2026-12-23.md`](documentation/bugs/BUG-FENETRE-VUE-CACHEE-2026-12-23.md).
+
+**Cause prouvée** : la vue Build Analyzer reste montée avec `display: none`, mais `FenetreDetailsPiece`, `Modale` et `RappelDoctrine` sont rendus par `createPortal(…, document.body)` depuis C1-9. Leurs fenêtres échappent donc au masquage de leur vue et restent visibles après un changement de vue.
+
+**Correctif prévu** : un contexte `VueVisible` fourni par `DashboardPage`, lu par les trois portails pour appliquer `display: none` lorsque leur vue est cachée. `useDialogueClavier` recevra le même état actif afin de sortir les fenêtres cachées de la pile clavier. Portails, `z-index`, navigation et état monté des fenêtres inchangés. Le test rouge sur `main`, les verts et les compteurs CI seront consignés après exécution.
+
 ## 22/12/2026 — Décision : nommage des branches et branche permanente `captures`
 
 **Décision d'Ory** (22/12/2026) : aucune branche ne commence par `vibe/` ou `claude/`. Les captures d'écran de relecture vont toutes dans **une seule branche permanente, `captures`**, avec un dossier par PR. Les branches `vibe/...-captures` encombraient la liste des branches. Méthode mise à jour : `documentation/methode/README.md` (§ nommage).
