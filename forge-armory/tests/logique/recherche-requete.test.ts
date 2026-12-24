@@ -3,8 +3,10 @@ import {
   analyserRequete,
   correspondRecherche,
   correspondTexte,
+  decouperPourAffichage,
   etiquettesDe,
   parserRecherche,
+  recomposer,
   retirerEtiquette,
   type CleCritere,
 } from "../../src/lib/recherche/requete";
@@ -242,6 +244,61 @@ for (const [haystack, texte] of couples) {
       && etiquettesOriginales[1].id !== etiquettesCopie[0].id,
     { original: etiquettesOriginales, copie: etiquettesCopie },
   );
+}
+
+{
+  const texte = 'perk:Frénésie +Saladin "Bannière de Fer" fusil ';
+  const decoupe = decouperPourAffichage(texte, CLES);
+  ok("decouperPourAffichage : trois étiquettes exactes et seule la saisie libre",
+    idem(decoupe.etiquettes.map((e) => ({ id: e.id, libelle: e.libelle, genre: e.genre, morceau: e.morceau })), [
+      { id: "e0", libelle: "perk : Frénésie", genre: "critere", morceau: "perk:Frénésie" },
+      { id: "e1", libelle: "+Saladin", genre: "obligatoire", morceau: "+Saladin" },
+      { id: "e2", libelle: '"Bannière de Fer"', genre: "exacte", morceau: '"Bannière de Fer"' },
+    ]) && decoupe.saisie === "fusil", decoupe);
+  ok("decouperPourAffichage : ids et libellés identiques à etiquettesDe quand le texte finit par une espace",
+    idem(decoupe.etiquettes.map((e) => ({ id: e.id, libelle: e.libelle, genre: e.genre })), etiquettesDe(analyserRequete(texte, CLES))));
+}
+{
+  const sansEspace = decouperPourAffichage('perk:Frénésie +Saladin "Bannière de Fer" fusil', CLES);
+  ok("decouperPourAffichage : sans espace finale, le mot libre reste dans la saisie", sansEspace.etiquettes.length === 3 && sansEspace.saisie === "fusil", sansEspace);
+  const enCours = decouperPourAffichage("perk:Fré", CLES);
+  ok("decouperPourAffichage : le dernier critère en cours reste dans la saisie", enCours.etiquettes.length === 0 && enCours.saisie === "perk:Fré", enCours);
+  const termine = decouperPourAffichage("perk:Frénésie ", CLES);
+  ok("decouperPourAffichage : l'espace suivante transforme le critère en étiquette", termine.etiquettes.length === 1 && termine.saisie === "", termine);
+}
+{
+  const guillemets = decouperPourAffichage('perk: "Main de maître" « Bannière de Fer » ', CLES);
+  ok("decouperPourAffichage : morceaux exacts avec espace après deux-points et guillemets français",
+    idem(guillemets.etiquettes.map((e) => e.morceau), ['perk: "Main de maître"', "« Bannière de Fer »"])
+      && idem(guillemets.etiquettes.map((e) => e.libelle), ["perk : Main de maître", '"Bannière de Fer"']), guillemets);
+  const phraseEnCours = decouperPourAffichage('+Saladin "Bannière de Fer"', CLES);
+  ok("decouperPourAffichage : une phrase sans espace finale reste dans la saisie", idem(phraseEnCours.etiquettes.map((e) => e.libelle), ["+Saladin"]) && phraseEnCours.saisie === '"Bannière de Fer"', phraseEnCours);
+}
+{
+  const sansCles = decouperPourAffichage("perk:x +Saladin ", ["rubrique"]);
+  ok("decouperPourAffichage : clé non permise dans la saisie et id concordant avec etiquettesDe", idem(sansCles.etiquettes.map((e) => ({ id: e.id, libelle: e.libelle })), [{ id: "e0", libelle: "+Saladin" }]) && sansCles.saisie === "perk:x", sansCles);
+  ok("recomposer : une espace entre les morceaux, aucune aux extrémités", recomposer(["perk:x", "+Saladin"], "fusil") === "perk:x +Saladin fusil" && recomposer(["", "+Saladin"], "") === "+Saladin" && recomposer([], "") === "");
+}
+{
+  const cas: Array<[string, readonly CleCritere[]]> = [
+    ['perk:Frénésie +Saladin "Bannière de Fer" fusil ', CLES],
+    ['perk:Frénésie +Saladin "Bannière de Fer" fusil', CLES],
+    ["fusil perk:Frénésie +Saladin ", CLES],
+    ["perk:Fré", CLES],
+    ['perk: "Main de maître" +Saladin ', CLES],
+    ["perk: Frénésie +Saladin", CLES],
+    ["perk:x +Saladin ", ["rubrique"]],
+    ["« Phrase exacte » -mot fusil", []],
+    ['"phrase non fermee', CLES],
+  ];
+  for (const [texte, cles] of cas) {
+    const decoupe = decouperPourAffichage(texte, cles);
+    const recompose = recomposer(decoupe.etiquettes.map((e) => e.morceau), decoupe.saisie);
+    const avant = analyserRequete(texte, cles);
+    const apres = analyserRequete(recompose, cles);
+    ok(`decouperPourAffichage/recomposer : analyse identique pour ${JSON.stringify(texte)} avec ${JSON.stringify(cles)}`,
+      idem(apres, avant) && idem(etiquettesDe(apres), etiquettesDe(avant)), { recompose, avant, apres, decoupe });
+  }
 }
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);

@@ -296,6 +296,34 @@ export function etiquettesDe(r: RequeteExplorateur): Array<{ id: string; libelle
   return etiquettes;
 }
 
+// FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) - découpe le texte source en étiquettes affichables et saisie libre, en laissant le dernier morceau en cours dans le champ. / EN: ⚠️ ADDED - splits source text into displayable tags and free input, leaving the last unfinished piece in the field.
+export function decouperPourAffichage(texte: string, clesPermises: readonly CleCritere[]): {
+  etiquettes: Array<{ id: string; libelle: string; genre: "critere" | "obligatoire" | "exclu" | "exacte"; morceau: string }>;
+  saisie: string;
+} {
+  const analyse = analyserInterne(texte, clesPermises);
+  const derniereUnite = analyse.unites[analyse.unites.length - 1];
+  const morceauEnCours = !texte.endsWith(" ") && derniereUnite?.etiquette ? derniereUnite : undefined;
+  const etiquettes = analyse.unites.flatMap((unite) => unite.etiquette && unite !== morceauEnCours ? [{
+    id: unite.etiquette.id,
+    libelle: unite.etiquette.libelle,
+    genre: unite.etiquette.genre,
+    morceau: texte.slice(unite.debut, unite.fin),
+  }] : []);
+  const saisie = analyse.unites
+    .filter((unite) => !unite.etiquette || unite === morceauEnCours)
+    .map((unite) => texte.slice(unite.debut, unite.fin))
+    .filter((morceau) => morceau.trim().length > 0)
+    .join(" ")
+    .trim();
+  return { etiquettes, saisie };
+}
+
+// FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) - recompose le texte source depuis les morceaux d'étiquettes et la saisie, avec une seule espace entre les morceaux. / EN: ⚠️ ADDED - recomposes source text from tag pieces and input, with one space between pieces.
+export function recomposer(morceaux: readonly string[], saisie: string): string {
+  return [...morceaux, saisie].filter((morceau) => morceau.trim().length > 0).join(" ").trim();
+}
+
 // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-1, relecture de la PR #143) - retire l'étiquette demandée en analysant avec les mêmes clés permises que l'appelant, puis rend les autres morceaux dans leur ordre, séparés par une seule espace ; un id inconnu ne change rien.
 // EN: ⚠️ CHANGED (24/12/2026, ergonomics lot C2, C2-1, PR #143 review) - removes the requested tag using the caller's same allowed keys, then returns the other pieces in order, separated by one space; an unknown id changes nothing.
 export function retirerEtiquette(texte: string, id: string, clesPermises: readonly CleCritere[]): string {
