@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 24/12/2026 — Décision : répartition des tâches entre modèles (ROLES-MODELES.md)
+
+**Demande d'Ory** (24/12/2026) : consigner dans le dépôt la répartition des tâches entre Opus (Claude), Flash et Nano. PR de documentation seule vers `main`, branche `draft-roles-modeles`, préparée par Flash. **Ne pas fusionner : Ory fusionne depuis GitHub après la relecture de Claude.**
+
+**Créé** : [`documentation/methode/ROLES-MODELES.md`](documentation/methode/ROLES-MODELES.md), avec le tableau de répartition, les cinq règles, la période d'essai de Nano et son tableau de suivi vide.
+
+**Modifié** : [`documentation/methode/README.md`](documentation/methode/README.md), avec une phrase de renvoi au §2 « Qui fait quoi » et une ligne pour `ROLES-MODELES.md` au §3 « Rôles des documents ». La Constitution est inchangée.
+
+**Statut** : « période d'essai ». **Critère de sortie de la période d'essai de Nano** : 3 consignations de suite relues par Opus sans écart ; en cas d'écart, la consignation repasse à Flash et le compteur repart à zéro.
+
+---
+
 ## 24/12/2026 — RECETTE 0.11.0 et 0.11.1 : site validé, cases `.exe` gardées
 
 **Retour d'Ory** (24/12/2026, sur le site public v0.11.1) : « Pour moi c'est bon. » Il valide ainsi les cases du site encore ouvertes dans `A-TESTER-0.11.1.pdf` : ressenti du perk caché par une bulle (décision du 19/12 confirmée), « i » au doigt sur téléphone, poignée « LOAD-OUTS » (environ 1 050 px puis plein écran), ressenti au démarrage, et les deux cases du correctif 0.11.1. **Cases `.exe` gardées pour plus tard** (demande d'Ory) : 0.11.1 (1), 0.11.0 (2), 0.10.0 (4), 0.9.0 (3), soit 10 cases, à faire sur le `.exe` 0.11.1.
