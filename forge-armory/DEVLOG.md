@@ -18,6 +18,10 @@
 
 **CI de la PR #147** : runs [`51631715922`](https://github.com/Orynick/Forge-Armory/actions/runs/51631715922) (push) et [`51631724235`](https://github.com/Orynick/Forge-Armory/actions/runs/51631724235) (PR), tous deux **success** — « tsc + build + batterie logique » et « Tests d'interface (porte PORTE-RELEASE.txt + 5 parcours) » verts.
 
+**Correction de relecture (Claude, PR #147)** : commit `1f1e1b5` — le panneau « Plus de filtres » s'ouvre désormais sous la rangée, pleine largeur, sans déplacer « ✕ Tout effacer » (CSS scopé `fa-explorateur-rangée` dans `charte.css`, la page d'essai `menu-choix` est inchangée), les lignes du panneau ont une colonne de libellé fixe (à 380 px le libellé passe au-dessus des puces pour toutes les lignes), et la ligne `data-perks-trouves` affiche le nom de l'exemplaire (« Canon X » même tapé `perk:"canon x"`), jamais la clé normalisée, avec une table par clé au lieu d'un `find` par carte. `forge-inventaire` passe à **94/94** (contrôles 10.13 et 10.14 ajoutés), `menu-choix` 71/71, `recherches-reference` 17/17 (instantanés inchangés), `forge` 89/89. Captures remplacées dans `captures/pr-147/`.
+
+**Reste à faire (C2-4b)** : la recherche en anglais (différence (c) de la spec §2.4) — la base anglaise n'est pas encore amenée jusqu'à la Forge ; à faire pour Inventaire et Collection ensemble en C2-4b.
+
 ---
 
 ## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-3 Forge Où × Quoi

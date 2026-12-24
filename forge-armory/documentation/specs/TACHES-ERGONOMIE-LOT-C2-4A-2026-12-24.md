@@ -21,6 +21,11 @@
 | T6 | Filet : adapter le pilotage de R11 à R14 dans `tests/ui/recherches-reference.py` (sans toucher au champ `entree` ni à l'instantané) | `tests/ui/recherches-reference.py` | T4 | §2.10, §5.15 | [x] |
 | T7 | Tests d'interface adaptés sans affaiblir (`forge-inventaire`, `faconnee-listes`, `parcours-perks`, `saisons`, `recherches-reference`, autres en échec) + les 12 contrôles nouveaux | `tests/ui/*.py` | T4–T6 | §5.11–15 | [x] |
 | T8 | Vérifications (tsc, test:logique, build, séries UI), DEVLOG (corrections de faits, tableau R11–R14, chiffres), captures avant/après, PR draft | `DEVLOG.md`, branche `captures`, PR | T2–T7 | §6 | [x] |
+| Correction de relecture (Claude) | Trois défauts vus sur les captures corrigés : panneau « Plus de filtres » sous la rangée pleine largeur sans déplacer « ✕ Tout effacer » (CSS scopé `fa-explorateur-rangée` dans `charte.css`), lignes du panneau en colonne de libellé fixe (au-dessus des puces pour toutes les lignes à 380 px, `charte.css`), ligne `data-perks-trouves` : nom affiché pris dans les perks de l'exemplaire (jamais la clé normalisée) + table par clé au lieu d'un `find` par carte | `src/styles/charte.css`, `src/components/ExplorateurForge.tsx`, `src/components/InventaireArmes.tsx`, `tests/ui/forge-inventaire.py` (contrôles 10.13, 10.14) | T8 | §2.2, §2.4 | [x] |
+
+## Reste à faire (C2-4b)
+
+- **Noms anglais dans la recherche** : la ligne d'aide dit « En français ou en anglais » mais `InventaireArmes` n'a que la base française — c'est la différence (c) prévue par la spec §2.4, à faire en C2-4b pour Inventaire et Collection ensemble (il faut amener la base anglaise jusqu'à la Forge).
 
 ## Règles de livraison
 
