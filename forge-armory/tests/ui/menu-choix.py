@@ -242,6 +242,13 @@ with sync_playwright() as p:
     choisir_sur(q, identifiant_souhait, "")
     etat_souhait = json.loads(q.evaluate("localStorage.getItem('forge-armory.souhaits.v1')"))
     ok("Souhaits converti : « sans souhait » retire le hash de la colonne", colonne not in etat_souhait["souhaits"][0]["perksVisées"], etat_souhait)
+    q.set_viewport_size({"width": 380, "height": 1000}); q.wait_for_timeout(300)
+    menu_souhait.scroll_into_view_if_needed()
+    boite_menu = menu_souhait.bounding_box()
+    menu_souhait.locator(":scope > button").first.click(); q.wait_for_timeout(200)
+    boite_liste = menu_souhait.locator('[role="listbox"]').bounding_box()
+    ok("Souhaits converti à 380 px : la carte en édition donne une largeur réelle au menu et à sa liste", boite_menu and boite_menu["width"] >= 24 and boite_liste and boite_liste["width"] >= 24 and boite_liste["x"] >= 0 and boite_liste["x"] + boite_liste["width"] <= 380, (boite_menu, boite_liste))
+    q.keyboard.press("Escape")
     ctx.close()
 
     ok("aucune erreur JavaScript", not erreurs, erreurs[:3])

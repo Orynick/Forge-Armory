@@ -279,7 +279,8 @@ export default function Souhaits({ membership, db }: Props) {
               const rapprochement = rapprocherInventaire(souhait, exemplaires);
               const emplacements = emplacementsPossedes(exemplaires);
               return (
-                <article key={souhait.id} data-carte-souhait="" style={{ border: "1px solid #2a2e38", borderRadius: 8, padding: "0.6rem 0.7rem", background: "#161922" }}>
+                // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-2) - sur petit écran, la carte en édition occupe toute la grille pour que le MenuChoix ne soit pas écrasé à zéro pixel. / EN: ⚠️ CHANGED - on small screens, the editing card spans the grid so MenuChoix is not collapsed to zero width.
+                <article key={souhait.id} data-carte-souhait="" className={editionOuverte === souhait.id ? "fa-souhait--edition" : undefined} style={{ border: "1px solid #2a2e38", borderRadius: 8, padding: "0.6rem 0.7rem", background: "#161922" }}>
                   {/* FR : ⚠️f CHANGÉ (02/12/2026, 3e retour d'aperçu : « la présentation doit être CALQUÉE sur ce qu'on a fait dans Inventaire, Mon Build, etc. — positionnement des icônes ET type d'icônes ») - carte façon Collection/Inventaire : VIGNETTE de l'arme (même composant VignetteArme que l'Inventaire, filigrane de saison, bordure de rareté), nom en bloc, IconesArme SOUS le nom ; perks dessinées par le composant PARTAGÉ ColonnesPerks (mêmes puces icône + nom que partout, noms en info-bulles), FILTRÉES aux seules perks visées. / EN: the card is a carbon copy of the Collection/Inventory presentation. */}
                   <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
                     <span style={{ position: "relative", display: "block", flexShrink: 0 }}>

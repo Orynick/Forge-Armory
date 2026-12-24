@@ -338,6 +338,9 @@
 .fa-plus-de-filtres__ligne + .fa-plus-de-filtres__ligne { border-top: 1px solid #2a2e38; }
 .fa-plus-de-filtres__libelle { flex: 0 1 10rem; color: var(--fa-texte-2); font-size: var(--fa-t-petit); }
 
+/* FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) - à petite largeur, l'éditeur de Souhaits ouvert utilise toute la grille. / EN: ⚠️ ADDED - at small widths, the open wishes editor uses the full grid. */
+@media (max-width: 40rem) { .fa-souhait--edition { grid-column: 1 / -1; } }
+
 @media (prefers-reduced-motion: reduce) { .fa-eq { transition: none; } }
 
 /* ⚠️ SUPPRIMÉ (17/12/2026, revue PR #106, décision d'Ory) : la règle « [data-tiroir-loadouts] .fa-separateur masqué sous 377 px » ne servait plus — plus aucun .fa-separateur dans les cartes de load-out (restent ceux de ResumeBuild et FenetreDetailsPiece, hors tiroir). La classe .fa-separateur elle-même est conservée. / EN: drawer separator rule removed (no separator left in loadout cards); the .fa-separateur class stays. */
