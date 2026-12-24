@@ -22,6 +22,8 @@
 
 **Reste à faire (C2-4b)** : la recherche en anglais (différence (c) de la spec §2.4) — la base anglaise n'est pas encore amenée jusqu'à la Forge ; à faire pour Inventaire et Collection ensemble en C2-4b.
 
+**CI après correction** : runs [`51647753471`](https://github.com/Orynick/Forge-Armory/actions/runs/51647753471) et [`51647760666`](https://github.com/Orynick/Forge-Armory/actions/runs/51647760666), tous deux **success** (4/4 jobs : logique + porte d'interface).
+
 ---
 
 ## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-3 Forge Où × Quoi
