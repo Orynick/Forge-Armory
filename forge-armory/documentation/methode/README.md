@@ -32,7 +32,7 @@ Les étapes marquées **(spec-kit)** viennent de spec-kit ; elles ont été ajou
 13. **Validation utilisateur** — retour chiffré (ex. 8/8) consigné dans le DEVLOG.
 14. **Livraison** — merge dans `main` **depuis l'interface GitHub** (voie par défaut ; Article XII : CI verte et tests passés sur le draft requis). Si l'utilisateur le demande explicitement, l'assistant peut faire le merge lui-même (push du commit de merge), uniquement après CI verte et tests sur le draft, puis **vérification post-merge** : contenu de la PR réellement présent dans `main`, `tsc -b` 0 erreur, batterie N/N, `npm run build` OK, diff limité au périmètre (Article XII.3 et XII.4). Tag de version, entrée DEVLOG, branche supprimée, propagation de `main` sur les branches de chantier actives.
 
-**Qui fait quoi.** L'assistant qui rédige (spec, plan, tâches) n'est de préférence **pas** celui qui fait l'étape Analyze ; l'assistant qui code n'est de préférence **pas** celui qui fait l'étape Converge (ex. Vibe code, Claude converge, ou l'inverse). Quand ce n'est pas possible, on l'écrit en tête du fichier. Seul l'utilisateur décide : Go / Abandon d'une idée, réponses de Clarify, validation de la spec, corrections d'Analyze qui touchent un comportement ou un texte affiché.
+**Qui fait quoi.** L'assistant qui rédige (spec, plan, tâches) n'est de préférence **pas** celui qui fait l'étape Analyze ; l'assistant qui code n'est de préférence **pas** celui qui fait l'étape Converge (ex. Vibe code, Claude converge, ou l'inverse). Quand ce n'est pas possible, on l'écrit en tête du fichier. Seul l'utilisateur décide : Go / Abandon d'une idée, réponses de Clarify, validation de la spec, corrections d'Analyze qui touchent un comportement ou un texte affiché. La répartition des tâches entre modèles est définie dans [`ROLES-MODELES.md`](ROLES-MODELES.md).
 
 **Proportion (Article VIII).** Pour un petit chantier, chaque fichier peut tenir en quelques lignes (une analyse sans constat, un seul tour de convergence), mais aucune étape obligatoire n'est sautée.
 
@@ -47,6 +47,7 @@ Les étapes marquées **(spec-kit)** viennent de spec-kit ; elles ont été ajou
 | Document | Rôle | Étape |
 |---|---|---|
 | [`CONSTITUTION.md`](CONSTITUTION.md) | Règles non négociables du projet (inchangées sauf décision explicite documentée). | toutes |
+| [`ROLES-MODELES.md`](ROLES-MODELES.md) | Répartition des tâches entre modèles, contrôle indépendant et période d'essai de Nano. | toutes |
 | `documentation/idees/IDEE-*.md` | Évaluation d'une idée avant d'en faire un chantier (modèle [`templates/IDEE-evaluation.md`](templates/IDEE-evaluation.md), index `documentation/idees/INDEX.md`). | 0 Assess |
 | `documentation/specs/SPEC-*.md` | Spécification d'un chantier, validée avant codage. Fait foi. Contient ses sections « Clarifications » et « Checklist de la spec ». | 1 à 4 |
 | `templates/CLARIFICATIONS-spec.md` | Règles et format des questions posées à l'utilisateur. | 2 Clarify |
