@@ -317,16 +317,17 @@ with sync_playwright() as p:
     bouton_type = pan.locator('[data-menu-choix="armes-type"] > button')
     bouton_effacer = pan.locator("[data-tout-effacer]").first
     bouton_effacer.wait_for(state="visible", timeout=5000); bouton_type.wait_for(state="visible", timeout=5000)
-    top_avant = bouton_effacer.bounding_box()["y"]; top_type = bouton_type.bounding_box()["y"]
+    top_avant = bouton_effacer.bounding_box()["y"]; bb_type = bouton_type.bounding_box(); top_type = bb_type["y"]
     ouvrir_plus(pan); px.wait_for_timeout(200)
     panneau = pan.locator(".fa-plus-de-filtres__panneau").first
-    bb_panneau = panneau.bounding_box(); bb_rangee = rangee.bounding_box()
+    bb_panneau = panneau.bounding_box(); bb_rangee = rangee.bounding_box(); bb_barre = pan.locator("[data-barre-resultat]").bounding_box()
     top_apres = bouton_effacer.bounding_box()["y"]
-    ok("10.13 « Plus de filtres » ouvert : « ✕ Tout effacer » ne bouge pas (même top que « Type d'arme », ± 2 px, avant/après) et le panneau est entièrement SOUS la rangée, pleine largeur", abs(top_avant - top_type) <= 2 and abs(top_apres - top_type) <= 2 and bb_panneau["y"] > bb_rangee["y"] + bb_rangee["height"] - 1 and bb_panneau["width"] >= bb_rangee["width"] - 2, [top_avant, top_type, top_apres, bb_panneau, bb_rangee])
+    # ⚠️ CHANGÉ (24/12/2026, relecture PR #147 v3) : le panneau est DANS le flux (rangée = bouton + panneau) : « sous la rangée » se mesure au bas du bouton « Type d'arme », et la barre de résultat doit être POUSSÉE (top >= bas du panneau), pas recouverte.
+    ok("10.13 « Plus de filtres » ouvert : « ✕ Tout effacer » ne bouge pas (même top que « Type d'arme », ± 2 px, avant/après), le panneau est sous les boutons, pleine largeur, et la barre de résultat est poussée sous le panneau", abs(top_avant - top_type) <= 2 and abs(top_apres - top_type) <= 2 and bb_panneau["y"] > bb_type["y"] + bb_type["height"] - 1 and bb_panneau["width"] >= bb_rangee["width"] - 2 and bb_barre["y"] >= bb_panneau["y"] + bb_panneau["height"] - 1, [top_avant, top_type, top_apres, bb_panneau, bb_rangee, bb_barre])
     # les lignes du panneau : libellé à gauche (colonne fixe), puces à droite
     ligne_lieu = pan.locator('[data-ligne-filtre="lieu"]')
-    geom_lieu = ligne_lieu.evaluate("l => { const lib = l.querySelector('.fa-plus-de-filtres__libelle').getBoundingClientRect(); const opts = l.querySelector('.fa-menu-choix__options').getBoundingClientRect(); return { gauche: opts.left >= lib.right - 1 && Math.abs(lib.top - opts.top) <= 30, lib: [lib.left, lib.top, lib.width], opts: [opts.left, opts.top] }; }")
-    ok("10.13 …les lignes du panneau ont leur libellé À GAUCHE des puces (même ligne), y compris « Où se trouve l'objet »", geom_lieu["gauche"], geom_lieu)
+    geom_lieu = ligne_lieu.evaluate("l => { const lib = l.querySelector('.fa-plus-de-filtres__libelle').getBoundingClientRect(); const opts = l.querySelector('.fa-menu-choix__options').getBoundingClientRect(); const puce = l.querySelector('.fa-menu-choix__options [data-option]').getBoundingClientRect(); return { gauche: opts.left >= lib.right - 1, centreLib: lib.top + lib.height / 2, centrePuce: puce.top + puce.height / 2 }; }")
+    ok("10.13 …les lignes du panneau ont leur libellé À GAUCHE des puces, aligné en baseline sur la première puce (écart de centres ≤ 4 px), y compris « Où se trouve l'objet »", geom_lieu["gauche"] and abs(geom_lieu["centreLib"] - geom_lieu["centrePuce"]) <= 4, geom_lieu)
     reset()
 
     # ⚠️ AJOUT (24/12/2026, C2-4a, relecture Claude PR #147) - nom affiché avec majuscule/accent même tapé en minuscules.
@@ -348,6 +349,9 @@ with sync_playwright() as p:
     pan380.get_by_role("button", name="Plus de filtres").click(); q380.wait_for_timeout(200)
     lignes380 = pan380.evaluate("[...document.querySelectorAll('.fa-plus-de-filtres__ligne')].map(l => { const lib = l.querySelector('.fa-plus-de-filtres__libelle').getBoundingClientRect(); const opts = l.querySelector('.fa-menu-choix__options').getBoundingClientRect(); return { dessus: opts.top >= lib.bottom - 1, libW: lib.width, optsW: opts.width }; })")
     ok("10.12 …à 380 px, panneau ouvert : le libellé est AU-DESSUS des puces pour TOUTES les lignes, de la même façon, sans débordement", len(lignes380) == 6 and all(l["dessus"] for l in lignes380) and all(l["libW"] <= 380 and l["optsW"] <= 380 for l in lignes380), lignes380)
+    # ⚠️ AJOUT (24/12/2026, relecture PR #147 v3) : à 380 px aussi, le panneau pousse la barre de résultat (pas de recouvrement).
+    geo380 = pan380.evaluate("() => { const barre = document.querySelector('[data-barre-resultat]'); barre.scrollIntoView({ block: 'center' }); const p = document.querySelector('.fa-plus-de-filtres__panneau').getBoundingClientRect(); const b = barre.getBoundingClientRect(); const el = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { poussee: b.top >= p.bottom - 1, elementAuCentre: el ? (barre.contains(el) ? 'barre' : (el.className || el.tagName)) : null }; }")
+    ok("10.12 …à 380 px, panneau ouvert : la barre de résultat est sous le panneau et reçoit le clic (elementFromPoint = la barre, pas une puce)", geo380["poussee"] and geo380["elementAuCentre"] == "barre", geo380)
     q380.close(); ctx380.close()
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

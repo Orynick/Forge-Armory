@@ -164,11 +164,14 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
     simulee: !!p.itemInstanceId && !!simulations.armes[p.itemInstanceId],
   })), [pieces, db, archetypesParHash, faconnees, simulations]);
   const pieceParCle = useMemo(() => new Map((pieces ?? []).map((p) => [p.itemInstanceId ?? `${p.itemHash}-${p.origine}`, p])), [pieces]);
+  // FR : ⚠️ CHANGÉ (24/12/2026, C2-4a) - les perks surlignées de la fenêtre Détails viennent des étiquettes `perk:` du texte ; on garde la clé normalisée ET la valeur tapée (dernier recours d'affichage). / EN: ⚠️ CHANGED - the Details window's highlighted perks come from the text's `perk:` tags; both the normalized key and the typed value are kept.
+  const perksSurlignees = useMemo(() => analyserRequete(texte, CLES_ARMES).criteres.filter((c) => c.cle === "perk" && !c.exclu).map((c) => ({ cle: normaliser(c.valeur), valeur: c.valeur })), [texte]);
   const explorableParCle = useMemo(() => new Map(armesExplorables.map((a) => [a.cle, a])), [armesExplorables]);
   // FR : ⚠️ AJOUT (24/12/2026, C2-4a, relecture PR #147) - nom AFFICHÉ de chaque perk tirée (clé normalisée → nom du Manifest), calculé une fois : la ligne « perks trouvés » ne montre jamais la clé normalisée. / EN: ⚠️ ADDED - display name of each rolled perk (normalized key → Manifest name), computed once.
+  // FR : ⚠️ CHANGÉ (24/12/2026, C2-4a, relecture PR #147, perf) - calculée seulement quand une étiquette `perk:` est posée (sinon table vide) : des milliers de lectures de définitions pour rien sur un gros coffre. / EN: ⚠️ CHANGED - computed only when a `perk:` tag is set (else empty map): thousands of definition reads for nothing on a large vault.
   const nomParClePerks = useMemo(() => {
     const m = new Map<string, string>();
-    if (!db) return m;
+    if (!db || perksSurlignees.length === 0) return m;
     for (const p of pieces ?? []) {
       for (const h of p.perkHashes) {
         const nom = obtenirDefinition<DestinyItemDefinition>(db, "DestinyInventoryItemDefinition", h)?.displayProperties?.name;
@@ -176,7 +179,7 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
       }
     }
     return m;
-  }, [pieces, db]);
+  }, [pieces, db, perksSurlignees.length]);
   const contexte = useMemo((): ContexteArmes => ({
     perksDe: (a) => {
       if (reglages.perks === "possibles" || a.faconnee) {
@@ -213,8 +216,6 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
       .map((a) => pieceParCle.get(a.cle))
       .filter((p): p is GearPiece => !!p);
   }, [pieces, armesExplorables, texte, reglages, contexte, pieceParCle]);
-  // FR : ⚠️ CHANGÉ (24/12/2026, C2-4a) - les perks surlignées de la fenêtre Détails viennent des étiquettes `perk:` du texte ; on garde la clé normalisée ET la valeur tapée (dernier recours d'affichage). / EN: ⚠️ CHANGED - the Details window's highlighted perks come from the text's `perk:` tags; both the normalized key and the typed value are kept.
-  const perksSurlignees = useMemo(() => analyserRequete(texte, CLES_ARMES).criteres.filter((c) => c.cle === "perk" && !c.exclu).map((c) => ({ cle: normaliser(c.valeur), valeur: c.valeur })), [texte]);
   // FR : ⚠️ AJOUT (24/12/2026, C2-4a) - ligne `data-perks-trouves` de la carte : les perks de l'arme qui correspondent aux étiquettes `perk:` (tirées ou possibles selon le réglage). / EN: ⚠️ ADDED - the card's `data-perks-trouves` line: the weapon's perks matching the `perk:` tags (rolled or possible, per setting).
   // FR : ⚠️ CHANGÉ (24/12/2026, C2-4a, relecture PR #147) - nom affiché : perks de l'exemplaire d'abord, index en mode « possibles », valeur tapée en dernier recours — jamais la clé normalisée ; et table par clé au lieu d'un `find` par carte. / EN: ⚠️ CHANGED - display name: instance perks first, index in "possible" mode, typed value as last resort — never the normalized key; and a per-key map instead of a `find` per card.
   const perksTrouvees = (p: GearPiece): string[] => {
