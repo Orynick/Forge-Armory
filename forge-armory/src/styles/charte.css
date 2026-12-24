@@ -56,9 +56,9 @@
 
 /* ⚠️ AJOUT (18/12/2026, lot B, finitions, décision d'Ory) : bouton à équerres ACTIF (aria-selected="true" ou aria-pressed="true") affiché comme au survol — équerres et traits cyan adoucis (valeurs du survol ci-dessus), texte #8ff3ff. Cas principal : bascule « Score / Effets du build » du panneau Résultat. / EN: ACTIVE bracket button shown like hover (softened cyan), text #8ff3ff. Main case: the Result panel's "Score / Build effects" switch. */
 /* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
+.fa-eq--actif,
 .fa-eq[aria-selected="true"],
-.fa-eq[aria-pressed="true"],
-.fa-eq--actif {
+.fa-eq[aria-pressed="true"] {
   color: #8ff3ff; outline: none; filter: drop-shadow(0 0 5px rgb(63 220 255 / .55));
   background:
     linear-gradient(90deg, rgb(143 243 255 / .55), rgb(143 243 255 / .55) 35%, rgb(143 243 255 / 0)) top left / var(--fa-bras) var(--fa-trait) no-repeat,

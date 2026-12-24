@@ -105,10 +105,11 @@ with sync_playwright() as p:
     champ.fill(""); pg.wait_for_timeout(200)
 
     # ---------- 6. tri ----------
-    pg.get_by_role("combobox").select_option("nom"); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
+    # FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-2) - le tri se pilote par les puces du MenuChoix, sans changer les vérifications. / EN: ⚠️ CHANGED - sorting is driven through MenuChoix chips, with unchanged checks.
+    pg.locator('[data-menu-choix="tri-sceaux"] > button').click(); pg.locator('[data-menu-choix="tri-sceaux"] [data-option="nom"]').click(); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
     ok("TRI PAR NOM : « Prophétie » avant « Trône brisé » (alphabétique FR)",
       [s["nom"] for s in g["sceaux"]] == ["Prophétie", "Trône brisé"], [s["nom"] for s in g["sceaux"]])
-    pg.get_by_role("combobox").select_option("progression"); pg.wait_for_timeout(200)
+    pg.locator('[data-menu-choix="tri-sceaux"] > button').click(); pg.locator('[data-menu-choix="tri-sceaux"] [data-option="progression"]').click(); pg.wait_for_timeout(200)
 
     # ---------- 7. replis ----------
     ouvrir(pg, "?sans-profil=1"); pg.get_by_role("tab", name="Compte").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)

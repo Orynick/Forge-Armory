@@ -1,5 +1,7 @@
 // FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - page de test du VRAI composant `ResumeBuild` (Mon Build) avec un build où UNE arme possédée porte des perks SIMULÉS (copie produite par `appliquerSimulationPiece`, comme le fait la page principale), une autre arme possédée sans simulation, une arme NON possédée et une armure. Les clics sur « Forge » sont notés dans `window.__forge`. / EN: ⚠️ ADDED - test page of the real Mon Build component with one simulated owned weapon.
 import { createRoot } from "react-dom/client";
+// FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) - la page embarque la charte pour rendre le MenuChoix comme dans l'application réelle. / EN: ⚠️ ADDED - the page embeds the charter so MenuChoix renders as in the real app.
+import "../../src/styles/charte.css";
 import ResumeBuild from "../../src/components/ResumeBuild";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1) : confirmation maison dans la page de test. / EN: in-app confirmation in the test page.   // ⚠️ TODO §30 : ResumeBuild consomme `useBlocRepliable` — sans provider au-dessus, la page de test plante au rendu.

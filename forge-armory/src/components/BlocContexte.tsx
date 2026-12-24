@@ -16,6 +16,8 @@
 import TitreCategorie from "./TitreCategorie";
 // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons du bloc Contexte en BoutonEquerre. / EN: Context block buttons as BoutonEquerre.
+// FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-2) - le choix de pondération natif devient un MenuChoix compact sans valeur neutre. / EN: ⚠️ CHANGED - the native weighting choice becomes a compact MenuChoix without a neutral value.
+import MenuChoix from "./charte/MenuChoix";
 import { useState } from "react";
 import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
 
@@ -146,21 +148,14 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
       nommée, suppression. Logique et validation dans lib/scoring/ponderations.ts.
       EN: ⚠️ ADDED - custom weighting: pick, create/edit (named), delete. */}
       <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginTop: "0.7rem", fontSize: "0.78rem" }}>
-        <label style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
-          Pondération
-          <select
-            value={ponderations.actif ?? ""}
-            onChange={(e) => appliquer(activerPonderation(ponderations, e.target.value || null))}
-            style={{ minHeight: "1.5rem",   fontSize: "0.78rem" }}
-          >
-            <option value="">Automatique (selon le contexte)</option>
-            {ponderations.reglages.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.nom}
-              </option>
-            ))}
-          </select>
-        </label>
+        <MenuChoix
+          id="ponderation"
+          libelle="Pondération"
+          taille="compacte"
+          options={[{ valeur: "", libelle: "Automatique (selon le contexte)" }, ...ponderations.reglages.map((r) => ({ valeur: r.id, libelle: r.nom }))]}
+          valeurs={[ponderations.actif ?? ""]}
+          onChanger={(valeurs) => appliquer(activerPonderation(ponderations, valeurs[0] || null))}
+        />
         <BoutonEquerre onClick={ouvrirEdition} disabled={edition !== null}>
           ✏️ Personnaliser…
         </BoutonEquerre>  {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - boutons texte → BoutonEquerre (règle 2). / EN: text buttons → BoutonEquerre (rule 2). */}

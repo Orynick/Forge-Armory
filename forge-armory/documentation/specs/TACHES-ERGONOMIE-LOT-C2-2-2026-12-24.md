@@ -12,11 +12,11 @@
 
 | N° | Tâche | Fichiers | Dépend de | Critère(s) servi(s) | Fait |
 |---|---|---|---|---|---|
-| T1 | Créer la page d'essai et la série UI `menu-choix`, ajouter la série à la porte et constater le rouge tant que les composants sont absents | `tests/ui/entree-menu-choix.tsx`, `tests/ui/menu-choix.py`, `tests/ui/PORTE-RELEASE.txt` | — | §2.2, §5.4–5 | [ ] |
-| T2 | Créer `MenuChoix` : bouton à équerres, liste de puces, choix simple/multiple, clavier, focus, fermeture et styles accessibles | `src/components/charte/MenuChoix.tsx`, `src/styles/charte.css` | T1 | §2.2, §5.4–5 | [ ] |
-| T3 | Ajouter `decouperPourAffichage` et `recomposer`, créer `ChampRecherche` avec étiquettes, retrait, retour arrière et suggestions | `src/lib/recherche/requete.ts`, `tests/logique/recherche-requete.test.ts`, `src/components/charte/ChampRecherche.tsx` | T1, T2 | §2.1–2.2 | [ ] |
-| T4 | Créer `PlusDeFiltres` avec panneau dans le flux, lignes à puces, compteur et mêmes règles de clavier | `src/components/charte/PlusDeFiltres.tsx`, `src/styles/charte.css` | T1, T2 | §2.2, §5.4–5 | [ ] |
-| T5 | Convertir les cinq menus de Load-outs, contexte, personnage, tri des Accomplissements et perks des Souhaits ; adapter les tests sans affaiblir les assertions | cinq composants listés au prompt, tests UI existants | T2 | §2.2, §5.4–5 | [ ] |
+| T1 | Créer la page d'essai et la série UI `menu-choix`, ajouter la série à la porte et constater le rouge tant que les composants sont absents | `tests/ui/entree-menu-choix.tsx`, `tests/ui/menu-choix.py`, `tests/ui/PORTE-RELEASE.txt` | — | §2.2, §5.4–5 | [x] |
+| T2 | Créer `MenuChoix` : bouton à équerres, liste de puces, choix simple/multiple, clavier, focus, fermeture et styles accessibles | `src/components/charte/MenuChoix.tsx`, `src/styles/charte.css` | T1 | §2.2, §5.4–5 | [x] |
+| T3 | Ajouter `decouperPourAffichage` et `recomposer`, créer `ChampRecherche` avec étiquettes, retrait, retour arrière et suggestions | `src/lib/recherche/requete.ts`, `tests/logique/recherche-requete.test.ts`, `src/components/charte/ChampRecherche.tsx` | T1, T2 | §2.1–2.2 | [x] |
+| T4 | Créer `PlusDeFiltres` avec panneau dans le flux, lignes à puces, compteur et mêmes règles de clavier | `src/components/charte/PlusDeFiltres.tsx`, `src/styles/charte.css` | T1, T2 | §2.2, §5.4–5 | [x] |
+| T5 | Convertir les cinq menus de Load-outs, contexte, personnage, tri des Accomplissements et perks des Souhaits ; adapter les tests sans affaiblir les assertions | cinq composants listés au prompt, tests UI existants | T2 | §2.2, §5.4–5 | [x] |
 | T6 | Exécuter typage, batterie logique, build, séries UI, CI et contrôles à 1 150/380 px ; vérifier instantanés et périmètre | journaux de vérification | T2 à T5 | §5.4–5, §6 | [ ] |
 | T7 | Consigner les chiffres et la correction sur `SelecteurArtefact.tsx`, publier les captures avant/après dans `captures/pr-NNN/`, cocher les tâches et ouvrir la PR draft | `DEVLOG.md`, présent fichier, branche `captures`, PR | T6 | §6, Article XI | [ ] |
 

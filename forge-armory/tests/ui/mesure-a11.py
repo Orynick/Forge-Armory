@@ -125,8 +125,10 @@ with sync_playwright() as p:
         pg.click('[data-sous-menu="souhaits"]', timeout=6000); pg.wait_for_timeout(1200)
         print(f"  (debug Souhaits: cartes={pg.locator('[data-carte-souhait]').count()}, editer={pg.locator('[data-editer-souhait]').count()}, texte={pg.locator('[data-vue-souhaits]').inner_text()[:80] if pg.locator('[data-vue-souhaits]').count() else 'n/a'})")
         pg.locator('[data-editer-souhait]').first.click(timeout=6000); pg.wait_for_timeout(500)
-        pg.locator('[data-editeur-perks] select').first.wait_for(timeout=6000)
-        pg.locator('[data-editeur-perks] select').first.select_option(index=1); pg.wait_for_timeout(400)
+        # FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-2) - ouvrir le MenuChoix puis choisir une puce pour la même mesure A11. / EN: ⚠️ CHANGED - open MenuChoix then choose a chip for the same A11 measurement.
+        pg.locator('[data-editeur-perks] [data-menu-choix]').first.wait_for(timeout=6000)
+        pg.locator('[data-editeur-perks] [data-menu-choix] > button').first.click()
+        pg.locator('[data-editeur-perks] [data-menu-choix] [data-option]').nth(1).click(); pg.wait_for_timeout(400)
         total += len(mesurer(pg, "Forge › Souhaits, perks visées ouvertes (1150px)"))
         pg.screenshot(path=f"{SORTIE}/apres-forge-souhaits-1150.png")
         pg.set_viewport_size({"width": 380, "height": 1000}); pg.wait_for_timeout(300)

@@ -2,6 +2,8 @@
 // EN: the Forge's "Souhaits" (wishlist) view: slot-ordered weapon wish list with per-perk and complete-instance badges (§3.6), 2/3 columns (preview decision), localStorage + JSON export/import.
 import { useEffect, useMemo, useState } from "react";
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
+// FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-2) - les sélecteurs de perks visées deviennent des MenuChoix compacts, avec les mêmes hash et la même colonne. / EN: ⚠️ CHANGED - wished-perk native selectors become compact MenuChoix, with the same hashes and column.
+import MenuChoix from "./charte/MenuChoix";
 import { useConfirmation } from "./charte/Confirmation";   // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - confirmation maison avant de retirer un souhait. / EN: in-app confirmation before removing a wish.
 import { Database } from "sql.js";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
@@ -352,15 +354,21 @@ export default function Souhaits({ membership, db }: Props) {
                     {editionOuverte === souhait.id && (db ? (
                       <div data-editeur-perks='' style={{ display: 'grid', gap: '0.35rem', marginTop: '0.4rem' }}>
                         {obtenirOptionsToutesColonnes(db, souhait.hashArme, [], { toutesSources: true }).map((colonne) => (
-                          <label key={colonne.socketIndex} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: 'var(--fa-texte-2)', minWidth: 0 }}>   {/* ⚠️ CHANGÉ (12/12/2026, A5) : minWidth: 0 anti-débordement */}
+                          <div key={colonne.socketIndex} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: 'var(--fa-texte-2)', minWidth: 0 }}>
                             <span style={{ minWidth: '4.5rem', flexShrink: 0, color: '#9a968a' }}>{libelleColonne(colonne)}</span>
-                            <select value={souhait.perksVisées[colonne.socketIndex] ?? ''} onChange={(e) => changerPerkVisee(souhait, colonne.socketIndex, e.target.value)} style={{ minHeight: "1.5rem", flex: 1, minWidth: 0, maxWidth: '100%', textOverflow: 'ellipsis', fontSize: '0.75rem', background: '#0d0f14', color: 'var(--fa-texte)', border: '1px solid #3a3f4b', borderRadius: 6, padding: '0.25rem 0.4rem' }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}   {/* ⚠️ CHANGÉ (12/12/2026, A5) : anti-débordement */}
-                              <option value=''>— sans souhait —</option>
-                              {colonne.options.map((o) => (
-                                <option key={o.hash} value={o.hash}>{o.nom}</option>
-                              ))}
-                            </select>
-                          </label>
+                            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                              <MenuChoix
+                                id={`souhait-${souhait.id}-${colonne.socketIndex}`}
+                                libelle={libelleColonne(colonne)}
+                                taille="compacte"
+                                valeurNeutre=""
+                                afficherLibelle={false}
+                                options={[{ valeur: '', libelle: '— sans souhait —' }, ...colonne.options.map((o) => ({ valeur: String(o.hash), libelle: o.nom }))]}
+                                valeurs={[String(souhait.perksVisées[colonne.socketIndex] ?? '')]}
+                                onChanger={(valeurs) => changerPerkVisee(souhait, colonne.socketIndex, valeurs[0] ?? '')}
+                              />
+                            </div>
+                          </div>
                         ))}
                       </div>
                     ) : (

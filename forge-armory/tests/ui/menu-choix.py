@@ -1,14 +1,19 @@
-# FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) -Tests des trois pièces de la charte dans un vrai navigateur. / EN: ⚠️ ADDED - browser tests of the three charter components.
+# FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) - Tests des trois pièces de la charte dans un vrai navigateur. / EN: ⚠️ ADDED - browser tests of the three charter components.
 import json, os, subprocess, sys
 from playwright.sync_api import sync_playwright
 
 racine = os.getcwd()
-construction = subprocess.run(["node", "tests/ui/build.mjs", "menu-choix"], capture_output=True, text=True, cwd=racine)
-if construction.returncode != 0:
-    print(construction.stdout, construction.stderr)
-    print("0/1 contrôles réussis")
-    sys.exit(1)
+# FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-2) - la série contrôle aussi l'effet réel des cinq menus convertis dans les écrans existants. / EN: ⚠️ CHANGED - the series also checks the real effect of the five converted menus in existing screens.
+for entree in ("menu-choix", "parcours"):
+    construction = subprocess.run(["node", "tests/ui/build.mjs", entree], capture_output=True, text=True, cwd=racine)
+    if construction.returncode != 0:
+        print(construction.stdout, construction.stderr)
+        print("0/1 contrôles réussis")
+        sys.exit(1)
 res = []
+
+def script_stockage(cle, valeur):
+    return f"localStorage.setItem({json.dumps(cle)}, {json.dumps(json.dumps(valeur, ensure_ascii=False))});"
 def ok(nom, cond, detail=""):
     res.append(bool(cond)); print(("✅" if cond else "❌"), nom, ("— " + str(detail)[:500]) if detail and not cond else "")
 
@@ -38,6 +43,11 @@ with sync_playwright() as p:
         return champ(identifiant).locator("[data-etiquette] .fa-champ-recherche__libelle").all_inner_texts()
     def focus_sur(loc):
         return loc.evaluate("e => document.activeElement === e")
+    def choisir_sur(page, identifiant, valeur):
+        cible = page.locator(f'[data-menu-choix="{identifiant}"]')
+        cible.locator(":scope > button").first.click()
+        cible.locator(f'[data-option="{valeur}"]').click()
+        page.wait_for_timeout(200)
 
     ok("MenuChoix simple : valeur neutre sans allumage, choix multiple initial avec « + 1 » et allumage",
        "fa-eq--actif" not in (bouton("simple").get_attribute("class") or "") and "+ 1" in bouton("multiple").inner_text() and "fa-eq--actif" in (bouton("multiple").get_attribute("class") or ""))
@@ -152,6 +162,88 @@ with sync_playwright() as p:
     bouton("long").scroll_into_view_if_needed(); bouton("long").click()
     boite = menu("long").locator('[role="listbox"]').bounding_box()
     ok("à 380 px, la liste ouverte reste dans l'écran et la page ne déborde pas", boite and boite["x"] >= 0 and boite["x"] + boite["width"] <= 380 and pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), boite)
+    pg.close()
+
+    # FR : les écrans réels prouvent que la conversion conserve l'effet de chaque ancien select. / EN: real screens prove that conversion preserves each former select's effect.
+    ponderation = {
+        "reglages": [{"id": "p-test", "nom": "Réglage test", "poids": {
+            "element_doctrine": 20, "verbes_element": 20, "perks_artefact": 20,
+            "loot_coherence": 20, "stats_2_0": 20,
+        }}],
+        "actif": None,
+    }
+    ctx = nav.new_context(viewport={"width": 1150, "height": 1000})
+    q = ctx.new_page(); q.on("pageerror", lambda e: erreurs.append(str(e)))
+    q.add_init_script(script_stockage("d2-build-analyzer.ponderations.v1", ponderation))
+    q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=connexion")
+    q.wait_for_function("window.__pret===true")
+    q.locator('[data-menu-choix="ponderation"]').wait_for(timeout=20000)
+    q.locator('[data-menu-choix="equiper-sur"]').wait_for(timeout=20000)
+    choisir_sur(q, "ponderation", "p-test")
+    etat_ponderation = json.loads(q.evaluate("localStorage.getItem('d2-build-analyzer.ponderations.v1')"))
+    ok("BlocContexte converti : choisir « Réglage test » le rend actif et le persiste", etat_ponderation["actif"] == "p-test" and "Réglage test" in q.locator('[data-menu-choix="ponderation"] > button').inner_text(), etat_ponderation)
+    choisir_sur(q, "ponderation", "")
+    etat_ponderation = json.loads(q.evaluate("localStorage.getItem('d2-build-analyzer.ponderations.v1')"))
+    ok("BlocContexte converti : revenir à Automatique persiste actif=null", etat_ponderation["actif"] is None)
+    menu_personnage = q.locator('[data-menu-choix="equiper-sur"]')
+    menu_personnage.locator(":scope > button").first.click()
+    puce_personnage = menu_personnage.locator('[data-option="id-chasseur"]')
+    libelle_personnage = puce_personnage.inner_text()
+    puce_personnage.click(); q.wait_for_timeout(200)
+    ok("ResumeBuild converti : choisir le Chasseur change bien la cible affichée", libelle_personnage in menu_personnage.locator(":scope > button").inner_text() and menu_personnage.locator(":scope > button").get_attribute("aria-expanded") == "false", libelle_personnage)
+    ctx.close()
+
+    def build_loadout(identifiant, classe, element, contexte):
+        return {
+            "id": identifiant, "nom": identifiant, "contexte": contexte,
+            "subclass": {"classe": classe, "element": element, "subclassItemHash": 0, "superHash": 0, "aspectHashes": [0, 0], "fragmentHashes": [0, 0, 0], "meleeHash": 0, "grenadeHash": 0, "classeHash": 0, "sautHash": 0},
+            "artifact": {"perkCles": []}, "armes": [], "armure": [],
+        }
+    loadouts = [
+        {"id": "l1", "nom": "Build Titan", "classeFigee": "titan", "elementFige": "solaire", "enregistreLe": "2026-12-24T00:00:00.000Z", "build": build_loadout("b1", "titan", "solaire", "neutre")},
+        {"id": "l2", "nom": "Build Chasseur", "classeFigee": "chasseur", "elementFige": "arc", "enregistreLe": "2026-12-24T00:00:00.000Z", "build": build_loadout("b2", "chasseur", "arc", "pvp")},
+    ]
+    ctx = nav.new_context(viewport={"width": 1150, "height": 1000})
+    q = ctx.new_page(); q.on("pageerror", lambda e: erreurs.append(str(e)))
+    q.add_init_script(script_stockage("d2-build-analyzer.loadouts.v1", loadouts))
+    q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=enregistrer")
+    q.wait_for_function("window.__pret===true")
+    q.locator('[data-vue="loadouts"]').click()
+    q.locator('[data-recherche-loadouts]').wait_for(timeout=20000)
+    q.wait_for_timeout(400)
+    for identifiant, valeur, attendu in (("loadouts-classe", "titan", "l1"), ("loadouts-element", "arc", "l2"), ("loadouts-contexte", "pvp", "l2")):
+        choisir_sur(q, identifiant, valeur)
+        ids = q.locator("[data-carte-loadout]").evaluate_all("els => els.map(e => e.getAttribute('data-carte-loadout'))")
+        actif = "fa-eq--actif" in (q.locator(f'[data-menu-choix="{identifiant}"] > button').get_attribute("class") or "")
+        ok(f"{identifiant} converti : le choix filtre réellement les cartes", ids == [attendu] and actif, ids)
+        choisir_sur(q, identifiant, "")
+        ok(f"{identifiant} converti : la valeur neutre réaffiche les deux cartes", q.locator("[data-carte-loadout]").count() == 2)
+    ctx.close()
+
+    souhait = {"version": 1, "souhaits": [{"id": "s1", "hashArme": 5010, "nomArme": "Fusil à paliers", "categorie": "energie", "perksVisées": {}, "ajouteLe": "2026-12-24T00:00:00.000Z"}]}
+    ctx = nav.new_context(viewport={"width": 1150, "height": 1000})
+    q = ctx.new_page(); q.on("pageerror", lambda e: erreurs.append(str(e)))
+    q.add_init_script(script_stockage("forge-armory.souhaits.v1", souhait))
+    q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=arme")
+    q.wait_for_function("window.__pret===true")
+    q.locator('[data-sous-menu="souhaits"]').click()
+    q.locator("[data-editer-souhait]").first.wait_for(timeout=20000)
+    q.locator("[data-editer-souhait]").first.click()
+    menu_souhait = q.locator("[data-editeur-perks] [data-menu-choix]").first
+    menu_souhait.wait_for(timeout=20000)
+    identifiant_souhait = menu_souhait.get_attribute("data-menu-choix")
+    colonne = identifiant_souhait.rsplit("-", 1)[1]
+    menu_souhait.locator(":scope > button").first.click()
+    puce_perk = menu_souhait.locator("[data-option]").nth(1)
+    hash_choisi = int(puce_perk.get_attribute("data-option"))
+    puce_perk.click(); q.wait_for_timeout(300)
+    etat_souhait = json.loads(q.evaluate("localStorage.getItem('forge-armory.souhaits.v1')"))
+    ok("Souhaits converti : le choix écrit le bon hash dans la bonne colonne", etat_souhait["souhaits"][0]["perksVisées"].get(colonne) == hash_choisi, etat_souhait)
+    choisir_sur(q, identifiant_souhait, "")
+    etat_souhait = json.loads(q.evaluate("localStorage.getItem('forge-armory.souhaits.v1')"))
+    ok("Souhaits converti : « sans souhait » retire le hash de la colonne", colonne not in etat_souhait["souhaits"][0]["perksVisées"], etat_souhait)
+    ctx.close()
+
     ok("aucune erreur JavaScript", not erreurs, erreurs[:3])
     nav.close()
 

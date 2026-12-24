@@ -11,6 +11,8 @@ import { useMemo, useState } from "react";
 import type { Database } from "sql.js";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import IconeCrane from "./IconeCrane";
+// FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-2) - le tri natif devient un MenuChoix compact, avec `data-tri-sceaux` conservé. / EN: ⚠️ CHANGED - native sorting becomes a compact MenuChoix, with `data-tri-sceaux` preserved.
+import MenuChoix from "./charte/MenuChoix";
 import { regrouperParSceau, compteursGlobaux, filtrerSceaux, trierSceaux, type Sceau, type TriompheSceau, type TriSceaux } from "../lib/bungie/sceaux";
 
 interface Props {
@@ -143,13 +145,16 @@ export default function VueAccomplissements({ profil, db }: Props) {
           <input type="checkbox" data-respecter-casse="" checked={respecterCasse} onChange={(e) => setRespecterCasse(e.target.checked)} />
           <span style={{ fontWeight: 600 }}>Aa</span>
         </label>
-        <label style={{ display: "flex", alignItems: "center", gap: "0.35rem", fontSize: "0.8rem", color: "#9a968a", whiteSpace: "nowrap" }}>
-          Trier par
-          <select data-tri-sceaux="" value={tri} onChange={(e) => setTri(e.target.value as TriSceaux)} style={{ minHeight: "1.5rem", fontSize: "0.8rem", background: "#1a1a1a", color: "#e8e4d8", border: "1px solid #4a463c", borderRadius: "4px", padding: "0.15rem 0.3rem" }}>   {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A11.3) : cible 24 px. */}
-            <option value="progression">Progression</option>
-            <option value="nom">Nom</option>
-          </select>
-        </label>
+        <div data-tri-sceaux style={{ display: "flex", alignItems: "center", gap: "0.35rem", fontSize: "0.8rem", color: "#9a968a", whiteSpace: "nowrap" }}>
+          <MenuChoix
+            id="tri-sceaux"
+            libelle="Trier par"
+            taille="compacte"
+            options={[{ valeur: "progression", libelle: "Progression" }, { valeur: "nom", libelle: "Nom" }]}
+            valeurs={[tri]}
+            onChanger={(valeurs) => setTri((valeurs[0] ?? "progression") as TriSceaux)}
+          />
+        </div>
         {motCle.trim() !== "" && <span style={{ fontSize: "0.8rem", color: "#9a968a" }}>{sceauxFiltres.length} sceau(x)</span>}
       </div>
 
