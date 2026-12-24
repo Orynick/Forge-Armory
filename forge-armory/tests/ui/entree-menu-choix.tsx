@@ -53,6 +53,7 @@ function App() {
         <button type="button" data-texte-en-cours onClick={() => setTexte("perk:Fré")}>Texte en cours</button>
         <button type="button" data-texte-sans-libre onClick={() => setTexte("perk:Frénésie +Saladin ")}>Texte sans mot libre</button>
         <button type="button" data-texte-vide onClick={() => setTexte("")}>Texte vide</button>
+        <button type="button" data-texte-doublon onClick={() => setTexte("perk:Frénésie perk:Frénésie +Saladin ")}>Texte doublon</button>
       </div>
       <PlusDeFiltres lignes={[
         { id: "rarete", libelle: "Rareté", options: [{ valeur: "tous", libelle: "Toutes" }, { valeur: "legendaire", libelle: "Légendaire" }, { valeur: "exotique", libelle: "Exotique" }], valeur: rarete, onChanger: setRarete, valeurNeutre: "tous" },

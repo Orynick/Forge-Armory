@@ -277,7 +277,7 @@ for (const [haystack, texte] of couples) {
 {
   const sansCles = decouperPourAffichage("perk:x +Saladin ", ["rubrique"]);
   ok("decouperPourAffichage : clé non permise dans la saisie et id concordant avec etiquettesDe", idem(sansCles.etiquettes.map((e) => ({ id: e.id, libelle: e.libelle })), [{ id: "e0", libelle: "+Saladin" }]) && sansCles.saisie === "perk:x", sansCles);
-  ok("recomposer : une espace entre les morceaux, aucune aux extrémités", recomposer(["perk:x", "+Saladin"], "fusil") === "perk:x +Saladin fusil" && recomposer(["", "+Saladin"], "") === "+Saladin" && recomposer([], "") === "");
+  ok("recomposer : une espace entre les morceaux, aucune aux extrémités", recomposer(["perk:x", "+Saladin"], "fusil") === "perk:x +Saladin fusil" && recomposer(["", "+Saladin"], "") === "+Saladin" && recomposer([], "") === "" && recomposer([" perk:x ", "", "+Saladin "], " fusil ") === "perk:x +Saladin fusil");
 }
 {
   const cas: Array<[string, readonly CleCritere[]]> = [

@@ -320,8 +320,9 @@ export function decouperPourAffichage(texte: string, clesPermises: readonly CleC
 }
 
 // FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) - recompose le texte source depuis les morceaux d'étiquettes et la saisie, avec une seule espace entre les morceaux. / EN: ⚠️ ADDED - recomposes source text from tag pieces and input, with one space between pieces.
+// FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture interne PR #144) - chaque morceau est rogné avant la jointure pour garantir une seule espace même si l'appelant en fournit aux extrémités. / EN: ⚠️ CHANGED - each piece is trimmed before joining to guarantee one space even when the caller supplies edge whitespace.
 export function recomposer(morceaux: readonly string[], saisie: string): string {
-  return [...morceaux, saisie].filter((morceau) => morceau.trim().length > 0).join(" ").trim();
+  return [...morceaux, saisie].map((morceau) => morceau.trim()).filter((morceau) => morceau.length > 0).join(" ");
 }
 
 // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-1, relecture de la PR #143) - retire l'étiquette demandée en analysant avec les mêmes clés permises que l'appelant, puis rend les autres morceaux dans leur ordre, séparés par une seule espace ; un id inconnu ne change rien.

@@ -151,10 +151,11 @@ export default function ChampRecherche({ id, texte, onChanger, clesPermises, pla
     }
   };
 
+  // FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture interne PR #144) - le × retire l'étiquette par index, sans supprimer une autre étiquette au libellé identique. / EN: ⚠️ CHANGED - the × removes a tag by index without deleting another tag with the same label.
   return (
     <div ref={conteneurRef} className="fa-champ-recherche" data-champ-recherche={id}>
       <div className="fa-champ-recherche__boite">
-        {etiquettes.map((etiquette) => (
+        {etiquettes.map((etiquette, index) => (
           <span key={etiquette.id} className="fa-encart fa-carte fa-carte--compacte fa-champ-recherche__etiquette" data-etiquette={etiquette.id}>
             <span className="fa-champ-recherche__libelle">{etiquette.libelle}</span>
             <button
@@ -162,7 +163,7 @@ export default function ChampRecherche({ id, texte, onChanger, clesPermises, pla
               className="fa-champ-recherche__retirer"
               aria-label={`Retirer le critère ${etiquette.libelle}`}
               onClick={() => {
-                onChanger(composerChamp(morceaux.filter((morceau) => morceau !== etiquette.morceau), saisie, texte.endsWith(" ") && etiquettes.length > 1));
+                onChanger(composerChamp(morceaux.filter((_, i) => i !== index), saisie, texte.endsWith(" ") && etiquettes.length > 1));
                 inputRef.current?.focus();
               }}
             >×</button>

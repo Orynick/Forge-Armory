@@ -82,7 +82,7 @@ with sync_playwright() as p:
     bouton("simple").focus(); pg.keyboard.press("ArrowDown")
     ok("ouverture avec flèche bas et focus sur une puce", ouvert("simple") and focus_sur(option("simple", "tous")))
     pg.keyboard.press("Tab")
-    ok("Tab ferme la liste", not ouvert("simple"))
+    ok("Tab ferme la liste et continue au contrôle suivant", not ouvert("simple") and focus_sur(bouton("multiple")))
 
     ok("choix multiple : aria-multiselectable et texte initial « + 1 »", option("multiple", "arc").count() == 0 and bouton("multiple").get_attribute("aria-expanded") == "false")
     bouton("multiple").click()
@@ -125,6 +125,9 @@ with sync_playwright() as p:
         pg.locator("[data-texte-termine]").click()
         champ("recherche").locator(f'[data-etiquette="e{index}"] button').click()
         ok(f"× de l'étiquette e{index} : elle est retirée et les autres conservées", etiquettes("recherche") == attendues and saisie("recherche") == "fusil", (etiquettes("recherche"), saisie("recherche")))
+    pg.locator("[data-texte-doublon]").click()
+    champ("recherche").locator('[data-etiquette="e0"] button').click()
+    ok("× ne retire qu'une étiquette parmi deux libellés identiques", etiquettes("recherche") == ["perk : Frénésie", "+Saladin"] and etat()["texte"] == "perk:Frénésie +Saladin ", etat()["texte"])
     pg.locator("[data-texte-sans-libre]").click()
     champ("recherche").locator("input").focus(); pg.keyboard.press("Backspace")
     ok("retour arrière dans un champ vide retire la dernière étiquette", etiquettes("recherche") == ["perk : Frénésie"] and "+Saladin" not in etat()["texte"], etat()["texte"])
