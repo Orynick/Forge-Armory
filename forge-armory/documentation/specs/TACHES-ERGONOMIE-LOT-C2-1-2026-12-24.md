@@ -18,6 +18,7 @@
 | T4 | Couvrir les critères, les équivalences avec l'ancienne requête, les deux règles de mots, les étiquettes et leur retrait ; rendre la nouvelle suite verte | `tests/logique/recherche-requete.test.ts` | T2, T3 | §2.1, §5.3 | [x] |
 | T5 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build` et la CI ; vérifier les non-régressions, les instantanés inchangés et le diff limité au périmètre | journaux de vérification | T4 | §5.3, §6 | [x] |
 | T6 | Consigner les chiffres et les commits rouge/vert dans le DEVLOG, cocher les tâches, pousser la branche et ouvrir la PR draft avec la checklist demandée | `DEVLOG.md`, présent fichier, PR | T5 | §6, Article XI | [x] |
+| Correction de relecture | Aligner `retirerEtiquette` sur les `clesPermises` de l'appelant avec un troisième paramètre obligatoire, documenter le comportement sur une copie et ajouter les tests de la PR #143 | `src/lib/recherche/requete.ts`, `tests/logique/recherche-requete.test.ts`, `DEVLOG.md` | T6 | §2.1, §5.3 | [x] |
 
 ## Règles de livraison
 

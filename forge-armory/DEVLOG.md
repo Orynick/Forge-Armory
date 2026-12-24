@@ -17,6 +17,9 @@
 
 **CI du commit de code `c739103`** : run [`51547642044`](https://github.com/Orynick/Forge-Armory/actions/runs/51547642044), **success**. Job logique : **94/94 suites, 2042/2042 contrôles**. Porte : **53/53 séries, 1343/1343 contrôles**, dont `recherches-reference` **17/17** et `legendarium-recherche` **13/13**. Cinq parcours : **5/5 séries, 43/43 contrôles**. Journaux : `/tmp/c2-1-ci-push-logique.log` et `/tmp/c2-1-ci-push-interface.log`.
 
+**Correction de relecture PR #143** : `retirerEtiquette` utilisait `CLES_TOUTES` au lieu des clés ayant produit les identifiants ; sa signature est maintenant `retirerEtiquette(texte, id, clesPermises)`, avec le troisième paramètre obligatoire et la même liste transmise à `analyserRequete`.
+Après correction (`205a028`), `recherche-requete` passe à **141/141 contrôles**, `npm run test:logique` à **94/94 suites et 2076/2076 contrôles**, `npx tsc -b` à **0 erreur** et `npm run build` est **OK**.
+
 **Calendrier des règles de mots** : la consigne explicite de C2-1 impose de ne changer aucun écran. La règle « au moins un mot » de `correspondRecherche`, du Legendarium et d'Accomplissements est donc conservée ; seul le nouveau `correspondTexte(…, "tous")` est ajouté, sans aucun appel depuis un écran. Le passage des écrans à « tous les mots » reste prévu en C2-7/C2-8, et aucun test existant n'a été réécrit.
 
 **Corrections de faits de la spec C2** (Claude, 24/12/2026, commit `71b84c8`, accord d'Ory, aucune décision changée) : `source:` n'est plus une syntaxe tapée de la recherche du Manifest mais un menu depuis le 19/10/2026 ; ce sera un raccourci nouveau vers ce menu (§1.4 n° 11, §2.1). « Exotique : Aucune » de l'optimiseur passe par les pièces écartées (`exclues`), pas par un réglage du moteur (§2.9). Relevées pendant la relecture de la PR #142.
