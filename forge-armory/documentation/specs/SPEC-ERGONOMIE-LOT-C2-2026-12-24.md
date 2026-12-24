@@ -91,7 +91,7 @@ export function analyserRequete(texte: string, clesPermises: readonly CleCritere
 export function correspondTexte(haystack: string, r: RequeteRecherche, respecterCasse: boolean, regle: RegleMots): boolean;
 /** FR : la liste des étiquettes à afficher, dans l'ordre de saisie, et le texte qui reste. / EN: tags to display. */
 export function etiquettesDe(r: RequeteExplorateur): Array<{ id: string; libelle: string; genre: "critere" | "obligatoire" | "exclu" | "exacte" }>;
-export function retirerEtiquette(texte: string, id: string): string;
+export function retirerEtiquette(texte: string, id: string, clesPermises: readonly CleCritere[]): string;  // mêmes clés qu'à analyserRequete (correction du 24/12, relecture de la PR #143)
 ```
 
 - **`parserRecherche`, `requeteVide` et `correspondRecherche` déménagent** dans ce module. `src/lib/legendarium/modele.ts` les **réexporte** (`export { … } from "../recherche/requete"`), pour que `sceaux.ts`, `surlignage.ts` et les tests existants gardent leurs imports.
@@ -99,7 +99,7 @@ export function retirerEtiquette(texte: string, id: string): string;
 - **Valeurs** : `élément:` accepte les noms français des éléments (Cinétique, Solaire, Cryo-électrique, Abyssal, Stase, Filobscur), sans accents ni majuscules exigés ; `type:` accepte les types d'arme affichés aujourd'hui (« Fusil à pompe »…) ; `perk:` accepte un nom de perk (les mêmes clés normalisées que le champ « Perks » actuel, `indexPerksArmes.ts`) ; `source:` est un **raccourci nouveau** vers le filtre « Source » : mêmes valeurs que le menu Source actuel de la recherche du Manifest, même application (`jointureSource`, `matchesSourceFilter`), sans réécrire ces fonctions (correction du 24/12/2026, §1.4 n° 11).
 - **Mots libres** (décision d'Ory du 24/12, Clarify Q1) : **l'objet doit contenir chacun des mots**, où qu'ils soient dans son texte et dans n'importe quel ordre (`regle = "tous"`), **partout** : Forge, « Trouver un objet », Legendarium, Accomplissements. Le Legendarium et Accomplissements, qui prenaient « au moins un mot », changent donc de règle. `regle = "un"` reste dans le module pour les tests d'instantané (ancienne règle) ; aucun écran ne l'utilise.
 - **Étiquettes** : chaque critère, chaque `+mot`, chaque `-mot` et chaque `"phrase"` devient une étiquette ; les mots libres restent écrits dans le champ.
-- **Tests (rouges avant C2-1, verts après)** : analyse des six clés, valeur entre guillemets, clé exclue, clé non permise gardée en texte libre, accents et majuscules, `+`, `-`, guillemets français « », guillemet non fermé toléré (comportement actuel), `retirerEtiquette` qui rend le texte sans l'étiquette, et **tous les contrôles actuels de `legendarium-modele.test.ts` et `sceaux.test.ts` qui restent verts sans modification**, sauf ceux qui vérifient « au moins un mot » : ils sont nommés dans la PR et réécrits sur la règle « tous les mots », sans en retirer aucun.
+- **Tests (rouges avant C2-1, verts après)** : analyse des six clés, valeur entre guillemets, clé exclue, clé non permise gardée en texte libre, accents et majuscules, `+`, `-`, guillemets français « », guillemet non fermé toléré (comportement actuel), `retirerEtiquette` qui rend le texte sans l'étiquette, et **tous les contrôles actuels de `legendarium-modele.test.ts` et `sceaux.test.ts` qui restent verts sans modification**. En C2-1, la règle « au moins un mot » du Legendarium et d'Accomplissements **ne change pas** (`correspondRecherche` est déplacé tel quel) ; elle passe à « tous les mots » en **C2-7 et C2-8**, où les contrôles qui vérifient « au moins un mot » sont nommés dans la PR et réécrits sur la nouvelle règle, sans en retirer aucun (calendrier précisé le 24/12/2026, relecture de la PR #143).
 
 ### 2.2 Les pièces de la charte (C2-2)
 
@@ -472,6 +472,8 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 | Q7 | « Enregistrer comme build simulé » en mode « Viser des valeurs » : que met-on dans le load-out ? | **Les pièces seulement**, avec la phrase « Les réglages de mods ne sont pas enregistrés : suivez le plan en jeu. » · Le bouton seulement en mode minimums → **Les pièces seulement** | §2.9 |
 
 **Corrections de faits du 24/12/2026** (relecture de la PR #142, aucune décision changée) : `source:` n'est plus une syntaxe tapée mais un menu (§1.4 n° 11, §2.1) ; « Exotique : Aucune » passe par `exclues`, pas par un réglage du moteur (§2.9).
+
+**Précisions du 24/12/2026** (relecture de la PR #143, aucune décision changée) : `retirerEtiquette` reçoit les mêmes clés permises qu'`analyserRequete`, sinon les numéros d'étiquette ne concordent pas (§2.1) ; le passage du Legendarium et d'Accomplissements à « tous les mots » se fait en C2-7 et C2-8, pas en C2-1 (§2.1).
 
 Valeurs par défaut retenues sans question (choix de Claude, à changer d'un mot) : mode « Viser des valeurs » à l'ouverture de l'optimiseur ; liste courte à 6 lignes ; limite de 4 perks gardée ; « Souhaits » absent du « Où » compact ; tri par nom par défaut ; les menus des écrans qui disparaissent ne sont pas convertis avant leur disparition.
 

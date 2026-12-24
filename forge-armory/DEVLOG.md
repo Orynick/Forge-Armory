@@ -1,5 +1,12 @@
 # DEVLOG — Forge Armory
 
+## 24/12/2026 — Spec C2 : précisions après la relecture de la PR #143
+
+**Accord d'Ory** (24/12/2026, « je t'autorise à pousser les deux précisions ») — aucune décision changée, spec [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](documentation/specs/SPEC-ERGONOMIE-LOT-C2-2026-12-24.md) :
+- **§2.1, signature** : `retirerEtiquette(texte, id, clesPermises)` reçoit les mêmes clés permises qu'`analyserRequete` ; sans elles, les numéros d'étiquette ne concordent pas (défaut relevé par Claude dans la PR #143, corrigé par Vibe dans la même PR).
+- **§2.1, calendrier** (incohérence relevée par Vibe) : en C2-1, la règle « au moins un mot » du Legendarium et d'Accomplissements ne change pas ; le passage à « tous les mots » et la réécriture des contrôles concernés se font en C2-7 et C2-8.
+
+---
 ## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-1 moteur de recherche commun
 
 **Périmètre** : sous-lot purement logique, sans composant ni écran modifié. `RequeteRecherche`, `parserRecherche`, `requeteVide` et `correspondRecherche` ont été déplacés de `src/lib/legendarium/modele.ts` vers `src/lib/recherche/requete.ts` ; leur bloc est identique caractère pour caractère à la version de `origin/draft-ergonomie`. `modele.ts` les importe pour `rechercherPages` et les réexporte pour conserver tous les imports existants.
