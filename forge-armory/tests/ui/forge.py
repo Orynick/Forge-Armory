@@ -36,6 +36,9 @@ with sync_playwright() as p:
     def clefs_stockage(pg):
         return pg.evaluate("({ local: Object.keys(localStorage).sort(), session: Object.keys(sessionStorage).sort() })")
     pg = ouvrir()
+    col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
+    # ⚠️ CHANGÉ (24/12/2026, C2-4a) : les libellés des filtres de l'explorateur d'Inventaire (« Source », « Type d'arme »…) rejoignent ceux de la Collection ; les contrôles Collection sont scopés à son panneau. / EN: ⚠️ CHANGED - the Inventory explorer's filter labels now match the Collection's; Collection controls are scoped to its panel.
+    col = pg.get_by_role("tabpanel", name="Collection")
     # ---------- 1. liste par défaut ----------
     ok("la page Forge s'ouvre sur la vue « Collection » (onglet sélectionné) et la lecture des armes du Manifest aboutit", pg.get_by_role("tab", name="Collection").get_attribute("aria-selected") == "true" and pg.locator("[data-arme]").count() > 0)
     ok("par défaut, SEULES les armes des Collections du jeu sont listées (2) : l'arme sans collection est mise de côté ; les armes masquées, l'armure, l'objet sans nom et l'objet factice n'apparaissent jamais", noms(pg) == ["Fusil d'essai", "Lance-roquettes d'essai"] and compteur(pg).startswith("2 armes"), [noms(pg), compteur(pg)])
@@ -81,30 +84,30 @@ with sync_playwright() as p:
     pg.get_by_role("tab", name="Armes").click(); pg.wait_for_timeout(150)
     ok("« Armes » revient à la partie armes, toujours sans aucun bouton pill dans les panneaux", pg.locator("[data-objet-logo=armes]").get_attribute("aria-selected") == "true" and pg.get_by_role("tabpanel", name="Collection").locator("[data-arme]").first.is_visible() and pg.locator("[data-objet]").count() == 0)
     # ---------- 3. source ----------
-    pg.get_by_label("Source", exact=True).select_option("tout"); pg.wait_for_timeout(100)
+    col.get_by_label("Source", exact=True).select_option("tout"); pg.wait_for_timeout(100)
     s3 = st(5003)
     ok("source « Tout » : l'arme hors Collections apparaît, EN COULEURS (son état est inconnaissable : jamais grisée à tort) avec la mention « Hors Collections du jeu »", len(noms(pg)) == 3 and s3["o"] == "inconnu" and s3["op"] == "1" and "Hors Collections du jeu" in s3["t"], [noms(pg), s3])
-    pg.get_by_label("Source", exact=True).select_option("hors"); pg.wait_for_timeout(100)
+    col.get_by_label("Source", exact=True).select_option("hors"); pg.wait_for_timeout(100)
     ok("source « Hors Collections » : seulement cette arme", noms(pg) == ["Arc d'essai"], noms(pg))
     pg.get_by_role("button", name="✕ Réinitialiser les filtres").click(); pg.wait_for_timeout(100)
     ok("« ✕ Réinitialiser les filtres » remet la liste par défaut", noms(pg) == ["Fusil d'essai", "Lance-roquettes d'essai"])
     # ---------- 4. recherche et filtres ----------
-    pg.get_by_label("Rechercher une arme", exact=True).fill("ESSAI fusil"); pg.wait_for_timeout(100)
+    col.get_by_label("Rechercher une arme", exact=True).fill("ESSAI fusil"); pg.wait_for_timeout(100)
     ok("recherche SANS accents, majuscules ni ordre des mots : « ESSAI fusil » trouve le Fusil d'essai", noms(pg) == ["Fusil d'essai"], noms(pg))
-    pg.get_by_label("Rechercher une arme", exact=True).fill("lance roquettes"); pg.wait_for_timeout(100)
+    col.get_by_label("Rechercher une arme", exact=True).fill("lance roquettes"); pg.wait_for_timeout(100)
     ok("« lance roquettes » (sans le tiret) trouve le Lance-roquettes", noms(pg) == ["Lance-roquettes d'essai"], noms(pg))
-    pg.get_by_label("Rechercher une arme", exact=True).fill(""); pg.wait_for_timeout(100)
-    options = lambda lib: pg.evaluate("l => [...document.querySelector('select[aria-label=\"'+l+'\"]').options].map(o => o.textContent)", lib)
+    col.get_by_label("Rechercher une arme", exact=True).fill(""); pg.wait_for_timeout(100)
+    options = lambda lib: pg.evaluate("l => [...document.querySelector('[role=tabpanel][aria-label=\"Collection\"]').querySelector('select[aria-label=\"'+l+'\"]').options].map(o => o.textContent)", lib)
     ok("les menus sont remplis d'après les armes réellement présentes : types d'arme, éléments (« Cryo-électrique » et « Cinétique »), emplacements, raretés", "Fusil à impulsion" in options("Type d'arme") and "Lance-roquettes" in options("Type d'arme") and "Cryo-électrique" in options("Élément") and "Cinétique" in options("Élément") and "Énergétique" in options("Emplacement") and options("Rareté")[1:] == ["Exotique", "Légendaire"], [options("Type d'arme"), options("Élément"), options("Rareté")])
-    pg.get_by_label("Type d'arme", exact=True).select_option("Lance-roquettes"); pg.wait_for_timeout(100)
+    col.get_by_label("Type d'arme", exact=True).select_option("Lance-roquettes"); pg.wait_for_timeout(100)
     ok("filtre par type d'arme", noms(pg) == ["Lance-roquettes d'essai"])
-    pg.get_by_label("Type d'arme", exact=True).select_option("tous"); pg.get_by_label("Rareté", exact=True).select_option("Exotique"); pg.wait_for_timeout(100)
+    col.get_by_label("Type d'arme", exact=True).select_option("tous"); col.get_by_label("Rareté", exact=True).select_option("Exotique"); pg.wait_for_timeout(100)
     ok("filtre par rareté (Exotique)", noms(pg) == ["Lance-roquettes d'essai"])
-    pg.get_by_label("Rareté", exact=True).select_option("toutes"); pg.get_by_label("Élément", exact=True).select_option("solaire"); pg.wait_for_timeout(100)
+    col.get_by_label("Rareté", exact=True).select_option("toutes"); col.get_by_label("Élément", exact=True).select_option("solaire"); pg.wait_for_timeout(100)
     ok("filtre par élément (Solaire)", noms(pg) == ["Fusil d'essai"])
-    pg.get_by_label("Élément", exact=True).select_option("tous"); pg.get_by_label("Obtention", exact=True).select_option("jamais"); pg.wait_for_timeout(100)
+    col.get_by_label("Élément", exact=True).select_option("tous"); col.get_by_label("Obtention", exact=True).select_option("jamais"); pg.wait_for_timeout(100)
     ok("filtre d'obtention : « Jamais obtenues » ne laisse que l'arme grisée", noms(pg) == ["Lance-roquettes d'essai"], noms(pg))
-    pg.get_by_label("Obtention", exact=True).select_option("obtenues"); pg.wait_for_timeout(100)
+    col.get_by_label("Obtention", exact=True).select_option("obtenues"); pg.wait_for_timeout(100)
     ok("filtre d'obtention : « Obtenues » ne laisse que l'arme en couleurs", noms(pg) == ["Fusil d'essai"], noms(pg))
     pg.get_by_role("button", name="✕ Réinitialiser les filtres").click(); pg.wait_for_timeout(100)
     # ---------- 5. fenêtre des colonnes ----------
@@ -129,32 +132,37 @@ with sync_playwright() as p:
     pg.mouse.click(5, 5); pg.wait_for_timeout(100)
     ok("un clic en dehors de la fenêtre la ferme", pg.get_by_role("dialog").count() == 0)
     # ---------- 6. onglets : l'état est conservé ----------
-    pg.get_by_label("Rechercher une arme", exact=True).fill("fusil"); pg.wait_for_timeout(100)
+    col.get_by_label("Rechercher une arme", exact=True).fill("fusil"); pg.wait_for_timeout(100)
     pg.get_by_role("tab", name="Inventaire").click(); pg.wait_for_selector("[data-arme-possedee]", timeout=8000); pg.wait_for_timeout(150)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
     ok("⚠️ v0.4.6 + ⚠️ CHANGÉ (12/12/2026, A4) : l'onglet « Inventaire » affiche sa vue, L'INVENTAIRE SE CHARGE TOUT SEUL (plus de clic), la mention « Rien n'est modifié dans le jeu » reste, et la Collection est cachée", pg.locator("[data-arme-possedee]").count() > 0 and "Rien n'est modifié dans le jeu" in pg.get_by_role("tabpanel", name="Inventaire").inner_text() and not pg.get_by_role("tabpanel", name="Collection").is_visible())
     pg.get_by_role("tab", name="Collection").click(); pg.wait_for_timeout(100)
-    ok("de retour sur « Collection », la recherche est CONSERVÉE (aucune perte d'état en changeant de vue)", pg.get_by_label("Rechercher une arme", exact=True).input_value() == "fusil" and noms(pg) == ["Fusil d'essai"], [pg.get_by_label("Rechercher une arme", exact=True).input_value(), noms(pg)])
+    ok("de retour sur « Collection », la recherche est CONSERVÉE (aucune perte d'état en changeant de vue)", col.get_by_label("Rechercher une arme", exact=True).input_value() == "fusil" and noms(pg) == ["Fusil d'essai"], [col.get_by_label("Rechercher une arme", exact=True).input_value(), noms(pg)])
     pg.close()
     # ---------- 7. collections illisibles ----------
     pg = ouvrir("?collections=erreur")
+    col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
     etats = pg.evaluate("[...document.querySelectorAll('[data-arme]')].map(e => e.dataset.obtention)")
-    ok("collections REFUSÉES par Bungie : le bandeau le dit avec la raison, AUCUNE arme n'est grisée (pas de faux « jamais obtenue »), le filtre d'obtention est désactivé", pg.locator("[data-collections]").get_attribute("data-collections") == "non-lues" and "SystemDisabled" in pg.locator("[data-collections]").inner_text() and set(etats) == {"inconnu"} and pg.get_by_label("Obtention", exact=True).is_disabled(), [etats, pg.locator("[data-collections]").inner_text()])
+    ok("collections REFUSÉES par Bungie : le bandeau le dit avec la raison, AUCUNE arme n'est grisée (pas de faux « jamais obtenue »), le filtre d'obtention est désactivé", pg.locator("[data-collections]").get_attribute("data-collections") == "non-lues" and "SystemDisabled" in pg.locator("[data-collections]").inner_text() and set(etats) == {"inconnu"} and col.get_by_label("Obtention", exact=True).is_disabled(), [etats, pg.locator("[data-collections]").inner_text()])
     pg.close()
     pg = ouvrir("?sansCompte")
-    ok("non connecté à Bungie : la liste s'affiche quand même, sans grisé, avec l'explication", pg.locator("[data-arme]").count() == 2 and "pas connecté" in pg.locator("[data-collections]").inner_text() and pg.get_by_label("Obtention", exact=True).is_disabled(), pg.locator("[data-collections]").inner_text())
+    col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
+    ok("non connecté à Bungie : la liste s'affiche quand même, sans grisé, avec l'explication", pg.locator("[data-arme]").count() == 2 and "pas connecté" in pg.locator("[data-collections]").inner_text() and col.get_by_label("Obtention", exact=True).is_disabled(), pg.locator("[data-collections]").inner_text())
     pg.close()
     pg = ouvrir("?sansManifest")
+    col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
     ok("Manifest non chargé : message clair qui dit où le charger, aucune liste", "Manifest pas encore chargé" in pg.inner_text("body") and pg.locator("[data-arme]").count() == 0)
     pg.close()
     # ---------- 7 bis. mods avant des colonnes de perks ----------
     pg = ouvrir("?modPrecoce")
-    pg.get_by_label("Rechercher une arme", exact=True).fill("pompe"); pg.wait_for_timeout(100); pg.locator('[data-arme="5008"]').click(); pg.wait_for_timeout(200)
+    col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
+    col.get_by_label("Rechercher une arme", exact=True).fill("pompe"); pg.wait_for_timeout(100); pg.locator('[data-arme="5008"]').click(); pg.wait_for_timeout(200)
     etiq = pg.evaluate("[...document.querySelectorAll('[data-colonne] strong')].map(e => e.textContent)")
     ok("ARME À MOD PRÉCOCE dans la Forge : les mods (prise 1) sont relégués EN BAS sous « Mods utilisables », les autres colonnes gardent l'ordre des prises (Colonne 1, 3, 4)", etiq == ["Colonne 1", "Colonne 3", "Colonne 4", "Mods utilisables"], etiq)
     pg.close()
     # ---------- 7 ter. perks AMÉLIORÉS (v0.4.4) : structure réelle relevée dans les diagnostics de l'utilisateur ----------
     pg = ouvrir("?paliers=1")
-    pg.get_by_label("Rechercher une arme", exact=True).fill("paliers"); pg.wait_for_timeout(100); pg.locator('[data-arme="5010"]').click(); pg.wait_for_timeout(200)
+    col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
+    col.get_by_label("Rechercher une arme", exact=True).fill("paliers"); pg.wait_for_timeout(100); pg.locator('[data-arme="5010"]').click(); pg.wait_for_timeout(200)
     # ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1, critère 6) : plus de `title` lu sur les puces — le contenu se lit dans l'infobulle de perk (voir les contrôles au survol plus bas).
     COLS = "[...document.querySelectorAll('[data-colonne]')].map(e => ({ titre: e.querySelector('strong').innerText, masq: e.dataset.masquee, puces: [...e.querySelectorAll('[data-perk]')].map(s => ({ nom: [...s.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), am: s.dataset.ameliore, inc: s.dataset.incertain, fleche: !!s.querySelector('[data-amelioration]') })) }))"
     cols = lambda: pg.evaluate(COLS)
@@ -187,19 +195,21 @@ with sync_playwright() as p:
     pg.get_by_label("Afficher les perks inutiles", exact=True).check(); pg.wait_for_timeout(150)
     inut = next(c for c in cols() if c["titre"].startswith("Colonne 6"))
     ok("« Afficher les perks inutiles » réaffiche la colonne cosmétique, marquée « inutile », avec ses 2 homonymes NON fusionnés (jamais d'appariement dans une colonne masquée)", inut["masq"] != "" and "inutile" in inut["titre"] and [x["nom"] for x in inut["puces"]] == ["Souvenir du champion", "Souvenir du champion"] and not any(x["fleche"] for x in inut["puces"]), inut)
-    pg.get_by_role("button", name="Fermer").click(); pg.get_by_label("Rechercher une arme", exact=True).fill("essai"); pg.wait_for_timeout(100); pg.locator('[data-arme="5001"]').click(); pg.wait_for_timeout(200)
+    pg.get_by_role("button", name="Fermer").click(); col.get_by_label("Rechercher une arme", exact=True).fill("essai"); pg.wait_for_timeout(100); pg.locator('[data-arme="5001"]').click(); pg.wait_for_timeout(200)
     ok("une arme SANS perk amélioré (Fusil d'essai) : ni légende, ni ▲, ses colonnes sont inchangées", pg.locator("[data-legende-amelioration]").count() == 0 and pg.locator("[data-amelioration]").count() == 0 and [len(c["puces"]) for c in cols()][:3] == [1, 2, 2], [len(c["puces"]) for c in cols()])
     pg.close()
     # ---------- 8. pagination ----------
     pg = ouvrir("?beaucoup")
+    col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
     ok("beaucoup d'armes : la liste est PAGINÉE (60 cartes affichées sur 132) pour garder l'écran fluide", pg.locator("[data-arme]").count() == 60 and compteur(pg).startswith("132 armes"), [pg.locator("[data-arme]").count(), compteur(pg)])
     pg.get_by_role("button", name=re.compile("Afficher plus")).click(); pg.wait_for_timeout(100)
     ok("« Afficher plus » ajoute 60 cartes (120), puis les 12 dernières, et le bouton disparaît", pg.locator("[data-arme]").count() == 120 and (pg.get_by_role("button", name=re.compile("Afficher plus")).click() or True) and pg.locator("[data-arme]").count() == 132 and pg.get_by_role("button", name=re.compile("Afficher plus")).count() == 0)
-    pg.get_by_label("Rechercher une arme", exact=True).fill("numéro 007"); pg.wait_for_timeout(100)
+    col.get_by_label("Rechercher une arme", exact=True).fill("numéro 007"); pg.wait_for_timeout(100)
     ok("changer un filtre ramène à la première page et filtre toute la liste (pas seulement les cartes affichées)", noms(pg) == ["Arme numéro 007"], noms(pg))
     pg.close()
     # ---------- C2-3 : Barre Où × Quoi, mémoire de session et Optimisation conservée ----------
     pg = ouvrir("?memoireForge", 1150, 800)
+    col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
     tops = pg.evaluate("[...document.querySelectorAll('[role=tab]')].map(t => t.getBoundingClientRect().top)")
     ok("C2-3 T5.1 : à 1 150 px, les SIX boutons et les deux groupes tiennent sur UNE ligne (même top ± 2 px)", len(tops) == 6 and max(tops) - min(tops) <= 2 and pg.locator("[data-groupe-forge]").count() == 2, tops)
     capture_barre(pg, "collection-armes-1150")
@@ -244,9 +254,11 @@ with sync_playwright() as p:
     pg.close()
 
     pg = ouvrir("?memoireForge&sansCompte", 1150, 800)
+    col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
     ok("C2-3 T5.6 : sans compte, la première ouverture est Collection › Armes", selection(pg, "Collection") == "true" and selection(pg, "Armes") == "true")
     pg.close()
     pg = ouvrir("?memoireForge", 1150, 800)
+    col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
     ok("C2-3 T5.6 bis : avec un compte mais sans inventaire partagé chargé, la première ouverture reste Collection › Armes", selection(pg, "Collection") == "true" and selection(pg, "Armes") == "true")
     pg.close()
     pg = ouvrir("?memoireForge&inventaire=1", 1150, 800); pg.wait_for_timeout(350)
@@ -254,6 +266,7 @@ with sync_playwright() as p:
     pg.close()
 
     pg = ouvrir("?memoireForge&inventaire=1&inventaireDiffere=1", 1150, 800)
+    col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
     ok("C2-3 relecture 1 : inventaire en cours au montage → Collection › Armes et mémoire remontée immédiatement", selection(pg, "Collection") == "true" and selection(pg, "Armes") == "true" and pg.locator("[data-inventaire-etat]").get_attribute("data-inventaire-etat") == "en-cours" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "collection/armes", pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge"))
     pg.wait_for_function("document.querySelector('[data-inventaire-etat]')?.getAttribute('data-inventaire-etat') === 'pret'", timeout=3000); pg.wait_for_timeout(150)
     ok("C2-3 relecture 1 : l'arrivée de l'inventaire ne change ni l'écran ni la mémoire Collection › Armes", selection(pg, "Collection") == "true" and selection(pg, "Armes") == "true" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "collection/armes", {"ou": selection(pg, "Collection"), "quoi": selection(pg, "Armes"), "memoire": pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge")})
