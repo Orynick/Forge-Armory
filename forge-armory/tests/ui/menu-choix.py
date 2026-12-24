@@ -155,10 +155,13 @@ with sync_playwright() as p:
     pg.locator("[data-texte-vide]").click()
     champ("recherche").locator("input").focus(); pg.keyboard.type("perk: Frénésie ")
     ok("frappe au clavier : perk avec espace après deux-points forme la bonne étiquette", saisie("recherche") == "" and etiquettes("recherche") == ["perk : Frénésie"] and etat()["texte"] == "perk: Frénésie ", (saisie("recherche"), etiquettes("recherche"), etat()["texte"]))
+    pg.locator("[data-texte-vide]").click()
+    champ("recherche").locator("input").focus(); pg.keyboard.type("fusil perk:Frénésie pompe")
+    ok("frappe au clavier : un mot libre avant une étiquette garde les espaces suivantes", saisie("recherche") == "fusil pompe" and etiquettes("recherche") == ["perk : Frénésie"], (saisie("recherche"), etiquettes("recherche"), etat()["texte"]))
 
-    ok("clés rubrique seules : perk:x reste libre et seule +Saladin est étiquetée", etiquettes("recherche-rubrique") == ["+Saladin"] and saisie("recherche-rubrique") == "perk:x", (etiquettes("recherche-rubrique"), saisie("recherche-rubrique")))
+    ok("clés rubrique seules : perk:x reste libre et seule +Saladin est étiquetée", etiquettes("recherche-rubrique") == ["+Saladin"] and saisie("recherche-rubrique") == "perk:x ", (etiquettes("recherche-rubrique"), saisie("recherche-rubrique")))
     champ("recherche-rubrique").locator('[data-etiquette="e0"] button').click()
-    ok("relecture PR #143 : le × retire +Saladin et garde perk:x", etiquettes("recherche-rubrique") == [] and saisie("recherche-rubrique") == "perk:x" and etat()["texteRubrique"] == "perk:x", etat()["texteRubrique"])
+    ok("relecture PR #143 : le × retire +Saladin et garde perk:x avec son espace finale", etiquettes("recherche-rubrique") == [] and saisie("recherche-rubrique") == "perk:x " and etat()["texteRubrique"] == "perk:x ", etat()["texteRubrique"])
 
     pg.locator("[data-texte-vide]").click()
     champ("recherche").locator("input").fill("perk:fr")

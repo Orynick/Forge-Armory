@@ -277,7 +277,7 @@ for (const [haystack, texte] of couples) {
 }
 {
   const sansCles = decouperPourAffichage("perk:x +Saladin ", ["rubrique"]);
-  ok("decouperPourAffichage : clé non permise dans la saisie et id concordant avec etiquettesDe", idem(sansCles.etiquettes.map((e) => ({ id: e.id, libelle: e.libelle })), [{ id: "e0", libelle: "+Saladin" }]) && sansCles.saisie === "perk:x", sansCles);
+  ok("decouperPourAffichage : clé non permise dans la saisie et id concordant avec etiquettesDe", idem(sansCles.etiquettes.map((e) => ({ id: e.id, libelle: e.libelle })), [{ id: "e0", libelle: "+Saladin" }]) && sansCles.saisie === "perk:x ", sansCles);
   ok("recomposer : une espace entre les morceaux, aucune aux extrémités", recomposer(["perk:x", "+Saladin"], "fusil") === "perk:x +Saladin fusil" && recomposer(["", "+Saladin"], "") === "+Saladin" && recomposer([], "") === "" && recomposer([" perk:x ", "", "+Saladin "], " fusil ") === "perk:x +Saladin fusil");
 }
 {
@@ -345,10 +345,13 @@ function simulerFrappe(phrase: string): { texte: string; erreur: string } {
     segment += phrase[index];
     texte = composerChamp(avant.etiquettes.map((etiquette) => etiquette.morceau), valeur, valeur.endsWith(" "));
     const apres = decouperPourAffichage(texte, CLES);
-    const nouvelleEtiquette = apres.etiquettes.length > avant.etiquettes.length;
-    if (nouvelleEtiquette) {
-      segment = "";
-      if (apres.saisie !== "") return { texte, erreur: `étape ${index + 1} : une étiquette est créée mais la saisie vaut ${JSON.stringify(apres.saisie)}` };
+    const nouveau = apres.etiquettes.find((etiquette) => !avant.etiquettes.some((ancienne) => ancienne.id === etiquette.id && ancienne.morceau === etiquette.morceau));
+    if (nouveau) {
+      const position = valeur.indexOf(nouveau.morceau);
+      if (position < 0) return { texte, erreur: `étape ${index + 1} : morceau ${JSON.stringify(nouveau.morceau)} absent de ${JSON.stringify(valeur)}` };
+      segment = (valeur.slice(0, position) + valeur.slice(position + nouveau.morceau.length)).replace(/ {2,}/g, " ").trim();
+      if (valeur.endsWith(" ") && segment && !segment.endsWith(" ")) segment += " ";
+      if (apres.saisie !== segment) return { texte, erreur: `étape ${index + 1} : après l'étiquette ${JSON.stringify(nouveau.libelle)}, saisie ${JSON.stringify(apres.saisie)} au lieu de ${JSON.stringify(segment)}` };
     } else {
       if (apres.saisie !== valeur) return { texte, erreur: `étape ${index + 1} : valeur ${JSON.stringify(valeur)} remplacée par ${JSON.stringify(apres.saisie)}` };
       if (!segment.startsWith(apres.saisie)) return { texte, erreur: `étape ${index + 1} : ${JSON.stringify(apres.saisie)} n'est pas un préfixe de ${JSON.stringify(segment)}` };
@@ -366,11 +369,16 @@ for (const phrase of [
   "perk: Frénésie ",
   "effet:orbe fusil pompe",
   "« Phrase exacte » mot",
+  "fusil perk:Frénésie pompe ",
+  'a "b c" d "e f',
+  '+Saladin fusil -"Légendes D2" pompe',
+  'fusil "Bannière de Fer" pompe',
+  '"" x',
 ]) {
   const simulation = simulerFrappe(phrase);
   const obtenu = analyserRequete(simulation.texte, CLES);
   const attendu = analyserRequete(phrase, CLES);
-  ok(`frappe caractère par caractère : ${JSON.stringify(phrase)}`, simulation.erreur === "" && idem(obtenu, attendu) && idem(etiquettesDe(obtenu), etiquettesDe(attendu)), { simulation, obtenu, attendu, etiquettes: etiquettesDe(obtenu) });
+  ok(`frappe caractère par caractère : ${JSON.stringify(phrase)}`, simulation.erreur === "" && idem(obtenu, attendu) && idem(obtenu.termes, attendu.termes) && idem(etiquettesDe(obtenu), etiquettesDe(attendu)), { simulation, obtenu, attendu, etiquettes: etiquettesDe(obtenu) });
 }
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);

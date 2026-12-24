@@ -19,6 +19,8 @@
 
 **Correction de relecture (Claude)** : le rognage de `decouperPourAffichage` supprimait les espaces pendant la frappe ; la saisie conserve maintenant le morceau en cours à l'identique, y compris les guillemets non fermés, et `composerChamp` est exporté du module pur pour tester exactement le composant. La valeur neutre d'un `MenuChoix` multiple est exclusive et revient après le retrait de la dernière valeur active ; un `focusout` natif ferme les listes, suggestions et panneaux quand `relatedTarget` sort du conteneur. Après correction : **94/94 suites, 2104/2104 contrôles**, **6/6 séries UI, 257/257**, `menu-choix` **70/70**, build OK et instantanés inchangés ; la capture `champ-frappe-1150.png` montre `"Bannière de` dans le champ sans étiquette.
 
+**Seconde correction de relecture (Claude)** : lorsqu'un mot libre précédait une étiquette, la formation de celle-ci supprimait l'espace finale du champ et collait le mot suivant ; une saisie non vide conserve désormais une espace finale quand le texte source en finit par une. Les guillemets vides sont conservés tels que tapés (`"" x`) plutôt que rognés. Cinq simulations caractère par caractère et un contrôle UI clavier couvrent ces cas : après correction, `recherche-requete` passe à **174/174**, la logique à **94/94 suites, 2109/2109 contrôles**, `menu-choix` à **71/71** et l'interface ciblée à **6/6 séries, 258/258 contrôles** ; typage **0 erreur**, build **OK** et instantanés inchangés.
+
 **Correction de faits de la spec C2** (relevée par Claude en préparant C2-2) : `SelecteurArtefact.tsx` n'a aucun menu du navigateur ; la spec §2.2 en comptait six, il y en a cinq.
 
 ---

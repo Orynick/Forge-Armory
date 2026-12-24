@@ -311,18 +311,40 @@ function guillemetNonFerme(texte: string): number | undefined {
   return ouvrant;
 }
 
+// FR : ⚠️ AJOUT (24/12/2026, C2-2, relecture Claude PR #144) - représente les paires de guillemets vides comme des morceaux libres pour ne pas les perdre dans le champ. / EN: ⚠️ ADDED - represents empty quote pairs as free pieces so they are not lost from the field.
+function unitesGuillemetsVides(texte: string): UniteAnalyse[] {
+  const unites: UniteAnalyse[] = [];
+  let ouvrant = -1;
+  let fermant = "";
+  for (let index = 0; index < texte.length; index += 1) {
+    const car = texte[index];
+    if (fermant) {
+      if (car === fermant) {
+        if (texte.slice(ouvrant + 1, index).trim() === "") unites.push({ debut: ouvrant, fin: index + 1, ignorer: false });
+        ouvrant = -1;
+        fermant = "";
+      }
+    } else if (car === GUILLEMET_DOUBLE || car === "«") {
+      ouvrant = index;
+      fermant = car === GUILLEMET_DOUBLE ? GUILLEMET_DOUBLE : "»";
+    }
+  }
+  return unites;
+}
+
 // FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture Claude PR #144) - découpe les étiquettes terminées sans rogner le morceau en cours : espaces, guillemets et préfixes restent exacts jusqu'à la fin du texte. / EN: ⚠️ CHANGED - splits completed tags without trimming the current piece: spaces, quotes and prefixes stay exact through the end of the text.
 export function decouperPourAffichage(texte: string, clesPermises: readonly CleCritere[]): {
   etiquettes: Array<{ id: string; libelle: string; genre: "critere" | "obligatoire" | "exclu" | "exacte"; morceau: string }>;
   saisie: string;
 } {
   const analyse = analyserInterne(texte, clesPermises);
-  const derniereUnite = analyse.unites[analyse.unites.length - 1];
+  const unites = [...analyse.unites, ...unitesGuillemetsVides(texte)].sort((a, b) => a.debut - b.debut || a.fin - b.fin);
+  const derniereUnite = unites[unites.length - 1];
   const ouvrant = guillemetNonFerme(texte);
   let debutEnCours: number | undefined;
-  const indexEnCours = analyse.unites.findIndex((unite) => unite.etiquette && (unite.fin >= texte.length || texte[unite.fin] !== " "));
+  const indexEnCours = unites.findIndex((unite) => unite.etiquette && (unite.fin >= texte.length || texte[unite.fin] !== " "));
   if (indexEnCours >= 0) {
-    debutEnCours = analyse.unites[indexEnCours].debut;
+    debutEnCours = unites[indexEnCours].debut;
   } else if (ouvrant !== undefined) {
     debutEnCours = derniereUnite?.fin === texte.length ? derniereUnite.debut : ouvrant;
     if (derniereUnite?.fin !== texte.length && ouvrant > 0) {
@@ -348,12 +370,12 @@ export function decouperPourAffichage(texte: string, clesPermises: readonly CleC
   }
   if (debutEnCours !== undefined) {
     let debut = debutEnCours;
-    const precedent = analyse.unites.filter((unite) => unite.fin <= debut).pop();
+    const precedent = unites.filter((unite) => unite.fin <= debut).pop();
     const minimum = precedent ? precedent.fin + 1 : 0;
     while (debut > minimum && texte[debut - 1] === " ") debut -= 1;
     debutEnCours = debut;
   }
-  const terminees = analyse.unites.filter((unite) => debutEnCours === undefined || unite.fin <= debutEnCours);
+  const terminees = unites.filter((unite) => debutEnCours === undefined || unite.fin <= debutEnCours);
   const etiquettes = terminees.flatMap((unite) => unite.etiquette ? [{
     id: unite.etiquette.id,
     libelle: unite.etiquette.libelle,
@@ -369,6 +391,8 @@ export function decouperPourAffichage(texte: string, clesPermises: readonly CleC
     const courant = texte.slice(debutEnCours);
     saisie = saisie ? `${saisie} ${courant}` : courant;
   }
+  // FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture Claude PR #144) - une saisie non vide garde une espace finale quand le texte source en finit par une, même après la formation d'une étiquette. / EN: ⚠️ CHANGED - nonempty input keeps one trailing space when the source ends with one, even after a tag forms.
+  if (texte.endsWith(" ") && saisie && !saisie.endsWith(" ")) saisie += " ";
   return { etiquettes, saisie };
 }
 

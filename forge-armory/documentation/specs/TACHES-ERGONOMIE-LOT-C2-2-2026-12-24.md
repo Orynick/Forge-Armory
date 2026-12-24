@@ -20,6 +20,7 @@
 | T6 | Exécuter typage, batterie logique, build, séries UI, CI et contrôles à 1 150/380 px ; vérifier instantanés et périmètre | journaux de vérification | T2 à T5 | §5.4–5, §6 | [x] |
 | T7 | Consigner les chiffres et la correction sur `SelecteurArtefact.tsx`, publier les captures avant/après dans `captures/pr-NNN/`, cocher les tâches et ouvrir la PR draft | `DEVLOG.md`, présent fichier, branche `captures`, PR | T6 | §6, Article XI | [x] |
 | Correction de relecture (Claude) | Préserver la frappe caractère par caractère, rendre la valeur neutre multiple exclusive et fermer les listes sur `focusout` | `requete.ts`, `ChampRecherche.tsx`, `MenuChoix.tsx`, `PlusDeFiltres.tsx`, tests logiques et UI | T1 à T7 | §2.1–2.2, §5.4–5 | [x] |
+| Correction de relecture (Claude, frappe autour des étiquettes) | Conserver l'espace finale après la formation d'une étiquette précédée d'un mot libre et préserver les guillemets vides `"" x`, avec cinq simulations logiques et un contrôle UI ajoutés | `requete.ts`, `recherche-requete.test.ts`, `menu-choix.py` | Correction de relecture précédente | §2.1–2.2, §5.4–5 | [x] |
 
 ## Règles de livraison
 
