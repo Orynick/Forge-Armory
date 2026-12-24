@@ -12,7 +12,7 @@
 
 | N° | Tâche | Fichiers | Dépend de | Critère(s) servi(s) | Fait |
 |---|---|---|---|---|---|
-| T1 | Créer le suivi et adapter les tests de la barre, puis ajouter les contrôles Où × Quoi, mémoire, ouverture, optimiseur et stockage ; constater le rouge | présent fichier, `tests/ui/forge.py`, `tests/ui/entree-forge.tsx`, `tests/logique/cablage-forge.test.ts` | — | §2.3, §5.7–10 | [ ] |
+| T1 | Créer le suivi et adapter les tests de la barre, puis ajouter les contrôles Où × Quoi, mémoire, ouverture, optimiseur et stockage ; constater le rouge | présent fichier, `tests/ui/forge.py`, `tests/ui/entree-forge.tsx`, `tests/logique/cablage-forge.test.ts` | — | §2.3, §5.7–10 | [x] |
 | T2 | Ajouter `desactive` et `raison` à `BoutonSousMenu`, avec `aria-disabled`, raison, clic/Entrée neutres et style sans lueur | `src/components/SelecteurVues.tsx`, `src/index.css` | T1 | §2.3, §5.8 | [ ] |
 | T3 | Remplacer la barre par les groupes Où et Quoi, conserver Optimisation à droite et appliquer la règle Souhaits × Armures sans changer les panneaux | `src/components/PageForge.tsx` | T1, T2 | §2.3, §5.7–8 | [ ] |
 | T4 | Porter `memoireForge` dans `DashboardPage`, appliquer la première ouverture et propager cible, simulations et changements sans stockage | `src/pages/DashboardPage.tsx`, `src/components/PageForge.tsx`, `tests/logique/cablage-forge.test.ts` | T3 | §2.3, §5.9–10 | [ ] |
