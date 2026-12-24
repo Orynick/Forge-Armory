@@ -411,6 +411,37 @@ export function composerChamp(morceaux: readonly string[], saisie: string, conse
   return resultat;
 }
 
+function cleAffichage(cle: CleCritere): string {
+  return cle === "element" ? "élément" : cle;
+}
+
+// FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-4a) - les valeurs (non exclues) des critères d'une clé, dans l'ordre de saisie ; sert au lien entre les menus et les étiquettes. / EN: ⚠️ ADDED (2026-12-24, ergonomics lot C2, C2-4a) - the (non-excluded) values of one key's criteria, in input order; used for the menu ⇄ tag link.
+export function valeursCritere(texte: string, cle: CleCritere, clesPermises: readonly CleCritere[]): string[] {
+  return analyserInterne(texte, clesPermises).requete.criteres
+    .filter((c) => c.cle === cle && !c.exclu)
+    .map((c) => c.valeur);
+}
+
+// FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-4a) - remplace tous les critères NON EXCLUS d'une clé par ces valeurs (entre guillemets si elles contiennent une espace), à la place du premier remplacé ; le reste du texte est gardé. / EN: ⚠️ ADDED (2026-12-24, ergonomics lot C2, C2-4a) - replaces all NON-EXCLUDED criteria of one key with these values (quoted when they contain a space), at the first replaced one's place; the rest of the text is kept.
+export function remplacerCriteres(texte: string, cle: CleCritere, valeurs: readonly string[], clesPermises: readonly CleCritere[]): string {
+  const analyse = analyserInterne(texte, clesPermises);
+  const estRemplace = (unite: UniteAnalyse) => !!unite.critere && unite.critere.cle === cle && !unite.critere.exclu;
+  const premierRemplace = analyse.unites.findIndex(estRemplace);
+  const morceau = (unite: UniteAnalyse) => texte.slice(unite.debut, unite.fin);
+  const nouveaux = valeurs.map((v) => `${cleAffichage(cle)}:${/\s/.test(v) ? `"${v}"` : v}`);
+  let morceaux: string[];
+  if (premierRemplace >= 0) {
+    morceaux = [
+      ...analyse.unites.slice(0, premierRemplace).map(morceau),
+      ...nouveaux,
+      ...analyse.unites.slice(premierRemplace + 1).filter((unite) => !estRemplace(unite)).map(morceau),
+    ];
+  } else {
+    morceaux = [...analyse.unites.map(morceau), ...nouveaux];
+  }
+  return morceaux.filter((m) => m.trim().length > 0).join(" ").trim();
+}
+
 // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-1, relecture de la PR #143) - retire l'étiquette demandée en analysant avec les mêmes clés permises que l'appelant, puis rend les autres morceaux dans leur ordre, séparés par une seule espace ; un id inconnu ne change rien.
 // EN: ⚠️ CHANGED (24/12/2026, ergonomics lot C2, C2-1, PR #143 review) - removes the requested tag using the caller's same allowed keys, then returns the other pieces in order, separated by one space; an unknown id changes nothing.
 export function retirerEtiquette(texte: string, id: string, clesPermises: readonly CleCritere[]): string {

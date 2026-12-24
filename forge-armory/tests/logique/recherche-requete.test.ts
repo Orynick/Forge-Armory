@@ -392,12 +392,12 @@ for (const phrase of [
   ok("valeursCritere : valeur entre guillemets rendue telle quelle", idem(valeursCritere('type:"Fusil à pompe" fusil', "type", CLES), ["Fusil à pompe"]), valeursCritere('type:"Fusil à pompe" fusil', "type", CLES));
 
   // remplacerCriteres : remplace les critères non exclus d'une clé, garde le reste du texte
-  ok("remplacerCriteres : une valeur posée à la place", idem(remplacerCriteres("élément:Solaire fusil", "element", ["Arc"], CLES), "fusil élément:Arc"), remplacerCriteres("élément:Solaire fusil", "element", ["Arc"], CLES));
+  ok("remplacerCriteres : une valeur posée à la place du premier critère de la clé", idem(remplacerCriteres("élément:Solaire fusil", "element", ["Arc"], CLES), "élément:Arc fusil"), remplacerCriteres("élément:Solaire fusil", "element", ["Arc"], CLES));
   ok("remplacerCriteres : plusieurs valeurs, la clé écrite « élément »", idem(remplacerCriteres("fusil élément:Solaire", "element", ["Solaire", "Arc"], CLES), "fusil élément:Solaire élément:Arc"), remplacerCriteres("fusil élément:Solaire", "element", ["Solaire", "Arc"], CLES));
   ok("remplacerCriteres : valeur avec espace entre guillemets", idem(remplacerCriteres("fusil", "type", ["Fusil à pompe"], CLES), 'fusil type:"Fusil à pompe"'), remplacerCriteres("fusil", "type", ["Fusil à pompe"], CLES));
   ok("remplacerCriteres : liste vide → le critère disparaît, le reste est gardé", idem(remplacerCriteres("élément:Solaire fusil perk:Frénésie", "element", [], CLES), "fusil perk:Frénésie"), remplacerCriteres("élément:Solaire fusil perk:Frénésie", "element", [], CLES));
-  ok("remplacerCriteres : les critères EXCLUS de la clé sont conservés", idem(remplacerCriteres("-élément:Stase élément:Solaire fusil", "element", ["Arc"], CLES), "-élément:Stase fusil élément:Arc"), remplacerCriteres("-élément:Stase élément:Solaire fusil", "element", ["Arc"], CLES));
-  ok("remplacerCriteres : les autres clés ne sont pas touchées", idem(remplacerCriteres("perk:Frénésie élément:Solaire type:Fusil", "element", ["Arc"], CLES), "perk:Frénésie type:Fusil élément:Arc"), remplacerCriteres("perk:Frénésie élément:Solaire type:Fusil", "element", ["Arc"], CLES));
+  ok("remplacerCriteres : les critères EXCLUS de la clé sont conservés", idem(remplacerCriteres("-élément:Stase élément:Solaire fusil", "element", ["Arc"], CLES), "-élément:Stase élément:Arc fusil"), remplacerCriteres("-élément:Stase élément:Solaire fusil", "element", ["Arc"], CLES));
+  ok("remplacerCriteres : les autres clés ne sont pas touchées", idem(remplacerCriteres("perk:Frénésie élément:Solaire type:Fusil", "element", ["Arc"], CLES), "perk:Frénésie élément:Arc type:Fusil"), remplacerCriteres("perk:Frénésie élément:Solaire type:Fusil", "element", ["Arc"], CLES));
   // aller-retour : lire puis réécrire la même liste ne change rien (menu ⇄ étiquette, une seule vérité)
   {
     const texte = "fusil élément:Solaire perk:Frénésie";
