@@ -4,7 +4,7 @@
 **Fichier cible :** `documentation/bugs/BUG-PREMIER-CLIC-DOCTRINE-2026-12-20.md`, référencé dans `documentation/bugs/INDEX.md`.
 **Date du signalement :** 2026-12-20 — **Signalé par :** Vibe pendant C1-3b ; correction ordonnée par Ory dans C1-4.
 **Version concernée :** 0.10.0 au moins — site et `.exe`.
-**Statut :** **corrigé** — la recette « vérifié » d'Ory reste à venir.
+**Statut :** **vérifié sur le site** (22/12 et 24/12/2026) ; `.exe` en recette.
 
 > But : ne jamais passer directement du signalement au correctif. On **prouve la cause**, on corrige **juste cette cause**, puis on vérifie que **le symptôme d'origine** a disparu. Les trois parties se remplissent dans l'ordre.
 
@@ -54,7 +54,7 @@ Ce qui a été changé : les deux appels `<BlocGroupe … />` sont remplacés pa
 - [x] Le **symptôme d'origine** (§1.1) ne se produit plus, en refaisant la reproduction du §1.2 sur une page fraîche dont le bloc est contrôlé non actif : **un seul clic sélectionne l'option**.
 - [x] **Rendu initial inchangé mesuré** : bundles réels construits depuis `4fe63da` puis depuis le correctif, captures Playwright plein page à **1280 × 1400** comparées pixel par pixel → **aucune différence**, sans erreur JavaScript.
 - [x] Batterie complète verte : en local `npx tsc -b` **0 erreur**, `npm run test:logique` **89/89 suites, 1801/1801 contrôles**, `npm run build` **OK** et tests UI touchés/non-régression verts ; **CI GitHub verte sur `da8f82a`**, deux contrôles sur push (`50607284281`) et pull_request (`50607316034`) — logique **89/89, 1801/1801**, `infobulle-perk` **106/106**, porte **47/47 séries, 1190/1190**, parcours **5/5, 43/43**.
-- [ ] Si le bug était visible par Ory : ligne ajoutée à l'A-TESTER, puis son retour (« OK » / chiffré) consigné — **à faire lors de la recette d'Ory**, le statut « vérifié » ne sera pas revendiqué avant.
+- [x] Si le bug était visible par Ory : ligne ajoutée à l'A-TESTER 0.11.0 ; un seul clic suffit, constaté par Claude dans le Chrome d'Ory sur la préversion le 22/12/2026, puis recette du site close par Ory le 24/12/2026 (« Pour moi c'est bon »). Le `.exe` reste dans les cases gardées par Ory.
 
 ## 4. Traçabilité
 

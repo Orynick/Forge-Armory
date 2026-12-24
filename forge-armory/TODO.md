@@ -13,7 +13,7 @@ passages retirés ou condensés lors du nettoyage du 06/10/2026 dans
 `documentation/todo/ARCHIVE-TODO-2026-10-06.md`. Conception du scoring :
 section « Le scoring » de `NOTES-CONCEPTION.md`. Tests en cours :
 `A-TESTER-<version>.pdf` (le numéro de version de l'appli est dans le nom ;
-version courante : 0.11.0 ; recette d'Ory en cours sur la préversion).
+version courante : 0.11.1 ; recette du site close le 24/12/2026, cases `.exe` en attente).
 
 ---
 
@@ -96,9 +96,10 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
    `documentation/specs/SPEC-ERGONOMIE-LOT-C-2026-12-19.md`) :
    - **C1 → 0.11.0** — **livré le 22/12/2026** (spec `SPEC-ERGONOMIE-LOT-C1-2026-12-19.md`,
      13 sous-lots C1-1 à C1-13, PR #121 à #134 et #136, toutes convergées ; détail au
-     DEVLOG, entrée « LIVRAISON 0.11.0 »). **Reste** : la recette d'Ory
-     (`A-TESTER-0.11.0.pdf` : 9 cases site, à faire sur le site public ou le `.exe`
-     0.11.0 après le tag, et 9 cases `.exe`).
+     DEVLOG, entrée « LIVRAISON 0.11.0 ») ; correctif **0.11.1** livré le 24/12/2026
+     (BUG-FENETRE-VUE-CACHEE, PR #140). **Recette du site validée le 24/12/2026**
+     (DEVLOG, entrée « RECETTE 0.11.0 et 0.11.1 »). **Reste** : les cases `.exe`
+     (voir plus bas).
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
      menus déroulants à la charte — maquettes à valider avant la spec détaillée.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58
@@ -129,9 +130,9 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
   Android, la barre du score en bas de l'écran disparaît sous la barre d'adresse quand
   on remonte la page (garder le score en bas, « Détails » qui déplie) ; Optimiseur
   d'armures et Legendarium à 380 px de large (rien ne doit déborder ni se couper).
-- 🔵 **Cases `.exe` restantes** : A-TESTER 0.11.0 (2 cases, après le tag `v0.11.0`),
-  0.10.0 (4 cases) et 0.9.0 (3 cases), regroupées dans `A-TESTER-0.11.0.pdf` ; elles
-  peuvent se faire directement sur le `.exe` 0.11.0.
+- 🔵 **Cases `.exe` restantes** (gardées par Ory le 24/12/2026) : 0.11.1 (1 case),
+  0.11.0 (2), 0.10.0 (4) et 0.9.0 (3), regroupées dans `A-TESTER-0.11.1.pdf` ; elles
+  se font toutes sur le `.exe` 0.11.1 (release GitHub `v0.11.1`).
 - 🔵 **Fermer la préversion Netlify** (GUIDE-MISE-EN-LIGNE §3.5, étapes 1 et 3) — sauf si
   Ory la garde pour la recette de C2 (son choix du 19/12 pour le lot C ; le bloc
   `[context.draft-ergonomie]` de `netlify.toml` est retiré à la livraison 0.11.0 et

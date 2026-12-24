@@ -1,5 +1,29 @@
 # DEVLOG — Forge Armory
 
+## 24/12/2026 — RECETTE 0.11.0 et 0.11.1 : site validé, cases `.exe` gardées
+
+**Retour d'Ory** (24/12/2026, sur le site public v0.11.1) : « Pour moi c'est bon. » Il valide ainsi les cases du site encore ouvertes dans `A-TESTER-0.11.1.pdf` : ressenti du perk caché par une bulle (décision du 19/12 confirmée), « i » au doigt sur téléphone, poignée « LOAD-OUTS » (environ 1 050 px puis plein écran), ressenti au démarrage, et les deux cases du correctif 0.11.1. **Cases `.exe` gardées pour plus tard** (demande d'Ory) : 0.11.1 (1), 0.11.0 (2), 0.10.0 (4), 0.9.0 (3), soit 10 cases, à faire sur le `.exe` 0.11.1.
+
+**Cases faites par Claude dans le Chrome d'Ory** (site public, Windows, connecté par la tuile PlayStation sans rien saisir ; état local relevé avant et remis à l'identique après chaque essai) :
+- 23/12, v0.11.0 :
+  - **Police des lignes fixes** (Détails d'une armure) : `Arial`, 12,48 px, hauteur 26 px, comme un bouton de mod. Leur bulle s'ouvre.
+  - **« Autres mods » d'une simulation** avec un emplacement libéré (« Casque chatoyant ») : 8 mods disponibles ouvrent la bulle (jeu + Clarity) ; 28 bloqués gardent leur raison au survol. Simulation remise par « Revenir à l'équipement réel ».
+  - **Artefact, emplacement vide** : 7 emplacements vides, « Emplacement vide — accepte les perks jusqu'au Tier 1 / 2 / 3 ». Artefact retiré ensuite du brouillon.
+  - **Perk caché par une bulle** : on l'atteint en sortant par le côté.
+- 24/12, v0.11.1 :
+  - **Correctif BUG-FENETRE-VUE-CACHEE** : une seule fenêtre visible après « Forge : choisir les perks », « Fermer » reste dans la Forge (`/forge`, 0 fenêtre), « Retour à Build Analyzer » rouvre la fenêtre de départ (1 fenêtre).
+  - **Poignée « LOAD-OUTS »** à 1 150 px (la fenêtre de Chrome ne se redimensionne pas) : 19 px entre le panneau Résultat et la poignée. Le cas 1 050 px reste couvert par `panneau-resultat` (critère 18).
+
+**Deux cases retirées de la liste** (choix de Claude, signalé à Ory) :
+- « Détails d'une armure : chaque mod modifiable de la liste des emplacements ouvre la bulle ». Doublon : sur une armure légendaire, la liste du bas ne contient que des lignes fixes et cosmétiques ; les mods modifiables sont dans « Simuler les mods » (case validée).
+- « Mon Build : simulation qui dépasse l'énergie ». Non reproductible par l'interface, qui refuse tout mod qui dépasse l'énergie ; l'affichage de l'avertissement est couvert par les tests de la PR #126 (C1-4).
+
+**Fiches de bug** : `BUG-FENETRE-VUE-CACHEE` et `BUG-PREMIER-CLIC-DOCTRINE` passent à « vérifié sur le site », `.exe` en recette (`documentation/bugs/INDEX.md`).
+
+**À noter** : le run CI de `main` sur la fusion de la PR #140 (`d73c4db`) a échoué sur une seule série, `bouton-souhaits` (`Page.goto: Timeout 3000ms exceeded` à l'ouverture de la page de test, 51/52 séries, 1309/1309 contrôles). Le même commit est vert sur le tag `v0.11.1` (52/52, 1326/1326) et dans la release : c'est un délai du serveur de CI, pas une régression. À relancer (« Re-run failed jobs »).
+
+---
+
 ## 23/12/2026 — CORRECTIF 0.11.1 : fenêtre restée affichée après un changement de vue (BUG-FENETRE-VUE-CACHEE)
 
 **Contexte** : régression introduite par C1-9, signalée par Ory pendant la recette 0.11.0. Branche `draft-bug-fenetre-vue-cachee` depuis `origin/main` (`1aad14c`), PR draft **#140** vers `main`. Fiche : [`documentation/bugs/BUG-FENETRE-VUE-CACHEE-2026-12-23.md`](documentation/bugs/BUG-FENETRE-VUE-CACHEE-2026-12-23.md).
