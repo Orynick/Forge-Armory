@@ -16,8 +16,8 @@
 | T2 | Ajouter `desactive` et `raison` à `BoutonSousMenu`, avec `aria-disabled`, raison, clic/Entrée neutres et style sans lueur | `src/components/SelecteurVues.tsx`, `src/index.css` | T1 | §2.3, §5.8 | [x] |
 | T3 | Remplacer la barre par les groupes Où et Quoi, conserver Optimisation à droite et appliquer la règle Souhaits × Armures sans changer les panneaux | `src/components/PageForge.tsx` | T1, T2 | §2.3, §5.7–8 | [x] |
 | T4 | Porter `memoireForge` dans `DashboardPage`, appliquer la première ouverture et propager cible, simulations et changements sans stockage | `src/pages/DashboardPage.tsx`, `src/components/PageForge.tsx`, `tests/logique/cablage-forge.test.ts` | T3 | §2.3, §5.9–10 | [x] |
-| T5 | Exécuter les suites ciblées et voisines, typage, batterie logique, build, CI, instantanés et diff ; publier les captures avant/après à 1 150 et 380 px | journaux de vérification, branche `captures` | T2 à T4 | §6 | [ ] |
-| T6 | Consigner l'écart Optimisation, Q4/Q6 et les chiffres dans le DEVLOG, cocher les tâches et ouvrir la PR draft avec rouge/vert et captures | `DEVLOG.md`, présent fichier, PR | T5 | §4 Article XI, §6 | [ ] |
+| T5 | Exécuter les suites ciblées et voisines, typage, batterie logique, build, CI, instantanés et diff ; publier les captures avant/après à 1 150 et 380 px | journaux de vérification, branche `captures` | T2 à T4 | §6 | [x] |
+| T6 | Consigner l'écart Optimisation, Q4/Q6 et les chiffres dans le DEVLOG, cocher les tâches et ouvrir la PR draft avec rouge/vert et captures | `DEVLOG.md`, présent fichier, PR | T5 | §4 Article XI, §6 | [x] |
 
 ## Règles de livraison
 
