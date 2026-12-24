@@ -124,14 +124,14 @@ export default function ExplorateurForge(props: PropsExplorateurForge): ReactEle
     />
   );
 
-  const menuSimpleReglage = (id: string, libelle: string, libelleNeutre: string, options: OptionChoix[], valeur: string, applique: (v: string) => void) => (
+  const menuSimpleReglage = (id: string, libelle: string, libelleNeutre: string, options: OptionChoix[], valeur: string, applique: (v: string) => void, valeurNeutre = "tous") => (
     <MenuChoix
       id={id}
       libelle={libelle}
-      valeurNeutre="tous"
-      options={[{ valeur: "tous", libelle: libelleNeutre }, ...options]}
+      valeurNeutre={valeurNeutre}
+      options={[{ valeur: valeurNeutre, libelle: libelleNeutre }, ...options]}
       valeurs={[valeur]}
-      onChanger={(vs) => applique(vs[0] ?? "tous")}
+      onChanger={(vs) => applique(vs[0] ?? valeurNeutre)}
     />
   );
 
@@ -156,7 +156,7 @@ export default function ExplorateurForge(props: PropsExplorateurForge): ReactEle
         {menuMultipleLie("armes-type", "Type d'arme", "Tous types d'arme", optionsType, "type", valeursType)}
         {menuSimpleReglage("armes-emplacement", "Emplacement", "Tous emplacements", Object.entries(LIBELLES_SLOT).map(([valeur, libelle]) => ({ valeur, libelle })), reglages.slot, (v) => props.onReglages({ ...reglages, slot: v }))}
         {menuMultipleLie("armes-element", "Élément", "Tous les éléments", OPTIONS_ELEMENT, "element", valeursElement)}
-        {menuSimpleReglage("armes-rarete", "Rareté", "Toutes raretés", props.raretes.map((r) => ({ valeur: r, libelle: r })), reglages.rarete, (v) => props.onReglages({ ...reglages, rarete: v === "tous" ? "toutes" : v }))}
+        {menuSimpleReglage("armes-rarete", "Rareté", "Toutes raretés", props.raretes.map((r) => ({ valeur: r, libelle: r })), reglages.rarete, (v) => props.onReglages({ ...reglages, rarete: v }), "toutes")}
         <MenuChoix
           id="armes-source"
           libelle="Source"
