@@ -1,7 +1,7 @@
 import "../../src/styles/charte.css";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : charte chargée (équerres + var(--fa-texte-2) dans les tests et captures). / EN: charter loaded.
 // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - page de test du VRAI composant `PageForge` (vue Collection des armes) avec un faux Manifest d'armes (`tests/logique/fixtures/fauxManifest.ts`) et une fausse API Bungie pour les collections. Variantes par l'adresse : `?modPrecoce` (une arme dont les mods précèdent des colonnes de perks), `?collections=erreur` (Bungie refuse), `?sansCompte` (non connecté), `?sansManifest` (Manifest non chargé), `?beaucoup` (130 armes en plus, pour la pagination).
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSimulations } from "../../src/lib/forge/storeSimulations";
 import { appliquerSimulations, nbArmesSimulees } from "../../src/lib/forge/appliquerSimulation";
 import { demoBuild } from "../../src/data/demoBuild";
@@ -105,6 +105,14 @@ function Hote() {
   const inventaire = params.has("inventaire");
   // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - la mémoire et le provider ne sont activés que par `?memoireForge`, pour ne pas changer les anciens scénarios `?inventaire`. / EN: ⚠️ CHANGED - memory and provider are enabled only by `?memoireForge`, leaving legacy `?inventaire` scenarios unchanged.
   const memoireActive = params.has("memoireForge");
+  // FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-3, relecture) - `?inventaireDiffere` laisse la lecture en cours au montage puis la termine après 1 s. / EN: ⚠️ ADDED - `?inventaireDiffere` keeps the read pending at mount, then completes it after 1 s.
+  const inventaireDiffere = params.has("inventaireDiffere");
+  const [inventairePret, setInventairePret] = useState(!inventaireDiffere);
+  useEffect(() => {
+    if (!inventaireDiffere) return;
+    const minuteur = window.setTimeout(() => setInventairePret(true), 1000);
+    return () => window.clearTimeout(minuteur);
+  }, [inventaireDiffere]);
   const [ids, setIds] = useState<Set<string>>(new Set());
   const [cible, setCible] = useState<{ piece: never; origine: "analyseur"; demande: number } | null>(params.has("cible") ? { piece: (((window as unknown as { __piecesForge?: { itemInstanceId?: string }[] }).__piecesForge ?? []).find((x) => x.itemInstanceId === params.get("cible")) ?? w1) as never, origine: "analyseur", demande: 1 } : null);
   const [demande, setDemande] = useState(params.has("demandeOptimiseur"));
@@ -114,15 +122,15 @@ function Hote() {
   const w = window as unknown as { __ajoutsBuild: string[]; __retours: number; __demandeTraitee?: number };
   w.__ajoutsBuild = w.__ajoutsBuild ?? []; w.__retours = w.__retours ?? 0;
   const partage: InventairePartage = {
-    etat: "pret",
-    objets: ((window as unknown as { __piecesForge?: GearPiece[] }).__piecesForge ?? []),
-    chargeA: new Date(0),
+    etat: inventairePret ? "pret" : "en-cours",
+    objets: inventairePret ? ((window as unknown as { __piecesForge?: GearPiece[] }).__piecesForge ?? []) : null,
+    chargeA: inventairePret ? new Date(0) : null,
     erreur: null,
     charger: async () => {},
     marquerPerime: () => {},
   };
   const contenu = (
-    <div className="app-shell" data-memoire-forge={memoire ? `${memoire.ou}/${memoire.quoi}` : ""}>
+    <div className="app-shell" data-memoire-forge={memoire ? `${memoire.ou}/${memoire.quoi}` : ""} data-inventaire-etat={partage.etat}>
       <div data-controles-navigation="">
         <button type="button" data-vue-forge="" onClick={() => setVue("forge")}>Ouvrir la Forge</button>
         <button type="button" data-vue-autre="" onClick={() => setVue("autre")}>Quitter la Forge</button>

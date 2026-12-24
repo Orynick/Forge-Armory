@@ -16,6 +16,10 @@
 
 **CI du commit de code et de tests `8090dc6`** : runs [`51602630773`](https://github.com/Orynick/Forge-Armory/actions/runs/51602630773) (push) et [`51602641136`](https://github.com/Orynick/Forge-Armory/actions/runs/51602641136) (PR), tous deux **success** — logique **94/94 suites, 2111/2111 contrôles**, porte **54/54 séries, 1464/1464 contrôles** dont `forge` 85/85 et `selecteur` 25/25, et **5/5 parcours, 43/43 contrôles**.
 
+**Correction de relecture (Claude)** : la première ouverture est maintenant décidée une seule fois au montage, sans attendre l'inventaire, dont l'arrivée ne change plus ni l'écran ni la mémoire. L'optimiseur conserve le Où courant et ne fait que rendre temporairement le panneau Inventaire visible ; les contrôles passent de **85/89** et **38/40** en rouge à **89/89** et **40/40** en vert, avec typage **0 erreur**, logique **94/94 suites, 2111/2111 contrôles**, build **OK** et **16/16 séries voisines, 611/611 contrôles**.
+
+**Écart de taille validé par Ory sur les captures** : `HAUTEUR_BOUTONS_BARRE` passe de **2,2 rem à 2,05 rem** au maximum, soit environ **2 px de moins par bouton**, pour que les six boutons et les deux libellés tiennent sur une ligne à **1 150 px**.
+
 **Écart de périmètre de test, justifié** : `tests/ui/forge-collection-armures.py` et `tests/ui/selecteur.py` s'ajoutent aux fichiers listés par le prompt. Le premier exigeait un « Quoi » indépendant pour Inventaire après Collection › Armures, directement contraire à la règle C2-3 d'un « Quoi » commun ; le second cherchait l'ancien `tablist` unique « Vues de la Forge ». Ils sont réécrits avec les nouvelles exigences — Quoi commun conservé et deux groupes présents puis absents avec la page — sans retrait de contrôle. La page `entree-forge.tsx` active la mémoire et le provider seulement avec `?memoireForge`, afin de préserver tous les anciens scénarios `?inventaire`.
 
 ---

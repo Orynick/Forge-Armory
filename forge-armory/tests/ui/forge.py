@@ -253,6 +253,12 @@ with sync_playwright() as p:
     ok("C2-3 T5.6 ter : avec compte et inventaire chargé, la première ouverture est Inventaire › Armes et remonte la mémoire", selection(pg, "Inventaire") == "true" and selection(pg, "Armes") == "true" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "inventaire/armes", pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge"))
     pg.close()
 
+    pg = ouvrir("?memoireForge&inventaire=1&inventaireDiffere=1", 1150, 800)
+    ok("C2-3 relecture 1 : inventaire en cours au montage → Collection › Armes et mémoire remontée immédiatement", selection(pg, "Collection") == "true" and selection(pg, "Armes") == "true" and pg.locator("[data-inventaire-etat]").get_attribute("data-inventaire-etat") == "en-cours" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "collection/armes", pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge"))
+    pg.wait_for_function("document.querySelector('[data-inventaire-etat]')?.getAttribute('data-inventaire-etat') === 'pret'", timeout=3000); pg.wait_for_timeout(150)
+    ok("C2-3 relecture 1 : l'arrivée de l'inventaire ne change ni l'écran ni la mémoire Collection › Armes", selection(pg, "Collection") == "true" and selection(pg, "Armes") == "true" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "collection/armes", {"ou": selection(pg, "Collection"), "quoi": selection(pg, "Armes"), "memoire": pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge")})
+    pg.close()
+
     pg = ouvrir("?memoireForge&inventaire=1&cible=w1", 1150, 800); pg.wait_for_timeout(300)
     ok("C2-3 T5.7 : une arme venue de Détails ouvre Inventaire › Armes avec Retour à Build Analyzer", selection(pg, "Inventaire") == "true" and selection(pg, "Armes") == "true" and pg.locator("[data-retour-forge]").count() == 1)
     pg.close()
@@ -276,6 +282,20 @@ with sync_playwright() as p:
     pg.get_by_role("tab", name="Armures", exact=True).click(); pg.locator("[data-objet-logo=optimiseur]").click(); pg.wait_for_timeout(250)
     pg.locator("[data-vue-autre]").click(); pg.locator("[data-vue-forge]").click(); pg.wait_for_timeout(350)
     ok("C2-3 T5.8 ter : l'optimiseur ouvert n'est pas mémorisé → retour sur Inventaire › Armures, pas sur l'optimiseur", selection(pg, "Inventaire") == "true" and selection(pg, "Armures") == "true" and pg.locator("[data-objet-logo=optimiseur]").get_attribute("aria-selected") == "false" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "inventaire/armures", pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge"))
+    pg.close()
+
+    pg = ouvrir("?memoireForge&inventaire=1&armures=1", 1150, 800); pg.wait_for_timeout(300)
+    pg.get_by_role("tab", name="Collection", exact=True).click(); pg.get_by_role("tab", name="Armures", exact=True).click(); pg.wait_for_timeout(250)
+    pg.locator("[data-objet-logo=optimiseur]").click(); pg.wait_for_timeout(250); pg.get_by_role("tab", name="Armes", exact=True).click(); pg.wait_for_timeout(250)
+    ok("C2-3 relecture 2 : Collection › Armures, Optimisation puis Armes → Collection › Armes", selection(pg, "Collection") == "true" and selection(pg, "Armes") == "true" and pg.locator("[data-objet-logo=optimiseur]").get_attribute("aria-selected") == "false" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "collection/armes", {"collection": selection(pg, "Collection"), "inventaire": selection(pg, "Inventaire"), "armes": selection(pg, "Armes"), "memoire": pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge")})
+    pg.close()
+
+    pg = ouvrir("?memoireForge&inventaire=1&armures=1", 1150, 800); pg.wait_for_timeout(300)
+    pg.get_by_role("tab", name="Armures", exact=True).click(); pg.get_by_role("tab", name="Souhaits", exact=True).click(); pg.wait_for_timeout(250)
+    pg.locator("[data-objet-logo=optimiseur]").click(); pg.wait_for_timeout(250)
+    armures_grisee_pendant_optimiseur = pg.locator("[data-objet-logo=armures]").get_attribute("aria-disabled") == "true"
+    pg.get_by_role("tab", name="Inventaire", exact=True).click(); pg.wait_for_timeout(250)
+    ok("C2-3 relecture 2 : Souhaits, Optimisation puis Inventaire → Inventaire › dernier Quoi, sans avoir quitté Souhaits pendant l'optimiseur", armures_grisee_pendant_optimiseur and selection(pg, "Inventaire") == "true" and selection(pg, "Armures") == "true" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "inventaire/armures", {"grisee_pendant_optimiseur": armures_grisee_pendant_optimiseur, "inventaire": selection(pg, "Inventaire"), "armures": selection(pg, "Armures"), "memoire": pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge")})
     pg.close()
 
     pg = ouvrir("?memoireForge&inventaire=1&armures=1", 1150, 800); pg.wait_for_timeout(300)

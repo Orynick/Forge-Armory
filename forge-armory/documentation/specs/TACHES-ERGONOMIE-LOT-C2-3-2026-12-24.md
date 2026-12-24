@@ -18,6 +18,7 @@
 | T4 | Porter `memoireForge` dans `DashboardPage`, appliquer la première ouverture et propager cible, simulations et changements sans stockage | `src/pages/DashboardPage.tsx`, `src/components/PageForge.tsx`, `tests/logique/cablage-forge.test.ts` | T3 | §2.3, §5.9–10 | [x] |
 | T5 | Exécuter les suites ciblées et voisines, typage, batterie logique, build, CI, instantanés et diff ; publier les captures avant/après à 1 150 et 380 px | journaux de vérification, branche `captures` | T2 à T4 | §6 | [x] |
 | T6 | Consigner l'écart Optimisation, Q4/Q6 et les chiffres dans le DEVLOG, cocher les tâches et ouvrir la PR draft avec rouge/vert et captures | `DEVLOG.md`, présent fichier, PR | T5 | §4 Article XI, §6 | [x] |
+| Correction de relecture (Claude) | Décider la première ouverture au montage sans attente, conserver le Où pendant Optimisation, ajouter les quatre contrôles de non-régression et documenter le plafond 2,05 rem | `src/components/PageForge.tsx`, `tests/ui/forge.py`, `tests/ui/entree-forge.tsx`, `tests/ui/optimiseur-ecran.py`, `tests/logique/cablage-forge.test.ts`, `DEVLOG.md` | T6 | §2.3, §5.7–10 | [x] |
 
 ## Règles de livraison
 

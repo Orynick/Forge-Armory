@@ -50,7 +50,7 @@ interface Props {
 const HAUTEUR_BOUTONS_BARRE = "clamp(2rem, calc((min(1032px, 100vw - 1.1rem) - 3rem - 5rem) / 6 * 1024 / 4316), 2.05rem)";   // FR : ⚠️f CHANGÉ (02/12/2026, retour d'aperçu : « le bouton Souhaits apparaît sur 2 lignes ») - SIX boutons de ratio uniforme 4316/1024 sur UNE ligne : la hauteur commune est calculée pour que 6 × (hauteur × 4316/1024) + espacements + séparateurs tiennent dans le cadre (formule calquée sur --hauteur-logo-titre, qui fait la même chose pour les QUATRE boutons du sélecteur principal). Plafond 2,05rem depuis C2-3 pour loger les libellés « Où » et « Quoi » à 1 150 px ; au-delà, la rangée enveloppe comme avant (repli naturel sur écran étroit). Règle TAILLE-DES-BOUTONS.md respectée : ON FIXE LA HAUTEUR SEULE. / EN: one row for the SIX ratio-uniform buttons; height-only, charter rule.
 
 export default function PageForge({ db, membership = null, cible = null, onRetour, onAjouterAuBuild, idsDansBuild, onLireLore, prismatiqueDuBuild = false, classeDuBuild = null, demandeOptimiseur = false, onDemandeOptimiseurTraitee, demandeVoirSimulations, memoire = null, onMemoire }: Props) {
-  // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - un seul Où et un seul Quoi, avec un optimiseur temporaire non mémorisé ; la première ouverture attend l'inventaire partagé seulement si le compte est connecté. / EN: ⚠️ CHANGED - one shared Where and What, with a temporary unmemorized optimizer; first opening waits for the shared inventory only when signed in.
+  // FR : ⚠️ CORRIGÉ (24/12/2026, ergonomie lot C2, C2-3, relecture PR #146) - un seul Où et un seul Quoi ; la première ouverture est décidée au montage sans attendre l'inventaire, et l'optimiseur conserve le Où courant. / EN: ⚠️ FIXED - one shared Where and What; first opening is decided at mount without waiting for inventory, and the optimizer keeps the current Where.
   const partage = useInventairePartage();
   const initialisationTerminee = useRef(!onMemoire || memoire !== null);
   const [ou, setOu] = useState<OuForge>(memoire?.ou ?? "collection");
@@ -68,7 +68,6 @@ export default function PageForge({ db, membership = null, cible = null, onRetou
 
   useEffect(() => {
     if (initialisationTerminee.current) return;
-    if (membership && partage && !partage.objets) return;
     initialisationTerminee.current = true;
     const initial: MemoireForge = membership && partage?.objets ? { ou: "inventaire", quoi: "armes" } : { ou: "collection", quoi: "armes" };
     setOu(initial.ou);
@@ -96,8 +95,8 @@ export default function PageForge({ db, membership = null, cible = null, onRetou
   }
 
   function ouvrirOptimiseur() {
+    // FR : ⚠️ CORRIGÉ (24/12/2026, ergonomie lot C2, C2-3, relecture PR #146) - l'optimiseur ne change pas le Où mémorisé ; seul son état d'affichage change. / EN: ⚠️ FIXED - the optimizer does not change the memorized Where; only its display state changes.
     initialisationTerminee.current = true;
-    setOu("inventaire");
     setOptimiseurOuvert(true);
     setArmuresMontees(true);
   }
@@ -165,10 +164,10 @@ export default function PageForge({ db, membership = null, cible = null, onRetou
       </div>
       {/* FR : ⚠️ CORRIGÉ (21/10/2026, régression signalée par l'utilisateur sur le zip de main) - la barre unique du 19/10 AVAIT AJOUTÉ les boutons logo Armes/Armures SANS RETIRER les anciens boutons « pills » des panneaux : chaque partie apparaissait DEUX FOIS (les pills, entourés en rouge sur la capture de l'utilisateur). Les pills sont RETIRÉS des deux panneaux ; le choix de la partie se fait UNIQUEMENT par les boutons logo de la barre (`data-objet-logo`, à droite du séparateur). Les tests qui cliquaient les pills (`data-objet` / `data-objet-collection`) cliquent maintenant les boutons logo. / EN: FIXED - the pills are removed from both panels; the part is chosen only by the logo buttons in the bar. */}
       {/* FR : ⚠️f AJOUT (02/12/2026, TODO §29, spec VALIDÉE) - la vue « Souhaits » : liste d'armes recherchées classée par catégorie, badges de rapprochement (§3.6), export/import JSON. Le bouton d'export INFOGRAPHIQUE (JPEG/PNG/PDF) suivra au lot 4. / EN: the "Souhaits" view. */}
-      <div role="tabpanel" aria-label="Souhaits" hidden={ou !== "souhaits"}>
+      <div role="tabpanel" aria-label="Souhaits" hidden={optimiseurOuvert || ou !== "souhaits"}>
         <Souhaits membership={membership} db={db} />
       </div>
-<div role="tabpanel" aria-label="Collection" hidden={ou !== "collection"}>
+<div role="tabpanel" aria-label="Collection" hidden={optimiseurOuvert || ou !== "collection"}>
         <div hidden={quoi !== "armes"}>
           <CollectionArmes db={db} membership={membership} onLireLore={onLireLore} />
         </div>
@@ -179,7 +178,7 @@ export default function PageForge({ db, membership = null, cible = null, onRetou
         )}
       </div>
       {/* FR : ⚠️ CHANGÉ (13/10/2026, v0.4.6) - la vue Inventaire existe : tes armes possédées, leur roll réel et la simulation locale des perks et du mod (voir `InventaireArmes.tsx`). Le panneau reste MONTÉ (caché quand on est sur « Collection ») : l'inventaire chargé, la recherche et la fenêtre ouverte ne sont pas perdus en changeant de vue. / EN: ⚠️ CHANGED - the Inventory view now exists. */}
-      <div role="tabpanel" aria-label="Inventaire" hidden={ou !== "inventaire"}>
+      <div role="tabpanel" aria-label="Inventaire" hidden={ou !== "inventaire" && !optimiseurOuvert}>
         <div hidden={optimiseurOuvert || quoi !== "armes"}>
           <InventaireArmes db={db} membership={membership} cible={cibleArmure ? null : cible} onAjouterAuBuild={onAjouterAuBuild} idsDansBuild={idsDansBuild} onRetour={onRetour} libelleRetour={cible ? LIBELLES_ORIGINE[cible.origine] : undefined} onLireLore={onLireLore} actif={ou === "inventaire" && !optimiseurOuvert && quoi === "armes"} filtreSimuleesDemande={demandeVoirSimulations?.demande} />   {/* ⚠️ AJOUT (12/12/2026, A4) : chargement auto quand la partie est active ; A6 : filtre des simulées */}
         </div>
