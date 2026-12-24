@@ -1,5 +1,24 @@
 # DEVLOG — Forge Armory
 
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — spec validée, préparation (C2-0)
+
+**Décision d'Ory** (24/12/2026) : « Je valide la SPEC. On pousse :) » — spec détaillée [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](documentation/specs/SPEC-ERGONOMIE-LOT-C2-2026-12-24.md), rédigée par Claude d'après les maquettes du canevas (page « Lot C2 — maquettes ») et les décisions de la nuit du 23 au 24/12 :
+- **Où / Quoi** : boutons dessinés actuels, option A (Collection, Inventaire, Souhaits × Armes, Armures) ; la Doctrine reste dans le Build Analyzer.
+- **Legendarium et Accomplissements** : même syntaxe de recherche dès C2.
+- **Découpage** approuvé (« 1 ») : C2-0 filet, C2-1 moteur de recherche, C2-2 pièces de la charte, C2-2 bis bug de la molette, C2-3 Forge Où × Quoi, C2-4 Forge Armes, C2-5 Armures/Collection/Souhaits, C2-6 Build Analyzer compact, C2-7 Legendarium, C2-8 Accomplissements, C2-9a/b optimiseur, C2-10 livraison.
+- **Recherche du Manifest** : les catégories autres qu'armes et armures sont retirées du Build Analyzer (« 1 »).
+- **Optimiseur** : base = celui de la Forge ; exotique « Au choix de l'outil / Celle de Mon Build / Un précis… / Aucune » ; « Énergie libre » retirée ; « Supposer masterwork » dans les deux modes ; « Enregistrer comme build simulé » gardé.
+
+**Clarify du 24/12 (7 réponses, toutes la recommandée)** : Q1 tous les mots doivent être présents, partout (le Legendarium et Accomplissements passent de « au moins un mot » à « tous ») ; Q2 les mots libres cherchent le nom, le type, l'archétype et les noms des perks, `effet:` pour les descriptions ; Q3 chaque mode de l'optimiseur garde son moteur (minimums sans réglage de mods) ; Q4 « Armures » grisé quand Où = Souhaits ; Q5 les deux boutons de Mon Build ouvrent l'optimiseur fusionné ; Q6 la Forge se souvient du dernier Où / Quoi pendant la session seulement (aucune clé de stockage nouvelle) ; Q7 en mode valeurs, « Enregistrer comme build simulé » ne garde que les pièces.
+
+**Converge** (spec §1.4, 12 écarts) — deux erreurs de Claude corrigées : le Legendarium acceptait déjà `+`, `-` et les guillemets (aperçu Q3 inexact) ; les Souhaits ne contiennent que des armes (maquette C2-1 bis inexacte).
+
+**Visuel** : titre de bloc « Trouver un objet » livré par la conversation de la charte (variante C, loupe à cristal cyan), relu par Claude (même structure, mêmes dégradés et même losange ⊕/⊖ que « Recherche dans le Manifest », aucun script ni lien externe) ; rangé dans `documentation/identite-visuelle/livraisons/titre-trouver-objet/`, intégré par C2-6. Ligne de la charte : « 24/12/2026 — Titre de bloc « Trouver un objet » (lot C2) : icône variante C (loupe dont la lentille contient un cristal cyan, glowSoft, avec cœur blanc), loupe agrandie à ×1,5 dans le cercle ; lettrage TROUVER UN OBJET (taille 247, espacement 45, deux « O » à losange argenté) ; fichiers titre-trouver-objet-replie.svg / -deplie.svg (7805 × 1024). »
+
+**Préparation C2-0 (Claude, accord d'Ory pour le push et la préversion)** : `draft-ergonomie` remise à jour sur `main` (`3171b6f`, avance rapide, 12 commits) ; version **0.12.0-provisoire** (`package.json`, `package-lock.json`) — version mineure visée 0.12.0, car la Forge, la recherche et l'optimiseur changent d'écran ; bloc `[context.draft-ergonomie]` remis dans `netlify.toml` avec `ignore = "exit 1"` (temporaire, retiré à la livraison) ; ligne INDEX (spec `validée`) ; TODO §0. Prochaine étape : filet C2-0 par Vibe (instantanés des 20 recherches et 12 optimisations sur le code actuel) et relevé réel de Claude sur le site 0.11.1.
+
+---
+
 ## 24/12/2026 — RECETTE 0.11.0 et 0.11.1 : site validé, cases `.exe` gardées
 
 **Retour d'Ory** (24/12/2026, sur le site public v0.11.1) : « Pour moi c'est bon. » Il valide ainsi les cases du site encore ouvertes dans `A-TESTER-0.11.1.pdf` : ressenti du perk caché par une bulle (décision du 19/12 confirmée), « i » au doigt sur téléphone, poignée « LOAD-OUTS » (environ 1 050 px puis plein écran), ressenti au démarrage, et les deux cases du correctif 0.11.1. **Cases `.exe` gardées pour plus tard** (demande d'Ory) : 0.11.1 (1), 0.11.0 (2), 0.10.0 (4), 0.9.0 (3), soit 10 cases, à faire sur le `.exe` 0.11.1.

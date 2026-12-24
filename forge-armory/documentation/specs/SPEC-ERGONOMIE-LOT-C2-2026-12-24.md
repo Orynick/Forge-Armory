@@ -1,0 +1,515 @@
+# SPEC — ergonomie-lot-c2
+
+**Date :** 2026-12-24
+**Statut :** **validée** par Ory le 24/12/2026 (« Je valide la SPEC. »), après Analyze, Converge, Tasks (découpage approuvé le 24/12, « 1 »), Clarify (§7, 7 réponses) et Checklist (§8) du même jour. Plus aucun `[À CLARIFIER]`. Une fois validée par Ory, cette spec fait foi. C'est la spec détaillée de la partie **C2** du lot C ; elle suit la spec de cadrage `SPEC-ERGONOMIE-LOT-C-2026-12-19.md` (règles communes §4, critères communs §5), qui reste le cadre. Ce document ne répète pas le cadre, il l'applique, et il le **corrige** là où les maquettes et les décisions d'Ory du 24/12 l'ont changé (§1.2).
+**Branches :** branche d'intégration `draft-ergonomie`, remise à jour sur `main` (C2-0) ; une branche et une PR par sous-lot vers `draft-ergonomie` (`draft-ergo-c2-<n>-<slug>`, tableau §3.0) ; recette sur la préversion ; PR de livraison puis PR finale vers `main`. Captures de relecture : branche `captures`, dossier `pr-NNN/` (méthode, décision d'Ory du 22/12/2026).
+**Version de l'appli à la rédaction :** 0.11.1 (`main` = `3171b6f`, 24/12/2026). `draft-ergonomie` = `0f5ffc4`, en retard de 12 commits sur `main`, aucun commit d'avance.
+**Version visée :** **0.12.0** (`0.12.0-provisoire` pendant la recette) — décision d'Ory du 19/12/2026 (cadrage, Clarify tour 1, réponse 1). Justification à écrire au DEVLOG : version mineure, car la Forge, la recherche et l'optimiseur changent d'écran.
+**Codeur :** Vibe. **Relecture et Converge :** Claude. **Recette :** Ory, sur la préversion ; Claude fait les cases testables dans Chrome.
+**Références :** cadrage du lot C (§2 C-A, C-B, C-E ; §3) ; canevas « Forge Armory — audit ergonomique », page « Lot C2 — maquettes » : C2-1 Explorateur, C2-1 bis Variantes et états, C2-2 Explorateur compact, C2-3 Optimiseur fusionné, et les trois aperçus de questions (Q1 boutons, Q2 Doctrine, Q3 syntaxe) ; TODO §0 (ajouts de la recette du lot B et de C1).
+
+---
+
+## 0. Mode d'emploi pour le codeur
+
+1. **Ordre imposé** : C2-0, C2-1, C2-2, C2-2 bis, puis C2-3 à C2-9b dans l'ordre du tableau §3.0, **une PR à la fois**, chacune partie de `draft-ergonomie` à jour. C2-10 (livraison) est fait par Claude.
+2. Pour chaque sous-lot, Claude fournit un fichier `TACHES-ERGONOMIE-LOT-C2-<n>-<date>.md` (comme pour C1) : il fait foi pour le détail du sous-lot, dans le cadre de cette spec.
+3. **Numéros de ligne indicatifs** : retrouvez l'endroit par le texte cité. Si le texte est introuvable, **arrêtez-vous** et signalez-le dans la PR.
+4. **Textes entre « »** : au caractère près (majuscules, espaces insécables avant « : », apostrophe typographique ’ seulement là où elle est écrite).
+5. **Hors périmètre interdit** (Article V) sauf justification écrite dans la PR.
+6. **Ne jamais affaiblir une assertion de test.** Un test qui vise un écran retiré est **adapté au nouvel écran avec une assertion équivalente**, et nommé dans la PR (liste §3.1).
+7. Chaque changement porte un commentaire bilingue : `// FR : ⚠️ CHANGÉ (JJ/MM/AAAA, ergonomie lot C2, C2-<n>) - …` puis `// EN: …`.
+8. Le site et le `.exe` utilisent le même code React : rien de spécifique à l'un ou à l'autre dans ce lot.
+9. Tant qu'un `[À CLARIFIER]` touche votre sous-lot, **ne codez pas cette partie**.
+
+---
+
+## 1. Objectif
+
+**Trouver un objet de la même façon partout — dans la Forge, au-dessus de Mon Build, dans le Legendarium et dans Accomplissements — et optimiser ses armures avec un seul outil, sans changer ce que l'appli trouve et propose aujourd'hui.**
+
+### 1.1 Ce que le joueur gagne
+
+- **La Forge** n'a plus six boutons mêlés : deux groupes indépendants, **Où** (Collection, Inventaire, Souhaits) et **Quoi** (Armes, Armures). Changer l'un ne touche plus l'autre. Elle s'ouvre sur son inventaire quand il est chargé.
+- **Une seule zone de recherche** au lieu de deux (nom et perks), avec la même écriture partout : `perk:`, `élément:`, `+` obligatoire, `-` exclu, `"phrase exacte"`. Les critères deviennent des étiquettes qu'on retire d'un clic.
+- **Des filtres à la charte** (boutons à équerres, menus à puces) au lieu des menus du navigateur.
+- **Au-dessus de Mon Build**, un seul bloc « Trouver un objet » remplace « Recherche dans le Manifest » et « Mon Inventaire ».
+- **Un seul optimiseur d'armures**, à deux modes, ouvert depuis Mon Build.
+
+### 1.2 Ce qui change par rapport au cadrage (décisions d'Ory du 24/12/2026)
+
+| Cadrage du 19/12 | Décision du 24/12 | Source |
+|---|---|---|
+| Où : « Tout le jeu / Mes objets / Souhaits » (boutons écrits) | Où : **Collection / Inventaire / Souhaits**, avec les **boutons dessinés** actuels (option A) | aperçu Q1 |
+| Quoi : Armes / Armures / **Doctrine** | Quoi : **Armes / Armures**. La Doctrine reste dans le Build Analyzer | aperçu Q2 |
+| Legendarium et Accomplissements : syntaxe commune « dans C2, ou plus tard ? » | **Dans C2** | aperçu Q3 |
+| Recherche dans le Manifest : toutes catégories | **Seulement armes et armures**. Les autres catégories (aspects, fragments, mods, quêtes…) sont **retirées** du Build Analyzer : les aspects et les fragments se choisissent dans la grille de la Doctrine | réponse « 1 » du 24/12 |
+| Optimiseur : interface de base, exotique, masterwork, « Enregistrer comme build simulé » à trancher | Base : **l'Optimiseur de la Forge** (vue modèle). Exotique : « Au choix de l'outil », « Celle de Mon Build », **« Un précis… »**, « Aucune ». **« Énergie libre » retirée.** **« Supposer masterwork » dans les deux modes.** **« Enregistrer comme build simulé » gardé.** | réponses du 24/12 |
+| « Équiper et Transférer restent dans Détails » | Seul **« Transférer vers »** passe dans la fenêtre Détails (§2.6) : la fenêtre n'a pas de bouton « Équiper » par objet aujourd'hui, et ce lot n'en ajoute pas | Converge n° 4 |
+
+### 1.3 Renvoyé à plus tard
+
+- **C3 (0.13.0)** : présentation au lancement, menu d'aide « ? », lexique (dont les marques « simulé »).
+- **Après le lot C** : données du jeu allégées, chantier « performance », chantier smartphone (Optimiseur et Legendarium à 380 px), Article XIV.
+- **Nouvelles fonctionnalités** (souhait en vente, tri du coffre…) : après le chantier ergonomie.
+
+### 1.4 Converge — écarts trouvés entre la demande, les maquettes et le code
+
+Relevé de Claude du 24/12/2026 sur `main` = `3171b6f`. Chaque écart est traité dans la section indiquée.
+
+| # | Écart | Traitement |
+|---|---|---|
+| 1 | **Le Legendarium accepte déjà `+`, `-` et les guillemets** depuis le 22/10/2026 (`parserRecherche`, `src/lib/legendarium/modele.ts` l. 782). L'aperçu Q3 disait à tort « cherche un mot simple » (erreur de Claude). Ce que C2 apporte au Legendarium : les étiquettes, `rubrique:`, la règle commune des mots libres et la même ligne d'aide | §2.8 |
+| 2 | **Quatre règles différentes pour les mots libres** : Collection = chaque mot doit être présent (`filtrerArmes`, l. 152) ; Inventaire = la phrase entière telle quelle (`InventaireArmes.tsx` l. 159) ; Legendarium et Accomplissements = **au moins un** mot (`correspondRecherche`) ; Recherche dans le Manifest = texte complet, en français et en anglais | Clarify Q1, Q2 : **tous les mots**, cherchés dans le nom, le type, l'archétype et les noms des perks (§2.1, §2.4) |
+| 3 | **Les Souhaits ne contiennent que des armes** (`src/lib/souhaits/stockage.ts`). La maquette C2-1 bis parlait d'« armures souhaitées » | Clarify Q4 : « Armures » grisé (§2.3) |
+| 4 | **La fenêtre Détails n'a pas de bouton « Équiper »** par objet (`FenetreDetailsPiece.tsx`) ; « Transférer vers » est dans les lignes de Mon Inventaire (`BoutonTransfert`) | §2.6 |
+| 5 | **Les deux optimiseurs n'ont pas le même moteur.** Celui de la Forge (`optimiserArmures`) règle les mods et les ajustements de chaque pièce ; celui de build (`optimiserBuild`) choisit des pièces sur leurs stats lues, avec l'hypothèse masterwork et des groupes par exotique, **sans régler de mods**. La maquette C2-3 montrait des réglages de mods en mode « minimums » | Clarify Q3 : chaque mode garde son moteur (§2.9) |
+| 6 | **La Forge est démontée quand on la quitte** (`DashboardPage.tsx` l. 811 : `vue === "forge" && <PageForge …>`). Pour qu'elle « rouvre sur votre dernier choix », ce choix doit être gardé au-dessus d'elle | Clarify Q6 : pendant la session, dans `DashboardPage` (§2.3) |
+| 7 | **`RechercheManifest.tsx` charge aussi les données du jeu** (`onManifestCharge`, étapes, mise à jour automatique, anglais). Le fichier reste ; seule sa partie « recherche » disparaît | §2.7 |
+| 8 | **Mon Build a deux boutons pour deux optimiseurs** : « Optimiseur » sous les stats (ouvre la Forge, `ResumeBuild.tsx` l. 994) et « Optimiser le build » (ouvre `/optimiseur`, l. 713) | Clarify Q5 : les deux ouvrent l'optimiseur fusionné (§2.9) |
+| 9 | **`draft-ergonomie` a 12 commits de retard** sur `main` | C2-0 |
+| 10 | **Le mot « Source » sert à deux choses** : dans la Collection, « Collections du jeu / hors / tout » (`CollectionArmes.tsx` l. 139) ; dans la recherche du Manifest, l'activité d'origine (`source:raid`). Le filtre « Source » de l'explorateur est l'activité (maquette C2-1) ; l'autre passe dans « Plus de filtres » sous le nom « Définitions » | §2.4 |
+| 11 | **Le préfixe `source:` existe déjà** dans la recherche du Manifest (`RechercheManifest.tsx` l. 730), avec ses suggestions « catégorie / activité ». Le moteur commun le reprend, il ne le réinvente pas | §2.1 |
+| 12 | **La molette au-dessus d'une bulle de perk** fait défiler la page derrière la fenêtre Détails (TODO §0, vu en recette de C1) : c'est un **bug**, traité en sous-lot dédié | §2.2 bis |
+
+---
+
+## 2. Comportement attendu (verrouillé à la validation)
+
+### 2.1 Le moteur de recherche commun (C2-1)
+
+**Nouveau module** `src/lib/recherche/requete.ts`, pur (sans React), testé dans `tests/logique/recherche-requete.test.ts`.
+
+```ts
+/** FR : critères écrits « clé: valeur ». Chaque endroit dit lesquels il accepte. / EN: "key: value" criteria. */
+export type CleCritere = "perk" | "element" | "type" | "source" | "effet" | "rubrique";
+export interface Critere { cle: CleCritere; valeur: string; exclu: boolean }
+/** FR : la requête de l'explorateur : celle du Legendarium (inchangée) + les critères. / EN: Legendarium query + criteria. */
+export interface RequeteExplorateur extends RequeteRecherche { criteres: Critere[] }
+export type RegleMots = "tous" | "un";
+export function analyserRequete(texte: string, clesPermises: readonly CleCritere[]): RequeteExplorateur;
+export function correspondTexte(haystack: string, r: RequeteRecherche, respecterCasse: boolean, regle: RegleMots): boolean;
+/** FR : la liste des étiquettes à afficher, dans l'ordre de saisie, et le texte qui reste. / EN: tags to display. */
+export function etiquettesDe(r: RequeteExplorateur): Array<{ id: string; libelle: string; genre: "critere" | "obligatoire" | "exclu" | "exacte" }>;
+export function retirerEtiquette(texte: string, id: string): string;
+```
+
+- **`parserRecherche`, `requeteVide` et `correspondRecherche` déménagent** dans ce module. `src/lib/legendarium/modele.ts` les **réexporte** (`export { … } from "../recherche/requete"`), pour que `sceaux.ts`, `surlignage.ts` et les tests existants gardent leurs imports.
+- **Écriture des critères** : `perk:`, `élément:` (aussi `element:`), `type:`, `source:`, `effet:`, `rubrique:`, sans tenir compte des majuscules ni des accents. Une espace est permise après les deux-points (« perk: Frénésie » = « perk:Frénésie »). La valeur va jusqu'à l'espace suivante, ou entre guillemets (`perk:"Main de maître"`). Un `-` devant exclut (`-élément:Stase`). Une clé non permise à cet endroit reste du **texte libre** (jamais d'erreur).
+- **Valeurs** : `élément:` accepte les noms français des éléments (Cinétique, Solaire, Cryo-électrique, Abyssal, Stase, Filobscur), sans accents ni majuscules exigés ; `type:` accepte les types d'arme affichés aujourd'hui (« Fusil à pompe »…) ; `perk:` accepte un nom de perk (les mêmes clés normalisées que le champ « Perks » actuel, `indexPerksArmes.ts`) ; `source:` reprend tel quel le préfixe existant de la recherche du Manifest.
+- **Mots libres** (décision d'Ory du 24/12, Clarify Q1) : **l'objet doit contenir chacun des mots**, où qu'ils soient dans son texte et dans n'importe quel ordre (`regle = "tous"`), **partout** : Forge, « Trouver un objet », Legendarium, Accomplissements. Le Legendarium et Accomplissements, qui prenaient « au moins un mot », changent donc de règle. `regle = "un"` reste dans le module pour les tests d'instantané (ancienne règle) ; aucun écran ne l'utilise.
+- **Étiquettes** : chaque critère, chaque `+mot`, chaque `-mot` et chaque `"phrase"` devient une étiquette ; les mots libres restent écrits dans le champ.
+- **Tests (rouges avant C2-1, verts après)** : analyse des six clés, valeur entre guillemets, clé exclue, clé non permise gardée en texte libre, accents et majuscules, `+`, `-`, guillemets français « », guillemet non fermé toléré (comportement actuel), `retirerEtiquette` qui rend le texte sans l'étiquette, et **tous les contrôles actuels de `legendarium-modele.test.ts` et `sceaux.test.ts` qui restent verts sans modification**, sauf ceux qui vérifient « au moins un mot » : ils sont nommés dans la PR et réécrits sur la règle « tous les mots », sans en retirer aucun.
+
+### 2.2 Les pièces de la charte (C2-2)
+
+Trois composants nouveaux dans `src/components/charte/`, styles dans `src/styles/charte.css` (équerres et couleurs existantes, aucune couleur nouvelle) :
+
+| Composant | Rôle | Comportement |
+|---|---|---|
+| `MenuChoix.tsx` | remplace un `<select>` | Bouton à équerres « Libellé ▾ » ; quand une valeur autre que « tous » est choisie, il affiche « Libellé : Valeur » et s'allume en cyan (même cyan que la sélection actuelle). Ouvert : liste de **puces** (cartes à équerres de la Doctrine, en petit). Choix simple ou multiple selon la prop `multiple`. Échap ou clic ailleurs ferme ; flèches ↑ ↓ et Entrée au clavier ; focus rendu au bouton à la fermeture. En choix multiple, une ligne « Tout désélectionner » en bas. `data-menu-choix="<id>"`, `aria-haspopup="listbox"`, `aria-expanded`. |
+| `ChampRecherche.tsx` | zone de recherche à étiquettes | Champ texte, étiquettes posées devant le texte (`× ` à droite de chacune, `aria-label="Retirer le critère <libellé>"`), ligne d'aide sous le champ. Suggestions sous le champ quand on tape une clé suivie d'au moins 2 lettres (`perk:fr…`) : choisir une suggestion pose l'étiquette. Retour arrière dans un champ vide retire la dernière étiquette. `data-champ-recherche=""`. |
+| `PlusDeFiltres.tsx` | le bouton « Plus de filtres ▾ » et son panneau | Panneau sous la rangée de filtres, lignes « Nom du filtre : puce · puce · puce ». Mêmes règles de clavier et de fermeture que `MenuChoix`. |
+
+- **Les autres menus du navigateur** passent à `MenuChoix` dans ce même sous-lot (décision d'Ory du 19/12, Clarify C1 n° 1) : barre de recherche des Load-outs (`BarreRechercheLoadouts.tsx`), choix du contexte (`BlocContexte.tsx`), choix du personnage de Mon Build (`ResumeBuild.tsx`), choix de l'artefact (`SelecteurArtefact.tsx`), tri d'Accomplissements (`VueAccomplissements.tsx`), perk visée d'un souhait (`Souhaits.tsx`, colonne « — sans souhait — »). Mêmes valeurs, mêmes libellés, même effet ; seul l'aspect change. Les menus des écrans qui disparaissent plus loin (Forge, Mon Inventaire, Recherche dans le Manifest, Optimiseur) ne sont **pas** convertis ici : ils partent avec leur écran.
+- **Test UI** nouveau `tests/ui/menu-choix.py` (+ `entree-menu-choix.tsx`) : ouverture, choix simple, choix multiple, « Tout désélectionner », Échap, clic ailleurs, clavier ↑ ↓ Entrée, focus rendu ; plus les six endroits convertis (le choix change bien la valeur). Ajouté à `PORTE-RELEASE.txt`.
+
+### 2.2 bis Bug : la molette au-dessus d'une bulle de perk (C2-2 bis, en « Bug fix »)
+
+- Fiche `documentation/bugs/BUG-MOLETTE-BULLE-<date>.md` (méthode §6) : relevé, **cause prouvée** (hypothèse de la TODO : la bulle est rendue dans `document.body`, hors de la fenêtre Détails, donc la molette défile la page), test rouge, correctif limité à la cause, ligne de `bugs/INDEX.md` « diagnostiqué → corrigé → vérifié ».
+- **Attendu** : la molette au-dessus d'une bulle ouverte dans une fenêtre Détails fait défiler **la fenêtre** (ou la bulle si elle déborde), jamais la page derrière. Ailleurs (bulle hors fenêtre), comportement inchangé.
+- Test UI rouge avant, vert après, ajouté à la série `infobulle-perk` (même porte).
+
+### 2.3 La Forge : Où × Quoi (C2-3)
+
+**Avant / après** (`PageForge.tsx`) :
+
+| Aujourd'hui | Après C2-3 |
+|---|---|
+| Une rangée de six boutons : Collection, Inventaire, │, Armes, Armures, Optimisation, Souhaits | Deux groupes, chacun précédé d'un petit libellé gris : « Où » : Collection, Inventaire, Souhaits ; « Quoi » : Armes, Armures. Séparateur vertical entre les deux groupes (le `data-separateur-forge` actuel). Mêmes visuels dessinés (`BoutonSousMenu`), même hauteur commune (`HAUTEUR_BOUTONS_BARRE`), une seule ligne à 1 150 px |
+| « Armes » et « Armures » gardent un choix séparé pour Collection et pour Inventaire (`objet`, `objetCollection`) ; « Inventaire » depuis Souhaits ou Optimisation ramène aux Armes | **Un seul « Quoi »** pour les trois « Où » : changer d'« Où » garde le « Quoi », et inversement |
+| Bouton « Optimisation » (troisième vue des armes et armures) | **Retiré de la Forge.** L'optimiseur devient une vue à part (§2.9) |
+| La Forge s'ouvre sur Collection | **Première ouverture** : connecté et inventaire chargé (`useInventairePartage()` prêt) → Inventaire › Armes ; sinon Collection › Armes. **Ensuite** : la Forge rouvre sur le dernier « Où » et le dernier « Quoi » choisis, **pendant la session** (décision d'Ory du 24/12, Clarify Q6) : le choix est gardé dans l'état de `DashboardPage` (la Forge est démontée quand on la quitte), rien n'est enregistré ; au lancement suivant, la règle de première ouverture s'applique |
+
+- **Souhaits × Armures** (décision d'Ory du 24/12, Clarify Q4) : quand Où = Souhaits, le bouton « Armures » est **grisé** (raison au survol : « Les Souhaits ne contiennent que des armes. ») et Souhaits affiche les armes ; le « Quoi » choisi avant est gardé : en revenant sur Inventaire ou Collection, on retrouve Armures si on y était.
+- **Inchangé** : la note de droite (`data-forge-note`), le bandeau « Retour à … » quand on vient d'une fenêtre Détails (la cible ouvre Inventaire › Armes ou Armures selon la pièce, comme aujourd'hui), la demande « Voir les simulations » de Mon Build (Inventaire, partie concernée, filtre « Seulement les simulées »).
+- `demandeOptimiseur` et `onDemandeOptimiseurTraitee` disparaissent des props de `PageForge` ; `DashboardPage` envoie la demande vers la vue `optimiseur` (§2.9).
+- **Rien d'autre ne change dans ce sous-lot** : sous les boutons, les écrans actuels (Collection, Inventaire, Souhaits) restent tels quels jusqu'à C2-4 et C2-5.
+- **Tests** : `tests/ui/forge.py` adapté (les contrôles de la barre visent les deux groupes ; ajout : « Quoi » gardé en passant de Souhaits à Inventaire, « Où » gardé en passant d'Armes à Armures, ouverture sur Inventaire quand l'inventaire est chargé, sur Collection sinon, aucun bouton « Optimisation ») ; `tests/logique/cablage-forge.test.ts` adapté de la même façon.
+
+### 2.4 La Forge : l'explorateur des armes (C2-4)
+
+Nouveau composant `src/components/ExplorateurForge.tsx` (barre de recherche, filtres, barre de résultat), utilisé par `InventaireArmes.tsx` et `CollectionArmes.tsx` à la place de leurs champs et menus actuels. Les **cartes de résultat ne changent pas** (mêmes composants, mêmes clics), sauf les deux ajouts de la maquette : l'emplacement et le perk cherché surligné.
+
+**Ordre de la page** (maquette C2-1) : boutons Où / Quoi → zone de recherche → rangée de filtres → barre de résultat → cartes.
+
+**Zone de recherche** (`ChampRecherche`) :
+- Texte d'attente : « Nom, type ou perk… ».
+- **Ce que cherchent les mots libres** (décision d'Ory du 24/12, Clarify Q2) : le nom, le type, l'archétype et **les noms des perks** de l'arme (perks possibles en Collection et en Souhaits ; en Inventaire, selon la ligne « Perks » de « Plus de filtres », tirées par défaut). Les descriptions (effets) ne sont cherchées qu'avec `effet:`. En anglais : les noms anglais quand l'anglais est chargé (comme la recherche du Manifest aujourd'hui).
+- Ligne d'aide : « En français ou en anglais · « perk: », « élément: », « effet: » · « + » obligatoire, « - » exclu, « "phrase exacte" » ».
+- Clés permises : `perk`, `element`, `type`, `source`, `effet`.
+- Elle **remplace les deux champs actuels** : « Rechercher par nom… » et « Perks : 2 lettres min… » (avec ses suggestions et sa limite de 4 perks, gardée : une 5ᵉ étiquette `perk:` est refusée avec le texte « 4 perks au plus. »).
+- Une étiquette `élément:` et le filtre « Élément » sont **la même chose** : poser l'une allume l'autre, retirer l'une éteint l'autre. Pareil pour `type:` et « Type d'arme », `source:` et « Source ».
+
+**Rangée de filtres** (`MenuChoix`), libellés exacts :
+
+| Filtre | Valeurs | Où |
+|---|---|---|
+| « Type d'arme » | les types présents (comme aujourd'hui), choix multiple | Collection, Inventaire, Souhaits |
+| « Emplacement » | Cinétique, Énergie, Puissante (libellés actuels de `LIBELLES_SLOT`) | idem |
+| « Élément » | les six éléments, choix multiple | idem |
+| « Rareté » | les raretés présentes | idem |
+| « Source » | activités d'origine (mêmes valeurs que le préfixe `source:` actuel) | idem |
+| « Anti-champion » | Antibarrière, Surcharge, Imparable (valeurs actuelles de la recherche du Manifest) | idem |
+| « Archétype » | les archétypes présents | idem |
+| « Plus de filtres » | voir ci-dessous | idem |
+| « ✕ Tout effacer » | efface la recherche et tous les filtres, **pas** Où ni Quoi | idem |
+
+**« Plus de filtres »** (seuls les filtres qui ont un sens pour le « Où » choisi sont proposés) :
+
+| Ligne | Puces | Où |
+|---|---|---|
+| « Façonnée » | Toutes · Façonnées · Non façonnées | partout. **Remplace la grande case grise « Seulement les armes façonnées »** |
+| « Simulation » | Toutes · Seulement les simulées | Inventaire |
+| « Doublons » | Tous · Seulement les doublons | Inventaire |
+| « Où se trouve l'objet » | Partout · Coffre · Chasseur · Titan · Arcaniste (valeurs actuelles) | Inventaire |
+| « Perks » | Tirées sur l'exemplaire · Possibles sur l'arme (défaut actuel : tirées) | Inventaire |
+| « Perks dans des colonnes différentes » | Oui · Non (défaut actuel : oui) | Collection, Inventaire |
+| « Obtenue ou non » | Toutes · Obtenues · Jamais obtenues | Collection |
+| « Définitions » | Collections du jeu · Hors Collections · Toutes (défaut actuel : Collections du jeu) | Collection |
+
+**Barre de résultat** : « {N} armes » (singulier « 1 arme », « Aucune arme » à 0), puis « sur {T} dans l'inventaire » ou « sur {T} dans le jeu » (Collection) ou « sur {T} dans vos Souhaits » ; « Tri : nom ▾ » ; « Affichage : cartes / liste » (les deux affichages actuels) ; en Inventaire seulement, « ✕ Effacer toutes les simulations ({n}) » (bouton actuel, déplacé ici, même confirmation).
+
+**Aucun résultat** : « Aucun objet ne correspond. » et le bouton « ✕ Tout effacer ».
+
+**Cartes** : ajout de l'emplacement en petit texte gris sous le nom (« Coffre », « Chasseur », « Titan · équipée »… — mêmes mots que Mon Inventaire aujourd'hui), en Inventaire seulement ; le perk cherché par une étiquette `perk:` est **surligné** sur la carte (même surlignage que le Legendarium, `segmentsSurlignes`). « + Mon Build » et le clic qui ouvre Détails : inchangés. **Aucune action réelle dans la liste** (règle du lot).
+
+**Garde-fou** (§2.10) : les recherches de référence R1 à R14 rendent les mêmes armes qu'avant C2-4. **Seules différences acceptées d'avance** (Clarify Q1, Q2) : (a) en Inventaire, plusieurs mots n'ont plus besoin de se suivre ; (b) un mot peut trouver une arme par le nom d'un de ses perks ; (c) un nom anglais peut trouver l'arme. Toute autre différence bloque la PR. Chaque différence est listée dans la PR, référence par référence.
+
+### 2.5 La Forge : armures, Collection et Souhaits (C2-5)
+
+- **Armures** (`InventaireArmures.tsx`, `CollectionArmures.tsx`) : même explorateur, avec les filtres « Classe », « Emplacement », « Rareté », « Ensemble » et « Plus de filtres » (Simulation, Doublons, Où se trouve l'objet en Inventaire ; Obtenue ou non, Définitions en Collection). Clés de recherche permises : `effet`. Texte d'attente : « Nom ou ensemble… ». Barre : « {N} armures » / « 1 armure » / « Aucune armure ».
+- **Collection des armes et des armures** : mêmes filtres et même zone de recherche qu'Inventaire ; les cartes d'une arme jamais obtenue restent **grisées** (comportement actuel).
+- **Souhaits** : même barre de recherche et mêmes filtres qu'Inventaire › Armes (sans les lignes propres à Inventaire) ; **les cartes de Souhaits ne changent pas** (roll visé, prises, « Retirer » avec confirmation, validés au lot C1).
+- **Garde-fou** : R15, R16.
+
+### 2.6 « Transférer vers » passe dans la fenêtre Détails (C2-6)
+
+- Dans `FenetreDetailsPiece.tsx`, pour un objet **possédé** (`itemInstanceId`) et quand le compte est connecté, ajout du bouton « Transférer vers » (`BoutonTransfert`, **le même composant, la même liste de destinations, le même appel `deplacerObjet`**), **en doré** (règle du lot B : les actions en jeu sont dorées), à côté de « Mettre dans Mon Build ». Un seul transfert à la fois (règle actuelle `transfertBloque`). Après un transfert réussi, l'inventaire partagé est relu (`marquerPerime`, comme aujourd'hui).
+- Article II : c'est une écriture **déjà existante** (Phase 2 de v0.4.2) qui change de place, pas une écriture nouvelle. Aucune confirmation n'est ajoutée ni retirée.
+
+### 2.7 Build Analyzer : « Trouver un objet » (C2-6)
+
+Nouveau composant `src/components/ExplorateurCompact.tsx`, au-dessus de « Doctrine et élément », **à la place** du bloc de recherche de `RechercheManifest.tsx` et du bloc `SelecteurInventaire.tsx` (maquette C2-2).
+
+- **Titre et bloc** : c'est un **bloc repliable** comme les autres blocs du Build Analyzer (`BlocRepliable`), avec un **nouvel identifiant `trouver-objet`** ajouté à `BLOCS_REPLIABLES` et à ses libellés (« Trouver un objet ») ; les identifiants `manifest` et `inventaire` **restent dans la liste**, ni renommés ni réutilisés (Article X, comme `connexion-compte` au lot B). Visuels : `blocs-repliables.trouver-objet.replie` et `.deplie` (cadre 7805 × 1024, comme « manifest »), **livrés par la conversation de la charte le 24/12/2026** (variante C : loupe dont la lentille porte un cristal cyan) et rangés par C2-0 dans `documentation/identite-visuelle/livraisons/titre-trouver-objet/` ; C2-6 copie les deux SVG dans `public/assets/blocs-repliables/` et ajoute à `src/data/forge/forgeAssets.ts` les deux entrées fournies (`forgeAssets-entrees-a-ajouter.txt`), après celles de « manifest ». Le bloc « Mon Inventaire » disparaît.
+- **Contenu du bloc** : tant que les données du jeu ne sont pas chargées, la partie « chargement » actuelle de `RechercheManifest.tsx` (état « FR + EN chargés », bouton « Charger les données du jeu », messages de mise à jour, FA-MAN-05) ; ensuite, `ExplorateurCompact`. Le texte d'explication du chargement, au tutoiement et qui promet la recherche des aspects et des fragments, devient (choix de Claude, vouvoiement du 11/12) : « Chargez les données du jeu de Bungie en français et en anglais (armes, armures, perks…) : environ 200 Mo la première fois. Elles sont ensuite relues depuis le cache à chaque démarrage, et mises à jour automatiquement quand Bungie publie une nouvelle version (environ 100 Mo par langue). Vous pourrez chercher dans les deux langues ; l'appli reste affichée en français. » ; sur téléphone : « Chargez les données du jeu de Bungie en français (armes, armures, perks…) : environ 100 Mo la première fois. Elles sont ensuite relues depuis le cache à chaque démarrage, et mises à jour automatiquement quand Bungie publie une nouvelle version. Sur téléphone, seule la recherche en français est disponible. »
+- **Où / Quoi** : les mêmes boutons dessinés que la Forge, en petit (**24 px** de haut) : Où = Collection, Inventaire (pas Souhaits : ils ont leur bloc dans Mon Build) ; Quoi = Armes, Armures. Collection remplace la recherche du Manifest ; Inventaire remplace Mon Inventaire. Ouverture : Inventaire si l'inventaire est chargé, sinon Collection. Risque de lisibilité à 24 px : voir §9.
+- **Recherche** : le même `ChampRecherche`, mêmes clés que la Forge (§2.4), même ligne d'aide.
+- **Filtres** : « Type », « Emplacement », « Élément », « Rareté » et « Plus » (Anti-champion, Source, Ensemble, Doublons, Où se trouve l'objet, Façonnée).
+- **Liste courte** : **6 lignes au plus**, une ligne par objet : icône, nom, « type · emplacement · élément », emplacement de l'objet (« Coffre », « Titan · équipée ») en Inventaire ou « obtenue » / « jamais obtenue » en Collection, bouton « + Mon Build ». Clic sur la ligne : fenêtre Détails (avec « Transférer vers », §2.6).
+- **Lien** : « Voir les {N} résultats dans la Forge → » (« Voir le résultat dans la Forge → » pour 1) ouvre la Forge sur le même Où, le même Quoi et la même recherche. Aucun lien à 0 résultat : « Aucun objet ne correspond. ».
+- **Rien n'est affiché tant que la recherche et les filtres sont vides** : seule la barre (Où, Quoi, champ, filtres) est visible. Le bloc ne monte plus des milliers de lignes au démarrage (note de la TODO : « Mon Inventaire monté au démarrage même replié »).
+- **Retiré** : la recherche du Manifest et son menu de catégories (« Toutes catégories… », aspects, fragments, quêtes, ornements, packs, harmonisation, triomphes, objets factices, « Autre ») ; le mode « nom / plein texte » ; le diagnostic de recherche (`DiagnosticCorrespondance`) **reste** pour le mode diagnostic d'Ory, déplacé dans le bloc compact, visible seulement en mode diagnostic. Le bloc `SelecteurInventaire` disparaît du Build Analyzer ; le fichier est supprimé s'il n'est plus utilisé ailleurs, de même que `MenuDerouantIcone.tsx` (à vérifier par `grep` dans la PR).
+- **Gardé dans `RechercheManifest.tsx`** (qui devient le bloc `trouver-objet`) : tout le chargement des données du jeu (étapes, barre « Prêt », mise à jour automatique, anglais à la demande, téléchargement, `DiagnosticMobile`), et les props qu'utilise `DashboardPage` (`onManifestCharge`, `onEtatChargement`, `demandeChargement`, `demandeAnnulation`, `onEtapesPassees`). Les props de recherche (`onAjouterObjet`, `onAllerA`) partent vers `ExplorateurCompact`.
+- **Garde-fou** : R17 à R19.
+
+### 2.8 Legendarium et Accomplissements : même syntaxe (C2-7, C2-8)
+
+- **Legendarium** (`Bibliotheque.tsx`, C2-7) : le champ devient un `ChampRecherche` ; clé permise : `rubrique` (valeurs : les rubriques affichées, « Grimoire D1 », « Gardiens », « Inventaire », « Alliés », « Légendes D2 », « Armes et Armures »… telles qu'elles s'affichent) ; case « Aa » gardée ; ligne d'aide : « « + » obligatoire, « - » exclu, « "phrase exacte" », « rubrique: » ». Texte d'attente actuel « Rechercher un mot-clé… » gardé. Surlignage, barre « Résultat i / N » et export : inchangés. Règle des mots libres : **tous les mots** (§2.1) ; aujourd'hui « au moins un ».
+- **Accomplissements** (`VueAccomplissements.tsx`, C2-8) : même champ, aucune clé ; case « Aa », tri et compteur « {n} sceau(x) » gardés ; le texte d'attente devient « Rechercher un triomphe… » et la syntaxe passe dans la ligne d'aide (même texte que le Legendarium, sans « rubrique: »).
+- **Garde-fou** : R20.
+
+### 2.9 L'optimiseur d'armures fusionné (C2-9a moteur, C2-9b écran)
+
+**Où il vit** : la vue `optimiseur` actuelle (adresse `/optimiseur`), ouverte depuis Mon Build ; « ← Retour à Build Analyzer » en haut (bouton actuel). Il quitte la Forge. **Boutons de Mon Build** (décision d'Ory du 24/12, Clarify Q5) : « Optimiseur » (sous les stats) et « Optimiser le build » **ouvrent tous les deux l'optimiseur fusionné** ; aucun n'est retiré.
+
+**C2-9a — moteur** : nouveau module `src/lib/forge/optimiseurFusionne.ts`, pur, qui **appelle les deux moteurs existants sans les réécrire** :
+
+```ts
+export type ModeOptimiseur = "valeurs" | "minimums";
+export type ChoixExotique = { genre: "outil" } | { genre: "monBuild" } | { genre: "precis"; itemInstanceId: string } | { genre: "aucune" };
+export interface ReglagesOptimiseur {
+  mode: ModeOptimiseur;
+  classe: "titan" | "chasseur" | "arcaniste";
+  prismatique: boolean;
+  masterwork: ModeMasterwork;          // "aucun" | "legendaire" | "tout" (buildOptimizer.ts)
+  exotique: ChoixExotique;
+  objectifs: Partial<Record<StatKey, number>>;  // valeurs visées, ou minimums
+  priorites: StatKey[];                 // mode minimums seulement
+}
+export interface SolutionFusionnee {
+  pieces: Array<{ piece: GearPiece; option?: OptionPiece; masterworkSuppose?: boolean }>;  // option absente en mode minimums (aucun réglage de mods)
+  totaux: Record<StatKey, number>;
+  manque: number;
+  libelleExotique: string | null;
+  origine: "valeurs" | "minimums";
+}
+export function optimiser(db: Database, pieces: readonly GearPiece[], r: ReglagesOptimiseur, exotiqueDuBuild: string | null): { solutions: SolutionFusionnee[]; exact: boolean; ecartees: PieceEcartee[] };
+```
+
+- **Mode « Viser des valeurs »** → `optimiserArmures` (Forge). Exotique : « Au choix de l'outil » = `exotique: "choix"` actuel ; « Aucune » = `"aucune"` ; « Celle de Mon Build » et « Un précis… » = la pièce imposée par `verrous[emplacement]` (paramètre existant). **Énergie libre** : toujours 0 (valeur par défaut actuelle) ; la valeur enregistrée dans `forge-armory.optimiseur.v1` est ignorée, la clé n'est **pas** renommée ni effacée (Article X). **Masterwork** : nouveau paramètre `masterwork` de `ParametresSelection` (`optimiseurPieces.ts`), qui ajoute aux pièces **non masterworkées** le même bonus que `bonusMasterworkHypothetique` de `buildOptimizer.ts` (fonction exportée, pas copiée) ; avec « Aucune », **résultat identique à aujourd'hui**.
+- **Mode « Atteindre des minimums »** → `optimiserBuild` (build), **inchangé** : `minimums`, `priorites`, `modeExotique` (« Au choix de l'outil » = `"tous"`, « Aucune » = `"aucun"`, « Celle de Mon Build » et « Un précis… » = `"fixe"`), `masterwork`. **Aucun réglage de mods** dans ce mode (décision d'Ory du 24/12, Clarify Q3 : chaque mode garde son moteur, donc ses propositions).
+- **Garde-fou** (instantanés de C2-0) : pour chaque cas de référence O1 à O12 (§2.10), `optimiser()` rend **les mêmes pièces, dans le même ordre, avec les mêmes totaux** que le moteur d'origine appelé directement. Suite `tests/logique/optimiseur-fusionne.test.ts`, rouge avant (module absent), verte après.
+
+**C2-9b — écran** (maquette C2-3, base `OptimiseurArmures.tsx`, monté par `PageOptimiseur.tsx`) :
+
+1. **Mode** : « Viser des valeurs » · « Atteindre des minimums » ; texte gris à droite : « · s'approcher le plus possible des valeurs choisies, sans ordre » / « · minimums à atteindre, puis les stats dans votre ordre de priorité ». Défaut : « Viser des valeurs ».
+2. **Réglages** (encart à deux lignes, grille de la maquette) : « Classe » Titan · Chasseur · Arcaniste, préremplie depuis Mon Build ; « ☑ Doctrine prismatique », préremplie depuis Mon Build ; à droite « Supposer masterwork » (`MenuChoix` : « Aucune », « Légendaires uniquement », « Tout », libellés actuels) ; « Exotique » : « Au choix de l'outil » · « Celle de Mon Build » · « Un précis… ▾ » (`MenuChoix` des exotiques du personnage pour la classe choisie, avec nom et emplacement) · « Aucune », et le texte gris « « Au choix de l'outil » essaie tous les exotiques du personnage ». « Celle de Mon Build » est grisé si Mon Build n'a pas d'armure exotique (raison au survol : « Mon Build ne porte pas d'armure exotique. »).
+3. **Six cartes de stats** de la Forge (Santé, Mêlée, Grenade, Super, Classe, Arme), « actuel {v} », et « objectif − v + » ou « minimum − v + » selon le mode. En mode minimums, une **pastille de priorité** (1, 2, 3…) sur chaque stat qui a un minimum ; on change l'ordre en faisant glisser une pastille, ou au clavier (focus sur la pastille, ← →). Ligne : « Ordre de priorité : 1 Santé · 2 Grenade · 3 Arme — glissez une pastille ou utilisez ← → pour le changer. » Sans dépendance nouvelle (Article VIII) : glisser-déposer du navigateur.
+4. **Calcul** : bouton dessiné « Calculer les meilleures combinaisons » (actuel) ; à côté, l'écart de l'équipement actuel (texte actuel) et « {n} pièces étudiées ».
+5. **Solutions** : onglets « Solution {i} · objectifs atteints » / « Solution {i} · il manque {n} » (textes actuels de la Forge) ; en mode minimums, le nom de l'exotique s'ajoute (« Solution 2 · Cuirasse Per Audacia »). Puis « Statistiques de l'ensemble » (barres actuelles) et le tableau « Les 5 pièces et leurs réglages · en bleu : ce qui change » : colonne « Pièce » avec, **sous le nom**, l'emplacement (« Coffre », « Chasseur », « ★ équipée »). **En mode minimums** (Clarify Q3), le tableau s'intitule « Les 5 pièces » et ses colonnes « Mod de statistique » et « Ajustement » sont remplacées par une seule colonne « Masterwork supposé » (« oui » / « non ») ; sous le tableau, le texte gris « Ce mode choisit des pièces sans régler leurs mods. » ; les solutions reprennent, dans le même ordre, les ensembles de tous les groupes d'exotique de `optimiserBuild`.
+6. **Actions** : « Simuler cette solution » (mode valeurs seulement : en minimums il n'y a aucun mod à simuler, le bouton est absent), « Ajouter ces pièces à Mon Build », « Enregistrer comme build simulé » (flux actuel `enregistrerLoadout` de `PageOptimiseur.tsx`, même confirmation, même badge « simulé »), « Voir le plan à suivre en jeu » (`construirePlan` ; en minimums, seulement les transferts et l'équipement). **Enregistrer en mode valeurs** (décision d'Ory du 24/12, Clarify Q7) : le load-out contient **les pièces seulement**, et la fenêtre de confirmation ajoute la phrase « Les réglages de mods ne sont pas enregistrés : suivez le plan en jeu. » **Aucune écriture chez Bungie.**
+7. **Retiré** : « Énergie libre par pièce » ; dans la Forge, l'onglet « Optimisation » (C2-3) ; l'ancien écran de `PageOptimiseur.tsx` (formulaire « Objectifs (minimum par stat, 0 à 100) », « Priorité des statistiques », « Exotique et masterwork », « Lancer l’optimisation »).
+- **Réglages gardés** : en mode valeurs, `forge-armory.optimiseur.v1` comme aujourd'hui (objectifs, exotique, prismatique). Le mode choisi, les minimums et les priorités : gardés pendant la session seulement (aucune clé nouvelle).
+
+### 2.10 Le filet : recherches et optimisations de référence (C2-0)
+
+**Instantanés pris sur le code actuel, avant tout changement**, enregistrés dans `tests/logique/instantanes/` et vérifiés à chaque sous-lot suivant.
+
+**Recherches** (`recherches-reference.json`, suite `tests/logique/recherches-reference.test.ts` ; R11 à R14 et R16 par test UI, `tests/ui/recherches-reference.py`, sur le faux inventaire) :
+
+| # | Où | Recherche ou filtres aujourd'hui |
+|---|---|---|
+| R1 | Collection › Armes | texte « fusil » |
+| R2 | Collection › Armes | texte « fusil pompe » (deux mots) |
+| R3 | Collection › Armes | le nom exact d'une arme du faux Manifest |
+| R4 | Collection › Armes | Élément : Solaire |
+| R5 | Collection › Armes | Type « Fusil à pompe » + Rareté « Légendaire » |
+| R6 | Collection › Armes | perk « Frénésie » (champ Perks) |
+| R7 | Collection › Armes | deux perks, colonnes différentes |
+| R8 | Collection › Armes | Obtention : obtenues |
+| R9 | Collection › Armes | Archétype : le premier de la liste |
+| R10 | Collection › Armes | Source : hors Collections |
+| R11 | Inventaire › Armes | texte « fusil » |
+| R12 | Inventaire › Armes | Où : Coffre + un élément |
+| R13 | Inventaire › Armes | seulement les façonnées |
+| R14 | Inventaire › Armes | perk « Frénésie », perks tirées |
+| R15 | Collection › Armures | texte d'un ensemble |
+| R16 | Inventaire › Armures | texte d'un nom |
+| R17 | Recherche dans le Manifest, Armes | « dévoration » |
+| R18 | Recherche dans le Manifest, Armes | « devour » (anglais) |
+| R19 | Recherche dans le Manifest | « source:raid » |
+| R20 | Legendarium et Accomplissements | `+"phrase exacte" -mot` |
+
+Le faux Manifest (`tests/logique/fixtures/fauxManifest.ts`) est complété si besoin pour que chaque recherche rende **au moins deux objets et en écarte au moins un** (sinon l'instantané ne prouve rien) ; ce complément se fait dans C2-0, avant l'instantané.
+
+**Optimisations** (`optimisations-reference.json`, suite `tests/logique/optimisations-reference.test.ts`), sur les pièces de test existantes (`optimiseur*.test.ts`, `build-optimiseur.test.ts`, `fixtures/casqueChatoyant.ts`) : O1 à O6 avec `optimiserArmures` (objectifs simples, objectifs inatteignables, exotique « choix », exotique « aucune », pièce imposée par `verrous`, doctrine non prismatique) ; O7 à O12 avec `optimiserBuild` (minimums atteignables, inatteignables, `"tous"`, `"aucun"`, `"fixe"`, masterwork « legendaire »).
+
+**Relevé sur les vraies données** (Claude, dans Chrome, sur le site 0.11.1 avant le premier merge de C2-4) : R1 à R20 adaptées au compte d'Ory (nombre de résultats et 10 premiers noms), consignées dans la PR de C2-0 ; refaites en recette sur la préversion (§5).
+
+---
+
+## 3. Périmètre
+
+### 3.0 Découpage en sous-lots (approuvé par Ory le 24/12/2026, « 1 »)
+
+| Sous-lot | Branche | Contenu | Par |
+|---|---|---|---|
+| **C2-0** préparation et filet | préparation : commit sur `draft-ergonomie` ; filet : `draft-ergo-c2-0-filet` | préparation : `draft-ergonomie` remise à jour sur `main` ; version `0.12.0-provisoire` ; bloc `[context.draft-ergonomie]` de `netlify.toml` remis avec `ignore = "exit 1"` **avec l'accord explicite d'Ory au moment du push** ; ligne INDEX de cette spec. Filet : §2.10 (instantanés sur le code actuel) | Claude (préparation, relevé réel) ; Vibe (filet) |
+| **C2-1** moteur de recherche | `draft-ergo-c2-1-moteur-recherche` | §2.1 | Vibe |
+| **C2-2** pièces de la charte | `draft-ergo-c2-2-charte` | §2.2 | Vibe |
+| **C2-2 bis** molette (Bug fix) | `draft-ergo-c2-2b-molette-bulle` | §2.2 bis | Vibe (+ Claude : relevé) |
+| **C2-3** Forge Où × Quoi | `draft-ergo-c2-3-forge-ou-quoi` | §2.3 | Vibe |
+| **C2-4** Forge Armes | `draft-ergo-c2-4-forge-armes` | §2.4 | Vibe |
+| **C2-5** Armures, Collection, Souhaits | `draft-ergo-c2-5-forge-armures` | §2.5 | Vibe |
+| **C2-6** Build Analyzer compact | `draft-ergo-c2-6-compact` | §2.6, §2.7 | Vibe |
+| **C2-7** Legendarium | `draft-ergo-c2-7-legendarium` | §2.8 (Legendarium) | Vibe |
+| **C2-8** Accomplissements | `draft-ergo-c2-8-accomplissements` | §2.8 (Accomplissements) | Vibe |
+| **C2-9a** optimiseur, moteur | `draft-ergo-c2-9a-optimiseur-moteur` | §2.9 C2-9a | Vibe |
+| **C2-9b** optimiseur, écran | `draft-ergo-c2-9b-optimiseur-ecran` | §2.9 C2-9b | Vibe |
+| **C2-10** livraison | `draft-ergo-c2-10-livraison` | version `0.12.0`, retrait du bloc Netlify (accord d'Ory), DEVLOG, INDEX, TODO, A-TESTER ; puis PR finale vers `main` | Claude |
+
+Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, puis C2-3 à C2-9b dans l'ordre, une PR à la fois. C2-9a ne dépend que de C2-0 : il peut passer plus tôt si Vibe attend une relecture.
+
+### 3.1 Dans le périmètre (fichiers)
+
+**Nouveaux** :
+- `src/lib/recherche/requete.ts` (C2-1)
+- `src/components/charte/MenuChoix.tsx`, `ChampRecherche.tsx`, `PlusDeFiltres.tsx` (C2-2)
+- `src/components/ExplorateurForge.tsx` (C2-4)
+- `src/components/ExplorateurCompact.tsx` (C2-6)
+- `src/lib/forge/optimiseurFusionne.ts` (C2-9a)
+- `documentation/bugs/BUG-MOLETTE-BULLE-<date>.md` (C2-2 bis)
+- tests : `tests/logique/recherche-requete.test.ts`, `recherches-reference.test.ts`, `optimisations-reference.test.ts`, `optimiseur-fusionne.test.ts`, `tests/logique/instantanes/recherches-reference.json`, `optimisations-reference.json` ; `tests/ui/menu-choix.py`, `entree-menu-choix.tsx`, `recherches-reference.py`, `explorateur-compact.py`, `entree-explorateur-compact.tsx`
+
+**Modifiés** :
+- C2-0 : `netlify.toml`, `package.json`, `package-lock.json` (version), `documentation/specs/INDEX.md`, `DEVLOG.md`, `TODO.md`, `documentation/identite-visuelle/livraisons/titre-trouver-objet/` (préparation, Claude) ; `tests/logique/fixtures/fauxManifest.ts`, `tests/ui/faux/inventaire.ts` (si complément nécessaire)
+- C2-1 : `src/lib/legendarium/modele.ts` (réexport)
+- C2-2 : `src/styles/charte.css`, `src/components/BarreRechercheLoadouts.tsx`, `BlocContexte.tsx`, `ResumeBuild.tsx` (menu du personnage), `SelecteurArtefact.tsx`, `VueAccomplissements.tsx` (tri), `Souhaits.tsx` (perk visée)
+- C2-2 bis : `src/components/InfobullePerk.tsx` (ou le fichier où la fiche prouve la cause), `documentation/bugs/INDEX.md`, `tests/ui/infobulle-perk.py`
+- C2-3 : `src/components/PageForge.tsx`, `src/pages/DashboardPage.tsx` (mémoire Où/Quoi, demande d'optimiseur)
+- C2-4 : `src/components/InventaireArmes.tsx`, `CollectionArmes.tsx`, `src/lib/manifest/catalogueArmes.ts` (filtres Source, Anti-champion, Façonnée si besoin)
+- C2-5 : `src/components/InventaireArmures.tsx`, `CollectionArmures.tsx`, `Souhaits.tsx`, `src/lib/manifest/catalogueArmures.ts` (si besoin)
+- C2-6 : `src/components/FenetreDetailsPiece.tsx`, `RechercheManifest.tsx`, `BlocRepliable.tsx` (identifiant `trouver-objet`), `src/data/forge/forgeAssets.ts` et `public/assets/blocs-repliables/` (visuels livrés par la charte), `src/pages/DashboardPage.tsx` ; supprimés si plus utilisés : `SelecteurInventaire.tsx`, `MenuDerouantIcone.tsx`
+- C2-7 : `src/components/Bibliotheque.tsx`
+- C2-8 : `src/components/VueAccomplissements.tsx`
+- C2-9a : `src/lib/forge/optimiseurPieces.ts` (paramètre `masterwork`), `src/data/buildOptimizer.ts` (export de `bonusMasterworkHypothetique`, rien d'autre)
+- C2-9b : `src/components/OptimiseurArmures.tsx`, `PageOptimiseur.tsx`, `ResumeBuild.tsx` (le bouton « Optimiseur » ouvre la vue `optimiseur`, Q5), `src/pages/DashboardPage.tsx`
+- C2-10 : `package.json`, `package-lock.json`, `netlify.toml`, `DEVLOG.md`, `documentation/specs/INDEX.md`, `TODO.md`
+
+**Tests existants à adapter** (assertions équivalentes, jamais affaiblies, nommés dans la PR du sous-lot) :
+- C2-3 : `tests/ui/forge.py`, `tests/logique/cablage-forge.test.ts`, `tests/ui/entree-forge.tsx`
+- C2-4 : `tests/ui/forge-inventaire.py`, `faconnee-listes.py`, `parcours-perks.py`, `saisons.py`
+- C2-5 : `tests/ui/forge-armures.py`, `forge-collection-armures.py`, `bouton-souhaits.py`
+- C2-6 : `tests/ui/inventaire.py`, `parcours-inventaire.py`, `parcours-equiper.py`, `infobulle-build-analyzer.py`, `fenetre-au-dessus.py`, `manifest-demarrage.py`, `transfert.py`, et leurs `entree-*.tsx` ; `tests/logique/index-par-tranches.test.ts` si elle vise l'écran
+- C2-7 : `tests/ui/legendarium-recherche.py`, `tests/logique/legendarium-acceptation.test.ts`
+- C2-8 : `tests/ui/vue-accomplissements.py`
+- C2-9b : `tests/ui/optimiseur-ecran.py`, `entree-optimiseur.tsx`, `tests/logique/optimiseur-ui.test.ts`
+
+### 3.2 Hors périmètre (explicite — Article V)
+
+- **Scoring** (Article I) : aucun fichier de `src/lib/scoring/` ; aucun score ne change.
+- **Moteurs d'optimisation** : `resoudre` (`optimiseur.ts`) et `optimiserBuild` ne sont **pas réécrits** ; seuls le paramètre `masterwork` (avec « Aucune » = identique) et l'export d'une fonction existante sont permis.
+- **La Doctrine dans la Forge** (décision d'Ory du 24/12).
+- **Les cartes de Souhaits**, les cartes d'armes et d'armures de la Forge (hors emplacement et surlignage), la fenêtre Détails (hors « Transférer vers »), le panneau Résultat.
+- **Nouvelles écritures chez Bungie**, et un bouton « Équiper » par objet.
+- **C3** (aide, présentation, lexique) ; chantiers performance et smartphone.
+
+---
+
+## 4. Règles métier et contraintes
+
+- **Article I** : aucun changement de score ; l'optimiseur fusionné appelle les moteurs existants (garde-fou O1 à O12).
+- **Article II** : aucune écriture nouvelle. « Transférer vers » est l'écriture existante, déplacée (§2.6). L'optimiseur n'écrit rien chez Bungie (texte de l'écran : « Rien n'est modifié en jeu. »).
+- **Article III** : chaque logique nouvelle a sa suite (`recherche-requete`, `recherches-reference`, `optimisations-reference`, `optimiseur-fusionne`).
+- **Article V** : un sous-lot = son périmètre §3.1 ; fichiers communs fusionnés, jamais écrasés.
+- **Article VI** : maquettes C2-1, C2-1 bis, C2-2, C2-3 présentées ; tout déplacement d'interface est listé ici (§2.3 à §2.9) ; aucun code avant validation de cette spec.
+- **Article VIII** : aucune dépendance nouvelle (glisser-déposer du navigateur, pas de bibliothèque).
+- **Article IX** : tests d'interface nouveaux ajoutés à `PORTE-RELEASE.txt` (`menu-choix`, `recherches-reference`, `explorateur-compact`).
+- **Article X** : **aucune clé de stockage nouvelle ni renommée** (mémoire de la Forge pendant la session seulement, Clarify Q6) ; `forge-armory.optimiseur.v1` gardée telle quelle (champ `energieLibre` lu mais ignoré) ; rien de nouveau dans les builds enregistrés, exportés ou partagés ; un build enregistré par l'optimiseur garde le format actuel.
+- **Article XI** : chaque décision d'Ory est consignée au DEVLOG du même commit.
+- **Exports** : perks et mods réels seulement ; « Enregistrer comme build simulé » ne met dans le load-out aucun mod simulé.
+- **Textes** : vouvoiement ; termes du jeu en français officiel ; une donnée absente s'affiche « non disponible » ; pas de `window.confirm`, `alert`, `prompt` (confirmations par `Confirmation.tsx`).
+
+---
+
+## 5. Critères d'acceptation (testables)
+
+À cocher sur le **site** (préversion) **et** sur le **`.exe`** 0.12.0-provisoire quand c'est indiqué ; largeurs 1 150 px et 380 px pour les écrans touchés (à 380 px : rien ne se coupe ni ne déborde, la rangée de filtres passe à la ligne). Base de `A-TESTER-0.12.0.pdf`.
+
+**C2-0 — filet**
+1. Les suites `recherches-reference` et `optimisations-reference` passent sur le code actuel (instantanés pris). *(CI)*
+2. Chaque recherche R1 à R20 rend au moins deux objets et en écarte au moins un sur les données de test. *(CI)*
+
+**C2-1 — moteur**
+3. `recherche-requete` verte ; `legendarium-modele`, `sceaux` et `surlignage` vertes sans assertion retirée. *(CI)*
+
+**C2-2 — charte**
+4. Les six menus convertis (Load-outs, contexte, personnage, artefact, tri d'Accomplissements, perk visée d'un souhait) s'ouvrent en puces à équerres, se ferment à Échap et au clic ailleurs, se pilotent au clavier, et changent la même valeur qu'avant. *(test UI + A-TESTER, site et .exe)*
+5. Aucun menu du navigateur ne reste sur ces six écrans. *(test UI)*
+
+**C2-2 bis — molette**
+6. Dans une fenêtre Détails, la molette au-dessus d'une bulle de perk ouverte fait défiler la fenêtre, pas la page derrière. *(test UI + A-TESTER)*
+
+**C2-3 — Forge Où × Quoi**
+7. La barre montre « Où » (Collection, Inventaire, Souhaits) et « Quoi » (Armes, Armures) sur une ligne à 1 150 px ; aucun bouton « Optimisation ». *(test UI + A-TESTER)*
+8. Inventaire › Armures, puis Souhaits, puis Inventaire : on retombe sur Inventaire › Armures ; sur Souhaits, « Armures » est grisé avec sa raison au survol. *(test UI + A-TESTER)*
+9. Connecté, inventaire chargé : la Forge s'ouvre sur Inventaire › Armes ; non connecté : sur Collection › Armes ; en revenant dans la Forge, elle rouvre sur le dernier choix. *(test UI + A-TESTER)*
+10. Le bouton « Forge » d'une fenêtre Détails ouvre Inventaire › Armes ou Armures selon l'objet, avec « Retour à … ». *(test UI, existant adapté)*
+
+**C2-4 — Forge Armes**
+11. Une seule zone de recherche ; « perk: Frénésie » posé en étiquette, retiré par « × » ; « élément: Solaire » allume le filtre Élément, et l'inverse. *(test UI + A-TESTER)*
+12. Les filtres et « Plus de filtres » sont ceux du §2.4, à la charte ; la grande case grise « Seulement les armes façonnées » a disparu. *(test UI + A-TESTER)*
+13. « ✕ Tout effacer » vide la recherche et les filtres, sans changer Où ni Quoi. *(test UI)*
+14. Les cartes d'Inventaire montrent l'emplacement ; le perk cherché est surligné ; aucune action réelle dans la liste. *(test UI + A-TESTER)*
+15. R1 à R14 rendent les mêmes armes qu'à C2-0, hors différences acceptées en Clarify (listées dans la PR). *(CI)*
+
+**C2-5 — Armures, Collection, Souhaits**
+16. Armures : filtres Classe, Emplacement, Rareté, Ensemble, Plus de filtres. R15, R16 identiques. *(CI + A-TESTER)*
+17. Collection : mêmes filtres qu'Inventaire, armes jamais obtenues grisées, « Obtenue ou non » et « Définitions » dans « Plus de filtres ». *(test UI + A-TESTER)*
+18. Souhaits : même recherche et mêmes filtres ; les cartes de Souhaits sont inchangées (roll, prises, « Retirer » avec confirmation). *(test UI + A-TESTER)*
+
+**C2-6 — Build Analyzer compact et « Transférer vers »**
+19. Au-dessus de « Doctrine et élément », un seul bloc « Trouver un objet » ; « Recherche dans le Manifest » et « Mon Inventaire » ont disparu. *(test UI + A-TESTER, site et .exe)*
+20. Recherche et filtres vides : aucune ligne affichée. Avec une recherche : 6 lignes au plus, emplacement ou « obtenue / jamais obtenue », « + Mon Build », clic → Détails. *(test UI + A-TESTER)*
+21. « Voir les N résultats dans la Forge → » ouvre la Forge sur le même Où, le même Quoi et la même recherche. *(test UI + A-TESTER)*
+22. Dans la fenêtre Détails d'un objet possédé, « Transférer vers » (doré) déplace l'objet ; l'inventaire est relu ; un seul transfert à la fois. *(test UI + A-TESTER sur le compte réel, site et .exe)*
+23. Les données du jeu se chargent comme avant (barre « Prêt », mise à jour automatique, anglais) : la série `manifest-demarrage` reste verte. *(CI)*
+24. R17 à R19 identiques (ou différences acceptées). *(CI)*
+
+**C2-7, C2-8 — Legendarium, Accomplissements**
+25. Legendarium : étiquettes, « rubrique: », case « Aa », surlignage, barre « Résultat i / N » ; R20 identique (ou différences acceptées). *(test UI + A-TESTER)*
+26. Accomplissements : même champ, ligne d'aide, tri et compteur gardés. *(test UI + A-TESTER)*
+
+**C2-9 — optimiseur**
+27. `optimiseur-fusionne` verte : O1 à O12 identiques au moteur d'origine ; avec « Supposer masterwork : Aucune », le mode valeurs rend exactement ce que rendait la Forge ; en mode minimums, aucun réglage de mods, colonne « Masterwork supposé ». *(CI + test UI)*
+28. L'optimiseur s'ouvre depuis les deux boutons de Mon Build, « Optimiseur » et « Optimiser le build », avec « Retour à Build Analyzer » ; il n'est plus dans la Forge. *(test UI + A-TESTER)*
+29. Mode, réglages (Classe, Doctrine prismatique, Supposer masterwork, Exotique à quatre choix dont « Un précis… »), six cartes, pastilles de priorité réordonnables à la souris et au clavier ; « Énergie libre » absente. *(test UI + A-TESTER)*
+30. Les quatre actions marchent ; « Enregistrer comme build simulé » crée un load-out marqué « simulé » sans toucher à Mon Build ; aucune requête d'écriture vers Bungie pendant tout l'écran. *(test UI + A-TESTER, site et .exe)*
+
+**Relevé réel (Claude, recette)**
+31. R1 à R20 sur le compte d'Ory, sur la préversion : mêmes nombres et mêmes 10 premiers noms qu'au relevé de C2-0, hors différences acceptées. *(Claude, dans Chrome)*
+
+---
+
+## 6. Vérifications requises (à chaque sous-lot et à la livraison)
+
+- [ ] `npx tsc -b` : 0 erreur
+- [ ] `npm run test:logique` : N/N suites, M/M contrôles (suites ajoutées ou modifiées nommées)
+- [ ] `npm run build` : OK
+- [ ] `node tests/lancer-interface.mjs` : séries touchées vertes ; CI verte (5 parcours, porte `PORTE-RELEASE.txt` avec les séries nouvelles)
+- [ ] Instantanés R et O : identiques, ou différences listées et acceptées par Ory
+- [ ] `git diff origin/draft-ergonomie...HEAD --stat` limité au périmètre du sous-lot (Article V)
+- [ ] Captures avant / après dans la branche `captures`, dossier `pr-NNN/`, liens de moins de 150 caractères
+- [ ] Converge « Convergé » avant le test d'Ory
+- [ ] Validation chiffrée d'Ory (A-TESTER-0.12.0) consignée au DEVLOG ; ligne INDEX ; version `0.12.0` dans `package.json` (PR de livraison)
+
+---
+
+## 7. Clarifications (étape Clarify)
+
+### Tour du 2026-12-24 (réponses d'Ory le 24/12/2026 : la réponse recommandée, aux 7 questions)
+
+| # | Question | Réponses proposées (la recommandée en premier) → **réponse d'Ory** | Section mise à jour |
+|---|---|---|---|
+| Q1 | Plusieurs mots sans signe (« fusil pompe ») : l'objet doit-il les contenir **tous**, ou **au moins un** ? | **Tous** (comme la Collection aujourd'hui ; change le Legendarium et Accomplissements, qui prennent « au moins un ») · Au moins un (comme le Legendarium ; change la Forge) · Chaque endroit garde sa règle → **Tous les mots** | §2.1, §2.4, §2.8 |
+| Q2 | Où cherchent les mots sans préfixe ? | **Nom, type, archétype et noms des perks ; « effet: » pour chercher dans les descriptions** · Tout, descriptions comprises (plus de résultats, plus de bruit) · Nom, type et archétype seulement (comme aujourd'hui ; les perks par « perk: ») → **Nom, type, archétype et noms des perks ; « effet: » pour les descriptions** | §2.4 |
+| Q3 | Mode « Atteindre des minimums » : l'Optimiseur de build ne règle pas les mods. On garde son moteur ? | **Oui, chaque mode garde son moteur** : en minimums, le tableau montre les pièces et le masterwork supposé, sans colonnes de mods, et « Simuler cette solution » est absent (rien à simuler) · Non : les minimums passent par le moteur de la Forge, avec réglage des mods (propositions différentes de l'ancien outil, le garde-fou devient « au moins aussi bien ») → **Oui, chaque mode garde son moteur** | §2.9 |
+| Q4 | Où = Souhaits et Quoi = Armures : les Souhaits n'ont que des armes. | **« Armures » grisé quand Où = Souhaits** (raison au survol : « Les Souhaits ne contiennent que des armes. ») ; en revenant sur Inventaire, on retrouve Armures si on y était · Liste vide avec ce même texte → **« Armures » grisé** | §2.3 |
+| Q5 | Mon Build a deux boutons (« Optimiseur » sous les stats, « Optimiser le build »). Après la fusion ? | **Les deux ouvrent l'optimiseur fusionné** (rien de retiré) · Garder seulement « Optimiser le build » · Garder seulement « Optimiseur » → **Les deux ouvrent l'outil** | §2.9 |
+| Q6 | La Forge « rouvre sur votre dernier choix » : jusqu'à quand ? | **Pendant la session** (rien d'enregistré ; au prochain lancement, règle d'ouverture) · Sur l'appareil (nouvelle clé de stockage, Article X) → **Pendant la session** | §2.3 |
+| Q7 | « Enregistrer comme build simulé » en mode « Viser des valeurs » : que met-on dans le load-out ? | **Les pièces seulement**, avec la phrase « Les réglages de mods ne sont pas enregistrés : suivez le plan en jeu. » · Le bouton seulement en mode minimums → **Les pièces seulement** | §2.9 |
+
+Valeurs par défaut retenues sans question (choix de Claude, à changer d'un mot) : mode « Viser des valeurs » à l'ouverture de l'optimiseur ; liste courte à 6 lignes ; limite de 4 perks gardée ; « Souhaits » absent du « Où » compact ; tri par nom par défaut ; les menus des écrans qui disparaissent ne sont pas convertis avant leur disparition.
+
+**Visuel du titre « Trouver un objet »** : livré le 24/12/2026 par la conversation de la charte (variante C), rangé par C2-0 (§2.7).
+
+---
+
+## 8. Checklist de la spec
+
+Résultat de `templates/CHECKLIST-spec.md`, passé par Claude le 24/12/2026 après le tour de Clarify.
+
+**Complétude** — [x] objectif côté joueur (§1) · [x] chaque comportement a un critère (§2.1 → 3 ; §2.2 → 4–5 ; §2.2 bis → 6 ; §2.3 → 7–10 ; §2.4 → 11–15 ; §2.5 → 16–18 ; §2.6–2.7 → 19–24 ; §2.8 → 25–26 ; §2.9 → 27–30 ; §2.10 → 1–2, 31) · [x] chaque sous-lot a ses cases · [x] cas limites (ci-dessous).
+**Clarté** — [x] textes affichés écrits mot pour mot, au vouvoiement · [x] tailles (24 px, 6 lignes, 1 150 / 380 px) · [x] textes de Q2, Q3, Q7 écrits (§2.4, §2.9).
+**Cohérence** — [x] chaque fichier de §2 est dans §3.1 · [x] numéros de sous-lots et branches identiques en §3.0, §3.1, §5 · [x] écarts avec le cadrage listés (§1.2, §1.4).
+**Constitution** — [x] Article I · [x] Article II (aucune écriture nouvelle) · [x] Article III · [x] Article VIII · [x] Article X (aucune clé nouvelle, Q6).
+**Testabilité** — [x] filet pris avant le premier changement · [x] relevé réel avant et après · [x] différences acceptées d'avance listées (§2.4).
+
+**Cas limites traités** (comportements actuels gardés) : non connecté → Collection seule, « Inventaire » affiche le message actuel « Se connecter » (`MessagePrerequis`) ; données du jeu absentes → message actuel « Charger les données du jeu » ; inventaire en cours de lecture → état actuel de l'inventaire partagé ; Mon Build sans classe → l'optimiseur garde son message actuel « Choisissez d'abord une classe dans « Mon Build » » ; anglais non chargé → recherche en français seulement, sans erreur ; clé de recherche inconnue → texte libre ; 5ᵉ perk → refus « 4 perks au plus. ».
+
+| Case non cochée au premier passage | Correction faite dans la spec |
+|---|---|
+| Règle des mots libres (4 règles différentes) | Clarify Q1, Q2 → §2.1, §2.4, §2.8 |
+| Mode minimums sans mods / maquette C2-3 | Clarify Q3 → §2.9 |
+| Souhaits sans armures / maquette C2-1 bis | Clarify Q4 → §2.3 |
+| Deux boutons de Mon Build | Clarify Q5 → §2.9 |
+| Mémoire de la Forge et Article X | Clarify Q6 → §2.3, §4 |
+| Enregistrement en mode valeurs | Clarify Q7 → §2.9 |
+| « Équiper » dans Détails (cadrage) | corrigé : n'existe pas, seul « Transférer vers » y passe (§1.2, §2.6) |
+| Aperçu Q3 (« le Legendarium cherche un mot simple ») | corrigé : il a déjà `+`, `-`, guillemets (§1.4 n° 1) |
+
+---
+
+## 9. Risques et points d'attention
+
+- **Taille du lot** : C2 est le plus gros chantier du lot C. Une PR qui dépasse ≈ 400 lignes de diff est scindée (C2-4 et C2-6 sont les plus exposées).
+- **Tests d'interface à adapter** : une vingtaine de séries visent des écrans qui changent ; la règle « jamais affaiblir » est vérifiée assertion par assertion en relecture.
+- **Garde-fou des recherches** : les règles choisies en Q1 et Q2 font bouger quelques références (trois sortes de différences acceptées d'avance, §2.4) ; chaque différence est listée dans la PR, et toute autre sorte bloque le merge.
+- **Legendarium et Accomplissements** : passer de « au moins un mot » à « tous les mots » donne moins de résultats pour une recherche à plusieurs mots. C'est voulu (Q1), mais à regarder en recette.
+- **Boutons dessinés à 24 px** (bloc compact) : les mots peuvent devenir difficiles à lire ; à regarder sur la préversion. Repli possible : boutons écrits à la charte (aperçu Q1, option B), sur décision d'Ory.
+- **`RechercheManifest.tsx`** porte le chargement des données du jeu : la PR de C2-6 ne doit retirer que la recherche (série `manifest-demarrage` verte, critère 23).
+- **Optimiseur, masterwork en mode valeurs** : fonction nouvelle pour ce moteur ; seul « Aucune » est couvert par le garde-fou, les deux autres valeurs ont leurs propres contrôles dans `optimiseur-fusionne`.
+- **Préversion Netlify** : le bloc `[context.draft-ergonomie]` n'est remis qu'avec l'accord explicite d'Ory (C2-0) et retiré à la livraison (C2-10), avec son accord.
+- **Bug de la molette** : la cause n'est pas encore prouvée ; si la fiche montre qu'elle déborde du périmètre (ex. `useDialogueClavier`), le sous-lot s'arrête et revient à Ory.

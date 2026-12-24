@@ -101,7 +101,11 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      (DEVLOG, entrée « RECETTE 0.11.0 et 0.11.1 »). **Reste** : les cases `.exe`
      (voir plus bas).
    - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
-     menus déroulants à la charte — maquettes à valider avant la spec détaillée.
+     menus déroulants à la charte — **spec validée le 24/12/2026**
+     (`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`, sous-lots C2-0 à C2-10 ; maquettes sur le
+     canevas, page « Lot C2 — maquettes ») ; préparation C2-0 faite le 24/12
+     (`draft-ergonomie` sur `main`, `0.12.0-provisoire`, préversion Netlify remise).
+     Les points de la recette du lot B et la molette ci-dessous y sont traités.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58
      et #59, gardées en brouillon) — maquettes avant la spec détaillée.
    - **Après le lot C** (décision d'Ory du 19/12/2026, fiche de bug) : données du jeu
@@ -135,8 +139,8 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
   se font toutes sur le `.exe` 0.11.1 (release GitHub `v0.11.1`).
 - 🔵 **Fermer la préversion Netlify** (GUIDE-MISE-EN-LIGNE §3.5, étapes 1 et 3) — sauf si
   Ory la garde pour la recette de C2 (son choix du 19/12 pour le lot C ; le bloc
-  `[context.draft-ergonomie]` de `netlify.toml` est retiré à la livraison 0.11.0 et
-  sera remis par la préparation de C2 si besoin) :
+  `[context.draft-ergonomie]` de `netlify.toml`, retiré à la livraison 0.11.0, est
+  **remis par la préparation C2-0 le 24/12/2026** et sera retiré à la livraison 0.12.0) :
   retirer `draft-ergonomie` des branch deploys et les valeurs « Branch » des
   variables (accord d'Ory requis) ; garder ou supprimer l'application Bungie de
   préversion.
