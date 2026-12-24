@@ -156,11 +156,11 @@ Nouveau composant `src/components/ExplorateurForge.tsx` (barre de recherche, fil
 | Filtre | Valeurs | Où |
 |---|---|---|
 | « Type d'arme » | les types présents (comme aujourd'hui), choix multiple | Collection, Inventaire, Souhaits |
-| « Emplacement » | Cinétique, Énergie, Puissante (libellés actuels de `LIBELLES_SLOT`) | idem |
+| « Emplacement » | Cinétique, Énergétique, Lourde (libellés actuels de `LIBELLES_SLOT` ; corrigé le 24/12) | idem |
 | « Élément » | les six éléments, choix multiple | idem |
 | « Rareté » | les raretés présentes | idem |
 | « Source » | activités d'origine (mêmes valeurs que le préfixe `source:` actuel) | idem |
-| « Anti-champion » | Antibarrière, Surcharge, Imparable (valeurs actuelles de la recherche du Manifest) | idem |
+| « Anti-champion » | Anti-Implacable, Anti-Surchargé, Anti-Bloqueur (valeurs actuelles de la recherche du Manifest, `obtenirAntiChampion` ; corrigé le 24/12) | idem |
 | « Archétype » | les archétypes présents | idem |
 | « Plus de filtres » | voir ci-dessous | idem |
 | « ✕ Tout effacer » | efface la recherche et tous les filtres, **pas** Où ni Quoi | idem |
@@ -178,11 +178,13 @@ Nouveau composant `src/components/ExplorateurForge.tsx` (barre de recherche, fil
 | « Obtenue ou non » | Toutes · Obtenues · Jamais obtenues | Collection |
 | « Définitions » | Collections du jeu · Hors Collections · Toutes (défaut actuel : Collections du jeu) | Collection |
 
-**Barre de résultat** : « {N} armes » (singulier « 1 arme », « Aucune arme » à 0), puis « sur {T} dans l'inventaire » ou « sur {T} dans le jeu » (Collection) ou « sur {T} dans vos Souhaits » ; « Tri : nom ▾ » ; « Affichage : cartes / liste » (les deux affichages actuels) ; en Inventaire seulement, « ✕ Effacer toutes les simulations ({n}) » (bouton actuel, déplacé ici, même confirmation).
+**Barre de résultat** : « {N} armes » (singulier « 1 arme », « Aucune arme » à 0), puis « sur {T} dans l'inventaire » ou « sur {T} dans le jeu » (Collection) ou « sur {T} dans vos Souhaits » ; en Inventaire seulement, « ✕ Effacer toutes les simulations ({n}) » (bouton actuel, déplacé ici, même confirmation).
 
 **Aucun résultat** : « Aucun objet ne correspond. » et le bouton « ✕ Tout effacer ».
 
-**Cartes** : ajout de l'emplacement en petit texte gris sous le nom (« Coffre », « Chasseur », « Titan · équipée »… — mêmes mots que Mon Inventaire aujourd'hui), en Inventaire seulement ; le perk cherché par une étiquette `perk:` est **surligné** sur la carte (même surlignage que le Legendarium, `segmentsSurlignes`). « + Mon Build » et le clic qui ouvre Détails : inchangés. **Aucune action réelle dans la liste** (règle du lot).
+**Cartes** : inchangées (l'emplacement « Coffre », « Titan · équipée »… y est **déjà** affiché en Inventaire, `data-lieu-texte`), sauf un ajout : quand le texte contient une étiquette `perk:`, une ligne `data-perks-trouves` sous le lieu liste en cyan les perks de l'arme qui correspondent. Le clic qui ouvre Détails et l'icône « Appliquer en jeu » actuelle : inchangés.
+
+**Corrections de faits du 24/12/2026** (relevées en préparant C2-4, validées par Ory) : libellés d'anti-champion et d'emplacement ci-dessus ; « Tri » et « Affichage : cartes / liste » **n'existent pas** aujourd'hui et ne sont pas créés (la liste reste triée par nom, en cartes) ; l'emplacement de l'objet était déjà sur les cartes ; les cartes d'Inventaire n'ont pas de bouton « + Mon Build ».
 
 **Garde-fou** (§2.10) : les recherches de référence R1 à R14 rendent les mêmes armes qu'avant C2-4. **Seules différences acceptées d'avance** (Clarify Q1, Q2) : (a) en Inventaire, plusieurs mots n'ont plus besoin de se suivre ; (b) un mot peut trouver une arme par le nom d'un de ses perks ; (c) un nom anglais peut trouver l'arme. Toute autre différence bloque la PR. Chaque différence est listée dans la PR, référence par référence.
 
@@ -311,7 +313,8 @@ Le faux Manifest (`tests/logique/fixtures/fauxManifest.ts`) est complété si be
 | **C2-2** pièces de la charte | `draft-ergo-c2-2-charte` | §2.2 | Vibe |
 | **C2-2 bis** molette (Bug fix) | `draft-ergo-c2-2b-molette-bulle` | §2.2 bis | Vibe (+ Claude : relevé) |
 | **C2-3** Forge Où × Quoi | `draft-ergo-c2-3-forge-ou-quoi` | §2.3 | Vibe |
-| **C2-4** Forge Armes | `draft-ergo-c2-4-forge-armes` | §2.4 | Vibe |
+| **C2-4a** Forge Armes : module commun et Inventaire | `draft-ergo-c2-4a-inventaire-armes` | §2.4 (module `explorateurArmes.ts`, composant `ExplorateurForge`, Inventaire › Armes) | Vibe |
+| **C2-4b** Forge Armes : Collection | `draft-ergo-c2-4b-collection-armes` | §2.4 (Collection › Armes, effets des perks possibles) | Vibe |
 | **C2-5** Armures, Collection, Souhaits | `draft-ergo-c2-5-forge-armures` | §2.5 | Vibe |
 | **C2-6** Build Analyzer compact | `draft-ergo-c2-6-compact` | §2.6, §2.7 | Vibe |
 | **C2-7** Legendarium | `draft-ergo-c2-7-legendarium` | §2.8 (Legendarium) | Vibe |
@@ -339,7 +342,8 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-2 : `src/styles/charte.css`, `src/components/BarreRechercheLoadouts.tsx`, `BlocContexte.tsx`, `ResumeBuild.tsx` (menu du personnage), `SelecteurArtefact.tsx`, `VueAccomplissements.tsx` (tri), `Souhaits.tsx` (perk visée)
 - C2-2 bis : `src/components/InfobullePerk.tsx` (ou le fichier où la fiche prouve la cause), `documentation/bugs/INDEX.md`, `tests/ui/infobulle-perk.py`
 - C2-3 : `src/components/PageForge.tsx`, `src/pages/DashboardPage.tsx` (mémoire Où/Quoi, demande d'optimiseur)
-- C2-4 : `src/components/InventaireArmes.tsx`, `CollectionArmes.tsx`, `src/lib/manifest/catalogueArmes.ts` (filtres Source, Anti-champion, Façonnée si besoin)
+- C2-4a : `src/lib/forge/explorateurArmes.ts` (nouveau), `src/lib/recherche/requete.ts` (`valeursCritere`, `remplacerCriteres`), `src/components/ExplorateurForge.tsx` (nouveau), `src/components/InventaireArmes.tsx`
+- C2-4b : `src/components/CollectionArmes.tsx`, `src/lib/manifest/catalogueArmes.ts` et `src/lib/manifest/indexPerksArmes.ts` (descriptions des perks possibles pour `effet:`), `ExplorateurForge.tsx` (lignes de Collection)
 - C2-5 : `src/components/InventaireArmures.tsx`, `CollectionArmures.tsx`, `Souhaits.tsx`, `src/lib/manifest/catalogueArmures.ts` (si besoin)
 - C2-6 : `src/components/FenetreDetailsPiece.tsx`, `RechercheManifest.tsx`, `BlocRepliable.tsx` (identifiant `trouver-objet`), `src/data/forge/forgeAssets.ts` et `public/assets/blocs-repliables/` (visuels livrés par la charte), `src/pages/DashboardPage.tsx` ; supprimés si plus utilisés : `SelecteurInventaire.tsx`, `MenuDerouantIcone.tsx`
 - C2-7 : `src/components/Bibliotheque.tsx`
@@ -350,7 +354,8 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 
 **Tests existants à adapter** (assertions équivalentes, jamais affaiblies, nommés dans la PR du sous-lot) :
 - C2-3 : `tests/ui/forge.py`, `tests/logique/cablage-forge.test.ts`, `tests/ui/entree-forge.tsx`
-- C2-4 : `tests/ui/forge-inventaire.py`, `faconnee-listes.py`, `parcours-perks.py`, `saisons.py`
+- C2-4a : `tests/ui/forge-inventaire.py`, `faconnee-listes.py`, `parcours-perks.py`, `saisons.py`, `recherches-reference.py` (pilotage de R11 à R14) ; nouvelle suite `tests/logique/explorateur-armes.test.ts`
+- C2-4b : `tests/ui/forge.py` (partie Collection), `recherches-reference` (R1 à R10)
 - C2-5 : `tests/ui/forge-armures.py`, `forge-collection-armures.py`, `bouton-souhaits.py`
 - C2-6 : `tests/ui/inventaire.py`, `parcours-inventaire.py`, `parcours-equiper.py`, `infobulle-build-analyzer.py`, `fenetre-au-dessus.py`, `manifest-demarrage.py`, `transfert.py`, et leurs `entree-*.tsx` ; `tests/logique/index-par-tranches.test.ts` si elle vise l'écran
 - C2-7 : `tests/ui/legendarium-recherche.py`, `tests/logique/legendarium-acceptation.test.ts`
@@ -408,7 +413,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 9. Connecté, inventaire chargé : la Forge s'ouvre sur Inventaire › Armes ; non connecté : sur Collection › Armes ; en revenant dans la Forge, elle rouvre sur le dernier choix. *(test UI + A-TESTER)*
 10. Le bouton « Forge » d'une fenêtre Détails ouvre Inventaire › Armes ou Armures selon l'objet, avec « Retour à … ». *(test UI, existant adapté)*
 
-**C2-4 — Forge Armes**
+**C2-4a et C2-4b — Forge Armes** (Inventaire en C2-4a, Collection en C2-4b)
 11. Une seule zone de recherche ; « perk: Frénésie » posé en étiquette, retiré par « × » ; « élément: Solaire » allume le filtre Élément, et l'inverse. *(test UI + A-TESTER)*
 12. Les filtres et « Plus de filtres » sont ceux du §2.4, à la charte ; la grande case grise « Seulement les armes façonnées » a disparu. *(test UI + A-TESTER)*
 13. « ✕ Tout effacer » vide la recherche et les filtres, sans changer Où ni Quoi. *(test UI)*
@@ -472,6 +477,8 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 | Q7 | « Enregistrer comme build simulé » en mode « Viser des valeurs » : que met-on dans le load-out ? | **Les pièces seulement**, avec la phrase « Les réglages de mods ne sont pas enregistrés : suivez le plan en jeu. » · Le bouton seulement en mode minimums → **Les pièces seulement** | §2.9 |
 
 **Corrections de faits du 24/12/2026** (relecture de la PR #142, aucune décision changée) : `source:` n'est plus une syntaxe tapée mais un menu (§1.4 n° 11, §2.1) ; « Exotique : Aucune » passe par `exclues`, pas par un réglage du moteur (§2.9).
+
+**Découpage du 24/12/2026** (validé par Ory) : C2-4 est scindé en **C2-4a** (module commun, composant, Inventaire › Armes) et **C2-4b** (Collection › Armes), au-delà de 400 lignes de diff (§9).
 
 **Calendrier modifié le 24/12/2026** (décision d'Ory en préparant C2-3) : le bouton « Optimisation » de la Forge est retiré en C2-9b et non en C2-3 (§2.3, §2.9, critère 7).
 
