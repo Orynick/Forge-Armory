@@ -16,6 +16,8 @@
 
 **Captures** : 16 PNG avant/après (4 états × 1 150/380 px), branche `captures`, dossier `pr-147/`.
 
+**CI de la PR #147** : runs [`51631715922`](https://github.com/Orynick/Forge-Armory/actions/runs/51631715922) (push) et [`51631724235`](https://github.com/Orynick/Forge-Armory/actions/runs/51631724235) (PR), tous deux **success** — « tsc + build + batterie logique » et « Tests d'interface (porte PORTE-RELEASE.txt + 5 parcours) » verts.
+
 ---
 
 ## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-3 Forge Où × Quoi
