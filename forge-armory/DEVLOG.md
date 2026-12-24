@@ -1,5 +1,26 @@
 # DEVLOG — Forge Armory
 
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-1 moteur de recherche commun
+
+**Périmètre** : sous-lot purement logique, sans composant ni écran modifié. `RequeteRecherche`, `parserRecherche`, `requeteVide` et `correspondRecherche` ont été déplacés de `src/lib/legendarium/modele.ts` vers `src/lib/recherche/requete.ts` ; leur bloc est identique caractère pour caractère à la version de `origin/draft-ergonomie`. `modele.ts` les importe pour `rechercherPages` et les réexporte pour conserver tous les imports existants.
+
+**Ajouts du module commun** : `CleCritere`, `Critere`, `RequeteExplorateur`, `RegleMots`, `analyserRequete`, `correspondTexte`, `etiquettesDe` et `retirerEtiquette`. L'analyse accepte les six clés dans les formes collées, espacées et entre guillemets droits ou français, sans casse ni accent sur la clé ; une clé non permise reste du texte libre. `correspondTexte(…, "un")` délègue à l'ancienne fonction ; `correspondTexte(…, "tous")` exige chaque mot libre sans évaluer les critères. Les étiquettes conservent l'ordre de saisie et leur retrait conserve les autres morceaux.
+
+**Rouge puis vert** : le commit `8380b26` contient la suite avant le module et échoue avec `Could not resolve "../../src/lib/recherche/requete"` (journal `/tmp/c2-1-rouge-initial.log`). Le commit `c739103` déplace et implémente le module : `recherche-requete` passe à **107/107 contrôles**. Trois exécutions sans régénération produisent des journaux identiques (SHA-256 `28a95aee7a46d3330edd3087c0154548a5e5563602a3d25d0379faac397e6962`).
+
+**Vérifications locales** :
+- `npx tsc -b` : **0 erreur** ; `npm run build` : **OK**.
+- `npm run test:logique` : **94/94 suites, 2042/2042 contrôles**, dont `recherche-requete` **107/107**.
+- Sans modification : `legendarium-modele` **107/107**, `sceaux` **31/31**, `surlignage` **11/11**, `legendarium-acceptation` **32/32**, `recherches-reference` **48/48** et `optimisations-reference` **38/38**.
+- Interface ciblée : **2/2 séries, 30/30 contrôles** (`recherches-reference` **17/17**, `legendarium-recherche` **13/13**).
+- Les trois instantanés C2-0 sont inchangés ; `REGENERER_INSTANTANES=1` n'a jamais été utilisé. Le diff final est limité aux cinq fichiers autorisés.
+
+**CI du commit de code `c739103`** : run [`51547642044`](https://github.com/Orynick/Forge-Armory/actions/runs/51547642044), **success**. Job logique : **94/94 suites, 2042/2042 contrôles**. Porte : **53/53 séries, 1343/1343 contrôles**, dont `recherches-reference` **17/17** et `legendarium-recherche` **13/13**. Cinq parcours : **5/5 séries, 43/43 contrôles**. Journaux : `/tmp/c2-1-ci-push-logique.log` et `/tmp/c2-1-ci-push-interface.log`.
+
+**Calendrier des règles de mots** : la consigne explicite de C2-1 impose de ne changer aucun écran. La règle « au moins un mot » de `correspondRecherche`, du Legendarium et d'Accomplissements est donc conservée ; seul le nouveau `correspondTexte(…, "tous")` est ajouté, sans aucun appel depuis un écran. Le passage des écrans à « tous les mots » reste prévu en C2-7/C2-8, et aucun test existant n'a été réécrit.
+
+**Corrections de faits de la spec C2** (Claude, 24/12/2026, commit `71b84c8`, accord d'Ory, aucune décision changée) : `source:` n'est plus une syntaxe tapée de la recherche du Manifest mais un menu depuis le 19/10/2026 ; ce sera un raccourci nouveau vers ce menu (§1.4 n° 11, §2.1). « Exotique : Aucune » de l'optimiseur passe par les pièces écartées (`exclues`), pas par un réglage du moteur (§2.9). Relevées pendant la relecture de la PR #142.
+
 ## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-0 filet (instantanés de référence)
 
 **Filet pris sur `e4ad2b7`, sans modifier aucun fichier de `src/`** : 20 recherches (15 en suite logique, 5 en interface) et 12 optimisations. Chaque recherche rend au moins deux objets et en écarte au moins un. Les instantanés sont dans `tests/logique/instantanes/recherches-reference.json`, `recherches-reference-ui.json` et `optimisations-reference.json`.

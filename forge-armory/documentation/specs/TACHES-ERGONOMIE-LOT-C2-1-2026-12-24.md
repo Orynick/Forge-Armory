@@ -12,12 +12,12 @@
 
 | N° | Tâche | Fichiers | Dépend de | Critère(s) servi(s) | Fait |
 |---|---|---|---|---|---|
-| T1 | Créer la suite `recherche-requete` qui importe le module encore absent, puis constater et consigner son échec initial | `tests/logique/recherche-requete.test.ts` | — | §2.1, §5.3 | [ ] |
-| T2 | Déplacer tels quels `RequeteRecherche`, `parserRecherche`, `requeteVide` et `correspondRecherche` dans le module commun ; réexporter depuis `modele.ts` sans changer leurs corps | `src/lib/recherche/requete.ts`, `src/lib/legendarium/modele.ts` | T1 | §2.1, §5.3 | [ ] |
-| T3 | Ajouter les types et fonctions `analyserRequete`, `correspondTexte`, `etiquettesDe` et `retirerEtiquette`, avec leurs commentaires bilingues | `src/lib/recherche/requete.ts` | T2 | §2.1 | [ ] |
-| T4 | Couvrir les critères, les équivalences avec l'ancienne requête, les deux règles de mots, les étiquettes et leur retrait ; verdire la nouvelle suite | `tests/logique/recherche-requete.test.ts` | T2, T3 | §2.1, §5.3 | [ ] |
-| T5 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build` et la CI ; vérifier les non-régressions, les instantanés inchangés et le diff limité au périmètre | journaux de vérification | T4 | §5.3, §6 | [ ] |
-| T6 | Consigner les chiffres et les commits rouge/vert dans le DEVLOG, cocher les tâches, pousser la branche et ouvrir la PR draft avec la checklist demandée | `DEVLOG.md`, présent fichier, PR | T5 | §6, Article XI | [ ] |
+| T1 | Créer la suite `recherche-requete` qui importe le module encore absent, puis constater et consigner son échec initial | `tests/logique/recherche-requete.test.ts` | — | §2.1, §5.3 | [x] |
+| T2 | Déplacer tels quels `RequeteRecherche`, `parserRecherche`, `requeteVide` et `correspondRecherche` dans le module commun ; réexporter depuis `modele.ts` sans changer leurs corps | `src/lib/recherche/requete.ts`, `src/lib/legendarium/modele.ts` | T1 | §2.1, §5.3 | [x] |
+| T3 | Ajouter les types et fonctions `analyserRequete`, `correspondTexte`, `etiquettesDe` et `retirerEtiquette`, avec leurs commentaires bilingues | `src/lib/recherche/requete.ts` | T2 | §2.1 | [x] |
+| T4 | Couvrir les critères, les équivalences avec l'ancienne requête, les deux règles de mots, les étiquettes et leur retrait ; rendre la nouvelle suite verte | `tests/logique/recherche-requete.test.ts` | T2, T3 | §2.1, §5.3 | [x] |
+| T5 | Exécuter `npx tsc -b`, `npm run test:logique`, `npm run build` et la CI ; vérifier les non-régressions, les instantanés inchangés et le diff limité au périmètre | journaux de vérification | T4 | §5.3, §6 | [x] |
+| T6 | Consigner les chiffres et les commits rouge/vert dans le DEVLOG, cocher les tâches, pousser la branche et ouvrir la PR draft avec la checklist demandée | `DEVLOG.md`, présent fichier, PR | T5 | §6, Article XI | [x] |
 
 ## Règles de livraison
 
