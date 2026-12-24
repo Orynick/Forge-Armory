@@ -294,7 +294,7 @@ with sync_playwright() as p:
     reset()
 
     champ.fill('perk:"Canon X"'); px.wait_for_timeout(150)
-    ok("10.9 la ligne data-perks-trouves apparaît avec perk: (w1 porte « Canon X » en cyan)", px.locator("[data-perks-trouves]").count() >= 1 and "canon x" in px.locator('[data-arme-possedee="w1"] [data-perks-trouves]').inner_text().lower(), [px.locator("[data-perks-trouves]").count(), px.locator('[data-arme-possedee="w1"] [data-perks-trouves]').inner_text()])
+    ok("10.9 la ligne data-perks-trouves apparaît avec perk: (w1 porte « Canon X » en cyan)", px.locator("[data-perks-trouves]").count() >= 1 and "Canon X" in px.locator('[data-arme-possedee="w1"] [data-perks-trouves]').inner_text(), [px.locator("[data-perks-trouves]").count(), px.locator('[data-arme-possedee="w1"] [data-perks-trouves]').inner_text()])
     reset()
     ok("10.9 …et disparaît sans étiquette perk:", px.locator("[data-perks-trouves]").count() == 0 and etiquettes().count() == 0)
 
@@ -311,6 +311,29 @@ with sync_playwright() as p:
     px.locator("[data-demander-simulations]").click(); px.wait_for_timeout(200)
     ok("10.11 la demande « Voir les simulations » active « Simulation : Seulement les simulées » (ici aucune : 0 résultat)", "(1)" in pan.get_by_role("button", name="Plus de filtres").inner_text() and nb() == 0 and barre.inner_text().strip() == "Aucune arme sur 5 dans l'inventaire", [pan.get_by_role("button", name="Plus de filtres").inner_text(), nb(), barre.inner_text()])
     reset()
+
+    # ⚠️ AJOUT (24/12/2026, C2-4a, relecture Claude PR #147) - le panneau « Plus de filtres » s'ouvre SOUS la rangée, pleine largeur, sans la casser.
+    rangee = pan.locator("[data-rangée-filtres]")
+    bouton_type = pan.locator('[data-menu-choix="armes-type"] > button')
+    bouton_effacer = pan.locator("[data-tout-effacer]").first
+    bouton_effacer.wait_for(state="visible", timeout=5000); bouton_type.wait_for(state="visible", timeout=5000)
+    top_avant = bouton_effacer.bounding_box()["y"]; top_type = bouton_type.bounding_box()["y"]
+    ouvrir_plus(pan); px.wait_for_timeout(200)
+    panneau = pan.locator(".fa-plus-de-filtres__panneau").first
+    bb_panneau = panneau.bounding_box(); bb_rangee = rangee.bounding_box()
+    top_apres = bouton_effacer.bounding_box()["y"]
+    ok("10.13 « Plus de filtres » ouvert : « ✕ Tout effacer » ne bouge pas (même top que « Type d'arme », ± 2 px, avant/après) et le panneau est entièrement SOUS la rangée, pleine largeur", abs(top_avant - top_type) <= 2 and abs(top_apres - top_type) <= 2 and bb_panneau["y"] > bb_rangee["y"] + bb_rangee["height"] - 1 and bb_panneau["width"] >= bb_rangee["width"] - 2, [top_avant, top_type, top_apres, bb_panneau, bb_rangee])
+    # les lignes du panneau : libellé à gauche (colonne fixe), puces à droite
+    ligne_lieu = pan.locator('[data-ligne-filtre="lieu"]')
+    geom_lieu = ligne_lieu.evaluate("l => { const lib = l.querySelector('.fa-plus-de-filtres__libelle').getBoundingClientRect(); const opts = l.querySelector('.fa-menu-choix__options').getBoundingClientRect(); return { gauche: opts.left >= lib.right - 1 && Math.abs(lib.top - opts.top) <= 30, lib: [lib.left, lib.top, lib.width], opts: [opts.left, opts.top] }; }")
+    ok("10.13 …les lignes du panneau ont leur libellé À GAUCHE des puces (même ligne), y compris « Où se trouve l'objet »", geom_lieu["gauche"], geom_lieu)
+    reset()
+
+    # ⚠️ AJOUT (24/12/2026, C2-4a, relecture Claude PR #147) - nom affiché avec majuscule/accent même tapé en minuscules.
+    champ.fill('perk:"canon x" '); px.wait_for_timeout(150)   # guillemets : « canon x » contient une espace
+    ligne_w1 = px.locator('[data-arme-possedee="w1"] [data-perks-trouves]').inner_text().strip()
+    ok("10.14 « perk:canon x » tapé en minuscules : la ligne data-perks-trouves affiche « Canon X » (nom de l'exemplaire, jamais la clé)", ligne_w1 == "Canon X", ligne_w1)
+    reset()
     px.close()
 
     ctx380 = b.new_context(viewport={"width": 380, "height": 800})
@@ -321,7 +344,10 @@ with sync_playwright() as p:
     rangee = pan380.locator("[data-rangée-filtres]")
     y1 = pan380.locator('[data-menu-choix="armes-type"] > button').bounding_box()["y"]
     y2 = pan380.locator("[data-tout-effacer]").bounding_box()["y"]
-    ok("10.12 à 380 px : rien ne déborde (scrollWidth <= innerWidth) et la rangée de filtres passe à la ligne", q380.evaluate("document.documentElement.scrollWidth <= window.innerWidth") and rangee.bounding_box()["width"] <= 380 and y2 > y1, [q380.evaluate("document.documentElement.scrollWidth"), window := 380, rangee.bounding_box(), y1, y2])
+    ok("10.12 à 380 px : rien ne déborde (scrollWidth <= innerWidth) et la rangée de filtres passe à la ligne", q380.evaluate("document.documentElement.scrollWidth <= window.innerWidth") and rangee.bounding_box()["width"] <= 380 and y2 > y1, [q380.evaluate("document.documentElement.scrollWidth"), 380, rangee.bounding_box(), y1, y2])
+    pan380.get_by_role("button", name="Plus de filtres").click(); q380.wait_for_timeout(200)
+    lignes380 = pan380.evaluate("[...document.querySelectorAll('.fa-plus-de-filtres__ligne')].map(l => { const lib = l.querySelector('.fa-plus-de-filtres__libelle').getBoundingClientRect(); const opts = l.querySelector('.fa-menu-choix__options').getBoundingClientRect(); return { dessus: opts.top >= lib.bottom - 1, libW: lib.width, optsW: opts.width }; })")
+    ok("10.12 …à 380 px, panneau ouvert : le libellé est AU-DESSUS des puces pour TOUTES les lignes, de la même façon, sans débordement", len(lignes380) == 6 and all(l["dessus"] for l in lignes380) and all(l["libW"] <= 380 and l["optsW"] <= 380 for l in lignes380), lignes380)
     q380.close(); ctx380.close()
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

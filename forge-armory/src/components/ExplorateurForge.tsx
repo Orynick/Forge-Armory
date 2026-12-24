@@ -152,7 +152,8 @@ export default function ExplorateurForge(props: PropsExplorateurForge): ReactEle
       />
       {refusPerks && <p role="status" style={{ fontSize: "0.75rem", color: "#e0a080", margin: "0.25rem 0 0" }}>4 perks au plus.</p>}
       {props.indexPerksEnCours && <p role="status" data-progression-index-perks="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.25rem 0 0" }}>Indexation des perks… {props.indexPerksLues ?? 0} arme{(props.indexPerksLues ?? 0) > 1 ? "s" : ""} lue{(props.indexPerksLues ?? 0) > 1 ? "s" : ""}</p>}
-      <div data-rangée-filtres="" style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center", margin: "0.5rem 0" }}>
+      {/* FR : ⚠️ AJOUT (24/12/2026, C2-4a, relecture PR #147) - className fa-explorateur-rangée : le panneau « Plus de filtres » s'ouvre sous la rangée, pleine largeur, sans déplacer « ✕ Tout effacer » (charte.css). / EN: ⚠️ ADDED - fa-explorateur-rangée class: the "More filters" panel opens below the row, full width, without moving "✕ Tout effacer". */}
+      <div data-rangée-filtres="" className="fa-explorateur-rangée" style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center", margin: "0.5rem 0" }}>
         {menuMultipleLie("armes-type", "Type d'arme", "Tous types d'arme", optionsType, "type", valeursType)}
         {menuSimpleReglage("armes-emplacement", "Emplacement", "Tous emplacements", Object.entries(LIBELLES_SLOT).map(([valeur, libelle]) => ({ valeur, libelle })), reglages.slot, (v) => props.onReglages({ ...reglages, slot: v }))}
         {menuMultipleLie("armes-element", "Élément", "Tous les éléments", OPTIONS_ELEMENT, "element", valeursElement)}
