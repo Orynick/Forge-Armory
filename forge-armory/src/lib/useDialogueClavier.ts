@@ -3,6 +3,25 @@
 import { useEffect, useId, useRef, type RefObject } from "react";
 
 const pileDialogues: string[] = [];
+let stylesPageSauvegardes: { overflowHtml: string; paddingRightBody: string } | null = null;
+
+// FR : ⚠️ CORRIGÉ (24/12/2026, BUG-MOLETTE-BULLE) - la première fenêtre active bloque la page en compensant la barre de défilement par un padding, et la dernière restitution rend exactement les styles d'origine, y compris lorsqu'une fenêtre devient inactive. / EN: ⚠️ FIXED - the first active window blocks page scrolling and compensates the disappearing scrollbar; the last one restores the exact original styles, including when a window becomes inactive.
+function synchroniserBlocagePage(): void {
+  const html = document.documentElement;
+  const body = document.body;
+  if (pileDialogues.length > 0) {
+    if (stylesPageSauvegardes) return;
+    const largeurBarre = window.innerWidth - html.clientWidth;
+    stylesPageSauvegardes = { overflowHtml: html.style.overflow, paddingRightBody: body.style.paddingRight };
+    html.style.overflow = "hidden";
+    body.style.paddingRight = `${largeurBarre}px`;
+    return;
+  }
+  if (!stylesPageSauvegardes) return;
+  html.style.overflow = stylesPageSauvegardes.overflowHtml;
+  body.style.paddingRight = stylesPageSauvegardes.paddingRightBody;
+  stylesPageSauvegardes = null;
+}
 
 export function empilerDialogue(id: string): void {
   pileDialogues.push(id);
@@ -37,6 +56,7 @@ export function useDialogueClavier(ref: RefObject<HTMLElement | null>, onFermer:
     if (!conteneur) return;
     const precedent = document.activeElement as HTMLElement | null;
     empilerDialogue(id);
+    synchroniserBlocagePage();
     if (!conteneur.hasAttribute("tabindex")) conteneur.tabIndex = -1;
     const initial = conteneur.querySelector<HTMLElement>("[data-focus-initial]");
     (initial ?? conteneur).focus();
@@ -57,6 +77,7 @@ export function useDialogueClavier(ref: RefObject<HTMLElement | null>, onFermer:
     return () => {
       document.removeEventListener("keydown", surTouche);
       depilerDialogue(id);
+      synchroniserBlocagePage();
       if (precedent && document.contains(precedent)) precedent.focus();
     };
   }, [actif, id, ref]);

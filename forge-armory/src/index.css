@@ -414,6 +414,7 @@ summary > span {
   }
 }
 /* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
+/* FR : ⚠️ CORRIGÉ (24/12/2026, BUG-MOLETTE-BULLE) - la bulle reste dans l'écran avec 8 px de marge et défile elle-même sans transmettre son défilement en chaîne à la page. / EN: ⚠️ FIXED - the tooltip stays within the viewport with 8 px margins and scrolls itself without chaining scroll to the page. */
 .fa-encart.fa-infobulle {
   --fa-bras: 18px;
   --fa-trait: 1px;
@@ -421,6 +422,9 @@ summary > span {
   z-index: 1200;
   box-sizing: border-box;
   width: min(360px, 100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.75rem 0.875rem 0.875rem;
   font-size: 0.8rem;
   color: var(--fa-texte);
