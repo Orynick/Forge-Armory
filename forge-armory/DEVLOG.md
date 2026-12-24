@@ -1,5 +1,23 @@
 # DEVLOG — Forge Armory
 
+## 24/12/2026 — CORRECTIF (lot C2, C2-2 bis) : molette au-dessus d'une bulle de perk (BUG-MOLETTE-BULLE)
+
+**Cause prouvée** : la bulle est rendue par un portail dans `document.body`, hors de la chaîne de défilement de la fenêtre Détails ; la page n'était pas bloquée, donc la molette sur la bulle ou le fond sombre faisait défiler la page derrière. Une bulle longue n'avait ni hauteur maximale ni défilement et son bas était inaccessible. Fiche : [`BUG-MOLETTE-BULLE-2026-12-24.md`](documentation/bugs/BUG-MOLETTE-BULLE-2026-12-24.md).
+
+**Décisions d'Ory du 24/12/2026** : tant qu'une fenêtre est ouverte, la page derrière ne défile plus, y compris sur le fond sombre ; la bulle longue est corrigée dans le même sous-lot et ne dépasse jamais l'écran. Le portail et le `z-index` de la bulle ne changent pas, pas plus que le comportement des bulles hors fenêtre.
+
+**Correctif `90e8737`** : `useDialogueClavier.ts` bloque `html` dès la première fenêtre active, compense la barre de défilement par `padding-right` sur `body` et restaure exactement les styles au dépilement de la dernière ou lorsque `actif` devient faux. `index.css` limite la bulle à `calc(100vh - 16px)` avec défilement interne. `InfobulleGlobale.tsx` laisse la molette dans la bulle tant qu'elle peut défiler, puis la convertit (lignes × 16, pages × `clientHeight`) et la transmet au premier parent défilant du déclencheur. Hors fenêtre, `contain` est neutralisé pour préserver la chaîne native vers la page, sans `preventDefault()` ni défilement manuel.
+
+**Rouge puis vert** : le commit `59fe7c6` constate **138/150 contrôles**, avec les 122 historiques verts et K1/K2/K4 rouges (page **756 → 1056**, puis **1056 → 1356** ; bulle longue de **1160 px**, bas à **1168 px** dans un écran de **730 px**). Après le correctif, `infobulle-perk` passe à **150/150** : K1 garde la page à **756** et fait défiler la fenêtre de **0 à 300** ; la bulle longue fait **714 px** (limites **8–722 px**), défile de **0 à 446**, son lien Discord est atteignable et la molette suivante revient à la fenêtre.
+
+**Vérifications locales** : `npx tsc -b` **0 erreur** ; `npm run test:logique` **94/94 suites, 2109/2109 contrôles** ; `npm run build` **OK** ; séries demandées **7/7, 312/312 contrôles** ; cinq parcours **5/5, 43/43**. Porte locale : **1336/1336 contrôles exécutés verts**, **47/54 séries** — sept séries visuelles ne démarrent pas dans le sandbox sans `numpy`, `PIL` ou `cv2`, sans ajouter de dépendance. Les trois instantanés C2-0 conservent leurs SHA-256 d'origine.
+
+**CI du commit de code `90e8737`** : runs [`51587090004`](https://github.com/Orynick/Forge-Armory/actions/runs/51587090004) (push) et [`51587096540`](https://github.com/Orynick/Forge-Armory/actions/runs/51587096540) (PR), tous deux **success** — logique **94/94 suites, 2109/2109 contrôles**, porte **54/54 séries, 1442/1442 contrôles** dont `infobulle-perk` **150/150**, et **5/5 parcours, 43/43 contrôles**.
+
+**Captures et recette** : huit captures et les mesures avant/après sont publiées dans `captures/pr-145/`, commit `716bc9b` ; les équerres et le trait bas restent visibles. La ligne A-TESTER 0.12.0 est reportée à la recette/PR de livraison, hors du périmètre de fichiers autorisé ici ; l'INDEX reste à `corrigé` en attendant la vérification d'Ory.
+
+---
+
 ## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-2 pièces de la charte
 
 **Composants** : `MenuChoix` (choix simple/multiple, valeur neutre, allumage cyan partagé, liste de puces dans la page, clavier et focus), `ChampRecherche` (étiquettes, retrait, retour arrière et suggestions) et `PlusDeFiltres` (panneau dans le flux et compteur). Le module pur `lib/recherche/requete.ts` gagne `decouperPourAffichage` et `recomposer`, avec 18 contrôles logiques nouveaux. Aucun portail, aucune couleur ni dépendance nouvelle.

@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, type RefObject } from "react";
 const pileDialogues: string[] = [];
 let stylesPageSauvegardes: { overflowHtml: string; paddingRightBody: string } | null = null;
 
-// FR : ⚠️ CORRIGÉ (24/12/2026, BUG-MOLETTE-BULLE) - la première fenêtre active bloque la page en compensant la barre de défilement par un padding, et la dernière restitution rend exactement les styles d'origine, y compris lorsqu'une fenêtre devient inactive. / EN: ⚠️ FIXED - the first active window blocks page scrolling and compensates the disappearing scrollbar; the last one restores the exact original styles, including when a window becomes inactive.
+// FR : ⚠️ CORRIGÉ (24/12/2026, BUG-MOLETTE-BULLE) - la première fenêtre active bloque la page en compensant la barre de défilement par un padding, et le dépilement de la dernière restaure exactement les styles d'origine, y compris lorsqu'une fenêtre devient inactive. / EN: ⚠️ FIXED - the first active window blocks page scrolling and compensates the disappearing scrollbar; dequeuing the last one restores the exact original styles, including when a window becomes inactive.
 function synchroniserBlocagePage(): void {
   const html = document.documentElement;
   const body = document.body;

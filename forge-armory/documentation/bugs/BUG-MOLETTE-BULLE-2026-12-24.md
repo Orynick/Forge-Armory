@@ -4,7 +4,7 @@
 **Fichier cible :** `documentation/bugs/BUG-MOLETTE-BULLE-2026-12-24.md`, référencé dans `documentation/bugs/INDEX.md`.
 **Date du signalement :** 2026-12-22 — **Signalé par :** Ory, pendant la recette du lot C1 (noté dans la TODO §0).
 **Version concernée :** 0.11.0 et suivantes, site et `.exe` (même code React). Reproduit sur la préversion `0.12.0-provisoire` (`draft-ergonomie` = `cc5eda4`).
-**Statut :** **diagnostiqué** (24/12/2026, Claude).
+**Statut :** **corrigé** (24/12/2026, Vibe), en attente de la recette d'Ory pour passer à `vérifié`.
 
 > But : ne jamais passer directement du signalement au correctif. On **prouve la cause**, on corrige **juste cette cause**, puis on vérifie que **le symptôme d'origine** a disparu.
 
@@ -56,19 +56,19 @@
 
 ## 2. Corriger
 
-- [ ] **Test qui reproduit le bug écrit d'abord**, et constaté **rouge** avant le correctif (`tests/ui/`).
-- [ ] Correctif limité à la cause prouvée : commit `…`.
-- [ ] Commentaire `FR : ⚠️ CORRIGÉ (JJ/MM/AAAA, BUG-MOLETTE-BULLE) - …` / `EN: …` dans le code.
+- [x] **Test qui reproduit le bug écrit d'abord**, et constaté **rouge** avant le correctif (`tests/ui/`) : commit `59fe7c6`, **138/150 contrôles** ; les **122/122 contrôles historiques** passent. K1 mesure `scrollY` **756 → 1056** avec la fenêtre à **0**, K2 **1056 → 1356** sur le fond, et K4 une bulle de **1160 px** dont le bas atteint **1168 px** dans un écran de **730 px**. Journal : `/tmp/c2-2b-rouge.log`.
+- [x] Correctif limité à la cause prouvée : commit `90e8737`, PR #145 — blocage référentiel dans `useDialogueClavier.ts`, hauteur et défilement dans `index.css`, écouteur `wheel` non passif dans `InfobulleGlobale.tsx`. Portail et `z-index` inchangés.
+- [x] Commentaire `FR : ⚠️ CORRIGÉ (24/12/2026, BUG-MOLETTE-BULLE) - …` / `EN: …` dans les trois fichiers source. K7 a aussi prouvé que `contain` doit être neutralisé hors fenêtre pour conserver la chaîne native vers la page, sans `preventDefault()` ni défilement manuel.
 
 ## 3. Tester
 
-- [ ] Le test du §2 est maintenant **vert**.
-- [ ] Le **symptôme d'origine** (§1.1) ne se produit plus dans la reproduction du §1.2.
-- [ ] Batterie complète verte.
-- [ ] Ligne ajoutée à l'A-TESTER 0.12.0.
+- [x] Le test du §2 est maintenant **vert** : **150/150 contrôles** sur `90e8737`, dont les 122 historiques et 28 nouveaux ; journal `/tmp/c2-2b-vert-2.log`.
+- [x] Le **symptôme d'origine** (§1.1) ne se produit plus dans la reproduction du §1.2 : K1 garde `scrollY = 756` et fait passer la fenêtre de **0 à 300** ; K2 ne change plus la page. La bulle longue est limitée à **714 px** dans l'écran de **730 px** (limites **8–722 px**), défile de **0 à 446** et son lien Discord est atteignable ; à son bas, la molette suivante fait défiler la fenêtre.
+- [x] Batterie complète verte — locaux : typage **0 erreur**, logique **94/94 suites, 2109/2109 contrôles**, build **OK**, séries demandées **7/7, 312/312**, cinq parcours **5/5, 43/43** ; porte locale **1336/1336 contrôles exécutés**, sept séries visuelles bloquées par les bibliothèques Python absentes du sandbox. CI du commit de code `90e8737` : runs `51587090004` (push) et `51587096540` (PR), tous deux **success** — logique **94/94, 2109/2109**, porte **54/54 séries, 1442/1442 contrôles** dont `infobulle-perk` **150/150**, et **5/5 parcours, 43/43**.
+- [ ] Ligne à ajouter à l'A-TESTER 0.12.0 lors de la recette/PR de livraison : le §6 rattache ce PDF à la validation d'Ory et ce fichier est hors du périmètre autorisé pour C2-2 bis.
 
 ## 4. Traçabilité
 
-- Commit / PR : …
-- Entrée DEVLOG : …
+- Commit / PR : rouge `59fe7c6`, correctif `90e8737` ; PR draft #145 vers `draft-ergonomie`. Captures : branche `captures`, commit `716bc9b`, dossier `pr-145/` (huit images et les mesures avant/après).
+- Entrée DEVLOG : `24/12/2026 — CORRECTIF (lot C2, C2-2 bis) : molette au-dessus d'une bulle de perk (BUG-MOLETTE-BULLE)`, en tête de `DEVLOG.md`, avec la cause, les décisions d'Ory, le correctif et les chiffres locaux et CI.
 - Leçon proposée pour l'annexe de la Constitution : « Un élément rendu hors de son conteneur (portail) sort aussi de la chaîne de défilement : la molette au-dessus de lui fait défiler la page, pas son conteneur. Toute sortie d'un élément de son conteneur se vérifie à la molette comme au changement de vue. »
