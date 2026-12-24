@@ -1,5 +1,22 @@
 # DEVLOG — Forge Armory
 
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-2 pièces de la charte
+
+**Composants** : `MenuChoix` (choix simple/multiple, valeur neutre, allumage cyan partagé, liste de puces dans la page, clavier et focus), `ChampRecherche` (étiquettes, retrait, retour arrière et suggestions) et `PlusDeFiltres` (panneau dans le flux et compteur). Le module pur `lib/recherche/requete.ts` gagne `decouperPourAffichage` et `recomposer`, avec 18 contrôles logiques nouveaux. Aucun portail, aucune couleur ni dépendance nouvelle.
+
+**Cinq endroits convertis** : les trois filtres de `BarreRechercheLoadouts.tsx`, la pondération de `BlocContexte.tsx`, le personnage de `ResumeBuild.tsx`, le tri de `VueAccomplissements.tsx` et les perks visées de `Souhaits.tsx`. Les valeurs, libellés d'options et callbacks sont conservés. `vue-accomplissements.py` et `mesure-a11.py` pilotent les puces sans assertion retirée ; `entree-resumebuild.tsx` embarque maintenant `charte.css`, comme l'application réelle. Sous 40 rem, la carte de Souhait dont l'éditeur est ouvert occupe toute la grille : sans cela, le menu était écrasé à 0 px à 380 px.
+
+**Vérifications locales chiffrées** :
+- `npx tsc -b` : **0 erreur** ; `npm run build` : **OK**.
+- `npm run test:logique` : **94/94 suites, 2094/2094 contrôles**, dont `recherche-requete` **159/159**, `recherches-reference` **48/48** et `optimisations-reference` **38/38**.
+- Interface ciblée : **6/6 séries, 245/245 contrôles** — `menu-choix` **58/58**, `vue-accomplissements` **23/23**, `loadouts` **110/110**, `resumebuild` **23/23**, `parcours-equiper` **14/14**, `bouton-souhaits` **17/17**. Les choix modifient réellement les filtres, la pondération persistée, le personnage et le hash des Souhaits.
+- `mesure-a11.py` : **0 cible de moins de 24 px** sur la fiche Mon Build et les Souhaits convertis ; les 9 cibles restantes sont préexistantes sur le Dashboard Analyseur.
+- Les trois instantanés C2-0 conservent leurs SHA-256 d'origine ; `REGENERER_INSTANTANES=1` n'a pas été utilisé. Les 14 listes ouvertes des cinq endroits sont dans le viewport à **1 150 px et 380 px**. Captures préparées : **30 avant et 36 après**, liens dans la PR. CI : chiffres et journaux consignés dans la PR.
+
+**Correction de faits de la spec C2** (relevée par Claude en préparant C2-2) : `SelecteurArtefact.tsx` n'a aucun menu du navigateur ; la spec §2.2 en comptait six, il y en a cinq.
+
+---
+
 ## 24/12/2026 — Spec C2 : précisions après la relecture de la PR #143
 
 **Accord d'Ory** (24/12/2026, « je t'autorise à pousser les deux précisions ») — aucune décision changée, spec [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](documentation/specs/SPEC-ERGONOMIE-LOT-C2-2026-12-24.md) :
