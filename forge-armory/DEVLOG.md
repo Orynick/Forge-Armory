@@ -1,5 +1,23 @@
 # DEVLOG — Forge Armory
 
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-3 Forge Où × Quoi
+
+**Barre et mémoire** : `PageForge` remplace les états par vue par un « Où » commun (Collection, Inventaire, Souhaits), un « Quoi » commun (Armes, Armures) et un état temporaire `optimiseurOuvert`. Les deux groupes ont leurs propres `tablist` et libellés gris ; les six boutons conservent les visuels, le ratio et la hauteur commune. Les panneaux `CollectionArmes`, `CollectionArmures`, `InventaireArmes`, `InventaireArmures`, `Souhaits` et `OptimiseurArmures` ne sont pas modifiés. `DashboardPage` porte `memoireForge` pour que le choix survive au démontage de la Forge pendant la session.
+
+**Décisions d'Ory appliquées** : Q4 — Souhaits affiche Armes et grise Armures avec la raison exacte, sans perdre le « Quoi » mémorisé ; Q6 — aucune écriture dans `localStorage` ou `sessionStorage`. Conformément au §1 du sous-lot et à la spec corrigée dans `ed50524`, « Optimisation » reste seul à droite jusqu'à C2-9b, après le second séparateur ; aucun bouton Où/Quoi n'est sélectionné pendant l'optimiseur et ce dernier n'est pas mémorisé. Les demandes `cible`, `demandeVoirSimulations` et `demandeOptimiseur` gardent leur effet et les deux premières mettent la mémoire à jour.
+
+**Rouge puis vert** : suivi initial `6eeeee6` ; tests rouges constatés dans `43e6bcb` avec `forge.py` **73/85 contrôles** (12 échecs attendus, aucune erreur JavaScript) et `cablage-forge.test.ts` **34/40 contrôles** (6 échecs attendus). Le correctif `484f9e1` puis la préservation des anciens scénarios `4a119f8` passent à **85/85** et **40/40**. Le bouton grisé reste focusable, sans attribut `disabled`, avec opacité 0,45, curseur `default` et aucune lueur même au survol ; à 1 150 px, la hauteur commune plafonnée à 2,05 rem permet aux six boutons et aux deux libellés de tenir sur une ligne, tandis que 380 px replie sans débordement.
+
+**Vérifications locales** : `npx tsc -b` **0 erreur** ; `npm run test:logique` **94/94 suites, 2111/2111 contrôles** ; `npm run build` **OK**. Interface demandée : **7/7 séries, 337/337 contrôles** — `forge` 85/85, `forge-inventaire` 72/72, `forge-armures` 53/53, `forge-collection-armures` 34/34, `bouton-souhaits` 17/17, `recherches-reference` 17/17 et `optimiseur-ecran` 59/59. Les trois instantanés C2-0 conservent leurs SHA-256 d'origine et `REGENERER_INSTANTANES=1` n'a pas été utilisé.
+
+**Captures** : 16 captures avant/après (quatre états × deux largeurs × deux moments) publiées dans `captures/pr-146/`, commit `2bff205` ; contrôle visuel sans coupure, chevauchement ou débordement à 1 150 px et 380 px.
+
+**Vérifications voisines** : les cinq parcours, `parcours-inventaire`, `infobulle-perk`, `infobulle-build-analyzer` et `selecteur` passent **9/9 séries, 270/270 contrôles** après adaptation du sélecteur historique.
+
+**Écart de périmètre de test, justifié** : `tests/ui/forge-collection-armures.py` et `tests/ui/selecteur.py` s'ajoutent aux fichiers listés par le prompt. Le premier exigeait un « Quoi » indépendant pour Inventaire après Collection › Armures, directement contraire à la règle C2-3 d'un « Quoi » commun ; le second cherchait l'ancien `tablist` unique « Vues de la Forge ». Ils sont réécrits avec les nouvelles exigences — Quoi commun conservé et deux groupes présents puis absents avec la page — sans retrait de contrôle. La page `entree-forge.tsx` active la mémoire et le provider seulement avec `?memoireForge`, afin de préserver tous les anciens scénarios `?inventaire`.
+
+---
+
 ## 24/12/2026 — CORRECTIF (lot C2, C2-2 bis) : molette au-dessus d'une bulle de perk (BUG-MOLETTE-BULLE)
 
 **Cause prouvée** : la bulle est rendue par un portail dans `document.body`, hors de la chaîne de défilement de la fenêtre Détails ; la page n'était pas bloquée, donc la molette sur la bulle ou le fond sombre faisait défiler la page derrière. Une bulle longue n'avait ni hauteur maximale ni défilement et son bas était inaccessible. Fiche : [`BUG-MOLETTE-BULLE-2026-12-24.md`](documentation/bugs/BUG-MOLETTE-BULLE-2026-12-24.md).
