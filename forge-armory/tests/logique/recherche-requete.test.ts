@@ -164,7 +164,7 @@ for (const [haystack, texte] of couples) {
   const texte = 'avant perk: Frénésie +Saladin -Légendes "Bannière de Fer" après';
   const r = analyserRequete(texte, CLES);
   const etiquettes = etiquettesDe(r);
-  const rendus = etiquettes.map((e) => retirerEtiquette(texte, e.id));
+  const rendus = etiquettes.map((e) => retirerEtiquette(texte, e.id, CLES));
   const attendus = [
     'avant +Saladin -Légendes "Bannière de Fer" après',
     'avant perk: Frénésie -Légendes "Bannière de Fer" après',
@@ -183,17 +183,65 @@ for (const [haystack, texte] of couples) {
   const texte = 'garde  perk:"Main de maître"   +Saladin';
   const r = analyserRequete(texte, CLES);
   const id = etiquettesDe(r)[0].id;
-  ok("retirerEtiquette : critère entre guillemets retiré en entier", retirerEtiquette(texte, id) === "garde +Saladin", retirerEtiquette(texte, id));
+  ok("retirerEtiquette : critère entre guillemets retiré en entier", retirerEtiquette(texte, id, CLES) === "garde +Saladin", retirerEtiquette(texte, id, CLES));
 }
 {
   const texte = "garde « Bannière de Fer » +Saladin";
   const r = analyserRequete(texte, CLES);
   const id = etiquettesDe(r)[0].id;
-  ok("retirerEtiquette : guillemets français retirés en entier", retirerEtiquette(texte, id) === "garde +Saladin", retirerEtiquette(texte, id));
+  ok("retirerEtiquette : guillemets français retirés en entier", retirerEtiquette(texte, id, CLES) === "garde +Saladin", retirerEtiquette(texte, id, CLES));
 }
 {
   const texte = "  garde   +Saladin  ";
-  ok("retirerEtiquette : id inconnu inchangé", retirerEtiquette(texte, "inconnu") === texte);
+  ok("retirerEtiquette : id inconnu inchangé", retirerEtiquette(texte, "inconnu", CLES) === texte);
+}
+
+{
+  const texte = "perk:x +Saladin";
+  ok("relecture PR #143 : avec rubrique seule, e0 retire +Saladin", retirerEtiquette(texte, "e0", ["rubrique"]) === "perk:x", retirerEtiquette(texte, "e0", ["rubrique"]));
+  ok("relecture PR #143 : avec perk, e0 retire le critère", retirerEtiquette(texte, "e0", ["perk"]) === "+Saladin", retirerEtiquette(texte, "e0", ["perk"]));
+  ok("relecture PR #143 : avec perk, e1 retire +Saladin", retirerEtiquette(texte, "e1", ["perk"]) === "perk:x", retirerEtiquette(texte, "e1", ["perk"]));
+}
+
+{
+  const textes = [
+    "perk:x +Saladin",
+    'rubrique:Alliés -Légendes "Bannière de Fer"',
+    'libre perk:"Main de maître" +Saladin fin',
+    "-élément:Stase type:Arc effet:orbe",
+    "avant source:raid « Phrase exacte » -mot après",
+  ];
+  const listes: Array<readonly CleCritere[]> = [[], ["rubrique"], CLES];
+  for (const texte of textes) {
+    for (const cles of listes) {
+      const avant = etiquettesDe(analyserRequete(texte, cles));
+      for (const etiquette of avant) {
+        const rendu = retirerEtiquette(texte, etiquette.id, cles);
+        const restantes = etiquettesDe(analyserRequete(rendu, cles)).map((e) => ({ libelle: e.libelle, genre: e.genre }));
+        const attendues = avant.filter((e) => e.id !== etiquette.id).map((e) => ({ libelle: e.libelle, genre: e.genre }));
+        ok(
+          `relecture PR #143 : ${JSON.stringify(texte)} avec ${JSON.stringify(cles)} retire exactement ${etiquette.libelle}`,
+          idem(restantes, attendues) && !restantes.some((e) => e.libelle === etiquette.libelle && e.genre === etiquette.genre),
+          { rendu, restantes, attendues },
+        );
+      }
+    }
+  }
+}
+
+{
+  const original = analyserRequete('+Saladin perk:Frénésie -Légendes "Bannière de Fer"', CLES);
+  const copie = { ...original };
+  const etiquettesOriginales = etiquettesDe(original);
+  const etiquettesCopie = etiquettesDe(copie);
+  ok(
+    "etiquettesDe : une copie rend les mêmes libellés groupés par genre, avec des ids réassignés",
+    idem(etiquettesCopie.map((e) => e.libelle), ["perk : Frénésie", "+Saladin", "-Légendes", '"Bannière de Fer"'])
+      && idem(etiquettesCopie.map((e) => e.genre), ["critere", "obligatoire", "exclu", "exacte"])
+      && idem(etiquettesCopie.map((e) => e.libelle).sort(), etiquettesOriginales.map((e) => e.libelle).sort())
+      && etiquettesOriginales[1].id !== etiquettesCopie[0].id,
+    { original: etiquettesOriginales, copie: etiquettesCopie },
+  );
 }
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);

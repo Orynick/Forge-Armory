@@ -281,6 +281,8 @@ export function correspondTexte(haystack: string, r: RequeteRecherche, respecter
   return true;
 }
 
+// FR : à appeler sur l'objet rendu par `analyserRequete` (pas sur une copie) : seul cet objet garde l'ordre de saisie et des id qui concordent avec `retirerEtiquette`.
+// EN: call it on the object returned by `analyserRequete` (not a copy): only that object keeps input order and ids matching `retirerEtiquette`.
 // FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-1) - rend les étiquettes dans l'ordre de saisie, avec des identifiants stables ; les mots libres n'en ont pas. / EN: ⚠️ ADDED - returns tags in input order with stable ids; free words have none.
 export function etiquettesDe(r: RequeteExplorateur): Array<{ id: string; libelle: string; genre: "critere" | "obligatoire" | "exclu" | "exacte" }> {
   const memorisees = MEMOIRE_ETIQUETTES.get(r);
@@ -294,9 +296,10 @@ export function etiquettesDe(r: RequeteExplorateur): Array<{ id: string; libelle
   return etiquettes;
 }
 
-// FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-1) - retire l'étiquette demandée et rend les autres morceaux dans leur ordre, séparés par une seule espace ; un id inconnu ne change rien. / EN: ⚠️ ADDED - removes the requested tag and returns the other pieces in order, separated by one space; an unknown id changes nothing.
-export function retirerEtiquette(texte: string, id: string): string {
-  const analyse = analyserInterne(texte, CLES_TOUTES);
+// FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-1, relecture de la PR #143) - retire l'étiquette demandée en analysant avec les mêmes clés permises que l'appelant, puis rend les autres morceaux dans leur ordre, séparés par une seule espace ; un id inconnu ne change rien.
+// EN: ⚠️ CHANGED (24/12/2026, ergonomics lot C2, C2-1, PR #143 review) - removes the requested tag using the caller's same allowed keys, then returns the other pieces in order, separated by one space; an unknown id changes nothing.
+export function retirerEtiquette(texte: string, id: string, clesPermises: readonly CleCritere[]): string {
+  const analyse = analyserInterne(texte, clesPermises);
   const cible = analyse.unites.find((unite) => unite.etiquette?.id === id);
   if (!cible) return texte;
   return analyse.unites
