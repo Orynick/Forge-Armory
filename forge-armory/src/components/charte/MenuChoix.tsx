@@ -85,13 +85,20 @@ export default function MenuChoix({ id, libelle, options, valeurs, onChanger, mu
       boutonRef.current?.focus();
     };
     const redimensionnement = () => positionnerListe();
+    // FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture Claude PR #144) - focusout natif : ferme dès que relatedTarget est hors du conteneur. / EN: ⚠️ CHANGED - native focusout: close when relatedTarget is outside the container.
+    const focusDehors = (evenement: FocusEvent) => {
+      const cible = evenement.relatedTarget;
+      if (!(cible instanceof Node) || !conteneurRef.current?.contains(cible)) fermer();
+    };
     document.addEventListener("pointerdown", clicAilleurs);
     window.addEventListener("keydown", clavier, true);
     window.addEventListener("resize", redimensionnement);
+    conteneurRef.current?.addEventListener("focusout", focusDehors);
     return () => {
       document.removeEventListener("pointerdown", clicAilleurs);
       window.removeEventListener("keydown", clavier, true);
       window.removeEventListener("resize", redimensionnement);
+      conteneurRef.current?.removeEventListener("focusout", focusDehors);
     };
   }, [ouvert, fermer, positionnerListe]);
 
@@ -101,9 +108,16 @@ export default function MenuChoix({ id, libelle, options, valeurs, onChanger, mu
     annoncerListeOuverte(id);
   };
 
+  // FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture Claude PR #144) - en choix multiple, la valeur neutre est exclusive et revient quand la dernière valeur active est retirée. / EN: ⚠️ CHANGED - in multiple choice, the neutral value is exclusive and returns when the last active value is removed.
   const choisir = (option: OptionChoix) => {
     if (multiple) {
-      onChanger(valeurs.includes(option.valeur) ? valeurs.filter((valeur) => valeur !== option.valeur) : [...valeurs, option.valeur]);
+      if (valeurNeutre !== undefined && option.valeur === valeurNeutre) {
+        onChanger([valeurNeutre]);
+        return;
+      }
+      const actives = valeurNeutre === undefined ? valeurs : valeurs.filter((valeur) => valeur !== valeurNeutre);
+      const suivantes = actives.includes(option.valeur) ? actives.filter((valeur) => valeur !== option.valeur) : [...actives, option.valeur];
+      onChanger(valeurNeutre !== undefined && suivantes.length === 0 ? [valeurNeutre] : suivantes);
       return;
     }
     onChanger([option.valeur]);

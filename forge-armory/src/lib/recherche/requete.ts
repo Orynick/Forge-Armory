@@ -296,26 +296,79 @@ export function etiquettesDe(r: RequeteExplorateur): Array<{ id: string; libelle
   return etiquettes;
 }
 
-// FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) - découpe le texte source en étiquettes affichables et saisie libre, en laissant le dernier morceau en cours dans le champ. / EN: ⚠️ ADDED - splits source text into displayable tags and free input, leaving the last unfinished piece in the field.
+function guillemetNonFerme(texte: string): number | undefined {
+  let ouvrant: number | undefined;
+  let fermant = "";
+  for (let index = 0; index < texte.length; index += 1) {
+    const car = texte[index];
+    if (fermant) {
+      if (car === fermant) { ouvrant = undefined; fermant = ""; }
+    } else if (car === GUILLEMET_DOUBLE || car === "«") {
+      ouvrant = index;
+      fermant = car === GUILLEMET_DOUBLE ? GUILLEMET_DOUBLE : "»";
+    }
+  }
+  return ouvrant;
+}
+
+// FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture Claude PR #144) - découpe les étiquettes terminées sans rogner le morceau en cours : espaces, guillemets et préfixes restent exacts jusqu'à la fin du texte. / EN: ⚠️ CHANGED - splits completed tags without trimming the current piece: spaces, quotes and prefixes stay exact through the end of the text.
 export function decouperPourAffichage(texte: string, clesPermises: readonly CleCritere[]): {
   etiquettes: Array<{ id: string; libelle: string; genre: "critere" | "obligatoire" | "exclu" | "exacte"; morceau: string }>;
   saisie: string;
 } {
   const analyse = analyserInterne(texte, clesPermises);
   const derniereUnite = analyse.unites[analyse.unites.length - 1];
-  const morceauEnCours = !texte.endsWith(" ") && derniereUnite?.etiquette ? derniereUnite : undefined;
-  const etiquettes = analyse.unites.flatMap((unite) => unite.etiquette && unite !== morceauEnCours ? [{
+  const ouvrant = guillemetNonFerme(texte);
+  let debutEnCours: number | undefined;
+  const indexEnCours = analyse.unites.findIndex((unite) => unite.etiquette && (unite.fin >= texte.length || texte[unite.fin] !== " "));
+  if (indexEnCours >= 0) {
+    debutEnCours = analyse.unites[indexEnCours].debut;
+  } else if (ouvrant !== undefined) {
+    debutEnCours = derniereUnite?.fin === texte.length ? derniereUnite.debut : ouvrant;
+    if (derniereUnite?.fin !== texte.length && ouvrant > 0) {
+      if (texte[ouvrant - 1] !== " ") {
+        debutEnCours = texte.lastIndexOf(" ", ouvrant - 1) + 1;
+      } else {
+        const finMot = ouvrant - 1;
+        let debutMot = finMot - 1;
+        while (debutMot >= 0 && texte[debutMot] !== " ") debutMot -= 1;
+        const mot = texte.slice(debutMot + 1, finMot);
+        const cle = /^([^:\s]+):$/.exec(mot);
+        if (cle && clesPermises.includes(normaliserCle(cle[1]) as CleCritere)) debutEnCours = debutMot + 1;
+      }
+    }
+  } else if (texte.length > 0 && !texte.endsWith(" ")) {
+    debutEnCours = derniereUnite?.debut ?? 0;
+  } else if (texte.endsWith(" ") && derniereUnite && !derniereUnite.etiquette) {
+    debutEnCours = derniereUnite.debut;
+  } else if (texte.endsWith(" ") && derniereUnite?.etiquette && texte.length - derniereUnite.fin > 1) {
+    debutEnCours = derniereUnite.fin + 1;
+  } else if (texte.length > 0 && !derniereUnite) {
+    debutEnCours = 0;
+  }
+  if (debutEnCours !== undefined) {
+    let debut = debutEnCours;
+    const precedent = analyse.unites.filter((unite) => unite.fin <= debut).pop();
+    const minimum = precedent ? precedent.fin + 1 : 0;
+    while (debut > minimum && texte[debut - 1] === " ") debut -= 1;
+    debutEnCours = debut;
+  }
+  const terminees = analyse.unites.filter((unite) => debutEnCours === undefined || unite.fin <= debutEnCours);
+  const etiquettes = terminees.flatMap((unite) => unite.etiquette ? [{
     id: unite.etiquette.id,
     libelle: unite.etiquette.libelle,
     genre: unite.etiquette.genre,
     morceau: texte.slice(unite.debut, unite.fin),
   }] : []);
-  const saisie = analyse.unites
-    .filter((unite) => !unite.etiquette || unite === morceauEnCours)
-    .map((unite) => texte.slice(unite.debut, unite.fin))
-    .filter((morceau) => morceau.trim().length > 0)
-    .join(" ")
-    .trim();
+  const motsTermines = terminees
+    .filter((unite) => !unite.etiquette)
+    .map((unite) => texte.slice(unite.debut, unite.fin).trim())
+    .filter((morceau) => morceau.length > 0);
+  let saisie = motsTermines.join(" ");
+  if (debutEnCours !== undefined) {
+    const courant = texte.slice(debutEnCours);
+    saisie = saisie ? `${saisie} ${courant}` : courant;
+  }
   return { etiquettes, saisie };
 }
 
@@ -323,6 +376,15 @@ export function decouperPourAffichage(texte: string, clesPermises: readonly CleC
 // FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture interne PR #144) - chaque morceau est rogné avant la jointure pour garantir une seule espace même si l'appelant en fournit aux extrémités. / EN: ⚠️ CHANGED - each piece is trimmed before joining to guarantee one space even when the caller supplies edge whitespace.
 export function recomposer(morceaux: readonly string[], saisie: string): string {
   return [...morceaux, saisie].map((morceau) => morceau.trim()).filter((morceau) => morceau.length > 0).join(" ");
+}
+
+// FR : ⚠️ AJOUT (24/12/2026, C2-2, relecture Claude PR #144) - recompose le texte du champ sans rogner la saisie en cours ; l'espace finale est conservée pour terminer une étiquette. / EN: ⚠️ ADDED - recomposes the field text without trimming current input; the trailing space is preserved to complete a tag.
+export function composerChamp(morceaux: readonly string[], saisie: string, conserverEspaceFinale: boolean): string {
+  const etiquettes = morceaux.map((morceau) => morceau.trim()).filter((morceau) => morceau.length > 0);
+  let resultat = etiquettes.join(" ");
+  if (saisie) resultat += `${resultat ? " " : ""}${saisie}`;
+  if (conserverEspaceFinale && resultat && !resultat.endsWith(" ")) resultat += " ";
+  return resultat;
 }
 
 // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-1, relecture de la PR #143) - retire l'étiquette demandée en analysant avec les mêmes clés permises que l'appelant, puis rend les autres morceaux dans leur ordre, séparés par une seule espace ; un id inconnu ne change rien.

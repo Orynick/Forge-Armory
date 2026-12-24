@@ -83,6 +83,9 @@ with sync_playwright() as p:
     ok("ouverture avec flèche bas et focus sur une puce", ouvert("simple") and focus_sur(option("simple", "tous")))
     pg.keyboard.press("Tab")
     ok("Tab ferme la liste et continue au contrôle suivant", not ouvert("simple") and focus_sur(bouton("multiple")))
+    bouton("simple").click()
+    pg.keyboard.press("Tab")
+    ok("Tab depuis le bouton ouvert ferme la liste par focusout", not ouvert("simple") and focus_sur(bouton("multiple")))
 
     ok("choix multiple : aria-multiselectable et texte initial « + 1 »", option("multiple", "arc").count() == 0 and bouton("multiple").get_attribute("aria-expanded") == "false")
     bouton("multiple").click()
@@ -93,6 +96,12 @@ with sync_playwright() as p:
     ok("choix multiple : retrait sans fermeture", ouvert("multiple") and etat()["multiple"] == ["solaire", "stase"])
     menu("multiple").locator("[data-tout-deselectionner]").click()
     ok("Tout désélectionner remet la valeur neutre sans fermer", etat()["multiple"] == ["tous"] and ouvert("multiple") and "fa-eq--actif" not in (bouton("multiple").get_attribute("class") or ""))
+    option("multiple", "solaire").click()
+    ok("choix multiple avec neutre : une valeur active retire la puce neutre", etat()["multiple"] == ["solaire"] and option("multiple", "tous").get_attribute("aria-selected") == "false" and ouvert("multiple"), etat()["multiple"])
+    option("multiple", "solaire").click()
+    ok("choix multiple avec neutre : retirer la dernière valeur active remet le neutre", etat()["multiple"] == ["tous"] and option("multiple", "tous").get_attribute("aria-selected") == "true", etat()["multiple"])
+    option("multiple", "arc").click(); option("multiple", "tous").click()
+    ok("choix multiple avec neutre : choisir le neutre efface toutes les autres valeurs", etat()["multiple"] == ["tous"] and option("multiple", "arc").get_attribute("aria-selected") == "false" and ouvert("multiple"), etat()["multiple"])
     pg.keyboard.press("Escape")
 
     bouton("registre").click(); option("registre", "manuel").click()
@@ -115,8 +124,8 @@ with sync_playwright() as p:
     ok("aucune puce de moins de 24 px de haut", len(hauteurs) == 31 and min(hauteurs) >= 24, min(hauteurs) if hauteurs else None)
     pg.keyboard.press("Escape")
 
-    ok("ChampRecherche initial : trois étiquettes exactes et seulement « fusil » dans le champ",
-       etiquettes("recherche") == ["perk : Frénésie", "+Saladin", '"Bannière de Fer"'] and saisie("recherche") == "fusil", (etiquettes("recherche"), saisie("recherche")))
+    ok("ChampRecherche initial : trois étiquettes exactes et « fusil » avec son espace finale dans le champ",
+       etiquettes("recherche") == ["perk : Frénésie", "+Saladin", '"Bannière de Fer"'] and saisie("recherche") == "fusil ", (etiquettes("recherche"), saisie("recherche")))
     pg.locator("[data-texte-sans-espace]").click()
     ok("ChampRecherche sans espace finale : le mot libre reste dans le champ", etiquettes("recherche") == ["perk : Frénésie", "+Saladin", '"Bannière de Fer"'] and saisie("recherche") == "fusil")
     pg.locator("[data-texte-en-cours]").click()
@@ -124,13 +133,28 @@ with sync_playwright() as p:
     for index, attendues in enumerate((["+Saladin", '"Bannière de Fer"'], ["perk : Frénésie", '"Bannière de Fer"'], ["perk : Frénésie", "+Saladin"])):
         pg.locator("[data-texte-termine]").click()
         champ("recherche").locator(f'[data-etiquette="e{index}"] button').click()
-        ok(f"× de l'étiquette e{index} : elle est retirée et les autres conservées", etiquettes("recherche") == attendues and saisie("recherche") == "fusil", (etiquettes("recherche"), saisie("recherche")))
+        ok(f"× de l'étiquette e{index} : elle est retirée et les autres conservées", etiquettes("recherche") == attendues and saisie("recherche") == "fusil ", (etiquettes("recherche"), saisie("recherche")))
     pg.locator("[data-texte-doublon]").click()
     champ("recherche").locator('[data-etiquette="e0"] button').click()
     ok("× ne retire qu'une étiquette parmi deux libellés identiques", etiquettes("recherche") == ["perk : Frénésie", "+Saladin"] and etat()["texte"] == "perk:Frénésie +Saladin ", etat()["texte"])
     pg.locator("[data-texte-sans-libre]").click()
     champ("recherche").locator("input").focus(); pg.keyboard.press("Backspace")
     ok("retour arrière dans un champ vide retire la dernière étiquette", etiquettes("recherche") == ["perk : Frénésie"] and "+Saladin" not in etat()["texte"], etat()["texte"])
+
+    # FR : ⚠️ AJOUT (24/12/2026, C2-2, relecture Claude PR #144) - frappe réelle caractère par caractère, sans fill. / EN: ⚠️ ADDED - real character-by-character typing, without fill.
+    pg.locator("[data-texte-vide]").click()
+    champ("recherche").locator("input").focus(); pg.keyboard.type("fusil pompe")
+    ok("frappe au clavier : fusil pompe garde l'espace entre les mots", saisie("recherche") == "fusil pompe" and etiquettes("recherche") == [] and etat()["texte"] == "fusil pompe", (saisie("recherche"), etat()["texte"]))
+    pg.locator("[data-texte-vide]").click()
+    champ("recherche").locator("input").focus(); pg.keyboard.type('"Bannière de')
+    ok("frappe au clavier : le guillemet ouvert et son texte restent dans le champ", saisie("recherche") == '"Bannière de' and etiquettes("recherche") == [], saisie("recherche"))
+    pg.keyboard.type(" ")
+    ok("frappe au clavier : une phrase non fermée garde aussi son espace finale", saisie("recherche") == '"Bannière de ' and etiquettes("recherche") == [], saisie("recherche"))
+    pg.keyboard.type('Fer" ')
+    ok("frappe au clavier : la phrase fermée puis suivie d'une espace devient une étiquette", saisie("recherche") == "" and etiquettes("recherche") == ['"Bannière de Fer"'] and etat()["texte"] == '"Bannière de Fer" ', (saisie("recherche"), etiquettes("recherche"), etat()["texte"]))
+    pg.locator("[data-texte-vide]").click()
+    champ("recherche").locator("input").focus(); pg.keyboard.type("perk: Frénésie ")
+    ok("frappe au clavier : perk avec espace après deux-points forme la bonne étiquette", saisie("recherche") == "" and etiquettes("recherche") == ["perk : Frénésie"] and etat()["texte"] == "perk: Frénésie ", (saisie("recherche"), etiquettes("recherche"), etat()["texte"]))
 
     ok("clés rubrique seules : perk:x reste libre et seule +Saladin est étiquetée", etiquettes("recherche-rubrique") == ["+Saladin"] and saisie("recherche-rubrique") == "perk:x", (etiquettes("recherche-rubrique"), saisie("recherche-rubrique")))
     champ("recherche-rubrique").locator('[data-etiquette="e0"] button').click()
@@ -148,6 +172,10 @@ with sync_playwright() as p:
     ok("suggestion dont la valeur contient une espace", suggestion_espace.count() == 1)
     suggestion_espace.click()
     ok("valeur avec espace mise entre guillemets", etiquettes("recherche") == ["perk : Main de maître"] and 'perk:"Main de maître" ' in etat()["texte"], etat()["texte"])
+    pg.locator("[data-texte-vide]").click()
+    champ("recherche").locator("input").fill("perk:fr")
+    champ("recherche").locator("input").focus(); pg.keyboard.press("Tab")
+    ok("Tab depuis le champ avec suggestions ouvertes les ferme par focusout", champ("recherche").locator('[role="listbox"]').count() == 0)
 
     plus = pg.locator("[data-plus-de-filtres]")
     bouton_plus = plus.locator(":scope > button").first
@@ -160,6 +188,8 @@ with sync_playwright() as p:
     ok("choix dans deux lignes : compteur (2), allumage et panneau conservé", etat()["rarete"] == "legendaire" and etat()["source"] == "raid" and "(2)" in bouton_plus.inner_text() and "fa-eq--actif" in (bouton_plus.get_attribute("class") or "") and panneau.is_visible(), bouton_plus.inner_text())
     pg.keyboard.press("Escape")
     ok("Échap de PlusDeFiltres ferme et rend le focus", not panneau.is_visible() and focus_sur(bouton_plus))
+    bouton_plus.click(); pg.keyboard.press("Tab")
+    ok("Tab depuis le bouton PlusDeFiltres ouvert ferme le panneau par focusout", not panneau.is_visible())
 
     pg.set_viewport_size({"width": 380, "height": 900})
     bouton("long").scroll_into_view_if_needed(); bouton("long").click()

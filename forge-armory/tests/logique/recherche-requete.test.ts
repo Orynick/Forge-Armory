@@ -1,6 +1,7 @@
 // FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-1) - tests du module pur de recherche commun : déplacement sans régression, critères, règles de mots et étiquettes. / EN: ⚠️ ADDED (2026-12-24, ergonomics lot C2, C2-1) - tests of the shared pure search module: unchanged move, criteria, word rules and tags.
 import {
   analyserRequete,
+  composerChamp,
   correspondRecherche,
   correspondTexte,
   decouperPourAffichage,
@@ -254,7 +255,7 @@ for (const [haystack, texte] of couples) {
       { id: "e0", libelle: "perk : Frénésie", genre: "critere", morceau: "perk:Frénésie" },
       { id: "e1", libelle: "+Saladin", genre: "obligatoire", morceau: "+Saladin" },
       { id: "e2", libelle: '"Bannière de Fer"', genre: "exacte", morceau: '"Bannière de Fer"' },
-    ]) && decoupe.saisie === "fusil", decoupe);
+    ]) && decoupe.saisie === "fusil ", decoupe);
   ok("decouperPourAffichage : ids et libellés identiques à etiquettesDe quand le texte finit par une espace",
     idem(decoupe.etiquettes.map((e) => ({ id: e.id, libelle: e.libelle, genre: e.genre })), etiquettesDe(analyserRequete(texte, CLES))));
 }
@@ -299,6 +300,77 @@ for (const [haystack, texte] of couples) {
     ok(`decouperPourAffichage/recomposer : analyse identique pour ${JSON.stringify(texte)} avec ${JSON.stringify(cles)}`,
       idem(apres, avant) && idem(etiquettesDe(apres), etiquettesDe(avant)), { recompose, avant, apres, decoupe });
   }
+}
+
+// FR : ⚠️ AJOUT (24/12/2026, C2-2, relecture Claude PR #144) - la saisie conserve les espaces et les guillemets pendant la frappe. / EN: ⚠️ ADDED - input preserves spaces and quotes while typing.
+{
+  const cas: Array<[string, string]> = [
+    ["fusil ", "fusil "],
+    ["perk: ", "perk: "],
+    ['"Bannière de ', '"Bannière de '],
+    ['+"Bannière de ', '+"Bannière de '],
+    ['-"Légendes ', '-"Légendes '],
+    ['perk:"Main de ', 'perk:"Main de '],
+    ['"', '"'],
+    ["+", "+"],
+    ["-", "-"],
+    ["«", "«"],
+  ];
+  const erreurs = cas.flatMap(([texte, attendu]) => {
+    const obtenu = decouperPourAffichage(texte, CLES);
+    return obtenu.saisie === attendu && obtenu.etiquettes.length === 0 ? [] : [{ texte, attendu, obtenu }];
+  });
+  ok("decouperPourAffichage : espaces finales, clés sans valeur et guillemets ouverts restent exacts dans la saisie", erreurs.length === 0, erreurs);
+}
+{
+  const colle = decouperPourAffichage('"Bannière de Fer"fusil', CLES);
+  const apresEtiquette = decouperPourAffichage('+Saladin "Bannière de Fer"fusil', CLES);
+  const deuxEspaces = decouperPourAffichage('"Bannière de Fer"  ', CLES);
+  const libresEspaces = decouperPourAffichage("fusil  pompe", CLES);
+  ok("decouperPourAffichage : une étiquette exige une espace après sa fermeture et les espaces surnuméraires restent exacts",
+    colle.etiquettes.length === 0 && colle.saisie === '"Bannière de Fer"fusil'
+      && idem(apresEtiquette.etiquettes.map((e) => e.libelle), ["+Saladin"]) && apresEtiquette.saisie === '"Bannière de Fer"fusil'
+      && idem(deuxEspaces.etiquettes.map((e) => e.libelle), ['"Bannière de Fer"']) && deuxEspaces.saisie === " "
+      && libresEspaces.etiquettes.length === 0 && libresEspaces.saisie === "fusil  pompe",
+    { colle, apresEtiquette, deuxEspaces, libresEspaces });
+}
+
+// FR : simule la valeur du champ = saisie + touche, puis le même composerChamp que le composant. / EN: simulates field value = input + key, then the component's exact composerChamp.
+function simulerFrappe(phrase: string): { texte: string; erreur: string } {
+  let texte = "";
+  let segment = "";
+  for (let index = 0; index < phrase.length; index += 1) {
+    const avant = decouperPourAffichage(texte, CLES);
+    const valeur = avant.saisie + phrase[index];
+    segment += phrase[index];
+    texte = composerChamp(avant.etiquettes.map((etiquette) => etiquette.morceau), valeur, valeur.endsWith(" "));
+    const apres = decouperPourAffichage(texte, CLES);
+    const nouvelleEtiquette = apres.etiquettes.length > avant.etiquettes.length;
+    if (nouvelleEtiquette) {
+      segment = "";
+      if (apres.saisie !== "") return { texte, erreur: `étape ${index + 1} : une étiquette est créée mais la saisie vaut ${JSON.stringify(apres.saisie)}` };
+    } else {
+      if (apres.saisie !== valeur) return { texte, erreur: `étape ${index + 1} : valeur ${JSON.stringify(valeur)} remplacée par ${JSON.stringify(apres.saisie)}` };
+      if (!segment.startsWith(apres.saisie)) return { texte, erreur: `étape ${index + 1} : ${JSON.stringify(apres.saisie)} n'est pas un préfixe de ${JSON.stringify(segment)}` };
+    }
+  }
+  return { texte, erreur: "" };
+}
+
+for (const phrase of [
+  "fusil pompe",
+  '"Bannière de Fer" ',
+  '+"Bannière de Fer" fusil',
+  '-"Légendes D2" ',
+  'perk:"Main de maître" ',
+  "perk: Frénésie ",
+  "effet:orbe fusil pompe",
+  "« Phrase exacte » mot",
+]) {
+  const simulation = simulerFrappe(phrase);
+  const obtenu = analyserRequete(simulation.texte, CLES);
+  const attendu = analyserRequete(phrase, CLES);
+  ok(`frappe caractère par caractère : ${JSON.stringify(phrase)}`, simulation.erreur === "" && idem(obtenu, attendu) && idem(etiquettesDe(obtenu), etiquettesDe(attendu)), { simulation, obtenu, attendu, etiquettes: etiquettesDe(obtenu) });
 }
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);

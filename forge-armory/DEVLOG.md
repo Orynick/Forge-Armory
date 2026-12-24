@@ -8,14 +8,16 @@
 
 **Vérifications locales chiffrées** :
 - `npx tsc -b` : **0 erreur** ; `npm run build` : **OK**.
-- `npm run test:logique` : **94/94 suites, 2094/2094 contrôles**, dont `recherche-requete` **159/159**, `recherches-reference` **48/48** et `optimisations-reference` **38/38**.
-- Interface ciblée : **6/6 séries, 246/246 contrôles** — `menu-choix` **59/59**, `vue-accomplissements` **23/23**, `loadouts` **110/110**, `resumebuild` **23/23**, `parcours-equiper` **14/14**, `bouton-souhaits` **17/17**. Les choix modifient réellement les filtres, la pondération persistée, le personnage et le hash des Souhaits.
+- `npm run test:logique` : **94/94 suites, 2104/2104 contrôles**, dont `recherche-requete` **169/169**, `recherches-reference` **48/48** et `optimisations-reference` **38/38**.
+- Interface ciblée : **6/6 séries, 257/257 contrôles** — `menu-choix` **70/70**, `vue-accomplissements` **23/23**, `loadouts` **110/110**, `resumebuild` **23/23**, `parcours-equiper` **14/14**, `bouton-souhaits` **17/17**. Les choix modifient réellement les filtres, la pondération persistée, le personnage et le hash des Souhaits.
 - `mesure-a11.py` : **0 cible de moins de 24 px** sur la fiche Mon Build et les Souhaits convertis ; les 9 cibles restantes sont préexistantes sur le Dashboard Analyseur.
-- Les trois instantanés C2-0 conservent leurs SHA-256 d'origine ; `REGENERER_INSTANTANES=1` n'a pas été utilisé. Les 14 listes ouvertes des cinq endroits sont dans le viewport à **1 150 px et 380 px**. Captures publiées : **30 avant et 36 après**, dans `captures/pr-144/`, liens dans la PR #144.
+- Les trois instantanés C2-0 conservent leurs SHA-256 d'origine ; `REGENERER_INSTANTANES=1` n'a pas été utilisé. Les 14 listes ouvertes des cinq endroits sont dans le viewport à **1 150 px et 380 px**. Captures publiées : **30 avant et 37 après**, dans `captures/pr-144/`, liens dans la PR #144.
 
 **CI du commit de code `6fc6c34`** : runs [`51561538847`](https://github.com/Orynick/Forge-Armory/actions/runs/51561538847) (push) et [`51561592121`](https://github.com/Orynick/Forge-Armory/actions/runs/51561592121) (PR), tous deux **success** — logique **94/94 suites, 2094/2094 contrôles**, porte **54/54 séries, 1401/1401 contrôles** dont `menu-choix` **58/58**, et **5/5 parcours, 43/43 contrôles**.
 
 **Relecture interne de la PR #144** : le « × » de `ChampRecherche` retire maintenant l'étiquette par index, sans supprimer les autres étiquettes au libellé identique ; `recomposer` rogne chaque morceau pour garantir une seule espace. Tab est vérifié jusqu'au contrôle suivant. Les runs CI du commit final sont consignés dans la PR.
+
+**Correction de relecture (Claude)** : le rognage de `decouperPourAffichage` supprimait les espaces pendant la frappe ; la saisie conserve maintenant le morceau en cours à l'identique, y compris les guillemets non fermés, et `composerChamp` est exporté du module pur pour tester exactement le composant. La valeur neutre d'un `MenuChoix` multiple est exclusive et revient après le retrait de la dernière valeur active ; un `focusout` natif ferme les listes, suggestions et panneaux quand `relatedTarget` sort du conteneur. Après correction : **94/94 suites, 2104/2104 contrôles**, **6/6 séries UI, 257/257**, `menu-choix` **70/70**, build OK et instantanés inchangés ; la capture `champ-frappe-1150.png` montre `"Bannière de` dans le champ sans étiquette.
 
 **Correction de faits de la spec C2** (relevée par Claude en préparant C2-2) : `SelecteurArtefact.tsx` n'a aucun menu du navigateur ; la spec §2.2 en comptait six, il y en a cinq.
 

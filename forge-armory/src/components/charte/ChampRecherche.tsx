@@ -1,6 +1,6 @@
 // FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) - champ de recherche à étiquettes et suggestions, basé sur le module pur `lib/recherche/requete`. / EN: ⚠️ ADDED - tag-based search field and suggestions, based on the pure `lib/recherche/requete` module.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as KeyboardEventReact, type ReactElement } from "react";
-import { decouperPourAffichage, recomposer, type CleCritere } from "../../lib/recherche/requete";
+import { composerChamp, decouperPourAffichage, type CleCritere } from "../../lib/recherche/requete";
 import { annoncerListeOuverte, useListeUnique } from "./MenuChoix";
 
 export interface PropsChampRecherche {
@@ -31,12 +31,6 @@ function contexteDeSuggestion(saisie: string, clesPermises: readonly CleCritere[
   const cle = clesPermises.find((candidate) => normaliserCle(candidate) === normaliserCle(correspondance[3]));
   if (!cle) return null;
   return { cle, debut: correspondance[4], prefixe: correspondance[2], index: correspondance.index + correspondance[1].length };
-}
-
-// FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) - recompose en conservant l'espace qui termine un morceau, sinon le texte source ne pourrait jamais former l'étiquette suivante. / EN: ⚠️ ADDED - recomposes while preserving the space that completes a piece, otherwise the source text could never form the next tag.
-function composerChamp(morceaux: readonly string[], saisie: string, conserverEspaceFinale: boolean): string {
-  const recompose = recomposer(morceaux, saisie);
-  return conserverEspaceFinale && recompose && !recompose.endsWith(" ") ? `${recompose} ` : recompose;
 }
 
 export default function ChampRecherche({ id, texte, onChanger, clesPermises, placeholder, aide, ariaLabel, suggestions }: PropsChampRecherche): ReactElement {
@@ -88,13 +82,20 @@ export default function ChampRecherche({ id, texte, onChanger, clesPermises, pla
       inputRef.current?.focus();
     };
     const redimensionnement = () => positionnerListe();
+    // FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture Claude PR #144) - focusout natif ferme les suggestions quand relatedTarget sort du champ. / EN: ⚠️ CHANGED - native focusout closes suggestions when relatedTarget leaves the field.
+    const focusDehors = (evenement: FocusEvent) => {
+      const cible = evenement.relatedTarget;
+      if (!(cible instanceof Node) || !conteneurRef.current?.contains(cible)) fermerSuggestions();
+    };
     document.addEventListener("pointerdown", clicAilleurs);
     window.addEventListener("keydown", clavier, true);
     window.addEventListener("resize", redimensionnement);
+    conteneurRef.current?.addEventListener("focusout", focusDehors);
     return () => {
       document.removeEventListener("pointerdown", clicAilleurs);
       window.removeEventListener("keydown", clavier, true);
       window.removeEventListener("resize", redimensionnement);
+      conteneurRef.current?.removeEventListener("focusout", focusDehors);
     };
   }, [suggestionsVisibles, fermerSuggestions, positionnerListe]);
 

@@ -50,11 +50,18 @@ export default function PlusDeFiltres({ lignes, libelle = "Plus de filtres" }: P
       fermer();
       boutonRef.current?.focus();
     };
+    // FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture Claude PR #144) - focusout natif ferme le panneau quand relatedTarget sort du conteneur. / EN: ⚠️ CHANGED - native focusout closes the panel when relatedTarget leaves the container.
+    const focusDehors = (evenement: FocusEvent) => {
+      const cible = evenement.relatedTarget;
+      if (!(cible instanceof Node) || !conteneurRef.current?.contains(cible)) fermer();
+    };
     document.addEventListener("pointerdown", clicAilleurs);
     window.addEventListener("keydown", clavier, true);
+    conteneurRef.current?.addEventListener("focusout", focusDehors);
     return () => {
       document.removeEventListener("pointerdown", clicAilleurs);
       window.removeEventListener("keydown", clavier, true);
+      conteneurRef.current?.removeEventListener("focusout", focusDehors);
     };
   }, [ouvert, fermer]);
 
