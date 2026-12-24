@@ -13,14 +13,14 @@
 | N° | Tâche | Fichiers | Dépend de | Critère(s) servi(s) | Fait |
 |---|---|---|---|---|---|
 | T1 | Créer ce suivi | présent fichier | — | §6 | [x] |
-| T2 | Tests rouges d'abord : suite `tests/logique/explorateur-armes.test.ts` (module absent) + contrôles `valeursCritere`/`remplacerCriteres` dans `recherche-requete.test.ts` ; commit constaté rouge | `tests/logique/explorateur-armes.test.ts`, `tests/logique/recherche-requete.test.ts` | T1 | §2.4, §5.11–15 | [ ] |
-| T2 bis | Module pur `src/lib/forge/explorateurArmes.ts` + ajouts purs `valeursCritere`/`remplacerCriteres` dans `src/lib/recherche/requete.ts` ; suites vertes | `src/lib/forge/explorateurArmes.ts`, `src/lib/recherche/requete.ts` | T2 | §2.4 | [ ] |
-| T3 | Composant `src/components/ExplorateurForge.tsx` : zone de recherche, rangée de filtres, « Plus de filtres », barre de résultat, lien menus ⇄ étiquettes | `src/components/ExplorateurForge.tsx` | T2 bis | §2.4, §5.11–13 | [ ] |
-| T4 | `InventaireArmes.tsx` branché sur l'explorateur (champs/menus/cases retirés, état `texte` + `reglages`, contexte fourni au module) | `src/components/InventaireArmes.tsx` | T3 | §2.4, §5.12 | [ ] |
-| T5 | Carte : ligne `data-perks-trouves` sous le lieu quand le texte contient une étiquette `perk:` | `src/components/InventaireArmes.tsx` | T4 | §2.4, §5.14 | [ ] |
-| T6 | Filet : adapter le pilotage de R11 à R14 dans `tests/ui/recherches-reference.py` (sans toucher au champ `entree` ni à l'instantané) | `tests/ui/recherches-reference.py` | T4 | §2.10, §5.15 | [ ] |
-| T7 | Tests d'interface adaptés sans affaiblir (`forge-inventaire`, `faconnee-listes`, `parcours-perks`, `saisons`, `recherches-reference`, autres en échec) + les 12 contrôles nouveaux | `tests/ui/*.py` | T4–T6 | §5.11–15 | [ ] |
-| T8 | Vérifications (tsc, test:logique, build, séries UI), DEVLOG (corrections de faits, tableau R11–R14, chiffres), captures avant/après, PR draft | `DEVLOG.md`, branche `captures`, PR | T2–T7 | §6 | [ ] |
+| T2 | Tests rouges d'abord : suite `tests/logique/explorateur-armes.test.ts` (module absent) + contrôles `valeursCritere`/`remplacerCriteres` dans `recherche-requete.test.ts` ; commit constaté rouge | `tests/logique/explorateur-armes.test.ts`, `tests/logique/recherche-requete.test.ts` | T1 | §2.4, §5.11–15 | [x] |
+| T2 bis | Module pur `src/lib/forge/explorateurArmes.ts` + ajouts purs `valeursCritere`/`remplacerCriteres` dans `src/lib/recherche/requete.ts` ; suites vertes | `src/lib/forge/explorateurArmes.ts`, `src/lib/recherche/requete.ts` | T2 | §2.4 | [x] |
+| T3 | Composant `src/components/ExplorateurForge.tsx` : zone de recherche, rangée de filtres, « Plus de filtres », barre de résultat, lien menus ⇄ étiquettes | `src/components/ExplorateurForge.tsx` | T2 bis | §2.4, §5.11–13 | [x] |
+| T4 | `InventaireArmes.tsx` branché sur l'explorateur (champs/menus/cases retirés, état `texte` + `reglages`, contexte fourni au module) | `src/components/InventaireArmes.tsx` | T3 | §2.4, §5.12 | [x] |
+| T5 | Carte : ligne `data-perks-trouves` sous le lieu quand le texte contient une étiquette `perk:` | `src/components/InventaireArmes.tsx` | T4 | §2.4, §5.14 | [x] |
+| T6 | Filet : adapter le pilotage de R11 à R14 dans `tests/ui/recherches-reference.py` (sans toucher au champ `entree` ni à l'instantané) | `tests/ui/recherches-reference.py` | T4 | §2.10, §5.15 | [x] |
+| T7 | Tests d'interface adaptés sans affaiblir (`forge-inventaire`, `faconnee-listes`, `parcours-perks`, `saisons`, `recherches-reference`, autres en échec) + les 12 contrôles nouveaux | `tests/ui/*.py` | T4–T6 | §5.11–15 | [x] |
+| T8 | Vérifications (tsc, test:logique, build, séries UI), DEVLOG (corrections de faits, tableau R11–R14, chiffres), captures avant/après, PR draft | `DEVLOG.md`, branche `captures`, PR | T2–T7 | §6 | [x] |
 
 ## Règles de livraison
 
