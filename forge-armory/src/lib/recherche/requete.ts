@@ -296,6 +296,121 @@ export function etiquettesDe(r: RequeteExplorateur): Array<{ id: string; libelle
   return etiquettes;
 }
 
+function guillemetNonFerme(texte: string): number | undefined {
+  let ouvrant: number | undefined;
+  let fermant = "";
+  for (let index = 0; index < texte.length; index += 1) {
+    const car = texte[index];
+    if (fermant) {
+      if (car === fermant) { ouvrant = undefined; fermant = ""; }
+    } else if (car === GUILLEMET_DOUBLE || car === "«") {
+      ouvrant = index;
+      fermant = car === GUILLEMET_DOUBLE ? GUILLEMET_DOUBLE : "»";
+    }
+  }
+  return ouvrant;
+}
+
+// FR : ⚠️ AJOUT (24/12/2026, C2-2, relecture Claude PR #144) - représente les paires de guillemets vides comme des morceaux libres pour ne pas les perdre dans le champ. / EN: ⚠️ ADDED - represents empty quote pairs as free pieces so they are not lost from the field.
+function unitesGuillemetsVides(texte: string): UniteAnalyse[] {
+  const unites: UniteAnalyse[] = [];
+  let ouvrant = -1;
+  let fermant = "";
+  for (let index = 0; index < texte.length; index += 1) {
+    const car = texte[index];
+    if (fermant) {
+      if (car === fermant) {
+        if (texte.slice(ouvrant + 1, index).trim() === "") unites.push({ debut: ouvrant, fin: index + 1, ignorer: false });
+        ouvrant = -1;
+        fermant = "";
+      }
+    } else if (car === GUILLEMET_DOUBLE || car === "«") {
+      ouvrant = index;
+      fermant = car === GUILLEMET_DOUBLE ? GUILLEMET_DOUBLE : "»";
+    }
+  }
+  return unites;
+}
+
+// FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture Claude PR #144) - découpe les étiquettes terminées sans rogner le morceau en cours : espaces, guillemets et préfixes restent exacts jusqu'à la fin du texte. / EN: ⚠️ CHANGED - splits completed tags without trimming the current piece: spaces, quotes and prefixes stay exact through the end of the text.
+export function decouperPourAffichage(texte: string, clesPermises: readonly CleCritere[]): {
+  etiquettes: Array<{ id: string; libelle: string; genre: "critere" | "obligatoire" | "exclu" | "exacte"; morceau: string }>;
+  saisie: string;
+} {
+  const analyse = analyserInterne(texte, clesPermises);
+  const unites = [...analyse.unites, ...unitesGuillemetsVides(texte)].sort((a, b) => a.debut - b.debut || a.fin - b.fin);
+  const derniereUnite = unites[unites.length - 1];
+  const ouvrant = guillemetNonFerme(texte);
+  let debutEnCours: number | undefined;
+  const indexEnCours = unites.findIndex((unite) => unite.etiquette && (unite.fin >= texte.length || texte[unite.fin] !== " "));
+  if (indexEnCours >= 0) {
+    debutEnCours = unites[indexEnCours].debut;
+  } else if (ouvrant !== undefined) {
+    debutEnCours = derniereUnite?.fin === texte.length ? derniereUnite.debut : ouvrant;
+    if (derniereUnite?.fin !== texte.length && ouvrant > 0) {
+      if (texte[ouvrant - 1] !== " ") {
+        debutEnCours = texte.lastIndexOf(" ", ouvrant - 1) + 1;
+      } else {
+        const finMot = ouvrant - 1;
+        let debutMot = finMot - 1;
+        while (debutMot >= 0 && texte[debutMot] !== " ") debutMot -= 1;
+        const mot = texte.slice(debutMot + 1, finMot);
+        const cle = /^([^:\s]+):$/.exec(mot);
+        if (cle && clesPermises.includes(normaliserCle(cle[1]) as CleCritere)) debutEnCours = debutMot + 1;
+      }
+    }
+  } else if (texte.length > 0 && !texte.endsWith(" ")) {
+    debutEnCours = derniereUnite?.debut ?? 0;
+  } else if (texte.endsWith(" ") && derniereUnite && !derniereUnite.etiquette) {
+    debutEnCours = derniereUnite.debut;
+  } else if (texte.endsWith(" ") && derniereUnite?.etiquette && texte.length - derniereUnite.fin > 1) {
+    debutEnCours = derniereUnite.fin + 1;
+  } else if (texte.length > 0 && !derniereUnite) {
+    debutEnCours = 0;
+  }
+  if (debutEnCours !== undefined) {
+    let debut = debutEnCours;
+    const precedent = unites.filter((unite) => unite.fin <= debut).pop();
+    const minimum = precedent ? precedent.fin + 1 : 0;
+    while (debut > minimum && texte[debut - 1] === " ") debut -= 1;
+    debutEnCours = debut;
+  }
+  const terminees = unites.filter((unite) => debutEnCours === undefined || unite.fin <= debutEnCours);
+  const etiquettes = terminees.flatMap((unite) => unite.etiquette ? [{
+    id: unite.etiquette.id,
+    libelle: unite.etiquette.libelle,
+    genre: unite.etiquette.genre,
+    morceau: texte.slice(unite.debut, unite.fin),
+  }] : []);
+  const motsTermines = terminees
+    .filter((unite) => !unite.etiquette)
+    .map((unite) => texte.slice(unite.debut, unite.fin).trim())
+    .filter((morceau) => morceau.length > 0);
+  let saisie = motsTermines.join(" ");
+  if (debutEnCours !== undefined) {
+    const courant = texte.slice(debutEnCours);
+    saisie = saisie ? `${saisie} ${courant}` : courant;
+  }
+  // FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture Claude PR #144) - une saisie non vide garde une espace finale quand le texte source en finit par une, même après la formation d'une étiquette. / EN: ⚠️ CHANGED - nonempty input keeps one trailing space when the source ends with one, even after a tag forms.
+  if (texte.endsWith(" ") && saisie && !saisie.endsWith(" ")) saisie += " ";
+  return { etiquettes, saisie };
+}
+
+// FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) - recompose le texte source depuis les morceaux d'étiquettes et la saisie, avec une seule espace entre les morceaux. / EN: ⚠️ ADDED - recomposes source text from tag pieces and input, with one space between pieces.
+// FR : ⚠️ CHANGÉ (24/12/2026, C2-2, relecture interne PR #144) - chaque morceau est rogné avant la jointure pour garantir une seule espace même si l'appelant en fournit aux extrémités. / EN: ⚠️ CHANGED - each piece is trimmed before joining to guarantee one space even when the caller supplies edge whitespace.
+export function recomposer(morceaux: readonly string[], saisie: string): string {
+  return [...morceaux, saisie].map((morceau) => morceau.trim()).filter((morceau) => morceau.length > 0).join(" ");
+}
+
+// FR : ⚠️ AJOUT (24/12/2026, C2-2, relecture Claude PR #144) - recompose le texte du champ sans rogner la saisie en cours ; l'espace finale est conservée pour terminer une étiquette. / EN: ⚠️ ADDED - recomposes the field text without trimming current input; the trailing space is preserved to complete a tag.
+export function composerChamp(morceaux: readonly string[], saisie: string, conserverEspaceFinale: boolean): string {
+  const etiquettes = morceaux.map((morceau) => morceau.trim()).filter((morceau) => morceau.length > 0);
+  let resultat = etiquettes.join(" ");
+  if (saisie) resultat += `${resultat ? " " : ""}${saisie}`;
+  if (conserverEspaceFinale && resultat && !resultat.endsWith(" ")) resultat += " ";
+  return resultat;
+}
+
 // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-1, relecture de la PR #143) - retire l'étiquette demandée en analysant avec les mêmes clés permises que l'appelant, puis rend les autres morceaux dans leur ordre, séparés par une seule espace ; un id inconnu ne change rien.
 // EN: ⚠️ CHANGED (24/12/2026, ergonomics lot C2, C2-1, PR #143 review) - removes the requested tag using the caller's same allowed keys, then returns the other pieces in order, separated by one space; an unknown id changes nothing.
 export function retirerEtiquette(texte: string, id: string, clesPermises: readonly CleCritere[]): string {

@@ -1,10 +1,13 @@
 // FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-1) - tests du module pur de recherche commun : déplacement sans régression, critères, règles de mots et étiquettes. / EN: ⚠️ ADDED (2026-12-24, ergonomics lot C2, C2-1) - tests of the shared pure search module: unchanged move, criteria, word rules and tags.
 import {
   analyserRequete,
+  composerChamp,
   correspondRecherche,
   correspondTexte,
+  decouperPourAffichage,
   etiquettesDe,
   parserRecherche,
+  recomposer,
   retirerEtiquette,
   type CleCritere,
 } from "../../src/lib/recherche/requete";
@@ -242,6 +245,140 @@ for (const [haystack, texte] of couples) {
       && etiquettesOriginales[1].id !== etiquettesCopie[0].id,
     { original: etiquettesOriginales, copie: etiquettesCopie },
   );
+}
+
+{
+  const texte = 'perk:Frénésie +Saladin "Bannière de Fer" fusil ';
+  const decoupe = decouperPourAffichage(texte, CLES);
+  ok("decouperPourAffichage : trois étiquettes exactes et seule la saisie libre",
+    idem(decoupe.etiquettes.map((e) => ({ id: e.id, libelle: e.libelle, genre: e.genre, morceau: e.morceau })), [
+      { id: "e0", libelle: "perk : Frénésie", genre: "critere", morceau: "perk:Frénésie" },
+      { id: "e1", libelle: "+Saladin", genre: "obligatoire", morceau: "+Saladin" },
+      { id: "e2", libelle: '"Bannière de Fer"', genre: "exacte", morceau: '"Bannière de Fer"' },
+    ]) && decoupe.saisie === "fusil ", decoupe);
+  ok("decouperPourAffichage : ids et libellés identiques à etiquettesDe quand le texte finit par une espace",
+    idem(decoupe.etiquettes.map((e) => ({ id: e.id, libelle: e.libelle, genre: e.genre })), etiquettesDe(analyserRequete(texte, CLES))));
+}
+{
+  const sansEspace = decouperPourAffichage('perk:Frénésie +Saladin "Bannière de Fer" fusil', CLES);
+  ok("decouperPourAffichage : sans espace finale, le mot libre reste dans la saisie", sansEspace.etiquettes.length === 3 && sansEspace.saisie === "fusil", sansEspace);
+  const enCours = decouperPourAffichage("perk:Fré", CLES);
+  ok("decouperPourAffichage : le dernier critère en cours reste dans la saisie", enCours.etiquettes.length === 0 && enCours.saisie === "perk:Fré", enCours);
+  const termine = decouperPourAffichage("perk:Frénésie ", CLES);
+  ok("decouperPourAffichage : l'espace suivante transforme le critère en étiquette", termine.etiquettes.length === 1 && termine.saisie === "", termine);
+}
+{
+  const guillemets = decouperPourAffichage('perk: "Main de maître" « Bannière de Fer » ', CLES);
+  ok("decouperPourAffichage : morceaux exacts avec espace après deux-points et guillemets français",
+    idem(guillemets.etiquettes.map((e) => e.morceau), ['perk: "Main de maître"', "« Bannière de Fer »"])
+      && idem(guillemets.etiquettes.map((e) => e.libelle), ["perk : Main de maître", '"Bannière de Fer"']), guillemets);
+  const phraseEnCours = decouperPourAffichage('+Saladin "Bannière de Fer"', CLES);
+  ok("decouperPourAffichage : une phrase sans espace finale reste dans la saisie", idem(phraseEnCours.etiquettes.map((e) => e.libelle), ["+Saladin"]) && phraseEnCours.saisie === '"Bannière de Fer"', phraseEnCours);
+}
+{
+  const sansCles = decouperPourAffichage("perk:x +Saladin ", ["rubrique"]);
+  ok("decouperPourAffichage : clé non permise dans la saisie et id concordant avec etiquettesDe", idem(sansCles.etiquettes.map((e) => ({ id: e.id, libelle: e.libelle })), [{ id: "e0", libelle: "+Saladin" }]) && sansCles.saisie === "perk:x ", sansCles);
+  ok("recomposer : une espace entre les morceaux, aucune aux extrémités", recomposer(["perk:x", "+Saladin"], "fusil") === "perk:x +Saladin fusil" && recomposer(["", "+Saladin"], "") === "+Saladin" && recomposer([], "") === "" && recomposer([" perk:x ", "", "+Saladin "], " fusil ") === "perk:x +Saladin fusil");
+}
+{
+  const cas: Array<[string, readonly CleCritere[]]> = [
+    ['perk:Frénésie +Saladin "Bannière de Fer" fusil ', CLES],
+    ['perk:Frénésie +Saladin "Bannière de Fer" fusil', CLES],
+    ["fusil perk:Frénésie +Saladin ", CLES],
+    ["perk:Fré", CLES],
+    ['perk: "Main de maître" +Saladin ', CLES],
+    ["perk: Frénésie +Saladin", CLES],
+    ["perk:x +Saladin ", ["rubrique"]],
+    ["« Phrase exacte » -mot fusil", []],
+    ['"phrase non fermee', CLES],
+  ];
+  for (const [texte, cles] of cas) {
+    const decoupe = decouperPourAffichage(texte, cles);
+    const recompose = recomposer(decoupe.etiquettes.map((e) => e.morceau), decoupe.saisie);
+    const avant = analyserRequete(texte, cles);
+    const apres = analyserRequete(recompose, cles);
+    ok(`decouperPourAffichage/recomposer : analyse identique pour ${JSON.stringify(texte)} avec ${JSON.stringify(cles)}`,
+      idem(apres, avant) && idem(etiquettesDe(apres), etiquettesDe(avant)), { recompose, avant, apres, decoupe });
+  }
+}
+
+// FR : ⚠️ AJOUT (24/12/2026, C2-2, relecture Claude PR #144) - la saisie conserve les espaces et les guillemets pendant la frappe. / EN: ⚠️ ADDED - input preserves spaces and quotes while typing.
+{
+  const cas: Array<[string, string]> = [
+    ["fusil ", "fusil "],
+    ["perk: ", "perk: "],
+    ['"Bannière de ', '"Bannière de '],
+    ['+"Bannière de ', '+"Bannière de '],
+    ['-"Légendes ', '-"Légendes '],
+    ['perk:"Main de ', 'perk:"Main de '],
+    ['"', '"'],
+    ["+", "+"],
+    ["-", "-"],
+    ["«", "«"],
+  ];
+  const erreurs = cas.flatMap(([texte, attendu]) => {
+    const obtenu = decouperPourAffichage(texte, CLES);
+    return obtenu.saisie === attendu && obtenu.etiquettes.length === 0 ? [] : [{ texte, attendu, obtenu }];
+  });
+  ok("decouperPourAffichage : espaces finales, clés sans valeur et guillemets ouverts restent exacts dans la saisie", erreurs.length === 0, erreurs);
+}
+{
+  const colle = decouperPourAffichage('"Bannière de Fer"fusil', CLES);
+  const apresEtiquette = decouperPourAffichage('+Saladin "Bannière de Fer"fusil', CLES);
+  const deuxEspaces = decouperPourAffichage('"Bannière de Fer"  ', CLES);
+  const libresEspaces = decouperPourAffichage("fusil  pompe", CLES);
+  ok("decouperPourAffichage : une étiquette exige une espace après sa fermeture et les espaces surnuméraires restent exacts",
+    colle.etiquettes.length === 0 && colle.saisie === '"Bannière de Fer"fusil'
+      && idem(apresEtiquette.etiquettes.map((e) => e.libelle), ["+Saladin"]) && apresEtiquette.saisie === '"Bannière de Fer"fusil'
+      && idem(deuxEspaces.etiquettes.map((e) => e.libelle), ['"Bannière de Fer"']) && deuxEspaces.saisie === " "
+      && libresEspaces.etiquettes.length === 0 && libresEspaces.saisie === "fusil  pompe",
+    { colle, apresEtiquette, deuxEspaces, libresEspaces });
+}
+
+// FR : simule la valeur du champ = saisie + touche, puis le même composerChamp que le composant. / EN: simulates field value = input + key, then the component's exact composerChamp.
+function simulerFrappe(phrase: string): { texte: string; erreur: string } {
+  let texte = "";
+  let segment = "";
+  for (let index = 0; index < phrase.length; index += 1) {
+    const avant = decouperPourAffichage(texte, CLES);
+    const valeur = avant.saisie + phrase[index];
+    segment += phrase[index];
+    texte = composerChamp(avant.etiquettes.map((etiquette) => etiquette.morceau), valeur, valeur.endsWith(" "));
+    const apres = decouperPourAffichage(texte, CLES);
+    const nouveau = apres.etiquettes.find((etiquette) => !avant.etiquettes.some((ancienne) => ancienne.id === etiquette.id && ancienne.morceau === etiquette.morceau));
+    if (nouveau) {
+      const position = valeur.indexOf(nouveau.morceau);
+      if (position < 0) return { texte, erreur: `étape ${index + 1} : morceau ${JSON.stringify(nouveau.morceau)} absent de ${JSON.stringify(valeur)}` };
+      segment = (valeur.slice(0, position) + valeur.slice(position + nouveau.morceau.length)).replace(/ {2,}/g, " ").trim();
+      if (valeur.endsWith(" ") && segment && !segment.endsWith(" ")) segment += " ";
+      if (apres.saisie !== segment) return { texte, erreur: `étape ${index + 1} : après l'étiquette ${JSON.stringify(nouveau.libelle)}, saisie ${JSON.stringify(apres.saisie)} au lieu de ${JSON.stringify(segment)}` };
+    } else {
+      if (apres.saisie !== valeur) return { texte, erreur: `étape ${index + 1} : valeur ${JSON.stringify(valeur)} remplacée par ${JSON.stringify(apres.saisie)}` };
+      if (!segment.startsWith(apres.saisie)) return { texte, erreur: `étape ${index + 1} : ${JSON.stringify(apres.saisie)} n'est pas un préfixe de ${JSON.stringify(segment)}` };
+    }
+  }
+  return { texte, erreur: "" };
+}
+
+for (const phrase of [
+  "fusil pompe",
+  '"Bannière de Fer" ',
+  '+"Bannière de Fer" fusil',
+  '-"Légendes D2" ',
+  'perk:"Main de maître" ',
+  "perk: Frénésie ",
+  "effet:orbe fusil pompe",
+  "« Phrase exacte » mot",
+  "fusil perk:Frénésie pompe ",
+  'a "b c" d "e f',
+  '+Saladin fusil -"Légendes D2" pompe',
+  'fusil "Bannière de Fer" pompe',
+  '"" x',
+]) {
+  const simulation = simulerFrappe(phrase);
+  const obtenu = analyserRequete(simulation.texte, CLES);
+  const attendu = analyserRequete(phrase, CLES);
+  ok(`frappe caractère par caractère : ${JSON.stringify(phrase)}`, simulation.erreur === "" && idem(obtenu, attendu) && idem(obtenu.termes, attendu.termes) && idem(etiquettesDe(obtenu), etiquettesDe(attendu)), { simulation, obtenu, attendu, etiquettes: etiquettesDe(obtenu) });
 }
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);

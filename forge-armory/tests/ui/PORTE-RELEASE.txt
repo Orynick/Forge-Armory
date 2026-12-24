@@ -47,6 +47,8 @@ loadouts
 # ⚠️ AJOUT (16/12/2026, lot B, B10.4) : Legendarium — recherche conservée pendant la lecture (« Résultat i / N », Précédent/Suivant) + surlignage du mot. / EN: search kept while reading + highlighting.
 legendarium-recherche
 manifest-demarrage
+# ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) - menus à puces, recherche à étiquettes et Plus de filtres. / EN: charter menus, tag search and More filters.
+menu-choix
 # ⚠️ AJOUT (18/12/2026, lot B, finitions b3) : largeur des lignes de Mon Build à 1 050/1 400 px — aucune icône de perks sous la colonne des boutons. / EN: Mon Build row width at 1050/1400px — no perk icon under the buttons column.
 mon-build-largeur
 optimiseur-ecran

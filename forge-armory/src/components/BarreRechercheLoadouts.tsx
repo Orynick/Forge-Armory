@@ -5,6 +5,8 @@
 
 import { CRITERES_VIDES, CriteresLoadouts, ValeurFiltre, criteresActifs } from "../lib/loadouts/recherche";
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
+// FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-2) - les trois filtres natifs deviennent des MenuChoix compacts, avec les mêmes valeurs et libellés. / EN: ⚠️ CHANGED - the three native filters become compact MenuChoix, with the same values and labels.
+import MenuChoix from "./charte/MenuChoix";
 
 interface Props {
   criteres: CriteresLoadouts;
@@ -17,16 +19,18 @@ interface Props {
 
 const STYLE_CHAMP = { fontSize: "0.75rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.5rem" } as const;
 
-function Liste({ etiquette, tous, valeur, options, onChoisir }: { etiquette: string; tous: string; valeur: string; options: ValeurFiltre[]; onChoisir: (v: string) => void }) {
+function Liste({ id, libelle, ariaLabel, tous, valeur, options, onChoisir }: { id: string; libelle: string; ariaLabel: string; tous: string; valeur: string; options: ValeurFiltre[]; onChoisir: (v: string) => void }) {
   return (
-    <select aria-label={etiquette} value={valeur} onChange={(e) => onChoisir(e.target.value)} style={{ minHeight: "1.5rem",   ...STYLE_CHAMP, cursor: "pointer" }}>
-      <option value="">{tous}</option>
-      {options.map((o) => (
-        <option key={o.valeur} value={o.valeur}>
-          {o.libelle} ({o.nombre})
-        </option>
-      ))}
-    </select>
+    <MenuChoix
+      id={id}
+      libelle={libelle}
+      ariaLabel={ariaLabel}
+      taille="compacte"
+      valeurNeutre=""
+      options={[{ valeur: "", libelle: tous }, ...options.map((o) => ({ valeur: o.valeur, libelle: `${o.libelle} (${o.nombre})` }))]}
+      valeurs={[valeur]}
+      onChanger={(valeurs) => onChoisir(valeurs[0] ?? "")}
+    />
   );
 }
 
@@ -43,9 +47,9 @@ export default function BarreRechercheLoadouts({ criteres, onChanger, disponible
           onChange={(e) => onChanger({ ...criteres, texte: e.target.value })}
           style={{ ...STYLE_CHAMP, flex: "1 1 260px", minWidth: 0 }}
         />
-        <Liste etiquette="Filtrer par classe" tous="Toutes les classes" valeur={criteres.classe} options={disponibles.classes} onChoisir={(v) => onChanger({ ...criteres, classe: v })} />
-        <Liste etiquette="Filtrer par élément" tous="Tous les éléments" valeur={criteres.element} options={disponibles.elements} onChoisir={(v) => onChanger({ ...criteres, element: v })} />
-        <Liste etiquette="Filtrer par contexte" tous="Tous les contextes" valeur={criteres.contexte} options={disponibles.contextes} onChoisir={(v) => onChanger({ ...criteres, contexte: v })} />
+        <Liste id="loadouts-classe" libelle="Classe" ariaLabel="Filtrer par classe" tous="Toutes les classes" valeur={criteres.classe} options={disponibles.classes} onChoisir={(v) => onChanger({ ...criteres, classe: v })} />
+        <Liste id="loadouts-element" libelle="Élément" ariaLabel="Filtrer par élément" tous="Tous les éléments" valeur={criteres.element} options={disponibles.elements} onChoisir={(v) => onChanger({ ...criteres, element: v })} />
+        <Liste id="loadouts-contexte" libelle="Contexte" ariaLabel="Filtrer par contexte" tous="Tous les contextes" valeur={criteres.contexte} options={disponibles.contextes} onChoisir={(v) => onChanger({ ...criteres, contexte: v })} />
         {actif && (
           <BoutonEquerre taille="compacte" type="button" onClick={() => onChanger(CRITERES_VIDES)}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-loadouts, règle 2) : bouton texte → BoutonEquerre compacte (attributs conservés, style géré par la charte). / EN: text button → compact BoutonEquerre. */}
             ✕ Réinitialiser

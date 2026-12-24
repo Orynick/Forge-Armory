@@ -1,5 +1,30 @@
 # DEVLOG — Forge Armory
 
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-2 pièces de la charte
+
+**Composants** : `MenuChoix` (choix simple/multiple, valeur neutre, allumage cyan partagé, liste de puces dans la page, clavier et focus), `ChampRecherche` (étiquettes, retrait, retour arrière et suggestions) et `PlusDeFiltres` (panneau dans le flux et compteur). Le module pur `lib/recherche/requete.ts` gagne `decouperPourAffichage` et `recomposer`, avec 18 contrôles logiques nouveaux. Aucun portail, aucune couleur ni dépendance nouvelle.
+
+**Cinq endroits convertis** : les trois filtres de `BarreRechercheLoadouts.tsx`, la pondération de `BlocContexte.tsx`, le personnage de `ResumeBuild.tsx`, le tri de `VueAccomplissements.tsx` et les perks visées de `Souhaits.tsx`. Les valeurs, libellés d'options et callbacks sont conservés. `vue-accomplissements.py` et `mesure-a11.py` pilotent les puces sans assertion retirée ; `entree-resumebuild.tsx` embarque maintenant `charte.css`, comme l'application réelle. Sous 40 rem, la carte de Souhait dont l'éditeur est ouvert occupe toute la grille : sans cela, le menu était écrasé à 0 px à 380 px.
+
+**Vérifications locales chiffrées** :
+- `npx tsc -b` : **0 erreur** ; `npm run build` : **OK**.
+- `npm run test:logique` : **94/94 suites, 2104/2104 contrôles**, dont `recherche-requete` **169/169**, `recherches-reference` **48/48** et `optimisations-reference` **38/38**.
+- Interface ciblée : **6/6 séries, 257/257 contrôles** — `menu-choix` **70/70**, `vue-accomplissements` **23/23**, `loadouts` **110/110**, `resumebuild` **23/23**, `parcours-equiper` **14/14**, `bouton-souhaits` **17/17**. Les choix modifient réellement les filtres, la pondération persistée, le personnage et le hash des Souhaits.
+- `mesure-a11.py` : **0 cible de moins de 24 px** sur la fiche Mon Build et les Souhaits convertis ; les 9 cibles restantes sont préexistantes sur le Dashboard Analyseur.
+- Les trois instantanés C2-0 conservent leurs SHA-256 d'origine ; `REGENERER_INSTANTANES=1` n'a pas été utilisé. Les 14 listes ouvertes des cinq endroits sont dans le viewport à **1 150 px et 380 px**. Captures publiées : **30 avant et 37 après**, dans `captures/pr-144/`, liens dans la PR #144.
+
+**CI du commit de code `6fc6c34`** : runs [`51561538847`](https://github.com/Orynick/Forge-Armory/actions/runs/51561538847) (push) et [`51561592121`](https://github.com/Orynick/Forge-Armory/actions/runs/51561592121) (PR), tous deux **success** — logique **94/94 suites, 2094/2094 contrôles**, porte **54/54 séries, 1401/1401 contrôles** dont `menu-choix` **58/58**, et **5/5 parcours, 43/43 contrôles**.
+
+**Relecture interne de la PR #144** : le « × » de `ChampRecherche` retire maintenant l'étiquette par index, sans supprimer les autres étiquettes au libellé identique ; `recomposer` rogne chaque morceau pour garantir une seule espace. Tab est vérifié jusqu'au contrôle suivant. Les runs CI du commit final sont consignés dans la PR.
+
+**Correction de relecture (Claude)** : le rognage de `decouperPourAffichage` supprimait les espaces pendant la frappe ; la saisie conserve maintenant le morceau en cours à l'identique, y compris les guillemets non fermés, et `composerChamp` est exporté du module pur pour tester exactement le composant. La valeur neutre d'un `MenuChoix` multiple est exclusive et revient après le retrait de la dernière valeur active ; un `focusout` natif ferme les listes, suggestions et panneaux quand `relatedTarget` sort du conteneur. Après correction : **94/94 suites, 2104/2104 contrôles**, **6/6 séries UI, 257/257**, `menu-choix` **70/70**, build OK et instantanés inchangés ; la capture `champ-frappe-1150.png` montre `"Bannière de` dans le champ sans étiquette.
+
+**Seconde correction de relecture (Claude)** : lorsqu'un mot libre précédait une étiquette, la formation de celle-ci supprimait l'espace finale du champ et collait le mot suivant ; une saisie non vide conserve désormais une espace finale quand le texte source en finit par une. Les guillemets vides sont conservés tels que tapés (`"" x`) plutôt que rognés. Cinq simulations caractère par caractère et un contrôle UI clavier couvrent ces cas : après correction, `recherche-requete` passe à **174/174**, la logique à **94/94 suites, 2109/2109 contrôles**, `menu-choix` à **71/71** et l'interface ciblée à **6/6 séries, 258/258 contrôles** ; typage **0 erreur**, build **OK** et instantanés inchangés.
+
+**Correction de faits de la spec C2** (relevée par Claude en préparant C2-2) : `SelecteurArtefact.tsx` n'a aucun menu du navigateur ; la spec §2.2 en comptait six, il y en a cinq.
+
+---
+
 ## 24/12/2026 — Spec C2 : précisions après la relecture de la PR #143
 
 **Accord d'Ory** (24/12/2026, « je t'autorise à pousser les deux précisions ») — aucune décision changée, spec [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](documentation/specs/SPEC-ERGONOMIE-LOT-C2-2026-12-24.md) :
