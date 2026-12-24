@@ -8,11 +8,14 @@ res = []
 def ok(nom, cond, detail=""):
     res.append(bool(cond)); print(("✅" if cond else "❌"), nom, ("— " + str(detail)[:400]) if (detail and not cond) else "")
 URL = "file://" + racine + "/tests/ui/_sortie/forge.html"
+CAPTURES_FORGE = os.environ.get("CAPTURES_FORGE")
+if CAPTURES_FORGE:
+    os.makedirs(CAPTURES_FORGE, exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
     erreurs = []
-    def ouvrir(variante=""):
-        pg = b.new_page(viewport={"width": 1280, "height": 900})
+    def ouvrir(variante="", largeur=1280, hauteur=900):
+        pg = b.new_page(viewport={"width": largeur, "height": hauteur})
         pg.on("pageerror", lambda e: erreurs.append(str(e))); pg.on("console", lambda m: erreurs.append(m.text) if m.type == "error" else None)
         # FR : les icônes des armes d'essai pointent vers www.bungie.net (pas d'accès Internet ici) : on répond par une image minimale, comme le ferait Bungie, pour que la console ne signale que de VRAIES erreurs de l'appli.
         PNG = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360f8cfc0f01f0005000201a5f645400000000049454e44ae426082")
@@ -21,6 +24,17 @@ with sync_playwright() as p:
         return pg
     noms = lambda pg: pg.evaluate("[...document.querySelectorAll('[data-arme] strong')].map(e => e.textContent)")
     compteur = lambda pg: pg.locator("[data-compteur]").inner_text()
+    def capture_barre(pg, nom):
+        if not CAPTURES_FORGE:
+            return
+        barre = pg.locator("[data-barre-forge]")
+        if barre.count() == 0:
+            barre = pg.locator('[role="tablist"][aria-label="Vues de la Forge"]')
+        barre.screenshot(path=os.path.join(CAPTURES_FORGE, f"{nom}.png"))
+    def selection(pg, nom):
+        return pg.get_by_role("tab", name=nom, exact=True).get_attribute("aria-selected")
+    def clefs_stockage(pg):
+        return pg.evaluate("({ local: Object.keys(localStorage).sort(), session: Object.keys(sessionStorage).sort() })")
     pg = ouvrir()
     # ---------- 1. liste par défaut ----------
     ok("la page Forge s'ouvre sur la vue « Collection » (onglet sélectionné) et la lecture des armes du Manifest aboutit", pg.get_by_role("tab", name="Collection").get_attribute("aria-selected") == "true" and pg.locator("[data-arme]").count() > 0)
@@ -43,12 +57,13 @@ with sync_playwright() as p:
     ETAT_ONGLETS = "[...document.querySelectorAll('[role=tab]')].map(t => ({ nom: t.getAttribute('aria-label'), sel: t.getAttribute('aria-selected'), sm: t.dataset.sousMenu, ol: t.dataset.objetLogo, h: Math.round(t.getBoundingClientRect().height), l: t.getBoundingClientRect().width, img: Object.fromEntries([...t.querySelectorAll('img')].map(i => [i.className.replace('bouton-vue__', '') || 'logo', [getComputedStyle(i).opacity, i.getAttribute('src').split('/').pop(), i.naturalWidth]])) }))"
     ong = pg.evaluate(ETAT_ONGLETS)
     # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : SIX onglets depuis 74e42c5 (01/12/2026, « Souhaits — LOT 2 », bouton Souhaits à droite).
-    ok("BARRE UNIQUE : SIX onglets (role=tab) — « Collection », « Inventaire » (boutons stylisés) puis « Armes », « Armures » (boutons logo) — et AUCUN cinquième onglet : les anciens boutons « pills » des panneaux ont été retirés (régression du 21/10 : les parties apparaissaient deux fois)", [o["nom"] for o in ong] == ["Collection", "Inventaire", "Armes", "Armures", "Optimisation : optimiseur de statistiques d'armure", "Souhaits"] and pg.locator("[data-objet]").count() == 0 and pg.locator("[data-objet-collection]").count() == 0 and pg.locator("[data-choix-objet]").count() == 0 and pg.locator("[data-choix-objet-collection]").count() == 0, [o["nom"] for o in ong])
+    ok("BARRE OÙ × QUOI : SIX onglets (role=tab) — « Collection », « Inventaire », « Souhaits », puis « Armes », « Armures » et « Optimisation » — et AUCUN ancien bouton « pill » dans les panneaux", [o["nom"] for o in ong] == ["Collection", "Inventaire", "Souhaits", "Armes", "Armures", "Optimisation : optimiseur de statistiques d'armure"] and pg.locator("[data-objet]").count() == 0 and pg.locator("[data-objet-collection]").count() == 0 and pg.locator("[data-choix-objet]").count() == 0 and pg.locator("[data-choix-objet-collection]").count() == 0, [o["nom"] for o in ong])
+    ok("GROUPES : deux tablist « Où chercher » et « Quoi chercher », avec les libellés visibles « Où » et « Quoi »", pg.locator('[role="tablist"][aria-label="Où chercher"]').count() == 1 and pg.locator('[role="tablist"][aria-label="Quoi chercher"]').count() == 1 and pg.locator("[data-groupe-forge]").all_inner_texts() == ["Où", "Quoi"], pg.locator("[data-groupe-forge]").all_inner_texts())
     ok("BOUTONS STYLISÉS : « Collection » et « Inventaire » ont chacun leur image de repos ET leur image sélectionnée (bouton-collection de l'archive v4 ; bouton-inventaire au format du sélecteur), toutes chargées", ong[0]["img"]["repos"][1] == "bouton-collection.svg" and ong[0]["img"]["actif"][1] == "bouton-collection-selectionne.svg" and ong[1]["img"]["repos"][1] == "bouton-inventaire.svg" and ong[1]["img"]["actif"][1] == "bouton-inventaire-selectionne.svg" and all(v[2] > 0 for o in ong[:2] for v in o["img"].values()), ong[:2])
     # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : classes bouton-vue__repos/actif et fichiers bouton-*.svg depuis de6a6a4 (30/10/2026).
-    ok("BOUTONS LOGO : « Armes » et « Armures » portent chacun UN logo chargé (icone-armes.svg : l'épée ; icone-armures.svg : le bouclier, de l'archive v5) + leur libellé texte ; « Armes » est sélectionné par défaut (vue Collection, partie armes)", ong[2]["ol"] == "armes" and ong[3]["ol"] == "armures" and ong[2]["img"]["repos"][1] == "bouton-armes.svg" and ong[3]["img"]["repos"][1] == "bouton-armures.svg" and ong[2]["img"]["repos"][2] > 0 and ong[3]["img"]["repos"][2] > 0 and ong[2]["sel"] == "true" and ong[3]["sel"] == "false", ong[2:])
+    ok("BOUTONS LOGO : « Armes » et « Armures » portent chacun UN logo chargé (icone-armes.svg : l'épée ; icone-armures.svg : le bouclier, de l'archive v5) + leur libellé texte ; « Armes » est sélectionné par défaut (vue Collection, partie armes)", ong[3]["ol"] == "armes" and ong[4]["ol"] == "armures" and ong[3]["img"]["repos"][1] == "bouton-armes.svg" and ong[4]["img"]["repos"][1] == "bouton-armures.svg" and ong[3]["img"]["repos"][2] > 0 and ong[4]["img"]["repos"][2] > 0 and ong[3]["sel"] == "true" and ong[4]["sel"] == "false", ong[3:5])
     ok("BARRE : un SÉPARATEUR vertical entre les deux paires (après « Inventaire », avant « Armes »)", pg.locator("[data-separateur-forge]").count() == 2)  # ⚠️ 2 séparateurs depuis 74e42c5 (01/12/2026, bouton Souhaits)
-    ok("BOUTONS STYLISÉS : même hauteur (44 px) et largeur = 4316 / 1024 de la hauteur (cadre commun des boutons du sélecteur : aucun décalage de mise en page)", all(len({o["h"] for o in ong[:2]}) == 1 and abs(o["l"] - o["h"] * 4316 / 1024) < 1.5 for o in ong[:2]), [(o["h"], o["l"]) for o in ong[:2]])
+    ok("BOUTONS STYLISÉS : les SIX ont la même hauteur et une largeur = 4316 / 1024 de la hauteur (cadre commun, aucun décalage de mise en page)", len({o["h"] for o in ong}) == 1 and all(abs(o["l"] - o["h"] * 4316 / 1024) < 1.5 for o in ong), [(o["h"], o["l"]) for o in ong])
     ok("BOUTONS : à l'ouverture, « Collection » est sélectionné (image sélectionnée visible, image de repos masquée) et « Inventaire » au repos (l'inverse)", ong[0]["sel"] == "true" and ong[0]["img"]["actif"][0] == "1" and ong[0]["img"]["repos"][0] == "0" and ong[1]["sel"] == "false" and ong[1]["img"]["actif"][0] == "0" and ong[1]["img"]["repos"][0] == "1", ong[:2])
     pg.evaluate("document.activeElement && document.activeElement.blur()")
     for _ in range(12):
@@ -183,6 +198,118 @@ with sync_playwright() as p:
     pg.get_by_label("Rechercher une arme", exact=True).fill("numéro 007"); pg.wait_for_timeout(100)
     ok("changer un filtre ramène à la première page et filtre toute la liste (pas seulement les cartes affichées)", noms(pg) == ["Arme numéro 007"], noms(pg))
     pg.close()
+    # ---------- C2-3 : Barre Où × Quoi, mémoire de session et Optimisation conservée ----------
+    pg = ouvrir("?memoireForge", 1150, 800)
+    tops = pg.evaluate("[...document.querySelectorAll('[role=tab]')].map(t => t.getBoundingClientRect().top)")
+    ok("C2-3 T5.1 : à 1 150 px, les SIX boutons et les deux groupes tiennent sur UNE ligne (même top ± 2 px)", len(tops) == 6 and max(tops) - min(tops) <= 2 and pg.locator("[data-groupe-forge]").count() == 2, tops)
+    capture_barre(pg, "collection-armes-1150")
+    pg.set_viewport_size({"width": 380, "height": 800}); pg.wait_for_timeout(150)
+    capture_barre(pg, "collection-armes-380")
+    ok("C2-3 T5.1 bis : à 380 px, la barre passe à la ligne sans déborder horizontalement", pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), pg.evaluate("({ largeur: document.documentElement.scrollWidth, ecran: window.innerWidth })"))
+    pg.set_viewport_size({"width": 1150, "height": 800}); pg.wait_for_timeout(150)
+
+    pg.get_by_role("tab", name="Inventaire", exact=True).click(); pg.get_by_role("tab", name="Armures", exact=True).click(); pg.wait_for_timeout(400)
+    ok("C2-3 T5.2 (mise en place) : Inventaire › Armures est affiché", selection(pg, "Inventaire") == "true" and selection(pg, "Armures") == "true" and pg.get_by_role("tabpanel", name="Inventaire").is_visible())
+    capture_barre(pg, "inventaire-armures-1150")
+    pg.set_viewport_size({"width": 380, "height": 800}); pg.wait_for_timeout(150)
+    capture_barre(pg, "inventaire-armures-380")
+    pg.set_viewport_size({"width": 1150, "height": 800}); pg.wait_for_timeout(150)
+
+    pg.get_by_role("tab", name="Souhaits", exact=True).click(); pg.wait_for_timeout(300)
+    capture_barre(pg, "souhaits-armures-grise-1150")
+    pg.set_viewport_size({"width": 380, "height": 800}); pg.wait_for_timeout(150)
+    capture_barre(pg, "souhaits-armures-grise-380")
+    pg.set_viewport_size({"width": 1150, "height": 800}); pg.wait_for_timeout(150)
+    desactive = pg.locator("[data-objet-logo=armures]")
+    ok("C2-3 T5.2 : Souhaits affiche Armes, grise Armures avec la raison exacte et conserve le panneau Souhaits", desactive.get_attribute("aria-disabled") == "true" and desactive.get_attribute("title") == "Les Souhaits ne contiennent que des armes." and desactive.get_attribute("data-desactive") is not None and selection(pg, "Armes") == "true" and selection(pg, "Armures") == "false" and pg.get_by_role("tabpanel", name="Souhaits").is_visible(), desactive.evaluate("e => e.outerHTML"))
+    style_desactive = desactive.evaluate("e => { const s = getComputedStyle(e); return { opacity: s.opacity, cursor: s.cursor, filter: s.filter }; }")
+    desactive.hover(force=True); pg.wait_for_timeout(200)
+    style_survol = desactive.evaluate("e => { const s = getComputedStyle(e); return { opacity: s.opacity, cursor: s.cursor, filter: s.filter }; }")
+    ok("C2-3 T2 : le bouton grisé reste focusable, avec opacité 0.45, curseur default et aucune lueur, y compris au survol", style_desactive == {"opacity": "0.45", "cursor": "default", "filter": "none"} and style_survol == style_desactive and desactive.get_attribute("disabled") is None, [style_desactive, style_survol])
+    pg.mouse.move(0, 0); desactive.dispatch_event("click"); desactive.focus(); pg.keyboard.press("Enter"); pg.wait_for_timeout(200)
+    ok("C2-3 T5.2 : clic et Entrée sur Armures grisé ne changent ni l'affichage ni la mémoire Armures", desactive.evaluate("e => document.activeElement === e") and selection(pg, "Armes") == "true" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "souhaits/armures", pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge"))
+
+    pg.get_by_role("tab", name="Inventaire", exact=True).click(); pg.wait_for_timeout(250)
+    ok("C2-3 T5.3 : retour sur Inventaire → on retrouve bien Inventaire › Armures", selection(pg, "Inventaire") == "true" and selection(pg, "Armures") == "true" and pg.locator("[data-vue-armures]").is_visible())
+    pg.get_by_role("tab", name="Collection", exact=True).click(); pg.wait_for_timeout(250)
+    ok("C2-3 T5.4 (premier côté) : Collection conserve aussi le Quoi Armures", selection(pg, "Collection") == "true" and selection(pg, "Armures") == "true")
+    pg.get_by_role("tab", name="Inventaire", exact=True).click(); pg.wait_for_timeout(250)
+    ok("C2-3 T5.4 : Collection › Armures puis Inventaire → Armures reste sélectionné", selection(pg, "Inventaire") == "true" and selection(pg, "Armures") == "true")
+
+    pg.get_by_role("tab", name="Collection", exact=True).click(); pg.wait_for_timeout(200)
+    pg.locator("[data-vue-autre]").click(); pg.wait_for_timeout(200)
+    ok("C2-3 T5.5 (précondition) : quitter la Forge la démonte vraiment", pg.locator('[role="region"][aria-label="Forge"]').count() == 0 and pg.locator("[data-vue-autre-contenu]").count() == 1)
+    pg.locator("[data-vue-forge]").click(); pg.wait_for_timeout(300)
+    ok("C2-3 T5.5 : revenir dans la Forge rouvre Collection › Armures depuis la mémoire du parent", selection(pg, "Collection") == "true" and selection(pg, "Armures") == "true" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "collection/armures", pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge"))
+    pg.close()
+
+    pg = ouvrir("?memoireForge&sansCompte", 1150, 800)
+    ok("C2-3 T5.6 : sans compte, la première ouverture est Collection › Armes", selection(pg, "Collection") == "true" and selection(pg, "Armes") == "true")
+    pg.close()
+    pg = ouvrir("?memoireForge", 1150, 800)
+    ok("C2-3 T5.6 bis : avec un compte mais sans inventaire partagé chargé, la première ouverture reste Collection › Armes", selection(pg, "Collection") == "true" and selection(pg, "Armes") == "true")
+    pg.close()
+    pg = ouvrir("?memoireForge&inventaire=1", 1150, 800); pg.wait_for_timeout(350)
+    ok("C2-3 T5.6 ter : avec compte et inventaire chargé, la première ouverture est Inventaire › Armes et remonte la mémoire", selection(pg, "Inventaire") == "true" and selection(pg, "Armes") == "true" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "inventaire/armes", pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge"))
+    pg.close()
+
+    pg = ouvrir("?memoireForge&inventaire=1&inventaireDiffere=1", 1150, 800)
+    ok("C2-3 relecture 1 : inventaire en cours au montage → Collection › Armes et mémoire remontée immédiatement", selection(pg, "Collection") == "true" and selection(pg, "Armes") == "true" and pg.locator("[data-inventaire-etat]").get_attribute("data-inventaire-etat") == "en-cours" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "collection/armes", pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge"))
+    pg.wait_for_function("document.querySelector('[data-inventaire-etat]')?.getAttribute('data-inventaire-etat') === 'pret'", timeout=3000); pg.wait_for_timeout(150)
+    ok("C2-3 relecture 1 : l'arrivée de l'inventaire ne change ni l'écran ni la mémoire Collection › Armes", selection(pg, "Collection") == "true" and selection(pg, "Armes") == "true" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "collection/armes", {"ou": selection(pg, "Collection"), "quoi": selection(pg, "Armes"), "memoire": pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge")})
+    pg.close()
+
+    pg = ouvrir("?memoireForge&inventaire=1&cible=w1", 1150, 800); pg.wait_for_timeout(300)
+    ok("C2-3 T5.7 : une arme venue de Détails ouvre Inventaire › Armes avec Retour à Build Analyzer", selection(pg, "Inventaire") == "true" and selection(pg, "Armes") == "true" and pg.locator("[data-retour-forge]").count() == 1)
+    pg.close()
+    pg = ouvrir("?memoireForge&inventaire=1&armures=1&cible=a1", 1150, 800); pg.wait_for_timeout(400)
+    ok("C2-3 T5.7 bis : une armure venue de Détails ouvre Inventaire › Armures avec Retour à Build Analyzer", selection(pg, "Inventaire") == "true" and selection(pg, "Armures") == "true" and pg.locator("[data-retour-forge]").count() == 1)
+    pg.close()
+
+    pg = ouvrir("?memoireForge&inventaire=1&armures=1", 1150, 800); pg.wait_for_timeout(300)
+    pg.locator("[data-objet-logo=optimiseur]").click(); pg.wait_for_timeout(450)
+    capture_barre(pg, "optimisation-1150")
+    pg.set_viewport_size({"width": 380, "height": 800}); pg.wait_for_timeout(150)
+    capture_barre(pg, "optimisation-380")
+    pg.set_viewport_size({"width": 1150, "height": 800}); pg.wait_for_timeout(150)
+    selections = {nom: selection(pg, nom) for nom in ("Collection", "Inventaire", "Souhaits", "Armes", "Armures")}
+    ok("C2-3 T5.8 : Optimisation reste à droite, est sélectionné et aucun bouton Où/Quoi ne l'est", pg.locator("[data-objet-logo=optimiseur]").get_attribute("aria-selected") == "true" and all(v == "false" for v in selections.values()) and (pg.locator("[data-optimiseur]").is_visible() or pg.locator("[data-optimiseur-charger]").is_visible()), selections)
+    pg.get_by_role("tab", name="Collection", exact=True).click(); pg.wait_for_timeout(300)
+    ok("C2-3 T5.8 bis : un clic sur Collection referme l'optimiseur et applique Collection", selection(pg, "Collection") == "true" and pg.locator("[data-objet-logo=optimiseur]").get_attribute("aria-selected") == "false" and not pg.locator("[data-optimiseur]").is_visible())
+    pg.close()
+
+    pg = ouvrir("?memoireForge&inventaire=1&armures=1", 1150, 800); pg.wait_for_timeout(300)
+    pg.get_by_role("tab", name="Armures", exact=True).click(); pg.locator("[data-objet-logo=optimiseur]").click(); pg.wait_for_timeout(250)
+    pg.locator("[data-vue-autre]").click(); pg.locator("[data-vue-forge]").click(); pg.wait_for_timeout(350)
+    ok("C2-3 T5.8 ter : l'optimiseur ouvert n'est pas mémorisé → retour sur Inventaire › Armures, pas sur l'optimiseur", selection(pg, "Inventaire") == "true" and selection(pg, "Armures") == "true" and pg.locator("[data-objet-logo=optimiseur]").get_attribute("aria-selected") == "false" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "inventaire/armures", pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge"))
+    pg.close()
+
+    pg = ouvrir("?memoireForge&inventaire=1&armures=1", 1150, 800); pg.wait_for_timeout(300)
+    pg.get_by_role("tab", name="Collection", exact=True).click(); pg.get_by_role("tab", name="Armures", exact=True).click(); pg.wait_for_timeout(250)
+    pg.locator("[data-objet-logo=optimiseur]").click(); pg.wait_for_timeout(250); pg.get_by_role("tab", name="Armes", exact=True).click(); pg.wait_for_timeout(250)
+    ok("C2-3 relecture 2 : Collection › Armures, Optimisation puis Armes → Collection › Armes", selection(pg, "Collection") == "true" and selection(pg, "Armes") == "true" and pg.locator("[data-objet-logo=optimiseur]").get_attribute("aria-selected") == "false" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "collection/armes", {"collection": selection(pg, "Collection"), "inventaire": selection(pg, "Inventaire"), "armes": selection(pg, "Armes"), "memoire": pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge")})
+    pg.close()
+
+    pg = ouvrir("?memoireForge&inventaire=1&armures=1", 1150, 800); pg.wait_for_timeout(300)
+    pg.get_by_role("tab", name="Armures", exact=True).click(); pg.get_by_role("tab", name="Souhaits", exact=True).click(); pg.wait_for_timeout(250)
+    pg.locator("[data-objet-logo=optimiseur]").click(); pg.wait_for_timeout(250)
+    armures_grisee_pendant_optimiseur = pg.locator("[data-objet-logo=armures]").get_attribute("aria-disabled") == "true"
+    pg.get_by_role("tab", name="Inventaire", exact=True).click(); pg.wait_for_timeout(250)
+    ok("C2-3 relecture 2 : Souhaits, Optimisation puis Inventaire → Inventaire › dernier Quoi, sans avoir quitté Souhaits pendant l'optimiseur", armures_grisee_pendant_optimiseur and selection(pg, "Inventaire") == "true" and selection(pg, "Armures") == "true" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "inventaire/armures", {"grisee_pendant_optimiseur": armures_grisee_pendant_optimiseur, "inventaire": selection(pg, "Inventaire"), "armures": selection(pg, "Armures"), "memoire": pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge")})
+    pg.close()
+
+    pg = ouvrir("?memoireForge&inventaire=1&armures=1", 1150, 800); pg.wait_for_timeout(300)
+    avant_stockage = clefs_stockage(pg)
+    for nom in ("Armures", "Souhaits", "Inventaire", "Collection", "Armes"):
+        pg.get_by_role("tab", name=nom, exact=True).click(); pg.wait_for_timeout(120)
+    ok("C2-3 T5.9 : aucun changement Où/Quoi n'ajoute de clé localStorage ou sessionStorage", clefs_stockage(pg) == avant_stockage, {"avant": avant_stockage, "apres": clefs_stockage(pg)})
+    pg.close()
+
+    pg = ouvrir("?memoireForge&inventaire=1&armures=1&simulations=armures", 1150, 800); pg.wait_for_timeout(300)
+    pg.get_by_role("tab", name="Armes", exact=True).click(); pg.locator("[data-demander-simulations]").click(); pg.wait_for_timeout(300)
+    ok("C2-3 T4 : la demande Voir les simulations ouvre Inventaire › Armures et met la mémoire à jour", selection(pg, "Inventaire") == "true" and selection(pg, "Armures") == "true" and pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge") == "inventaire/armures", pg.locator("[data-memoire-forge]").get_attribute("data-memoire-forge"))
+    pg.close()
+
     # ---------- B11-forge : onglet Souhaits — « Importer » en équerres, alignement de la barre d'export à 1 150 px ----------
     pg2 = b.new_page(viewport={"width": 1150, "height": 900})
     pg2.on("pageerror", lambda e: erreurs.append(str(e)))

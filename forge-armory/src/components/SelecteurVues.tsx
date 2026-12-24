@@ -68,20 +68,23 @@ export function BoutonVue({ vue, libelle, actif = false, hauteur, roleOnglet = f
  * lueur contenue dans le cadre) et même cadre 4316 × 1024 que les boutons du sélecteur principal ; seule la hauteur diffère (`hauteur`, 2,75 rem par défaut : au-dessus du minimum de 40 px de la charte). C'est un ONGLET (`role="tab"`) : son nom est dans `aria-label` puisque le titre est dans l'image.
  * EN: ⚠️ ADDED - stylised button of a Forge sub-menu (Collection, Inventory): same two stacked states and CSS as the main selector, smaller height.
  */
-export function BoutonSousMenu({ identifiant, libelle, actif, hauteur = "2.75rem", onClick, objetLogo }: { identifiant: "collection" | "inventaire" | "armes" | "armures" | "optimisation" | "souhaits"; libelle: string; actif: boolean; hauteur?: string; onClick: () => void; objetLogo?: string }) {
+export function BoutonSousMenu({ identifiant, libelle, actif, hauteur = "2.75rem", onClick, objetLogo, desactive = false, raison }: { identifiant: "collection" | "inventaire" | "armes" | "armures" | "optimisation" | "souhaits"; libelle: string; actif: boolean; hauteur?: string; onClick: () => void; objetLogo?: string; desactive?: boolean; raison?: string }) {
   // FR : ⚠️ CHANGÉ (30/10/2026, retour de l'utilisateur : « vérifie les boutons Armes et Armures, c'est pas cohérent ») - le composant sert AUSSI aux boutons « Armes », « Armures » et « Optimisation » de la barre de la Forge (boutons stylisés de la charte, `selecteur.armes|armures|optimisation`, deux états chacun) : même cadre, même hauteur, même survol, même lueur que « Collection » et « Inventaire » ; `objetLogo` pose `data-objet-logo` (les tests et le câblage s'y accrochent). / EN: ⚠️ CHANGED - also used for the Weapons / Armor / Optimization buttons: same charter artwork as Collection / Inventory.
+  // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - `desactive` grise le bouton sans le retirer du clavier : aria-disabled et raison lisible, mais clic et Entrée sans effet. / EN: ⚠️ CHANGED - `desactive` dims the button without removing it from keyboard navigation: aria-disabled and readable reason, with no click or Enter action.
   return (
     <button
       type="button"
       role="tab"
       aria-selected={actif}
+      aria-disabled={desactive || undefined}
       aria-label={libelle}
-      title={libelle}
-      className="bouton-vue"
+      title={desactive ? (raison ?? libelle) : libelle}
+      className={desactive ? "bouton-vue bouton-vue--desactive" : "bouton-vue"}
       data-actif={actif}
+      data-desactive={desactive ? "" : undefined}
       data-sous-menu={identifiant}
       data-objet-logo={objetLogo}
-      onClick={onClick}
+      onClick={desactive ? undefined : onClick}
       style={{ "--hauteur-bouton": hauteur } as CSSProperties}
     >
       {/* FR : ⚠️f AJOUT (02/12/2026, chantier draft-souhaits, TODO §29, décision §6.1 de la spec) - PLACEHOLDER TEXTE tant que l'icône de l'utilisateur n'est pas livrée : si le visuel `selecteur.<identifiant>` n'existe pas au catalogue, le bouton affiche son LIBELLÉ stylé (même cadre, même hauteur — l'icône remplacera le texte dès livraison, sans changer ce câblage). / EN: text placeholder until the user's icon ships. */}

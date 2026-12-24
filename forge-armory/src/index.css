@@ -243,6 +243,14 @@ summary > span {
 .bouton-vue[data-actif="true"] .bouton-vue__actif { opacity: 1; }
 .bouton-vue[data-actif="true"] .bouton-vue__repos { opacity: 0; }
 .bouton-vue:not([data-actif="true"]):hover { filter: brightness(1.25); }
+/* FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - un bouton de sous-menu désactivé reste lisible et focusable, sans lueur au survol. / EN: ⚠️ CHANGED - a disabled submenu button stays readable and focusable, with no hover glow. */
+.bouton-vue.bouton-vue--desactive,
+.bouton-vue.bouton-vue--desactive:hover,
+.bouton-vue.bouton-vue--desactive:active {
+  opacity: 0.45;
+  cursor: default;
+  filter: none;
+}
 .bouton-vue:focus-visible { outline: 2px solid #52e7ff; outline-offset: 3px; }
 
 /* ⚠️ AJOUT (07/10/2026, v0.3.6) - boutons de CONTEXTE DU BUILD (visuels fournis) : mêmes règles que le sélecteur, seul le rapport largeur/hauteur change (cadre 3781 × 1024, un peu plus court que celui du sélecteur 4316 × 1024). */

@@ -1,12 +1,14 @@
 import "../../src/styles/charte.css";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : charte chargée (équerres + var(--fa-texte-2) dans les tests et captures). / EN: charter loaded.
 // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - page de test du VRAI composant `PageForge` (vue Collection des armes) avec un faux Manifest d'armes (`tests/logique/fixtures/fauxManifest.ts`) et une fausse API Bungie pour les collections. Variantes par l'adresse : `?modPrecoce` (une arme dont les mods précèdent des colonnes de perks), `?collections=erreur` (Bungie refuse), `?sansCompte` (non connecté), `?sansManifest` (Manifest non chargé), `?beaucoup` (130 armes en plus, pour la pagination).
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSimulations } from "../../src/lib/forge/storeSimulations";
 import { appliquerSimulations, nbArmesSimulees } from "../../src/lib/forge/appliquerSimulation";
 import { demoBuild } from "../../src/data/demoBuild";
 import PageForge from "../../src/components/PageForge";
 import InfobulleGlobale from "../../src/components/InfobulleGlobale";
+import { InventairePartageContext, type InventairePartage } from "../../src/lib/inventairePartage";
+import type { GearPiece } from "../../src/types/build";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeRevisionAPaliers, ajouterArmeFaconnee, ajouterCatalogueArmures, ajouterSaisons, T_OBJET, T_PLUGSET } from "../logique/fixtures/fauxManifest";
 
 const params = new URLSearchParams(location.search);
@@ -97,21 +99,53 @@ function Espion() {
   const armure0 = (b as unknown as { armure?: { perkHashes: number[]; stats: Record<string, number> }[] }).armure?.[0];
   return <p data-espion="" data-simulees={nbArmesSimulees(b)} data-hashes={b.armes[0].perkHashes.join(",")} data-armure-hashes={armure0 ? armure0.perkHashes.join(",") : ""} data-armure-stats={armure0 ? JSON.stringify(armure0.stats) : ""} style={{ fontSize: "0.7rem" }}>espion : {nbArmesSimulees(b)} arme(s) simulée(s)</p>;
 }
+type MemoireTest = { ou: "collection" | "inventaire" | "souhaits"; quoi: "armes" | "armures" };
+
 function Hote() {
   const inventaire = params.has("inventaire");
+  // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - la mémoire et le provider ne sont activés que par `?memoireForge`, pour ne pas changer les anciens scénarios `?inventaire`. / EN: ⚠️ CHANGED - memory and provider are enabled only by `?memoireForge`, leaving legacy `?inventaire` scenarios unchanged.
+  const memoireActive = params.has("memoireForge");
+  // FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-3, relecture) - `?inventaireDiffere` laisse la lecture en cours au montage puis la termine après 1 s. / EN: ⚠️ ADDED - `?inventaireDiffere` keeps the read pending at mount, then completes it after 1 s.
+  const inventaireDiffere = params.has("inventaireDiffere");
+  const [inventairePret, setInventairePret] = useState(!inventaireDiffere);
+  useEffect(() => {
+    if (!inventaireDiffere) return;
+    const minuteur = window.setTimeout(() => setInventairePret(true), 1000);
+    return () => window.clearTimeout(minuteur);
+  }, [inventaireDiffere]);
   const [ids, setIds] = useState<Set<string>>(new Set());
   const [cible, setCible] = useState<{ piece: never; origine: "analyseur"; demande: number } | null>(params.has("cible") ? { piece: (((window as unknown as { __piecesForge?: { itemInstanceId?: string }[] }).__piecesForge ?? []).find((x) => x.itemInstanceId === params.get("cible")) ?? w1) as never, origine: "analyseur", demande: 1 } : null);
-  const [demande, setDemande] = useState(params.has("demandeOptimiseur"));   // ⚠️ AJOUT (29/10/2026) : simule la demande de la page principale (bouton « Optimiseur » de Mon Build)
+  const [demande, setDemande] = useState(params.has("demandeOptimiseur"));
+  const [demandeSimulations, setDemandeSimulations] = useState<{ objet: "armes" | "armures"; demande: number } | undefined>(undefined);
+  const [memoire, setMemoire] = useState<MemoireTest | null>(null);
+  const [vue, setVue] = useState<"forge" | "autre">("forge");
   const w = window as unknown as { __ajoutsBuild: string[]; __retours: number; __demandeTraitee?: number };
   w.__ajoutsBuild = w.__ajoutsBuild ?? []; w.__retours = w.__retours ?? 0;
-  return (
-    <div className="app-shell">
-      <PageForge db={params.has("sansManifest") ? null : db} membership={membership}
+  const partage: InventairePartage = {
+    etat: inventairePret ? "pret" : "en-cours",
+    objets: inventairePret ? ((window as unknown as { __piecesForge?: GearPiece[] }).__piecesForge ?? []) : null,
+    chargeA: inventairePret ? new Date(0) : null,
+    erreur: null,
+    charger: async () => {},
+    marquerPerime: () => {},
+  };
+  const contenu = (
+    <div className="app-shell" data-memoire-forge={memoire ? `${memoire.ou}/${memoire.quoi}` : ""} data-inventaire-etat={partage.etat}>
+      <div data-controles-navigation="">
+        <button type="button" data-vue-forge="" onClick={() => setVue("forge")}>Ouvrir la Forge</button>
+        <button type="button" data-vue-autre="" onClick={() => setVue("autre")}>Quitter la Forge</button>
+        {inventaire && <button type="button" data-demander-simulations="" onClick={() => setDemandeSimulations({ objet: params.get("simulations") === "armures" ? "armures" : "armes", demande: Date.now() })}>Voir les simulations</button>}
+      </div>
+      {vue === "forge" && <PageForge db={params.has("sansManifest") ? null : db} membership={membership}
+        memoire={memoireActive ? memoire : null} onMemoire={memoireActive ? setMemoire : undefined}
         onLireLore={params.has("lore") ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined}
-        {...(inventaire ? { cible, onRetour: () => { w.__retours++; setCible(null); }, onAjouterAuBuild: (p: { itemInstanceId?: string }) => { w.__ajoutsBuild.push(p.itemInstanceId ?? "?"); setIds((x) => new Set([...x, p.itemInstanceId ?? "?"])); }, idsDansBuild: ids, demandeOptimiseur: demande, onDemandeOptimiseurTraitee: () => { w.__demandeTraitee = (w.__demandeTraitee ?? 0) + 1; setDemande(false); } } : {})} />
+        demandeVoirSimulations={demandeSimulations}
+        {...(inventaire ? { cible, onRetour: () => { w.__retours++; setCible(null); }, onAjouterAuBuild: (p: { itemInstanceId?: string }) => { w.__ajoutsBuild.push(p.itemInstanceId ?? "?"); setIds((x) => new Set([...x, p.itemInstanceId ?? "?"])); }, idsDansBuild: ids, demandeOptimiseur: demande, onDemandeOptimiseurTraitee: () => { w.__demandeTraitee = (w.__demandeTraitee ?? 0) + 1; setDemande(false); } } : {})} />}
+      {vue === "autre" && <p data-vue-autre-contenu="">Autre vue de test</p>}
       {inventaire && <Espion />}
     </div>
   );
+  return inventaire && memoireActive ? <InventairePartageContext.Provider value={partage}>{contenu}</InventairePartageContext.Provider> : contenu;
 }
 createRoot(document.getElementById("racine")!).render(<><Hote /><InfobulleGlobale /></>);
 (window as unknown as { __pret: boolean }).__pret = true;
