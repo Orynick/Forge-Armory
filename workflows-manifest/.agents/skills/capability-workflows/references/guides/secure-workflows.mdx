@@ -1,0 +1,247 @@
+---
+id: secure-workflows
+title: Secure Workflows
+sidebar_position: 9.3
+---
+
+# Secure Workflows: keeping cleartext customer data off the platform
+
+Use this guide when your workflows handle customer data that must never appear in cleartext on the Mistral platform hosting the Workflows service (your own instance in on-prem / Private Cloud deployments, the managed cloud otherwise). The goal is an end-to-end guarantee on **content**: the platform never sees the contents of workflow inputs, outputs, signal data or model prompts in cleartext. It does still see workflow metadata and the shape of each run — which activities ran, in what order, for how long, and with what outcome — plus the JSON schemas of your input/output models, and that control flow can reflect decisions made on customer input (see [What stays cleartext](#what-stays-cleartext-workflow-metadata)). This is the hybrid model the platform is built for — the orchestration layer (Workflows API and server) runs on the platform, while your code (workers, clients) runs in your own network — and the levers below keep every payload that crosses to the platform encrypted or absent. For the mechanics of the encoder itself, see [Payload Encoding](payload-encoding.mdx); for the public reference, see the [encryption documentation](https://docs.mistral.ai/studio/workflows/building-workflows/encryption).
+
+## How payload encryption works
+
+Workflows run on the `mistralai-workflows` SDK (Temporal-backed, worker-side). Payload encryption is a **data converter installed in every participant — each worker and each client that sends or reads payloads** — using AES-GCM 256, enabled by pulling the encryption extra and configuring the key at startup:
+
+```bash
+uv add "mistralai[workflow-payload-encryption]"  # pulls in cryptography
+```
+
+In **`full`** mode every **payload** is encrypted, with no exceptions: workflow input/output, activity input/output, signal data (queries and updates travel on the same wire), and child-workflow payloads. That guarantee covers payloads only — the model schemas and metadata in [What stays cleartext](#what-stays-cleartext-workflow-metadata) still cross in cleartext. (`partial` mode encrypts only fields typed as `EncryptedStrField`; see [Payload Encoding](payload-encoding.mdx).)
+
+Failures are covered too, but only in `full` mode. Temporal stores a failure's message and stack trace outside the payloads; in `full` mode the worker moves them into an encoded attribute, so they are encrypted like any payload. In `partial` mode they stay cleartext: an exception whose message includes customer data (`raise ValueError(f"bad note: {params.note}")`) stores that data in the clear. Use `full` mode, and in every mode keep customer data out of exception messages: name the field, not its value.
+
+Each participant **encrypts its payloads before sending them to the platform**: an external client encrypts workflow input at submission — before any worker receives it — and the worker encrypts everything it emits. Cleartext never crosses toward the platform from any participant. The Workflows service only ever stores and serves ciphertext; it holds no key material and cannot decrypt. Only processes holding the current main key (or the secondary key during rotation) can read payloads back.
+
+Payload encryption requires a **self-hosted worker you control**. A managed deployment *can* technically receive the key — the platform's secrets manager can inject it as a workspace secret bound under the deployment's `backend_spec.secrets` (see [Managed Deployments](managed-deployments.mdx)) — but until the platform has per-secret RBAC, **every member of the workspace can read that secret**, which breaks exactly the guarantee this guide is after. Do not inject the key into a managed deployment; keep the worker, and the key, on infrastructure you control.
+
+## What stays cleartext: workflow metadata
+
+Not covered, by design: **workflow metadata stays cleartext on the service**, because scheduling, the UI and filters need it. That includes workflow and activity names, the task queue, run/workflow IDs, parent/child links, timings and durations, retry counters, run status, history event types, and any search attributes you register via search metadata. Never put customer data there — treat the whole metadata surface as visible to the platform. Control flow is visible too: when a workflow branches on customer input (calls activity A or B, retries, fails, finishes early), the sequence of event types and timings reveals which branch it took, even though every payload is ciphertext. If a decision itself is sensitive, keep it inside an activity rather than expressing it as workflow structure. See [Search Keys](search-keys.mdx) for the rule of thumb (only non-private business keys).
+
+Also cleartext in every mode, **`full` included**: at startup the worker auto-registers each workflow with the control plane, and the registered spec carries the entrypoint's input/output **JSON schemas** — field names and types, enum and literal values, and field descriptions (these are what AI Studio renders as input forms). Registration happens outside the data-converter path, so payload encryption never touches it, even in `full` mode. Treat schema content as platform-visible: keep customer data out of field names, enum/literal values and descriptions — declare fields generically (`note: str`, not `customer_ssn: str`) and let the encrypted payloads carry the real values.
+
+## Setup: install and configure the worker
+
+Two configuration paths exist; both must be applied to **every worker on the deployment and every external client that starts or reads executions on it** — all of them need the same key:
+
+1. **Environment variables** — works everywhere, but exposes the key to process-environment enumeration (crash dumps, APM agents, `kubectl describe pod`):
+
+   ```
+   TEMPORAL_PAYLOAD_ENCRYPTION__MODE=full
+   TEMPORAL_PAYLOAD_ENCRYPTION__MAIN_KEY=<your_key_in_hex>
+   ```
+
+2. **Programmatic (recommended)** — set the config **before importing workflow definitions**; the key is a Pydantic `SecretStr`, held only in worker process memory, never in `os.environ`, on disk, in logs, or sent to the platform:
+
+   ```python
+   from mistralai.extra.workflows.encoding.config import PayloadEncryptionMode
+   from mistralai.workflows.core.config.config import PayloadEncryptionConfig
+   from mistralai_capabilities.workflows import client as workflows_client
+   from pydantic import SecretStr
+
+   # In the worker entrypoint, BEFORE the workflow-definition imports:
+   workflows_client.set_payload_encryption(PayloadEncryptionConfig(
+       mode=PayloadEncryptionMode.FULL,
+       main_key=SecretStr(fetch_payload_encryption_key(role="main")),  # from your key store
+       secondary_key=None,  # the previous key during rotation, see below
+   ))
+   ```
+
+   In a generated app the entrypoint serves through `run_worker` from `mistralai_capabilities.workflows.client`, which **preserves a config recorded through `set_payload_encryption`** — the environment variables in path 1 apply only when none was recorded. (The SDK also reads those variables into the config when it is imported, so a plain assignment to `sdk_config.worker.temporal_payload_encryption` cannot be told apart from an imported one and is not preserved.)
+
+A caller without the key **silently sends cleartext inputs and reads ciphertext results, with no error** — see [Risks and limits](#risks-and-limits). In generated apps, `await get_client()` from `mistralai_capabilities.workflows.client` configures the client's encoding from the same source as the worker: a config recorded through `set_payload_encryption`, else the `TEMPORAL_PAYLOAD_ENCRYPTION__*` environment variables. Every process that starts or reads executions (the API, a script) therefore records the config with `set_payload_encryption(...)` once, at startup, before its first `get_client()`: a client already obtained keeps the config it was built with. When nothing is recorded and no `TEMPORAL_PAYLOAD_ENCRYPTION__*` variable is set, `get_client()` still returns a working client but it sends cleartext — the capability logs `workflow payload encryption is off` at that resolution, so check the startup logs of every process that starts or reads executions. A standalone `Mistral` client needs `await configure_workflow_encoding(WorkflowEncodingConfig(payload_encryption=<same PayloadEncryptionConfig>), client=client)` before its first use — `configure_workflow_encoding` is async, and without the `await` it never runs and the client silently sends cleartext with no error (see [Payload Encoding](payload-encoding.mdx)).
+
+## Key management and rotation
+
+- Keys are **symmetric AES-GCM 256**, loaded at worker startup. There is no built-in Vault/key-store integration: generate, store and inject them from your own on-prem key store. The platform has no network path or credentials to your key store. The `fetch_payload_encryption_key` and `store_payload_encryption_key` calls in this guide stand for **your key store's read and write API — they are placeholders, not SDK functions**; implement them against your own store.
+- **Generate once, in the key store**, and never commit it:
+
+  ```python
+  from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+  key = AESGCM.generate_key(bit_length=256)
+  store_payload_encryption_key(role="main", value=key.hex())  # your key store's write call
+  ```
+
+  Write it straight into the key store: never print it, log it or pass it on a command line, where CI and container logs keep it.
+
+- **One key per deployment**: every worker must hold the same `main_key` (and the same `secondary_key` during rotation).
+- **Load programmatically** (path 2 above): fetch the key from your key store at startup, record the config with `set_payload_encryption(...)`, then import the workflow definitions, then run the worker. The key lives only in worker process memory as a `SecretStr` — masked in `repr`/`str`/model dumps.
+- **Rotation without downtime** uses a two-key window:
+
+  1. Generate the new key alongside the old one.
+  2. **Stage it everywhere first.** Redeploy every worker and every client with the old key still as `main_key` and the new key as `secondary_key`. Nothing is written with the new key yet, so a participant that has not been redeployed can still read everything.
+  3. **Switch writes once every participant holds both keys.** Redeploy them all with the new key as `main_key` and the old one as `secondary_key`: new writes use the new key, and payloads written before still decrypt under the old one. Switching before step 2 completes breaks a rolling restart: the first updated worker writes payloads that participants holding only the old key cannot read.
+  4. Wait for in-flight executions to drain (bounded by your longest-running workflow). A hard swap would break resumption of long-running workflows.
+  5. Keep the old key as `secondary_key` while retained histories, results, replays, or encrypted offloaded blobs still need it. Set `secondary_key=None` and redeploy only after all such data has expired (see [key rotation](payload-encoding.mdx#key-rotation)).
+
+- **Who can decrypt**: any process holding the main or secondary key — in this topology, your configured worker and client hosts only.
+
+## End-to-end example
+
+A generalized encrypted-summary workflow: an application summarizes a confidential note, with inference kept on-prem. Three zones live inside **your** network — the application zone (app caller, SDK client, worker holding the key in memory), your inference zone (an OpenAI-compatible endpoint reached from workers over TLS, never via the platform) — plus the platform zone (Workflows API + Workflows server, ciphertext only). The flow:
+
+```text
+app hands the cleartext note to the SDK client
+  -> the data converter encrypts it (ciphertext + nonce envelope) before submission
+  -> the Workflows API on the platform stores opaque bytes
+  -> the worker polls, decrypts, runs the activity
+  -> the activity calls your on-prem inference endpoint over TLS
+  -> the summary returns in cleartext inside your network
+  -> the worker encrypts the summary and commits the envelope to the platform
+```
+
+The platform never sees the contents of the note, the summary or the model prompt in cleartext. It does see the run's metadata: the `encrypted-summary` and `summarize-note` names, the IDs, the timings, the retries and the final status.
+
+The code shape, against the `mistralai-workflows` floor the app pins (v3.17.1+). Worker entrypoint — configure **before** importing workflow definitions, in this order: encryption config, then discovery and serve, with observability turned off through the worker's environment (next section). The snippet is an **excerpt** of the generated `apps/worker/src/worker/entrypoints/worker.py`, not a replacement for it: keep the template's own `setup_worker_logging()` call and its SIGTERM/SIGINT handling, which cancel the serve task so a container stop drains the worker instead of killing it mid-activity:
+
+```python
+# excerpt of apps/worker/src/worker/entrypoints/worker.py — the real file also calls
+# setup_worker_logging() and turns SIGTERM/SIGINT into a graceful cancel
+from mistralai.extra.workflows.encoding.config import PayloadEncryptionMode
+from mistralai.workflows.core.config.config import PayloadEncryptionConfig
+from mistralai_capabilities.workflows import client as workflows_client
+from pydantic import SecretStr
+
+# BEFORE the workflow-definition imports:
+workflows_client.set_payload_encryption(PayloadEncryptionConfig(
+    mode=PayloadEncryptionMode.FULL,
+    main_key=SecretStr(fetch_payload_encryption_key(role="main")),  # your key store's read call
+    secondary_key=None,
+))
+# Close the observability second channel: set OTEL_ENABLED=false in the worker's environment.
+# It reaches every SDK version; the in-process `sdk_config.common.otel_enabled = False` is
+# ignored by an explicit `run_worker(config=...)` (mistralai-workflows 4.0).
+
+import mistralai.workflows as workflows
+
+
+async def main() -> None:
+    workflow_classes = workflows.discover_all_workflows_in_package("worker.workflows")
+    await workflows_client.run_worker(workflow_classes)
+```
+
+The activity keeps all model I/O inside your network. It uses the `openai` client against your OpenAI-compatible endpoint, which the worker does not install: add it first (`uv add openai`).
+
+```python
+import os
+from datetime import timedelta
+
+import mistralai.workflows as workflows
+from pydantic import BaseModel
+
+
+class SummarizeNoteParams(BaseModel):
+    note: str
+
+
+class SummarizeNoteResult(BaseModel):
+    summary: str
+
+
+@workflows.activity(name="summarize-note", start_to_close_timeout=timedelta(seconds=60))
+async def summarize_note(params: SummarizeNoteParams) -> SummarizeNoteResult:
+    import httpx
+    from openai import AsyncOpenAI
+
+    # Your own OpenAI-compatible endpoint, https only, with your CA bundle —
+    # never routed through the platform.
+    async with httpx.AsyncClient(verify=os.environ["ON_PREM_CA_BUNDLE"]) as http_client:
+        client = AsyncOpenAI(
+            base_url=os.environ["ON_PREM_LLM_BASE_URL"],
+            api_key=os.environ["ON_PREM_LLM_API_KEY"],
+            http_client=http_client,
+        )
+        completion = await client.chat.completions.create(
+            model=os.environ["ON_PREM_LLM_MODEL"],
+            messages=[{"role": "user", "content": f"Summarize:\n{params.note}"}],
+        )
+    return SummarizeNoteResult(summary=completion.choices[0].message.content or "")
+```
+
+The workflow is ordinary — encryption is transparent to it:
+
+```python
+@workflows.workflow.define(name="encrypted-summary")
+class EncryptedSummaryWorkflow:
+    @workflows.workflow.entrypoint
+    async def run(self, params: SummarizeNoteParams) -> SummarizeNoteResult:
+        return await summarize_note(params)
+```
+
+In AI Studio, a completed run's **Input/Output panels should show opaque ciphertext, not readable JSON**, and the **Logs tab should show no spans**. These views are only an initial check, not proof of encryption. Complete the raw-payload and telemetry checks in [Verify before you ship](#verify-before-you-ship).
+
+## The observability second channel
+
+Payload encryption covers only the data-converter path. **By default the worker's OTel exporter ships traces, metrics and logs to a platform-hosted collector** (`<server_url>/telemetry`) for AI Studio, and signals can carry cleartext around the encryption boundary. In `full` mode the trace encoder masks span **payload attributes** (`**ENCRYPTED**`), but that masking does not reach prompts recorded in `gen_ai` span attributes or exception messages — those export in cleartext unless `OTEL_REDACTION=strict` — and **logs have no redaction at all**: `OTEL_REDACTION` is span-only, so the log exporter ships whatever your code logs, unredacted. The default applies **per signal**: any of traces, metrics or logs without an endpoint of its own still goes to the platform. Pick one of two setups:
+
+**A. No telemetry at all.**
+
+- In the worker's environment, set `OTEL_ENABLED=false`. This is the master switch: the worker initializes no exporter. Prefer it to the in-process `sdk_config.common.otel_enabled = False`, which an explicit `run_worker(config=...)` (`mistralai-workflows` 4.0) ignores; the environment variable applies either way.
+- Optionally also export `OTEL_SDK_DISABLED=true`, which turns the OpenTelemetry SDK itself into a no-op for anything else in the process. Use it only in this setup: it also disables any exporter you would point at your own collector.
+
+**B. Telemetry to your own on-prem collector only.**
+
+- Leave `otel_enabled` on and `OTEL_SDK_DISABLED` unset.
+- Give **every** signal you keep an endpoint in your network: `OTEL_TRACES_ENDPOINT`, `OTEL_METRICS_ENDPOINT` and `OTEL_LOGS_ENDPOINT`. Mind the headers: whenever a Mistral API key is set, the SDK overwrites `OTEL_EXPORTER_OTLP_HEADERS` at import with `Authorization=Bearer <MISTRAL_API_KEY>`, so every exporter reading it sends your collector the Mistral key and any value you set there is lost. Set the per-signal `OTEL_EXPORTER_OTLP_TRACES_HEADERS`, `OTEL_EXPORTER_OTLP_METRICS_HEADERS` and `OTEL_EXPORTER_OTLP_LOGS_HEADERS` instead: each takes precedence over the generic variable, so it carries your collector's own credentials and the Mistral key is not sent.
+- Turn off each signal you do not route there with its toggle: `MISTRAL_WORKFLOWS_OTEL_TRACES_EXPORT`, `MISTRAL_WORKFLOWS_OTEL_METRICS_EXPORT`, `MISTRAL_WORKFLOWS_OTEL_LOGS_EXPORT` set to `false`. An unrouted signal left on falls back to the platform.
+- **Never** set any of these endpoints to a platform address. Set `OTEL_REDACTION=strict` for the spans you route: it redacts whole values of sensitive keys — including the gen_ai prompt attributes and exception messages the trace encoder's payload masking does not cover — where the default only redacts matched secret and PII patterns. Redaction is **span-only**: it does nothing for logs, which have no redaction wrapper, so keep customer data out of log statements or turn log export off entirely.
+- Serve traces, metrics and dashboards from that collector (see [Observability](observability.mdx)).
+
+Check the startup log line `Telemetry enabled`: each signal reports `mode` (`custom` for your endpoint, `mistral` for the platform) and `enabled`. No signal may read `mode: mistral` with `enabled: true`.
+
+## Agents SDK: what is and isn't covered
+
+- **Workflow layer — covered, with one exception.** An agent deployed as a durable workflow inherits the same data-converter encryption for its workflow and activity payloads; nothing special beyond the standard worker setup (see [Durable Agents](durable-agents.mdx)). The exception is the agent's **own calls to the platform API**: a remote agent session sends its conversation inputs (prompts) and its agent definition (instructions, tool specs) to the platform over TLS, outside the data-converter path, so the platform can read them. If prompts must stay off the platform, keep model I/O inside your own activities (as in the end-to-end example) rather than in a remote agent session.
+- **Session API — not covered as of this writing.** The hosted session surface (`SessionsClient`: `create_session`, `submit_message`, session event history/streams) sends bodies over TLS but does not wrap them in a customer-managed encryption envelope, so the service can read them. Check the current Agents SDK documentation for the latest status.
+- **Agents SDK durable session store — not covered as of this writing.** Message history and tool-call results persisted by a Mistral-managed session runtime are not protected by a customer-managed key. Fine for locally hosted sessions backed by a client-controlled database; a gap for Mistral-managed deployments. Check the current SDK documentation.
+
+**Recommendation until session-layer encryption lands:** keep agent runs on the durable-workflow path — a self-hosted worker with the same encryption config, with model I/O in your own activities rather than remote agent sessions.
+
+## Large payloads: offloading
+
+The platform stores every payload in history under a per-payload size cap (see [Payload Encoding](payload-encoding.mdx) and [Handling Large Data](handling-large-data.mdx) for the current limit and alternatives). Payload offloading uploads the raw bytes to an external object store and keeps only a short reference (URL + hash) in history; the worker pulls the bytes back. The encoding order is **compress → offload → encrypt the reference**, so the platform sees only the encrypted reference.
+
+The stored blob itself is **compressed, not SDK-encrypted** — apply at-rest encryption and access control at the object store itself (for example an S3-compatible store inside your network; workers write to it directly, the platform never touches the bytes). Not needed for small payloads; evaluate for large documents (PDFs, OCR output, bulk exports).
+
+## Summary: what crosses to the platform in cleartext
+
+| Channel | Cleartext on the platform? |
+| --- | --- |
+| Workflow/activity payloads, incl. signals, queries, updates | No — encrypted in `full` mode |
+| Child-workflow payloads | No — same converter |
+| Failure messages and stack traces | No in `full` mode (moved into an encrypted attribute); **yes** in `partial` mode |
+| Offloaded payloads | Partially — only the reference is encrypted; secure the object store independently |
+| Inference traffic | No — TLS to your own inference endpoint, never via the platform |
+| Worker OTel traces/metrics/logs | No — once telemetry is off, or every kept signal has its own on-prem endpoint |
+| Workflow metadata (names, IDs, timings, run status, search attributes…) and control flow (which activities ran, in what order) | **Yes, by design** — never put customer data there |
+| Workflow input/output model schemas, posted at registration (field names/types, enums, literals, descriptions) | **Yes, by design** — outside the data converter even in `full` mode; keep customer data out of schema fields |
+| Agents SDK, agent hosted as a durable workflow | Workflow payloads no — inherits the worker encryption; the agent's own remote-session prompts and agent definitions **yes — cleartext** (keep model I/O in your own activities) |
+| Agents SDK hosted Session API | **Yes — gap** (as of this writing; check the SDK docs) |
+| Agents SDK durable session store on a Mistral-managed runtime | **Yes — gap** (as of this writing; check the SDK docs) |
+
+## Risks and limits
+
+- **Encryption is opt-in.** Neither the SDK nor the server rejects a worker that forgot to configure it — a missing config silently sends cleartext to the platform. (A configured mode without a key is refused at startup; the _absence_ of any config is not.) Verify stored payloads before relying on this.
+- **Limited debugging:** inputs/outputs render as opaque ciphertext in AI Studio; debug locally.
+- **No platform observability:** AI Studio observability views stay empty; serve traces/metrics/dashboards from your own on-prem OTel stack, applying attribute redaction before export — spans only; logs are never redacted.
+- **No platform-hosted sandbox for agent code execution:** such workloads would run on platform infrastructure and see cleartext. Provide a sandbox inside your own network, reachable by the worker.
+- **The data key is not HSM-wrapped as of this writing:** the SDK takes raw hex and does not unwrap it from an HSM at use time. If your policy requires the key to exist unwrapped only inside an HSM, wire a wrap/unwrap flow yourself during the project. Check the current documentation.
+
+## Verify before you ship
+
+- Inspect **raw stored payloads with decoding disabled**: canary strings (snippets of customer data) must be absent from inputs, outputs, signal data and histories. A masked UI or a successful API call is not proof of encryption.
+- Check logs, traces and serialized failures the same way: prompt and tool-argument canaries must be absent.
+- Check the **registered workflow schemas** (the workflow registry / AI Studio input forms) the same way: field names, enum/literal values and descriptions are cleartext on the platform and must not contain customer data.
+- Test encryption on **both inputs and outputs**, and remember a caller without the key silently sends cleartext — configure every client, not just the workers.
+- Run the existing Workflows checks and a test execution with sample inputs (see [Testing](testing.md)).

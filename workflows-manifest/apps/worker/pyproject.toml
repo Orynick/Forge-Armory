@@ -1,0 +1,36 @@
+[project]
+name = "workflows-app"
+version = "0.1.0"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "utils",
+    "env",
+    "mistralai>=3.6.0",
+    # Temporary cap: generated-app e2e passing on mistralai-workflows 4.0.0 lifts it (WFL-3818).
+    "mistralai-workflows[mistralai]>=3.17.1,<4.0.0",
+    "pydantic>=2.14.1",
+    "structlog>=25.5.0",
+    "httpx>=0.29.0",
+    "opentelemetry-sdk<1.46",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "worker"
+
+[tool.uv.sources]
+utils = { workspace = true }
+env = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

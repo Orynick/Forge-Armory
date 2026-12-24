@@ -1,0 +1,147 @@
+---
+id: managed-deployments
+title: Managed Deployments
+sidebar_position: 4.1
+---
+
+_Run the worker on the Mistral platform: one command deploys it, one more sends it work_
+
+# Overview
+
+A managed deployment hosts the worker for you: the platform builds the Docker image from the repo, runs it, and reports status. The worker connects out to the Mistral-hosted Temporal service, so there is no cluster to run and no port to expose.
+
+## Deploy: `mistral apps deploy`
+
+```bash
+git push
+mistral apps deploy
+```
+
+Run it from the app root. Three checks come first:
+
+1. **The session.** `mistral whoami` reports it, and `mistral whoami --json` always exits 0 and prints `signedIn`, `expired`, `expiresAt`, `email`, `userId` and `apiKeySet`. Signed in it prints `Signed in as <email>.`; signed out it prints ``Not signed in. Run `mistral login`.`` and exits non-zero, unless an exported `MISTRAL_API_KEY` or a key saved with `mistral login --api-key` is set, in which case it prints ``Not signed in. Using the API key from your environment or config.`` Login opens a browser and selects a default organization and workspace, so an agent cannot complete it: ask the user to run `mistral login`. On a machine without a browser, `mistral login --device` does not work; the user creates an API key in the [Mistral Console](https://console.mistral.ai/api-keys/new) and saves it with `mistral login --api-key -`, which reads the key from stdin. Deploy uses the login session when there is one, else an exported `MISTRAL_API_KEY` or a saved key, and a key deploys into its own workspace with no target flags. A stored session wins even after it expires: when `whoami` prints `Your session has expired and could not be renewed.`, deploy fails with the CLI's expired-session refusal until the user runs `mistral login`, or `mistral logout` to fall back to the key. The CLI never reads the project's `.env` for auth.
+2. **The GitHub repository.** `mistral workflows init` creates a local Git repository only, and deploy needs a remote named `origin` on GitHub or the Mistral git server. Creating the repository is the user's call: ask for it, or for approval to run `gh repo create <owner>/<name> --private --source . --remote origin --push`. GitHub must be connected to the Mistral account and the Mistral GitHub app installed on the repository. The CLI checks the GitHub side before it creates anything: on a terminal it offers to open the page that fixes it, off a terminal it stops and prints the message with the link.
+3. **The pushed commit.** By default deploy builds the pushed commit, not the working tree (`--from-disk`, experimental, uploads the working directory instead). The app directory must be clean, untracked files included; changes elsewhere in the repository do not stop it. `.env` is gitignored and never uploaded; the deployed worker gets its own credential and needs no API key.
+
+The workflows capability marks the `worker` module `"platform": "workflows"`, and `mistral apps deploy` runs that module as a managed deployment. It:
+
+- names the deployment `<app>-<module>`, where `<app>` is the platform app's name (`--name` on the first deploy, or else the directory name), for example `my-app-worker`, and prints it;
+- builds the pushed commit on Mistral Cloud from `deploy/docker/Dockerfile.worker` at the repo root, using its last stage;
+- sets `DEPLOYMENT_NAME` to that name on the app's other deployed modules, so the deployed API dispatches to it;
+- waits until the new worker has registered, fails with the platform's message if the build or rollout fails, and prints a link to the app in Studio on success.
+
+The wait can take up to 15 minutes. The CLI exits on its own at that point with a message saying the deploy has not failed; if your command times out first, do not run deploy again: check the status as in [Checking on It](#checking-on-it) and wait for the rollout to finish.
+
+The first run creates the deployment. Later runs update it to the new commit, including a moved origin or renamed repository, and the old replica keeps serving until the new one is up. A run on a commit that is already live does nothing. An app declares at most one such worker.
+
+The deployment name is per app, so everyone who deploys the same app updates the same deployment. A local worker keeps polling the per-user `DEPLOYMENT_NAME` from `.env`, so it never takes work meant for the managed one.
+
+### The First Deploy
+
+The first deploy pins an organization and a workspace. On a terminal the CLI prompts for both, starting on the ones `mistral login` selected, and skips a prompt with a single choice. Off a terminal (an agent, CI, `--json`) it never guesses and fails with a message starting `No deploy target.`
+
+Recover by reading the login selection with `mistral context show`, which prints `Organization: <name> | Workspace: <name>` (`mistral context set` changes it). If `mistral whoami` reports no session, ask the user to run `mistral login` first. Confirm the organization and workspace with the user, because a wrong guess deploys into another tenant and bills it there, then run:
+
+```bash
+mistral apps deploy --organization "<org>" --workspace "<workspace>" --yes
+```
+
+Both flags take an ID or a name. `--workspace` is needed when the organization has more than one workspace: with `--organization` alone the CLI fails with ``A new app has to be created in a workspace. Pass `--workspace <id or name>` with one of: <names>.``, which lists the choices to put to the user. Unless the user says otherwise, suggest the workspace the app's `.env` API key belongs to: [Send It Work](#send-it-work) dispatches with that key, which only reaches deployments in its own workspace. The workspace `mistral context show` reports (the login selection) is the choice only for a user who deploys without a key.
+
+Before running the command with `--yes`, check that the chosen workspace is the one the app will be *sent work from*: the workspace of the `.env` API key the app runs with locally (or the exported `MISTRAL_API_KEY` when one is set), which is the key `get_client()` dispatches with. `--yes` commits the target to `mistral.json` and pushes it for everyone, and a target outside that key's workspace deploys fine but cannot be reached by the app's configured client: the deploy succeeds and executions dispatching from the app 404. Confirming with the user is the check: name the workspace you are about to pin and the workspace the app's key belongs to, and only run `--yes` when they match or the user accepts the split.
+
+The first deploy also creates the app and saves a `deployment` block (organization, workspace and app IDs) to `mistral.json`. `--yes` commits and pushes `mistral.json` without asking; without a terminal or `--yes`, commit and push it yourself before the next deploy, which refuses a dirty checkout. Later deploys reuse the saved target, and `--organization` or `--workspace` values that conflict with it are rejected; to deploy a separate app, remove the `deployment` block, commit and push, and deploy again.
+
+### What the Build Needs
+
+Mistral Cloud builds the image. An app whose Python dependencies all resolve from public PyPI builds as-is. An app with a dependency on an authenticated package index does not, because the build cannot read the credential it needs to install from it.
+
+A dependency bound to an authenticated index needs its credential at build time. Bind it as a secret under the deployment's `backend_spec.secrets`: each binding's `env_var_name` reaches the build as a Docker build arg, and the `Dockerfile` opts in by declaring a matching `ARG`. The shipped `Dockerfile.worker` reads its index credential from a BuildKit secret mount, which Mistral Cloud does not provide, so add the two matching `ARG` declarations to the build stage and bind the secret under those names. The `env_var_name` to use is the one the app's `tools/uv.sh` exports for the index's `[[tool.uv.index]]` entry, and the value is that index's credential.
+
+`mistral apps deploy` does not set bindings. The `mistralai` SDK cannot send them either (its backend spec has only `build_directory` and `dockerfile_path` through 2.10.1), so set them with a `PATCH` to `/v1/workflows/deployments/{name}`. Each binding names a workspace secret, which the platform resolves at build time, so create the secrets first. Stored as workspace secrets, they bind like this:
+
+```bash
+curl -X PATCH "https://api.mistral.ai/v1/workflows/deployments/my-app-worker" \
+  -H "Authorization: Bearer $MISTRAL_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"spec": {"backend_spec": {"type": "koyeb", "secrets": [
+        {"env_var_name": "UV_INDEX_<NAME>_USERNAME", "reference": "secret:workspace:<INDEX_USER>"},
+        {"env_var_name": "UV_INDEX_<NAME>_PASSWORD", "reference": "secret:workspace:<INDEX_TOKEN>"}
+      ]}}}'
+```
+
+Send the complete list, because it replaces the current bindings. `mistral apps deploy` leaves existing bindings in place when it updates the deployment. Build args persist in the image's layers and history, so bind a credential you can rotate.
+
+The repo must be readable by the platform's GitHub App connector. A push target the connector cannot see fails with `github_repository_not_found`, which is an access grant question rather than a defect in the app.
+
+### When `mistral apps deploy` Fails
+
+Each refusal names its own cause, and the CLI's deploy and feature-flags docs (`ts/cli/mistral/docs/apps/deploy.mdx`, `ts/cli/mistral/docs/getting-started/feature-flags.mdx` in the CLI repo) are the source of truth for the messages and their remedies. This table keeps only what the skill adds on top: the decisions an agent must make.
+
+| Situation | What the agent does |
+| --- | --- |
+| The refusal asks for a login, a GitHub connection, or an app install | These are user-only steps (check 1 and check 2 above): ask the user to do them and wait; do not retry the deploy in a loop |
+| The refusal names a dirty checkout, an unpushed commit, or a missing Dockerfile | Fix the repo state (commit, push, add the file), then deploy again: do not use `--from-disk` to work around a dirty tree |
+| `No deploy target.` (first deploy off a terminal) | If `mistral whoami` reports no session, ask the user to run `mistral login`, then follow the recovery in [The First Deploy](#the-first-deploy): read the login selection, confirm the organization and workspace with the user, and run `mistral apps deploy --organization "<org>" --workspace "<workspace>" --yes` only after its workspace check |
+| `Unknown subcommand "deploy" for "mistral apps"` | A command the organization does not have is hidden, and typing it gives the same error as one that does not exist; the CLI does not name the flag. Check `mistral context show` and switch with `mistral context set` when the wrong organization is selected, and re-run the command: the CLI re-checks the organization's flags when a hidden command is typed. Run `mistral whoami` to force a fresh flag fetch, and unset `MISTRAL_DISABLE_FLAG_REFRESH` when it is set. A remaining refusal means the organization does not have deploy: stop and tell the user. Upgrading last: only versions before 0.9.0 skip the re-check, so run `mistral upgrade` for those |
+| `` `mistral apps deploy` is turned off by `<key>` in `<path>/config.json` `` | A local `config.json` flags override disabled the command; the message names the key. Remove the override key from `config.json` and deploy again |
+| The deploy is accepted but the rollout is slow, halted, or build-failed | The deploy did its job: read the status as in [Checking on It](#checking-on-it) and `mistral apps logs worker --build` for build logs, do not run deploy again until the cause is fixed. A `build_failed` needs a code fix, commit, push, redeploy; a halted deployment needs the user to start it on the platform |
+
+## Send It Work
+
+Start a run on the deployment with the app's configured client. `get_client()` targets `WORKFLOWS_BASE_URL` with the `MISTRAL_API_KEY` from the root `.env`, and encrypts the input when payload encryption is on; the `mistral login` session does not work here.
+
+```python
+import asyncio
+
+from mistralai_capabilities.workflows.client import get_client
+
+
+async def main() -> None:
+    client = await get_client()
+    run = await client.workflows.execute_workflow_async(
+        workflow_identifier="hello_world",
+        input={"name": "World"},
+        deployment_name="my-app-worker",
+        wait_for_result=True,
+    )
+    print(run.result)
+
+
+asyncio.run(main())
+```
+
+Save it as a file and run it from the app root with `uv run python <file>`. With `wait_for_result` the response carries the result once the execution finishes, and `timeout_seconds` bounds the wait; without it, the call returns as soon as the execution is accepted. The platform validates the input against the schema the deployed worker registered: a bad payload gets a 422 and no execution starts, and an unknown workflow name gets a 404.
+
+## Checking on It
+
+The deployment's state is in the platform API:
+
+```python
+import os
+
+from mistralai.workflows.client import get_mistral_client
+from mistralai.workflows.core.auth import RunAs
+
+client = get_mistral_client(api_key=..., server_url=os.environ.get("MISTRAL_BASE_URL"), run_as=RunAs.DEPLOYMENT)
+d = client.workflows.deployments.get_deployment(name="my-app-worker")
+print(d.managed.status.phase)              # pending -> building -> running
+print(d.managed.status.deployed_revision)  # commit SHA the live worker is running
+```
+
+Pass `MISTRAL_BASE_URL` as `server_url`: the app's platform calls target `env.mistral_base_url`, while `get_mistral_client()` without a `server_url` reads the SDK's `SERVER_URL`, which an app does not set. Unset, both fall back to the public API host.
+
+A build that fails lands on `build_failed`, with the reason in `status.message`. The SDK's `get_deployment_logs` returns the running worker's logs, not the build's; `mistral apps logs worker --build` prints the build's.
+
+## The Full Loop
+
+```bash
+# 1. ship the current commit and wait for it to roll out
+git commit -m "wf: change the workflow" && git push
+mistral apps deploy
+
+# 2. prove it runs: start hello_world as in "Send It Work"
+```
+
+Every later change is step 1 again.
+

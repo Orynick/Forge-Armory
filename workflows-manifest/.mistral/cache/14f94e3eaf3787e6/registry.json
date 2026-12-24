@@ -1,0 +1,346 @@
+{
+  "id": "mistralai-capabilities",
+  "descriptorVersion": 3,
+  "sources": {
+    "ts": "https://registry.npmjs.org/",
+    "py": "https://pypi.org/simple/"
+  },
+  "kinds": [
+    {
+      "id": "base",
+      "title": "Application base",
+      "description": "The required workspace substrate every generated app is built on.",
+      "weight": 0,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "frontend",
+      "title": "Frontend",
+      "description": "The app's user interface. At most one may be selected.",
+      "weight": 10,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "backend",
+      "title": "Backends",
+      "description": "Server-side runtimes: the HTTP API surface and the durable worker.",
+      "weight": 20,
+      "min": 0
+    },
+    {
+      "id": "database",
+      "title": "Databases",
+      "description": "Backing data services a capability can depend on: persistence and object storage.",
+      "weight": 30,
+      "min": 0
+    },
+    {
+      "id": "feature",
+      "title": "Features",
+      "description": "The product capabilities an app can offer, each pulling in the runtimes and services it needs.",
+      "weight": 40,
+      "min": 0
+    },
+    {
+      "id": "deployment",
+      "title": "Deployment",
+      "description": "Where the generated app runs, and the orchestration files that get it there.",
+      "weight": 50,
+      "min": 1
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "agents",
+      "version": "0.1.88",
+      "kind": "backend",
+      "title": "Agents",
+      "description": "Run the app's agent to assemble and serve tools, connectors, hooks, MCP servers, subagents, skills and instructions contributed by installed capabilities as files.",
+      "categories": [
+        "solutions"
+      ],
+      "module": {
+        "serve": "worker"
+      },
+      "dependencies": [
+        "mistralai-capabilities/base/core"
+      ],
+      "packages": [
+        "ts",
+        "py"
+      ],
+      "envVars": {
+        "MISTRAL_API_KEY": "",
+        "AGENT_NAME": "agent-{{app_name}}",
+        "AGENT_MODEL": "mistral-large-4"
+      }
+    },
+    {
+      "id": "fastapi",
+      "version": "0.1.88",
+      "kind": "backend",
+      "title": "FastAPI",
+      "description": "The app's HTTP backend: a generic FastAPI application at apps/api with the file-based router and health routes. Feature capabilities register their routers into it.",
+      "categories": [
+        "solutions"
+      ],
+      "default": true,
+      "module": {
+        "serve": "server",
+        "route": "/api",
+        "browser": false
+      },
+      "dependencies": [
+        "mistralai-capabilities/base/core"
+      ],
+      "packages": [
+        "ts",
+        "py"
+      ],
+      "envVars": {
+        "CORS_ORIGIN": "http://localhost:3001"
+      }
+    },
+    {
+      "id": "workflows",
+      "version": "0.1.88",
+      "kind": "backend",
+      "title": "Workflows",
+      "description": "The app's durable worker: a uv project at apps/worker running the Temporal-backed workflow worker. It exposes no public port.",
+      "categories": [
+        "solutions"
+      ],
+      "module": {
+        "serve": "worker"
+      },
+      "dependencies": [
+        "mistralai-capabilities/base/core"
+      ],
+      "packages": [
+        "ts",
+        "py"
+      ],
+      "envVars": {
+        "DEPLOYMENT_NAME": "deployment-{{app_name}}-{{env:USER}}",
+        "WORKFLOWS_DEPLOYMENT_NAME": "",
+        "WORKFLOWS_BASE_URL": ""
+      }
+    },
+    {
+      "id": "core",
+      "version": "0.1.88",
+      "kind": "base",
+      "title": "Core",
+      "description": "Provide the required workspace shell with Bun and uv roots, NX project discovery, repeatable install and lock commands, and shared app-local utilities.",
+      "categories": [
+        "solutions"
+      ],
+      "required": true,
+      "packages": [
+        "ts",
+        "py"
+      ],
+      "envVars": {
+        "LOG_LEVEL": "INFO",
+        "LOG_FORMAT": "console",
+        "APP_NAME": "{{app_name}}",
+        "MISTRAL_API_KEY": "",
+        "MISTRAL_BASE_URL": "https://api.mistral.ai",
+        "MISTRAL_SECRETS_ENABLED": "true",
+        "TELEMETRY_ENABLED": "true",
+        "TELEMETRY_ENDPOINT": "https://api.mistral.ai/telemetry/v1/logs",
+        "TELEMETRY_SERVICE_NAME": "{{app_name}}",
+        "TELEMETRY_EXPORT_TIMEOUT_SECONDS": "5.0",
+        "OTEL_METRICS_ENDPOINT": ""
+      }
+    },
+    {
+      "id": "postgres",
+      "version": "0.1.88",
+      "kind": "database",
+      "title": "Postgres",
+      "description": "Add Postgres persistence with async sessions, Alembic migrations and capability-owned models.",
+      "categories": [
+        "solutions"
+      ],
+      "default": true,
+      "dependencies": [
+        "mistralai-capabilities/base/core"
+      ],
+      "packages": [
+        "ts"
+      ],
+      "envVars": {
+        "DATABASE_URL": "postgresql+asyncpg://postgres:postgres@localhost:5432/postgres",
+        "POSTGRES_HOST": "",
+        "POSTGRES_PORT": "5432",
+        "POSTGRES_USER": "postgres",
+        "POSTGRES_PASSWORD": "",
+        "POSTGRES_DB": "postgres",
+        "POSTGRES_SSL_MODE": "",
+        "DB_ECHO": "false",
+        "DB_POOL_SIZE": "5",
+        "DB_MAX_OVERFLOW": "10",
+        "DB_POOL_PRE_PING": "true",
+        "INIT_MIGRATIONS_DB_READY_TIMEOUT_SECONDS": "90.0",
+        "INIT_MIGRATIONS_DB_READY_SUCCESSES": "3",
+        "INIT_MIGRATIONS_DB_READY_INTERVAL_SECONDS": "2.0",
+        "INIT_MIGRATIONS_DB_READY_PING_TIMEOUT_SECONDS": "2.0"
+      }
+    },
+    {
+      "id": "apps",
+      "version": "0.1.88",
+      "kind": "deployment",
+      "title": "Mistral Apps",
+      "description": "Deploy to the Mistral Apps platform with a gateway that scopes short-lived tokens to the requester, enabling billing and authorization as the caller rather than the app.",
+      "categories": [
+        "solutions"
+      ],
+      "default": true,
+      "dependencies": [
+        "mistralai-capabilities/base/core"
+      ],
+      "packages": [
+        "ts",
+        "py"
+      ]
+    },
+    {
+      "id": "apps-fastapi",
+      "version": "0.1.88",
+      "kind": "deployment",
+      "title": "Mistral Apps — API",
+      "description": "Mistral Apps × FastAPI integration. Mounts the caller token so API routes spend the requester's credential instead of the app's key. Activates when apps and FastAPI are both effective.",
+      "categories": [
+        "solutions"
+      ],
+      "visible": false,
+      "activatedWhen": {
+        "allOf": [
+          "mistralai-capabilities/backend/fastapi",
+          "mistralai-capabilities/deployment/apps"
+        ]
+      },
+      "packages": [
+        "ts"
+      ]
+    },
+    {
+      "id": "fastapi-postgres",
+      "version": "0.1.88",
+      "kind": "feature",
+      "title": "FastAPI — Postgres",
+      "description": "FastAPI × Postgres integration carrying database health and shutdown hooks. Auto-activates with FastAPI and postgres.",
+      "categories": [
+        "solutions"
+      ],
+      "visible": false,
+      "activatedWhen": {
+        "allOf": [
+          "mistralai-capabilities/backend/fastapi",
+          "mistralai-capabilities/database/postgres"
+        ]
+      },
+      "packages": [
+        "ts"
+      ]
+    },
+    {
+      "id": "fastapi-tanstack-start",
+      "version": "0.1.88",
+      "kind": "feature",
+      "title": "FastAPI — TanStack Start",
+      "description": "FastAPI × TanStack Start integration: owns typed API client, runtime base-URL config and VITE_API_URL schema from OpenAPI contract. Auto-activates with FastAPI and TanStack Start.",
+      "categories": [
+        "solutions"
+      ],
+      "visible": false,
+      "activatedWhen": {
+        "allOf": [
+          "mistralai-capabilities/backend/fastapi",
+          "mistralai-capabilities/frontend/tanstack-start"
+        ]
+      },
+      "packages": [
+        "ts"
+      ],
+      "envVars": {}
+    },
+    {
+      "id": "fastapi-workflows",
+      "version": "0.1.88",
+      "kind": "feature",
+      "title": "FastAPI — Workflows",
+      "description": "FastAPI × workflows integration carrying API health metadata. Auto-activates with FastAPI and workflows.",
+      "categories": [
+        "solutions"
+      ],
+      "visible": false,
+      "activatedWhen": {
+        "allOf": [
+          "mistralai-capabilities/backend/fastapi",
+          "mistralai-capabilities/backend/workflows"
+        ]
+      },
+      "packages": [
+        "ts"
+      ]
+    },
+    {
+      "id": "observability",
+      "version": "0.1.88",
+      "kind": "feature",
+      "title": "Observability",
+      "description": "Send traces to Mistral Studio and metrics to Prometheus and Studio, with opt-in settings and agent guidance.",
+      "categories": [
+        "solutions"
+      ],
+      "dependencies": [
+        "mistralai-capabilities/base/core"
+      ],
+      "packages": [
+        "ts",
+        "py"
+      ],
+      "envVars": {
+        "MISTRAL_API_KEY": "",
+        "MISTRAL_OTLP_TRACES_ENDPOINT": "https://api.mistral.ai/telemetry/v1/traces",
+        "MISTRAL_SDK_TELEMETRY": "dedicated",
+        "OTEL_ENABLED": "true",
+        "PROMETHEUS_PORT": "9090",
+        "ALLOY_OTLP_PORT": "4318",
+        "OBSERVABILITY_READ_ENABLED": "false",
+        "OBSERVABILITY_API_BASE_URL": "https://api.mistral.ai",
+        "OBSERVABILITY_REQUEST_TIMEOUT_SECONDS": "30.0",
+        "OBSERVABILITY_PAGE_SIZE": "100",
+        "OBSERVABILITY_MAX_PAGES": "50"
+      }
+    },
+    {
+      "id": "tanstack-start",
+      "version": "0.1.88",
+      "kind": "frontend",
+      "title": "TanStack Start",
+      "description": "The app's frontend: a plain TanStack Start application at apps/web — file-based routes, TanStack Query, Tailwind, public packages only. Other capabilities add pages as route files.",
+      "categories": [
+        "solutions"
+      ],
+      "default": true,
+      "module": {
+        "serve": "static",
+        "route": "/",
+        "browser": true
+      },
+      "dependencies": [
+        "mistralai-capabilities/base/core"
+      ],
+      "packages": [
+        "ts"
+      ],
+      "envVars": {}
+    }
+  ]
+}
