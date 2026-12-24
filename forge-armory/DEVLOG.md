@@ -2,7 +2,7 @@
 
 ## 24/12/2026 — Décision : répartition des tâches entre modèles (ROLES-MODELES.md)
 
-**Demande d'Ory** (24/12/2026) : consigner dans le dépôt la répartition des tâches entre Opus (Claude), Flash et Nano. PR de documentation seule vers `main`, branche `draft-roles-modeles`, préparée par Flash. **Ne pas fusionner : Ory fusionne depuis GitHub après la relecture de Claude.**
+**Demande d'Ory** (24/12/2026) : consigner dans le dépôt la répartition des tâches entre Opus (Claude), Flash et Nano. PR de documentation seule vers `main`, branche `draft-roles-modeles`, préparée par Flash. Fusionnée par Ory depuis GitHub, après la relecture de Claude.
 
 **Créé** : [`documentation/methode/ROLES-MODELES.md`](documentation/methode/ROLES-MODELES.md), avec le tableau de répartition, les cinq règles, la période d'essai de Nano et son tableau de suivi vide.
 

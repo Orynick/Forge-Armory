@@ -32,7 +32,7 @@ Ce document complète la [méthode de travail](README.md) et est consigné dans 
 - **Écart :** un fait faux ; une information oubliée ou ajoutée sans être demandée ; un mauvais fichier ou un mauvais endroit ; une règle de forme non respectée (date JJ/MM/AAAA, entrée en haut du DEVLOG, séparateur `---`, ce qui est fait retiré de la TODO sans laisser de ✅).
 - **En cas d'écart :** la consignation repasse à Flash, le compteur repart à zéro.
 
-Tableau de suivi vide à remplir :
+### Suivi des consignations de Nano
 
 | date | consignation | PR | relu par Opus | écart (oui/non, lequel) |
 | --- | --- | --- | --- | --- |
