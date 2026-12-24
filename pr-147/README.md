@@ -8,6 +8,6 @@ Avant = `draft-ergonomie` (5de3b40), après = branche `draft-ergo-c2-4a-inventai
 - `*-aucun-resultat-*` : « Aucun objet ne correspond. » + second « ✕ Tout effacer » (avant : « aucune ne correspond » dans le compteur) ;
 - `*-perks-trouves-*` (mis à jour après relecture) : étiquette `perk:"canon x"` en minuscules → ligne cyan « Canon X » sur la carte de w1.
 
-Mise à jour après relecture de Claude (PR #147) : les captures `*-plus-de-filtres-*` ont été remplacées — le panneau s'ouvre désormais SOUS la rangée, pleine largeur, sans déplacer « ✕ Tout effacer », et les libellés des lignes sont alignés à gauche des puces (au-dessus de toutes les puces à 380 px).
+Mise à jour après relecture de Claude (PR #147), v3 : les captures `*-plus-de-filtres-*` ont été remplacées — le panneau est DANS LE FLUX, sous la rangée, pleine largeur et opaque (la barre de résultat et les cartes sont poussées dessous, sans transparence), sans déplacer « ✕ Tout effacer » ; les libellés des lignes sont alignés en baseline sur la première puce (au-dessus de toutes les puces à 380 px).
 
 Largeurs 1 150 px et 380 px : à 380 px, la rangée de filtres passe à la ligne sans débordement.
