@@ -4,7 +4,7 @@
 # ⚠️ CHANGÉ (20/12/2026, lot C1, C1-3a, Converge tour n° 1 — décision d'Ory du 20/12/2026) : partie G — les puces FIXES des Détails d'une armure (archétype, amélioration) ont AUSSI la bulle : rendues en `<span data-fixe="1">` sous InfobullePerk (même aspect, sans `title`, focusable au Tab), survol et Tab ouvrent la bulle au contenu standard, clic sans effet ; les puces modifiables gardent leur bouton (clic = simuler). / EN: ⚠️ CHANGED - part G: FIXED chips of armor Details also have the bubble (Ory decision 2026-12-20): rendered as `<span data-fixe="1">` under InfobullePerk (same look, no `title`, Tab-focusable); hover and Tab open the standard bubble, click has no effect; modifiable chips keep their button (click = simulate).
 # ⚠️ AJOUT (20/12/2026, lot C1, C1-3b) : parties I (ARTEFACT, endroits 10/11 : emplacement rempli → bulle sans title ; emplacement vide → title gardé, pas de bulle ; perk de grille non bloqué → bulle sans title ; perk bloqué → title effet+raison gardé, pas de bulle ; clic = basculer) et J (DOCTRINE, endroit 12 : carte d'option → bulle avec mention « 🎮 Équipé en jeu en ce moment » si équipée en jeu, sans title ; Tab → bulle ; clic = choix d'option). Bug préexistant documenté dans la partie J (premier clic avalé dans un bloc pas encore actif — décision Ory du 20/12/2026 : ne pas fixer dans C1-3b). / EN: ⚠️ ADDED - parts I (artifact, places 10/11) and J (Doctrine, place 12 with the "🎮 Equipped in game right now" mention). Pre-existing bug documented in part J (first click swallowed in a not-yet-active block — Ory decision 2026-12-20: not fixed in C1-3b).
 # ⚠️ CHANGÉ (20/12/2026, lot C1, C1-4, BUG-premier-clic-doctrine) : ajout du contrôle J0 sur page fraîche — constaté rouge sur 4fe63da (105/106, seul le critère 18 bis échoue), vert après le correctif (106/106) ; le contournement « activer le bloc d'abord » de la partie J est retiré. / EN: ⚠️ CHANGED - fresh-page J0 control, proven red on 4fe63da then green after the fix; the old “activate the block first” workaround is removed.
-import glob, os, subprocess, sys
+import glob, json, os, subprocess, sys, traceback
 from playwright.sync_api import sync_playwright
 
 racine = os.getcwd()
@@ -18,6 +18,9 @@ def ok(nom, cond, detail=""):
 URL = "file://" + racine + "/tests/ui/_sortie/infobulle-perk.html"
 SORTIE = "/tmp/captures-c1-1"
 os.makedirs(SORTIE, exist_ok=True)
+CAPTURES_MOLETTE = os.environ.get("CAPTURES_MOLETTE")
+if CAPTURES_MOLETTE:
+    os.makedirs(CAPTURES_MOLETTE, exist_ok=True)
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
@@ -497,6 +500,220 @@ with sync_playwright() as p:
         pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
     ok("CRITÈRE 7 (endroit 12) : le clic sur une carte d'option fait toujours ce qu'il faisait (choisir l'option : la carte B passe à « selectionnee »)", "selectionnee" in (carteB.get_attribute("class") or ""), carteB.get_attribute("class"))
     pg.close()
+
+    # ---------- K. BUG-MOLETTE-BULLE — vraie molette, page bloquée et bulle longue ----------
+    def etat_molette(q):
+        return q.evaluate("""() => {
+          const d = document.querySelector('[data-fenetre-details] [role=dialog]');
+          const b = document.querySelector('[data-infobulle-perk]');
+          const r = b?.getBoundingClientRect();
+          const html = getComputedStyle(document.documentElement);
+          const body = getComputedStyle(document.body);
+          return {
+            pageY: window.scrollY,
+            pageHeight: document.documentElement.scrollHeight,
+            viewportWidth: window.innerWidth,
+            viewportHeight: window.innerHeight,
+            bodyWidth: document.body.clientWidth,
+            htmlOverflow: document.documentElement.style.overflow,
+            htmlOverflowComputed: html.overflow,
+            bodyOverflow: document.body.style.overflow,
+            bodyOverflowComputed: body.overflow,
+            bodyPaddingRight: document.body.style.paddingRight,
+            bodyPaddingRightComputed: body.paddingRight,
+            dialogTop: d?.scrollTop ?? null,
+            dialogHeight: d?.clientHeight ?? null,
+            dialogScrollHeight: d?.scrollHeight ?? null,
+            bubbleTop: b?.scrollTop ?? null,
+            bubbleHeight: b?.clientHeight ?? null,
+            bubbleScrollHeight: b?.scrollHeight ?? null,
+            bubbleRect: r ? { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height } : null,
+          };
+        }""")
+
+    def point_dans_bulle(q):
+        e = etat_molette(q)
+        r = e["bubbleRect"]
+        if not r:
+            raise RuntimeError("bulle absente pour viser la molette")
+        x = min(max(r["left"] + r["width"] / 2, 1), e["viewportWidth"] - 1)
+        y = min(max(r["top"] + min(r["height"] / 2, 120), 1), e["viewportHeight"] - 1)
+        return x, y
+
+    def roue(q, x, y, delta=300):
+        q.mouse.move(x, y)
+        q.mouse.wheel(0, delta)
+        q.wait_for_timeout(300)
+
+    def roue_sur_bulle(q, delta=300):
+        x, y = point_dans_bulle(q)
+        roue(q, x, y, delta)
+
+    def capture_molette(q, nom):
+        if not CAPTURES_MOLETTE:
+            return
+        e = etat_molette(q)
+        q.screenshot(path=os.path.join(CAPTURES_MOLETTE, f"{nom}.png"))
+        with open(os.path.join(CAPTURES_MOLETTE, "mesures.jsonl"), "a", encoding="utf-8") as f:
+            f.write(json.dumps({"capture": nom, **e}, ensure_ascii=False) + "\n")
+
+    def styles_identiques(a, b):
+        cles = ("htmlOverflow", "htmlOverflowComputed", "bodyOverflow", "bodyOverflowComputed", "bodyPaddingRight", "bodyPaddingRightComputed")
+        return all(a[c] == b[c] for c in cles)
+
+    def fermer_details(q):
+        q.locator("[data-fenetre-details]").get_by_role("button", name="Fermer", exact=True).evaluate("e => e.click()")
+        q.wait_for_timeout(350)
+
+    try:
+        # K1 à K3, K5 et K6 : page haute,bulle, fond sombre, témoin dans la fenêtre, restauration et largeur.
+        pg = nouvelle_page(ctx, params="?clarity&molette", largeur=1150, hauteur=730)
+        initial = etat_molette(pg)
+        barre_initiale = pg.evaluate("window.innerWidth - document.documentElement.clientWidth")
+        ok("BUG-MOLETTE K0 (précondition) : la page d'essai est plus haute que l'écran", initial["pageHeight"] > initial["viewportHeight"], initial)
+        ouvrir_details(pg)
+        pg.evaluate("window.scrollTo(0, Math.max(0, (document.documentElement.scrollHeight - window.innerHeight) / 2))")
+        pg.wait_for_timeout(200)
+        ouverte = etat_molette(pg)
+        ok("BUG-MOLETTE K0 (précondition) : la fenêtre Détails déborde et la page est à mi-hauteur", ouverte["dialogScrollHeight"] > ouverte["dialogHeight"] and ouverte["pageY"] > 0, ouverte)
+        ok("BUG-MOLETTE K5 : la première fenêtre bloque html et compense la barre de défilement sur body", ouverte["htmlOverflow"] == "hidden" and ouverte["bodyPaddingRight"] == f"{barre_initiale}px", ouverte)
+        pg.mouse.move(5, 5); pg.wait_for_timeout(300)
+        pg.locator("[data-fenetre-details] [data-perk='6901']").hover(); pg.wait_for_timeout(500)
+        bulle = pg.locator("[data-infobulle-perk]")
+        ok("BUG-MOLETTE K1 (précondition) : la bulle est ouverte dans les Détails", bulle.count() == 1)
+        avant = etat_molette(pg)
+        capture_molette(pg, "bulle-avant-molette")
+        roue_sur_bulle(pg, 300)
+        apres = etat_molette(pg)
+        capture_molette(pg, "bulle-apres-molette")
+        ok("BUG-MOLETTE K1 : molette sur la bulle → la fenêtre défile, pas la page", apres["pageY"] == avant["pageY"] and apres["dialogTop"] > avant["dialogTop"], {"avant": avant, "apres": apres})
+
+        pg.mouse.move(12, 360); pg.wait_for_timeout(450)
+        avant = etat_molette(pg)
+        roue(pg, 12, 360, 300)
+        apres = etat_molette(pg)
+        ok("BUG-MOLETTE K2 : molette sur le fond sombre → la page ne défile pas", apres["pageY"] == avant["pageY"], {"avant": avant["pageY"], "apres": apres["pageY"]})
+
+        box_d = pg.locator("[data-fenetre-details] [role=dialog]").bounding_box()
+        x_d, y_d = box_d["x"] + 24, box_d["y"] + box_d["height"] - 24
+        avant = etat_molette(pg)
+        roue(pg, x_d, y_d, 300)
+        apres = etat_molette(pg)
+        ok("BUG-MOLETTE K3 (témoin) : molette dans la fenêtre hors bulle → la fenêtre défile, pas la page", apres["dialogTop"] > avant["dialogTop"] and apres["pageY"] == avant["pageY"], {"avant": avant, "apres": apres})
+
+        fermer_details(pg)
+        ferme = etat_molette(pg)
+        ok("BUG-MOLETTE K5 : après la dernière fenêtre, les styles html/body sont exactement restaurés", styles_identiques(initial, ferme), {"initial": initial, "ferme": ferme})
+        ok("BUG-MOLETTE K6 : body.clientWidth ne saute pas à l'ouverture ni à la fermeture (± 1 px)", abs(initial["bodyWidth"] - ouverte["bodyWidth"]) <= 1 and abs(initial["bodyWidth"] - ferme["bodyWidth"]) <= 1, {"initial": initial["bodyWidth"], "ouverte": ouverte["bodyWidth"], "ferme": ferme["bodyWidth"]})
+        pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(150)
+        avant = etat_molette(pg)
+        roue(pg, 12, 360, 300)
+        apres = etat_molette(pg)
+        ok("BUG-MOLETTE K5 : fenêtre fermée → la page défile de nouveau à la molette", apres["pageY"] > avant["pageY"], {"avant": avant["pageY"], "apres": apres["pageY"]})
+        pg.close()
+
+        # K4 : bulle volontairement longue, avec Clarity et lien Discord, dans un écran de 730 px.
+        pg = nouvelle_page(ctx, params="?clarity&molette", largeur=1150, hauteur=730)
+        ouvrir_details(pg)
+        pg.mouse.move(5, 5); pg.wait_for_timeout(300)
+        pg.locator("[data-fenetre-details] [data-perk='6913']").first.hover(); pg.wait_for_timeout(700)
+        bulle = pg.locator("[data-infobulle-perk]")
+        long_initial = etat_molette(pg)
+        ok("BUG-MOLETTE K4 (précondition) : le perk long et son bloc Clarity produisent une bulle débordante", bulle.count() == 1 and long_initial["bubbleScrollHeight"] > long_initial["viewportHeight"], long_initial)
+        capture_molette(pg, "bulle-longue-avant")
+        r = long_initial["bubbleRect"]
+        ok("BUG-MOLETTE K4 : la bulle longue reste dans l'écran avec 8 px de marge", r and r["top"] >= 8 and r["bottom"] <= long_initial["viewportHeight"] - 8, r)
+        avant = etat_molette(pg)
+        roue_sur_bulle(pg, 500)
+        apres = etat_molette(pg)
+        ok("BUG-MOLETTE K4 : la molette fait défiler la bulle sans bouger la fenêtre ni la page", apres["bubbleTop"] > avant["bubbleTop"] and apres["dialogTop"] == avant["dialogTop"] and apres["pageY"] == avant["pageY"], {"avant": avant, "apres": apres})
+        for _ in range(10):
+            courant = etat_molette(pg)
+            if courant["bubbleTop"] + courant["bubbleHeight"] >= courant["bubbleScrollHeight"] - 2:
+                break
+            roue_sur_bulle(pg, 500)
+        bas = etat_molette(pg)
+        capture_molette(pg, "bulle-longue-apres")
+        ok("BUG-MOLETTE K4 : le bas de la bulle est atteignable à la vraie molette", bas["bubbleScrollHeight"] > bas["bubbleHeight"] and bas["bubbleTop"] > 0 and bas["bubbleTop"] + bas["bubbleHeight"] >= bas["bubbleScrollHeight"] - 2, bas)
+        lien = bulle.locator("a[href='https://d2clarity.com/discord']")
+        box_lien = lien.bounding_box() if lien.count() else None
+        r = bas["bubbleRect"]
+        ok("BUG-MOLETTE K4 : le dernier lien Discord est visible dans la bulle et dans l'écran", box_lien and r and box_lien["y"] >= r["top"] - 2 and box_lien["y"] + box_lien["height"] <= min(r["bottom"], bas["viewportHeight"] - 8) + 2, {"lien": box_lien, "bulle": r})
+        avant = etat_molette(pg)
+        roue_sur_bulle(pg, 300)
+        apres = etat_molette(pg)
+        ok("BUG-MOLETTE K4 : arrivé en bas de la bulle, la molette suivante fait défiler la fenêtre, jamais la page", apres["dialogTop"] > avant["dialogTop"] and apres["pageY"] == avant["pageY"], {"avant": avant, "apres": apres})
+        pg.close()
+
+        # K7 : hors fenêtre, le comportement de la page reste inchangé.
+        pg = nouvelle_page(ctx, params="?clarity&molette", largeur=1150, hauteur=730)
+        declencheur = pg.locator("[data-perk-hors-fenetre]")
+        declencheur.hover(); pg.wait_for_timeout(500)
+        ok("BUG-MOLETTE K7 (précondition) : la bulle hors fenêtre est ouverte sans Détails", pg.locator("[data-infobulle-perk]").count() == 1 and pg.locator("[data-fenetre-details]").count() == 0)
+        avant = etat_molette(pg)
+        roue_sur_bulle(pg, 300)
+        apres = etat_molette(pg)
+        ok("BUG-MOLETTE K7 : bulle hors fenêtre → la page défile comme aujourd'hui", apres["pageY"] > avant["pageY"], {"avant": avant["pageY"], "apres": apres["pageY"]})
+        pg.close()
+
+        # K8 : deux vraies fenêtres empilées ; seule la dernière fermeture débloque la page.
+        pg = nouvelle_page(ctx, params="?clarity&molette", largeur=1150, hauteur=730)
+        initial = etat_molette(pg)
+        ouvrir_details(pg)
+        pg.locator("[data-ouvrir-modale-molette]").evaluate("e => e.click()"); pg.wait_for_timeout(350)
+        empile = etat_molette(pg)
+        ok("BUG-MOLETTE K8 (précondition) : Détails et Modale sont empilées et la page est bloquée", pg.locator("[role=dialog]:visible").count() == 2 and empile["htmlOverflow"] == "hidden", empile)
+        pg.get_by_role("dialog", name="Fenêtre empilée", exact=True).get_by_role("button", name="Fermer", exact=True).evaluate("e => e.click()")
+        pg.wait_for_timeout(350)
+        avant = etat_molette(pg)
+        roue(pg, 12, 360, 300)
+        apres = etat_molette(pg)
+        ok("BUG-MOLETTE K8 : fermer la fenêtre du dessus garde la page bloquée", pg.locator("[data-fenetre-details]").count() == 1 and pg.get_by_role("dialog", name="Fenêtre empilée", exact=True).count() == 0 and apres["pageY"] == avant["pageY"] and apres["htmlOverflow"] == "hidden", {"avant": avant, "apres": apres})
+        fermer_details(pg)
+        ferme = etat_molette(pg)
+        ok("BUG-MOLETTE K8 : fermer la dernière fenêtre restaure exactement les styles", styles_identiques(initial, ferme), {"initial": initial, "ferme": ferme})
+        pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(150)
+        avant = etat_molette(pg)
+        roue(pg, 12, 360, 300)
+        apres = etat_molette(pg)
+        ok("BUG-MOLETTE K8 : fermer la dernière fenêtre rend le défilement de la page", apres["pageY"] > avant["pageY"], {"avant": avant["pageY"], "apres": apres["pageY"]})
+        pg.close()
+
+        # K9 : Échap ferme d'abord la bulle, puis la fenêtre, et débloque la page.
+        pg = nouvelle_page(ctx, params="?clarity&molette", largeur=1150, hauteur=730)
+        initial = etat_molette(pg)
+        ouvrir_details(pg)
+        pg.locator("[data-fenetre-details] [data-perk='6901']").hover(); pg.wait_for_timeout(500)
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(250)
+        ok("BUG-MOLETTE K9 : Échap ferme la bulle seule et garde la page bloquée", pg.locator("[data-infobulle-perk]").count() == 0 and pg.locator("[data-fenetre-details]").count() == 1 and etat_molette(pg)["htmlOverflow"] == "hidden")
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+        ferme = etat_molette(pg)
+        ok("BUG-MOLETTE K9 : second Échap → fenêtre fermée et styles restaurés", pg.locator("[data-fenetre-details]").count() == 0 and styles_identiques(initial, ferme), ferme)
+        pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(150)
+        avant = etat_molette(pg)
+        roue(pg, 12, 360, 300)
+        apres = etat_molette(pg)
+        ok("BUG-MOLETTE K9 : après les deux Échap, la page défile de nouveau", apres["pageY"] > avant["pageY"], {"avant": avant["pageY"], "apres": apres["pageY"]})
+        pg.close()
+
+        # K10 : actif=false dépile une fenêtre masquée sans la démonter et restaure la page.
+        pg = nouvelle_page(ctx, params="?clarity&molette", largeur=1150, hauteur=730)
+        initial = etat_molette(pg)
+        pg.locator("[data-ouvrir-modale-inactive]").evaluate("e => e.click()"); pg.wait_for_timeout(300)
+        ok("BUG-MOLETTE K10 : une Modale active bloque la page", etat_molette(pg)["htmlOverflow"] == "hidden", etat_molette(pg))
+        pg.locator("[data-basculer-visibilite-molette]").evaluate("e => e.click()"); pg.wait_for_timeout(350)
+        inactive = etat_molette(pg)
+        modale_inactive = pg.locator('[role="dialog"][aria-label="Fenêtre inactive"]')
+        ok("BUG-MOLETTE K10 : actif=false restaure les styles sans démonter la Modale", modale_inactive.count() == 1 and not modale_inactive.is_visible() and styles_identiques(initial, inactive), inactive)
+        pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(150)
+        avant = etat_molette(pg)
+        roue(pg, 12, 360, 300)
+        apres = etat_molette(pg)
+        ok("BUG-MOLETTE K10 : la page défile lorsque la seule fenêtre devient inactive", apres["pageY"] > avant["pageY"], {"avant": avant["pageY"], "apres": apres["pageY"]})
+        pg.close()
+    except Exception:
+        traceback.print_exc()
+        res.append(False)
 
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()

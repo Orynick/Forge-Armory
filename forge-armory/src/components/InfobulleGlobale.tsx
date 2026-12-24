@@ -287,6 +287,40 @@ export default function InfobulleGlobale() {
     };
   }, [courant.ouverte]);
 
+  // FR : ⚠️ CORRIGÉ (24/12/2026, BUG-MOLETTE-BULLE) - la molette reste dans la bulle tant qu'elle peut y défiler ; sinon elle est convertie puis transmise au premier parent défilant du déclencheur. Hors fenêtre, `contain` est neutralisé pour laisser la chaîne native à la page, sans preventDefault ni défilement manuel. / EN: ⚠️ FIXED - wheel stays in the tooltip while it can scroll; otherwise it is converted and forwarded to the trigger's first scrollable parent. Outside windows, `contain` is neutralized so native chaining can scroll the page, with no preventDefault or manual scrolling.
+  useEffect(() => {
+    if (!courant.ouverte) return;
+    const bulle = bulleDom;
+    if (!bulle) return;
+    const parentDefilant = () => {
+      let parent = etat.declencheur?.parentElement ?? null;
+      while (parent) {
+        const overflowY = getComputedStyle(parent).overflowY;
+        if ((overflowY === "auto" || overflowY === "scroll") && parent.scrollHeight > parent.clientHeight) return parent;
+        parent = parent.parentElement;
+      }
+      return null;
+    };
+    bulle.style.overscrollBehavior = parentDefilant() ? "" : "auto";
+    const surMolette = (evenement: WheelEvent) => {
+      if (evenement.deltaY === 0) return;
+      const bullePeutDefiler = evenement.deltaY > 0
+        ? bulle.scrollTop + bulle.clientHeight < bulle.scrollHeight - 1
+        : bulle.scrollTop > 0;
+      if (bullePeutDefiler) return;
+      const parent = parentDefilant();
+      if (!parent) return;
+      const facteur = evenement.deltaMode === 1 ? 16 : evenement.deltaMode === 2 ? parent.clientHeight : 1;
+      evenement.preventDefault();
+      parent.scrollBy({ top: evenement.deltaY * facteur });
+    };
+    bulle.addEventListener("wheel", surMolette, { passive: false });
+    return () => {
+      bulle.removeEventListener("wheel", surMolette);
+      bulle.style.overscrollBehavior = "";
+    };
+  }, [courant.ouverte, courant.declencheur]);
+
   useEffect(() => {
     if (!courant.ouverte || !courant.declencheur) return;
     const observateur = new MutationObserver(() => {
