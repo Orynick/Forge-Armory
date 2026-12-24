@@ -13,7 +13,7 @@
 | N° | Tâche | Fichiers | Dépend de | Critère(s) servi(s) | Fait |
 |---|---|---|---|---|---|
 | T1 | Créer la fiche de diagnostic telle que fournie, l'indexer au statut `diagnostiqué` et ouvrir le suivi des tâches | `documentation/bugs/BUG-MOLETTE-BULLE-2026-12-24.md`, `documentation/bugs/INDEX.md`, présent fichier | — | §2.2 bis, méthode §6 | [x] |
-| T2 | Ajouter les contrôles à la vraie molette dans `infobulle-perk`, avec page haute, fenêtre débordante, bulle longue, bulles hors fenêtre et fenêtres empilées ; constater le rouge avant correctif | `tests/ui/infobulle-perk.py`, `tests/ui/entree-infobulle-perk.tsx` | T1 | §2.2 bis, §5.6 | [ ] |
+| T2 | Ajouter les contrôles à la vraie molette dans `infobulle-perk`, avec page haute, fenêtre débordante, bulle longue, bulles hors fenêtre et fenêtres empilées ; constater le rouge avant correctif | `tests/ui/infobulle-perk.py`, `tests/ui/entree-infobulle-perk.tsx` | T1 | §2.2 bis, §5.6 | [x] |
 | T3 | Bloquer le défilement de la page dans la pile de dialogues, limiter la hauteur de la bulle et renvoyer la molette au parent défilant du déclencheur, avec commentaires bilingues | `src/lib/useDialogueClavier.ts`, `src/index.css`, `src/components/InfobulleGlobale.tsx` | T2 | §2.2 bis, §5.6 | [ ] |
 | T4 | Faire passer toute la série `infobulle-perk` et les séries voisines ; vérifier Échap, la restauration des styles et l'absence de saut de mise en page | séries UI touchées et voisines | T3 | §2.2 bis, §5.6, §6 | [ ] |
 | T5 | Exécuter typage, batterie logique, build, CI, contrôle des instantanés et du diff ; publier les captures avant/après | journaux de vérification, branche `captures` | T4 | §6 | [ ] |
