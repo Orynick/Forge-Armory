@@ -1,0 +1,1503 @@
+{
+  "references": [
+    {
+      "id": "O1",
+      "moteur": "optimiserArmures",
+      "cas": "objectifs atteignables",
+      "entree": {
+        "pieces": [
+          "o1-casque",
+          "o1-gants"
+        ],
+        "parametres": {
+          "classe": "titan",
+          "prismatique": false,
+          "cibles": {
+            "arme": 50
+          },
+          "delaiMs": 60000
+        }
+      },
+      "exact": true,
+      "solutions": [
+        {
+          "pieces": [
+            {
+              "itemInstanceId": "o1-casque",
+              "optionIndex": 0,
+              "choix": {}
+            },
+            {
+              "itemInstanceId": "o1-gants",
+              "optionIndex": 0,
+              "choix": {}
+            }
+          ],
+          "totaux": {
+            "sante": 0,
+            "melee": 10,
+            "grenade": 10,
+            "super": 50,
+            "classe": 80,
+            "arme": 50
+          },
+          "manque": 0,
+          "manqueParStat": {
+            "arme": 0
+          },
+          "modifs": 0
+        }
+      ],
+      "ecartees": [],
+      "slotsManquants": [
+        "torse",
+        "jambes",
+        "marque"
+      ]
+    },
+    {
+      "id": "O2",
+      "moteur": "optimiserArmures",
+      "cas": "objectifs inatteignables",
+      "entree": {
+        "pieces": [
+          "o2-casque",
+          "o2-gants"
+        ],
+        "parametres": {
+          "classe": "titan",
+          "prismatique": false,
+          "cibles": {
+            "arme": 900
+          },
+          "delaiMs": 60000
+        }
+      },
+      "exact": true,
+      "solutions": [
+        {
+          "pieces": [
+            {
+              "itemInstanceId": "o2-casque",
+              "optionIndex": 35,
+              "choix": {
+                "2": {
+                  "choisi": 9121,
+                  "effectif": 9121
+                }
+              }
+            },
+            {
+              "itemInstanceId": "o2-gants",
+              "optionIndex": 35,
+              "choix": {
+                "2": {
+                  "choisi": 9121,
+                  "effectif": 9121
+                }
+              }
+            }
+          ],
+          "totaux": {
+            "sante": 0,
+            "melee": 10,
+            "grenade": 10,
+            "super": 50,
+            "classe": 60,
+            "arme": 70
+          },
+          "manque": 830,
+          "manqueParStat": {
+            "arme": 830
+          },
+          "modifs": 2
+        }
+      ],
+      "ecartees": [],
+      "slotsManquants": [
+        "torse",
+        "jambes",
+        "marque"
+      ]
+    },
+    {
+      "id": "O3",
+      "moteur": "optimiserArmures",
+      "cas": "exotique choix via la sélection actuelle",
+      "entree": {
+        "pieces": [
+          "o3-casque",
+          "o3-torse",
+          "o3-exo-torse"
+        ],
+        "parametres": {
+          "classe": "titan",
+          "prismatique": true,
+          "cibles": {
+            "arme": 120
+          },
+          "delaiMs": 60000
+        }
+      },
+      "exact": true,
+      "solutions": [
+        {
+          "pieces": [
+            {
+              "itemInstanceId": "o3-casque",
+              "optionIndex": 0,
+              "choix": {}
+            },
+            {
+              "itemInstanceId": "o3-exo-torse",
+              "optionIndex": 0,
+              "choix": {}
+            }
+          ],
+          "totaux": {
+            "sante": 10,
+            "melee": 15,
+            "grenade": 15,
+            "super": 35,
+            "classe": 50,
+            "arme": 120
+          },
+          "manque": 0,
+          "manqueParStat": {
+            "arme": 0
+          },
+          "modifs": 0
+        },
+        {
+          "pieces": [
+            {
+              "itemInstanceId": "o3-casque",
+              "optionIndex": 35,
+              "choix": {
+                "2": {
+                  "choisi": 9121,
+                  "effectif": 9121
+                }
+              }
+            },
+            {
+              "itemInstanceId": "o3-torse",
+              "optionIndex": 35,
+              "choix": {
+                "2": {
+                  "choisi": 9121,
+                  "effectif": 9121
+                }
+              }
+            }
+          ],
+          "totaux": {
+            "sante": 0,
+            "melee": 10,
+            "grenade": 10,
+            "super": 50,
+            "classe": 60,
+            "arme": 70
+          },
+          "manque": 50,
+          "manqueParStat": {
+            "arme": 50
+          },
+          "modifs": 2
+        }
+      ],
+      "ecartees": [],
+      "slotsManquants": [
+        "gants",
+        "jambes",
+        "marque"
+      ]
+    },
+    {
+      "id": "O4",
+      "moteur": "optimiserArmures",
+      "cas": "exotique aucune via exclues, comme OptimiseurArmures.tsx",
+      "entree": {
+        "pieces": [
+          "o4-casque",
+          "o4-torse",
+          "o4-exo-torse"
+        ],
+        "parametres": {
+          "classe": "titan",
+          "prismatique": true,
+          "cibles": {
+            "arme": 120
+          },
+          "exclues": [
+            "o4-exo-torse"
+          ],
+          "delaiMs": 60000
+        }
+      },
+      "exact": true,
+      "solutions": [
+        {
+          "pieces": [
+            {
+              "itemInstanceId": "o4-casque",
+              "optionIndex": 35,
+              "choix": {
+                "2": {
+                  "choisi": 9121,
+                  "effectif": 9121
+                }
+              }
+            },
+            {
+              "itemInstanceId": "o4-torse",
+              "optionIndex": 35,
+              "choix": {
+                "2": {
+                  "choisi": 9121,
+                  "effectif": 9121
+                }
+              }
+            }
+          ],
+          "totaux": {
+            "sante": 0,
+            "melee": 10,
+            "grenade": 10,
+            "super": 50,
+            "classe": 60,
+            "arme": 70
+          },
+          "manque": 50,
+          "manqueParStat": {
+            "arme": 50
+          },
+          "modifs": 2
+        }
+      ],
+      "ecartees": [],
+      "slotsManquants": [
+        "gants",
+        "jambes",
+        "marque"
+      ]
+    },
+    {
+      "id": "O5",
+      "moteur": "optimiserArmures",
+      "cas": "pièce imposée par verrous",
+      "entree": {
+        "pieces": [
+          "o5-casque",
+          "o5-casque-b",
+          "o5-torse"
+        ],
+        "parametres": {
+          "classe": "titan",
+          "prismatique": false,
+          "cibles": {
+            "arme": 65
+          },
+          "verrous": {
+            "casque": "o5-casque-b"
+          },
+          "delaiMs": 60000
+        }
+      },
+      "exact": true,
+      "solutions": [
+        {
+          "pieces": [
+            {
+              "itemInstanceId": "o5-casque-b",
+              "optionIndex": 0,
+              "choix": {}
+            },
+            {
+              "itemInstanceId": "o5-torse",
+              "optionIndex": 0,
+              "choix": {}
+            }
+          ],
+          "totaux": {
+            "sante": 10,
+            "melee": 15,
+            "grenade": 15,
+            "super": 35,
+            "classe": 50,
+            "arme": 65
+          },
+          "manque": 0,
+          "manqueParStat": {
+            "arme": 0
+          },
+          "modifs": 0
+        }
+      ],
+      "ecartees": [],
+      "slotsManquants": [
+        "gants",
+        "jambes",
+        "marque"
+      ]
+    },
+    {
+      "id": "O6",
+      "moteur": "optimiserArmures",
+      "cas": "doctrine non prismatique",
+      "entree": {
+        "pieces": [
+          "o6-casque",
+          "o6-marque",
+          "o6-marque-exo"
+        ],
+        "parametres": {
+          "classe": "titan",
+          "prismatique": false,
+          "cibles": {
+            "arme": 120
+          },
+          "delaiMs": 60000
+        }
+      },
+      "exact": true,
+      "solutions": [
+        {
+          "pieces": [
+            {
+              "itemInstanceId": "o6-casque",
+              "optionIndex": 35,
+              "choix": {
+                "2": {
+                  "choisi": 9121,
+                  "effectif": 9121
+                }
+              }
+            },
+            {
+              "itemInstanceId": "o6-marque",
+              "optionIndex": 35,
+              "choix": {
+                "2": {
+                  "choisi": 9121,
+                  "effectif": 9121
+                }
+              }
+            }
+          ],
+          "totaux": {
+            "sante": 0,
+            "melee": 10,
+            "grenade": 10,
+            "super": 50,
+            "classe": 60,
+            "arme": 70
+          },
+          "manque": 50,
+          "manqueParStat": {
+            "arme": 50
+          },
+          "modifs": 2
+        }
+      ],
+      "ecartees": [
+        {
+          "itemInstanceId": "o6-marque-exo",
+          "raison": "objet de classe exotique : exige une doctrine prismatique équipée"
+        }
+      ],
+      "slotsManquants": [
+        "gants",
+        "torse",
+        "jambes"
+      ]
+    },
+    {
+      "id": "O7",
+      "moteur": "optimiserBuild",
+      "cas": "minimums atteignables",
+      "entree": {
+        "pieces": [
+          {
+            "id": "o7-faible-casque",
+            "slot": "casque",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o7-faible-gants",
+            "slot": "gants",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o7-faible-torse",
+            "slot": "torse",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o7-faible-jambes",
+            "slot": "jambes",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o7-faible-marque",
+            "slot": "marque",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o7-fort-casque",
+            "slot": "casque",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 60,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o7-fort-gants",
+            "slot": "gants",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 60,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o7-fort-torse",
+            "slot": "torse",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 60,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o7-fort-jambes",
+            "slot": "jambes",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 60,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o7-fort-marque",
+            "slot": "marque",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 60,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          }
+        ],
+        "classe": "chasseur",
+        "minimums": {
+          "super": 30
+        },
+        "priorites": [
+          "super",
+          "sante",
+          "melee",
+          "grenade",
+          "classe",
+          "arme"
+        ],
+        "modeExotique": "aucun",
+        "masterwork": "aucun"
+      },
+      "atteignable": true,
+      "groupes": [
+        {
+          "exotiqueId": null,
+          "ensembles": [
+            {
+              "pieces": [
+                "o7-fort-casque",
+                "o7-fort-gants",
+                "o7-fort-torse",
+                "o7-fort-jambes",
+                "o7-fort-marque"
+              ],
+              "paliers": [
+                5,
+                5,
+                5,
+                30,
+                5,
+                5
+              ],
+              "paliersSansMasterwork": [
+                5,
+                5,
+                5,
+                30,
+                5,
+                5
+              ],
+              "rang": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "O8",
+      "moteur": "optimiserBuild",
+      "cas": "minimums inatteignables",
+      "entree": {
+        "pieces": [
+          {
+            "id": "o8-faible-casque",
+            "slot": "casque",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o8-faible-gants",
+            "slot": "gants",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o8-faible-torse",
+            "slot": "torse",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o8-faible-jambes",
+            "slot": "jambes",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o8-faible-marque",
+            "slot": "marque",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          }
+        ],
+        "classe": "chasseur",
+        "minimums": {
+          "sante": 100,
+          "super": 100
+        },
+        "priorites": [
+          "sante",
+          "melee",
+          "grenade",
+          "super",
+          "classe",
+          "arme"
+        ],
+        "modeExotique": "aucun",
+        "masterwork": "aucun"
+      },
+      "atteignable": false,
+      "groupes": [
+        {
+          "exotiqueId": null,
+          "ensembles": []
+        }
+      ]
+    },
+    {
+      "id": "O9",
+      "moteur": "optimiserBuild",
+      "cas": "modeExotique tous",
+      "entree": {
+        "pieces": [
+          {
+            "id": "o9-leg-casque",
+            "slot": "casque",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o9-leg-gants",
+            "slot": "gants",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o9-leg-torse",
+            "slot": "torse",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o9-leg-jambes",
+            "slot": "jambes",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o9-leg-marque",
+            "slot": "marque",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o9-exo-casque",
+            "slot": "casque",
+            "stats": {
+              "sante": 20,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": true,
+            "estMasterwork": false,
+            "rarete": "Exotique",
+            "classeRequise": "chasseur",
+            "origine": "coffre",
+            "nom": "o9-exo-casque"
+          },
+          {
+            "id": "o9-exo-gants",
+            "slot": "gants",
+            "stats": {
+              "sante": 10,
+              "melee": 20,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": true,
+            "estMasterwork": false,
+            "rarete": "Exotique",
+            "classeRequise": "chasseur",
+            "origine": "coffre",
+            "nom": "o9-exo-gants"
+          }
+        ],
+        "classe": "chasseur",
+        "minimums": {},
+        "priorites": [
+          "sante",
+          "melee",
+          "grenade",
+          "super",
+          "classe",
+          "arme"
+        ],
+        "modeExotique": "tous",
+        "masterwork": "aucun"
+      },
+      "atteignable": true,
+      "groupes": [
+        {
+          "exotiqueId": "o9-exo-casque",
+          "ensembles": [
+            {
+              "pieces": [
+                "o9-exo-casque",
+                "o9-leg-gants",
+                "o9-leg-torse",
+                "o9-leg-jambes",
+                "o9-leg-marque"
+              ],
+              "paliers": [
+                6,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "paliersSansMasterwork": [
+                6,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "rang": 0
+            }
+          ]
+        },
+        {
+          "exotiqueId": "o9-exo-gants",
+          "ensembles": [
+            {
+              "pieces": [
+                "o9-leg-casque",
+                "o9-exo-gants",
+                "o9-leg-torse",
+                "o9-leg-jambes",
+                "o9-leg-marque"
+              ],
+              "paliers": [
+                5,
+                6,
+                5,
+                5,
+                5,
+                5
+              ],
+              "paliersSansMasterwork": [
+                5,
+                6,
+                5,
+                5,
+                5,
+                5
+              ],
+              "rang": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "O10",
+      "moteur": "optimiserBuild",
+      "cas": "modeExotique aucun",
+      "entree": {
+        "pieces": [
+          {
+            "id": "o10-leg-casque",
+            "slot": "casque",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o10-leg-gants",
+            "slot": "gants",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o10-leg-torse",
+            "slot": "torse",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o10-leg-jambes",
+            "slot": "jambes",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o10-leg-marque",
+            "slot": "marque",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o10-exo-casque",
+            "slot": "casque",
+            "stats": {
+              "sante": 20,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": true,
+            "estMasterwork": false,
+            "rarete": "Exotique",
+            "classeRequise": "chasseur",
+            "origine": "coffre",
+            "nom": "o9-exo-casque"
+          },
+          {
+            "id": "o10-exo-gants",
+            "slot": "gants",
+            "stats": {
+              "sante": 10,
+              "melee": 20,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": true,
+            "estMasterwork": false,
+            "rarete": "Exotique",
+            "classeRequise": "chasseur",
+            "origine": "coffre",
+            "nom": "o9-exo-gants"
+          }
+        ],
+        "classe": "chasseur",
+        "minimums": {},
+        "priorites": [
+          "sante",
+          "melee",
+          "grenade",
+          "super",
+          "classe",
+          "arme"
+        ],
+        "modeExotique": "aucun",
+        "masterwork": "aucun"
+      },
+      "atteignable": true,
+      "groupes": [
+        {
+          "exotiqueId": null,
+          "ensembles": [
+            {
+              "pieces": [
+                "o10-leg-casque",
+                "o10-leg-gants",
+                "o10-leg-torse",
+                "o10-leg-jambes",
+                "o10-leg-marque"
+              ],
+              "paliers": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "paliersSansMasterwork": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "rang": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "O11",
+      "moteur": "optimiserBuild",
+      "cas": "modeExotique fixe",
+      "entree": {
+        "pieces": [
+          {
+            "id": "o11-leg-casque",
+            "slot": "casque",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o11-leg-gants",
+            "slot": "gants",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o11-leg-torse",
+            "slot": "torse",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o11-leg-jambes",
+            "slot": "jambes",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o11-leg-marque",
+            "slot": "marque",
+            "stats": {
+              "sante": 10,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre"
+          },
+          {
+            "id": "o11-exo-fixe",
+            "slot": "casque",
+            "stats": {
+              "sante": 30,
+              "melee": 10,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": true,
+            "estMasterwork": false,
+            "rarete": "Exotique",
+            "classeRequise": "chasseur",
+            "origine": "coffre",
+            "nom": "o11-exo-fixe"
+          },
+          {
+            "id": "o11-exo-autre",
+            "slot": "casque",
+            "stats": {
+              "sante": 10,
+              "melee": 60,
+              "grenade": 10,
+              "super": 10,
+              "classe": 10,
+              "arme": 10
+            },
+            "isExotic": true,
+            "estMasterwork": false,
+            "rarete": "Exotique",
+            "classeRequise": "chasseur",
+            "origine": "coffre",
+            "nom": "o11-exo-autre"
+          }
+        ],
+        "classe": "chasseur",
+        "minimums": {},
+        "priorites": [
+          "sante",
+          "melee",
+          "grenade",
+          "super",
+          "classe",
+          "arme"
+        ],
+        "modeExotique": "fixe",
+        "masterwork": "aucun",
+        "exotiqueFixe": "o11-exo-fixe"
+      },
+      "atteignable": true,
+      "groupes": [
+        {
+          "exotiqueId": "o11-exo-fixe",
+          "ensembles": [
+            {
+              "pieces": [
+                "o11-exo-fixe",
+                "o11-leg-gants",
+                "o11-leg-torse",
+                "o11-leg-jambes",
+                "o11-leg-marque"
+              ],
+              "paliers": [
+                7,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "paliersSansMasterwork": [
+                7,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "rang": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "O12",
+      "moteur": "optimiserBuild",
+      "cas": "masterwork legendaire",
+      "entree": {
+        "pieces": [
+          {
+            "id": "o12-exo-casque",
+            "slot": "casque",
+            "stats": {
+              "sante": 58,
+              "melee": 25,
+              "grenade": 20,
+              "super": 20,
+              "classe": 20,
+              "arme": 20
+            },
+            "isExotic": true,
+            "estMasterwork": false,
+            "rarete": "Exotique",
+            "classeRequise": "chasseur",
+            "origine": "coffre",
+            "statsIntrinseques": {
+              "sante": 58,
+              "melee": 5,
+              "grenade": 20,
+              "super": 20,
+              "classe": 20,
+              "arme": 20
+            },
+            "nom": "o12-exo-casque"
+          },
+          {
+            "id": "o12-leg-gants",
+            "slot": "gants",
+            "stats": {
+              "sante": 0,
+              "melee": 0,
+              "grenade": 0,
+              "super": 0,
+              "classe": 0,
+              "arme": 0
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre",
+            "statsIntrinseques": {
+              "sante": 0,
+              "melee": 0,
+              "grenade": 0,
+              "super": 0,
+              "classe": 0,
+              "arme": 0
+            }
+          },
+          {
+            "id": "o12-leg-torse",
+            "slot": "torse",
+            "stats": {
+              "sante": 0,
+              "melee": 0,
+              "grenade": 0,
+              "super": 0,
+              "classe": 0,
+              "arme": 0
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre",
+            "statsIntrinseques": {
+              "sante": 0,
+              "melee": 0,
+              "grenade": 0,
+              "super": 0,
+              "classe": 0,
+              "arme": 0
+            }
+          },
+          {
+            "id": "o12-leg-jambes",
+            "slot": "jambes",
+            "stats": {
+              "sante": 0,
+              "melee": 0,
+              "grenade": 0,
+              "super": 0,
+              "classe": 0,
+              "arme": 0
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre",
+            "statsIntrinseques": {
+              "sante": 0,
+              "melee": 0,
+              "grenade": 0,
+              "super": 0,
+              "classe": 0,
+              "arme": 0
+            }
+          },
+          {
+            "id": "o12-leg-marque",
+            "slot": "marque",
+            "stats": {
+              "sante": 0,
+              "melee": 0,
+              "grenade": 0,
+              "super": 0,
+              "classe": 0,
+              "arme": 0
+            },
+            "isExotic": false,
+            "estMasterwork": false,
+            "rarete": "Légendaire",
+            "classeRequise": "chasseur",
+            "origine": "coffre",
+            "statsIntrinseques": {
+              "sante": 0,
+              "melee": 0,
+              "grenade": 0,
+              "super": 0,
+              "classe": 0,
+              "arme": 0
+            }
+          }
+        ],
+        "classe": "chasseur",
+        "minimums": {
+          "melee": 25
+        },
+        "priorites": [
+          "sante",
+          "melee",
+          "grenade",
+          "super",
+          "classe",
+          "arme"
+        ],
+        "modeExotique": "fixe",
+        "masterwork": "legendaire",
+        "exotiqueFixe": "o12-exo-casque"
+      },
+      "atteignable": true,
+      "groupes": [
+        {
+          "exotiqueId": "o12-exo-casque",
+          "ensembles": [
+            {
+              "pieces": [
+                "o12-exo-casque",
+                "o12-leg-gants",
+                "o12-leg-torse",
+                "o12-leg-jambes",
+                "o12-leg-marque"
+              ],
+              "paliers": [
+                10,
+                7,
+                6,
+                6,
+                6,
+                6
+              ],
+              "paliersSansMasterwork": [
+                6,
+                3,
+                2,
+                2,
+                2,
+                2
+              ],
+              "rang": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

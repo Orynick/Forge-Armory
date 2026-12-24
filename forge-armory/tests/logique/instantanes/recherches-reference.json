@@ -1,0 +1,556 @@
+{
+  "references": [
+    {
+      "id": "R1",
+      "ou": "Collection › Armes",
+      "entree": {
+        "filtres": {
+          "texte": "fusil",
+          "type": "tous",
+          "slot": "tous",
+          "rarete": "toutes",
+          "element": "tous",
+          "armature": "toutes",
+          "source": "collections",
+          "obtention": "toutes",
+          "perks": [],
+          "perksColonnesDifferentes": true
+        }
+      },
+      "resultats": [
+        {
+          "id": 5104,
+          "nom": "Fusil à pompe exotique référence"
+        },
+        {
+          "id": 5101,
+          "nom": "Fusil à pompe solaire référence"
+        },
+        {
+          "id": 5001,
+          "nom": "Fusil d'essai"
+        },
+        {
+          "id": 5106,
+          "nom": "Fusil de trials référence"
+        },
+        {
+          "id": 5102,
+          "nom": "Fusil jumeau de référence"
+        },
+        {
+          "id": 5103,
+          "nom": "Fusil jumeau de référence"
+        }
+      ],
+      "ecartes": 3
+    },
+    {
+      "id": "R2",
+      "ou": "Collection › Armes",
+      "entree": {
+        "filtres": {
+          "texte": "fusil pompe",
+          "type": "tous",
+          "slot": "tous",
+          "rarete": "toutes",
+          "element": "tous",
+          "armature": "toutes",
+          "source": "collections",
+          "obtention": "toutes",
+          "perks": [],
+          "perksColonnesDifferentes": true
+        }
+      },
+      "resultats": [
+        {
+          "id": 5104,
+          "nom": "Fusil à pompe exotique référence"
+        },
+        {
+          "id": 5101,
+          "nom": "Fusil à pompe solaire référence"
+        },
+        {
+          "id": 5102,
+          "nom": "Fusil jumeau de référence"
+        },
+        {
+          "id": 5103,
+          "nom": "Fusil jumeau de référence"
+        }
+      ],
+      "ecartes": 5
+    },
+    {
+      "id": "R3",
+      "ou": "Collection › Armes",
+      "entree": {
+        "filtres": {
+          "texte": "Fusil jumeau de référence",
+          "type": "tous",
+          "slot": "tous",
+          "rarete": "toutes",
+          "element": "tous",
+          "armature": "toutes",
+          "source": "collections",
+          "obtention": "toutes",
+          "perks": [],
+          "perksColonnesDifferentes": true
+        }
+      },
+      "resultats": [
+        {
+          "id": 5102,
+          "nom": "Fusil jumeau de référence"
+        },
+        {
+          "id": 5103,
+          "nom": "Fusil jumeau de référence"
+        }
+      ],
+      "ecartes": 7
+    },
+    {
+      "id": "R4",
+      "ou": "Collection › Armes",
+      "entree": {
+        "filtres": {
+          "texte": "",
+          "type": "tous",
+          "slot": "tous",
+          "rarete": "toutes",
+          "element": "solaire",
+          "armature": "toutes",
+          "source": "collections",
+          "obtention": "toutes",
+          "perks": [],
+          "perksColonnesDifferentes": true
+        }
+      },
+      "resultats": [
+        {
+          "id": 5101,
+          "nom": "Fusil à pompe solaire référence"
+        },
+        {
+          "id": 5001,
+          "nom": "Fusil d'essai"
+        },
+        {
+          "id": 5106,
+          "nom": "Fusil de trials référence"
+        }
+      ],
+      "ecartes": 6
+    },
+    {
+      "id": "R5",
+      "ou": "Collection › Armes",
+      "entree": {
+        "filtres": {
+          "texte": "",
+          "type": "Fusil à pompe",
+          "slot": "tous",
+          "rarete": "Légendaire",
+          "element": "tous",
+          "armature": "toutes",
+          "source": "collections",
+          "obtention": "toutes",
+          "perks": [],
+          "perksColonnesDifferentes": true
+        }
+      },
+      "resultats": [
+        {
+          "id": 5101,
+          "nom": "Fusil à pompe solaire référence"
+        },
+        {
+          "id": 5102,
+          "nom": "Fusil jumeau de référence"
+        },
+        {
+          "id": 5103,
+          "nom": "Fusil jumeau de référence"
+        }
+      ],
+      "ecartes": 6
+    },
+    {
+      "id": "R6",
+      "ou": "Collection › Armes",
+      "entree": {
+        "filtres": {
+          "texte": "",
+          "type": "tous",
+          "slot": "tous",
+          "rarete": "toutes",
+          "element": "tous",
+          "armature": "toutes",
+          "source": "collections",
+          "obtention": "toutes",
+          "perks": [
+            "frénésie"
+          ],
+          "perksColonnesDifferentes": true
+        },
+        "precision": "index des perks possibles de toutes les armes du catalogue"
+      },
+      "resultats": [
+        {
+          "id": 5104,
+          "nom": "Fusil à pompe exotique référence"
+        },
+        {
+          "id": 5101,
+          "nom": "Fusil à pompe solaire référence"
+        },
+        {
+          "id": 5106,
+          "nom": "Fusil de trials référence"
+        },
+        {
+          "id": 5102,
+          "nom": "Fusil jumeau de référence"
+        },
+        {
+          "id": 5103,
+          "nom": "Fusil jumeau de référence"
+        }
+      ],
+      "ecartes": 4
+    },
+    {
+      "id": "R7",
+      "ou": "Collection › Armes",
+      "entree": {
+        "filtres": {
+          "texte": "",
+          "type": "tous",
+          "slot": "tous",
+          "rarete": "toutes",
+          "element": "tous",
+          "armature": "toutes",
+          "source": "collections",
+          "obtention": "toutes",
+          "perks": [
+            "frénésie",
+            "main de maître"
+          ],
+          "perksColonnesDifferentes": true
+        },
+        "precision": "index des perks possibles de toutes les armes du catalogue"
+      },
+      "resultats": [
+        {
+          "id": 5104,
+          "nom": "Fusil à pompe exotique référence"
+        },
+        {
+          "id": 5101,
+          "nom": "Fusil à pompe solaire référence"
+        },
+        {
+          "id": 5106,
+          "nom": "Fusil de trials référence"
+        },
+        {
+          "id": 5102,
+          "nom": "Fusil jumeau de référence"
+        }
+      ],
+      "ecartes": 5
+    },
+    {
+      "id": "R8",
+      "ou": "Collection › Armes",
+      "entree": {
+        "filtres": {
+          "texte": "",
+          "type": "tous",
+          "slot": "tous",
+          "rarete": "toutes",
+          "element": "tous",
+          "armature": "toutes",
+          "source": "collections",
+          "obtention": "obtenues",
+          "perks": [],
+          "perksColonnesDifferentes": true
+        },
+        "precision": {
+          "obtenus": {
+            "9001": true,
+            "9002": false,
+            "9201": true,
+            "9202": true,
+            "9203": false,
+            "9204": false,
+            "9205": true
+          }
+        }
+      },
+      "resultats": [
+        {
+          "id": 5101,
+          "nom": "Fusil à pompe solaire référence"
+        },
+        {
+          "id": 5001,
+          "nom": "Fusil d'essai"
+        },
+        {
+          "id": 5106,
+          "nom": "Fusil de trials référence"
+        },
+        {
+          "id": 5102,
+          "nom": "Fusil jumeau de référence"
+        }
+      ],
+      "ecartes": 5
+    },
+    {
+      "id": "R9",
+      "ou": "Collection › Armes",
+      "entree": {
+        "filtres": {
+          "texte": "",
+          "type": "tous",
+          "slot": "tous",
+          "rarete": "toutes",
+          "element": "tous",
+          "armature": "Armature adaptative",
+          "source": "collections",
+          "obtention": "toutes",
+          "perks": [],
+          "perksColonnesDifferentes": true
+        },
+        "precision": "premier archétype de valeursDistinctes(armes, 'armature')"
+      },
+      "resultats": [
+        {
+          "id": 5104,
+          "nom": "Fusil à pompe exotique référence"
+        },
+        {
+          "id": 5101,
+          "nom": "Fusil à pompe solaire référence"
+        },
+        {
+          "id": 5001,
+          "nom": "Fusil d'essai"
+        },
+        {
+          "id": 5106,
+          "nom": "Fusil de trials référence"
+        },
+        {
+          "id": 5102,
+          "nom": "Fusil jumeau de référence"
+        },
+        {
+          "id": 5103,
+          "nom": "Fusil jumeau de référence"
+        }
+      ],
+      "ecartes": 3
+    },
+    {
+      "id": "R10",
+      "ou": "Collection › Armes",
+      "entree": {
+        "filtres": {
+          "texte": "",
+          "type": "tous",
+          "slot": "tous",
+          "rarete": "toutes",
+          "element": "tous",
+          "armature": "toutes",
+          "source": "hors",
+          "obtention": "toutes",
+          "perks": [],
+          "perksColonnesDifferentes": true
+        }
+      },
+      "resultats": [
+        {
+          "id": 5003,
+          "nom": "Arc d'essai"
+        },
+        {
+          "id": 5105,
+          "nom": "Arc hors collection référence"
+        }
+      ],
+      "ecartes": 7
+    },
+    {
+      "id": "R15",
+      "ou": "Collection › Armures",
+      "entree": {
+        "filtres": {
+          "texte": "ensemble de bastion",
+          "classe": "toutes",
+          "slot": "tous",
+          "rarete": "toutes",
+          "ensemble": "tous",
+          "source": "collections",
+          "obtention": "toutes"
+        }
+      },
+      "resultats": [
+        {
+          "id": 5301,
+          "nom": "Casque de bastion d'essai"
+        },
+        {
+          "id": 5311,
+          "nom": "Gants de bastion d'essai"
+        }
+      ],
+      "ecartes": 5
+    },
+    {
+      "id": "R17",
+      "ou": "Recherche dans le Manifest › Armes",
+      "entree": {
+        "motCle": "dévoration",
+        "mode": "plein_texte",
+        "categorie": "arme",
+        "avecMasques": true,
+        "baseAnglaise": null
+      },
+      "resultats": [
+        {
+          "id": 5101,
+          "nom": "Fusil à pompe solaire référence"
+        },
+        {
+          "id": 5102,
+          "nom": "Fusil jumeau de référence"
+        },
+        {
+          "id": 5104,
+          "nom": "Fusil à pompe exotique référence"
+        },
+        {
+          "id": 5105,
+          "nom": "Arc hors collection référence"
+        },
+        {
+          "id": 5106,
+          "nom": "Fusil de trials référence"
+        }
+      ],
+      "ecartes": 4
+    },
+    {
+      "id": "R18",
+      "ou": "Recherche dans le Manifest › Armes",
+      "entree": {
+        "motCle": "devour",
+        "mode": "plein_texte",
+        "categorie": "arme",
+        "avecMasques": true,
+        "baseAnglaise": "EN"
+      },
+      "resultats": [
+        {
+          "id": 5101,
+          "nom": "Fusil à pompe solaire référence"
+        },
+        {
+          "id": 5102,
+          "nom": "Fusil jumeau de référence"
+        },
+        {
+          "id": 5104,
+          "nom": "Fusil à pompe exotique référence"
+        },
+        {
+          "id": 5105,
+          "nom": "Arc hors collection référence"
+        },
+        {
+          "id": 5106,
+          "nom": "Fusil de trials référence"
+        }
+      ],
+      "ecartes": 4
+    },
+    {
+      "id": "R19",
+      "ou": "Recherche dans le Manifest › menu Source",
+      "entree": {
+        "motCle": "référence",
+        "mode": "plein_texte",
+        "categorie": "arme",
+        "avecMasques": true,
+        "filtreSource": "raid",
+        "application": "resultats.filter(r => matchesSourceFilter(jointureSource(dbFr, r.hash), filtreSource))"
+      },
+      "resultats": [
+        {
+          "id": 5101,
+          "nom": "Fusil à pompe solaire référence"
+        },
+        {
+          "id": 5102,
+          "nom": "Fusil jumeau de référence"
+        }
+      ],
+      "ecartes": 4
+    },
+    {
+      "id": "R20",
+      "ou": "Legendarium et Accomplissements",
+      "entree": {
+        "requete": "+\"mini-histoire titan\" -quatrième",
+        "respecterCasse": false
+      },
+      "resultats": [
+        {
+          "id": "lore:7110",
+          "nom": "Casque du Siège brisé",
+          "groupe": "legendarium"
+        },
+        {
+          "id": "lore:7111",
+          "nom": "Gants du Siège brisé",
+          "groupe": "legendarium"
+        },
+        {
+          "id": "lore:7112",
+          "nom": "Torse du Siège brisé",
+          "groupe": "legendarium"
+        },
+        {
+          "id": "lore:7114",
+          "nom": "Marque du Siège brisé",
+          "groupe": "legendarium"
+        },
+        {
+          "id": 6101,
+          "nom": "Première pièce",
+          "groupe": "accomplissements"
+        },
+        {
+          "id": 6102,
+          "nom": "Deuxième pièce",
+          "groupe": "accomplissements"
+        },
+        {
+          "id": 6103,
+          "nom": "Troisième pièce",
+          "groupe": "accomplissements"
+        }
+      ],
+      "ecartes": 9,
+      "ecartesParGroupe": {
+        "legendarium": 7,
+        "accomplissements": 2
+      }
+    }
+  ]
+}

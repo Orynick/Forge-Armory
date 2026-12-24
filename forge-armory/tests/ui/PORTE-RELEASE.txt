@@ -61,6 +61,8 @@ parcours-perks
 # ⚠️ AJOUT (15/12/2026, lot B, B3.5) : parcours inventaire partagé (une seule lecture, relecture après écriture réussie). / EN: shared-inventory parcours.
 parcours-inventaire
 rappel-appli-pc
+# FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-0) - instantanés des recherches d'interface R11 à R14 et R16. / EN: UI reference search snapshots R11 to R14 and R16.
+recherches-reference
 # ⚠️ AJOUT (16/12/2026, lot B, B9.5) : repli sous 1 100 px (scrollWidth <= innerWidth), marge droite de l'onglet du tiroir, fond assombri du tiroir ouvert. / EN: wrap below 1100px, drawer-tab right margin, dimmed backdrop of the open drawer.
 repli
 resumebuild

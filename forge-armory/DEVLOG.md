@@ -1,5 +1,70 @@
 # DEVLOG — Forge Armory
 
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-0 filet (instantanés de référence)
+
+**Filet pris sur `e4ad2b7`, sans modifier aucun fichier de `src/`** : 20 recherches (15 en suite logique, 5 en interface) et 12 optimisations. Chaque recherche rend au moins deux objets et en écarte au moins un. Les instantanés sont dans `tests/logique/instantanes/recherches-reference.json`, `recherches-reference-ui.json` et `optimisations-reference.json`.
+
+**Recherches — nombre de résultats / nombre d'écartés et trois premiers noms** :
+
+| Réf. | Résultats | Écartés | Trois premiers noms |
+|---|---:|---:|---|
+| R1 | 6 | 3 | Fusil à pompe exotique référence ; Fusil à pompe solaire référence ; Fusil d'essai |
+| R2 | 4 | 5 | Fusil à pompe exotique référence ; Fusil à pompe solaire référence ; Fusil jumeau de référence |
+| R3 | 2 | 7 | Fusil jumeau de référence ; Fusil jumeau de référence |
+| R4 | 3 | 6 | Fusil à pompe solaire référence ; Fusil d'essai ; Fusil de trials référence |
+| R5 | 3 | 6 | Fusil à pompe solaire référence ; Fusil jumeau de référence ; Fusil jumeau de référence |
+| R6 | 5 | 4 | Fusil à pompe exotique référence ; Fusil à pompe solaire référence ; Fusil de trials référence |
+| R7 | 4 | 5 | Fusil à pompe exotique référence ; Fusil à pompe solaire référence ; Fusil de trials référence |
+| R8 | 4 | 5 | Fusil à pompe solaire référence ; Fusil d'essai ; Fusil de trials référence |
+| R9 | 6 | 3 | Fusil à pompe exotique référence ; Fusil à pompe solaire référence ; Fusil d'essai |
+| R10 | 2 | 7 | Arc d'essai ; Arc hors collection référence |
+| R11 | 7 | 2 | Arme A ; Arme A ; Arme B |
+| R12 | 2 | 7 | Fusil solaire référence ; Fusil trials référence |
+| R13 | 2 | 7 | Arme façonnée du Coffre ; Arme façonnée du Titan |
+| R14 | 2 | 7 | Fusil solaire référence ; Fusil trials référence |
+| R15 | 2 | 5 | Casque de bastion d'essai ; Gants de bastion d'essai |
+| R16 | 3 | 1 | Casque C ; Casque piégé ; Casque référence |
+| R17 | 5 | 4 | Fusil à pompe solaire référence ; Fusil jumeau de référence ; Fusil à pompe exotique référence |
+| R18 | 5 | 4 | Fusil à pompe solaire référence ; Fusil jumeau de référence ; Fusil à pompe exotique référence |
+| R19 | 2 | 4 | Fusil à pompe solaire référence ; Fusil jumeau de référence |
+| R20 | 7 (4 pages + 3 triomphes) | 9 (7 pages + 2 triomphes) | Casque du Siège brisé ; Gants du Siège brisé ; Torse du Siège brisé |
+
+**Optimisations — nombre de solutions et identifiants du premier ensemble ou des premiers groupes** :
+
+| Réf. | Cas | Solutions | Premiers identifiants |
+|---|---|---:|---|
+| O1 | objectifs atteignables | 1 | o1-casque ; o1-gants |
+| O2 | objectifs inatteignables | 1 | o2-casque ; o2-gants |
+| O3 | exotique « choix » | 2 | o3-casque ; o3-exo-torse |
+| O4 | exotique « aucune » | 1 | o4-casque ; o4-torse |
+| O5 | pièce imposée par `verrous` | 1 | o5-casque-b ; o5-torse |
+| O6 | doctrine non prismatique | 1 | o6-casque ; o6-marque |
+| O7 | minimums atteignables | 1 | o7-fort-casque ; o7-fort-gants ; o7-fort-torse |
+| O8 | minimums inatteignables | 0 | — |
+| O9 | `modeExotique: "tous"` | 2 | o9-exo-casque ; o9-exo-gants |
+| O10 | `modeExotique: "aucun"` | 1 | o10-leg-casque ; o10-leg-gants ; o10-leg-torse |
+| O11 | `modeExotique: "fixe"` | 1 | o11-exo-fixe ; o11-leg-gants ; o11-leg-torse |
+| O12 | `masterwork: "legendaire"` | 1 | o12-exo-casque ; o12-leg-gants ; o12-leg-torse |
+
+**Compléments de données de test, uniquement par ajouts** :
+- `ajouterArmesReference` ajoute six armes (5101–5106), trois perks (6501–6503) et cinq collectibles (9201–9205), dont deux sources de raid pour R19. `manifestArmesReferenceAnglais` fournit la base anglaise à tables et hashs strictement identiques pour R18.
+- `COMPLEMENTS_REFERENCE_C20` ajoute quatre exemplaires UI (r12a, r12b, r16a, r16b). Aucun objet ni aucune fonction existante n'est modifié.
+- `entree-recherches-reference.tsx` est indispensable : `entree-forge.tsx` remplace `window.__piecesForge` par ses propres exemplaires, ce qui empêchait d'ajouter R12/R14 sans modifier cette page existante. La nouvelle entrée monte le même vrai `PageForge` et les mêmes modules factices.
+- O1 à O6 réutilisent de vrais exemplaires dérivés de `casqueChatoyant` sur deux emplacements : les options de mods et d'ajustements sont donc bien figées, avec `exact: true` et `delaiMs: 60000`. O7 à O12 utilisent des pièces JSON déterministes dans le test. Aucune `dureeMs` ni valeur mesurée n'est enregistrée.
+
+**Précisions de reproduction** : R19 suit le code actuel — recherche « référence » puis menu Source `raid` avec `jointureSource` et `matchesSourceFilter` — et non l'ancienne syntaxe textuelle `source:raid`, retirée de l'écran. R20 utilise `+"mini-histoire titan" -quatrième` sur les fixtures du Legendarium et des sceaux de test portant la même phrase. O4 reproduit le chemin actuel d'`OptimiseurArmures.tsx` : les identifiants exotiques sont passés dans `exclues`.
+
+**Vérifications locales chiffrées** :
+- Génération explicite unique avec `REGENERER_INSTANTANES=1`, puis trois exécutions sans régénérer pour chaque nouvelle suite : journaux identiques byte pour byte — recherches **48/48**, optimisations **38/38**, interface **17/17**. Les trois instantanés sont restés inchangés.
+- Retrait temporaire de chaque JSON : les trois suites échouent explicitement avec « Instantané absent » au lieu de le recréer ; fichiers restaurés à l'identique.
+- `npx tsc -b` : **0 erreur**. `npm run test:logique` : **93/93 suites, 1935/1935 contrôles**, dont `recherches-reference.test.ts` **48/48** et `optimisations-reference.test.ts` **38/38**.
+- `npm run build` : **OK**. `node tests/lancer-interface.mjs recherches-reference` : **17/17**. Cinq parcours : **5/5 séries, 43/43 contrôles**.
+- `git diff --check` : OK ; diff relu sans aucun fichier de `src/`, sans dépendance, sans changement de version ou de `netlify.toml`.
+
+**CI GitHub verte sur `242df44`** : [push `51539437881`](https://github.com/Orynick/Forge-Armory/actions/runs/51539437881) — typage et build OK, logique **93/93 suites, 1935/1935 contrôles** ; porte **53/53 séries, 1343/1343 contrôles**, dont `recherches-reference` **17/17** ; cinq parcours **5/5 séries, 43/43 contrôles**. Journaux lus dans `/tmp/c2-0-ci-push-logique.log` et `/tmp/c2-0-ci-push-interface.log`. **Relevé sur les vraies données** : assigné à Claude par la spec §2.10, non effectué par Vibe. **Captures** : aucune, ce sous-lot ne change aucun écran.
+
+---
+
 ## 24/12/2026 — CHANTIER : ergonomie lot C2 — spec validée, préparation (C2-0)
 
 **Décision d'Ory** (24/12/2026) : « Je valide la SPEC. On pousse :) » — spec détaillée [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](documentation/specs/SPEC-ERGONOMIE-LOT-C2-2026-12-24.md), rédigée par Claude d'après les maquettes du canevas (page « Lot C2 — maquettes ») et les décisions de la nuit du 23 au 24/12 :
