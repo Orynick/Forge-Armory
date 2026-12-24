@@ -78,7 +78,7 @@ with sync_playwright() as p:
     pg.get_by_role("tab", name="Armures").click(); pg.wait_for_timeout(200)
     ok("on revient aux armures SANS relire le Manifest et le FILTRE choisi est gardé (Titan → 2 armures)", carte(pg, 5301).is_visible() and nb(pg) == 2 and pg.get_by_label("Classe de l'armure du jeu").input_value() == "titan")
     pg.get_by_role("tab", name="Inventaire").click(); pg.wait_for_timeout(150)
-    ok("la vue INVENTAIRE n'est pas touchée : son propre choix Armes / Armures est intact (les DEUX boutons logo restent dans la barre, « Armures » non sélectionné tant qu'on n'a pas changé la vue Inventaire)", pg.locator('[data-objet-logo="armures"]').count() == 1 and pg.locator('[data-objet-logo="armes"]').get_attribute("aria-selected") == "true" and pg.locator('[data-objet-logo="armures"]').get_attribute("aria-selected") == "false")
+    ok("C2-3 : la vue INVENTAIRE conserve le Quoi COMMUN : après Collection › Armures, « Armures » reste sélectionné et les DEUX boutons logo restent dans la barre", pg.locator('[data-objet-logo="armures"]').count() == 1 and pg.get_by_role("tab", name="Inventaire", exact=True).get_attribute("aria-selected") == "true" and pg.locator('[data-objet-logo="armes"]').get_attribute("aria-selected") == "false" and pg.locator('[data-objet-logo="armures"]').get_attribute("aria-selected") == "true")
     pg.close()
     # ---------- 5. diagnostic (version développement) ----------
     pd = ouvrir("?armures=1", dev=True); vers_armures(pd)

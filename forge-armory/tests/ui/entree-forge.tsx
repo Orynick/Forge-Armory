@@ -103,6 +103,8 @@ type MemoireTest = { ou: "collection" | "inventaire" | "souhaits"; quoi: "armes"
 
 function Hote() {
   const inventaire = params.has("inventaire");
+  // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - la mémoire et le provider ne sont activés que par `?memoireForge`, pour ne pas changer les anciens scénarios `?inventaire`. / EN: ⚠️ CHANGED - memory and provider are enabled only by `?memoireForge`, leaving legacy `?inventaire` scenarios unchanged.
+  const memoireActive = params.has("memoireForge");
   const [ids, setIds] = useState<Set<string>>(new Set());
   const [cible, setCible] = useState<{ piece: never; origine: "analyseur"; demande: number } | null>(params.has("cible") ? { piece: (((window as unknown as { __piecesForge?: { itemInstanceId?: string }[] }).__piecesForge ?? []).find((x) => x.itemInstanceId === params.get("cible")) ?? w1) as never, origine: "analyseur", demande: 1 } : null);
   const [demande, setDemande] = useState(params.has("demandeOptimiseur"));
@@ -127,7 +129,7 @@ function Hote() {
         {inventaire && <button type="button" data-demander-simulations="" onClick={() => setDemandeSimulations({ objet: params.get("simulations") === "armures" ? "armures" : "armes", demande: Date.now() })}>Voir les simulations</button>}
       </div>
       {vue === "forge" && <PageForge db={params.has("sansManifest") ? null : db} membership={membership}
-        memoire={memoire} onMemoire={setMemoire}
+        memoire={memoireActive ? memoire : null} onMemoire={memoireActive ? setMemoire : undefined}
         onLireLore={params.has("lore") ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined}
         demandeVoirSimulations={demandeSimulations}
         {...(inventaire ? { cible, onRetour: () => { w.__retours++; setCible(null); }, onAjouterAuBuild: (p: { itemInstanceId?: string }) => { w.__ajoutsBuild.push(p.itemInstanceId ?? "?"); setIds((x) => new Set([...x, p.itemInstanceId ?? "?"])); }, idsDansBuild: ids, demandeOptimiseur: demande, onDemandeOptimiseurTraitee: () => { w.__demandeTraitee = (w.__demandeTraitee ?? 0) + 1; setDemande(false); } } : {})} />}
@@ -135,7 +137,7 @@ function Hote() {
       {inventaire && <Espion />}
     </div>
   );
-  return inventaire ? <InventairePartageContext.Provider value={partage}>{contenu}</InventairePartageContext.Provider> : contenu;
+  return inventaire && memoireActive ? <InventairePartageContext.Provider value={partage}>{contenu}</InventairePartageContext.Provider> : contenu;
 }
 createRoot(document.getElementById("racine")!).render(<><Hote /><InfobulleGlobale /></>);
 (window as unknown as { __pret: boolean }).__pret = true;
