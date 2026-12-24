@@ -61,7 +61,7 @@
 - `npm run build` : **OK**. `node tests/lancer-interface.mjs recherches-reference` : **17/17**. Cinq parcours : **5/5 séries, 43/43 contrôles**.
 - `git diff --check` : OK ; diff relu sans aucun fichier de `src/`, sans dépendance, sans changement de version ou de `netlify.toml`.
 
-**CI GitHub** : en attente au moment de la rédaction initiale de cette entrée ; résultat à consigner après le run. **Relevé sur les vraies données** : assigné à Claude par la spec §2.10, non effectué par Vibe. **Captures** : aucune, ce sous-lot ne change aucun écran.
+**CI GitHub verte sur `242df44`** : [push `51539437881`](https://github.com/Orynick/Forge-Armory/actions/runs/51539437881) — typage et build OK, logique **93/93 suites, 1935/1935 contrôles** ; porte **53/53 séries, 1343/1343 contrôles**, dont `recherches-reference` **17/17** ; cinq parcours **5/5 séries, 43/43 contrôles**. Journaux lus dans `/tmp/c2-0-ci-push-logique.log` et `/tmp/c2-0-ci-push-interface.log`. **Relevé sur les vraies données** : assigné à Claude par la spec §2.10, non effectué par Vibe. **Captures** : aucune, ce sous-lot ne change aucun écran.
 
 ---
 
