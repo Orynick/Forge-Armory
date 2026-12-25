@@ -353,5 +353,21 @@ with sync_playwright() as p:
     geo380 = pan380.evaluate("() => { const barre = document.querySelector('[data-barre-resultat]'); barre.scrollIntoView({ block: 'center' }); const p = document.querySelector('.fa-plus-de-filtres__panneau').getBoundingClientRect(); const b = barre.getBoundingClientRect(); const el = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { poussee: b.top >= p.bottom - 1, elementAuCentre: el ? (barre.contains(el) ? 'barre' : (el.className || el.tagName)) : null }; }")
     ok("10.12 …à 380 px, panneau ouvert : la barre de résultat est sous le panneau et reçoit le clic (elementFromPoint = la barre, pas une puce)", geo380["poussee"] and geo380["elementAuCentre"] == "barre", geo380)
     q380.close(); ctx380.close()
+
+    # ---------- 11. BUG-INDEX-PERKS-PARTAGE (25/12/2026, C2-4 bis) : le symptôme, sur une page neuve ----------
+    # ⚠️ ROUGE sans le correctif : l'Inventaire construit l'index en premier (armes possédées seules), la Collection hérite du cache incomplet.
+    px2 = ctx.new_page()
+    px2.goto(URL + "?inventaire=1&faconnees=1"); px2.wait_for_function("window.__pret===true"); px2.wait_for_timeout(300)
+    px2.get_by_role("tab", name="Inventaire").click(); px2.wait_for_selector("[data-arme-possedee]", timeout=8000); px2.wait_for_timeout(250)
+    panI = px2.get_by_role("tabpanel", name="Inventaire")
+    champI = panI.get_by_label("Rechercher une arme", exact=True)
+    champI.type('perk:canon x ', delay=40); px2.wait_for_timeout(600)   # ⚠️ saisie progressive : « ca » déclenche la construction de l'index côté Inventaire (armes possédées seules)
+    px2.get_by_role("tab", name="Collection").click(); px2.wait_for_selector("[data-arme]", timeout=8000); px2.wait_for_timeout(250)
+    col = px2.get_by_role("tabpanel", name="Collection")
+    col.get_by_label("Rechercher par perks", exact=True).type("trait 1a", delay=40); px2.wait_for_timeout(600)
+    sugg = col.locator('[data-suggestion-perk="trait 1a"]')
+    if sugg.count() > 0: sugg.first.click(); px2.wait_for_timeout(400)   # sans le correctif, la suggestion n'existe même pas (index incomplet)
+    ok("11.1 BUG-INDEX-PERKS-PARTAGE : après l'index de l'Inventaire, la Collection trouve « Fusil à traits améliorés » (5009, absente de l'inventaire) par sa perk « Trait 1a »", col.locator('[data-arme="5009"]').count() == 1, [e.get_attribute("data-arme") for e in col.locator("[data-arme]").all()])
+    px2.close()
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

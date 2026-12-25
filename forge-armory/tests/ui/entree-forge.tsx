@@ -9,12 +9,14 @@ import PageForge from "../../src/components/PageForge";
 import InfobulleGlobale from "../../src/components/InfobulleGlobale";
 import { InventairePartageContext, type InventairePartage } from "../../src/lib/inventairePartage";
 import type { GearPiece } from "../../src/types/build";
-import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeRevisionAPaliers, ajouterArmeFaconnee, ajouterCatalogueArmures, ajouterSaisons, T_OBJET, T_PLUGSET } from "../logique/fixtures/fauxManifest";
+import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeRevisionAPaliers, ajouterArmeAmelioree, ajouterArmeFaconnee, ajouterCatalogueArmures, ajouterSaisons, T_OBJET, T_PLUGSET } from "../logique/fixtures/fauxManifest";
 
 const params = new URLSearchParams(location.search);
 const defs = manifestArmesDeTest();
 if (params.has("pool")) ajouterArmeFaconnee(defs);   // ⚠️ v0.4.11 : arme façonnée d'essai à liste directe d'un perk ET pool derrière (comme la Mesure corrective)
 if (params.has("paliers") || params.has("inventaire")) ajouterArmeRevisionAPaliers(defs);
+// FR : ⚠️ AJOUT (25/12/2026, C2-4 bis, BUG-INDEX-PERKS-PARTAGE) - `?inventaire` ajoute l'arme 5009 « Fusil à traits améliorés » (collectible 9009, perk « Trait 1a » qu'AUCUNE arme possédée ne porte) : elle sert au test du symptôme (la Collection doit la trouver même si l'Inventaire a construit l'index en premier). Scoping à `?inventaire` : les autres pages et les instantanés ne changent pas. / EN: ⚠️ ADDED - `?inventaire` also adds weapon 5009 for the bug symptom test.
+if (params.has("inventaire")) ajouterArmeAmelioree(defs);
 (defs as Record<string, Record<number, unknown>>)[T_OBJET][7777] = { displayProperties: { name: "Arme façonnée" }, itemTypeDisplayName: "Intrinsèque" };   // ⚠️ v0.4.10 : perk « Arme façonnée » d'un AUTRE hash (repli par le nom)   // ⚠️ v0.4.6 : `?inventaire` a besoin de l'arme 5010 (ses armes possédées y renvoient)   // ⚠️ AJOUT (13/10/2026, v0.4.4) : arme à perks améliorés (structure réelle)
 if (params.has("modPrecoce")) ajouterArmeModPrecoce(defs);   // arme dont les mods sont AVANT des colonnes de perks
 if (params.has("beaucoup")) {
