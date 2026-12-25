@@ -28,45 +28,66 @@ export interface OptionsIndexPerks {
   pause?: () => Promise<void>;
 }
 
-const CACHE = new WeakMap<Database, Promise<IndexPerksArmes>>();
+// FR : ⚠️ CORRIGÉ (25/12/2026, BUG-INDEX-PERKS-PARTAGE, C2-4 bis) - le cache gardait UNE promesse par base : un second appel avec d'autres `hashes` rendait l'index du premier sans rien relire (l'Inventaire indexait ses armes possédées, puis la Collection cherchait dans cet index incomplet). Le cache garde maintenant, par base, la promesse de l'index en cours/valide ET l'ensemble des hashes DÉJÀ LUS : un appel dont tous les hashes sont lus rend le même objet sans relire ; un appel avec des hashes non lus enchaîne sur la promesse en cours, ne lit QUE les manquants, et rend un NOUVEL objet (armes + perks fusionnées, dédoublonnées par clé, triées) qui devient la valeur du cache. Un échec ne reste pas en cache : le cache revient à l'index valide d'avant. / EN: ⚠️ FIXED - the cache kept ONE promise per DB: a second call with other `hashes` returned the first index without re-reading. The cache now keeps, per DB, the current/valid index promise AND the set of ALREADY-READ hashes: a call whose hashes are all read returns the same object without re-reading; a call with unread hashes chains on the current promise, reads ONLY the missing ones, and returns a NEW object (merged, deduped, sorted) which becomes the cached value. A failure is not kept in cache: the cache falls back to the previous valid index.
+interface EntreeCacheIndex {
+  promesse: Promise<IndexPerksArmes>;
+  lus: Set<number>;
+}
+const CACHE = new WeakMap<Database, EntreeCacheIndex>();
+const INDEX_VIDE: IndexPerksArmes = { armes: {}, perks: [] };
 
 /**
- * FR : construit l'index des perks possibles (une seule fois par Manifest chargé), PAR MORCEAUX avec progression. `hashes` = les armes à indexer (le catalogue du jeu, ou les armes possédées). / EN: builds the possible-perks index once per loaded Manifest, in chunks with progress.
+ * FR : construit l'index des perks possibles, PAR MORCEAUX avec progression. `hashes` = les armes à indexer (le catalogue du jeu, ou les armes possédées) ; les hashes déjà lus pour ce Manifest ne sont pas relus, les nouveaux complètent l'index (nouvel objet). / EN: builds the possible-perks index in chunks with progress; already-read hashes for this Manifest are not re-read, new ones complete the index (new object).
  */
 export function construireIndexPerksArmes(db: Database, hashes: number[], options: OptionsIndexPerks = {}): Promise<IndexPerksArmes> {
-  const existant = CACHE.get(db);
-  if (existant) return existant;
+  let entree = CACHE.get(db);
+  if (!entree) { entree = { promesse: Promise.resolve(INDEX_VIDE), lus: new Set() }; CACHE.set(db, entree); }
+  const manquants = [...new Set(hashes)].filter((h) => !entree.lus.has(h));
+  if (manquants.length === 0) return entree.promesse;   // tout est déjà lu : même objet, aucune relecture
   const { onProgression, tailleLot = 100, pause = () => new Promise<void>((r) => setTimeout(r, 0)) } = options;
-  const promesse = (async () => {
-    const index: IndexPerksArmes = { armes: {}, perks: [] };
-    const perksVus = new Map<string, string>();   // clé normalisée → nom affiché (premier vu)
+  const precedent = entree.promesse;
+  const lusAvant = entree.lus;
+  const promesse = precedent.then(async (index) => {
+    // FR : ⚠️ CORRIGÉ (25/12/2026, BUG-INDEX-PERKS-PARTAGE) - les manquants sont recalculés À L'EXÉCUTION (après le précédent), pas au moment de l'appel : deux appels simultanés ne lisent aucune arme deux fois.
+    const manquants = [...new Set(hashes)].filter((h) => !entree!.lus.has(h));
+    if (manquants.length === 0) return index;   // tout a été lu entre-temps : même objet
+    const lusNouvelle = new Set(entree!.lus);
+    const armes: Record<number, EntreeIndexArme> = { ...index.armes };
+    const perksVus = new Map(index.perks.map((p) => [p.cle, p.nom]));
     let lues = 0;
-    for (const hash of hashes) {
+    for (const hash of manquants) {
+      lusNouvelle.add(hash);   // « lus », même si la lecture échoue ou ne donne aucune colonne : on ne les relit pas
       try {
         // FR : SANS `inclureMasquees` : les colonnes cosmétiques / ornements ne sont jamais renvoyées, donc jamais indexées.
         const colonnes = obtenirOptionsToutesColonnes(db, hash, [], {});
-        const entree: EntreeIndexArme = { colonnes: {} };
+        const entreeArme: EntreeIndexArme = { colonnes: {} };
         for (const col of colonnes) {
           if (col.masquee) continue;
           const cles = [...new Set(col.options.map((o) => normaliser(o.nom)).filter(Boolean))];
           if (cles.length === 0) continue;
-          entree.colonnes[col.socketIndex] = cles;
+          entreeArme.colonnes[col.socketIndex] = cles;
           for (const o of col.options) {
             const cle = normaliser(o.nom);
             // FR : une perk et sa version améliorée ont le MÊME nom → la même clé → une seule entrée de suggestion.
             if (cle && !perksVus.has(cle)) perksVus.set(cle, o.nom);
           }
         }
-        if (Object.keys(entree.colonnes).length > 0) index.armes[hash] = entree;
+        if (Object.keys(entreeArme.colonnes).length > 0) armes[hash] = entreeArme;
       } catch { /* arme illisible : simplement absente de l'index */ }
       if (++lues % tailleLot === 0) { onProgression?.(lues); await pause(); }
     }
     onProgression?.(lues);
-    index.perks = [...perksVus.entries()].map(([cle, nom]) => ({ cle, nom })).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
-    return index;
-  })();
-  CACHE.set(db, promesse);
-  promesse.catch(() => CACHE.delete(db));   // un échec n'est pas mis en cache : on pourra réessayer
+    const nouvel: IndexPerksArmes = { armes, perks: [...perksVus.entries()].map(([cle, nom]) => ({ cle, nom })).sort((a, b) => a.nom.localeCompare(b.nom, "fr")) };
+    entree!.lus = lusNouvelle;   // validation : les hashes lus sont commis
+    return nouvel;
+  });
+  entree.promesse = promesse;   // les appels simultanés s'enchaînent sur cette promesse
+  promesse.catch(() => {
+    if (CACHE.get(db) === entree && entree.promesse === promesse) {
+      // FR : un échec ne reste pas en cache : retour à l'index valide d'avant (ou cache supprimé s'il n'y en avait pas).
+      if (lusAvant.size === 0) CACHE.delete(db); else { entree.promesse = precedent; entree.lus = lusAvant; }
+    }
+  });
   return promesse;
 }
 
