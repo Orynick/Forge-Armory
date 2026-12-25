@@ -67,5 +67,30 @@ await construireIndexPerksArmes(dbD as never, [5009, 5010], { pause: sansPause }
 ok("BUG-INDEX-PERKS-PARTAGE concurrence : les deux promesses résolvent et la seconde contient 5010", !!r1.armes[5009] && !!r2.armes[5010], [Object.keys(r1.armes), Object.keys(r2.armes)]);
 ok("BUG-INDEX-PERKS-PARTAGE concurrence : aucune arme lue deux fois (nb de requêtes = une seule lecture de chaque arme)", reqC.length === reqD.length, [reqC.length, reqD.length]);
 
+// ---------- BUG-INDEX-PERKS-PARTAGE, relecture PR #149 : chemin d'échec (base neuve à chaque fois) ----------
+// 1. échec isolé d'un complément : le cache doit revenir au dernier index valide
+const defsE = manifestArmesDeTest();
+ajouterArmeRevisionAPaliers(defsE); ajouterArmeAmelioree(defsE);
+const { db: dbE } = creerFausseDb(defsE);
+const e1 = await construireIndexPerksArmes(dbE as never, [5009], { pause: sansPause });
+let eRejetee = false;
+await construireIndexPerksArmes(dbE as never, [5009, 5010], { tailleLot: 1, pause: async () => { throw new Error("boom"); } }).catch(() => { eRejetee = true; });
+const e3 = await construireIndexPerksArmes(dbE as never, [5009], { pause: sansPause });
+const e4 = await construireIndexPerksArmes(dbE as never, [5009, 5010], { pause: sansPause });
+ok("ÉCHEC ISOLÉ : le complément qui échoue est rejeté, puis [5009] rend l'index valide d'avant (même objet), puis [5009, 5010] avec pause normale se résout et contient 5010", eRejetee && e3 === e1 && !!e3.armes[5009] && !(5010 in e3.armes) && e4 !== e1 && !!e4.armes[5010], [eRejetee, e3 === e1, Object.keys(e3.armes), Object.keys(e4.armes)]);
+
+// 2. le cas du défaut : A échoue, B a été lancé juste après sans attendre A
+const defsF = manifestArmesDeTest();
+ajouterArmeRevisionAPaliers(defsF); ajouterArmeAmelioree(defsF);
+const { db: dbF } = creerFausseDb(defsF);
+await construireIndexPerksArmes(dbF as never, [5009], { pause: sansPause });
+let aRejetee = false;
+const pA = construireIndexPerksArmes(dbF as never, [5009, 5010], { tailleLot: 1, pause: async () => { throw new Error("boom A"); } }).catch(() => { aRejetee = true; });
+const pB = construireIndexPerksArmes(dbF as never, [5009, 5010, 5001], { pause: sansPause });   // lancé sans attendre A
+const rB = await pB;
+const f3 = await construireIndexPerksArmes(dbF as never, [5009], { pause: sansPause });
+await pA;
+ok("ÉCHEC SUIVI D'UN APPEL LANCÉ : A est rejeté, B (lancé sans attendre A) se résout et contient 5010 et 5001, puis [5009] se résout sur l'index valide", aRejetee && !!rB.armes[5010] && !!rB.armes[5001] && !!f3.armes[5009] && !(f3 instanceof Error), [aRejetee, Object.keys(rB.armes), Object.keys(f3.armes)]);
+
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
