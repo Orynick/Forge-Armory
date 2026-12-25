@@ -151,12 +151,18 @@ export default function CollectionArmes({ db, dbEn = null, membership, onLireLor
   useEffect(() => { if (texte.trim() !== "" && db && armes && !indexPerks && !indexEnCours) demarrerIndex(); }, [texte, db, armes, indexPerks, indexEnCours]);
   // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - étiquettes `perk:` du texte (clé + valeur tapée) : surlignées dans la fenêtre + ligne `data-perks-trouves` des cartes.
   const perksSurlignees = useMemo(() => analyserRequete(texte, CLES_ARMES).criteres.filter((c) => c.cle === "perk" && !c.exclu).map((c) => ({ cle: normaliser(c.valeur), valeur: c.valeur })), [texte]);
+  // FR : ⚠️ CORRIGÉ (25/12/2026, C2-4b, relecture PR #150) - tables par clé au lieu d'une recherche linéaire par carte (2 208 armes × perks). / EN: ⚠️ CORRECTED - keyed tables instead of a linear scan per card.
+  const explorableParHash = useMemo(() => new Map(armesExplorables.map((a) => [a.hash, a])), [armesExplorables]);
+  const nomPerkParCle = useMemo(() => {
+    if (perksSurlignees.length === 0 || !indexPerks) return new Map<string, string>();
+    return new Map(indexPerks.perks.map((p) => [p.cle, p.nom]));
+  }, [indexPerks, perksSurlignees.length]);
   const perksTrouvees = (a: ArmeExplorable): string[] => {
     if (perksSurlignees.length === 0) return [];
     const perks = contexte.perksDe(a);
     if (!perks) return [];
-    // FR : nom affiché pris dans l'index (`index.perks`), jamais la clé normalisée ; dernier recours : la valeur tapée. / EN: display name from the index, never the normalized key; last resort: the typed value.
-    return perksSurlignees.filter((c) => perks.has(c.cle)).map((c) => indexPerks?.perks.find((p) => p.cle === c.cle)?.nom ?? c.valeur);
+    // FR : nom affiché pris dans la table de l'index, jamais la clé normalisée ; dernier recours : la valeur tapée. / EN: display name from the index table, never the normalized key; last resort: the typed value.
+    return perksSurlignees.filter((c) => perks.has(c.cle)).map((c) => nomPerkParCle.get(c.cle) ?? c.valeur);
   };
   // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - total de la barre = armes du champ « Définitions » choisi. / EN: ⚠️ ADDED - bar total = weapons of the chosen "Definitions" field.
   const total = useMemo(() => {
@@ -164,12 +170,13 @@ export default function CollectionArmes({ db, dbEn = null, membership, onLireLor
     if (reglages.definitions === "toutes") return armes.length;
     return armes.filter((a) => (reglages.definitions === "collections" ? !!a.collectibleHash : !a.collectibleHash)).length;
   }, [armes, reglages.definitions]);
-  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - « Plus de filtres », Collection : exactement ces trois lignes (décision : pas de « Façonnée »). / EN: ⚠️ ADDED - "More filters", Collection: exactly these three rows.
-  const lignesPlusDeFiltres: LigneFiltre[] = [
+  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - « Plus de filtres », Collection : ces lignes (décision : pas de « Façonnée »). ⚠️ CORRIGÉ (25/12/2026, C2-4b, relecture PR #150) : « Obtenue ou non » n'est proposée que quand les collections du compte sont lues (`obtenus` non null) — sinon toutes les armes sont « inconnues » et le filtre n'a pas de sens ; si `obtenus` repasse à null (déconnexion), le réglage revient à « toutes ». / EN: ⚠️ CORRECTED - "Obtained or not" is only offered when account collections are read; on logout the setting resets to "all".
+  useEffect(() => { if (!obtenus && reglages.obtention !== "toutes") appliqueReglage({ ...reglages, obtention: "toutes" }); }, [obtenus, reglages]);
+  const lignesPlusDeFiltres: LigneFiltre[] = useMemo(() => [
     { id: "colonnes", libelle: "Perks dans des colonnes différentes", valeurNeutre: "oui", valeur: reglages.colonnesDifferentes ? "oui" : "non", onChanger: (v) => appliqueReglage({ ...reglages, colonnesDifferentes: v === "oui" }), options: [{ valeur: "oui", libelle: "Oui" }, { valeur: "non", libelle: "Non" }] },
-    { id: "obtention", libelle: "Obtenue ou non", valeurNeutre: "toutes", valeur: reglages.obtention, onChanger: (v) => appliqueReglage({ ...reglages, obtention: v as ReglagesArmes["obtention"] }), options: [{ valeur: "toutes", libelle: "Toutes" }, { valeur: "obtenues", libelle: "Obtenues" }, { valeur: "jamais", libelle: "Jamais obtenues" }] },
+    ...(obtenus ? [{ id: "obtention", libelle: "Obtenue ou non", valeurNeutre: "toutes", valeur: reglages.obtention, onChanger: (v: string) => appliqueReglage({ ...reglages, obtention: v as ReglagesArmes["obtention"] }), options: [{ valeur: "toutes", libelle: "Toutes" }, { valeur: "obtenues", libelle: "Obtenues" }, { valeur: "jamais", libelle: "Jamais obtenues" }] }] : []),
     { id: "definitions", libelle: "Définitions", valeurNeutre: "collections", valeur: reglages.definitions, onChanger: (v) => appliqueReglage({ ...reglages, definitions: v as ReglagesArmes["definitions"] }), options: [{ valeur: "collections", libelle: "Collections du jeu" }, { valeur: "hors", libelle: "Hors Collections" }, { valeur: "toutes", libelle: "Toutes" }] },
-  ];
+  ], [reglages, obtenus]);
   const colonnes = useMemo(() => (db && ouverte ? ordonnerColonnesPourAffichage(obtenirOptionsToutesColonnes(db, ouverte.hash, [], { inclureMasquees: voirInutiles })) : []), [db, ouverte, voirInutiles]);
   // FR : ⚠️ AJOUT (13/10/2026, v0.4.4) - chaque perk avec sa VERSION AMÉLIORÉE incluse (spécification du 12/10/2026 : « les perks possibles s'affichent avec leur version améliorée incluse »). Appariement fait par `lib/manifest/perksAmeliores.ts` d'après les diagnostics de l'utilisateur ; les colonnes masquées (cosmétiques, ornements) ne sont jamais appariées. / EN: ⚠️ ADDED - each perk with its enhanced twin.
   const colonnesAffichees = useMemo(() => colonnes.map((col) => ({ col, items: (!db || col.masquee ? col.options.map((option): OptionJumelee<typeof option> => ({ option })) : apparierPerksAmeliores(col.options, (o) => typeEstAmeliore(db, o.hash))) })), [colonnes, db]);
@@ -236,7 +243,7 @@ export default function CollectionArmes({ db, dbEn = null, membership, onLireLor
                   <IconesArme db={db} itemHash={a.hash} type={a.type} slot={a.slot} texteAccessible={[a.type, LIBELLES_SLOT[a.slot], libelleElement(a.element)].filter(Boolean).join(", ")} />
                   {a.armature && <span data-armature="" style={{ display: "block", fontSize: "0.75rem", color: "#9a968a" }}>{a.armature}</span>}
                   {/* FR : ⚠️ AJOUT (25/12/2026, C2-4b) - étiquette `perk:` posée : la carte liste sous l'archétype les perks trouvées, en cyan (noms de l'index). / EN: ⚠️ ADDED - a `perk:` tag is set: the card lists the matching perks under the archetype, in cyan (index names). */}
-                  {perksSurlignees.length > 0 && <span data-perks-trouves="" style={{ display: "block", fontSize: "0.75rem", color: "#52e7ff" }}>{perksTrouvees(armesExplorables.find((x) => x.hash === a.hash) ?? { cle: String(a.hash), hash: a.hash, nom: a.nom, slot: a.slot, element: a.element }).join(" · ")}</span>}
+                  {perksSurlignees.length > 0 && <span data-perks-trouves="" style={{ display: "block", fontSize: "0.75rem", color: "#52e7ff" }}>{perksTrouvees(explorableParHash.get(a.hash) ?? { cle: String(a.hash), hash: a.hash, nom: a.nom, slot: a.slot, element: a.element }).join(" · ")}</span>}
                   {!a.collectibleHash && <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Hors Collections du jeu</span>}
                 </span>
               </button>

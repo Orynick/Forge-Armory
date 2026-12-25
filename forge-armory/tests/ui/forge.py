@@ -177,14 +177,16 @@ with sync_playwright() as p:
     pg = ouvrir("?collections=erreur")
     col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
     etats = pg.evaluate("[...document.querySelectorAll('[data-arme]')].map(e => e.dataset.obtention)")
-    # FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - plus de <select> désactivé : la garantie conservée est qu'AUCUNE arme n'est grisée (état « inconnu »), y compris avec « Jamais obtenues ».
-    ok("collections REFUSÉES par Bungie : le bandeau le dit avec la raison, AUCUNE arme n'est grisée (pas de faux « jamais obtenue »)", pg.locator("[data-collections]").get_attribute("data-collections") == "non-lues" and "SystemDisabled" in pg.locator("[data-collections]").inner_text() and set(etats) == {"inconnu"}, [etats, pg.locator("[data-collections]").inner_text()])
-    ouvrir_plus_col(); col.locator('[data-ligne-filtre="obtention"] [data-option="jamais"]').click(); pg.wait_for_timeout(150)
-    ok("…même avec « Jamais obtenues », aucune carte n'est grisée (états inconnus)", set(pg.evaluate("[...document.querySelectorAll('[data-arme]')].map(e => e.dataset.obtention)")) <= {"inconnu"}, None)
+    # FR : ⚠️ CORRIGÉ (25/12/2026, C2-4b, relecture PR #150) - garantie d'origine rétablie, à la forme près : quand les collections ne sont pas lues, « Obtenue ou non » N'EST PAS proposée (panneau = [colonnes, definitions]), la liste garde TOUTES ses armes, AUCUNE n'est grisée.
+    ouvrir_plus_col()
+    lignes_col = pg.evaluate("[...document.querySelectorAll('[role=tabpanel][aria-label=\"Collection\"] .fa-plus-de-filtres__ligne')].map(l => l.dataset.ligneFiltre)")
+    ok("collections REFUSÉES par Bungie : bandeau avec la raison, « Plus de filtres » = exactement [colonnes, definitions] (pas « Obtenue ou non »), liste intacte (2 armes), AUCUNE grisée (états « inconnu »)", pg.locator("[data-collections]").get_attribute("data-collections") == "non-lues" and "SystemDisabled" in pg.locator("[data-collections]").inner_text() and lignes_col == ["colonnes", "definitions"] and noms(pg) == ["Fusil d'essai", "Lance-roquettes d'essai"] and set(etats) == {"inconnu"}, [lignes_col, noms(pg), etats, pg.locator("[data-collections]").inner_text()])
     pg.close()
     pg = ouvrir("?sansCompte")
     col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
-    ok("non connecté à Bungie : la liste s'affiche quand même, sans grisé, avec l'explication", pg.locator("[data-arme]").count() == 2 and "pas connecté" in pg.locator("[data-collections]").inner_text() and set(pg.evaluate("[...document.querySelectorAll('[data-arme]')].map(e => e.dataset.obtention)")) == {"inconnu"}, pg.locator("[data-collections]").inner_text())   # ⚠️ CHANGÉ (25/12/2026, C2-4b) : plus de select désactivé ; garantie : états « inconnu », rien de grisé
+    ouvrir_plus_col()
+    lignes_col = pg.evaluate("[...document.querySelectorAll('[role=tabpanel][aria-label=\"Collection\"] .fa-plus-de-filtres__ligne')].map(l => l.dataset.ligneFiltre)")
+    ok("non connecté à Bungie : la liste s'affiche quand même (2 armes), sans grisé, avec l'explication, et « Plus de filtres » = [colonnes, definitions] (pas « Obtenue ou non »)", pg.locator("[data-arme]").count() == 2 and "pas connecté" in pg.locator("[data-collections]").inner_text() and set(pg.evaluate("[...document.querySelectorAll('[data-arme]')].map(e => e.dataset.obtention)")) == {"inconnu"} and lignes_col == ["colonnes", "definitions"], [lignes_col, pg.locator("[data-collections]").inner_text()])   # ⚠️ CORRIGÉ (25/12/2026, C2-4b, relecture PR #150)
     pg.close()
     pg = ouvrir("?sansManifest")
     col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
