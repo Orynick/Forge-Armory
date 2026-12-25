@@ -2,6 +2,7 @@
 import { analyserRequete, correspondTexte, type CleCritere } from "../recherche/requete";
 import { normaliser } from "../manifest/search";
 import type { ElementFiltre } from "../manifest/doctrine";
+import type { EtatObtention } from "../manifest/catalogueArmes";   // ⚠️ AJOUT (25/12/2026, C2-4b) : type seul, pour le champ `obtention` de la Collection
 import { LIBELLES_ELEMENT_FR } from "../../data/libellesElements";
 import { SOURCE_FILTER_SUGGESTIONS } from "../../data/sourceFilter";
 
@@ -21,6 +22,10 @@ export interface ArmeExplorable {
   lieu?: string;               // Inventaire : p.origine
   faconnee?: boolean;          // Inventaire
   simulee?: boolean;           // Inventaire
+  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - Collection seulement (absents en Inventaire : jamais écartés par ces réglages). / EN: ⚠️ ADDED - Collection only (absent in Inventory: never filtered out by these settings).
+  nomAnglais?: string;          // nom anglais (base EN chargée) : cherché par les mots libres (différence (c))
+  obtention?: EtatObtention;   // classerObtention(collectibleHash, obtenus)
+  dansCollections?: boolean;  // vrai si l'arme a un collectibleHash (« Définitions »)
 }
 
 export interface ReglagesArmes {
@@ -34,6 +39,9 @@ export interface ReglagesArmes {
   lieu: string;                // "tous" ou une clé de LIEUX
   perks: "tirees" | "possibles";
   colonnesDifferentes: boolean;
+  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - Collection : « Obtenue ou non » et « Définitions ». / EN: ⚠️ ADDED - Collection: "Obtained or not" and "Definitions".
+  obtention: "toutes" | "obtenues" | "jamais";
+  definitions: "collections" | "hors" | "toutes";
 }
 
 /** FR : réglages neutres : tout passe ; perks « tirées », colonnes différentes. / EN: neutral settings: everything passes; perks "tirées", distinct columns. */
@@ -48,6 +56,8 @@ export const REGLAGES_ARMES_PAR_DEFAUT: ReglagesArmes = {
   lieu: "tous",
   perks: "tirees",
   colonnesDifferentes: true,
+  obtention: "toutes",
+  definitions: "collections",
 };
 
 /** FR : ce que le module ne sait pas calculer seul (base du jeu, index des perks) : fourni par l'écran. / EN: what the module cannot compute alone (game DB, perk index): provided by the screen. */
@@ -111,7 +121,8 @@ export function filtrerArmesExplorateur(armes: readonly ArmeExplorable[], texte:
     .filter((a) => {
       // FR : mots libres (règle « tous »), +, -, "phrase" : cherchés dans nom, type, archétype et noms des perks ; perks inconnues (null) → nom/type/archétype seulement. / EN: free words ("all" rule), +, -, "phrase": searched in name, type, archetype and perk names; unknown perks (null) → name/type/archetype only.
       const perks = ctx.perksDe(a);
-      const haystack = [a.nom, a.type ?? "", a.archetype ?? "", ...(perks ? [...perks] : [])].join(" ");
+      // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - le nom anglais participe aux mots libres quand la base EN est chargée (différence (c) de la spec §2.4). / EN: ⚠️ ADDED - the English name joins the free words when the EN base is loaded (accepted difference (c)).
+      const haystack = [a.nom, a.nomAnglais ?? "", a.type ?? "", a.archetype ?? "", ...(perks ? [...perks] : [])].join(" ");
       if (!correspondTexte(haystack, requete, false, "tous")) return false;
       // FR : perk: toutes les perks exigées ; index pas prêt (null) → l'arme ne passe pas. / EN: perk: all required perks; index not ready (null) → the weapon fails.
       if (perksRequises.length > 0 && ctx.correspondPerks(a, perksRequises, reglages.colonnesDifferentes) !== true) return false;
@@ -144,6 +155,11 @@ export function filtrerArmesExplorateur(armes: readonly ArmeExplorable[], texte:
       if (reglages.faconnee === "non-faconnees" && a.faconnee) return false;
       if (reglages.simulation === "simulees" && !a.simulee) return false;
       if (reglages.doublons === "doublons" && (compteParHash.get(a.hash) ?? 0) < 2) return false;
+      // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - « Définitions » : une arme SANS le champ (Inventaire) n'est jamais écartée ; « Obtainue ou non » : une arme sans état n'est écartée que si le réglage n'est pas « toutes » (comme `filtrerArmes`). / EN: ⚠️ ADDED - "Definitions": a weapon WITHOUT the field (Inventory) is never filtered out; "Obtained": a weapon without state is filtered out unless the setting is "toutes" (like `filtrerArmes`).
+      if (reglages.definitions === "collections" && a.dansCollections === false) return false;
+      if (reglages.definitions === "hors" && a.dansCollections === true) return false;
+      if (reglages.obtention === "obtenues" && a.obtention !== "obtenu") return false;
+      if (reglages.obtention === "jamais" && a.obtention !== "jamais") return false;
       return true;
     })
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
