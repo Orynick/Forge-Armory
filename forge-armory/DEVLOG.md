@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 25/12/2026 — CHANTIER : ergonomie lot C2 — C2-4b explorateur des armes (Collection)
+
+**Contenu** : Forge › Collection › Armes passe sur l'explorateur commun `ExplorateurForge` (C2-4a) — un seul champ à étiquettes, menus, « Plus de filtres » à trois lignes (colonnes différentes / obtention / définitions), « ✕ Tout effacer », barre « N armes sur T dans le jeu » ; les anciens champs, 7 `<select>`, case et compteur disparaissent (`filtrerArmes`/`FiltresArmes` restent pour l'instantané). Module pur `explorateurArmes.ts` étendu (`nomAnglais`, `obtention`, `definitions`) ; `indexPerksArmes.ts` gagne `descriptions` + `effetsArme()` pour `effet:` ; ligne cyan `data-perks-trouvees` sur les cartes de la Collection ; anglais (nom d'arme, Collection + Inventaire) quand la base EN est chargée. Branche `draft-ergo-c2-4b-collection-armes`, PR #150 (brouillon) vers `draft-ergonomie`.
+
+**Justification des trois fichiers hors §3.1 (décision 4)** : amener la base anglaise jusqu'à la Forge demande `onBaseAnglaisChargee?` dans `RechercheManifest.tsx`, `dbEn` dans l'état de `DashboardPage.tsx`, et le passage de `dbEn` à `CollectionArmes`/`InventaireArmes` dans `PageForge.tsx` — aucune autre ligne de ces fichiers ne change.
+
+**Rouge puis vert** : `74e72e9` (module pur rouge, 35/39) → `ae76f0a` (39/39, 95/95 — 2170/2170) ; `00da589` (descriptions/`effetsArme` rouges) → `f38f725` (index-perks-armes 25/25, 95/95 — 2173/2173) ; écran `0465f5f`, filet `52e7589`, tests UI `7276da5`. Final : `npx tsc -b` 0 erreur ; `npm run test:logique` **95/95 suites, 2183/2183 contrôles** ; `npm run build` OK ; UI `forge` 99/99, `forge-inventaire` 96/96, `recherches-reference` 17/17, `parcours-perks` 7/7, `faconnee-listes` 19/19, `menu-choix` 71/71, `saisons` 23/23.
+
+**Filet R1 à R10** (seconde passe `filtrerArmesExplorateur`, contexte Collection identique à l'écran) : 10/10 identiques à l'instantané — aucune différence (b) ni (c) sur la fixture. R11 à R14 identiques (17/17). **Instantanés inchangés, `REGENERER_INSTANTANES` non utilisé.** Captures avant/après : branche `captures`, `pr-150/`.
+
+---
+
 ## 25/12/2026 — Décision : sous-lot C2-4 bis ajouté à la spec C2, et relevé réel R1 à R20
 
 **Décision d'Ory (25/12/2026, « 1 »)** : le bug BUG-INDEX-PERKS-PARTAGE, trouvé par Claude en préparant C2-4b, est traité à part, en méthode Bug fix, **avant** C2-4b : sous-lot **C2-4 bis** (PR #149, fusionnée), ajouté au tableau §3.0 de la spec C2 dans ce commit.
