@@ -8,6 +8,7 @@ Méthode : bug fix (README §6). Fiche : [`../bugs/BUG-INDEX-PERKS-PARTAGE-2026-
 | 2 | Test UI rouge du symptôme : Inventaire construit l'index d'abord, Collection cherche « Trait 1a » → 5009 doit sortir ; fixture arme 5009 sous `?inventaire` (instantanés inchangés) | `tests/ui/forge-inventaire.py`, `tests/ui/entree-forge.tsx` | 1 | fiche §1.2 | [x] `0ce2f7b` — forge-inventaire 95/96, 11.1 rouge |
 | 3 | Correctif limité à la cause : cache = promesse + hashes lus par base ; complément à la demande (nouvel objet, perks fusionnées/dédoublonnées/triées) ; chaînage des appels simultanés ; échec non mis en cache | `src/lib/manifest/indexPerksArmes.ts` seul dans `src/` | 1, 2 | fiche §1.4 | [x] `4b840e6` — logique 95/95 (2163/2163), forge-inventaire 96/96, instantanés inchangés |
 | 4 | Fiche (statut corrigé, recette non cochée), `bugs/INDEX.md`, DEVLOG, cette page ; PR brouillon | `documentation/bugs/`, `DEVLOG.md` | 3 | README §6 | [x] |
+| Correction de relecture (Claude) | Chemin d'échec : dernier index valide (`dernierValide`) gardé dans le cache, compléments sur `precedent.catch(dernierValide)`, échec remis sur le valide | `src/lib/manifest/indexPerksArmes.ts`, `tests/logique/index-perks-armes.test.ts` | 3 | fiche §2 | [x] `f7638e4` rouge / `9c4b2ba` vert — 95/95, 2165/2165 |
 
 ## Vérifications
 
