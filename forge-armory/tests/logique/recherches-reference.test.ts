@@ -2,9 +2,14 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { construireCatalogueArmes, filtrerArmes, valeursDistinctes, FILTRES_ARMES_PAR_DEFAUT, type ArmeCatalogue, type FiltresArmes } from "../../src/lib/manifest/catalogueArmes";
 import { construireCatalogueArmures, filtrerArmures, FILTRES_ARMURES_PAR_DEFAUT, type ArmureCatalogue } from "../../src/lib/manifest/catalogueArmures";
-import { construireIndexPerksArmes, type IndexPerksArmes } from "../../src/lib/manifest/indexPerksArmes";
+import { construireIndexPerksArmes, correspondPerks, effetsArme, type IndexPerksArmes } from "../../src/lib/manifest/indexPerksArmes";
+import { filtrerArmesExplorateur, REGLAGES_ARMES_PAR_DEFAUT, type ArmeExplorable, type ContexteArmes, type ReglagesArmes } from "../../src/lib/forge/explorateurArmes";
+import { obtenirAntiChampion } from "../../src/lib/manifest/doctrine";
+import { obtenirDefinition } from "../../src/lib/manifest/download";
+import type { DestinyItemDefinition } from "../../src/types/manifest";
 import { rechercherBilingue } from "../../src/lib/manifest/search";
 import { classerObtention } from "../../src/lib/bungie/collections";
+import { normaliser } from "../../src/lib/manifest/search";
 import { jointureSource } from "../../src/data/sourceObjet";
 import { matchesSourceFilter } from "../../src/data/sourceFilter";
 import { livresDeSection, rechercherPages } from "../../src/lib/legendarium/modele";
@@ -122,6 +127,55 @@ for (const reference of references) {
 ok("R20 : chaque canal rend au moins deux résultats et en écarte au moins un", resultatsPagesR20.length >= 2 && ecartesPagesR20 >= 1 && resultatsTriomphesR20.length >= 2 && ecartesTriomphesR20 >= 1, { pages: resultatsPagesR20.length, ecartesPagesR20, triomphes: resultatsTriomphesR20.length, ecartesTriomphesR20 });
 const memesHashes = (a: Record<string, Record<number, unknown>>, b: Record<string, Record<number, unknown>>) => JSON.stringify(Object.keys(a).sort()) === JSON.stringify(Object.keys(b).sort()) && Object.keys(a).every((table) => JSON.stringify(Object.keys(a[table]).sort()) === JSON.stringify(Object.keys(b[table] ?? {}).sort()));
 ok("R18 : les bases FR et EN ont exactement les mêmes tables et les mêmes hashs", memesHashes(defsFr, manifestArmesReferenceAnglais()));
+
+// ---------- C2-4b : seconde passe R1 à R10 avec le NOUVEAU moteur (filtrerArmesExplorateur), contexte Collection identique à l'écran ----------
+// FR : ⚠️ AJOUT (25/12/2026, C2-4b) - rejoue R1–R10 avec `filtrerArmesExplorateur` ; ids, ordre et nombre d'écartés doivent être ceux de l'instantané (via `references`, déjà vérifié contre l'instantané ci-dessus). Différences acceptées : (b) un mot trouve une arme par le nom d'une perk, (c) nom anglais. / EN: ⚠️ ADDED - replays R1–R10 with the new engine; ids, order and count must match the snapshot; accepted differences: (b) perk name, (c) English name.
+const nomsEnParHash = new Map<number, string>();
+for (const a of armes) {
+  const nomEn = obtenirDefinition<DestinyItemDefinition>(dbEn, "DestinyInventoryItemDefinition", a.hash)?.displayProperties?.name;
+  if (nomEn) nomsEnParHash.set(a.hash, nomEn);
+}
+const armesExplorablesRef: ArmeExplorable[] = armes.map((a) => ({
+  cle: String(a.hash), hash: a.hash, nom: a.nom, nomAnglais: nomsEnParHash.get(a.hash), type: a.type, slot: a.slot,
+  rarete: a.rarete, element: a.element, archetype: a.armature, obtention: etatArme(a), dansCollections: !!a.collectibleHash,
+}));
+const contexteRef: ContexteArmes = {
+  perksDe: (a) => { const e = indexPerks.armes[a.hash]; return e ? new Set(Object.values(e.colonnes).flat()) : new Set<string>(); },
+  correspondPerks: (a, cles, cd) => correspondPerks(indexPerks, a.hash, [...cles], cd),
+  effetsDe: (a) => effetsArme(indexPerks, a.hash),
+  sourceCorrespond: (a, v) => matchesSourceFilter(jointureSource(dbFr, a.hash), v),
+  antiChampionDe: (a) => obtenirAntiChampion(dbFr, a.hash),
+};
+const R = (p: Partial<ReglagesArmes>): ReglagesArmes => ({ ...REGLAGES_ARMES_PAR_DEFAUT, ...p });
+const secondesPasse: Array<[string, string, ReglagesArmes]> = [
+  ["R1", "fusil", R({})],
+  ["R2", "fusil pompe", R({})],
+  ["R3", "Fusil jumeau de référence", R({})],
+  ["R4", "élément:Solaire", R({})],
+  ["R5", 'type:"Fusil à pompe"', R({ rarete: "Légendaire" })],
+  ["R6", "perk:frénésie", R({})],
+  ["R7", 'perk:frénésie perk:"main de maître"', R({ colonnesDifferentes: true })],
+  ["R8", "", R({ obtention: "obtenues" })],
+  ["R9", "", R({ archetype: premierArchétype })],
+  ["R10", "", R({ definitions: "hors" })],
+];
+for (const [id, texte, reg] of secondesPasse) {
+  const ancien = references.find((r) => r.id === id)!;
+  const nouveau = filtrerArmesExplorateur(armesExplorablesRef, texte, reg, contexteRef);
+  const idsNouveau = nouveau.map((a) => a.hash);
+  const idsAncien = ancien.resultats.map((r) => Number(r.id));
+  const ajoutes = idsNouveau.filter((h) => !idsAncien.includes(h));
+  const retires = idsAncien.filter((h) => !idsNouveau.includes(h));
+  const memeOrdre = JSON.stringify(idsNouveau) === JSON.stringify(idsAncien);
+  // justification des ajouts : (b) un mot du texte est dans un nom de perk de l'arme, ou (c) dans son nom anglais
+  const mots = normaliser(texte).split(/\s+/).filter(Boolean).map((m) => m.replace(/^(perk|element|type|source|effet):/, "")).filter(Boolean);
+  const justifie = ajoutes.every((h) => {
+    const a = armesExplorablesRef.find((x) => x.hash === h)!;
+    const perks = contexteRef.perksDe(a) ?? new Set<string>();
+    return mots.some((m) => [...perks].some((p) => p.includes(m))) || (a.nomAnglais ? mots.some((m) => normaliser(a.nomAnglais).includes(m)) : false);
+  });
+  ok(`${id} seconde passe (nouveau moteur) : mêmes ids et ordre que l'instantané, mêmes écartés${ajoutes.length || retires.length ? ` (ajouts: ${ajoutes}, retirés: ${retires})` : ""}`, memeOrdre && armes.length - idsNouveau.length === ancien.ecartes && justifie, { idsNouveau, idsAncien, ajoutes, retires, ecartesNouveau: armes.length - idsNouveau.length, ecartesAncien: ancien.ecartes });
+}
 
 if (REGENERER) {
   const structureValide = references.every((r) => r.resultats.length >= 2 && r.ecartes >= 1) && resultatsPagesR20.length >= 2 && ecartesPagesR20 >= 1 && resultatsTriomphesR20.length >= 2 && ecartesTriomphesR20 >= 1;
