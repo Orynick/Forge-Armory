@@ -24,6 +24,8 @@ const LIBELLES_ORIGINE: Record<CibleForge["origine"], string> = { analyseur: "Bu
 
 interface Props {
   db: Database | null;
+  /** FR : ⚠️ AJOUT (25/12/2026, C2-4b, décision actée) - base anglaise du Manifest, transmise à CollectionArmes et InventaireArmes (noms anglais). / EN: ⚠️ ADDED - EN Manifest base, passed to CollectionArmes and InventaireArmes (English names). */
+  dbEn?: Database | null;
   membership?: DestinyMembership | null;
   /** FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - arme envoyée par un bouton « Forge » (fenêtres Détails) : la page passe sur « Inventaire » et l'ouvre. / EN: a weapon sent by a "Forge" button: the page switches to Inventory and opens it. */
   cible?: CibleForge | null;
@@ -49,7 +51,7 @@ interface Props {
 /** FR : ⚠️ AJOUT (30/10/2026, retour de l'utilisateur : barre « pas cohérente ») - hauteur COMMUNE des CINQ boutons stylisés de la barre (Collection, Inventaire, Armes, Armures, Optimisation) : 2,5 rem = 40 px, le minimum de la charte ; à 2,75 rem (44 px) les cinq boutons (185 px de large chacun) ne tenaient pas sur une ligne dans le cadre de la page et « Optimisation » passait à la ligne. / EN: ⚠️ ADDED - common height of the five stylised buttons of the bar: 2.5rem = 40px (charter minimum), so they fit on one row. */
 const HAUTEUR_BOUTONS_BARRE = "clamp(2rem, calc((min(1032px, 100vw - 1.1rem) - 3rem - 5rem) / 6 * 1024 / 4316), 2.05rem)";   // FR : ⚠️f CHANGÉ (02/12/2026, retour d'aperçu : « le bouton Souhaits apparaît sur 2 lignes ») - SIX boutons de ratio uniforme 4316/1024 sur UNE ligne : la hauteur commune est calculée pour que 6 × (hauteur × 4316/1024) + espacements + séparateurs tiennent dans le cadre (formule calquée sur --hauteur-logo-titre, qui fait la même chose pour les QUATRE boutons du sélecteur principal). Plafond 2,05rem depuis C2-3 pour loger les libellés « Où » et « Quoi » à 1 150 px ; au-delà, la rangée enveloppe comme avant (repli naturel sur écran étroit). Règle TAILLE-DES-BOUTONS.md respectée : ON FIXE LA HAUTEUR SEULE. / EN: one row for the SIX ratio-uniform buttons; height-only, charter rule.
 
-export default function PageForge({ db, membership = null, cible = null, onRetour, onAjouterAuBuild, idsDansBuild, onLireLore, prismatiqueDuBuild = false, classeDuBuild = null, demandeOptimiseur = false, onDemandeOptimiseurTraitee, demandeVoirSimulations, memoire = null, onMemoire }: Props) {
+export default function PageForge({ db, dbEn = null, membership = null, cible = null, onRetour, onAjouterAuBuild, idsDansBuild, onLireLore, prismatiqueDuBuild = false, classeDuBuild = null, demandeOptimiseur = false, onDemandeOptimiseurTraitee, demandeVoirSimulations, memoire = null, onMemoire }: Props) {
   // FR : ⚠️ CORRIGÉ (24/12/2026, ergonomie lot C2, C2-3, relecture PR #146) - un seul Où et un seul Quoi ; la première ouverture est décidée au montage sans attendre l'inventaire, et l'optimiseur conserve le Où courant. / EN: ⚠️ FIXED - one shared Where and What; first opening is decided at mount without waiting for inventory, and the optimizer keeps the current Where.
   const partage = useInventairePartage();
   const initialisationTerminee = useRef(!onMemoire || memoire !== null);
@@ -169,7 +171,7 @@ export default function PageForge({ db, membership = null, cible = null, onRetou
       </div>
 <div role="tabpanel" aria-label="Collection" hidden={optimiseurOuvert || ou !== "collection"}>
         <div hidden={quoi !== "armes"}>
-          <CollectionArmes db={db} membership={membership} onLireLore={onLireLore} />
+          <CollectionArmes db={db} dbEn={dbEn} membership={membership} onLireLore={onLireLore} />
         </div>
         {collectionArmuresMontee && (
           <div hidden={quoi !== "armures"}>
@@ -180,7 +182,7 @@ export default function PageForge({ db, membership = null, cible = null, onRetou
       {/* FR : ⚠️ CHANGÉ (13/10/2026, v0.4.6) - la vue Inventaire existe : tes armes possédées, leur roll réel et la simulation locale des perks et du mod (voir `InventaireArmes.tsx`). Le panneau reste MONTÉ (caché quand on est sur « Collection ») : l'inventaire chargé, la recherche et la fenêtre ouverte ne sont pas perdus en changeant de vue. / EN: ⚠️ CHANGED - the Inventory view now exists. */}
       <div role="tabpanel" aria-label="Inventaire" hidden={ou !== "inventaire" && !optimiseurOuvert}>
         <div hidden={optimiseurOuvert || quoi !== "armes"}>
-          <InventaireArmes db={db} membership={membership} cible={cibleArmure ? null : cible} onAjouterAuBuild={onAjouterAuBuild} idsDansBuild={idsDansBuild} onRetour={onRetour} libelleRetour={cible ? LIBELLES_ORIGINE[cible.origine] : undefined} onLireLore={onLireLore} actif={ou === "inventaire" && !optimiseurOuvert && quoi === "armes"} filtreSimuleesDemande={demandeVoirSimulations?.demande} />   {/* ⚠️ AJOUT (12/12/2026, A4) : chargement auto quand la partie est active ; A6 : filtre des simulées */}
+          <InventaireArmes db={db} dbEn={dbEn} membership={membership} cible={cibleArmure ? null : cible} onAjouterAuBuild={onAjouterAuBuild} idsDansBuild={idsDansBuild} onRetour={onRetour} libelleRetour={cible ? LIBELLES_ORIGINE[cible.origine] : undefined} onLireLore={onLireLore} actif={ou === "inventaire" && !optimiseurOuvert && quoi === "armes"} filtreSimuleesDemande={demandeVoirSimulations?.demande} />   {/* ⚠️ AJOUT (12/12/2026, A4) : chargement auto quand la partie est active ; A6 : filtre des simulées */}
         </div>
         {armuresMontees && (
           <div hidden={!optimiseurOuvert && quoi !== "armures"}>

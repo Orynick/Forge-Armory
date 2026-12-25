@@ -133,6 +133,8 @@ export default function DashboardPage() {
   // EN: ADDED - the raw full profile (component 200, per-character playtime), for the Career page.
   const [profilComplet, setProfilComplet] = useState<unknown | null>(null);
   const [db, setDb] = useState<Database | null>(null);
+  // FR : ⚠️ AJOUT (25/12/2026, C2-4b, décision actée) - base anglaise du Manifest, gardée ici et transmise à la Forge (recherche en anglais). / EN: ⚠️ ADDED - EN Manifest base, kept here and passed to the Forge (English search). */
+  const [dbEn, setDbEn] = useState<Database | null>(null);
   // FR : ⚠️ AJOUT (06/10/2026) - mode diagnostic (réglable depuis le pied de page, actif aussi dans l'appli installée) : voir lib/modeDiagnostic.ts.
   const modeDiagnostic = useModeDiagnostic();
   const [diagPilier2, setDiagPilier2] = useState<string | null>(null);
@@ -810,7 +812,7 @@ export default function DashboardPage() {
       {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : `vue` est dérivée du chemin (plus d'état local) — plus besoin de normaliser les valeurs legacy ici (vueDeChemin ne renvoie jamais « carriere »/« accomplissements »). / EN: `vue` is derived from the path — no more legacy normalization needed here. */}
       <SelecteurVues vue={vue} onChanger={changerVue} />
 
-      {vue === "forge" && <PageForge db={db} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} memoire={memoireForge} onMemoire={setMemoireForge} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} demandeVoirSimulations={demandeVoirSimulations ?? undefined} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}
+      {vue === "forge" && <PageForge db={db} dbEn={dbEn} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} memoire={memoireForge} onMemoire={setMemoireForge} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} demandeVoirSimulations={demandeVoirSimulations ?? undefined} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}
       {vue === "bibliotheque" && <Bibliotheque db={db} pageCible={cibleLegendarium?.pageId} provenance={cibleLegendarium?.provenance} onRetourObjet={cibleLegendarium ? retourDepuisLegendarium : undefined} />}   {/* ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : lien profond fiche Détails → page de Lore + retour vers l'objet */}
 
       {/* FR : ⚠️ AJOUT (06/10/2026, v0.3.5) - vue « Load-outs » : le MÊME panneau que le tiroir, en pleine page (mode « page »). Le tiroir, lui, est masqué avec la vue Build Analyzer (qui reste montée) : les deux se tiennent
@@ -895,7 +897,7 @@ export default function DashboardPage() {
       2nd column (20rem). Narrower: no grid, the panel renders its bottom-fixed bar (B8.2). */}
       <div style={auDessusDuSeuil ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr) 20rem", gap: "1.5rem", alignItems: "start", marginRight: margePoigneeLoadouts } : undefined}>
       <div>
-      <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} demandeAnnulation={demandeAnnulation} onEtapesPassees={setEtapesPassees} />   {/* ⚠️ CHANGÉ (15/12/2026, lot B, B4.2) : annulation + étapes passées pour la barre « Prêt ». / EN: cancel + past steps for the Ready bar. */}   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
+      <RechercheManifest onManifestCharge={setDb} onBaseAnglaisChargee={setDbEn} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} demandeAnnulation={demandeAnnulation} onEtapesPassees={setEtapesPassees} />   {/* ⚠️ CHANGÉ (15/12/2026, lot B, B4.2) : annulation + étapes passées pour la barre « Prêt ». / EN: cancel + past steps for the Ready bar. */}   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
 
       {/* ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : `onObjetsCharges` retiré — setObjetsPossedes est alimenté par partage.objets via RelaisInventaire. / EN: `onObjetsCharges` removed — setObjetsPossedes is fed from partage.objets via RelaisInventaire. */}
       <RelaisInventaire onObjets={setObjetsPossedes} />

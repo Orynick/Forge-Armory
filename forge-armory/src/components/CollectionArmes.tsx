@@ -11,16 +11,27 @@ import type { Database } from "sql.js";
 import BoutonLireLore from "./BoutonLireLore";   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : bouton « Lire le Lore » (fiche → page de Lore)
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : la croix de la fenêtre devient le bouton charte « Fermer » (`actions.fermer`)
 import type { DestinyMembership } from "../lib/bungie/api";
-import { construireCatalogueArmes, filtrerArmes, valeursDistinctes, FILTRES_ARMES_PAR_DEFAUT, ArmeCatalogue, FiltresArmes } from "../lib/manifest/catalogueArmes";
-import { construireIndexPerksArmes, suggestionsPerks } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : recherche par perks
+// FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - l'écran passe sur l'explorateur commun `ExplorateurForge` + module pur `explorateurArmes.ts` ; `filtrerArmes`/`FiltresArmes` restent dans `catalogueArmes.ts` (l'instantané les utilise). / EN: ⚠️ CHANGED - the screen moves to the shared `ExplorateurForge` explorer + pure module; `filtrerArmes`/`FiltresArmes` stay in `catalogueArmes.ts` (the snapshot uses them).
+import { construireCatalogueArmes, valeursDistinctes, ArmeCatalogue } from "../lib/manifest/catalogueArmes";
+import { construireIndexPerksArmes, suggestionsPerks, correspondPerks, effetsArme } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : recherche par perks   // ⚠️ AJOUT (25/12/2026, C2-4b) : correspondPerks, effetsArme
 import type { IndexPerksArmes } from "../lib/manifest/indexPerksArmes";
+import ExplorateurForge from "./ExplorateurForge";   // ⚠️ AJOUT (25/12/2026, C2-4b) : explorateur commun
+import { CLES_ARMES, filtrerArmesExplorateur, REGLAGES_ARMES_PAR_DEFAUT, type ArmeExplorable, type ContexteArmes, type ReglagesArmes } from "../lib/forge/explorateurArmes";
+import { analyserRequete } from "../lib/recherche/requete";
+import type { LigneFiltre } from "./charte/PlusDeFiltres";
+import { jointureSource } from "../data/sourceObjet";
+import { matchesSourceFilter } from "../data/sourceFilter";
+import { obtenirAntiChampion } from "../lib/manifest/doctrine";
+import { obtenirDefinition } from "../lib/manifest/download";
+import type { DestinyItemDefinition } from "../types/manifest";
 import { lireCollections, classerObtention, ObtenusParCollectible } from "../lib/bungie/collections";
-import { obtenirOptionsToutesColonnes, ELEMENTS_FILTRE } from "../lib/manifest/doctrine";
+import { obtenirOptionsToutesColonnes } from "../lib/manifest/doctrine";   // ⚠️ CHANGÉ (25/12/2026, C2-4b) : ELEMENTS_FILTRE n'est plus utilisé (les menus <select> disparaissent) ; obtenirAntiChampion est importé plus haut (contexte explorateur)
+import { normaliser } from "../lib/manifest/search";
 import { ordonnerColonnesPourAffichage } from "../lib/manifest/colonnesArme";
 import { libelleElement as libelleElementCentral } from "../data/libellesElements";
 import type { DamageElement } from "../types/build";
 // FR : ⚠️ AJOUT (23/10/2026, audit) - styles partagés des fenêtres liste (dedup). / EN: ⚠️ ADDED - shared list-window styles (dedup).
-import { couleurRarete, styleChamp } from "../lib/forge/stylesListes";
+import { couleurRarete } from "../lib/forge/stylesListes";   // ⚠️ CHANGÉ (25/12/2026, C2-4b) : styleChamp n'est plus utilisé (les champs <input>/<select> disparaissent)
 import { SessionExpiree } from "../lib/bungie/oauth";
 import { obtenirDiagnosticPerksArme } from "../lib/manifest/diagnosticPerksArme";   // ⚠️ AJOUT (13/10/2026, v0.4.3) : diagnostic (npm run dev)
 import IconesArme from "./IconesArme";
@@ -38,20 +49,22 @@ const libelleElement = (el: string | null) => (!el ? "" : el === "cinetique" ? "
 
 interface Props {
   db: Database | null;
+  /** FR : ⚠️ AJOUT (25/12/2026, C2-4b) - base anglaise du Manifest (noms anglais, différence (c)). / EN: ⚠️ ADDED - EN Manifest base (English names, difference (c)). */
+  dbEn?: Database | null;
   membership: DestinyMembership | null;
   /** FR : ⚠️ AJOUT (21/10/2026, Legendarium étape 5) - clic du bouton « Lire le Lore » (fiche Détails → Legendarium). / EN: ⚠️ ADDED - "Read the Lore" click (Details sheet → Legendarium). */
   onLireLore?: (itemHash: number, nomObjet: string) => void;
 }
 
-export default function CollectionArmes({ db, membership, onLireLore }: Props) {
+export default function CollectionArmes({ db, dbEn = null, membership, onLireLore }: Props) {
   const [armes, setArmes] = useState<ArmeCatalogue[] | null>(null);
   const [lues, setLues] = useState(0);
   const [erreur, setErreur] = useState<string | null>(null);
   const [obtenus, setObtenus] = useState<ObtenusParCollectible | null>(null);
   const [raisonCollections, setRaisonCollections] = useState<string | null>(null);
-  const [filtres, setFiltres] = useState<FiltresArmes>(FILTRES_ARMES_PAR_DEFAUT);
-  // FR : ⚠️ AJOUT (30/11/2026, lot 3) - champ « Perks » : texte saisi, index des perks possibles (construit au premier usage, par morceaux, avec progression).
-  const [perksTexte, setPerksTexte] = useState("");
+  // FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - l'état de la recherche devient `texte` + `reglages` (module pur `explorateurArmes.ts`), comme l'Inventaire. / EN: ⚠️ CHANGED - search state becomes `texte` + `reglages` (pure module), like the Inventory.
+  const [texte, setTexte] = useState("");
+  const [reglages, setReglages] = useState<ReglagesArmes>(REGLAGES_ARMES_PAR_DEFAUT);
   const [indexPerks, setIndexPerks] = useState<IndexPerksArmes | null>(null);
   const [indexEnCours, setIndexEnCours] = useState(false);
   const [indexLues, setIndexLues] = useState(0);
@@ -83,10 +96,51 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
   }, [membership]);
 
   const obtentionDe = (a: ArmeCatalogue) => classerObtention(a.collectibleHash, obtenus);
-  // ⚠️ lot 3 : le filtre par perks s'appuie sur l'index (null tant qu'il n'est pas construit : aucun résultat, la progression s'affiche).
-  const resultats = useMemo(() => (armes ? filtrerArmes(armes, filtres, (a) => classerObtention(a.collectibleHash, obtenus), indexPerks) : []), [armes, filtres, obtenus, indexPerks]);
-  const modifier = (p: Partial<FiltresArmes>) => { setFiltres((f) => ({ ...f, ...p })); setAffichees(TAILLE_PAGE); };
-  // FR : ⚠️ lot 3, point 5 : au PREMIER usage du champ « Perks », l'index des perks possibles de toutes les armes est lu PAR MORCEAUX, avec progression ; ensuite c'est instantané (cache par Manifest).
+  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - table hash → nom anglais, calculée une fois sur [armes, dbEn] (pas à chaque frappe). / EN: ⚠️ ADDED - hash → English name table, computed once over [armes, dbEn].
+  const nomsAnglaisParHash = useMemo(() => {
+    const m = new Map<number, string>();
+    if (!dbEn) return m;
+    for (const a of armes ?? []) {
+      if (m.has(a.hash)) continue;
+      try {
+        const nom = obtenirDefinition<DestinyItemDefinition>(dbEn, "DestinyInventoryItemDefinition", a.hash)?.displayProperties?.name;
+        if (nom) m.set(a.hash, nom);
+      } catch { /* nom anglais inconnu : ignoré */ }
+    }
+    return m;
+  }, [armes, dbEn]);
+  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - les armes telles que l'explorateur les voit. / EN: ⚠️ ADDED - weapons as the explorer sees them.
+  const armesExplorables = useMemo((): ArmeExplorable[] => (armes ?? []).map((a) => ({
+    cle: String(a.hash),
+    hash: a.hash,
+    nom: a.nom,
+    nomAnglais: nomsAnglaisParHash.get(a.hash),
+    type: a.type,
+    slot: a.slot,
+    rarete: a.rarete,
+    element: a.element,
+    archetype: a.armature,
+    obtention: classerObtention(a.collectibleHash, obtenus),
+    dansCollections: !!a.collectibleHash,
+  })), [armes, nomsAnglaisParHash, obtenus]);
+  const armeParHash = useMemo(() => new Map((armes ?? []).map((a) => [a.hash, a])), [armes]);
+  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - contexte fourni au module pur. / EN: ⚠️ ADDED - context given to the pure module.
+  const contexte = useMemo((): ContexteArmes => ({
+    perksDe: (a) => {
+      if (!indexPerks) return null;
+      const entree = indexPerks.armes[a.hash];
+      return entree ? new Set(Object.values(entree.colonnes).flat()) : new Set<string>();
+    },
+    correspondPerks: (a, cles, colonnesDifferentes) => (indexPerks ? correspondPerks(indexPerks, a.hash, [...cles], colonnesDifferentes) : null),
+    effetsDe: (a) => (indexPerks ? effetsArme(indexPerks, a.hash) : null),
+    sourceCorrespond: (a, valeur) => (db ? matchesSourceFilter(jointureSource(db, a.hash), valeur) : false),
+    antiChampionDe: (a) => (db ? obtenirAntiChampion(db, a.hash) : undefined),
+  }), [indexPerks, db]);
+  const liste = useMemo(() => (armes ? filtrerArmesExplorateur(armesExplorables, texte, reglages, contexte) : []), [armes, armesExplorables, texte, reglages, contexte]);
+  const resultats = useMemo(() => liste.map((a) => armeParHash.get(a.hash)).filter((a): a is ArmeCatalogue => !!a), [liste, armeParHash]);
+  const appliqueReglage = (r: ReglagesArmes) => { setReglages(r); setAffichees(TAILLE_PAGE); };
+  const changerTexte = (t: string) => { setTexte(t); setAffichees(TAILLE_PAGE); };
+  // FR : ⚠️ lot 3, point 5 + C2-4b : l'index des perks possibles de tout le catalogue est lu PAR MORCEAUX au premier besoin, et DÈS QUE le texte n'est pas vide (les mots libres cherchent aussi les noms des perks) ; ensuite c'est instantané (cache par Manifest).
   const demarrerIndex = () => {
     if (!db || !armes || indexPerks || indexEnCours) return;
     setIndexEnCours(true); setIndexLues(0);
@@ -94,7 +148,28 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
       .then((idx) => { setIndexPerks(idx); setIndexEnCours(false); })
       .catch(() => setIndexEnCours(false));
   };
-  const suggestions = useMemo(() => (indexPerks ? suggestionsPerks(indexPerks, perksTexte) : []), [indexPerks, perksTexte]);
+  useEffect(() => { if (texte.trim() !== "" && db && armes && !indexPerks && !indexEnCours) demarrerIndex(); }, [texte, db, armes, indexPerks, indexEnCours]);
+  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - étiquettes `perk:` du texte (clé + valeur tapée) : surlignées dans la fenêtre + ligne `data-perks-trouves` des cartes.
+  const perksSurlignees = useMemo(() => analyserRequete(texte, CLES_ARMES).criteres.filter((c) => c.cle === "perk" && !c.exclu).map((c) => ({ cle: normaliser(c.valeur), valeur: c.valeur })), [texte]);
+  const perksTrouvees = (a: ArmeExplorable): string[] => {
+    if (perksSurlignees.length === 0) return [];
+    const perks = contexte.perksDe(a);
+    if (!perks) return [];
+    // FR : nom affiché pris dans l'index (`index.perks`), jamais la clé normalisée ; dernier recours : la valeur tapée. / EN: display name from the index, never the normalized key; last resort: the typed value.
+    return perksSurlignees.filter((c) => perks.has(c.cle)).map((c) => indexPerks?.perks.find((p) => p.cle === c.cle)?.nom ?? c.valeur);
+  };
+  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - total de la barre = armes du champ « Définitions » choisi. / EN: ⚠️ ADDED - bar total = weapons of the chosen "Definitions" field.
+  const total = useMemo(() => {
+    if (!armes) return 0;
+    if (reglages.definitions === "toutes") return armes.length;
+    return armes.filter((a) => (reglages.definitions === "collections" ? !!a.collectibleHash : !a.collectibleHash)).length;
+  }, [armes, reglages.definitions]);
+  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - « Plus de filtres », Collection : exactement ces trois lignes (décision : pas de « Façonnée »). / EN: ⚠️ ADDED - "More filters", Collection: exactly these three rows.
+  const lignesPlusDeFiltres: LigneFiltre[] = [
+    { id: "colonnes", libelle: "Perks dans des colonnes différentes", valeurNeutre: "oui", valeur: reglages.colonnesDifferentes ? "oui" : "non", onChanger: (v) => appliqueReglage({ ...reglages, colonnesDifferentes: v === "oui" }), options: [{ valeur: "oui", libelle: "Oui" }, { valeur: "non", libelle: "Non" }] },
+    { id: "obtention", libelle: "Obtenue ou non", valeurNeutre: "toutes", valeur: reglages.obtention, onChanger: (v) => appliqueReglage({ ...reglages, obtention: v as ReglagesArmes["obtention"] }), options: [{ valeur: "toutes", libelle: "Toutes" }, { valeur: "obtenues", libelle: "Obtenues" }, { valeur: "jamais", libelle: "Jamais obtenues" }] },
+    { id: "definitions", libelle: "Définitions", valeurNeutre: "collections", valeur: reglages.definitions, onChanger: (v) => appliqueReglage({ ...reglages, definitions: v as ReglagesArmes["definitions"] }), options: [{ valeur: "collections", libelle: "Collections du jeu" }, { valeur: "hors", libelle: "Hors Collections" }, { valeur: "toutes", libelle: "Toutes" }] },
+  ];
   const colonnes = useMemo(() => (db && ouverte ? ordonnerColonnesPourAffichage(obtenirOptionsToutesColonnes(db, ouverte.hash, [], { inclureMasquees: voirInutiles })) : []), [db, ouverte, voirInutiles]);
   // FR : ⚠️ AJOUT (13/10/2026, v0.4.4) - chaque perk avec sa VERSION AMÉLIORÉE incluse (spécification du 12/10/2026 : « les perks possibles s'affichent avec leur version améliorée incluse »). Appariement fait par `lib/manifest/perksAmeliores.ts` d'après les diagnostics de l'utilisateur ; les colonnes masquées (cosmétiques, ornements) ne sont jamais appariées. / EN: ⚠️ ADDED - each perk with its enhanced twin.
   const colonnesAffichees = useMemo(() => colonnes.map((col) => ({ col, items: (!db || col.masquee ? col.options.map((option): OptionJumelee<typeof option> => ({ option })) : apparierPerksAmeliores(col.options, (o) => typeEstAmeliore(db, o.hash))) })), [colonnes, db]);
@@ -118,64 +193,30 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
   if (erreur) return <p style={{ fontSize: "0.9rem", color: "#e08080" }}>⚠️ Impossible de lire les armes dans les données du jeu : {erreur}</p>;
   if (!armes) return <p role="status" style={{ fontSize: "0.9rem", color: "#9a968a" }}>Lecture des armes dans les données du jeu… {lues > 0 ? `${lues} armes trouvées` : ""}</p>;
 
-  const menu = (nom: string, valeur: string, onChange: (v: string) => void, options: [string, string][], desactive = false) => (
-    <select aria-label={nom} value={valeur} onChange={(e) => onChange(e.target.value)} disabled={desactive} style={styleChamp}>
-      {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-    </select>
-  );
-  const enCollections = armes.filter((a) => a.collectibleHash).length;
   return (
     <div>
       <p role="status" data-collections={obtenus ? "lues" : "non-lues"} style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", color: obtenus ? "#7fd88f" : "#e0c080" }}>
         {obtenus ? "✅ Collections du compte lues : les armes jamais obtenues sont grisées." : `⚠️ Collections du compte non lues (${raisonCollections ?? "lecture en cours…"}) : aucune arme n'est grisée.`}
       </p>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.6rem" }}>
-        <input type="search" aria-label="Rechercher une arme" placeholder="Rechercher par nom, type ou archétype…" value={filtres.texte} onChange={(e) => modifier({ texte: e.target.value })} style={{ ...styleChamp, minWidth: "16rem", flex: "1 1 16rem" }} />
-        {menu("Type d'arme", filtres.type, (v) => modifier({ type: v }), [["tous", "Tous types d'arme"], ...valeursDistinctes(armes, "type").map((t): [string, string] => [t, t])])}
-        {menu("Emplacement", filtres.slot, (v) => modifier({ slot: v as FiltresArmes["slot"] }), [["tous", "Tous emplacements"], ...(Object.entries(LIBELLES_SLOT) as [string, string][])])}
-        {menu("Rareté", filtres.rarete, (v) => modifier({ rarete: v }), [["toutes", "Toutes raretés"], ...valeursDistinctes(armes, "rarete").map((t): [string, string] => [t, t])])}
-        {menu("Élément", filtres.element, (v) => modifier({ element: v as FiltresArmes["element"] }), [["tous", "Tous les éléments"], ...ELEMENTS_FILTRE.map((el): [string, string] => [el, libelleElement(el)])])}
-        {menu("Archétype", filtres.armature, (v) => modifier({ armature: v }), [["toutes", "Tous archétypes"], ...valeursDistinctes(armes, "armature").map((t): [string, string] => [t, t])])}
-        {menu("Source", filtres.source, (v) => modifier({ source: v as FiltresArmes["source"] }), [["collections", `Collections du jeu (${enCollections})`], ["hors", `Hors Collections (${armes.length - enCollections})`], ["tout", `Tout (${armes.length})`]])}
-        {menu("Obtention", filtres.obtention, (v) => modifier({ obtention: v as FiltresArmes["obtention"] }), [["toutes", "Obtenues ou non"], ["obtenues", "Obtenues"], ["jamais", "Jamais obtenues"]], !obtenus)}
-        <BoutonEquerre taille="compacte" onClick={() => { setFiltres(FILTRES_ARMES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>✕ Réinitialiser les filtres</BoutonEquerre>
-      </div>
-      {/* FR : ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) - champ « Perks » sous la barre de recherche : suggestions (noms FR du Manifest, à partir de 2 lettres), étiquettes supprimables (✕, max 4), case « Dans des colonnes différentes » (cochée par défaut). */}
-      <div data-filtre-perks="" style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", alignItems: "center", marginBottom: "0.6rem" }}>
-        <div style={{ position: "relative" }}>
-          <input aria-label="Rechercher par perks" data-input-perks="" placeholder="Perks : 2 lettres min… (ex. Frénésie)" value={perksTexte}
-            onChange={(e) => { setPerksTexte(e.target.value); if (e.target.value.trim().length >= 2) demarrerIndex(); }}
-            onFocus={() => { if (perksTexte.trim().length >= 2) demarrerIndex(); }}
-            style={{ ...styleChamp, minWidth: "15rem" }} />
-          {suggestions.length > 0 && (
-            <div data-suggestions-perks="" style={{ position: "absolute", zIndex: 20, background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 6, marginTop: 2, maxHeight: "14rem", overflowY: "auto", minWidth: "15rem" }}>
-              {suggestions.map((sugg) => (
-                <button key={sugg.cle} type="button" data-suggestion-perk={sugg.cle} disabled={filtres.perks.includes(sugg.cle) || filtres.perks.length >= 4}
-                  onClick={() => { modifier({ perks: [...filtres.perks, sugg.cle] }); setPerksTexte(""); }}
-                  style={{ display: "block", width: "100%", textAlign: "left", padding: "0.3rem 0.5rem", fontSize: "0.78rem", background: "none", border: "none", color: "var(--fa-texte)", cursor: "pointer" }}>
-                  {sugg.nom}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        {filtres.perks.map((cle) => {
-          const nom = indexPerks?.perks.find((p) => p.cle === cle)?.nom ?? cle;
-          return (
-            <span key={cle} data-etiquette-perk={cle} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", padding: "0.15rem 0.5rem", borderRadius: 999, border: "1px solid #e8c547", background: "#2a2412", color: "#f4e3a0" }}>
-              {nom}
-              <button type="button" aria-label={`Retirer la perk ${nom}`} data-retirer-perk={cle} onClick={() => modifier({ perks: filtres.perks.filter((p) => p !== cle) })} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, fontSize: "0.75rem" , minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center"}}>✕</button>
-            </span>
-          );
-        })}
-        {filtres.perks.length > 0 && (
-          <label style={{ fontSize: "0.8rem", display: "inline-flex", gap: "0.35rem", alignItems: "center" , minHeight: "1.5rem"}}>
-            <input style={{ }} type="checkbox" data-case-colonnes-differentes="" checked={filtres.perksColonnesDifferentes} onChange={(e) => modifier({ perksColonnesDifferentes: e.target.checked })} /> Dans des colonnes différentes
-          </label>
-        )}
-        {indexEnCours && <p role="status" data-progression-index-perks="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Indexation des perks… {indexLues} arme{indexLues > 1 ? "s" : ""} lue{indexLues > 1 ? "s" : ""}</p>}
-      </div>
-      <p data-compteur="" style={{ fontSize: "0.8rem", color: "#9a968a", margin: "0 0 0.5rem" }}>{resultats.length} arme{resultats.length > 1 ? "s" : ""}</p>
+      {/* FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - zone de recherche, rangée de filtres, « Plus de filtres » et barre de résultat : le composant commun `ExplorateurForge` (barre « sur T dans le jeu »). / EN: ⚠️ CHANGED - search field, filter row, "More filters" and result bar: the shared `ExplorateurForge` component. */}
+      <ExplorateurForge
+        texte={texte}
+        onTexte={changerTexte}
+        reglages={reglages}
+        onReglages={appliqueReglage}
+        types={valeursDistinctes(armes, "type")}
+        raretes={valeursDistinctes(armes, "rarete")}
+        archetypes={valeursDistinctes(armes, "armature")}
+        nbResultats={resultats.length}
+        total={total}
+        libelleTotal="dans le jeu"
+        unite="armes"
+        suggestionsPerks={(debut) => (indexPerks ? suggestionsPerks(indexPerks, debut).map((x) => ({ valeur: x.cle, libelle: x.nom })) : [])}
+        onIndexPerksDemande={demarrerIndex}
+        indexPerksEnCours={indexEnCours}
+        indexPerksLues={indexLues}
+        lignesPlusDeFiltres={lignesPlusDeFiltres}
+      />
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(17rem, 1fr))", gap: "0.5rem" }}>
         {resultats.slice(0, affichees).map((a) => {
           const etat = obtentionDe(a);
@@ -194,6 +235,8 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
                   {/* FR : ⚠️ CHANGÉ (13/10/2026, v0.4.4), demande de l'utilisateur : quatre ICÔNES (type d'arme, élément, munitions, antichampion) à la place des mots « type · emplacement · élément » ; l'ARMATURE reste en texte ; la mention « Jamais obtenue » est retirée (redondante avec l'effet grisé, qui reste porté par `data-obtention`). EN: four icons replace the words; archetype stays; "never obtained" text removed. */}
                   <IconesArme db={db} itemHash={a.hash} type={a.type} slot={a.slot} texteAccessible={[a.type, LIBELLES_SLOT[a.slot], libelleElement(a.element)].filter(Boolean).join(", ")} />
                   {a.armature && <span data-armature="" style={{ display: "block", fontSize: "0.75rem", color: "#9a968a" }}>{a.armature}</span>}
+                  {/* FR : ⚠️ AJOUT (25/12/2026, C2-4b) - étiquette `perk:` posée : la carte liste sous l'archétype les perks trouvées, en cyan (noms de l'index). / EN: ⚠️ ADDED - a `perk:` tag is set: the card lists the matching perks under the archetype, in cyan (index names). */}
+                  {perksSurlignees.length > 0 && <span data-perks-trouves="" style={{ display: "block", fontSize: "0.75rem", color: "#52e7ff" }}>{perksTrouvees(armesExplorables.find((x) => x.hash === a.hash) ?? { cle: String(a.hash), hash: a.hash, nom: a.nom, slot: a.slot, element: a.element }).join(" · ")}</span>}
                   {!a.collectibleHash && <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>Hors Collections du jeu</span>}
                 </span>
               </button>
@@ -233,7 +276,7 @@ export default function CollectionArmes({ db, membership, onLireLore }: Props) {
             {/* FR : ⚠️ CHANGÉ (13/10/2026, v0.4.6) - la légende et les colonnes sont maintenant dessinées par le composant PARTAGÉ `ColonnesPerks` (même code que l'Inventaire de la Forge), sans changement d'affichage en consultation. / EN: ⚠️ CHANGED - columns now drawn by the shared component. */}
             {/* ⚠️ lot 3, point 6 : les perks recherchées sont surlignées dans la fenêtre de l'arme ouverte depuis un résultat. */}
             {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1) - plus de prop `texteClarity` (le `title` des puces est remplacé par l'infobulle de perk, spec §2.2 endroit 2). / EN: ⚠️ CHANGED - no more `texteClarity` prop. */}
-            <ColonnesPerks colonnes={colonnesAffichees} perksSurlignees={filtres.perks} />
+            <ColonnesPerks colonnes={colonnesAffichees} perksSurlignees={perksSurlignees.map((c) => c.cle)} />   {/* ⚠️ CHANGÉ (25/12/2026, C2-4b) : clés des étiquettes `perk:` du texte */}
             {/* FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1, spec §2.3) - la section « Community Research — Clarity » est RETIRÉE ; à sa place, la ligne de crédit (seulement si Clarity connaît au moins un perk de l'arme). / EN: ⚠️ CHANGED - section REMOVED; in its place, the credit line. */}
             <LigneCreditClarity perks={perksPourClarity} />
           </div>

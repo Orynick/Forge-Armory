@@ -80,6 +80,8 @@ const DELAI_DEBOUNCE_MS = 350;
 
 interface Props {
   onManifestCharge?: (dbFr: Database) => void;
+  /** FR : ⚠️ AJOUT (25/12/2026, C2-4b, décision actée) - base ANGLAISE remontée à côté de `onManifestCharge`, pour la recherche en anglais de la Forge. / EN: ⚠️ ADDED - ENGLISH base reported alongside `onManifestCharge`, for the Forge's English search. */
+  onBaseAnglaisChargee?: (dbEn: Database | null) => void;
   /** FR : ⚠️ AJOUT (12/12/2026, A3) - état du chargement remonté à chaque changement (prérequis des vues). / EN: loading state reported upward. */
   onEtatChargement?: (e: EtatManifest) => void;
   /** FR : ⚠️ AJOUT (12/12/2026, A3) - demande de chargement à distance : > 0 déclenche chargerManifests() si rien n'est en cours ni chargé. / EN: remote load request. */
@@ -93,7 +95,7 @@ interface Props {
   onAllerA?: (hash: number, nom: string) => void;
 }
 
-export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA, onEtatChargement, demandeChargement, demandeAnnulation, onEtapesPassees }: Props) {
+export default function RechercheManifest({ onManifestCharge, onBaseAnglaisChargee, onAjouterObjet, onAllerA, onEtatChargement, demandeChargement, demandeAnnulation, onEtapesPassees }: Props) {
   const [dbFr, setDbFr] = useState<Database | null>(null);
   const [dbEn, setDbEn] = useState<Database | null>(null);
   // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7) - la ref permet à une recherche relancée pendant le chargement initial d'utiliser le FR qui vient d'être posé, sans attendre un nouveau rendu. / EN: ⚠️ ADDED - the ref lets a search rerun during initial loading use the just-set FR DB before the next render.
@@ -300,6 +302,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     anglaisPretRef.current = true;
     setEchecPreparationAnglais(false);
     setDbEn(baseEn);
+    onBaseAnglaisChargee?.(baseEn);   // ⚠️ AJOUT (25/12/2026, C2-4b) : la base EN remonte à la Forge
     await relireEtatCacheAnglais().catch(() => {});
     relancerRechercheAvecAnglais(baseEn);
   }
@@ -490,6 +493,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       anglaisPretRef.current = true;
       setEchecPreparationAnglais(false);
       setDbEn(baseEn);
+      onBaseAnglaisChargee?.(baseEn);   // ⚠️ AJOUT (25/12/2026, C2-4b) : la base EN remonte à la Forge
       relancerRechercheAvecAnglais(baseEn);
     } catch (e) {
       if (!estAnnulation(controleur.signal, e)) setEchecPreparationAnglais(true);
@@ -520,6 +524,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       anglaisPretRef.current = true;
       setEchecPreparationAnglais(false);
       setDbEn(baseEn);
+      onBaseAnglaisChargee?.(baseEn);   // ⚠️ AJOUT (25/12/2026, C2-4b) : la base EN remonte à la Forge
       relancerRechercheAvecAnglais(baseEn);
     } catch (e) {
       if (!estAnnulation(controleur.signal, e)) setEchecPreparationAnglais(true);
