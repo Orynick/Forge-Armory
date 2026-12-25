@@ -1,5 +1,13 @@
 # DEVLOG — Forge Armory
 
+## 25/12/2026 — Décision : sous-lot C2-4 bis ajouté à la spec C2, et relevé réel R1 à R20
+
+**Décision d'Ory (25/12/2026, « 1 »)** : le bug BUG-INDEX-PERKS-PARTAGE, trouvé par Claude en préparant C2-4b, est traité à part, en méthode Bug fix, **avant** C2-4b : sous-lot **C2-4 bis** (PR #149, fusionnée), ajouté au tableau §3.0 de la spec C2 dans ce commit.
+
+**Relevé réel R1 à R20** (spec C2 §2.10) fait par Claude dans Chrome le 25/12/2026 sur le site public 0.11.1, compte d'Ory, avant le merge de C2-4a (PR #147) : nombre de résultats et 10 premiers noms de chaque recherche, plus quelques variantes quand une recherche rendait trop peu d'armes sur le vrai compte (R9 bis, R15 bis, R16 bis, R17 bis, R19 bis). Conservé dans les documents du projet (`RELEVE-R1-R20-0.11.1-2026-12-25.md`, décision d'Ory : pas dans le dépôt), à refaire en recette 0.12.0 sur la préversion (critère §5-31). Constat : la ligne d'aide de la recherche du Manifest promet `source:raid`, qui ne rend rien en 0.11.1 (la source est un menu depuis le 19/10) ; C2-6 remplace cette zone, à vérifier en recette.
+
+---
+
 ## 25/12/2026 — CORRECTIF (lot C2, C2-4 bis) : index des perks partagé entre Inventaire et Collection (BUG-INDEX-PERKS-PARTAGE)
 
 **Fiche** : [`documentation/bugs/BUG-INDEX-PERKS-PARTAGE-2026-12-25.md`](documentation/bugs/BUG-INDEX-PERKS-PARTAGE-2026-12-25.md). **Cause** : `construireIndexPerksArmes` (`src/lib/manifest/indexPerksArmes.ts`) mettait l'index en cache par base seule — au deuxième appel, `hashes` ignorés : si l'Inventaire construisait l'index en premier (armes possédées), la recherche par perk de la Collection ne trouvait plus que des armes possédées, en silence. **Correctif** (`4b840e6`, `indexPerksArmes.ts` seul dans `src/`) : le cache garde par base la promesse de l'index **et l'ensemble des hashes lus** ; un appel avec des hashes non lus s'enchaîne, ne relit que les manquants et rend un nouvel objet ; un échec revient à l'index valide d'avant. Branche `draft-ergo-c2-4bis-index-perks`, PR en brouillon vers `draft-ergonomie`. **Rouge puis vert** : `032d55e` (logique 94/95 suites, 2157/2163, 6 contrôles rouges) et `0ce2f7b` (UI 95/96, contrôle 11.1 rouge) → `4b840e6` : logique **95/95 suites, 2163/2163 contrôles**, `forge-inventaire` **96/96**, `forge` 89/89, `recherches-reference` 17/17, `parcours-perks` 7/7, `tsc -b` 0 erreur, build OK. **Instantanés inchangés, `REGENERER_INSTANTANES` non utilisé** (la fixture ajoute l'arme 5009 uniquement sous `?inventaire`). Recette sur la préversion : case laissée à Claude/Ory dans la fiche.
