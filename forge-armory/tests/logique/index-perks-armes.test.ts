@@ -39,5 +39,33 @@ const sugg = suggestionsPerks(index, "tra");
 ok("SUGGESTIONS à partir de 2 lettres, noms FR du Manifest, dédoublonnées : « tra » propose trait 1a, trait p, trait q…", sugg.length >= 3 && sugg.some((p) => p.cle === "trait 1a" && p.nom === "Trait 1a") && sugg.some((p) => p.cle === "trait p") && sugg.some((p) => p.cle === "trait q"), sugg);
 ok("moins de 2 lettres → aucune suggestion ; limite respectée", suggestionsPerks(index, "t").length === 0 && suggestionsPerks(index, "a", 3).length <= 3);
 
+// ---------- BUG-INDEX-PERKS-PARTAGE (25/12/2026, C2-4 bis) : base NEUVE, pour ne pas profiter du cache des sections précédentes ----------
+// FR : le cache de l'index était par base seule : un second appel avec PLUS d'armes rendait l'index du premier, sans relire. / EN: the index cache was per-DB only: a second call with MORE weapons returned the first index.
+const defsB = manifestArmesDeTest();
+ajouterArmeRevisionAPaliers(defsB); ajouterArmeAmelioree(defsB);
+const { db: dbB, requetes: reqB } = creerFausseDb(defsB);
+const i1 = await construireIndexPerksArmes(dbB as never, [5009], { tailleLot: 2, pause: sansPause });
+const prog2: number[] = [];
+const i2 = await construireIndexPerksArmes(dbB as never, [5009, 5010], { tailleLot: 2, pause: sansPause, onProgression: (n) => prog2.push(n) });
+ok("BUG-INDEX-PERKS-PARTAGE : le second appel COMPLÈTE l'index avec l'arme manquante 5010 (nouvel objet, pas le premier)", i2 !== i1 && !!i2.armes[5010], [i2 === i1, Object.keys(i2.armes)]);
+ok("BUG-INDEX-PERKS-PARTAGE : correspondPerks(index2, 5010, [\"canon x\"], true) === true", correspondPerks(i2, 5010, ["canon x"], true));
+ok("BUG-INDEX-PERKS-PARTAGE : suggestionsPerks(index2, \"canon\") propose « Canon X »", suggestionsPerks(i2, "canon").some((p) => p.nom === "Canon X"), suggestionsPerks(i2, "canon"));
+ok("BUG-INDEX-PERKS-PARTAGE : 5009 y est toujours, avec les MÊMES colonnes", JSON.stringify(i2.armes[5009]?.colonnes) === JSON.stringify(i1.armes[5009]?.colonnes), [i1.armes[5009]?.colonnes, i2.armes[5009]?.colonnes]);
+ok("BUG-INDEX-PERKS-PARTAGE : le second appel ne relit QUE le manquant (progression du 2e appel = 1, pas plus)", prog2.length > 0 && prog2[prog2.length - 1] === 1 && Math.max(...prog2) <= 1, prog2);
+
+// ---------- concurrence : deux appels lancés sans attendre le premier ----------
+const defsC = manifestArmesDeTest();
+ajouterArmeRevisionAPaliers(defsC); ajouterArmeAmelioree(defsC);
+const { db: dbC, requetes: reqC } = creerFausseDb(defsC);
+const p1 = construireIndexPerksArmes(dbC as never, [5009], { pause: sansPause });
+const p2 = construireIndexPerksArmes(dbC as never, [5009, 5010], { pause: sansPause });
+const [r1, r2] = await Promise.all([p1, p2]);
+const defsD = manifestArmesDeTest();
+ajouterArmeRevisionAPaliers(defsD); ajouterArmeAmelioree(defsD);
+const { db: dbD, requetes: reqD } = creerFausseDb(defsD);
+await construireIndexPerksArmes(dbD as never, [5009, 5010], { pause: sansPause });   // coût de référence : lire les deux armes UNE fois
+ok("BUG-INDEX-PERKS-PARTAGE concurrence : les deux promesses résolvent et la seconde contient 5010", !!r1.armes[5009] && !!r2.armes[5010], [Object.keys(r1.armes), Object.keys(r2.armes)]);
+ok("BUG-INDEX-PERKS-PARTAGE concurrence : aucune arme lue deux fois (nb de requêtes = une seule lecture de chaque arme)", reqC.length === reqD.length, [reqC.length, reqD.length]);
+
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
