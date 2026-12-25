@@ -334,9 +334,20 @@
 .fa-plus-de-filtres { display: flex; flex-direction: column; align-items: flex-start; max-width: 100%; }
 .fa-plus-de-filtres > .fa-eq { max-width: 100%; }
 .fa-plus-de-filtres__panneau { position: relative; display: block; width: 100%; max-width: 100%; margin-top: 0.375rem; }
-.fa-plus-de-filtres__ligne { display: flex; align-items: center; flex-wrap: wrap; gap: 0.375rem 0.625rem; padding: 0.25rem 0; }
+/* FR : ⚠️ CHANGÉ (24/12/2026, C2-4a, relecture Claude PR #147) - baseline : le libellé s'aligne sur le texte de la PREMIÈRE rangée de puces. / EN: ⚠️ CHANGED - baseline: the label aligns with the first row of chips. */
+.fa-plus-de-filtres__ligne { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 0.375rem 0.625rem; padding: 0.25rem 0; }
 .fa-plus-de-filtres__ligne + .fa-plus-de-filtres__ligne { border-top: 1px solid #2a2e38; }
-.fa-plus-de-filtres__libelle { flex: 0 1 10rem; color: var(--fa-texte-2); font-size: var(--fa-t-petit); }
+/* FR : ⚠️ CHANGÉ (24/12/2026, C2-4a, relecture Claude PR #147) - colonne de libellés de LARGEUR FIXE (assez pour « Où se trouve l'objet » sur une ligne) ; les puces restent dans leur colonne et y passent à la ligne. / EN: ⚠️ CHANGED - fixed-width label column; chips stay in their own column and wrap inside it. */
+.fa-plus-de-filtres__libelle { flex: 0 0 13rem; color: var(--fa-texte-2); font-size: var(--fa-t-petit); }
+.fa-plus-de-filtres__ligne .fa-menu-choix__options { flex: 1 1 auto; min-width: 0; }
+/* FR : ⚠️ AJOUT (24/12/2026, C2-4a, relecture Claude PR #147) - à 380 px, le libellé passe au-dessus des puces pour TOUTES les lignes, de la même façon. / EN: ⚠️ ADDED - at 380 px, the label goes above the chips for EVERY row, the same way. */
+@media (max-width: 30rem) {
+  .fa-plus-de-filtres__ligne { flex-wrap: wrap; }
+  .fa-plus-de-filtres__libelle { flex: 0 0 100%; }
+}
+/* FR : ⚠️ AJOUT (24/12/2026, C2-4a, relecture Claude PR #147) - dans l'explorateur, le panneau « Plus de filtres » reste DANS LE FLUX : le conteneur devient transparent pour la mise en page (display: contents), le bouton et le panneau sont des éléments de la rangée ; le panneau passe en dernier (order), sur sa propre ligne (flex-basis 100 %), donc sous la rangée et sur toute sa largeur, en poussant la barre de résultat (scopé à cette rangée : la page d'essai menu-choix est inchangée). / EN: ⚠️ ADDED - in the explorer, the "More filters" panel stays IN FLOW: the container becomes layout-transparent (display: contents); button and panel are row items; the panel goes last (order) on its own line (flex-basis 100 %), below the row, full width, pushing the result bar down (scoped to this row: the menu-choix test page is unchanged). */
+.fa-explorateur-rangée .fa-plus-de-filtres { display: contents; }
+.fa-explorateur-rangée .fa-plus-de-filtres__panneau { position: static; order: 99; flex: 0 0 100%; margin-top: 0.375rem; }
 
 /* FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-2) - à petite largeur, l'éditeur de Souhaits ouvert utilise toute la grille. / EN: ⚠️ ADDED - at small widths, the open wishes editor uses the full grid. */
 @media (max-width: 40rem) { .fa-souhait--edition { grid-column: 1 / -1; } }

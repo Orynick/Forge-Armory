@@ -1,5 +1,33 @@
 # DEVLOG — Forge Armory
 
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-4a explorateur des armes (Inventaire)
+
+**Contenu** : module pur commun `src/lib/forge/explorateurArmes.ts` (texte analysé par `analyserRequete`, mots libres « tous les mots » dans nom + type + archétype + noms des perks, critères `perk:`/`élément:`/`type:`/`source:`/`effet:`, réglages, doublons sur la liste complète, tri par nom), aides pures `valeursCritere`/`remplacerCriteres` dans `src/lib/recherche/requete.ts`, composant `src/components/ExplorateurForge.tsx` (champ à étiquettes, 7 menus `MenuChoix`, « Plus de filtres », « ✕ Tout effacer », barre « N armes sur T dans l'inventaire » avec « ✕ Effacer toutes les simulations » déplacé, état « Aucun objet ne correspond. »), et `InventaireArmes.tsx` branché (2 champs, 5 `<select>` et cases retirés ; état `texte` + `reglages` ; ligne `data-perks-trouves` cyan sur les cartes quand une étiquette `perk:` est posée). PR #147 (brouillon) vers `draft-ergonomie`.
+
+**Corrections de faits de la spec C2 (relevées par Claude en préparant C2-4)** : (1) anti-champion = « Anti-Implacable » (`implacable`), « Anti-Surchargé » (`surcharge`), « Anti-Bloqueur » (`bloqueur`) via `obtenirAntiChampion(db, hash)` ; (2) emplacements = libellés de `LIBELLES_SLOT` (« Cinétique », « Énergétique », « Lourde ») ; (3) « Tri » et « Affichage : cartes / liste » n'existent pas et ne sont pas créés (liste toujours triée par nom, en cartes ; la barre n'a que le compteur et « Effacer toutes les simulations ») ; (4) l'emplacement sur la carte (`data-lieu-texte`) existait déjà et est gardé tel quel.
+
+**Différences R11 à R14 (filet, règle du §3)** : aucune. R11 à R14 rendent exactement les mêmes armes, dans le même ordre, que l'instantané C2-0 — aucune des différences acceptées d'avance (a), (b) ou (c) n'a été nécessaire, et aucun instantané n'a été régénéré (`REGENERER_INSTANTANES` non utilisé). Seul le pilotage du test a changé : R11 champ unique « fusil » ; R12 « Plus de filtres › Où se trouve l'objet : Coffre » + menu Élément « Solaire » ; R13 « Plus de filtres › Façonnée : Façonnées » ; R14 étiquette `perk:Frénésie` (perks tirées par défaut).
+
+**Rouge puis vert** : commit rouge `25b324c` (suites `explorateur-armes` et `recherche-requete` en échec — module et fonctions absents — 93/95 suites sinon vertes), commit vert `74f23b2` (95/95 suites, 2156/2156 contrôles). Correctif `92e32d7` : valeur neutre du menu Rareté (« toutes » et non « tous »), repéré sur les captures.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **95/95 suites, 2156/2156 contrôles** (`explorateur-armes` 34/34, `recherche-requete` 185/185) ; `npm run build` OK. Interface : `forge-inventaire` **90/90** (72 anciens adaptés + 12 nouveaux contrôles), `forge` 89/89 (section Collection scopée à son panneau, libellés communs avec l'explorateur), `recherches-reference` 17/17, `parcours-arme` 6/6, `faconnee-listes` 19/19, `parcours-perks` 7/7, `saisons` 23/23, et 40 autres séries de la porte vertes en local. `identite-visuels` et `titre-svg` échouent au sandbox à l'identique sur `draft-ergonomie` (environnement, hors chantier). Instantanés C2-0 : SHA-256 inchangés.
+
+**Diff** : `src/` +487/-110 lignes (ExplorateurForge 187, explorateurArmes 150, requete 31, InventaireArmes 119/-110) — au-delà des ≈ 400 lignes ajoutées, signalé dans la PR avec une proposition de coupe. Hors périmètre respecté : pas de Collection, armures, Souhaits, Build Analyzer, `FenetreDetailsPiece`, `AppliquerEnJeu`, simulations, aucune clé de stockage, aucune dépendance.
+
+**Captures** : 16 PNG avant/après (4 états × 1 150/380 px), branche `captures`, dossier `pr-147/`.
+
+**CI de la PR #147** : runs [`51631715922`](https://github.com/Orynick/Forge-Armory/actions/runs/51631715922) (push) et [`51631724235`](https://github.com/Orynick/Forge-Armory/actions/runs/51631724235) (PR), tous deux **success** — « tsc + build + batterie logique » et « Tests d'interface (porte PORTE-RELEASE.txt + 5 parcours) » verts.
+
+**Correction de relecture (Claude, PR #147)** : commit `1f1e1b5` — le panneau « Plus de filtres » s'ouvre désormais sous la rangée, pleine largeur, sans déplacer « ✕ Tout effacer » (CSS scopé `fa-explorateur-rangée` dans `charte.css`, la page d'essai `menu-choix` est inchangée), les lignes du panneau ont une colonne de libellé fixe (à 380 px le libellé passe au-dessus des puces pour toutes les lignes), et la ligne `data-perks-trouves` affiche le nom de l'exemplaire (« Canon X » même tapé `perk:"canon x"`), jamais la clé normalisée, avec une table par clé au lieu d'un `find` par carte. `forge-inventaire` passe à **94/94** (contrôles 10.13 et 10.14 ajoutés), `menu-choix` 71/71, `recherches-reference` 17/17 (instantanés inchangés), `forge` 89/89. Captures remplacées dans `captures/pr-147/`.
+
+**Correction de relecture v3 (Claude, PR #147)** : commit `25bc464` — le panneau « Plus de filtres » revient dans le flux (opaque, il pousse la barre de résultat et les cartes au lieu de flotter par-dessus), les libellés de ses lignes sont alignés en `baseline` sur la première puce, et `nomParClePerks` n'est calculée que quand une étiquette `perk:` est posée. `forge-inventaire` **95/95** (10.12/10.13 adaptés : barre poussée sous le panneau à 1 150 et 380 px, `elementFromPoint` = la barre), `menu-choix` 71/71, instantanés inchangés.
+
+**Reste à faire (C2-4b)** : la recherche en anglais (différence (c) de la spec §2.4) — la base anglaise n'est pas encore amenée jusqu'à la Forge ; à faire pour Inventaire et Collection ensemble en C2-4b.
+
+**CI après correction** : runs [`51647753471`](https://github.com/Orynick/Forge-Armory/actions/runs/51647753471) et [`51647760666`](https://github.com/Orynick/Forge-Armory/actions/runs/51647760666), tous deux **success** (4/4 jobs : logique + porte d'interface).
+
+---
+
 ## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-3 Forge Où × Quoi
 
 **Barre et mémoire** : `PageForge` remplace les états par vue par un « Où » commun (Collection, Inventaire, Souhaits), un « Quoi » commun (Armes, Armures) et un état temporaire `optimiseurOuvert`. Les deux groupes ont leurs propres `tablist` et libellés gris ; les six boutons conservent les visuels, le ratio et la hauteur commune. Les panneaux `CollectionArmes`, `CollectionArmures`, `InventaireArmes`, `InventaireArmures`, `Souhaits` et `OptimiseurArmures` ne sont pas modifiés. `DashboardPage` porte `memoireForge` pour que le choix survive au démontage de la Forge pendant la session.

@@ -8,7 +8,9 @@ import {
   etiquettesDe,
   parserRecherche,
   recomposer,
+  remplacerCriteres,
   retirerEtiquette,
+  valeursCritere,
   type CleCritere,
 } from "../../src/lib/recherche/requete";
 
@@ -379,6 +381,29 @@ for (const phrase of [
   const obtenu = analyserRequete(simulation.texte, CLES);
   const attendu = analyserRequete(phrase, CLES);
   ok(`frappe caractère par caractère : ${JSON.stringify(phrase)}`, simulation.erreur === "" && idem(obtenu, attendu) && idem(obtenu.termes, attendu.termes) && idem(etiquettesDe(obtenu), etiquettesDe(attendu)), { simulation, obtenu, attendu, etiquettes: etiquettesDe(obtenu) });
+}
+
+// FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-4a) - lien menus ⇄ étiquettes : lecture et réécriture des critères d'une clé dans le texte. / EN: ⚠️ ADDED - menu ⇄ tag link: read and rewrite one key's criteria in the text.
+{
+  // valeursCritere : valeurs non exclues d'une clé, dans l'ordre de saisie
+  ok("valeursCritere : valeurs non exclues d'une clé, dans l'ordre", idem(valeursCritere("élément:Solaire type:Fusil élément:Arc -élément:Stase", "element", CLES), ["Solaire", "Arc"]), valeursCritere("élément:Solaire type:Fusil élément:Arc -élément:Stase", "element", CLES));
+  ok("valeursCritere : clé absente → liste vide", idem(valeursCritere("fusil perk:Frénésie", "element", CLES), []), valeursCritere("fusil perk:Frénésie", "element", CLES));
+  ok("valeursCritere : clé non permise → liste vide (reste du texte libre)", idem(valeursCritere("rubrique:Alliés fusil", "element", ["perk", "element"]), []), valeursCritere("rubrique:Alliés fusil", "element", ["perk", "element"]));
+  ok("valeursCritere : valeur entre guillemets rendue telle quelle", idem(valeursCritere('type:"Fusil à pompe" fusil', "type", CLES), ["Fusil à pompe"]), valeursCritere('type:"Fusil à pompe" fusil', "type", CLES));
+
+  // remplacerCriteres : remplace les critères non exclus d'une clé, garde le reste du texte
+  ok("remplacerCriteres : une valeur posée à la place du premier critère de la clé", idem(remplacerCriteres("élément:Solaire fusil", "element", ["Arc"], CLES), "élément:Arc fusil"), remplacerCriteres("élément:Solaire fusil", "element", ["Arc"], CLES));
+  ok("remplacerCriteres : plusieurs valeurs, la clé écrite « élément »", idem(remplacerCriteres("fusil élément:Solaire", "element", ["Solaire", "Arc"], CLES), "fusil élément:Solaire élément:Arc"), remplacerCriteres("fusil élément:Solaire", "element", ["Solaire", "Arc"], CLES));
+  ok("remplacerCriteres : valeur avec espace entre guillemets", idem(remplacerCriteres("fusil", "type", ["Fusil à pompe"], CLES), 'fusil type:"Fusil à pompe"'), remplacerCriteres("fusil", "type", ["Fusil à pompe"], CLES));
+  ok("remplacerCriteres : liste vide → le critère disparaît, le reste est gardé", idem(remplacerCriteres("élément:Solaire fusil perk:Frénésie", "element", [], CLES), "fusil perk:Frénésie"), remplacerCriteres("élément:Solaire fusil perk:Frénésie", "element", [], CLES));
+  ok("remplacerCriteres : les critères EXCLUS de la clé sont conservés", idem(remplacerCriteres("-élément:Stase élément:Solaire fusil", "element", ["Arc"], CLES), "-élément:Stase élément:Arc fusil"), remplacerCriteres("-élément:Stase élément:Solaire fusil", "element", ["Arc"], CLES));
+  ok("remplacerCriteres : les autres clés ne sont pas touchées", idem(remplacerCriteres("perk:Frénésie élément:Solaire type:Fusil", "element", ["Arc"], CLES), "perk:Frénésie élément:Arc type:Fusil"), remplacerCriteres("perk:Frénésie élément:Solaire type:Fusil", "element", ["Arc"], CLES));
+  // aller-retour : lire puis réécrire la même liste ne change rien (menu ⇄ étiquette, une seule vérité)
+  {
+    const texte = "fusil élément:Solaire perk:Frénésie";
+    const valeurs = valeursCritere(texte, "element", CLES);
+    ok("aller-retour valeursCritere → remplacerCriteres : texte stable", idem(remplacerCriteres(texte, "element", valeurs, CLES), texte), { texte, apres: remplacerCriteres(texte, "element", valeurs, CLES) });
+  }
 }
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
