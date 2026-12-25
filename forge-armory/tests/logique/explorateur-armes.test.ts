@@ -93,5 +93,21 @@ ok("doublons calculé avant tout filtre : « fusil » + doublons → a1, a2 quan
 ok("texte + réglage se cumulent (ET) : « fusil » + slot cinetique → a1, a2", idem(cles(run("fusil", { slot: "cinetique" })), ["a1", "a2"]), cles(run("fusil", { slot: "cinetique" })));
 ok("texte + réglage : « fusil » + lieu chasseur → b1", idem(cles(run("fusil", { lieu: "chasseur" })), ["b1"]), cles(run("fusil", { lieu: "chasseur" })));
 
+// ---------- C2-4b : Collection (nomAnglais, obtention, definitions) ----------
+// FR : ⚠️ AJOUT (25/12/2026, C2-4b) - les champs Collection : nom anglais, état d'obtention, « dans les Collections du jeu ». / EN: ⚠️ ADDED - Collection fields: English name, obtained state, "in game Collections".
+const ARMES_COL: ArmeExplorable[] = [
+  { cle: "c1", hash: 5101, nom: "Fusil à pompe solaire référence", nomAnglais: "Reference solar shotgun", type: "Fusil à pompe", slot: "energie", rarete: "Légendaire", element: "solaire", archetype: "Adaptatif", obtention: "obtenu", dansCollections: true },
+  { cle: "c2", hash: 5102, nom: "Fusil jumeau de référence", nomAnglais: "Reference twin gun", type: "Fusil à pompe", slot: "cinetique", rarete: "Légendaire", element: "cinetique", archetype: "Agile", obtention: "jamais", dansCollections: true },
+  { cle: "c3", hash: 5105, nom: "Arc hors collection référence", nomAnglais: "Reference out-of-collections bow", type: "Arc", slot: "cinetique", rarete: "Légendaire", element: "arc", archetype: "Précision", obtention: "inconnu", dansCollections: false },
+  { cle: "c4", hash: 5001, nom: "Fusil d'essai", type: "Fusil automatique", slot: "cinetique", rarete: "Légendaire", element: "cinetique" },   // arme d'Inventaire : champs Collection absents
+];
+const runCol = (texte: string, r: Partial<ReglagesArmes> = {}) => filtrerArmesExplorateur(ARMES_COL, texte, reglage(r), ctx);
+const clesCol = (liste: readonly ArmeExplorable[]) => liste.map((a) => a.cle);
+ok("C2-4b nomAnglais : un mot anglais trouve l'arme (« devour » ne trouve rien ; « solar shotgun » → c1)", idem(clesCol(runCol("devour")), []) && idem(clesCol(runCol("solar shotgun")), ["c1"]), [clesCol(runCol("devour")), clesCol(runCol("solar shotgun"))]);
+ok("C2-4b nomAnglais : le mot libre cherche AUSSI le nom français (« jumeau » → c2)", idem(clesCol(runCol("jumeau")), ["c2"]), clesCol(runCol("jumeau")));
+ok("C2-4b definitions=collections (défaut) : écarte dansCollections === false (c3) ; =hors : écarte dansCollections === true ; =toutes : garde tout", idem(clesCol(runCol("")), ["c1", "c2", "c4"]) && idem(clesCol(runCol("", { definitions: "hors" })), ["c3"]) && idem(clesCol(runCol("", { definitions: "toutes" })), ["c1", "c2", "c3", "c4"]), [clesCol(runCol("")), clesCol(runCol("", { definitions: "hors" })), clesCol(runCol("", { definitions: "toutes" }))]);
+ok("C2-4b definitions : une arme SANS le champ (c4, Inventaire) n'est jamais écartée", clesCol(runCol("", { definitions: "collections" })).includes("c4") && clesCol(runCol("", { definitions: "hors" })).includes("c4") === false && clesCol(runCol("", { definitions: "toutes" })).includes("c4"), clesCol(runCol("", { definitions: "hors" })));
+ok("C2-4b obtention=obtenues : garde obtention === 'obtenu' ; =jamais : garde 'jamais' ; =toutes : garde tout ; une arme SANS le champ est écartée si le réglage n'est pas 'toutes'", idem(clesCol(runCol("", { obtention: "obtenues" })), ["c1"]) && idem(clesCol(runCol("", { obtention: "jamais" })), ["c2"]) && idem(clesCol(runCol("", { obtention: "toutes" })), ["c1", "c2", "c3", "c4"]) && !clesCol(runCol("", { obtention: "obtenues" })).includes("c4") && !clesCol(runCol("", { obtention: "jamais" })).includes("c4"), [clesCol(runCol("", { obtention: "obtenues" })), clesCol(runCol("", { obtention: "jamais" }))]);
+
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
