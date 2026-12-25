@@ -23,7 +23,18 @@ with sync_playwright() as p:
         pg.goto(URL + variante); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(500)
         return pg
     noms = lambda pg: pg.evaluate("[...document.querySelectorAll('[data-arme] strong')].map(e => e.textContent)")
-    compteur = lambda pg: pg.locator("[data-compteur]").inner_text()
+    # FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - le compteur est la barre de résultat de l'explorateur (« N armes sur T dans le jeu »). / EN: ⚠️ CHANGED - the counter is the explorer's result bar.
+    compteur = lambda pg: pg.get_by_role("tabpanel", name="Collection").locator("[data-barre-resultat]").inner_text()
+    def ouvrir_plus_col():
+        # FR : ⚠️ AJOUT (25/12/2026, C2-4b) - ouvre « Plus de filtres » seulement s'il est fermé. / EN: opens "More filters" only when closed.
+        if col.locator(".fa-plus-de-filtres__panneau").count() == 0:
+            col.get_by_role("button", name="Plus de filtres").click()
+        col.locator(".fa-plus-de-filtres__panneau").first.wait_for(state="visible", timeout=5000)
+    def menu_choisir(id, option):
+        # FR : ⚠️ AJOUT (25/12/2026, C2-4b) - choisit une option d'un menu MenuChoix (le menu multiple RESTE OUVERT après un clic : on ne re-clique le bouton que s'il est fermé). / EN: picks a MenuChoix option (multiple menus stay open after a click).
+        if col.locator(f'[data-menu-choix="{id}"]').get_attribute("data-menu-ouvert") != "true":
+            col.locator(f'[data-menu-choix="{id}"] > button').click(); pg.wait_for_timeout(80)
+        col.locator(f'[data-menu-choix="{id}"] [data-option="{option}"]').click(); pg.wait_for_timeout(120)
     def capture_barre(pg, nom):
         if not CAPTURES_FORGE:
             return
@@ -83,33 +94,57 @@ with sync_playwright() as p:
     ok("« Armures » (bouton logo de la barre) sélectionne la partie Armures de la vue active (Collection) : le panneau Collection montre la partie Armures (montée à la demande) et « Armes » repasse au repos", pg.locator("[data-objet-logo=armures]").get_attribute("aria-selected") == "true" and pg.locator("[data-objet-logo=armes]").get_attribute("aria-selected") == "false" and pg.locator("[data-choix-objet-collection]").count() == 0)
     pg.get_by_role("tab", name="Armes").click(); pg.wait_for_timeout(150)
     ok("« Armes » revient à la partie armes, toujours sans aucun bouton pill dans les panneaux", pg.locator("[data-objet-logo=armes]").get_attribute("aria-selected") == "true" and pg.get_by_role("tabpanel", name="Collection").locator("[data-arme]").first.is_visible() and pg.locator("[data-objet]").count() == 0)
-    # ---------- 3. source ----------
-    col.get_by_label("Source", exact=True).select_option("tout"); pg.wait_for_timeout(100)
+    # ---------- 3. « Définitions » (ex-menu « Source » collections/hors/tout) ----------
+    # FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - « Définitions » est une ligne de « Plus de filtres » (décision C2-4b : « Façonnée » non proposée en Collection). / EN: ⚠️ CHANGED - "Definitions" is a "More filters" row.
+    ouvrir_plus_col()
+    lignes_col = pg.evaluate("[...document.querySelectorAll('[role=tabpanel][aria-label=\"Collection\"] .fa-plus-de-filtres__ligne')].map(l => l.dataset.ligneFiltre)")
+    ok("« Plus de filtres » de la Collection a EXACTEMENT les trois lignes prévues (colonnes différentes, obtention, définitions)", lignes_col == ["colonnes", "obtention", "definitions"], lignes_col)
+    # FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - scopé à l'explorateur des ARMES (la partie Armures de la Collection a encore ses <select>, hors lot C2-4b). / EN: scoped to the WEAPONS explorer (the armor Collection still has selects, out of C2-4b scope).
+    ex = col.locator("[data-explorateur-forge]")
+    ok("un seul champ de recherche, AUCUN <select> ni ancien champ « Perks »/compteur dans l'explorateur Collection", ex.locator("select").count() == 0 and ex.locator("[data-input-perks]").count() == 0 and ex.locator("[data-filtre-perks]").count() == 0 and ex.locator("[data-compteur]").count() == 0 and ex.locator("input").count() == 1, [ex.locator("select").count(), ex.locator("input").count()])
+    ouvrir_plus_col(); col.locator('[data-ligne-filtre="definitions"] [data-option="toutes"]').click(); pg.wait_for_timeout(150)
     s3 = st(5003)
-    ok("source « Tout » : l'arme hors Collections apparaît, EN COULEURS (son état est inconnaissable : jamais grisée à tort) avec la mention « Hors Collections du jeu »", len(noms(pg)) == 3 and s3["o"] == "inconnu" and s3["op"] == "1" and "Hors Collections du jeu" in s3["t"], [noms(pg), s3])
-    col.get_by_label("Source", exact=True).select_option("hors"); pg.wait_for_timeout(100)
-    ok("source « Hors Collections » : seulement cette arme", noms(pg) == ["Arc d'essai"], noms(pg))
-    pg.get_by_role("button", name="✕ Réinitialiser les filtres").click(); pg.wait_for_timeout(100)
-    ok("« ✕ Réinitialiser les filtres » remet la liste par défaut", noms(pg) == ["Fusil d'essai", "Lance-roquettes d'essai"])
+    ok("« Définitions : Toutes » : l'arme hors Collections apparaît, EN COULEURS (son état est inconnaissable : jamais grisée à tort) avec la mention « Hors Collections du jeu »", len(noms(pg)) == 3 and s3["o"] == "inconnu" and s3["op"] == "1" and "Hors Collections du jeu" in s3["t"] and compteur(pg).startswith("3 armes sur 3 dans le jeu"), [noms(pg), s3, compteur(pg)])
+    ouvrir_plus_col(); col.locator('[data-ligne-filtre="definitions"] [data-option="hors"]').click(); pg.wait_for_timeout(150)
+    ok("« Définitions : Hors Collections » : seulement cette arme, barre « 1 arme sur 1 dans le jeu »", noms(pg) == ["Arc d'essai"] and compteur(pg).startswith("1 arme sur 1 dans le jeu"), [noms(pg), compteur(pg)])
+    col.locator("[data-tout-effacer]").first.click(); pg.wait_for_timeout(150)
+    ok("« ✕ Tout effacer » remet la liste par défaut (et ne touche ni à Où ni à Quoi)", noms(pg) == ["Fusil d'essai", "Lance-roquettes d'essai"] and pg.get_by_role("tab", name="Collection").get_attribute("aria-selected") == "true" and pg.locator("[data-objet-logo=armes]").get_attribute("aria-selected") == "true", [noms(pg)])
     # ---------- 4. recherche et filtres ----------
     col.get_by_label("Rechercher une arme", exact=True).fill("ESSAI fusil"); pg.wait_for_timeout(100)
     ok("recherche SANS accents, majuscules ni ordre des mots : « ESSAI fusil » trouve le Fusil d'essai", noms(pg) == ["Fusil d'essai"], noms(pg))
     col.get_by_label("Rechercher une arme", exact=True).fill("lance roquettes"); pg.wait_for_timeout(100)
     ok("« lance roquettes » (sans le tiret) trouve le Lance-roquettes", noms(pg) == ["Lance-roquettes d'essai"], noms(pg))
     col.get_by_label("Rechercher une arme", exact=True).fill(""); pg.wait_for_timeout(100)
-    options = lambda lib: pg.evaluate("l => [...document.querySelector('[role=tabpanel][aria-label=\"Collection\"]').querySelector('select[aria-label=\"'+l+'\"]').options].map(o => o.textContent)", lib)
-    ok("les menus sont remplis d'après les armes réellement présentes : types d'arme, éléments (« Cryo-électrique » et « Cinétique »), emplacements, raretés", "Fusil à impulsion" in options("Type d'arme") and "Lance-roquettes" in options("Type d'arme") and "Cryo-électrique" in options("Élément") and "Cinétique" in options("Élément") and "Énergétique" in options("Emplacement") and options("Rareté")[1:] == ["Exotique", "Légendaire"], [options("Type d'arme"), options("Élément"), options("Rareté")])
-    col.get_by_label("Type d'arme", exact=True).select_option("Lance-roquettes"); pg.wait_for_timeout(100)
-    ok("filtre par type d'arme", noms(pg) == ["Lance-roquettes d'essai"])
-    col.get_by_label("Type d'arme", exact=True).select_option("tous"); col.get_by_label("Rareté", exact=True).select_option("Exotique"); pg.wait_for_timeout(100)
+    def options(id):
+        # FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - les options d'un MenuChoix ne sont rendues que menu ouvert. / EN: options render only when the menu is open.
+        if col.locator(f'[data-menu-choix="{id}"]').get_attribute("data-menu-ouvert") != "true":
+            col.locator(f'[data-menu-choix="{id}"] > button').click(); pg.wait_for_timeout(80)
+        r = pg.evaluate("id => [...document.querySelectorAll('[role=tabpanel][aria-label=\"Collection\"] [data-menu-choix=\"'+id+'\"] [data-option]')].map(o => o.textContent.trim())", id)
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(80)
+        return r
+    ok("les menus sont remplis d'après les armes réellement présentes : types d'arme, éléments (« Cryo-électrique » et « Cinétique »), emplacements, raretés", "Fusil à impulsion" in options("armes-type") and "Lance-roquettes" in options("armes-type") and "Cryo-électrique" in options("armes-element") and "Cinétique" in options("armes-element") and "Énergétique" in options("armes-emplacement") and options("armes-rarete") == ["Toutes raretés", "Exotique", "Légendaire"], [options("armes-type"), options("armes-element"), options("armes-emplacement"), options("armes-rarete")])
+    menu_choisir("armes-type", "Lance-roquettes")
+    ok("filtre par type d'arme (menu)", noms(pg) == ["Lance-roquettes d'essai"])
+    menu_choisir("armes-type", "__tous__"); menu_choisir("armes-rarete", "Exotique")
     ok("filtre par rareté (Exotique)", noms(pg) == ["Lance-roquettes d'essai"])
-    col.get_by_label("Rareté", exact=True).select_option("toutes"); col.get_by_label("Élément", exact=True).select_option("solaire"); pg.wait_for_timeout(100)
+    menu_choisir("armes-rarete", "toutes"); menu_choisir("armes-element", "Solaire")
     ok("filtre par élément (Solaire)", noms(pg) == ["Fusil d'essai"])
-    col.get_by_label("Élément", exact=True).select_option("tous"); col.get_by_label("Obtention", exact=True).select_option("jamais"); pg.wait_for_timeout(100)
-    ok("filtre d'obtention : « Jamais obtenues » ne laisse que l'arme grisée", noms(pg) == ["Lance-roquettes d'essai"], noms(pg))
-    col.get_by_label("Obtention", exact=True).select_option("obtenues"); pg.wait_for_timeout(100)
-    ok("filtre d'obtention : « Obtenues » ne laisse que l'arme en couleurs", noms(pg) == ["Fusil d'essai"], noms(pg))
-    pg.get_by_role("button", name="✕ Réinitialiser les filtres").click(); pg.wait_for_timeout(100)
+    menu_choisir("armes-element", "__tous__")
+    # FR : ⚠️ AJOUT (25/12/2026, C2-4b) - « élément:Solaire » tapé allume le menu Élément (une seule vérité : le texte), comme le menu pose l'étiquette.
+    col.get_by_label("Rechercher une arme", exact=True).fill("élément:Solaire "); pg.wait_for_timeout(150)
+    menu_el_txt = col.locator('[data-menu-choix="armes-element"] > button').inner_text()
+    ok("« élément:Solaire » tapé allume le menu Élément (« Élément : Solaire ») et filtre pareil", "Solaire" in menu_el_txt and noms(pg) == ["Fusil d'essai"], [menu_el_txt, noms(pg)])
+    col.locator("[data-etiquette] button").first.click(); pg.wait_for_timeout(150)
+    ok("retirer l'étiquette éteint le menu (« Solaire » parti) et la liste revient", "Solaire" not in col.locator('[data-menu-choix="armes-element"] > button').inner_text() and len(noms(pg)) == 2, [col.locator('[data-menu-choix="armes-element"] > button').inner_text(), noms(pg)])
+    ouvrir_plus_col(); col.locator('[data-ligne-filtre="obtention"] [data-option="jamais"]').click(); pg.wait_for_timeout(150)
+    ok("« Obtenue ou non : Jamais obtenues » ne laisse que des cartes data-obtention=\"jamais\"", noms(pg) == ["Lance-roquettes d'essai"] and pg.evaluate("[...document.querySelectorAll('[data-arme]')].every(e => e.dataset.obtention === 'jamais')"), noms(pg))
+    ouvrir_plus_col(); col.locator('[data-ligne-filtre="obtention"] [data-option="obtenues"]').click(); pg.wait_for_timeout(150)
+    ok("« Obtenue ou non : Obtenues » ne laisse que l'arme en couleurs", noms(pg) == ["Fusil d'essai"], noms(pg))
+    col.locator("[data-tout-effacer]").first.click(); pg.wait_for_timeout(150)
+    # ---------- 4 bis. C2-4b : étiquette perk: posée puis retirée par « × » ----------
+    col.get_by_label("Rechercher une arme", exact=True).fill('perk:"canon a" '); pg.wait_for_timeout(400)   # ⚠️ l'index se construit dès que le texte n'est pas vide
+    etiq = col.locator("[data-etiquette]").count()
+    ok("étiquette perk: posée, puis retirée par son « × »", etiq >= 1 and (col.locator("[data-etiquette] button").first.click() or True) and col.locator("[data-etiquette]").count() == 0, etiq)
     # ---------- 5. fenêtre des colonnes ----------
     pg.locator('[data-arme="5001"]').click(); pg.wait_for_timeout(200)
     dlg = pg.get_by_role("dialog")
@@ -142,11 +177,14 @@ with sync_playwright() as p:
     pg = ouvrir("?collections=erreur")
     col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
     etats = pg.evaluate("[...document.querySelectorAll('[data-arme]')].map(e => e.dataset.obtention)")
-    ok("collections REFUSÉES par Bungie : le bandeau le dit avec la raison, AUCUNE arme n'est grisée (pas de faux « jamais obtenue »), le filtre d'obtention est désactivé", pg.locator("[data-collections]").get_attribute("data-collections") == "non-lues" and "SystemDisabled" in pg.locator("[data-collections]").inner_text() and set(etats) == {"inconnu"} and col.get_by_label("Obtention", exact=True).is_disabled(), [etats, pg.locator("[data-collections]").inner_text()])
+    # FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - plus de <select> désactivé : la garantie conservée est qu'AUCUNE arme n'est grisée (état « inconnu »), y compris avec « Jamais obtenues ».
+    ok("collections REFUSÉES par Bungie : le bandeau le dit avec la raison, AUCUNE arme n'est grisée (pas de faux « jamais obtenue »)", pg.locator("[data-collections]").get_attribute("data-collections") == "non-lues" and "SystemDisabled" in pg.locator("[data-collections]").inner_text() and set(etats) == {"inconnu"}, [etats, pg.locator("[data-collections]").inner_text()])
+    ouvrir_plus_col(); col.locator('[data-ligne-filtre="obtention"] [data-option="jamais"]').click(); pg.wait_for_timeout(150)
+    ok("…même avec « Jamais obtenues », aucune carte n'est grisée (états inconnus)", set(pg.evaluate("[...document.querySelectorAll('[data-arme]')].map(e => e.dataset.obtention)")) <= {"inconnu"}, None)
     pg.close()
     pg = ouvrir("?sansCompte")
     col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
-    ok("non connecté à Bungie : la liste s'affiche quand même, sans grisé, avec l'explication", pg.locator("[data-arme]").count() == 2 and "pas connecté" in pg.locator("[data-collections]").inner_text() and col.get_by_label("Obtention", exact=True).is_disabled(), pg.locator("[data-collections]").inner_text())
+    ok("non connecté à Bungie : la liste s'affiche quand même, sans grisé, avec l'explication", pg.locator("[data-arme]").count() == 2 and "pas connecté" in pg.locator("[data-collections]").inner_text() and set(pg.evaluate("[...document.querySelectorAll('[data-arme]')].map(e => e.dataset.obtention)")) == {"inconnu"}, pg.locator("[data-collections]").inner_text())   # ⚠️ CHANGÉ (25/12/2026, C2-4b) : plus de select désactivé ; garantie : états « inconnu », rien de grisé
     pg.close()
     pg = ouvrir("?sansManifest")
     col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
@@ -162,7 +200,13 @@ with sync_playwright() as p:
     # ---------- 7 ter. perks AMÉLIORÉS (v0.4.4) : structure réelle relevée dans les diagnostics de l'utilisateur ----------
     pg = ouvrir("?paliers=1")
     col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante
-    col.get_by_label("Rechercher une arme", exact=True).fill("paliers"); pg.wait_for_timeout(100); pg.locator('[data-arme="5010"]').click(); pg.wait_for_timeout(200)
+    col.get_by_label("Rechercher une arme", exact=True).fill("paliers"); pg.wait_for_timeout(100)
+    # FR : ⚠️ AJOUT (25/12/2026, C2-4b) - étiquette perk: → la carte affiche la ligne cyan « perks trouvés » avec le NOM affiché (« Canon X »), pas la clé.
+    col.get_by_label("Rechercher une arme", exact=True).fill('paliers perk:"canon x" '); pg.wait_for_timeout(500)
+    ligne = col.locator('[data-arme="5010"] [data-perks-trouves]').inner_text()
+    ok("ligne data-perks-trouves de la carte : « Canon X » (nom de l'index, jamais la clé)", ligne.strip() == "Canon X", ligne)
+    col.locator("[data-etiquette] button").first.click(); pg.wait_for_timeout(200)   # ⚠️ fill() ne retire pas une étiquette : on clique son « × »
+    pg.locator('[data-arme="5010"]').click(); pg.wait_for_timeout(200)
     # ⚠️ CHANGÉ (19/12/2026, lot C1, C1-1, critère 6) : plus de `title` lu sur les puces — le contenu se lit dans l'infobulle de perk (voir les contrôles au survol plus bas).
     COLS = "[...document.querySelectorAll('[data-colonne]')].map(e => ({ titre: e.querySelector('strong').innerText, masq: e.dataset.masquee, puces: [...e.querySelectorAll('[data-perk]')].map(s => ({ nom: [...s.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), am: s.dataset.ameliore, inc: s.dataset.incertain, fleche: !!s.querySelector('[data-amelioration]') })) }))"
     cols = lambda: pg.evaluate(COLS)
@@ -197,6 +241,21 @@ with sync_playwright() as p:
     ok("« Afficher les perks inutiles » réaffiche la colonne cosmétique, marquée « inutile », avec ses 2 homonymes NON fusionnés (jamais d'appariement dans une colonne masquée)", inut["masq"] != "" and "inutile" in inut["titre"] and [x["nom"] for x in inut["puces"]] == ["Souvenir du champion", "Souvenir du champion"] and not any(x["fleche"] for x in inut["puces"]), inut)
     pg.get_by_role("button", name="Fermer").click(); col.get_by_label("Rechercher une arme", exact=True).fill("essai"); pg.wait_for_timeout(100); pg.locator('[data-arme="5001"]').click(); pg.wait_for_timeout(200)
     ok("une arme SANS perk amélioré (Fusil d'essai) : ni légende, ni ▲, ses colonnes sont inchangées", pg.locator("[data-legende-amelioration]").count() == 0 and pg.locator("[data-amelioration]").count() == 0 and [len(c["puces"]) for c in cols()][:3] == [1, 2, 2], [len(c["puces"]) for c in cols()])
+    pg.close()
+    # ---------- 7 quater. C2-4b : recherche en ANGLAIS (base EN chargée, différence (c)) ----------
+    pg = ouvrir("?anglais=1")
+    col = pg.get_by_role("tabpanel", name="Collection")
+    col.get_by_label("Rechercher une arme", exact=True).fill("test rifle"); pg.wait_for_timeout(200)
+    ok("ANGLAIS, Collection : « test rifle » trouve « Fusil d'essai » (5001) par son nom anglais", noms(pg) == ["Fusil d'essai"], noms(pg))
+    col.get_by_label("Rechercher une arme", exact=True).fill("fusil"); pg.wait_for_timeout(150)
+    ok("le nom français marche toujours", noms(pg) == ["Fusil d'essai"], noms(pg))
+    pg.close()
+    pg = ouvrir("?inventaire=1&faconnees=1&anglais=1")   # ⚠️ faconnees=1 : w4/w5/w7 (5001) existent
+    pg.get_by_role("tab", name="Inventaire").click(); pg.wait_for_selector("[data-arme-possedee]", timeout=8000); pg.wait_for_timeout(250)
+    panI = pg.get_by_role("tabpanel", name="Inventaire")
+    panI.get_by_label("Rechercher une arme", exact=True).fill("test rifle"); pg.wait_for_timeout(200)
+    ids_en = sorted(e.get_attribute("data-arme-possedee") for e in pg.locator("[data-arme-possedee]").all())
+    ok("ANGLAIS, Inventaire : « test rifle » trouve les trois exemplaires 5001 (w2, w4, w5) par leur nom anglais", ids_en == ["w2", "w4", "w5"], ids_en)   # ⚠️ w7 exige ?sansimage=1
     pg.close()
     # ---------- 8. pagination ----------
     pg = ouvrir("?beaucoup")
