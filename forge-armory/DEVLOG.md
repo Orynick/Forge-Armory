@@ -1,5 +1,9 @@
 # DEVLOG — Forge Armory
 
+## 25/12/2026 — Correction de relecture (C2-4b, PR #150, commit `5fc5fe6`)
+
+« Obtenue ou non » n'est plus proposée dans « Plus de filtres » tant que les collections du compte ne sont pas lues (retour à « toutes » à la déconnexion), et `perksTrouvees` utilise deux tables par clé au lieu d'une recherche linéaire par carte ; l'assertion affaiblie de `forge.py` est rétablie (panneau `[colonnes, definitions]`, liste intacte, aucune grisée). forge 98/98, logique 95/95 — 2183/2183, tsc 0, build OK, instantanés inchangés.
+
 ## 25/12/2026 — CHANTIER : ergonomie lot C2 — C2-4b explorateur des armes (Collection)
 
 **Contenu** : Forge › Collection › Armes passe sur l'explorateur commun `ExplorateurForge` (C2-4a) — un seul champ à étiquettes, menus, « Plus de filtres » à trois lignes (colonnes différentes / obtention / définitions), « ✕ Tout effacer », barre « N armes sur T dans le jeu » ; les anciens champs, 7 `<select>`, case et compteur disparaissent (`filtrerArmes`/`FiltresArmes` restent pour l'instantané). Module pur `explorateurArmes.ts` étendu (`nomAnglais`, `obtention`, `definitions`) ; `indexPerksArmes.ts` gagne `descriptions` + `effetsArme()` pour `effet:` ; ligne cyan `data-perks-trouvees` sur les cartes de la Collection ; anglais (nom d'arme, Collection + Inventaire) quand la base EN est chargée. Branche `draft-ergo-c2-4b-collection-armes`, PR #150 (brouillon) vers `draft-ergonomie`.

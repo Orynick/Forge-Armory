@@ -25,3 +25,7 @@ Spec : [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](SPEC-ERGONOMIE-LOT-C2-2026-12-24.
 - Rouge d'abord (commit seul), puis vert, puis l'écran. Rien d'autre dans `src/` que la liste + les 3 fichiers de la décision 4.
 - Instantanés inchangés : `REGENERER_INSTANTANES` interdit. R11–R14 identiques. Différences acceptées : (b) mot → perk, (c) nom anglais ; listées dans la PR réf par réf ; toute autre différence **bloque**.
 - `filtrerArmes` / `FiltresArmes` restent dans `catalogueArmes.ts` (l'instantané les utilise).
+
+## Correction de relecture (Claude)
+
+- `5fc5fe6` (25/12/2026) : « Obtenue ou non » n'est plus proposée dans « Plus de filtres » tant que les collections du compte ne sont pas lues (retour à « toutes » à la déconnexion) ; `perksTrouvees` passe par deux tables par clé (`explorableParHash`, `nomPerkParCle`) au lieu d'une recherche linéaire par carte. Assertion affaiblie de `forge.py` rétablie (panneau = `[colonnes, definitions]`, liste intacte de 2 armes, aucune grisée — collections refusées et non connecté) ; contrôle « Jamais obtenues sur liste vide » supprimé. forge 98/98, logique 95/95 — 2183/2183, tsc 0, build OK, instantanés inchangés.
