@@ -15,7 +15,7 @@ const catalogue: ArmeCatalogue[] = [
 const parHash = new Map(catalogue.map((a) => [a.hash, a]));
 const nomsEn = new Map<number, string>([[5001, "Test rifle"], [5010, "Tiered rifle"]]);
 
-const SHOUHAITS: Souhait[] = [
+const SOUHAITS: Souhait[] = [
   { id: "s1", hashArme: 5003, nomArme: "Arc d'essai", categorie: "cinetique", perksVisées: { 1: 6101 }, ajouteLe: "2026-12-26T00:00:00.000Z" },   // ABSENT du catalogue
   { id: "s2", hashArme: 5001, nomArme: "Fusil d'essai", categorie: "energie", perksVisées: { 2: 6201, 3: 6301 }, ajouteLe: "2026-12-26T00:00:01.000Z" },
   { id: "s3", hashArme: 5002, nomArme: "Lance-roquettes d'essai", categorie: "lourde", perksVisées: { 1: 6801 }, ajouteLe: "2026-12-26T00:00:02.000Z" },
