@@ -1,5 +1,11 @@
 # DEVLOG — Forge Armory
 
+## 26/12/2026 — CHANTIER : ergonomie lot C2 — C2-5b recherche et filtres dans les Souhaits
+
+Forge › Souhaits reçoit l'explorateur commun des armes (spec §2.5, case 18) : champ à étiquettes, les 7 menus, « Plus de filtres » à une seule ligne (« colonnes »), « ✕ Tout effacer », barre « N armes sur T dans vos Souhaits ». Aide pure `src/lib/souhaits/explorateur.ts` (`souhaitsVersExplorables`, `filtrerSections`) ; `perk:` et mots libres sur perks portent sur les perks **possibles** du modèle (index sur les seuls hashes des souhaits, construit au premier besoin et dès que le texte n'est pas vide — complément C2-4 bis) ; sections conservées, au repos écran identique, avec un filtre actif section filtrée + compteur = nb affiché + section vide masquée, ordre de `classerSouhaits` gardé ; cartes inchangées (pas de `data-perks-trouves`), exports JSON/infographie = toute la liste quel que soit le filtre. Nom anglais (différence (c)) via `dbEn` transmis par `PageForge.tsx` (une ligne, extension de périmètre décidée). Branche `draft-ergo-c2-5b-souhaits`, PR #152 (brouillon) vers `draft-ergonomie`. Rouge puis vert (souhaits-explorateur 14/14, batterie 97/97 — 2224/2224, tsc 0, build OK) ; UI forge-souhaits 21/21, séries existantes vertes sans changement (forge 98/98, forge-inventaire 96/96, forge-armures 61/61, forge-collection-armures 38/38, recherches-reference 17/17, bouton-souhaits 17/17, menu-choix 71/71, parcours-perks 7/7). Instantanés inchangés, `REGENERER_INSTANTANES` non utilisé. Captures : branche `captures`, `pr-152/`.
+
+---
+
 ## 26/12/2026 — Décision : sous-lot C2-5 coupé en C2-5a et C2-5b
 
 **Décision d'Ory (26/12/2026, « On coupe en deux »)** : C2-5 (spec C2 §2.5) est coupé en **C2-5a** (Armures, Inventaire et Collection : module `explorateurArmures.ts`, `ExplorateurForge` réglable ; PR #151, fusionnée) et **C2-5b** (Souhaits, branche `draft-ergo-c2-5b-souhaits`). Raison : les Souhaits n'avaient ni recherche ni filtre, c'est un ajout de zéro, très différent des armures. Tableau §3.0 de la spec mis à jour dans ce commit.
