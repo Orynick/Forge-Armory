@@ -13,7 +13,7 @@ import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : la croix de la fe
 import type { DestinyMembership } from "../lib/bungie/api";
 // FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - l'écran passe sur l'explorateur commun `ExplorateurForge` + module pur `explorateurArmes.ts` ; `filtrerArmes`/`FiltresArmes` restent dans `catalogueArmes.ts` (l'instantané les utilise). / EN: ⚠️ CHANGED - the screen moves to the shared `ExplorateurForge` explorer + pure module; `filtrerArmes`/`FiltresArmes` stay in `catalogueArmes.ts` (the snapshot uses them).
 import { construireCatalogueArmes, valeursDistinctes, ArmeCatalogue } from "../lib/manifest/catalogueArmes";
-import { construireIndexPerksArmes, suggestionsPerks, correspondPerks, effetsArme } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : recherche par perks   // ⚠️ AJOUT (25/12/2026, C2-4b) : correspondPerks, effetsArme
+import { construireIndexPerksArmes, suggestionsPerks, correspondPerks, effetsArme, fusionnerIndexBilingue } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : recherche par perks   // ⚠️ AJOUT (25/12/2026, C2-4b) : correspondPerks, effetsArme   // ⚠️ AJOUT (26/12/2026, C2-6b) : fusionnerIndexBilingue
 import type { IndexPerksArmes } from "../lib/manifest/indexPerksArmes";
 import ExplorateurForge from "./ExplorateurForge";   // ⚠️ AJOUT (25/12/2026, C2-4b) : explorateur commun
 import { CLES_ARMES, filtrerArmesExplorateur, REGLAGES_ARMES_PAR_DEFAUT, type ArmeExplorable, type ContexteArmes, type ReglagesArmes } from "../lib/forge/explorateurArmes";
@@ -68,6 +68,10 @@ export default function CollectionArmes({ db, dbEn = null, membership, onLireLor
   const [indexPerks, setIndexPerks] = useState<IndexPerksArmes | null>(null);
   const [indexEnCours, setIndexEnCours] = useState(false);
   const [indexLues, setIndexLues] = useState(0);
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - index ANGLAIS des perks, construit avec la MÊME fonction sur `dbEn` (propre cache C2-4 bis) quand la base EN est chargée ; la recherche utilise l'INDEX FUSIONNÉ. / EN: ⚠️ ADDED - ENGLISH perk index, built with the SAME function on `dbEn`; search runs on the MERGED index.
+  const [indexPerksEn, setIndexPerksEn] = useState<IndexPerksArmes | null>(null);
+  const [indexEnCoursEn, setIndexEnCoursEn] = useState(false);
+  const [indexLuesEn, setIndexLuesEn] = useState(0);
   const [affichees, setAffichees] = useState(TAILLE_PAGE);
   const [ouverte, setOuverte] = useState<ArmeCatalogue | null>(null);
   const [voirInutiles, setVoirInutiles] = useState(false);
@@ -124,28 +128,40 @@ export default function CollectionArmes({ db, dbEn = null, membership, onLireLor
     dansCollections: !!a.collectibleHash,
   })), [armes, nomsAnglaisParHash, obtenus]);
   const armeParHash = useMemo(() => new Map((armes ?? []).map((a) => [a.hash, a])), [armes]);
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - index de RECHERCHE = index fusionné FR+EN si la base EN est chargée (mêmes fonctions de recherche, inchangées, sur l'index fusionné) ; sinon l'index FR seul, rien ne change. / EN: ⚠️ ADDED - SEARCH index = merged FR+EN index when the EN base is loaded; otherwise the FR index alone.
+  const indexRecherche = useMemo(() => (indexPerks && indexPerksEn ? fusionnerIndexBilingue(indexPerks, indexPerksEn) : indexPerks), [indexPerks, indexPerksEn]);
   // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - contexte fourni au module pur. / EN: ⚠️ ADDED - context given to the pure module.
   const contexte = useMemo((): ContexteArmes => ({
     perksDe: (a) => {
-      if (!indexPerks) return null;
-      const entree = indexPerks.armes[a.hash];
+      if (!indexRecherche) return null;
+      const entree = indexRecherche.armes[a.hash];
       return entree ? new Set(Object.values(entree.colonnes).flat()) : new Set<string>();
     },
-    correspondPerks: (a, cles, colonnesDifferentes) => (indexPerks ? correspondPerks(indexPerks, a.hash, [...cles], colonnesDifferentes) : null),
-    effetsDe: (a) => (indexPerks ? effetsArme(indexPerks, a.hash) : null),
+    correspondPerks: (a, cles, colonnesDifferentes) => (indexRecherche ? correspondPerks(indexRecherche, a.hash, [...cles], colonnesDifferentes) : null),
+    effetsDe: (a) => (indexRecherche ? effetsArme(indexRecherche, a.hash) : null),
     sourceCorrespond: (a, valeur) => (db ? matchesSourceFilter(jointureSource(db, a.hash), valeur) : false),
     antiChampionDe: (a) => (db ? obtenirAntiChampion(db, a.hash) : undefined),
-  }), [indexPerks, db]);
+  }), [indexRecherche, db]);
   const liste = useMemo(() => (armes ? filtrerArmesExplorateur(armesExplorables, texte, reglages, contexte) : []), [armes, armesExplorables, texte, reglages, contexte]);
   const resultats = useMemo(() => liste.map((a) => armeParHash.get(a.hash)).filter((a): a is ArmeCatalogue => !!a), [liste, armeParHash]);
   const appliqueReglage = (r: ReglagesArmes) => { setReglages(r); setAffichees(TAILLE_PAGE); };
   const changerTexte = (t: string) => { setTexte(t); setAffichees(TAILLE_PAGE); };
-  // FR : ⚠️ lot 3, point 5 + C2-4b : l'index des perks possibles de tout le catalogue est lu PAR MORCEAUX au premier besoin, et DÈS QUE le texte n'est pas vide (les mots libres cherchent aussi les noms des perks) ; ensuite c'est instantané (cache par Manifest).
+  // FR : ⚠️ lot 3, point 5 + C2-4b : l'index des perks possibles de tout le catalogue est lu PAR MORCEAUX au premier besoin, et DÈS QUE le texte n'est pas vide (les mots libres cherchent aussi les noms des perks) ; ensuite c'est instantané (cache par Manifest). ⚠️ AJOUT (26/12/2026, C2-6b) : si `dbEn` est chargée, l'index EN est chaîné derrière (mêmes hashs), pour la recherche bilingue sur l'index fusionné.
   const demarrerIndex = () => {
     if (!db || !armes || indexPerks || indexEnCours) return;
     setIndexEnCours(true); setIndexLues(0);
-    construireIndexPerksArmes(db, armes.map((a) => a.hash), { onProgression: (n) => setIndexLues(n) })
-      .then((idx) => { setIndexPerks(idx); setIndexEnCours(false); })
+    const hashes = armes.map((a) => a.hash);
+    construireIndexPerksArmes(db, hashes, { onProgression: (n) => setIndexLues(n) })
+      .then((idx) => {
+        setIndexPerks(idx); setIndexEnCours(false);
+        // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - index EN chaîné si la base anglaise est chargée. / EN: ⚠️ ADDED - EN index chained when the English base is loaded.
+        if (dbEn) {
+          setIndexEnCoursEn(true); setIndexLuesEn(0);
+          return construireIndexPerksArmes(dbEn, hashes, { onProgression: (n) => setIndexLuesEn(n) })
+            .then((idxEn) => { setIndexPerksEn(idxEn); setIndexEnCoursEn(false); })
+            .catch(() => setIndexEnCoursEn(false));
+        }
+      })
       .catch(() => setIndexEnCours(false));
   };
   useEffect(() => { if (texte.trim() !== "" && db && armes && !indexPerks && !indexEnCours) demarrerIndex(); }, [texte, db, armes, indexPerks, indexEnCours]);
@@ -154,9 +170,9 @@ export default function CollectionArmes({ db, dbEn = null, membership, onLireLor
   // FR : ⚠️ CORRIGÉ (25/12/2026, C2-4b, relecture PR #150) - tables par clé au lieu d'une recherche linéaire par carte (2 208 armes × perks). / EN: ⚠️ CORRECTED - keyed tables instead of a linear scan per card.
   const explorableParHash = useMemo(() => new Map(armesExplorables.map((a) => [a.hash, a])), [armesExplorables]);
   const nomPerkParCle = useMemo(() => {
-    if (perksSurlignees.length === 0 || !indexPerks) return new Map<string, string>();
-    return new Map(indexPerks.perks.map((p) => [p.cle, p.nom]));
-  }, [indexPerks, perksSurlignees.length]);
+    if (perksSurlignees.length === 0 || !indexRecherche) return new Map<string, string>();
+    return new Map(indexRecherche.perks.map((p) => [p.cle, p.nom]));
+  }, [indexRecherche, perksSurlignees.length]);
   const perksTrouvees = (a: ArmeExplorable): string[] => {
     if (perksSurlignees.length === 0) return [];
     const perks = contexte.perksDe(a);
@@ -218,10 +234,10 @@ export default function CollectionArmes({ db, dbEn = null, membership, onLireLor
         total={total}
         libelleTotal="dans le jeu"
         unite="armes"
-        suggestionsPerks={(debut) => (indexPerks ? suggestionsPerks(indexPerks, debut).map((x) => ({ valeur: x.cle, libelle: x.nom })) : [])}
+        suggestionsPerks={(debut) => (indexRecherche ? suggestionsPerks(indexRecherche, debut).map((x) => ({ valeur: x.cle, libelle: x.nom })) : [])}
         onIndexPerksDemande={demarrerIndex}
-        indexPerksEnCours={indexEnCours}
-        indexPerksLues={indexLues}
+        indexPerksEnCours={indexEnCours || indexEnCoursEn}
+        indexPerksLues={indexLues + indexLuesEn}
         lignesPlusDeFiltres={lignesPlusDeFiltres}
       />
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(17rem, 1fr))", gap: "0.5rem" }}>
