@@ -1,5 +1,11 @@
 # DEVLOG — Forge Armory
 
+## 26/12/2026 — CHANTIER : ergonomie lot C2 — C2-6a « Transférer vers » dans la fenêtre Détails
+
+Spec §2.6 (case 22), **Article II** : écriture existante (v0.4.2) déplacée — même `BoutonTransfert`, mêmes destinations, même `deplacerObjet`, même confirmation, aucune écriture nouvelle. Logique extraite telle quelle dans le hook partagé `useTransfert` (`src/lib/useTransfert.ts`, + fonctions pures de message) ; `SelecteurInventaire` branché sans changement visible (`transfert.py` 19/19). Fenêtre : bouton doré (`enJeu?` facultatif sur `BoutonTransfert`) après le séparateur, avant « Appliquer en jeu » (décision 1) ; `bloque` un seul transfert à la fois ; bandeau `data-message-transfert-details` ; `pieceAJour` garde l'origine à jour après transfert ; relecture par `marquerPerime` (partage) ou `onAppliqueEnJeu?.()`. Branche `draft-ergo-c2-6a-transfert-details`, PR #153 (brouillon) vers `draft-ergonomie`. Rouge puis vert (use-transfert 5/5, batterie 98/98 — 2229/2229, tsc 0, build OK) ; UI transfert-details 18/18, séries existantes vertes sans changement (transfert 19/19, detail-popup 9/9, inventaire 17/17, parcours-inventaire 14/14, parcours-equiper 14/14, fenetre-au-dessus 21/21). Instantanés inchangés, `REGENERER_INSTANTANES` non utilisé. Captures : branche `captures`, `pr-153/`.
+
+**Correction de relecture (PR #153, 26/12/2026)** : `useTransfert` gagne `onLieuFinal`, appelé à chaque `r.lieuFinal` **avec ou sans partage** — la fenêtre Détails met ainsi son origine locale à jour même quand l'inventaire est partagé (cas réel de l'appli) ; `onAppliqueEnJeu?.()` reste sans partage seulement (pas de double relecture), et `origineLocale` est remis à zéro quand la fenêtre change d'objet. Contrôle rouge `?fenetre=a2&partage=1` (21/22) puis vert (transfert-details 22/22) ; batterie 98/98 — 2229/2229, tsc 0, build OK, instantanés inchangés.
+
 ## 26/12/2026 — Décision : C2-6 coupé en trois, anglais sur les perks, garde-fou R17 à R19 revu
 
 **Décisions d'Ory (26/12/2026, questions de Claude avant le prompt C2-6)** :

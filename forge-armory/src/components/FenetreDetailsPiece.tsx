@@ -1,6 +1,6 @@
 // FR : ⚠️ AJOUT (30/10/2026, demande de l'utilisateur : « les pop-up de détails qui sont dans le Build Analyzer et Forge devraient être identiques et montrer les mêmes infos aux mêmes endroits ») - LA FENÊTRE DE DÉTAILS UNIQUE d'une arme ou d'une armure : utilisée par l'Inventaire / le Coffre et Mon Build (Build Analyzer) ET par les Forges des armes et des armures. Avant : QUATRE copies différentes (deux dans Build Analyzer, deux dans la Forge) qui ne montraient ni les mêmes informations ni aux mêmes endroits. ORDRE UNIQUE : (1) titre (icône des armes façonnées, nom, saison, icônes de l'objet) et croix ; (2) « Lire le Lore » sous la croix, justifié à droite ; (3) ligne descriptive (type, classe, rareté, lieu, équipée, ensemble) puis la SOURCE ; (4) ensemble et bonus de set (armure) OU particularité d'origine (arme) ; (5) ligne d'actions : « Retour à … », « Mettre dans Mon Build », « Forge : choisir… » ; (6) explication de la simulation ; (7) le corps : simulation des perks (arme) ou des mods (armure) puis, pour l'armure, les emplacements fixes. Les boutons d'ACTION utilisent les visuels de la charte (`BoutonAction`). Rien n'est modifié en jeu.
 // EN: ⚠️ ADDED - THE single details window of a weapon or armor piece, used by Build Analyzer (Inventory, My Build) AND the Forge: same information, same places.
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
 import { useVueVisible } from "./VueVisible";   // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - visibilité de la vue propriétaire. / EN: owner-view visibility.
@@ -11,6 +11,10 @@ import BoutonLireLore from "./BoutonLireLore";
 import BoutonAction from "./BoutonAction";
 import AppliquerEnJeu from "./AppliquerEnJeu";   // ⚠️ AJOUT (03/11/2026, mods-phase-2, retour utilisateur) : bouton « Appliquer en jeu » (armures, variante A) dans la fenêtre Détails
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : « ★ Ajouter aux Souhaits » en bouton à équerres. / EN: corner button.
+import BoutonTransfert from "./BoutonTransfert";   // ⚠️ AJOUT (26/12/2026, ergonomie lot C2, C2-6a, spec §2.6) : « Transférer vers » dans la fenêtre (même composant que Mon Inventaire, Article II : écriture existante déplacée). / EN: ⚠️ ADDED - "Transfer to" in the window (same component as My Inventory, Article II: existing write moved).
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (26/12/2026, C2-6a) : bandeau d'échec du transfert (même <MessageDefaut> que Mon Inventaire). / EN: transfer failure banner (same <MessageDefaut> as My Inventory).
+import { useTransfert } from "../lib/useTransfert";   // ⚠️ AJOUT (26/12/2026, C2-6a) : logique de transfert partagée. / EN: shared transfer logic.
+import type { Lieu } from "../lib/bungie/deplacer";   // ⚠️ AJOUT (26/12/2026, C2-6a) : type du lieu final. / EN: final-location type.
 // ⚠️ CHANGÉ (15/12/2026, lot B, B1.2, revue #91) : commentaire mods-phase-2 remis sur l'import AppliquerEnJeu (sa ligne d'origine). / EN: comment restored to its original line.
 import IconeSaison from "./IconeSaison";
 import IconeTitreFaconnee from "./IconeTitreFaconnee";
@@ -172,6 +176,17 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
 
   const fermer = () => { setDiagnostic(null); setMessageBuild(null); onFermer(); };
 
+  // FR : ⚠️ AJOUT (26/12/2026, ergonomie lot C2, C2-6a, spec §2.6, case 22) - « Transférer vers » dans la fenêtre Détails : même composant `BoutonTransfert`, même liste de destinations, même appel `deplacerObjet`, même confirmation (Article II : aucune écriture nouvelle). La logique vient du hook partagé `useTransfert`. Après un transfert dont on connaît le lieu final, la fenêtre continue de montrer le MÊME objet avec son nouvel emplacement (`pieceAJour`) : `BoutonTransfert` propose alors les bonnes destinations. La relecture de l'inventaire se fait par `marquerPerime` (partage) ; sans partage, `onAppliqueEnJeu?.()` recharge chez les appelants qui le fournissent. / EN: ⚠️ ADDED - "Transfer to" in the Details window: same `BoutonTransfert`, same destinations, same `deplacerObjet` call, same confirmation (Article II). Shared `useTransfert` hook. After a transfer with a known final location, the window keeps showing the SAME object with its new location (`pieceAJour`); re-read via `marquerPerime` (shared), else `onAppliqueEnJeu?.()`.
+  const [origineLocale, setOrigineLocale] = useState<Lieu | null>(null);
+  // FR : ⚠️ CORRIGÉ (26/12/2026, C2-6a, relecture PR #153) - `onLieuFinal` (appelé à chaque lieuFinal, AVEC ou sans partage — dans l'appli réelle le partage est toujours là) met à jour l'origine locale de la fenêtre ; `onAppliqueEnJeu?.()` reste SANS partage seulement, pour ne pas relire deux fois (le partage relit déjà par `marquerPerime`). / EN: ⚠️ FIXED - `onLieuFinal` (called on every final location, with or without shared inventory) updates the window's local origin; `onAppliqueEnJeu?.()` stays without-sharing only, to avoid a double re-read.
+  const { transfertEnCours, messageTransfert, transferer, setMessageTransfert } = useTransfert(membership, {
+    onLieuFinal: (id, lieu) => { if (id === ouverte.itemInstanceId) setOrigineLocale(lieu); },
+    onLieuFinalLocal: () => { onAppliqueEnJeu?.(); },
+  });
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6a, relecture PR #153) - la fenêtre change d'objet : l'origine locale repart à zéro. / EN: the window shows another object: the local origin resets.
+  useEffect(() => { setOrigineLocale(null); }, [ouverte.itemInstanceId]);
+  const pieceAJour = useMemo<GearPiece>(() => (origineLocale ? { ...ouverte, origine: origineLocale, equipe: false } : ouverte), [ouverte, origineLocale]);
+
   // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - le portail reste monté dans document.body mais son fond est masqué avec la vue ; tout le reste du style est inchangé. / EN: the portal stays mounted in document.body but its backdrop is hidden with the view; all other styling is unchanged.
   const contenu = (
     <div data-fenetre-details="" onClick={fermer} style={{ position: "fixed", inset: 0, background: "rgba(13,15,20,0.6)", display: visible ? "flex" : "none", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
@@ -244,9 +259,25 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
             {/* FR : ⚠️ AJOUT (03/11/2026, mods-phase-2, retour utilisateur) puis ⚠️ CHANGÉ (variante B, décision utilisateur du 03/11 : le chantier s'étend aux perks d'armes) - bouton « Appliquer en jeu » DANS la fenêtre Détails, peu importe d'où elle est ouverte (Forge, Mon Inventaire/Coffre, Mon Build), pour une ARMURE (mods) comme pour une ARME (perks) possédée dont la simulation diffère du réel. / EN: shared "Apply in game" button in the details window, armor mods AND weapon perks (variant B). */}
             {/* ⚠️ CHANGÉ (15/12/2026, lot B, B1.2) : « Appliquer en jeu » passe EN DERNIER, précédé d'un séparateur (action en jeu, à part). / EN: "Apply in game" goes last, after a separator. */}
             <span className="fa-separateur" aria-hidden="true" />
+            {/* FR : ⚠️ AJOUT (26/12/2026, C2-6a, décision 1) - « Transférer vers » APRÈS le séparateur, juste avant « Appliquer en jeu » (règle du lot B), en doré (`enJeu`) ; un seul transfert à la fois (`bloque`) ; le bouton se cache seul sans `itemInstanceId`/origine connue (objet de Collection) et n'est posé que si le compte est connecté. / EN: ⚠️ ADDED - "Transfer to" AFTER the separator, just before "Apply in game" (lot B rule), in gold (`enJeu`); one transfer at a time (`bloque`); the button hides itself without `itemInstanceId`/known origin (Collection item) and is only placed when signed in. */}
+            {membership && <BoutonTransfert piece={pieceAJour} bloque={transfertEnCours !== null} onTransferer={transferer} enJeu />}
             <AppliquerEnJeu db={db} membership={membership} piece={ouverte} onSucces={onAppliqueEnJeu} />
             {messageBuild && <span data-message-build="" role="status" style={{ fontSize: "0.75rem", color: "#7fd88f" }}>{messageBuild}</span>}
           </div>
+        )}
+        {/* FR : ⚠️ AJOUT (26/12/2026, C2-6a) - bandeau du résultat du transfert DANS la fenêtre, sous la ligne d'actions : mêmes textes et même <MessageDefaut> que « Mon Inventaire ». / EN: ⚠️ ADDED - transfer result banner IN the window, under the action row: same texts and same <MessageDefaut> as "My Inventory". */}
+        {messageTransfert && (
+          messageTransfert.defaut && !messageTransfert.ok ? (
+            <div role="status" data-message-transfert-details="" style={{ margin: "0 0 0.6rem" }}>
+              <MessageDefaut code={messageTransfert.defaut.code} detail={messageTransfert.defaut.detail} valeurs={messageTransfert.defaut.valeurs} />
+              <BoutonEquerre onClick={() => setMessageTransfert(null)} style={{ marginTop: "0.3rem" }}>✕ Fermer</BoutonEquerre>
+            </div>
+          ) : (
+            <p role="status" data-message-transfert-details="" style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", padding: "0.4rem 0.6rem", border: `1px solid ${messageTransfert.ok ? "#4a9e5c" : "#c08040"}`, borderRadius: 6, color: "var(--fa-texte)" }}>
+              {messageTransfert.texte}{" "}
+              <BoutonEquerre onClick={() => setMessageTransfert(null)} style={{ marginLeft: "0.3rem" }}>✕ Fermer</BoutonEquerre>
+            </p>
+          )
         )}
         {/* (6) et (7) corps */}
         {estArme ? (
