@@ -134,16 +134,18 @@ export function filtrerArmesExplorateur(armes: readonly ArmeExplorable[], texte:
       for (const t of typesExclus) if (sansEspacesTirets(a.type ?? "") === t) return false;
       if (sources.length > 0 && !sources.some((v) => ctx.sourceCorrespond(a, v))) return false;
       for (const v of sourcesExclues) if (ctx.sourceCorrespond(a, v)) return false;
-      // FR : effet: la valeur normalisée est contenue dans les descriptions ; null → l'arme ne passe pas. / EN: effet: the normalized value is contained in the descriptions; null → the weapon fails.
-      const descriptions = ctx.effetsDe(a);
-      if (effets.length > 0) {
-        if (descriptions === null) return false;
-        const e = normaliser(descriptions);
-        if (!effets.some((v) => e.includes(v))) return false;
-      }
-      if (descriptions !== null) {
-        const e = normaliser(descriptions);
-        for (const v of effetsExclus) if (e.includes(v)) return false;
+      // FR : ⚠️ CORRIGÉ (26/12/2026, C2-5a relecture PR #151) - plusieurs effet: = ET (every, pas some), comme perk: ; et `ctx.effetsDe` n'est lu que si une étiquette effet: est posée. / EN: ⚠️ CORRECTED - several effet: = AND (every, not some), like perk:; and `ctx.effetsDe` is only read when an effet: tag is set.
+      if (effets.length > 0 || effetsExclus.length > 0) {
+        const descriptions = ctx.effetsDe(a);
+        if (effets.length > 0) {
+          if (descriptions === null) return false;
+          const e = normaliser(descriptions);
+          if (!effets.every((v) => e.includes(v))) return false;
+        }
+        if (descriptions !== null) {
+          const e = normaliser(descriptions);
+          for (const v of effetsExclus) if (e.includes(v)) return false;
+        }
       }
       // FR : réglages, à égalité. / EN: settings, by equality.
       if (reglages.slot !== "tous" && a.slot !== reglages.slot) return false;

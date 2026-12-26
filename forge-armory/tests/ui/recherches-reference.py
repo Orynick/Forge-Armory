@@ -81,7 +81,8 @@ with sync_playwright() as p:
 
     pg = ouvrir(armures=True)
     total = len(cartes(pg, "data-armure-possedee"))
-    pg.get_by_label("Rechercher une armure possédée").fill("casque")
+    # ⚠️ CHANGÉ (26/12/2026, C2-5a) : nouveau champ commun « Rechercher une armure » (attendu inchangé).
+    pg.get_by_role("tabpanel", name="Inventaire").get_by_label("Rechercher une armure", exact=True).fill("casque")
     pg.wait_for_timeout(150)
     relever("R16", "Inventaire › Armures", {"texte": "casque"}, pg, "data-armure-possedee", total)
     browser.close()

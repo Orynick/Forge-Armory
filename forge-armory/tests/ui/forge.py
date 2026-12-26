@@ -24,7 +24,8 @@ with sync_playwright() as p:
         return pg
     noms = lambda pg: pg.evaluate("[...document.querySelectorAll('[data-arme] strong')].map(e => e.textContent)")
     # FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - le compteur est la barre de résultat de l'explorateur (« N armes sur T dans le jeu »). / EN: ⚠️ CHANGED - the counter is the explorer's result bar.
-    compteur = lambda pg: pg.get_by_role("tabpanel", name="Collection").locator("[data-barre-resultat]").inner_text()
+    # ⚠️ CHANGÉ (26/12/2026, C2-5a) : scopé à l'explorateur des ARMES (champ « armes ») — celui des armures (champ « armures-collection ») peut être monté en même temps.
+    compteur = lambda pg: pg.get_by_role("tabpanel", name="Collection").locator('[data-explorateur-forge]:has([data-champ-recherche="armes"]) [data-barre-resultat]').inner_text()
     def ouvrir_plus_col():
         # FR : ⚠️ AJOUT (25/12/2026, C2-4b) - ouvre « Plus de filtres » seulement s'il est fermé. / EN: opens "More filters" only when closed.
         if col.locator(".fa-plus-de-filtres__panneau").count() == 0:
@@ -100,7 +101,7 @@ with sync_playwright() as p:
     lignes_col = pg.evaluate("[...document.querySelectorAll('[role=tabpanel][aria-label=\"Collection\"] .fa-plus-de-filtres__ligne')].map(l => l.dataset.ligneFiltre)")
     ok("« Plus de filtres » de la Collection a EXACTEMENT les trois lignes prévues (colonnes différentes, obtention, définitions)", lignes_col == ["colonnes", "obtention", "definitions"], lignes_col)
     # FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - scopé à l'explorateur des ARMES (la partie Armures de la Collection a encore ses <select>, hors lot C2-4b). / EN: scoped to the WEAPONS explorer (the armor Collection still has selects, out of C2-4b scope).
-    ex = col.locator("[data-explorateur-forge]")
+    ex = col.locator('[data-explorateur-forge]:has([data-champ-recherche="armes"])')   # ⚠️ CHANGÉ (26/12/2026, C2-5a) : scopé au champ « armes »
     ok("un seul champ de recherche, AUCUN <select> ni ancien champ « Perks »/compteur dans l'explorateur Collection", ex.locator("select").count() == 0 and ex.locator("[data-input-perks]").count() == 0 and ex.locator("[data-filtre-perks]").count() == 0 and ex.locator("[data-compteur]").count() == 0 and ex.locator("input").count() == 1, [ex.locator("select").count(), ex.locator("input").count()])
     ouvrir_plus_col(); col.locator('[data-ligne-filtre="definitions"] [data-option="toutes"]').click(); pg.wait_for_timeout(150)
     s3 = st(5003)
