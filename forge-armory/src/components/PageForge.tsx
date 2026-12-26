@@ -167,7 +167,7 @@ export default function PageForge({ db, dbEn = null, membership = null, cible = 
       {/* FR : ⚠️ CORRIGÉ (21/10/2026, régression signalée par l'utilisateur sur le zip de main) - la barre unique du 19/10 AVAIT AJOUTÉ les boutons logo Armes/Armures SANS RETIRER les anciens boutons « pills » des panneaux : chaque partie apparaissait DEUX FOIS (les pills, entourés en rouge sur la capture de l'utilisateur). Les pills sont RETIRÉS des deux panneaux ; le choix de la partie se fait UNIQUEMENT par les boutons logo de la barre (`data-objet-logo`, à droite du séparateur). Les tests qui cliquaient les pills (`data-objet` / `data-objet-collection`) cliquent maintenant les boutons logo. / EN: FIXED - the pills are removed from both panels; the part is chosen only by the logo buttons in the bar. */}
       {/* FR : ⚠️f AJOUT (02/12/2026, TODO §29, spec VALIDÉE) - la vue « Souhaits » : liste d'armes recherchées classée par catégorie, badges de rapprochement (§3.6), export/import JSON. Le bouton d'export INFOGRAPHIQUE (JPEG/PNG/PDF) suivra au lot 4. / EN: the "Souhaits" view. */}
       <div role="tabpanel" aria-label="Souhaits" hidden={optimiseurOuvert || ou !== "souhaits"}>
-        <Souhaits membership={membership} db={db} />
+        <Souhaits membership={membership} db={db} dbEn={dbEn} />   {/* ⚠️ AJOUT (26/12/2026, C2-5b, décision 6) : base anglaise transmise pour la recherche par nom anglais (différence (c)). / EN: ⚠️ ADDED - EN base passed for English-name search. */}
       </div>
 <div role="tabpanel" aria-label="Collection" hidden={optimiseurOuvert || ou !== "collection"}>
         <div hidden={quoi !== "armes"}>
