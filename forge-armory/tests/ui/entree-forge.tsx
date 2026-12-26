@@ -10,11 +10,23 @@ import InfobulleGlobale from "../../src/components/InfobulleGlobale";
 import { InventairePartageContext, type InventairePartage } from "../../src/lib/inventairePartage";
 import type { GearPiece } from "../../src/types/build";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeRevisionAPaliers, ajouterArmeAmelioree, ajouterArmeFaconnee, ajouterCatalogueArmures, ajouterSaisons, T_OBJET, T_PLUGSET } from "../logique/fixtures/fauxManifest";
+import { CLE_STOCKAGE } from "../../src/lib/souhaits/stockage";
+import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (26/12/2026, C2-5b) : comme App.tsx, pour que la confirmation « Retirer » d'un souhait soit testable. / EN: ⚠️ ADDED - as in App.tsx, so the wish-removal confirmation is testable.
 
 const params = new URLSearchParams(location.search);
 const defs = manifestArmesDeTest();
 if (params.has("pool")) ajouterArmeFaconnee(defs);   // ⚠️ v0.4.11 : arme façonnée d'essai à liste directe d'un perk ET pool derrière (comme la Mesure corrective)
 if (params.has("paliers") || params.has("inventaire")) ajouterArmeRevisionAPaliers(defs);
+// FR : ⚠️ AJOUT (26/12/2026, C2-5b) - `?souhaits` : QUATRE SOUHAITS d'essai en localStorage (cinétique 5003 « Arc d'essai », énergie 5001 « Fusil d'essai » + 5010 « Fusil à paliers », lourde 5002 « Lance-roquettes d'essai »), pour la série forge-souhaits.py. Scoping à `?souhaits` : les autres pages et les instantanés ne changent pas. / EN: ⚠️ ADDED - `?souhaits`: four test wishes in localStorage, scoped to this page only.
+if (params.has("souhaits")) {
+  ajouterArmeRevisionAPaliers(defs);   // FR : arme 5010 « Fusil à paliers » (perks 6901 « Canon X »…). / EN: weapon 5010 « Fusil à paliers ».
+  localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ version: 1, souhaits: [
+    { id: "s1", hashArme: 5003, nomArme: "Arc d'essai", categorie: "cinetique", perksVisées: { 1: 6101 }, ajouteLe: "2026-12-26T00:00:00.000Z" },
+    { id: "s2", hashArme: 5001, nomArme: "Fusil d'essai", categorie: "energie", perksVisées: { 2: 6201, 3: 6301 }, ajouteLe: "2026-12-26T00:00:01.000Z" },
+    { id: "s3", hashArme: 5002, nomArme: "Lance-roquettes d'essai", categorie: "lourde", perksVisées: { 1: 6801 }, ajouteLe: "2026-12-26T00:00:02.000Z" },
+    { id: "s4", hashArme: 5010, nomArme: "Fusil à paliers", categorie: "energie", perksVisées: { 1: 6901 }, ajouteLe: "2026-12-26T00:00:03.000Z" },
+  ] }));
+}
 // FR : ⚠️ AJOUT (25/12/2026, C2-4 bis, BUG-INDEX-PERKS-PARTAGE) - `?inventaire` ajoute l'arme 5009 « Fusil à traits améliorés » (collectible 9009, perk « Trait 1a » qu'AUCUNE arme possédée ne porte) : elle sert au test du symptôme (la Collection doit la trouver même si l'Inventaire a construit l'index en premier). Scoping à `?inventaire` : les autres pages et les instantanés ne changent pas. / EN: ⚠️ ADDED - `?inventaire` also adds weapon 5009 for the bug symptom test.
 if (params.has("inventaire")) ajouterArmeAmelioree(defs);
 (defs as Record<string, Record<number, unknown>>)[T_OBJET][7777] = { displayProperties: { name: "Arme façonnée" }, itemTypeDisplayName: "Intrinsèque" };   // ⚠️ v0.4.10 : perk « Arme façonnée » d'un AUTRE hash (repli par le nom)   // ⚠️ v0.4.6 : `?inventaire` a besoin de l'arme 5010 (ses armes possédées y renvoient)   // ⚠️ AJOUT (13/10/2026, v0.4.4) : arme à perks améliorés (structure réelle)
@@ -158,5 +170,5 @@ function Hote() {
   );
   return inventaire && memoireActive ? <InventairePartageContext.Provider value={partage}>{contenu}</InventairePartageContext.Provider> : contenu;
 }
-createRoot(document.getElementById("racine")!).render(<><Hote /><InfobulleGlobale /></>);
+createRoot(document.getElementById("racine")!).render(<ConfirmationProvider><Hote /><InfobulleGlobale /></ConfirmationProvider>);
 (window as unknown as { __pret: boolean }).__pret = true;
