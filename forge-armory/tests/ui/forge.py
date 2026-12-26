@@ -260,6 +260,28 @@ with sync_playwright() as p:
     ids_en = sorted(e.get_attribute("data-arme-possedee") for e in pg.locator("[data-arme-possedee]").all())
     ok("ANGLAIS, Inventaire : « test rifle » trouve les trois exemplaires 5001 (w2, w4, w5) par leur nom anglais", ids_en == ["w2", "w4", "w5"], ids_en)   # ⚠️ w7 exige ?sansimage=1
     pg.close()
+    # ---------- 7 quinquies. C2-6b : noms et effets ANGLAIS des perks (index fusionné FR+EN) ----------
+    pg = ouvrir("?reference=1&anglais=1")
+    col = pg.get_by_role("tabpanel", name="Collection")
+    col.get_by_label("Rechercher une arme", exact=True).fill("rampage"); pg.wait_for_timeout(400)   # ⚠️ l'index FR+EN se construit dès que le texte n'est pas vide
+    ids_r = sorted(e.get_attribute("data-arme") for e in pg.locator("[data-arme]").all())
+    ok("ANGLAIS PERKS, Collection : le mot libre « rampage » trouve les 5 armes à perk 6501 « Rampage » (5105 hors Collections écartée par défaut)", ids_r == ["5101", "5102", "5103", "5104", "5106"], ids_r)
+    col.get_by_label("Rechercher une arme", exact=True).fill("perk:rampage "); pg.wait_for_timeout(400)
+    ids_p = sorted(e.get_attribute("data-arme") for e in pg.locator("[data-arme]").all())
+    ok("ANGLAIS PERKS, Collection : l'étiquette « perk:rampage » trouve les mêmes 5 armes", ids_p == ["5101", "5102", "5103", "5104", "5106"], ids_p)
+    pg.close()
+    pg = ouvrir("?reference=1")   # ⚠️ SANS base anglaise : preuve que rien ne change sans dbEn
+    col = pg.get_by_role("tabpanel", name="Collection")
+    col.get_by_label("Rechercher une arme", exact=True).fill("rampage"); pg.wait_for_timeout(400)
+    ok("SANS base anglaise : « rampage » ne trouve rien (aucune arme, message « Aucun objet ne correspond. »)", pg.locator("[data-arme]").count() == 0 and "Aucun objet ne correspond" in col.locator("[data-explorateur-forge]").inner_text(), [pg.locator("[data-arme]").count()])
+    pg.close()
+    pg = ouvrir("?inventaire=1&reference=1&anglais=1")
+    pg.get_by_role("tab", name="Inventaire").click(); pg.wait_for_selector("[data-arme-possedee]", timeout=8000); pg.wait_for_timeout(250)
+    panI = pg.get_by_role("tabpanel", name="Inventaire")
+    panI.get_by_label("Rechercher une arme", exact=True).fill("perk:rampage "); pg.wait_for_timeout(400)
+    ids_w = sorted(e.get_attribute("data-arme-possedee") for e in pg.locator("[data-arme-possedee]").all())
+    ok("ANGLAIS PERKS, Inventaire (mode « tirées ») : « perk:rampage » trouve w9 (perk tirée 6501 « Frénésie » = « Rampage »)", ids_w == ["w9"], ids_w)
+    pg.close()
     # ---------- 8. pagination ----------
     pg = ouvrir("?beaucoup")
     col = pg.get_by_role("tabpanel", name="Collection")   # ⚠️ C2-4a : rescopé sur la page courante

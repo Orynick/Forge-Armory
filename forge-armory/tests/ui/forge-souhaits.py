@@ -110,6 +110,14 @@ with sync_playwright() as p:
     champ.fill(""); pg.wait_for_timeout(150)
     pg.close()
 
+    # ---------- 11. C2-6b : mot libre ANGLAIS d'une perk possible (index fusionné FR+EN, 5e souhait s6 sur 5103 « Devour ») ----------
+    pg = ouvrir("?souhaits&reference=1&anglais=1&sansCompte=1")
+    sou = pg.locator("[data-vue-souhaits]"); ex = sou.locator("[data-explorateur-forge]"); champ = sou.get_by_label("Rechercher une arme", exact=True)   # ⚠️ on rebranche les helpers (lambdas à liaison tardive) sur la nouvelle page
+    ok("C2-6b, au repos : 5 souhaits (s6 ajouté), barre « 5 armes sur 5 dans vos Souhaits »", cartes() == 5 and barre() == "5 armes sur 5 dans vos Souhaits", [cartes(), barre()])
+    champ.fill("devour"); pg.wait_for_timeout(500)   # ⚠️ « Devour » = nom anglais de la perk 6503, portée par le seul modèle 5103 (s6)
+    ok("ANGLAIS PERKS, Souhaits : le mot libre « devour » ne trouve que s6 (modèle 5103, perk 6503 « Dévoration » = « Devour »), barre « 1 arme sur 5 dans vos Souhaits »", cartes() == 1 and ids_cartes() == ["s6"] and barre() == "1 arme sur 5 dans vos Souhaits", [cartes(), ids_cartes(), barre()])
+    pg.close()
+
     # ---------- 9. liste vide : pas d'explorateur, message seul ----------
     # FR : on ouvre SANS `?souhaits` (qui réinjecterait la fixture), après avoir vidé le localStorage partagé du contexte. / EN: open WITHOUT `?souhaits` (which would re-inject the fixture), after clearing the context's shared localStorage.
     pg2 = ctx.new_page()

@@ -9,24 +9,29 @@ import PageForge from "../../src/components/PageForge";
 import InfobulleGlobale from "../../src/components/InfobulleGlobale";
 import { InventairePartageContext, type InventairePartage } from "../../src/lib/inventairePartage";
 import type { GearPiece } from "../../src/types/build";
-import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeRevisionAPaliers, ajouterArmeAmelioree, ajouterArmeFaconnee, ajouterCatalogueArmures, ajouterSaisons, T_OBJET, T_PLUGSET } from "../logique/fixtures/fauxManifest";
-import { CLE_STOCKAGE } from "../../src/lib/souhaits/stockage";
+import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeRevisionAPaliers, ajouterArmeAmelioree, ajouterArmeFaconnee, ajouterCatalogueArmures, ajouterSaisons, ajouterArmesReference, T_OBJET, T_PLUGSET } from "../logique/fixtures/fauxManifest";
+import { CLE_STOCKAGE, type Souhait } from "../../src/lib/souhaits/stockage";
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (26/12/2026, C2-5b) : comme App.tsx, pour que la confirmation « Retirer » d'un souhait soit testable. / EN: ⚠️ ADDED - as in App.tsx, so the wish-removal confirmation is testable.
 
 const params = new URLSearchParams(location.search);
 const defs = manifestArmesDeTest();
 if (params.has("pool")) ajouterArmeFaconnee(defs);   // ⚠️ v0.4.11 : arme façonnée d'essai à liste directe d'un perk ET pool derrière (comme la Mesure corrective)
+// FR : ⚠️ AJOUT (26/12/2026, C2-6b) - `?reference` : les SIX ARMES de référence (5101–5106, perks 6501 « Frénésie », 6502 « Main de maître », 6503 « Dévoration » ; 5103 = memeColonne), pour tester la recherche bilingue des perks. Scoping à `?reference` : les autres pages ne changent pas. / EN: ⚠️ ADDED - `?reference`: the six reference weapons (perks 6501/6502/6503), for bilingual perk search tests.
+if (params.has("reference")) ajouterArmesReference(defs);
 if (params.has("paliers") || params.has("inventaire")) ajouterArmeRevisionAPaliers(defs);
 // FR : ⚠️ AJOUT (26/12/2026, C2-5b) - `?souhaits` : QUATRE SOUHAITS d'essai en localStorage (cinétique 5003 « Arc d'essai », énergie 5001 « Fusil d'essai » + 5010 « Fusil à paliers », lourde 5002 « Lance-roquettes d'essai »), pour la série forge-souhaits.py. Scoping à `?souhaits` : les autres pages et les instantanés ne changent pas. / EN: ⚠️ ADDED - `?souhaits`: four test wishes in localStorage, scoped to this page only.
 if (params.has("souhaits")) {
   ajouterArmeRevisionAPaliers(defs);   // FR : arme 5010 « Fusil à paliers » (perks 6901 « Canon X »…). / EN: weapon 5010 « Fusil à paliers ».
   ajouterArmeFaconnee(defs);   // ⚠️ AJOUT (26/12/2026, C2-5b relecture PR #152) : arme 5020 « Mesure corrective d'essai » (perk 7211 « Rainurage polygonal » qu'aucun souhait d'essai ne porte) : sert au contrôle « l'index est complété quand la liste grandit ». / EN: weapon 5020, for the "index completed when the list grows" control.
-  localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ version: 1, souhaits: [
+  const souhaits: Souhait[] = [
     { id: "s1", hashArme: 5003, nomArme: "Arc d'essai", categorie: "cinetique", perksVisées: { 1: 6101 }, ajouteLe: "2026-12-26T00:00:00.000Z" },
     { id: "s2", hashArme: 5001, nomArme: "Fusil d'essai", categorie: "energie", perksVisées: { 2: 6201, 3: 6301 }, ajouteLe: "2026-12-26T00:00:01.000Z" },
     { id: "s3", hashArme: 5002, nomArme: "Lance-roquettes d'essai", categorie: "lourde", perksVisées: { 1: 6801 }, ajouteLe: "2026-12-26T00:00:02.000Z" },
     { id: "s4", hashArme: 5010, nomArme: "Fusil à paliers", categorie: "energie", perksVisées: { 1: 6901 }, ajouteLe: "2026-12-26T00:00:03.000Z" },
-  ] }));
+  ];
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - avec `?reference` : 5e souhait s6 sur l'arme de référence 5103 (sa perk 6503 « Dévoration » = « Devour » en anglais), pour le contrôle « mot libre anglais d'une perk possible ». / EN: ⚠️ ADDED - with `?reference`: a 5th wish s6 on reference weapon 5103 (perk 6503 = "Devour" in English).
+  if (params.has("reference")) souhaits.push({ id: "s6", hashArme: 5103, nomArme: "Fusil jumeau de référence", categorie: "cinetique", perksVisées: { 2: 6503 }, ajouteLe: "2026-12-26T00:00:04.000Z" });
+  localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ version: 1, souhaits }));
 }
 // FR : ⚠️ AJOUT (25/12/2026, C2-4 bis, BUG-INDEX-PERKS-PARTAGE) - `?inventaire` ajoute l'arme 5009 « Fusil à traits améliorés » (collectible 9009, perk « Trait 1a » qu'AUCUNE arme possédée ne porte) : elle sert au test du symptôme (la Collection doit la trouver même si l'Inventaire a construit l'index en premier). Scoping à `?inventaire` : les autres pages et les instantanés ne changent pas. / EN: ⚠️ ADDED - `?inventaire` also adds weapon 5009 for the bug symptom test.
 if (params.has("inventaire")) ajouterArmeAmelioree(defs);
@@ -62,6 +67,10 @@ const dbEn = params.has("anglais") ? creerFausseDb((() => {
   if (objets[5001]) objets[5001].displayProperties = { ...objets[5001].displayProperties, name: "Test rifle" };
   if (objets[5002]) objets[5002].displayProperties = { ...objets[5002].displayProperties, name: "Test rocket launcher" };
   if (objets[5003]) objets[5003].displayProperties = { ...objets[5003].displayProperties, name: "Test bow" };
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - avec `?reference` : les NOMS ANGLAIS des perks de référence (6501 « Rampage », 6502 « Master of Arms », 6503 « Devour »), mêmes hashs. / EN: ⚠️ ADDED - with `?reference`: ENGLISH names of the reference perks, same hashes.
+  if (params.has("reference")) for (const [h, nom] of [[6501, "Rampage"], [6502, "Master of Arms"], [6503, "Devour"]] as Array<[number, string]>) {
+    if (objets[h]) objets[h].displayProperties = { ...objets[h].displayProperties, name: nom };
+  }
   return defsEn;
 })()).db : null;
 (window as unknown as { __reseau: { url: string; methode: string }[] }).__reseau = [];   // ⚠️ v0.4.6 : journal des appels réseau (la Forge ne doit jamais écrire chez Bungie)
@@ -81,6 +90,10 @@ if (params.has("inventaire")) {
       plugsDisponiblesParColonne: { 1: [6901], 2: [6912, 6913], 3: [6921], 4: [6931, 6933] } },
     { ...base, itemHash: 5001, itemInstanceId: "w2", nom: "Fusil d'essai", slot: "energie", typeArme: "Fusil à impulsion", origine: "coffre", perkHashes: [] },
     { ...base, itemHash: 5002, itemInstanceId: "w3", nom: "Lance-roquettes d'essai", slot: "lourde", typeArme: "Lance-roquettes", origine: "chasseur", isExotic: true, equipe: false, perkHashes: [], plugsDisponiblesParColonne: {} },   // ⚠️ v0.4.7 : `{}` = lu, aucune alternative sur cet exemplaire (w2 n'a PAS le champ : non lu)
+    // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - avec `?reference` : w9, exemplaire possédé de l'arme de référence 5101 dont la perk TIRÉE est 6501 (« Frénésie » / « Rampage » en anglais), pour le contrôle « perk:rampage » en mode « tirées ». / EN: ⚠️ ADDED - with `?reference`: w9, an owned 5101 whose drawn perk is 6501, for the "perk:rampage" control in "drawn" mode.
+    ...(params.has("reference") ? [
+      { ...base, itemHash: 5101, itemInstanceId: "w9", nom: "Fusil à pompe solaire référence", slot: "energie", typeArme: "Fusil à pompe", origine: "coffre", perkHashes: [6501], perksParColonne: [{ socketIndex: 1, hash: 6501 }] },
+    ] : []),
     // FR : ⚠️ AJOUT (14/10/2026, v0.4.10) - avec `?faconnees` : deux armes FAÇONNÉES (« forgées ») : w4 reconnue par le HASH connu du perk « Arme façonnée » (4029346515), w5 par son NOM (autre hash, défini dans le faux Manifest). / EN: ⚠️ ADDED - two crafted weapons: by known hash and by name.
     ...(params.has("faconnees") ? [
       { ...base, itemHash: 5001, itemInstanceId: "w4", nom: "Mitrailleuse façonnée d'essai", slot: "energie", typeArme: "Mitrailleuse", origine: "titan", perkHashes: [4029346515], plugsDisponiblesParColonne: {} },
