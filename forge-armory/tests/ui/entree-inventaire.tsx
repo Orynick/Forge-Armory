@@ -61,7 +61,12 @@ function Hote() {
 installerFauxBungie();   // ⚠️ v0.4.2 : fausse API Bungie à état (profil et transferts)
 // FR : ⚠️ AJOUT (26/12/2026, C2-6a) - `?modele` : la fenêtre Détails ouverte sur un MODÈLE (hash 111, SANS itemInstanceId ni origine), comme un objet de la Collection. / EN: `?modele`: the Details window open on a MODEL (hash 111, NO itemInstanceId/origin), like a Collection item.
 const pieceModele: GearPiece = { itemHash: 111, nom: "Arme A (modèle Collection)", slot: "energie", stats: {}, perkHashes: [], isExotic: false, rarete: "Légendaire" } as GearPiece;
-const contenu = <BlocsRepliablesProvider><Hote /><InfobulleGlobale />{/modele/.test(location.search) && <FenetreDetailsPiece db={fausseDb} piece={pieceModele} membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} onFermer={() => {}} />}</BlocsRepliablesProvider>;
+// FR : ⚠️ AJOUT (26/12/2026, C2-6a relecture PR #153) - `?fenetre=a2` : fenêtre Détails montée DIRECTEMENT sur l'exemplaire possédé a2 (au Coffre) — elle ne se démonte pas à la relecture de l'inventaire partagé, comme dans l'appli réelle (fenêtre de la Forge). / EN: `?fenetre=a2`: Details window mounted DIRECTLY on the owned piece a2 (in the vault) — it does NOT unmount on the shared-inventory re-read, as in the real app.
+const PIECES_FENETRE: Record<string, GearPiece> = {
+  a2: { itemInstanceId: "a2", itemHash: 111, nom: "Arme A", slot: "energie", typeArme: "Fusil à impulsion", origine: "coffre", equipe: false, stats: {}, perkHashes: [], isExotic: false, rarete: "Légendaire" } as GearPiece,
+};
+const mFenetre = /fenetre=([a-z0-9]+)/i.exec(location.search);
+const contenu = <BlocsRepliablesProvider><Hote /><InfobulleGlobale />{/modele/.test(location.search) && <FenetreDetailsPiece db={fausseDb} piece={pieceModele} membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} onFermer={() => {}} />}{mFenetre && PIECES_FENETRE[mFenetre[1].toLowerCase()] && <FenetreDetailsPiece db={fausseDb} piece={PIECES_FENETRE[mFenetre[1].toLowerCase()]} membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} onFermer={() => {}} />}</BlocsRepliablesProvider>;
 // FR : ⚠️ AJOUT (26/12/2026, C2-6a) - `?partage` : le VRAI fournisseur d'inventaire partagé (la relecture après écriture est alors réelle et comptée par la fausse API). / EN: `?partage`: the REAL shared-inventory provider (the post-write re-read is real and counted by the fake API).
 createRoot(document.getElementById("racine")!).render(/partage/.test(location.search) ? <InventairePartageProvider membership={MEMBERSHIP_TEST} db={fausseDb}>{contenu}</InventairePartageProvider> : contenu);
 (window as unknown as { __pret: boolean }).__pret = true;

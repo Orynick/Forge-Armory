@@ -121,5 +121,23 @@ with sync_playwright() as p:
     ok("l'inventaire partagé est RELU après le transfert (marquerPerime → __lecturesInventaire +1)", pg5.evaluate("window.__lecturesInventaire ?? 0") == lectures_avant + 1, [lectures_avant, pg5.evaluate("window.__lecturesInventaire ?? 0")])
     ok("aucune erreur console (?partage)", len(pg5._erreurs) == 0, pg5._erreurs[:3])
     pg5.close()
+
+    # ---------- 10. relecture PR #153 : origine de la fenêtre à jour AVEC inventaire partagé ----------
+    # ?fenetre=a2&partage=1 : fenêtre montée directement sur a2 (possédé, au Coffre), dans le VRAI fournisseur partagé : elle ne se démonte pas à la relecture.
+    pg6 = ouvrir("?fenetre=a2&partage=1")
+    pg6.wait_for_selector("[data-fenetre-details]", timeout=8000); pg6.wait_for_timeout(500)
+    lect_avant = pg6.evaluate("window.__lecturesInventaire ?? 0")
+    fen6 = pg6.locator("[data-fenetre-details]")
+    fen6.locator('[data-transfert-bouton="a2"]').click(); pg6.wait_for_timeout(150)
+    pg6.locator("[data-fenetre-details] [data-transfert] button", has_text=re.compile("^Titan$")).click(); pg6.wait_for_timeout(100)
+    pg6.get_by_role("button", name="Confirmer").click(); pg6.wait_for_timeout(400)
+    ok("fenêtre montée directement + partage : transfert réussi, bandeau ✅ DANS la fenêtre (elle ne se démonte pas)", fen6.locator("[data-message-transfert-details]").count() == 1 and "✅" in fen6.locator("[data-message-transfert-details]").inner_text() and modele(pg6)["a2"] == "titan", [fen6.locator("[data-message-transfert-details]").count(), appels(pg6), modele(pg6)])
+    pg6.wait_for_function("(window.__lecturesInventaire ?? 0) > %d" % lect_avant, timeout=8000); pg6.wait_for_timeout(300)
+    ok("la relecture partagée a bien eu lieu (__lecturesInventaire +1)", pg6.evaluate("window.__lecturesInventaire ?? 0") == lect_avant + 1, [lect_avant, pg6.evaluate("window.__lecturesInventaire ?? 0")])
+    fen6.locator('[data-transfert-bouton="a2"]').click(); pg6.wait_for_timeout(200)   # rouvre « Transférer vers » DANS LA MÊME fenêtre
+    opts6 = pg6.evaluate("[...document.querySelectorAll('[data-fenetre-details] [data-transfert] button')].map(x => x.textContent.trim())")
+    ok("dans la MÊME fenêtre, après relecture : destinations = Chasseur, Arcaniste, Coffre (plus le Titan où l'objet est ; le Coffre, origine de départ, est proposé)", opts6 == ["Chasseur", "Arcaniste", "Coffre"], opts6)
+    ok("aucune erreur console (?fenetre&partage)", len(pg6._erreurs) == 0, pg6._erreurs[:3])
+    pg6.close()
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)
