@@ -70,16 +70,18 @@ export function filtrerArmuresExplorateur(armures: readonly ArmureExplorable[], 
       // FR : mots libres (règle « tous »), +, -, "phrase" : cherchés dans nom + ensemble. / EN: free words ("all" rule), +, -, "phrase": searched in name + set name.
       const haystack = `${a.nom} ${a.ensemble ?? ""}`;
       if (!correspondTexte(haystack, requete, false, "tous")) return false;
-      // FR : effet: la valeur normalisée est contenue dans le texte des effets ; null → l'armure ne passe pas. / EN: effet: the normalized value is contained in the effect text; null → the piece fails.
-      const texteEffets = ctx.effetsDe(a);
-      if (effets.length > 0) {
-        if (texteEffets === null) return false;
-        const e = normaliser(texteEffets);
-        if (!effets.some((v) => e.includes(v))) return false;
-      }
-      if (texteEffets !== null) {
-        const e = normaliser(texteEffets);
-        for (const v of effetsExclus) if (e.includes(v)) return false;
+      // FR : ⚠️ CORRIGÉ (26/12/2026, C2-5a relecture PR #151) - plusieurs effet: = ET (every, pas some), comme perk: ; et `ctx.effetsDe` n'est lu que si une étiquette effet: est posée. / EN: ⚠️ CORRECTED - several effet: = AND (every, not some), like perk:; and `ctx.effetsDe` is only read when an effet: tag is set.
+      if (effets.length > 0 || effetsExclus.length > 0) {
+        const texteEffets = ctx.effetsDe(a);
+        if (effets.length > 0) {
+          if (texteEffets === null) return false;
+          const e = normaliser(texteEffets);
+          if (!effets.every((v) => e.includes(v))) return false;
+        }
+        if (texteEffets !== null) {
+          const e = normaliser(texteEffets);
+          for (const v of effetsExclus) if (e.includes(v)) return false;
+        }
       }
       // FR : réglages, à égalité. / EN: settings, by equality.
       if (reglages.classe !== "toutes" && a.classe !== reglages.classe) return false;
