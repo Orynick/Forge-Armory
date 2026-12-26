@@ -1,5 +1,16 @@
 # DEVLOG — Forge Armory
 
+## 26/12/2026 — Décision : C2-6 coupé en trois, anglais sur les perks, garde-fou R17 à R19 revu
+
+**Décisions d'Ory (26/12/2026, questions de Claude avant le prompt C2-6)** :
+- **découpage** : C2-6 devient **C2-6a** (« Transférer vers » dans la fenêtre Détails, §2.6), **C2-6b** (anglais sur les perks) et **C2-6c** (bloc compact « Trouver un objet », §2.7) ;
+- **anglais sur les perks** : quand l'anglais est chargé, les noms et les effets anglais des perks sont cherchés (mots libres, `perk:`, `effet:`), dans la Forge et dans le bloc compact. C2-4b s'était limité au nom de l'arme ;
+- **R17 à R19** : la recherche du Manifest disparaît (§2.7), donc ces références ne peuvent pas rester identiques telles quelles. Elles sont rejouées dans le bloc compact avec une différence acceptée d'avance (d) : la description propre d'une arme n'est plus lue. R19 (Source : Raid) doit rester identique.
+
+Spec C2 mise à jour dans ce commit : §2.4 (« En anglais »), §2.7 (garde-fou), §3.0 (trois lignes), §5 (case 24).
+
+---
+
 ## 26/12/2026 — CHANTIER : ergonomie lot C2 — C2-5b recherche et filtres dans les Souhaits
 
 Forge › Souhaits reçoit l'explorateur commun des armes (spec §2.5, case 18) : champ à étiquettes, les 7 menus, « Plus de filtres » à une seule ligne (« colonnes »), « ✕ Tout effacer », barre « N armes sur T dans vos Souhaits ». Aide pure `src/lib/souhaits/explorateur.ts` (`souhaitsVersExplorables`, `filtrerSections`) ; `perk:` et mots libres sur perks portent sur les perks **possibles** du modèle (index sur les seuls hashes des souhaits, construit au premier besoin et dès que le texte n'est pas vide — complément C2-4 bis) ; sections conservées, au repos écran identique, avec un filtre actif section filtrée + compteur = nb affiché + section vide masquée, ordre de `classerSouhaits` gardé ; cartes inchangées (pas de `data-perks-trouves`), exports JSON/infographie = toute la liste quel que soit le filtre. Nom anglais (différence (c)) via `dbEn` transmis par `PageForge.tsx` (une ligne, extension de périmètre décidée). Branche `draft-ergo-c2-5b-souhaits`, PR #152 (brouillon) vers `draft-ergonomie`. Rouge puis vert (souhaits-explorateur 14/14, batterie 97/97 — 2224/2224, tsc 0, build OK) ; UI forge-souhaits 21/21, séries existantes vertes sans changement (forge 98/98, forge-inventaire 96/96, forge-armures 61/61, forge-collection-armures 38/38, recherches-reference 17/17, bouton-souhaits 17/17, menu-choix 71/71, parcours-perks 7/7). Instantanés inchangés, `REGENERER_INSTANTANES` non utilisé. Captures : branche `captures`, `pr-152/`.

@@ -145,7 +145,7 @@ Nouveau composant `src/components/ExplorateurForge.tsx` (barre de recherche, fil
 
 **Zone de recherche** (`ChampRecherche`) :
 - Texte d'attente : « Nom, type ou perk… ».
-- **Ce que cherchent les mots libres** (décision d'Ory du 24/12, Clarify Q2) : le nom, le type, l'archétype et **les noms des perks** de l'arme (perks possibles en Collection et en Souhaits ; en Inventaire, selon la ligne « Perks » de « Plus de filtres », tirées par défaut). Les descriptions (effets) ne sont cherchées qu'avec `effet:`. En anglais : les noms anglais quand l'anglais est chargé (comme la recherche du Manifest aujourd'hui).
+- **Ce que cherchent les mots libres** (décision d'Ory du 24/12, Clarify Q2) : le nom, le type, l'archétype et **les noms des perks** de l'arme (perks possibles en Collection et en Souhaits ; en Inventaire, selon la ligne « Perks » de « Plus de filtres », tirées par défaut). Les descriptions (effets) ne sont cherchées qu'avec `effet:`. En anglais, quand l'anglais est chargé : le nom anglais de l'arme (C2-4b), puis, depuis C2-6b (décision d'Ory du 26/12/2026), **les noms et les effets anglais des perks** (mots libres, `perk:`, `effet:`), dans la Forge et dans le bloc compact.
 - Ligne d'aide : « En français ou en anglais · « perk: », « élément: », « effet: » · « + » obligatoire, « - » exclu, « "phrase exacte" » ».
 - Clés permises : `perk`, `element`, `type`, `source`, `effet`.
 - Elle **remplace les deux champs actuels** : « Rechercher par nom… » et « Perks : 2 lettres min… » (avec ses suggestions et sa limite de 4 perks, gardée : une 5ᵉ étiquette `perk:` est refusée avec le texte « 4 perks au plus. »).
@@ -214,7 +214,7 @@ Nouveau composant `src/components/ExplorateurCompact.tsx`, au-dessus de « Doctr
 - **Rien n'est affiché tant que la recherche et les filtres sont vides** : seule la barre (Où, Quoi, champ, filtres) est visible. Le bloc ne monte plus des milliers de lignes au démarrage (note de la TODO : « Mon Inventaire monté au démarrage même replié »).
 - **Retiré** : la recherche du Manifest et son menu de catégories (« Toutes catégories… », aspects, fragments, quêtes, ornements, packs, harmonisation, triomphes, objets factices, « Autre ») ; le mode « nom / plein texte » ; le diagnostic de recherche (`DiagnosticCorrespondance`) **reste** pour le mode diagnostic d'Ory, déplacé dans le bloc compact, visible seulement en mode diagnostic. Le bloc `SelecteurInventaire` disparaît du Build Analyzer ; le fichier est supprimé s'il n'est plus utilisé ailleurs, de même que `MenuDerouantIcone.tsx` (à vérifier par `grep` dans la PR).
 - **Gardé dans `RechercheManifest.tsx`** (qui devient le bloc `trouver-objet`) : tout le chargement des données du jeu (étapes, barre « Prêt », mise à jour automatique, anglais à la demande, téléchargement, `DiagnosticMobile`), et les props qu'utilise `DashboardPage` (`onManifestCharge`, `onEtatChargement`, `demandeChargement`, `demandeAnnulation`, `onEtapesPassees`). Les props de recherche (`onAjouterObjet`, `onAllerA`) partent vers `ExplorateurCompact`.
-- **Garde-fou** : R17 à R19.
+- **Garde-fou** : R17 à R19, rejouées dans le bloc compact (Collection › Armes) avec une **différence acceptée d'avance (d)**, décidée par Ory le 26/12/2026 : la **description propre d'une arme** n'est plus lue (la recherche du Manifest qui la lisait disparaît ; `effet:` lit les effets des perks). R17 (`dévoration`) et R18 (`devour`) trouvent les armes par le nom ou l'effet de leurs perks, en français et en anglais (C2-6b) ; R19 (Source : Raid, avec le même mot) doit rendre les mêmes armes. Chaque différence est listée dans la PR.
 
 ### 2.8 Legendarium et Accomplissements : même syntaxe (C2-7, C2-8)
 
@@ -318,7 +318,9 @@ Le faux Manifest (`tests/logique/fixtures/fauxManifest.ts`) est complété si be
 | **C2-4b** Forge Armes : Collection | `draft-ergo-c2-4b-collection-armes` | §2.4 (Collection › Armes, effets des perks possibles) | Vibe |
 | **C2-5a** Forge Armures : Inventaire et Collection (découpage décidé par Ory le 26/12/2026) | `draft-ergo-c2-5a-forge-armures` | §2.5 (module `explorateurArmures.ts`, `ExplorateurForge` réglable, Inventaire › Armures, Collection › Armures). Fait : PR #151 | Vibe |
 | **C2-5b** Forge Souhaits | `draft-ergo-c2-5b-souhaits` | §2.5 (Souhaits : recherche et filtres des armes au-dessus des sections, cartes inchangées) | Vibe |
-| **C2-6** Build Analyzer compact | `draft-ergo-c2-6-compact` | §2.6, §2.7 | Vibe |
+| **C2-6a** « Transférer vers » dans la fenêtre Détails (découpage décidé par Ory le 26/12/2026) | `draft-ergo-c2-6a-transfert-details` | §2.6 | Vibe |
+| **C2-6b** anglais sur les perks (décision d'Ory du 26/12/2026) | `draft-ergo-c2-6b-anglais-perks` | §2.4 (« En anglais ») : index anglais des perks, mots libres, `perk:` et `effet:` en anglais dans la Forge (Collection, Inventaire, Souhaits) | Vibe |
+| **C2-6c** Build Analyzer compact « Trouver un objet » | `draft-ergo-c2-6c-compact` | §2.7 | Vibe |
 | **C2-7** Legendarium | `draft-ergo-c2-7-legendarium` | §2.8 (Legendarium) | Vibe |
 | **C2-8** Accomplissements | `draft-ergo-c2-8-accomplissements` | §2.8 (Accomplissements) | Vibe |
 | **C2-9a** optimiseur, moteur | `draft-ergo-c2-9a-optimiseur-moteur` | §2.9 C2-9a | Vibe |
@@ -433,7 +435,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 21. « Voir les N résultats dans la Forge → » ouvre la Forge sur le même Où, le même Quoi et la même recherche. *(test UI + A-TESTER)*
 22. Dans la fenêtre Détails d'un objet possédé, « Transférer vers » (doré) déplace l'objet ; l'inventaire est relu ; un seul transfert à la fois. *(test UI + A-TESTER sur le compte réel, site et .exe)*
 23. Les données du jeu se chargent comme avant (barre « Prêt », mise à jour automatique, anglais) : la série `manifest-demarrage` reste verte. *(CI)*
-24. R17 à R19 identiques (ou différences acceptées). *(CI)*
+24. R17 à R19 rejouées dans le bloc compact : R19 identique ; R17 et R18 selon la différence acceptée (d) du §2.7 (description propre de l'arme non lue), listée dans la PR. *(CI)*
 
 **C2-7, C2-8 — Legendarium, Accomplissements**
 25. Legendarium : étiquettes, « rubrique: », case « Aa », surlignage, barre « Résultat i / N » ; R20 identique (ou différences acceptées). *(test UI + A-TESTER)*
