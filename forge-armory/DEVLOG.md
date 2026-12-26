@@ -1,5 +1,11 @@
 # DEVLOG — Forge Armory
 
+## 26/12/2026 — Décision : sous-lot C2-5 coupé en C2-5a et C2-5b
+
+**Décision d'Ory (26/12/2026, « On coupe en deux »)** : C2-5 (spec C2 §2.5) est coupé en **C2-5a** (Armures, Inventaire et Collection : module `explorateurArmures.ts`, `ExplorateurForge` réglable ; PR #151, fusionnée) et **C2-5b** (Souhaits, branche `draft-ergo-c2-5b-souhaits`). Raison : les Souhaits n'avaient ni recherche ni filtre, c'est un ajout de zéro, très différent des armures. Tableau §3.0 de la spec mis à jour dans ce commit.
+
+---
+
 ## 26/12/2026 — Correction de relecture (C2-5a, PR #151)
 
 Plusieurs étiquettes `effet:` passent en ET (`every`) dans les deux modules (`explorateurArmures.ts` et `explorateurArmes.ts` — le défaut existait depuis C2-4a), et les effets des armures ne sont lus que si une étiquette `effet:` est posée ; le bouton « ✕ Effacer TOUTES les simulations d'armures » (doublon de celui de la barre) est retiré. Tests rouges puis verts (armures 25/25, armes 40/40, batterie 96/96 — 2210/2210), UI vertes (forge-armures 61/61, forge-collection-armures 38/38, forge 98/98, forge-inventaire 96/96, recherches-reference 17/17), tsc 0, build OK, instantanés inchangés.

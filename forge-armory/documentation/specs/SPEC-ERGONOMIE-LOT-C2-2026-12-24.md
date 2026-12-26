@@ -316,7 +316,8 @@ Le faux Manifest (`tests/logique/fixtures/fauxManifest.ts`) est complété si be
 | **C2-4a** Forge Armes : module commun et Inventaire | `draft-ergo-c2-4a-inventaire-armes` | §2.4 (module `explorateurArmes.ts`, composant `ExplorateurForge`, Inventaire › Armes) | Vibe |
 | **C2-4 bis** index des perks (Bug fix, ajouté le 25/12/2026, accord d'Ory) | `draft-ergo-c2-4bis-index-perks` | fiche `documentation/bugs/BUG-INDEX-PERKS-PARTAGE-2026-12-25.md` : l'index des perks, mis en cache par base seule, rendait à la Collection l'index réduit aux armes possédées si l'Inventaire l'avait construit en premier ; correctif limité à `src/lib/manifest/indexPerksArmes.ts` (index complété à la demande). Fait : PR #149 | Vibe |
 | **C2-4b** Forge Armes : Collection | `draft-ergo-c2-4b-collection-armes` | §2.4 (Collection › Armes, effets des perks possibles) | Vibe |
-| **C2-5** Armures, Collection, Souhaits | `draft-ergo-c2-5-forge-armures` | §2.5 | Vibe |
+| **C2-5a** Forge Armures : Inventaire et Collection (découpage décidé par Ory le 26/12/2026) | `draft-ergo-c2-5a-forge-armures` | §2.5 (module `explorateurArmures.ts`, `ExplorateurForge` réglable, Inventaire › Armures, Collection › Armures). Fait : PR #151 | Vibe |
+| **C2-5b** Forge Souhaits | `draft-ergo-c2-5b-souhaits` | §2.5 (Souhaits : recherche et filtres des armes au-dessus des sections, cartes inchangées) | Vibe |
 | **C2-6** Build Analyzer compact | `draft-ergo-c2-6-compact` | §2.6, §2.7 | Vibe |
 | **C2-7** Legendarium | `draft-ergo-c2-7-legendarium` | §2.8 (Legendarium) | Vibe |
 | **C2-8** Accomplissements | `draft-ergo-c2-8-accomplissements` | §2.8 (Accomplissements) | Vibe |
