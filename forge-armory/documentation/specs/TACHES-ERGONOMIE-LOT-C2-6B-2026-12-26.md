@@ -22,3 +22,8 @@ Spec : [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](SPEC-ERGONOMIE-LOT-C2-2026-12-24.
 - Rouge d'abord, puis vert. Instantanés inchangés (`REGENERER_INSTANTANES` interdit).
 - Les séries UI existantes restent vertes sans changement d'attendu.
 - Hors périmètre : tout ce qui n'est pas la recherche par perks (mots libres, `perk:`, `effet:`) des 3 écrans quand `dbEn` est chargée.
+
+## Correction de relecture (Claude, PR #154)
+
+- 26/12/2026 (PR #154) : **base anglaise arrivée en retard** — l'index EN n'était construit qu'en chaîne derrière l'index FR ; si `dbEn` arrivait après, il restait muet. Correction : hook partagé `useIndexPerksAnglais(dbEn, indexPerks, hashes)` dans les 3 écrans — construit l'index EN (mêmes fonction/hashs) dès que `dbEn` ET l'index FR sont là, remet l'index EN à null si `dbEn` change ou passe à null. Contrôle UI rouge (`?reference&anglaisEnRetard`, `window.__chargerAnglais()` après l'index FR : `perk:rampage` → 0 arme) puis vert (forge 104/104 : 5 armes en Collection ; forge-souhaits 27/27 : `devour` → s6). Inventaire mode « possibles » : couvert par le même hook (pas de contrôle UI dédié, la page ne le permet pas simplement).
+- 26/12/2026 (PR #154) : **nom affiché d'une perk tirée anglaise** — `nomParClePerks` s'arrêtait au premier nom (FR) ; la clé EN n'était pas dans la table et la ligne « perks trouvés » affichait la valeur tapée. Correction : chaque base enregistre son nom sous SA clé (plus de `break`). Contrôle UI vert : Inventaire mode « tirées », `perk:rampage` → ligne de w9 = « Rampage » (forge 104/104).

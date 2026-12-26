@@ -18,6 +18,7 @@ import type { IndexPerksArmes } from "../lib/manifest/indexPerksArmes";
 import ExplorateurForge from "./ExplorateurForge";   // ⚠️ AJOUT (25/12/2026, C2-4b) : explorateur commun
 import { CLES_ARMES, filtrerArmesExplorateur, REGLAGES_ARMES_PAR_DEFAUT, type ArmeExplorable, type ContexteArmes, type ReglagesArmes } from "../lib/forge/explorateurArmes";
 import { analyserRequete } from "../lib/recherche/requete";
+import { useIndexPerksAnglais } from "../lib/useIndexPerksAnglais";   // ⚠️ AJOUT (26/12/2026, C2-6b, relecture PR #154) : index anglais, même quand dbEn arrive en retard. / EN: EN index, even when dbEn arrives late.
 import type { LigneFiltre } from "./charte/PlusDeFiltres";
 import { jointureSource } from "../data/sourceObjet";
 import { matchesSourceFilter } from "../data/sourceFilter";
@@ -68,10 +69,9 @@ export default function CollectionArmes({ db, dbEn = null, membership, onLireLor
   const [indexPerks, setIndexPerks] = useState<IndexPerksArmes | null>(null);
   const [indexEnCours, setIndexEnCours] = useState(false);
   const [indexLues, setIndexLues] = useState(0);
-  // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - index ANGLAIS des perks, construit avec la MÊME fonction sur `dbEn` (propre cache C2-4 bis) quand la base EN est chargée ; la recherche utilise l'INDEX FUSIONNÉ. / EN: ⚠️ ADDED - ENGLISH perk index, built with the SAME function on `dbEn`; search runs on the MERGED index.
-  const [indexPerksEn, setIndexPerksEn] = useState<IndexPerksArmes | null>(null);
-  const [indexEnCoursEn, setIndexEnCoursEn] = useState(false);
-  const [indexLuesEn, setIndexLuesEn] = useState(0);
+  const hashesCatalogue = useMemo(() => (armes ? armes.map((a) => a.hash) : null), [armes]);
+  // FR : ⚠️ CHANGÉ (26/12/2026, C2-6b, correction de relecture PR #154) - index ANGLAIS des perks construit par le hook partagé (mêmes hashs), y compris quand `dbEn` arrive EN RETARD, après l'index français. / EN: ⚠️ CHANGED - ENGLISH perk index built by the shared hook (same hashes), including when `dbEn` arrives LATE, after the French index.
+  const { indexPerksEn, indexEnCoursEn, indexLuesEn } = useIndexPerksAnglais(dbEn, indexPerks, hashesCatalogue);
   const [affichees, setAffichees] = useState(TAILLE_PAGE);
   const [ouverte, setOuverte] = useState<ArmeCatalogue | null>(null);
   const [voirInutiles, setVoirInutiles] = useState(false);
@@ -146,22 +146,12 @@ export default function CollectionArmes({ db, dbEn = null, membership, onLireLor
   const resultats = useMemo(() => liste.map((a) => armeParHash.get(a.hash)).filter((a): a is ArmeCatalogue => !!a), [liste, armeParHash]);
   const appliqueReglage = (r: ReglagesArmes) => { setReglages(r); setAffichees(TAILLE_PAGE); };
   const changerTexte = (t: string) => { setTexte(t); setAffichees(TAILLE_PAGE); };
-  // FR : ⚠️ lot 3, point 5 + C2-4b : l'index des perks possibles de tout le catalogue est lu PAR MORCEAUX au premier besoin, et DÈS QUE le texte n'est pas vide (les mots libres cherchent aussi les noms des perks) ; ensuite c'est instantané (cache par Manifest). ⚠️ AJOUT (26/12/2026, C2-6b) : si `dbEn` est chargée, l'index EN est chaîné derrière (mêmes hashs), pour la recherche bilingue sur l'index fusionné.
+  // FR : ⚠️ lot 3, point 5 + C2-4b : l'index des perks possibles de tout le catalogue est lu PAR MORCEAUX au premier besoin, et DÈS QUE le texte n'est pas vide (les mots libres cherchent aussi les noms des perks) ; ensuite c'est instantané (cache par Manifest). ⚠️ CHANGÉ (26/12/2026, C2-6b, relecture PR #154) : plus de chaîne EN ici — l'index anglais est construit par `useIndexPerksAnglais` dès que `dbEn` et l'index FR sont là (même si `dbEn` arrive après). / EN: ⚠️ CHANGED - no EN chain here anymore: the EN index is built by `useIndexPerksAnglais` as soon as `dbEn` and the FR index exist (even if `dbEn` arrives later).
   const demarrerIndex = () => {
-    if (!db || !armes || indexPerks || indexEnCours) return;
+    if (!db || !hashesCatalogue || indexPerks || indexEnCours) return;
     setIndexEnCours(true); setIndexLues(0);
-    const hashes = armes.map((a) => a.hash);
-    construireIndexPerksArmes(db, hashes, { onProgression: (n) => setIndexLues(n) })
-      .then((idx) => {
-        setIndexPerks(idx); setIndexEnCours(false);
-        // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - index EN chaîné si la base anglaise est chargée. / EN: ⚠️ ADDED - EN index chained when the English base is loaded.
-        if (dbEn) {
-          setIndexEnCoursEn(true); setIndexLuesEn(0);
-          return construireIndexPerksArmes(dbEn, hashes, { onProgression: (n) => setIndexLuesEn(n) })
-            .then((idxEn) => { setIndexPerksEn(idxEn); setIndexEnCoursEn(false); })
-            .catch(() => setIndexEnCoursEn(false));
-        }
-      })
+    construireIndexPerksArmes(db, hashesCatalogue, { onProgression: (n) => setIndexLues(n) })
+      .then((idx) => { setIndexPerks(idx); setIndexEnCours(false); })
       .catch(() => setIndexEnCours(false));
   };
   useEffect(() => { if (texte.trim() !== "" && db && armes && !indexPerks && !indexEnCours) demarrerIndex(); }, [texte, db, armes, indexPerks, indexEnCours]);

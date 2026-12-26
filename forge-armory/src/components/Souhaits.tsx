@@ -38,6 +38,7 @@ import { jointureSource } from "../data/sourceObjet";
 import { matchesSourceFilter } from "../data/sourceFilter";
 import type { DestinyItemDefinition } from "../types/manifest";
 import { filtrerSections, souhaitsVersExplorables } from "../lib/souhaits/explorateur";
+import { useIndexPerksAnglais } from "../lib/useIndexPerksAnglais";   // ⚠️ AJOUT (26/12/2026, C2-6b, relecture PR #154) : index anglais, même quand dbEn arrive en retard. / EN: EN index, even when dbEn arrives late.
 
 interface Props {
   membership: DestinyMembership | null;
@@ -148,11 +149,9 @@ export default function Souhaits({ membership, db, dbEn = null }: Props) {
   const [indexPerks, setIndexPerks] = useState<IndexPerksArmes | null>(null);
   const [indexEnCours, setIndexEnCours] = useState(false);
   const [indexLues, setIndexLues] = useState(0);
-  // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - index ANGLAIS des perks sur `dbEn` quand la base EN est chargée ; la recherche utilise l'INDEX FUSIONNÉ. / EN: ⚠️ ADDED - ENGLISH perk index on `dbEn`; search runs on the MERGED index.
-  const [indexPerksEn, setIndexPerksEn] = useState<IndexPerksArmes | null>(null);
-  const [indexEnCoursEn, setIndexEnCoursEn] = useState(false);
-  const [indexLuesEn, setIndexLuesEn] = useState(0);
   const hashesSouhaits = useMemo(() => [...new Set(souhaits.map((s) => s.hashArme))], [souhaits]);
+  // FR : ⚠️ CHANGÉ (26/12/2026, C2-6b, correction de relecture PR #154) - index ANGLAIS des perks construit par le hook partagé (mêmes hashs), y compris quand `dbEn` arrive EN RETARD, après l'index français. / EN: ⚠️ CHANGED - ENGLISH perk index built by the shared hook (same hashes), including when `dbEn` arrives LATE.
+  const { indexPerksEn, indexEnCoursEn, indexLuesEn } = useIndexPerksAnglais(dbEn, indexPerks, hashesSouhaits.length > 0 ? hashesSouhaits : null);
   const armeParHash = useMemo(() => new Map((catalogue ?? []).map((a) => [a.hash, a])), [catalogue]);
   // FR : table hash → nom anglais, calculée une fois sur [souhaits, dbEn] (pas à chaque frappe). / EN: hash → English name table, computed once over [souhaits, dbEn].
   const nomsAnglaisParHash = useMemo(() => {
@@ -204,16 +203,7 @@ export default function Souhaits({ membership, db, dbEn = null }: Props) {
     derniersHashes.current = hashesSouhaits;
     setIndexEnCours(true); setIndexLues(0);
     construireIndexPerksArmes(db, hashesSouhaits, { onProgression: (n) => setIndexLues(n) })
-      .then((idx) => {
-        setIndexPerks(idx); setIndexEnCours(false);
-        // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - l'index EN (mêmes hashes, propre cache) est construit aussi quand la base anglaise est chargée, pour la recherche bilingue sur l'index fusionné. / EN: ⚠️ ADDED - the EN index is built too when the English base is loaded.
-        if (dbEn) {
-          setIndexEnCoursEn(true); setIndexLuesEn(0);
-          return construireIndexPerksArmes(dbEn, hashesSouhaits, { onProgression: (n) => setIndexLuesEn(n) })
-            .then((idxEn) => { setIndexPerksEn(idxEn); setIndexEnCoursEn(false); })
-            .catch(() => setIndexEnCoursEn(false));
-        }
-      })
+      .then((idx) => { setIndexPerks(idx); setIndexEnCours(false); })   // ⚠️ CHANGÉ (26/12/2026, C2-6b, relecture PR #154) : plus de chaîne EN ici — `useIndexPerksAnglais` construit l'index EN dès que dbEn et l'index FR sont là (mêmes hashs), même en retard.
       .catch(() => { derniersHashes.current = []; setIndexEnCours(false); });   // échec : l'index précédent reste en place, on pourra réessayer
   };
   const demarrerIndex = () => { if (!indexPerks) construireOuCompleter(); };   // suggestions `perk:` (le texte est non vide à ce moment-là)

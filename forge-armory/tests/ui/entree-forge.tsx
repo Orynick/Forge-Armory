@@ -1,4 +1,5 @@
 import "../../src/styles/charte.css";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : charte chargée (équerres + var(--fa-texte-2) dans les tests et captures). / EN: charter loaded.
+import type { Database } from "sql.js";   // ⚠️ AJOUT (26/12/2026, C2-6b, relecture PR #154) : type de la base anglaise « en retard » (`?anglaisEnRetard`). / EN: type of the "late" English base.
 // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - page de test du VRAI composant `PageForge` (vue Collection des armes) avec un faux Manifest d'armes (`tests/logique/fixtures/fauxManifest.ts`) et une fausse API Bungie pour les collections. Variantes par l'adresse : `?modPrecoce` (une arme dont les mods précèdent des colonnes de perks), `?collections=erreur` (Bungie refuse), `?sansCompte` (non connecté), `?sansManifest` (Manifest non chargé), `?beaucoup` (130 armes en plus, pour la pagination).
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
@@ -60,8 +61,8 @@ if (params.has("armures")) {
   o[7424] = plugAjust("Ajustement équilibré", []);
 }
 const { db } = creerFausseDb(defs);
-// FR : ⚠️ AJOUT (25/12/2026, C2-4b) - `?anglais` : fausse base ANGLAISE (mêmes hashs, noms traduits) passée à PageForge, pour tester la recherche en anglais (différence (c)). / EN: ⚠️ ADDED - `?anglais`: fake ENGLISH base (same hashes, translated names) passed to PageForge, for English search testing (difference (c)).
-const dbEn = params.has("anglais") ? creerFausseDb((() => {
+// FR : ⚠️ AJOUT (25/12/2026, C2-4b) - `?anglais` : fausse base ANGLAISE (mêmes hashs, noms traduits) passée à PageForge, pour tester la recherche en anglais (différence (c)). ⚠️ CHANGÉ (26/12/2026, C2-6b, relecture PR #154) : `?anglaisEnRetard` construit la MÊME base mais ne la fournit qu'au moment où le test appelle `window.__chargerAnglais()` (après la construction de l'index FR). / EN: ⚠️ ADDED - `?anglais`: fake ENGLISH base (same hashes, translated names) passed to PageForge. ⚠️ CHANGED - `?anglaisEnRetard` builds the SAME base but only provides it when the test calls `window.__chargerAnglais()`.
+const dbEnBase = (params.has("anglais") || params.has("anglaisEnRetard")) ? creerFausseDb((() => {
   const defsEn = structuredClone(defs);
   const objets = defsEn[T_OBJET] as Record<number, { displayProperties?: { name?: string } }>;
   if (objets[5001]) objets[5001].displayProperties = { ...objets[5001].displayProperties, name: "Test rifle" };
@@ -156,6 +157,12 @@ function Hote() {
   const [demandeSimulations, setDemandeSimulations] = useState<{ objet: "armes" | "armures"; demande: number } | undefined>(undefined);
   const [memoire, setMemoire] = useState<MemoireTest | null>(null);
   const [vue, setVue] = useState<"forge" | "autre">("forge");
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6b, relecture PR #154) - `?anglaisEnRetard` : la fausse base anglaise n'est fournie à PageForge qu'au moment où le test appelle `window.__chargerAnglais()` — simulant le chargement en arrière-plan qui arrive APRÈS la construction de l'index FR. / EN: ⚠️ ADDED - `?anglaisEnRetard`: the fake English base is given to PageForge only when the test calls `window.__chargerAnglais()` — simulating the background load arriving AFTER the FR index was built.
+  const [dbEn, setDbEn] = useState<Database | null>(params.has("anglaisEnRetard") ? null : dbEnBase);
+  useEffect(() => {
+    if (!params.has("anglaisEnRetard") || !dbEnBase) return;
+    (window as unknown as { __chargerAnglais?: () => void }).__chargerAnglais = () => setDbEn(dbEnBase);
+  }, []);
   const w = window as unknown as { __ajoutsBuild: string[]; __retours: number; __demandeTraitee?: number };
   w.__ajoutsBuild = w.__ajoutsBuild ?? []; w.__retours = w.__retours ?? 0;
   const partage: InventairePartage = {

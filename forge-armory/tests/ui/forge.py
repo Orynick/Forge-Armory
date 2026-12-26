@@ -281,6 +281,18 @@ with sync_playwright() as p:
     panI.get_by_label("Rechercher une arme", exact=True).fill("perk:rampage "); pg.wait_for_timeout(400)
     ids_w = sorted(e.get_attribute("data-arme-possedee") for e in pg.locator("[data-arme-possedee]").all())
     ok("ANGLAIS PERKS, Inventaire (mode « tirées ») : « perk:rampage » trouve w9 (perk tirée 6501 « Frénésie » = « Rampage »)", ids_w == ["w9"], ids_w)
+    ligne_w9 = panI.locator('[data-arme-possedee="w9"] [data-perks-trouves]').inner_text()
+    ok("ANGLAIS PERKS, Inventaire : la ligne « perks trouvés » de w9 affiche « Rampage » (nom anglais sous sa clé), pas la valeur tapée « rampage »", ligne_w9.strip() == "Rampage", ligne_w9)
+    pg.close()
+    # ---------- 7 sexies. C2-6b relecture PR #154 : base anglaise arrivée EN RETARD (après la construction de l'index FR) ----------
+    pg = ouvrir("?reference=1&anglaisEnRetard=1")
+    col = pg.get_by_role("tabpanel", name="Collection")
+    col.get_by_label("Rechercher une arme", exact=True).fill("perk:frénésie "); pg.wait_for_timeout(500)   # ⚠️ construit l'index FR SEUL (dbEn pas encore arrivée)
+    col.locator("[data-etiquette] button").first.click(); pg.wait_for_timeout(200)   # ⚠️ on RETIRE l'étiquette frénésie (son « × »), sinon elle s'ajoute à la suivante
+    pg.evaluate("window.__chargerAnglais()"); pg.wait_for_timeout(700)   # ⚠️ la base anglaise arrive APRÈS l'index FR
+    col.get_by_label("Rechercher une arme", exact=True).fill("perk:rampage "); pg.wait_for_timeout(500)
+    ids_t = sorted(e.get_attribute("data-arme") for e in pg.locator("[data-arme]").all())
+    ok("ANGLAIS EN RETARD, Collection : « perk:rampage » trouve les 5 armes même si dbEn est arrivée après l'index FR", ids_t == ["5101", "5102", "5103", "5104", "5106"], ids_t)
     pg.close()
     # ---------- 8. pagination ----------
     pg = ouvrir("?beaucoup")
