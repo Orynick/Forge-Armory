@@ -16,7 +16,7 @@ Spec : [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](SPEC-ERGONOMIE-LOT-C2-2026-12-24.
 | 3 | `InventaireArmures.tsx` sur l'explorateur — forge-armures 61/61 | `src/components/InventaireArmures.tsx` | 1, 2 | [x] |
 | 4 | `CollectionArmures.tsx` sur l'explorateur (idChamp « armures-collection ») — forge-collection-armures 38/38 ; `texteEffetsArmure` dans catalogueArmures.ts (décision 2) | `src/components/CollectionArmures.tsx`, `src/lib/manifest/catalogueArmures.ts` | 1, 2 | [x] |
 | 5 | R15 seconde passe identique à l'instantané (59/59) ; R16 17/17 attendu inchangé | `tests/logique/recherches-reference.test.ts`, `tests/ui/recherches-reference.py` | 1 | [x] |
-| 6 | forge-armures 61/61, forge-collection-armures 38/38 ; forge 98/98, forge-inventaire 96/96, menu-choix 71/71 (champ « armes » scopé) | `tests/ui/forge-armures.py`, `tests/ui/forge-collection-armures.py`, `tests/ui/forge.py` | 2, 3, 4 | [x] |
+| 6 | forge-armures 61/61, forge-collection-armures 38/38, diagnostic-energie 14/14, diagnostic-stats-base 10/10 (`02faaf2`) ; forge 98/98, forge-inventaire 96/96, menu-choix 71/71, inventaire 17/17, parcours-inventaire 14/14, simulation-mods-armure 39/39 (champ « armes » scopé dans forge.py) | `tests/ui/forge-armures.py`, `tests/ui/forge-collection-armures.py`, `tests/ui/forge.py`, `tests/ui/diagnostic-energie.py`, `tests/ui/diagnostic-stats-base.py` | 2, 3, 4 | [x] |
 | 7 | captures `captures/pr-151/`, DEVLOG, PR #151 brouillon, CI | — | 1–6 | [x] |
 
 ## Règles
