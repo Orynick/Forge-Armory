@@ -14,11 +14,11 @@ Spec : [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](SPEC-ERGONOMIE-LOT-C2-2026-12-24.
 
 | # | Tâche | Fichiers | Dépend de | État |
 |---|---|---|---|---|
-| 1 | Aide pure `src/lib/souhaits/explorateur.ts` (`souhaitsVersExplorables`, `filtrerSections`) ; tests rouges puis verts | `src/lib/souhaits/explorateur.ts` (nouveau), `tests/logique/souhaits-explorateur.test.ts` (nouveau) | — | [ ] |
-| 2 | `Souhaits.tsx` : explorateur des armes au-dessus des sections (contexte Collection sur index des hashes des souhaits, `perks: "possibles"`, ligne « colonnes », barre « dans vos Souhaits », nom anglais via `dbEn`) ; sections filtrées sur les ids qui passent, ordre gardé, section vide masquée si filtre actif | `src/components/Souhaits.tsx` | 1 | [ ] |
-| 3 | `PageForge.tsx` : transmet `dbEn` à `Souhaits` (décision 6, une ligne) | `src/components/PageForge.tsx` | — | [ ] |
-| 4 | Série UI `forge-souhaits.py` (nouvelle) + fixture `?souhaits` dans `entree-forge.tsx` (≥ 3 souhaits, 2 catégories, instantanés inchangés) | `tests/ui/forge-souhaits.py`, `tests/ui/entree-forge.tsx` | 2, 3 | [ ] |
-| 5 | Vérifs, captures `captures/pr-NNN/`, DEVLOG, PR brouillon, CI | — | 1–4 | [ ] |
+| 1 | Aide pure `src/lib/souhaits/explorateur.ts` (`souhaitsVersExplorables`, `filtrerSections`) ; tests rouges puis verts | `src/lib/souhaits/explorateur.ts` (nouveau), `tests/logique/souhaits-explorateur.test.ts` (nouveau) | — | [x] |
+| 2 | `Souhaits.tsx` : explorateur des armes au-dessus des sections (contexte Collection sur index des hashes des souhaits, `perks: "possibles"`, ligne « colonnes », barre « dans vos Souhaits », nom anglais via `dbEn`) ; sections filtrées sur les ids qui passent, ordre gardé, section vide masquée si filtre actif | `src/components/Souhaits.tsx` | 1 | [x] |
+| 3 | `PageForge.tsx` : transmet `dbEn` à `Souhaits` (décision 6, une ligne) | `src/components/PageForge.tsx` | — | [x] |
+| 4 | Série UI `forge-souhaits.py` (nouvelle) + fixture `?souhaits` dans `entree-forge.tsx` (≥ 3 souhaits, 2 catégories, instantanés inchangés) | `tests/ui/forge-souhaits.py`, `tests/ui/entree-forge.tsx` | 2, 3 | [x] |
+| 5 | Vérifs, captures `captures/pr-152/`, DEVLOG, PR #152 brouillon, CI | — | 1–4 | [x] |
 
 ## Règles
 
