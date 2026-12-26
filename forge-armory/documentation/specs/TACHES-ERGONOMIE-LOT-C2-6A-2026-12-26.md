@@ -15,7 +15,7 @@ Spec : [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](SPEC-ERGONOMIE-LOT-C2-2026-12-24.
 | 1 | Hook `useTransfert(membership, …)` + fonctions pures de message (`src/lib/useTransfert.ts`) ; `SelecteurInventaire.tsx` branché sans changement visible ; test logique rouge puis vert ; `transfert.py` verte sans changement | `src/lib/useTransfert.ts` (nouveau), `src/components/SelecteurInventaire.tsx`, `tests/logique/use-transfert.test.ts` (nouveau) | — | [x] |
 | 2 | `FenetreDetailsPiece.tsx` : `<BoutonTransfert enJeu bloque onTransferer>` après le séparateur ; bandeau `data-message-transfert-details` ; origine locale après transfert ; `BoutonTransfert.tsx` : prop facultative `enJeu?` | `src/components/FenetreDetailsPiece.tsx`, `src/components/BoutonTransfert.tsx` | 1 | [x] |
 | 3 | Série UI `transfert-details.py` (page `inventaire`, `?partage` pour la relecture) + params de fixture si besoin | `tests/ui/transfert-details.py`, `tests/ui/entree-inventaire.tsx` | 2 | [x] |
-| 4 | Vérifs, captures `captures/pr-153/`, DEVLOG, PR #153 brouillon, CI | — | 1–3 | [ ] |
+| 4 | Vérifs, captures `captures/pr-153/`, DEVLOG, PR #153 brouillon, CI | — | 1–3 | [x] |
 
 ## Règles
 
