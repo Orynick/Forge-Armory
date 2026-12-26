@@ -31,6 +31,7 @@ import ExplorateurForge from "./ExplorateurForge";   // ⚠️ AJOUT (26/12/2026
 import MenuChoix from "./charte/MenuChoix";   // ⚠️ AJOUT (26/12/2026, C2-5a) : menus des armures. / EN: armor menus.
 import type { LigneFiltre } from "./charte/PlusDeFiltres";   // ⚠️ AJOUT (26/12/2026, C2-5a)
 import { CLES_ARMURES, filtrerArmuresExplorateur, REGLAGES_ARMURES_PAR_DEFAUT, type ArmureExplorable, type ContexteArmures, type ReglagesArmures } from "../lib/forge/explorateurArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a) : module pur des armures. / EN: pure armor module.
+import { analyserRequete } from "../lib/recherche/requete";   // ⚠️ AJOUT (26/12/2026, C2-5a relecture) : détection d'une étiquette effet:.
 import { texteEffetsArmure } from "../lib/manifest/catalogueArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a, décision 2) : texte des effets (perk exotique + bonus d'ensemble). / EN: effect text.
 import type { CibleForge } from "./InventaireArmes";
 
@@ -147,14 +148,16 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
     simulee: nbSim(p) > 0,
   })), [pieces, ensembles, simulations]);   // eslint-disable-line react-hooks/exhaustive-deps
   const pieceParCle = useMemo(() => new Map((pieces ?? []).map((p) => [p.itemInstanceId ?? `${p.itemHash}-${p.origine}`, p])), [pieces]);
+  // FR : ⚠️ CORRIGÉ (26/12/2026, C2-5a relecture PR #151) - les effets ne sont lus (plusieurs requêtes Manifest par armure) que si une étiquette effet: est posée. / EN: ⚠️ CORRECTED - effects are only read (several Manifest queries per armor) when an effet: tag is set.
+  const aUnEffet = useMemo(() => analyserRequete(texte, CLES_ARMURES).criteres.some((c) => c.cle === "effet"), [texte]);
   const effetsParHash = useMemo(() => {
     const m = new Map<number, string>();
-    if (db) for (const p of pieces ?? []) {
+    if (db && aUnEffet) for (const p of pieces ?? []) {
       if (m.has(p.itemHash)) continue;
       try { m.set(p.itemHash, texteEffetsArmure(db, p.itemHash)); } catch { m.set(p.itemHash, ""); }
     }
     return m;
-  }, [pieces, db]);
+  }, [pieces, db, aUnEffet]);
   const contexte = useMemo((): ContexteArmures => ({ effetsDe: (a) => effetsParHash.get(a.hash) ?? null }), [effetsParHash]);
   const liste = useMemo(() => (pieces ? filtrerArmuresExplorateur(armuresExplorables, texte, reglages, contexte) : []), [pieces, armuresExplorables, texte, reglages, contexte]);
   const resultats = useMemo(() => liste.map((a) => pieceParCle.get(a.cle)).filter((p): p is GearPiece => !!p), [liste, pieceParCle]);
@@ -217,7 +220,7 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
           ? <BoutonAction id="actions.actualisation-inventaire" libelle="Actualisation de l'inventaire : recharger mon inventaire" onClick={charger} disabled={enCours} hauteur="2.5rem" donnees={{ "actualiser-inventaire": true }} />
           : <BoutonEquerre onClick={charger} disabled={enCours}>{enCours ? "Chargement…" : "Charger mon inventaire"}</BoutonEquerre>}   {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur les deux boutons. / EN: 24 px target on both buttons. */}
         {idsAvecSimulation.length > 0 && <BoutonEquerre taille="compacte" onClick={() => appliquer((s) => idsAvecSimulation.reduce((acc, id) => reinitialiserArme(acc, id, "armures"), s))} data-effacer-simulations-armures="">✕ Effacer les simulations d'armures ({idsAvecSimulation.length})</BoutonEquerre>}
-        {nbArmuresSim > idsAvecSimulation.length && <BoutonEquerre taille="compacte" onClick={() => appliquer((s) => armuresSimulees(s).reduce((acc, id) => reinitialiserArme(acc, id, "armures"), s))} data-effacer-toutes-simulations-armures="">✕ Effacer TOUTES les simulations d'armures ({nbArmuresSim})</BoutonEquerre>}
+        {/* ⚠️ RETIRÉ (26/12/2026, C2-5a relecture PR #151) : « ✕ Effacer TOUTES les simulations d'armures » — doublon du bouton « ✕ Effacer toutes les simulations (n) » de la barre (même action sur armuresSimulees). */}
       </div>
       {erreur && <p role="alert" style={{ fontSize: "0.8rem", color: "#e0a080", margin: "0 0 0.5rem" }}>⚠️ {erreur}</p>}
       {pieces && (

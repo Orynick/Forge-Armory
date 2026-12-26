@@ -14,6 +14,7 @@ import ExplorateurForge from "./ExplorateurForge";   // ⚠️ AJOUT (26/12/2026
 import MenuChoix from "./charte/MenuChoix";   // ⚠️ AJOUT (26/12/2026, C2-5a) : menus des armures. / EN: armor menus.
 import type { LigneFiltre } from "./charte/PlusDeFiltres";   // ⚠️ AJOUT (26/12/2026, C2-5a)
 import { CLES_ARMURES, filtrerArmuresExplorateur, REGLAGES_ARMURES_PAR_DEFAUT, type ArmureExplorable, type ContexteArmures, type ReglagesArmures } from "../lib/forge/explorateurArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a) : module pur des armures. / EN: pure armor module.
+import { analyserRequete } from "../lib/recherche/requete";   // ⚠️ AJOUT (26/12/2026, C2-5a relecture) : détection d'une étiquette effet:.
 import { lireCollections, classerObtention, ObtenusParCollectible } from "../lib/bungie/collections";
 import { obtenirBonusSet } from "../lib/manifest/doctrine";
 import { colonnesModeleArmure, diagnosticArmureManifest, PlugArmure } from "../lib/forge/armure";
@@ -91,14 +92,16 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
     dansCollections: !!a.collectibleHash,
   })), [armures, obtenus]);
   const armureParHash = useMemo(() => new Map((armures ?? []).map((a) => [a.hash, a])), [armures]);
+  // FR : ⚠️ CORRIGÉ (26/12/2026, C2-5a relecture PR #151) - les effets ne sont lus (plusieurs requêtes Manifest par armure, ~3 000 en Collection) que si une étiquette effet: est posée. / EN: ⚠️ CORRECTED - effects are only read (several Manifest queries per armor, ~3,000 in the Collection) when an effet: tag is set.
+  const aUnEffet = useMemo(() => analyserRequete(texte, CLES_ARMURES).criteres.some((c) => c.cle === "effet"), [texte]);
   const effetsParHash = useMemo(() => {
     const m = new Map<number, string>();
-    if (db) for (const a of armures ?? []) {
+    if (db && aUnEffet) for (const a of armures ?? []) {
       if (m.has(a.hash)) continue;
       try { m.set(a.hash, texteEffetsArmure(db, a.hash)); } catch { m.set(a.hash, ""); }
     }
     return m;
-  }, [armures, db]);
+  }, [armures, db, aUnEffet]);
   const contexte = useMemo((): ContexteArmures => ({ effetsDe: (a) => effetsParHash.get(a.hash) ?? null }), [effetsParHash]);
   const liste = useMemo(() => (armures ? filtrerArmuresExplorateur(armuresExplorables, texte, reglages, contexte) : []), [armures, armuresExplorables, texte, reglages, contexte]);
   const resultats = useMemo(() => liste.map((a) => armureParHash.get(a.hash)).filter((a): a is ArmureCatalogue => !!a), [liste, armureParHash]);
