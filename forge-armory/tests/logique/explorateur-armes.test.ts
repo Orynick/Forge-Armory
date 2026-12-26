@@ -38,7 +38,8 @@ const ctx: ContexteArmes = {
     if (!p) return null;
     return clesRequises.every((c) => p.has(c));
   },
-  effetsDe: (a) => (a.cle === "b1" ? null : `effets de ${a.nom} : orbe de puissance, dégâts de zone`),
+  effetsDe: (a) => (a.cle === "b1" ? null : a.cle === "c1" ? `effets de ${a.nom} : orbe`   // ⚠️ CHANGÉ (26/12/2026, C2-5a relecture) : « orbe » SANS « puissance », pour prouver le ET.
+    : `effets de ${a.nom} : orbe de puissance, dégâts de zone`),
   sourceCorrespond: (a, valeur) => (a.hash === 111 || a.hash === 444) && valeur === "raid",
   antiChampionDe: (a) => (a.hash === 222 ? "implacable" : a.hash === 333 ? "surcharge" : undefined),
 };
@@ -78,6 +79,7 @@ ok("critère exclu : « -élément:Stase » retire c1, garde le reste", idem(cle
 // --- critère effet: ---
 ok("effet:orbe : valeur normalisée contenue dans effetsDe ; effetsDe null → l'arme ne passe pas (b1 exclue)", idem(cles(run("effet:orbe")), ["a1", "a2", "c1", "d1"]), cles(run("effet:orbe")));
 ok("effet:absent : aucune correspondance", idem(cles(run("effet:absent")), []), cles(run("effet:absent")));
+ok("deux effet: = ET (et non OU) : « effet:orbe effet:puissance » → a1, a2, d1 (c1 n'a que « orbe »)", idem(cles(run("effet:orbe effet:puissance")), ["a1", "a2", "d1"]), cles(run("effet:orbe effet:puissance")));
 
 // --- réglages ---
 ok("réglage slot : energie → b1", idem(cles(run("", { slot: "energie" })), ["b1"]), cles(run("", { slot: "energie" })));

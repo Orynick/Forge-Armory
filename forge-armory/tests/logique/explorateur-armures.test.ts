@@ -25,7 +25,7 @@ const ARMURES: ArmureExplorable[] = [
 const EFFETS: Record<string, string | null> = {
   h1: "Régénère de l'énergie sur les orbes de puissance",
   h2: "Régénère de l'énergie sur les orbes de puissance",
-  p1: "Dégâts de zone augmentés",
+  p1: "Dégâts de zone, énergie vitale",   // ⚠️ CHANGÉ (26/12/2026, C2-5a relecture) : « énergie » SANS « puissance », pour prouver le ET.
   g1: null,   // effets inconnus
   j1: "Aucun effet particulier",
 };
@@ -49,11 +49,12 @@ ok("+mot obligatoire et -mot exclu : « +bastion -exotique » → h1, h2, g1", i
 ok('"phrase exacte" : « "gants de bastion" » → g1', idem(cles(run('"gants de bastion"')), ["g1"]), cles(run('"gants de bastion"')));
 
 // --- critère effet: (seule clé permise) ---
-ok("effet:énergie : valeur normalisée contenue dans effetsDe (h1, h2)", idem(cles(run("effet:énergie")), ["h1", "h2"]), cles(run("effet:énergie")));
+ok("effet:énergie : valeur normalisée contenue dans effetsDe (h1, h2, p1)", idem(cles(run("effet:énergie")), ["h1", "h2", "p1"]), cles(run("effet:énergie")));
 ok("effet:zone → p1 (dégâts de zone)", idem(cles(run("effet:zone")), ["p1"]), cles(run("effet:zone")));
-ok("effet: posée, effetsDe null (g1) → l'armure ne passe pas ; deux effet: = ET", idem(cles(run("effet:énergie effet:puissance")), ["h1", "h2"]) && !cles(run("effet:énergie")).includes("g1"), cles(run("effet:énergie")));
+ok("effet: posée, effetsDe null (g1) → l'armure ne passe pas", !cles(run("effet:énergie")).includes("g1"), cles(run("effet:énergie")));
+ok("deux effet: = ET (et non OU) : « effet:énergie effet:puissance » → h1, h2 seuls (p1 n'a que « énergie »)", idem(cles(run("effet:énergie effet:puissance")), ["h1", "h2"]), cles(run("effet:énergie effet:puissance")));
 ok("effet:absent : aucune correspondance", idem(cles(run("effet:absent")), []), cles(run("effet:absent")));
-ok("effet: exclu : « -effet:énergie » retire h1, h2 (le défaut « collections » écarte déjà j1)", idem(cles(run("-effet:énergie")), ["g1", "p1"]), cles(run("-effet:énergie")));
+ok("effet: exclu : « -effet:énergie » retire h1, h2 et p1 (le défaut « collections » écarte déjà j1)", idem(cles(run("-effet:énergie")), ["g1"]), cles(run("-effet:énergie")));
 ok("une clé non permise reste du texte libre : « perk:frénésie » cherche le mot « perk:frénésie »… non trouvé → []", idem(cles(run("perk:frenesie")), []), cles(run("perk:frenesie")));
 
 // --- réglages ---
