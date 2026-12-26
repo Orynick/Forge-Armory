@@ -1,6 +1,6 @@
 // FR : ⚠️ AJOUT (30/10/2026, demande de l'utilisateur : « les pop-up de détails qui sont dans le Build Analyzer et Forge devraient être identiques et montrer les mêmes infos aux mêmes endroits ») - LA FENÊTRE DE DÉTAILS UNIQUE d'une arme ou d'une armure : utilisée par l'Inventaire / le Coffre et Mon Build (Build Analyzer) ET par les Forges des armes et des armures. Avant : QUATRE copies différentes (deux dans Build Analyzer, deux dans la Forge) qui ne montraient ni les mêmes informations ni aux mêmes endroits. ORDRE UNIQUE : (1) titre (icône des armes façonnées, nom, saison, icônes de l'objet) et croix ; (2) « Lire le Lore » sous la croix, justifié à droite ; (3) ligne descriptive (type, classe, rareté, lieu, équipée, ensemble) puis la SOURCE ; (4) ensemble et bonus de set (armure) OU particularité d'origine (arme) ; (5) ligne d'actions : « Retour à … », « Mettre dans Mon Build », « Forge : choisir… » ; (6) explication de la simulation ; (7) le corps : simulation des perks (arme) ou des mods (armure) puis, pour l'armure, les emplacements fixes. Les boutons d'ACTION utilisent les visuels de la charte (`BoutonAction`). Rien n'est modifié en jeu.
 // EN: ⚠️ ADDED - THE single details window of a weapon or armor piece, used by Build Analyzer (Inventory, My Build) AND the Forge: same information, same places.
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : clavier de la fenêtre (Échap, boucle Tab, focus). / EN: window keyboard handling.
 import { useVueVisible } from "./VueVisible";   // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - visibilité de la vue propriétaire. / EN: owner-view visibility.
@@ -178,13 +178,13 @@ export default function FenetreDetailsPiece({ db, piece: ouverte, onFermer, onLi
 
   // FR : ⚠️ AJOUT (26/12/2026, ergonomie lot C2, C2-6a, spec §2.6, case 22) - « Transférer vers » dans la fenêtre Détails : même composant `BoutonTransfert`, même liste de destinations, même appel `deplacerObjet`, même confirmation (Article II : aucune écriture nouvelle). La logique vient du hook partagé `useTransfert`. Après un transfert dont on connaît le lieu final, la fenêtre continue de montrer le MÊME objet avec son nouvel emplacement (`pieceAJour`) : `BoutonTransfert` propose alors les bonnes destinations. La relecture de l'inventaire se fait par `marquerPerime` (partage) ; sans partage, `onAppliqueEnJeu?.()` recharge chez les appelants qui le fournissent. / EN: ⚠️ ADDED - "Transfer to" in the Details window: same `BoutonTransfert`, same destinations, same `deplacerObjet` call, same confirmation (Article II). Shared `useTransfert` hook. After a transfer with a known final location, the window keeps showing the SAME object with its new location (`pieceAJour`); re-read via `marquerPerime` (shared), else `onAppliqueEnJeu?.()`.
   const [origineLocale, setOrigineLocale] = useState<Lieu | null>(null);
+  // FR : ⚠️ CORRIGÉ (26/12/2026, C2-6a, relecture PR #153) - `onLieuFinal` (appelé à chaque lieuFinal, AVEC ou sans partage — dans l'appli réelle le partage est toujours là) met à jour l'origine locale de la fenêtre ; `onAppliqueEnJeu?.()` reste SANS partage seulement, pour ne pas relire deux fois (le partage relit déjà par `marquerPerime`). / EN: ⚠️ FIXED - `onLieuFinal` (called on every final location, with or without shared inventory) updates the window's local origin; `onAppliqueEnJeu?.()` stays without-sharing only, to avoid a double re-read.
   const { transfertEnCours, messageTransfert, transferer, setMessageTransfert } = useTransfert(membership, {
-    onLieuFinalLocal: (id, lieu) => {
-      if (id !== ouverte.itemInstanceId) return;
-      setOrigineLocale(lieu);
-      onAppliqueEnJeu?.();
-    },
+    onLieuFinal: (id, lieu) => { if (id === ouverte.itemInstanceId) setOrigineLocale(lieu); },
+    onLieuFinalLocal: () => { onAppliqueEnJeu?.(); },
   });
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6a, relecture PR #153) - la fenêtre change d'objet : l'origine locale repart à zéro. / EN: the window shows another object: the local origin resets.
+  useEffect(() => { setOrigineLocale(null); }, [ouverte.itemInstanceId]);
   const pieceAJour = useMemo<GearPiece>(() => (origineLocale ? { ...ouverte, origine: origineLocale, equipe: false } : ouverte), [ouverte, origineLocale]);
 
   // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - le portail reste monté dans document.body mais son fond est masqué avec la vue ; tout le reste du style est inchangé. / EN: the portal stays mounted in document.body but its backdrop is hidden with the view; all other styling is unchanged.

@@ -22,8 +22,10 @@ export function messageDErreurTransfert(nom: string | undefined, e: unknown): Me
 }
 
 export interface OptionsTransfert {
-  /** FR : sans inventaire partagé, quand le lieu final est connu : l'appelant met à jour sa source locale (liste de « Mon Inventaire », ou origine affichée de la fenêtre Détails). / EN: without shared inventory, when the final location is known: the caller updates its local source (the "My Inventory" list, or the location shown by the Details window). */
+  /** FR : sans inventaire partagé, quand le lieu final est connu : l'appelant met à jour sa source locale (liste de « Mon Inventaire »). / EN: without shared inventory, when the final location is known: the caller updates its local source (the "My Inventory" list). */
   onLieuFinalLocal?: (itemInstanceId: string, lieu: Lieu) => void;
+  /** FR : ⚠️ AJOUT (26/12/2026, C2-6a, relecture PR #153) - appelée à CHAQUE `r.lieuFinal`, AVEC ou sans partage : la fenêtre Détails s'en sert pour son origine locale (dans l'appli réelle, le partage est toujours là, et la fenêtre reste ouverte après la relecture). / EN: ⚠️ ADDED - called on EVERY `r.lieuFinal`, with OR without shared inventory: the Details window uses it for its local origin (in the real app the shared inventory is always present, and the window stays open after the re-read). */
+  onLieuFinal?: (itemInstanceId: string, lieu: Lieu) => void;
 }
 
 /**
@@ -41,6 +43,7 @@ export function useTransfert(membership: DestinyMembership | null, options: Opti
     try {
       const r = await deplacerObjet(membership, piece, cible);
       if (r.lieuFinal) {
+        options.onLieuFinal?.(id, r.lieuFinal);   // ⚠️ AJOUT (26/12/2026, C2-6a, relecture PR #153) : à chaque lieuFinal, avec ou sans partage (origine locale de la fenêtre Détails). / EN: on every lieuFinal, with or without shared inventory.
         if (partage) partage.marquerPerime();   // FR : transfert réussi (ou 2e étape échouée : objet au Coffre) → relecture partagée. / EN: successful transfer (or failed 2nd step: item in the vault) → shared re-read.
         else options.onLieuFinalLocal?.(id, r.lieuFinal);
       }
