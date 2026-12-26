@@ -1,6 +1,6 @@
 // FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme, LOT 3 de la spec « armes : statistiques, recherche par perks, Clarity ») - TEST de l'index « arme → perks possibles par colonne » et de la recherche par perks (logique « ET », colonnes différentes ou non, perks améliorées dédoublonnées, suggestions, colonnes cosmétiques exclues, construction par morceaux avec progression, cache par Manifest). Construit à partir de `obtenirOptionsToutesColonnes` (MÊME fonction que la popup Détails, non modifiée), sur un faux Manifest. EN: ADDED - tests for the perk index and perk search (lot 3).
-import { construireIndexPerksArmes, correspondPerks, suggestionsPerks, effetsArme } from "../../src/lib/manifest/indexPerksArmes";
-import { creerFausseDb, manifestArmesDeTest, ajouterArmeRevisionAPaliers, ajouterArmeAmelioree } from "./fixtures/fauxManifest";
+import { construireIndexPerksArmes, correspondPerks, suggestionsPerks, effetsArme, fusionnerIndexBilingue } from "../../src/lib/manifest/indexPerksArmes";
+import { creerFausseDb, manifestArmesDeTest, ajouterArmeRevisionAPaliers, ajouterArmeAmelioree, ajouterArmesReference, manifestArmesReferenceAnglais } from "./fixtures/fauxManifest";
 
 const res: boolean[] = [];
 const ok = (nom: string, cond: unknown, detail?: unknown) => { res.push(!!cond); console.log(cond ? "✅" : "❌", nom); if (!cond && detail !== undefined) console.log("   détail :", JSON.stringify(detail).slice(0, 700)); };
@@ -102,6 +102,26 @@ const { db: dbG } = creerFausseDb(defsG);
 const g1 = await construireIndexPerksArmes(dbG as never, [5009], { pause: sansPause });
 const g2 = await construireIndexPerksArmes(dbG as never, [5009, 5010], { pause: sansPause });
 ok("C2-4b complément (C2-4 bis) : les descriptions des DEUX appels sont fusionnées (g2 a « trait 1a » et « canon x »)", g2.descriptions["trait 1a"] === "effet a." && g2.descriptions["canon x"] === "un canon x." && g1.descriptions["canon x"] === undefined, [g1.descriptions, g2.descriptions["canon x"]]);
+
+// ---------- C2-6b : index FUSIONNÉ FR+EN (noms et effets anglais des perks cherchés quand dbEn est chargée) ----------
+// FR : ⚠️ AJOUT (26/12/2026, C2-6b, décision Ory 26/12/2026) - `fusionnerIndexBilingue(fr, en)` : index EN construit avec la MÊME fonction sur dbEn (cache propre C2-4 bis), puis fusionné : armes = union par colonne socket, perks = FR d'abord puis clés EN nouvelles, descriptions = union FR prioritaire. `correspondPerks`/`suggestionsPerks`/`effetsArme` INCHANGÉS, appelés sur l'index fusionné. Sans dbEn : rien ne change. / EN: ⚠️ ADDED - bilingual merged index; search functions unchanged, called on the merged index.
+const defsFr = manifestArmesDeTest(); ajouterArmesReference(defsFr);
+const { db: dbFr } = creerFausseDb(defsFr);
+const { db: dbEn } = creerFausseDb(manifestArmesReferenceAnglais());   // mêmes hashs, perks 6501/6502/6503 → Rampage / Master of Arms / Devour
+const HASHES_REF = [5101, 5102, 5103, 5104, 5105, 5106];
+const indexFr = await construireIndexPerksArmes(dbFr as never, HASHES_REF, { pause: sansPause });
+const indexEn = await construireIndexPerksArmes(dbEn as never, HASHES_REF, { pause: sansPause });
+const fusion = fusionnerIndexBilingue(indexFr, indexEn);
+ok("C2-6b SANS dbEn : l'index FR seul ne connaît PAS « rampage » (preuve que rien ne change sans dbEn)", !correspondPerks(indexFr, 5101, ["rampage"], true) && correspondPerks(indexFr, 5101, ["frenesie"], true));
+ok("C2-6b fusion : la clé ANGLAISE « rampage » correspond aux armes à perk 6501 (5101…5106, dont 5103 memeColonne)", [5101, 5102, 5103, 5104, 5105, 5106].every((h) => correspondPerks(fusion, h, ["rampage"], true)));
+ok("C2-6b fusion : la clé FR « frenesie » marche toujours sur l'index fusionné", correspondPerks(fusion, 5101, ["frenesie"], true) && !correspondPerks(fusion, 5101, ["rampage x"], true));
+ok("C2-6b fusion : ET bilingue — « rampage » + « devour » → seul 5103 (memeColonne : 6501 en col 1, 6503 en col 2)", correspondPerks(fusion, 5103, ["rampage", "devour"], true) && !correspondPerks(fusion, 5101, ["rampage", "devour"], true));
+ok("C2-6b armes = union PAR COLONNE socket : 5103 col 1 = FR d'abord puis EN nouvelles ([« frenesie », « main de maitre », « rampage », « master of arms »])", JSON.stringify(fusion.armes[5103]?.colonnes[1]) === '["frenesie","main de maitre","rampage","master of arms"]' && JSON.stringify(fusion.armes[5103]?.colonnes[2]) === '["devoration","devour"]', fusion.armes[5103]?.colonnes);
+ok("C2-6b perks = FR d'abord puis clés EN nouvelles : « rampage » proposé avec le nom affiché EN « Rampage »", fusion.perks.some((p) => p.cle === "rampage" && p.nom === "Rampage") && fusion.perks.some((p) => p.cle === "frenesie" && p.nom === "Frénésie") && fusion.perks.filter((p) => p.cle === "rampage").length === 1, fusion.perks.filter((p) => ["rampage", "frenesie", "devour", "devoration"].includes(p.cle)));
+ok("C2-6b suggestions : « ramp » propose « Rampage » (EN) à côté des perks FR", suggestionsPerks(fusion, "ramp").some((p) => p.cle === "rampage"));
+ok("C2-6b descriptions = union FR prioritaire : « devour » a la description FR de 6503", fusion.descriptions["devour"] === "effet de devoration de reference." && fusion.descriptions["devoration"] === "effet de devoration de reference.", [fusion.descriptions["devour"], fusion.descriptions["devoration"]]);
+ok("C2-6b effetsArme sur l'index fusionné : 5103 contient la description de « devour » (effet: bilingue)", (effetsArme(fusion, 5103) ?? "").includes("effet de devoration de reference."));
+ok("C2-6b mémoïsation : deux appels rendent le MÊME objet (WeakMap double memo fr→en / en→fr)", fusionnerIndexBilingue(indexFr, indexEn) === fusion && fusionnerIndexBilingue(indexEn, indexFr) === fusion);
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
