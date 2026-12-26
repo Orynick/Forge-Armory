@@ -101,7 +101,7 @@ with sync_playwright() as p:
     # ---------- 10. relecture PR #152 : l'index des perks est COMPLÉTÉ quand la liste grandit ----------
     champ.fill('perk:"canon x" '); pg.wait_for_timeout(600)   # ⚠️ l'index est construit sur les 4 souhaits du moment
     ok("perk: « Canon X » : s4 seul (l'index est construit sur les 4 souhaits)", cartes() == 1 and ids_cartes() == ["s4"], [cartes(), ids_cartes()])
-    champ.fill(""); pg.wait_for_timeout(150)
+    sou.locator("[data-etiquette] button").first.click(); pg.wait_for_timeout(200)   # ⚠️ une étiquette posée se retire par son « × », pas par fill("")
     pg.evaluate("""() => { const cle = 'forge-armory.souhaits.v1'; const s = JSON.parse(localStorage.getItem(cle)); s.souhaits.push({ id: 's5', hashArme: 5020, nomArme: "Mesure corrective d'essai", categorie: 'energie', perksVisées: { 2: 7221 }, ajouteLe: '2026-12-26T01:00:00.000Z' }); localStorage.setItem(cle, JSON.stringify(s)); window.dispatchEvent(new Event('forge-armory-souhaits-modifies')); }""")
     pg.wait_for_timeout(400)
     ok("5e souhait ajouté en direct (modèle 5020 « Mesure corrective d'essai », hors de la liste) : 5 cartes, section énergie au compteur (3)", cartes() == 5 and sections() == [["cinetique", "Armes cinétiques (1)"], ["energie", "Armes énergétiques (3)"], ["lourde", "Armes lourdes (1)"]] and ids_cartes() == ["s1", "s2", "s4", "s5", "s3"], [cartes(), sections(), ids_cartes()])
