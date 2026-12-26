@@ -25,3 +25,7 @@ Spec : [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](SPEC-ERGONOMIE-LOT-C2-2026-12-24.
 - Rouge d'abord (commit seul), puis vert, puis l'écran. Instantanés inchangés (`REGENERER_INSTANTANES` interdit).
 - Jamais d'assertion affaiblie ; les contrôles existants de `forge.py` (Souhaits) restent verts sans changement d'attendu.
 - Hors périmètre : les cartes de Souhaits, les exports, la fenêtre Détails.
+
+## Correction de relecture (Claude)
+
+- 26/12/2026 (PR #152) : l'index des perks est complété quand la liste de souhaits grandit (import ou ajout via `EVENEMENT_SOUHAITS_MODIFIES`) — `construireIndexPerksArmes` rappelé avec les hashes du moment ; le cache C2-4 bis ne relit que les manquants et rend le même objet si rien ne manque ; un échec laisse l'index précédent. Contrôle UI rouge (23/24, `perk:"rainurage polygonal"` → 0 carte sans le correctif) puis vert (forge-souhaits 24/24).
