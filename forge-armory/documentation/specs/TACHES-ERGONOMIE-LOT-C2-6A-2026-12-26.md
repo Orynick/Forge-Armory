@@ -22,3 +22,8 @@ Spec : [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](SPEC-ERGONOMIE-LOT-C2-2026-12-24.
 - `transfert.py`, `detail-popup.py`, `inventaire.py` restent vertes **sans changement d'attendu** (preuve que le §1 ne change rien de visible).
 - Jamais d'assertion affaiblie ; instantanés inchangés (`REGENERER_INSTANTANES` interdit).
 - Hors périmètre : retrait du bouton des lignes de « Mon Inventaire » (C2-6c), C2-6b (anglais), C2-6c (bloc compact).
+
+## Correction de relecture (Claude)
+
+- 26/12/2026 (PR #153) : `useTransfert` gagne `onLieuFinal` (appelé à chaque `r.lieuFinal`, **avec ou sans partage**) ; la fenêtre Détails s'en sert pour son origine locale (dans l'appli réelle, le partage est toujours là et la fenêtre reste ouverte après la relecture) ; `onAppliqueEnJeu?.()` reste sans partage seulement (pas de double relecture) ; `origineLocale` remis à zéro quand la fenêtre change d'objet. Contrôle rouge `?fenetre=a2&partage=1` (destinations restaient « Chasseur, Titan, Arcaniste », 21/22) puis vert (22/22).
+- Noté, pas corrigé (disparition en C2-6c avant livraison) : dans « Mon Inventaire » avec partage, la fenêtre ouverte depuis une ligne se ferme après le transfert (la ligne change de section et la démonte) ; le bandeau de la fenêtre n'est alors pas vu.
