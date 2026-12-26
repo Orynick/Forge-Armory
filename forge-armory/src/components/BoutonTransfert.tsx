@@ -28,9 +28,11 @@ interface Props {
   /** FR : vrai quand un transfert est déjà en cours quelque part (un seul à la fois). / EN: true while another transfer is running. */
   bloque?: boolean;
   onTransferer: (piece: GearPiece, cible: Lieu) => Promise<void>;
+  /** FR : ⚠️ AJOUT (26/12/2026, C2-6a, décision 1) - bouton d'ouverture en doré (variante « enjeu », règle du lot B : action en jeu) — utilisé par la fenêtre Détails ; sans la prop, les lignes de « Mon Inventaire » sont inchangées. / EN: ⚠️ ADDED - opening button in gold ("enjeu" variant, lot B rule: in-game action) — used by the Details window; without the prop, the "My Inventory" rows are unchanged. */
+  enJeu?: boolean;
 }
 
-export default function BoutonTransfert({ piece, bloque = false, onTransferer }: Props) {
+export default function BoutonTransfert({ piece, bloque = false, onTransferer, enJeu = false }: Props) {
   const [etape, setEtape] = useState<"repos" | "choix" | "confirmation" | "encours">("repos");
   const [cible, setCible] = useState<Lieu | null>(null);
   if (!piece.itemInstanceId || !piece.origine) return null;   // sans identifiant d'instance ou sans lieu connu, le transfert est impossible
@@ -77,6 +79,7 @@ export default function BoutonTransfert({ piece, bloque = false, onTransferer }:
   return (
     <>
       <BoutonEquerre taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague) - tous les boutons du transfert en compact (décision Ory). / EN: all transfer buttons compact. */
+        variante={enJeu ? "enjeu" : "standard"}   /* ⚠️ AJOUT (26/12/2026, C2-6a) : doré seulement quand `enJeu` (fenêtre Détails). / EN: gold only when `enJeu` (Details window). */
         style={style} data-transfert-bouton={piece.itemInstanceId} disabled={bloque || etape === "encours"} aria-expanded={etape !== "repos"} title={bloque && etape === "repos" ? "Un transfert est déjà en cours : attendez qu'il se termine." : undefined} onClick={() => { setEtape(etape === "repos" ? "choix" : "repos"); setCible(null); }}>
         Transférer vers {etape === "repos" ? "▾" : "▴"}
       </BoutonEquerre>
