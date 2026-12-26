@@ -320,7 +320,8 @@ Le faux Manifest (`tests/logique/fixtures/fauxManifest.ts`) est complété si be
 | **C2-5b** Forge Souhaits | `draft-ergo-c2-5b-souhaits` | §2.5 (Souhaits : recherche et filtres des armes au-dessus des sections, cartes inchangées) | Vibe |
 | **C2-6a** « Transférer vers » dans la fenêtre Détails (découpage décidé par Ory le 26/12/2026) | `draft-ergo-c2-6a-transfert-details` | §2.6 | Vibe |
 | **C2-6b** anglais sur les perks (décision d'Ory du 26/12/2026) | `draft-ergo-c2-6b-anglais-perks` | §2.4 (« En anglais ») : index anglais des perks, mots libres, `perk:` et `effet:` en anglais dans la Forge (Collection, Inventaire, Souhaits) | Vibe |
-| **C2-6c** Build Analyzer compact « Trouver un objet » | `draft-ergo-c2-6c-compact` | §2.7 | Vibe |
+| **C2-6c1** données de recherche de la Forge dans des outils partagés (découpage décidé par Ory le 27/12/2026) | `draft-ergo-c2-6c1-outils-partages` | §2.7 (préparation) : quatre hooks `useExploration…` (Collection et Inventaire, armes et armures) repris des écrans de la Forge, avec un paramètre `actif` ; **aucun changement visible** | Vibe |
+| **C2-6c2** Build Analyzer compact « Trouver un objet » | `draft-ergo-c2-6c2-compact` | §2.7 | Vibe |
 | **C2-7** Legendarium | `draft-ergo-c2-7-legendarium` | §2.8 (Legendarium) | Vibe |
 | **C2-8** Accomplissements | `draft-ergo-c2-8-accomplissements` | §2.8 (Accomplissements) | Vibe |
 | **C2-9a** optimiseur, moteur | `draft-ergo-c2-9a-optimiseur-moteur` | §2.9 C2-9a | Vibe |
