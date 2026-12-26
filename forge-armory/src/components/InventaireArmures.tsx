@@ -171,9 +171,6 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
   const idsAvecSimulation = (pieces ?? []).filter((p) => p.itemInstanceId && nbSim(p) > 0).map((p) => p.itemInstanceId as string);
   const nbArmuresSim = armuresSimulees(simulations).length;
 
-  if (!membership) return <MessagePrerequis compteManquant quoi="voir vos armures" />;   // ⚠️ CHANGÉ (12/12/2026, A3.4)
-  if (!db) return <MessagePrerequis manifestManquant quoi="voir vos armures" />;   // ⚠️ CHANGÉ (12/12/2026, A3.4)
-
   // FR : ⚠️ AJOUT (26/12/2026, C2-5a) - menus des armures (choix unique, à la charte) + « Plus de filtres » Inventaire + ligne d'aide. / EN: ⚠️ ADDED - armor menus (single choice, charter) + Inventory "More filters" + help line.
   const AIDE_ARMURES = "En français · « effet: » · « + » obligatoire, « - » exclu, « \"phrase exacte\" »";
   const raretesDistinctes = useMemo(() => [...new Set((pieces ?? []).map((p) => p.rarete).filter((r): r is string => !!r))].sort((a, b) => a.localeCompare(b, "fr")), [pieces]);
@@ -189,7 +186,12 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
     { id: "simulation", libelle: "Simulation", valeurNeutre: "toutes", valeur: reglages.simulation, onChanger: (v) => appliqueReglage({ ...reglages, simulation: v as ReglagesArmures["simulation"] }), options: [{ valeur: "toutes", libelle: "Toutes" }, { valeur: "simulees", libelle: "Seulement les simulées" }] },
     { id: "doublons", libelle: "Doublons", valeurNeutre: "tous", valeur: reglages.doublons, onChanger: (v) => appliqueReglage({ ...reglages, doublons: v as ReglagesArmures["doublons"] }), options: [{ valeur: "tous", libelle: "Tous" }, { valeur: "doublons", libelle: "Seulement les doublons" }] },
     { id: "lieu", libelle: "Où se trouve l'objet", valeurNeutre: "tous", valeur: reglages.lieu, onChanger: (v) => appliqueReglage({ ...reglages, lieu: v }), options: [{ valeur: "tous", libelle: "Partout" }, ...Object.entries(LIEUX).map(([valeur, libelle]) => ({ valeur, libelle }))] },
+   // ⚠️ CHANGÉ (12/12/2026, A3.4)
+
   ];
+
+  if (!membership) return <MessagePrerequis compteManquant quoi="voir vos armures" />;   // ⚠️ CHANGÉ (12/12/2026, A3.4)
+  if (!db) return <MessagePrerequis manifestManquant quoi="voir vos armures" />;
 
   // FR : ⚠️ AJOUT (29/10/2026) - la partie « optimiseur » de la barre : l'écran de l'optimiseur réutilise l'inventaire des armures. La LISTE reste montée (cachée) : rien n'est rechargé en basculant. La fenêtre de détails reste montée au-dessus si elle est ouverte. / EN: the "optimizer" part reuses the armor inventory; the list stays mounted (hidden).
   return (
