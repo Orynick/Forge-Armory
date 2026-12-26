@@ -4,6 +4,8 @@ import { construireCatalogueArmes, filtrerArmes, valeursDistinctes, FILTRES_ARME
 import { construireCatalogueArmures, filtrerArmures, FILTRES_ARMURES_PAR_DEFAUT, type ArmureCatalogue } from "../../src/lib/manifest/catalogueArmures";
 import { construireIndexPerksArmes, correspondPerks, effetsArme, type IndexPerksArmes } from "../../src/lib/manifest/indexPerksArmes";
 import { filtrerArmesExplorateur, REGLAGES_ARMES_PAR_DEFAUT, type ArmeExplorable, type ContexteArmes, type ReglagesArmes } from "../../src/lib/forge/explorateurArmes";
+import { filtrerArmuresExplorateur, REGLAGES_ARMURES_PAR_DEFAUT, type ArmureExplorable, type ContexteArmures, type ReglagesArmures } from "../../src/lib/forge/explorateurArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a) : seconde passe R15. / EN: R15 second pass.
+import { texteEffetsArmure } from "../../src/lib/manifest/catalogueArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a, décision 2). / EN: effect text.
 import { obtenirAntiChampion } from "../../src/lib/manifest/doctrine";
 import { obtenirDefinition } from "../../src/lib/manifest/download";
 import type { DestinyItemDefinition } from "../../src/types/manifest";
@@ -175,6 +177,22 @@ for (const [id, texte, reg] of secondesPasse) {
     return mots.some((m) => [...perks].some((p) => p.includes(m))) || (a.nomAnglais ? mots.some((m) => normaliser(a.nomAnglais).includes(m)) : false);
   });
   ok(`${id} seconde passe (nouveau moteur) : mêmes ids et ordre que l'instantané, mêmes écartés${ajoutes.length || retires.length ? ` (ajouts: ${ajoutes}, retirés: ${retires})` : ""}`, memeOrdre && armes.length - idsNouveau.length === ancien.ecartes && justifie, { idsNouveau, idsAncien, ajoutes, retires, ecartesNouveau: armes.length - idsNouveau.length, ecartesAncien: ancien.ecartes });
+}
+
+// ---------- C2-5a : seconde passe R15 avec le NOUVEAU moteur des armures (filtrerArmuresExplorateur), contexte Collection identique à l'écran ----------
+// FR : ⚠️ AJOUT (26/12/2026, C2-5a) - rejoue R15 (texte « ensemble de bastion », réglages par défaut Collection) avec `filtrerArmuresExplorateur` ; ids, ordre et nombre d'écartés doivent être ceux de l'instantané. Toute différence bloque. / EN: ⚠️ ADDED - replays R15; ids, order and count must match the snapshot. Any difference blocks.
+{
+  const armuresExplorablesRef: ArmureExplorable[] = armures.map((a) => ({
+    cle: String(a.hash), hash: a.hash, nom: a.nom, ensemble: a.ensemble, classe: a.classe, slot: a.slot,
+    rarete: a.rarete, exotique: a.estExotique, obtention: etatArmure(a), dansCollections: !!a.collectibleHash,
+  }));
+  const contexteArmuresRef: ContexteArmures = { effetsDe: (a) => texteEffetsArmure(dbArmures, a.hash) };
+  const r15 = references.find((x) => x.id === "R15")!;
+  const idsAncien = r15.resultats.map((x) => x.id);
+  const nouveau = filtrerArmuresExplorateur(armuresExplorablesRef, "ensemble de bastion", REGLAGES_ARMURES_PAR_DEFAUT, contexteArmuresRef);
+  const idsNouveau = nouveau.map((a) => a.hash);
+  const memeOrdre = JSON.stringify(idsNouveau) === JSON.stringify(idsAncien);
+  ok("R15 seconde passe (nouveau moteur armures) : mêmes ids et ordre que l'instantané, mêmes écartés", memeOrdre && armures.length - idsNouveau.length === r15.ecartes, { idsNouveau, idsAncien, ecartesNouveau: armures.length - idsNouveau.length, ecartesAncien: r15.ecartes });
 }
 
 if (REGENERER) {
