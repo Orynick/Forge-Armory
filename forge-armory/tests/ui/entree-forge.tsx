@@ -42,6 +42,15 @@ if (params.has("armures")) {
   o[7424] = plugAjust("Ajustement équilibré", []);
 }
 const { db } = creerFausseDb(defs);
+// FR : ⚠️ AJOUT (25/12/2026, C2-4b) - `?anglais` : fausse base ANGLAISE (mêmes hashs, noms traduits) passée à PageForge, pour tester la recherche en anglais (différence (c)). / EN: ⚠️ ADDED - `?anglais`: fake ENGLISH base (same hashes, translated names) passed to PageForge, for English search testing (difference (c)).
+const dbEn = params.has("anglais") ? creerFausseDb((() => {
+  const defsEn = structuredClone(defs);
+  const objets = defsEn[T_OBJET] as Record<number, { displayProperties?: { name?: string } }>;
+  if (objets[5001]) objets[5001].displayProperties = { ...objets[5001].displayProperties, name: "Test rifle" };
+  if (objets[5002]) objets[5002].displayProperties = { ...objets[5002].displayProperties, name: "Test rocket launcher" };
+  if (objets[5003]) objets[5003].displayProperties = { ...objets[5003].displayProperties, name: "Test bow" };
+  return defsEn;
+})()).db : null;
 (window as unknown as { __reseau: { url: string; methode: string }[] }).__reseau = [];   // ⚠️ v0.4.6 : journal des appels réseau (la Forge ne doit jamais écrire chez Bungie)
 (window as unknown as { fetch: unknown }).fetch = async (url: string, init?: { method?: string }) => {
   (window as unknown as { __reseau: { url: string; methode: string }[] }).__reseau.push({ url: String(url), methode: init?.method ?? "GET" });
@@ -138,7 +147,7 @@ function Hote() {
         <button type="button" data-vue-autre="" onClick={() => setVue("autre")}>Quitter la Forge</button>
         {inventaire && <button type="button" data-demander-simulations="" onClick={() => setDemandeSimulations({ objet: params.get("simulations") === "armures" ? "armures" : "armes", demande: Date.now() })}>Voir les simulations</button>}
       </div>
-      {vue === "forge" && <PageForge db={params.has("sansManifest") ? null : db} membership={membership}
+      {vue === "forge" && <PageForge db={params.has("sansManifest") ? null : db} dbEn={dbEn} membership={membership}
         memoire={memoireActive ? memoire : null} onMemoire={memoireActive ? setMemoire : undefined}
         onLireLore={params.has("lore") ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined}
         demandeVoirSimulations={demandeSimulations}

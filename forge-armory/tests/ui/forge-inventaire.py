@@ -350,7 +350,8 @@ with sync_playwright() as p:
     lignes380 = pan380.evaluate("[...document.querySelectorAll('.fa-plus-de-filtres__ligne')].map(l => { const lib = l.querySelector('.fa-plus-de-filtres__libelle').getBoundingClientRect(); const opts = l.querySelector('.fa-menu-choix__options').getBoundingClientRect(); return { dessus: opts.top >= lib.bottom - 1, libW: lib.width, optsW: opts.width }; })")
     ok("10.12 …à 380 px, panneau ouvert : le libellé est AU-DESSUS des puces pour TOUTES les lignes, de la même façon, sans débordement", len(lignes380) == 6 and all(l["dessus"] for l in lignes380) and all(l["libW"] <= 380 and l["optsW"] <= 380 for l in lignes380), lignes380)
     # ⚠️ AJOUT (24/12/2026, relecture PR #147 v3) : à 380 px aussi, le panneau pousse la barre de résultat (pas de recouvrement).
-    geo380 = pan380.evaluate("() => { const barre = document.querySelector('[data-barre-resultat]'); barre.scrollIntoView({ block: 'center' }); const p = document.querySelector('.fa-plus-de-filtres__panneau').getBoundingClientRect(); const b = barre.getBoundingClientRect(); const el = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { poussee: b.top >= p.bottom - 1, elementAuCentre: el ? (barre.contains(el) ? 'barre' : (el.className || el.tagName)) : null }; }")
+    # ⚠️ CHANGÉ (25/12/2026, C2-4b) : scopé au panneau Inventaire — la Collection a aussi un explorateur (caché) avec sa propre barre.
+    geo380 = pan380.evaluate("pan => { const barre = pan.querySelector('[data-barre-resultat]'); barre.scrollIntoView({ block: 'center' }); const p = pan.querySelector('.fa-plus-de-filtres__panneau').getBoundingClientRect(); const b = barre.getBoundingClientRect(); const el = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { poussee: b.top >= p.bottom - 1, elementAuCentre: el ? (barre.contains(el) ? 'barre' : (el.className || el.tagName)) : null }; }")
     ok("10.12 …à 380 px, panneau ouvert : la barre de résultat est sous le panneau et reçoit le clic (elementFromPoint = la barre, pas une puce)", geo380["poussee"] and geo380["elementAuCentre"] == "barre", geo380)
     q380.close(); ctx380.close()
 
@@ -364,9 +365,8 @@ with sync_playwright() as p:
     champI.type('perk:canon x ', delay=40); px2.wait_for_timeout(600)   # ⚠️ saisie progressive : « ca » déclenche la construction de l'index côté Inventaire (armes possédées seules)
     px2.get_by_role("tab", name="Collection").click(); px2.wait_for_selector("[data-arme]", timeout=8000); px2.wait_for_timeout(250)
     col = px2.get_by_role("tabpanel", name="Collection")
-    col.get_by_label("Rechercher par perks", exact=True).type("trait 1a", delay=40); px2.wait_for_timeout(600)
-    sugg = col.locator('[data-suggestion-perk="trait 1a"]')
-    if sugg.count() > 0: sugg.first.click(); px2.wait_for_timeout(400)   # sans le correctif, la suggestion n'existe même pas (index incomplet)
+    champC = col.get_by_label("Rechercher une arme", exact=True)
+    champC.type('perk:"trait 1a" ', delay=40); px2.wait_for_timeout(800)   # étiquette perk: dans le champ commun
     ok("11.1 BUG-INDEX-PERKS-PARTAGE : après l'index de l'Inventaire, la Collection trouve « Fusil à traits améliorés » (5009, absente de l'inventaire) par sa perk « Trait 1a »", col.locator('[data-arme="5009"]').count() == 1, [e.get_attribute("data-arme") for e in col.locator("[data-arme]").all()])
     px2.close()
     b.close()

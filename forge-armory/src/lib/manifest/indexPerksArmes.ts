@@ -17,6 +17,8 @@ export interface IndexPerksArmes {
   armes: Record<number, EntreeIndexArme>;
   /** FR : toutes les perks connues, triées par nom, DÉDOUBLONNÉES par clé (base + améliorée = une seule entrée). / EN: all known perks, sorted, deduped by key. */
   perks: PerkSuggestion[];
+  /** FR : ⚠️ AJOUT (25/12/2026, C2-4b) - clé de perk normalisée → description normalisée (première non vide ; une entrée par perk, pas par arme). Sert à `effet:`. / EN: ⚠️ ADDED - normalized perk key → normalized description (first non-empty; one entry per perk, not per weapon). Backs `effet:`. */
+  descriptions: Record<string, string>;
 }
 
 export interface OptionsIndexPerks {
@@ -36,7 +38,7 @@ interface EntreeCacheIndex {
   lus: Set<number>;
 }
 const CACHE = new WeakMap<Database, EntreeCacheIndex>();
-const INDEX_VIDE: IndexPerksArmes = { armes: {}, perks: [] };
+const INDEX_VIDE: IndexPerksArmes = { armes: {}, perks: [], descriptions: {} };
 
 /**
  * FR : construit l'index des perks possibles, PAR MORCEAUX avec progression. `hashes` = les armes à indexer (le catalogue du jeu, ou les armes possédées) ; les hashes déjà lus pour ce Manifest ne sont pas relus, les nouveaux complètent l'index (nouvel objet). / EN: builds the possible-perks index in chunks with progress; already-read hashes for this Manifest are not re-read, new ones complete the index (new object).
@@ -57,6 +59,7 @@ export function construireIndexPerksArmes(db: Database, hashes: number[], option
     const lusNouvelle = new Set(entree!.lus);
     const armes: Record<number, EntreeIndexArme> = { ...index.armes };
     const perksVus = new Map(index.perks.map((p) => [p.cle, p.nom]));
+    const descriptions = { ...index.descriptions };   // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - les descriptions fusionnent aussi dans le complément. / EN: ⚠️ ADDED - descriptions merge in the completion too.
     let lues = 0;
     for (const hash of manquants) {
       lusNouvelle.add(hash);   // « lus », même si la lecture échoue ou ne donne aucune colonne : on ne les relit pas
@@ -73,6 +76,9 @@ export function construireIndexPerksArmes(db: Database, hashes: number[], option
             const cle = normaliser(o.nom);
             // FR : une perk et sa version améliorée ont le MÊME nom → la même clé → une seule entrée de suggestion.
             if (cle && !perksVus.has(cle)) perksVus.set(cle, o.nom);
+            // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - première description NON VIDE gardée sous la clé (l'améliorée partage la clé).
+            const desc = o.description ? normaliser(o.description) : "";
+            if (cle && desc && !descriptions[cle]) descriptions[cle] = desc;
           }
         }
         if (Object.keys(entreeArme.colonnes).length > 0) armes[hash] = entreeArme;
@@ -80,7 +86,7 @@ export function construireIndexPerksArmes(db: Database, hashes: number[], option
       if (++lues % tailleLot === 0) { onProgression?.(lues); await pause(); }
     }
     onProgression?.(lues);
-    const nouvel: IndexPerksArmes = { armes, perks: [...perksVus.entries()].map(([cle, nom]) => ({ cle, nom })).sort((a, b) => a.nom.localeCompare(b.nom, "fr")) };
+    const nouvel: IndexPerksArmes = { armes, perks: [...perksVus.entries()].map(([cle, nom]) => ({ cle, nom })).sort((a, b) => a.nom.localeCompare(b.nom, "fr")), descriptions };
     entree!.lus = lusNouvelle;            // validation : les hashes lus sont commis
     entree!.dernierValide = Promise.resolve(nouvel);   // ⚠️ CORRIGÉ (25/12/2026, relecture PR #149) : dernier index valide mémorisé
     return nouvel;
@@ -127,6 +133,14 @@ export function suggestionsPerks(index: IndexPerksArmes, texte: string, limite =
   const q = normaliser(texte.trim());
   if (q.length < 2) return [];
   return index.perks.filter((p) => p.cle.includes(q)).slice(0, limite);
+}
+
+// FR : ⚠️ AJOUT (25/12/2026, C2-4b) - concaténation des descriptions des perks de TOUTES les colonnes de l'arme (pour `effet:` en mode « possibles ») ; null si l'arme n'est pas dans l'index. / EN: ⚠️ ADDED - concatenated descriptions of all the weapon's column perks (for `effet:` in "possible" mode); null if the weapon is not in the index.
+export function effetsArme(index: IndexPerksArmes, itemHash: number): string | null {
+  const entree = index.armes[itemHash];
+  if (!entree) return null;
+  const cles = [...new Set(Object.values(entree.colonnes).flat())];
+  return cles.map((c) => index.descriptions[c] ?? "").filter(Boolean).join(" ");
 }
 
 /** FR : clés (noms normalisés) des perks d'une liste de hashes — les perks RÉELLEMENT tirées sur un exemplaire. / EN: normalized keys of a hash list — the perks actually rolled on an instance. */

@@ -1,5 +1,5 @@
 // FR : ⚠️ AJOUT (30/11/2026, branche draft-stats-arme, LOT 3 de la spec « armes : statistiques, recherche par perks, Clarity ») - TEST de l'index « arme → perks possibles par colonne » et de la recherche par perks (logique « ET », colonnes différentes ou non, perks améliorées dédoublonnées, suggestions, colonnes cosmétiques exclues, construction par morceaux avec progression, cache par Manifest). Construit à partir de `obtenirOptionsToutesColonnes` (MÊME fonction que la popup Détails, non modifiée), sur un faux Manifest. EN: ADDED - tests for the perk index and perk search (lot 3).
-import { construireIndexPerksArmes, correspondPerks, suggestionsPerks } from "../../src/lib/manifest/indexPerksArmes";
+import { construireIndexPerksArmes, correspondPerks, suggestionsPerks, effetsArme } from "../../src/lib/manifest/indexPerksArmes";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeRevisionAPaliers, ajouterArmeAmelioree } from "./fixtures/fauxManifest";
 
 const res: boolean[] = [];
@@ -91,6 +91,17 @@ const rB = await pB;
 const f3 = await construireIndexPerksArmes(dbF as never, [5009], { pause: sansPause });
 await pA;
 ok("ÉCHEC SUIVI D'UN APPEL LANCÉ : A est rejeté, B (lancé sans attendre A) se résout et contient 5010 et 5001, puis [5009] se résout sur l'index valide", aRejetee && !!rB.armes[5010] && !!rB.armes[5001] && !!f3.armes[5009] && !(f3 instanceof Error), [aRejetee, Object.keys(rB.armes), Object.keys(f3.armes)]);
+
+// ---------- C2-4b : descriptions des perks (effet:) ----------
+// FR : ⚠️ AJOUT (25/12/2026, C2-4b) - `descriptions` : clé de perk normalisée → description normalisée (première non vide ; base et améliorée partagent la clé). `effetsArme` : descriptions des perks de toutes les colonnes de l'arme. / EN: ⚠️ ADDED - `descriptions`: normalized perk key → normalized description; `effetsArme`: all the weapon's column perk descriptions.
+ok("C2-4b descriptions : la description d'une perk de la fixture est sous sa clé (« canon x » → « un canon x. »), améliorée partage la clé (première description gardée)", index.descriptions["canon x"] === "un canon x." && index.descriptions["trait 1a"] === "effet a.", [index.descriptions["canon x"], index.descriptions["trait 1a"]]);
+ok("C2-4b effetsArme(5010) contient la description d'une perk possible de l'arme ; effetsArme(9999) = null (arme absente)", (effetsArme(index, 5010) ?? "").includes("un canon x.") && effetsArme(index, 9999) === null, [effetsArme(index, 5010)?.slice(0, 60), effetsArme(index, 9999)]);
+const defsG = manifestArmesDeTest();
+ajouterArmeRevisionAPaliers(defsG); ajouterArmeAmelioree(defsG);
+const { db: dbG } = creerFausseDb(defsG);
+const g1 = await construireIndexPerksArmes(dbG as never, [5009], { pause: sansPause });
+const g2 = await construireIndexPerksArmes(dbG as never, [5009, 5010], { pause: sansPause });
+ok("C2-4b complément (C2-4 bis) : les descriptions des DEUX appels sont fusionnées (g2 a « trait 1a » et « canon x »)", g2.descriptions["trait 1a"] === "effet a." && g2.descriptions["canon x"] === "un canon x." && g1.descriptions["canon x"] === undefined, [g1.descriptions, g2.descriptions["canon x"]]);
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);

@@ -16,7 +16,7 @@ import { obtenirElementFiltre, obtenirAntiChampion, obtenirArmatureArme } from "
 import { normaliser } from "../lib/manifest/search";
 import { obtenirDefinition } from "../lib/manifest/download";
 import type { DestinyItemDefinition } from "../types/manifest";
-import { construireIndexPerksArmes, suggestionsPerks, correspondPerks, hashesVersClesPerks } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : recherche par perks dans l'Inventaire
+import { construireIndexPerksArmes, suggestionsPerks, correspondPerks, hashesVersClesPerks, effetsArme } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : recherche par perks dans l'Inventaire   // ⚠️ AJOUT (25/12/2026, C2-4b) : effetsArme
 import type { IndexPerksArmes } from "../lib/manifest/indexPerksArmes";
 import { nbColonnesSimulees, armesSimulees, SIMULATIONS_VIDES, Simulations } from "../lib/forge/simulation";
 import { useSimulations, mettreAJourSimulations } from "../lib/forge/storeSimulations";   // ⚠️ v0.4.9 : magasin PARTAGÉ avec la page principale (le score réagit)
@@ -51,6 +51,8 @@ export interface CibleForge { piece: GearPiece; origine: "analyseur" | "loadouts
 
 interface Props {
   db: Database | null;
+  /** FR : ⚠️ AJOUT (25/12/2026, C2-4b) - base anglaise du Manifest (noms anglais des armes, différence (c)). / EN: ⚠️ ADDED - EN Manifest base (English weapon names, difference (c)). */
+  dbEn?: Database | null;
   membership: DestinyMembership | null;
   cible?: CibleForge | null;
   /** FR : ⚠️ AJOUT (v0.4.9) - pose l'arme dans Mon Build (même fonction que « + Ajouter » de Mon Inventaire). / EN: puts the weapon in Mon Build. */
@@ -68,7 +70,7 @@ interface Props {
   actif?: boolean;
 }
 
-export default function InventaireArmes({ db, membership, cible = null, onAjouterAuBuild, idsDansBuild, onRetour, libelleRetour = "la vue d'origine", onLireLore, filtreSimuleesDemande, actif = false }: Props) {
+export default function InventaireArmes({ db, dbEn = null, membership, cible = null, onAjouterAuBuild, idsDansBuild, onRetour, libelleRetour = "la vue d'origine", onLireLore, filtreSimuleesDemande, actif = false }: Props) {
   const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, liste/état/erreur viennent du partage. / EN: when not null, list/state/error come from the share.
   const [piecesLocales, setPieces] = useState<GearPiece[] | null>(null);
   const [enCoursLocal, setEnCours] = useState(false);
@@ -150,10 +152,24 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
     }
     return cache;
   }, [pieces, db]);
+  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - table hash → nom anglais, calculée une fois sur [pieces, dbEn] (pas à chaque frappe). / EN: ⚠️ ADDED - hash → English name table, computed once over [pieces, dbEn] (not on every keystroke).
+  const nomsAnglaisParHash = useMemo(() => {
+    const m = new Map<number, string>();
+    if (!dbEn) return m;
+    for (const p of pieces ?? []) {
+      if (m.has(p.itemHash)) continue;
+      try {
+        const nom = obtenirDefinition<DestinyItemDefinition>(dbEn, "DestinyInventoryItemDefinition", p.itemHash)?.displayProperties?.name;
+        if (nom) m.set(p.itemHash, nom);
+      } catch { /* nom anglais inconnu : ignoré */ }
+    }
+    return m;
+  }, [pieces, dbEn]);
   const armesExplorables = useMemo((): ArmeExplorable[] => (pieces ?? []).map((p) => ({
     cle: p.itemInstanceId ?? `${p.itemHash}-${p.origine}`,
     hash: p.itemHash,
     nom: p.nom ?? `Arme ${p.itemHash}`,
+    nomAnglais: nomsAnglaisParHash.get(p.itemHash),   // ⚠️ AJOUT (25/12/2026, C2-4b)
     type: p.typeArme,
     slot: p.slot as string,
     rarete: p.rarete,
@@ -162,7 +178,7 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
     lieu: p.origine,
     faconnee: !!p.itemInstanceId && faconnees.has(p.itemInstanceId),
     simulee: !!p.itemInstanceId && !!simulations.armes[p.itemInstanceId],
-  })), [pieces, db, archetypesParHash, faconnees, simulations]);
+  })), [pieces, db, nomsAnglaisParHash, archetypesParHash, faconnees, simulations]);
   const pieceParCle = useMemo(() => new Map((pieces ?? []).map((p) => [p.itemInstanceId ?? `${p.itemHash}-${p.origine}`, p])), [pieces]);
   // FR : ⚠️ CHANGÉ (24/12/2026, C2-4a) - les perks surlignées de la fenêtre Détails viennent des étiquettes `perk:` du texte ; on garde la clé normalisée ET la valeur tapée (dernier recours d'affichage). / EN: ⚠️ CHANGED - the Details window's highlighted perks come from the text's `perk:` tags; both the normalized key and the typed value are kept.
   const perksSurlignees = useMemo(() => analyserRequete(texte, CLES_ARMES).criteres.filter((c) => c.cle === "perk" && !c.exclu).map((c) => ({ cle: normaliser(c.valeur), valeur: c.valeur })), [texte]);
@@ -198,7 +214,8 @@ export default function InventaireArmes({ db, membership, cible = null, onAjoute
       return cles.every((c) => clesArme.has(c));
     },
     effetsDe: (a) => {
-      if (reglages.perks === "possibles") return null;   // FR : C2-4b étendra l'index ; en attendant, null = l'arme ne passe pas `effet:`
+      // FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - mode « possibles » : descriptions des perks possibles via l'index (effetsArme) ; sinon perks tirées de l'exemplaire.
+      if (reglages.perks === "possibles") return indexPerks ? effetsArme(indexPerks, a.hash) : null;
       const piece = pieceParCle.get(a.cle);
       if (!db || !piece) return null;
       const descriptions = piece.perkHashes
