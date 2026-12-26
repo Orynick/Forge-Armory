@@ -4,12 +4,16 @@ import { useEffect, useMemo, useState } from "react";
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 // FR : ⚠️ AJOUT (23/10/2026, audit) - styles partagés des fenêtres liste (dedup). / EN: ⚠️ ADDED - shared list-window styles (dedup).
-import { couleurRarete, styleChamp } from "../lib/forge/stylesListes";
+import { couleurRarete } from "../lib/forge/stylesListes";
 import type { Database } from "sql.js";
 import BoutonLireLore from "./BoutonLireLore";   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : bouton « Lire le Lore » (fiche → page de Lore)
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : la croix de la fenêtre devient le bouton charte « Fermer » (`actions.fermer`)
 import type { DestinyMembership } from "../lib/bungie/api";
-import { construireCatalogueArmures, filtrerArmures, valeursDistinctesArmures, FILTRES_ARMURES_PAR_DEFAUT, ArmureCatalogue, FiltresArmures } from "../lib/manifest/catalogueArmures";
+import { construireCatalogueArmures, valeursDistinctesArmures, ArmureCatalogue, texteEffetsArmure } from "../lib/manifest/catalogueArmures";   // ⚠️ CHANGÉ (26/12/2026, C2-5a) : + texteEffetsArmure (décision 2) ; `filtrerArmures`/`FiltresArmures` restent dans le module (instantané). / EN: filtrerArmures stays in the module (snapshot).
+import ExplorateurForge from "./ExplorateurForge";   // ⚠️ AJOUT (26/12/2026, C2-5a) : explorateur commun. / EN: shared explorer.
+import MenuChoix from "./charte/MenuChoix";   // ⚠️ AJOUT (26/12/2026, C2-5a) : menus des armures. / EN: armor menus.
+import type { LigneFiltre } from "./charte/PlusDeFiltres";   // ⚠️ AJOUT (26/12/2026, C2-5a)
+import { CLES_ARMURES, filtrerArmuresExplorateur, REGLAGES_ARMURES_PAR_DEFAUT, type ArmureExplorable, type ContexteArmures, type ReglagesArmures } from "../lib/forge/explorateurArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a) : module pur des armures. / EN: pure armor module.
 import { lireCollections, classerObtention, ObtenusParCollectible } from "../lib/bungie/collections";
 import { obtenirBonusSet } from "../lib/manifest/doctrine";
 import { colonnesModeleArmure, diagnosticArmureManifest, PlugArmure } from "../lib/forge/armure";
@@ -41,7 +45,9 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
   const [erreur, setErreur] = useState<string | null>(null);
   const [obtenus, setObtenus] = useState<ObtenusParCollectible | null>(null);
   const [raisonCollections, setRaisonCollections] = useState<string | null>(null);
-  const [filtres, setFiltres] = useState<FiltresArmures>(FILTRES_ARMURES_PAR_DEFAUT);
+  // FR : ⚠️ CHANGÉ (26/12/2026, C2-5a) - l'état de la recherche devient `texte` + `reglages` (module pur `explorateurArmures.ts`). / EN: ⚠️ CHANGED - search state becomes `texte` + `reglages` (pure module).
+  const [texte, setTexte] = useState("");
+  const [reglages, setReglages] = useState<ReglagesArmures>(REGLAGES_ARMURES_PAR_DEFAUT);
   const [affichees, setAffichees] = useState(TAILLE_PAGE);
   const [ouverte, setOuverte] = useState<ArmureCatalogue | null>(null);
   const [voirMods, setVoirMods] = useState(false);
@@ -71,8 +77,39 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
   }, [membership]);
 
   const obtentionDe = (a: ArmureCatalogue) => classerObtention(a.collectibleHash, obtenus);
-  const resultats = useMemo(() => (armures ? filtrerArmures(armures, filtres, (a) => classerObtention(a.collectibleHash, obtenus)) : []), [armures, filtres, obtenus]);
-  const modifier = (p: Partial<FiltresArmures>) => { setFiltres((f) => ({ ...f, ...p })); setAffichees(TAILLE_PAGE); };
+  // FR : ⚠️ AJOUT (26/12/2026, C2-5a) - les armures telles que l'explorateur les voit, + contexte (texte des effets, lu une fois par hash). / EN: ⚠️ ADDED - armor as the explorer sees it, + context (effect text, read once per hash).
+  const armuresExplorables = useMemo((): ArmureExplorable[] => (armures ?? []).map((a) => ({
+    cle: String(a.hash),
+    hash: a.hash,
+    nom: a.nom,
+    ensemble: a.ensemble,
+    classe: a.classe,
+    slot: a.slot,
+    rarete: a.rarete,
+    exotique: a.estExotique,
+    obtention: classerObtention(a.collectibleHash, obtenus),
+    dansCollections: !!a.collectibleHash,
+  })), [armures, obtenus]);
+  const armureParHash = useMemo(() => new Map((armures ?? []).map((a) => [a.hash, a])), [armures]);
+  const effetsParHash = useMemo(() => {
+    const m = new Map<number, string>();
+    if (db) for (const a of armures ?? []) {
+      if (m.has(a.hash)) continue;
+      try { m.set(a.hash, texteEffetsArmure(db, a.hash)); } catch { m.set(a.hash, ""); }
+    }
+    return m;
+  }, [armures, db]);
+  const contexte = useMemo((): ContexteArmures => ({ effetsDe: (a) => effetsParHash.get(a.hash) ?? null }), [effetsParHash]);
+  const liste = useMemo(() => (armures ? filtrerArmuresExplorateur(armuresExplorables, texte, reglages, contexte) : []), [armures, armuresExplorables, texte, reglages, contexte]);
+  const resultats = useMemo(() => liste.map((a) => armureParHash.get(a.hash)).filter((a): a is ArmureCatalogue => !!a), [liste, armureParHash]);
+  const appliqueReglage = (r: ReglagesArmures) => { setReglages(r); setAffichees(TAILLE_PAGE); };
+  const changerTexte = (t: string) => { setTexte(t); setAffichees(TAILLE_PAGE); };
+  // FR : ⚠️ AJOUT (26/12/2026, C2-5a) - total de la barre = armures du champ « Définitions » choisi (comme les armes). / EN: ⚠️ ADDED - bar total = armors of the chosen "Definitions" field.
+  const total = useMemo(() => {
+    if (!armures) return 0;
+    if (reglages.definitions === "toutes") return armures.length;
+    return armures.filter((a) => (reglages.definitions === "collections" ? !!a.collectibleHash : !a.collectibleHash)).length;
+  }, [armures, reglages.definitions]);
   const colonnes = useMemo(() => (db && ouverte ? colonnesModeleArmure(db, ouverte.hash, { mods: voirMods, cosmetiques: voirCosmetiques }) : []), [db, ouverte, voirMods, voirCosmetiques]);
   const bonus = useMemo(() => { if (!db || !ouverte) return undefined; try { return obtenirBonusSet(db, ouverte.hash); } catch { return undefined; } }, [db, ouverte]);
 
@@ -80,28 +117,45 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
   if (erreur) return <p style={{ fontSize: "0.9rem", color: "#e08080" }}>⚠️ Impossible de lire les armures dans les données du jeu : {erreur}</p>;
   if (!armures) return <p role="status" style={{ fontSize: "0.9rem", color: "#9a968a" }}>Lecture des armures dans les données du jeu… {lues > 0 ? `${lues} armures trouvées` : ""}</p>;
 
-  const menu = (nom: string, valeur: string, onChange: (v: string) => void, options: [string, string][], desactive = false) => (
-    <select aria-label={nom} value={valeur} onChange={(e) => onChange(e.target.value)} disabled={desactive} style={styleChamp}>
-      {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-    </select>
+  // FR : ⚠️ AJOUT (26/12/2026, C2-5a) - menus des armures (comme l'Inventaire) + « Plus de filtres » Collection + ligne d'aide. / EN: ⚠️ ADDED - armor menus (like Inventory) + Collection "More filters" + help line.
+  const AIDE_ARMURES = "En français · « effet: » · « + » obligatoire, « - » exclu, « \"phrase exacte\" »";
+  const SLOTS_ARMURE = ["casque", "gants", "torse", "jambes", "marque"] as const;
+  const menusArmures = (
+    <>
+      <MenuChoix id="armures-classe" libelle="Classe" valeurNeutre="toutes" options={[{ valeur: "toutes", libelle: "Toutes les classes" }, ...Object.entries(CLASSES).map(([valeur, libelle]) => ({ valeur, libelle }))]} valeurs={[reglages.classe]} onChanger={(vs) => appliqueReglage({ ...reglages, classe: vs[0] ?? "toutes" })} />
+      <MenuChoix id="armures-emplacement" libelle="Emplacement" valeurNeutre="tous" options={[{ valeur: "tous", libelle: "Tous les emplacements" }, ...SLOTS_ARMURE.map((sl): { valeur: string; libelle: string } => ({ valeur: sl, libelle: LIBELLES_SLOT[sl] }))]} valeurs={[reglages.slot]} onChanger={(vs) => appliqueReglage({ ...reglages, slot: vs[0] ?? "tous" })} />
+      <MenuChoix id="armures-rarete" libelle="Rareté" valeurNeutre="toutes" options={[{ valeur: "toutes", libelle: "Toutes raretés" }, ...valeursDistinctesArmures(armures ?? [], "rarete").map((r) => ({ valeur: r, libelle: r }))]} valeurs={[reglages.rarete]} onChanger={(vs) => appliqueReglage({ ...reglages, rarete: vs[0] ?? "toutes" })} />
+      <MenuChoix id="armures-ensemble" libelle="Ensemble" valeurNeutre="tous" options={[{ valeur: "tous", libelle: "Tous les ensembles" }, ...valeursDistinctesArmures(armures ?? [], "ensemble").map((n) => ({ valeur: n, libelle: n }))]} valeurs={[reglages.ensemble]} onChanger={(vs) => appliqueReglage({ ...reglages, ensemble: vs[0] ?? "tous" })} />
+    </>
   );
-  const enCollections = armures.filter((a) => a.collectibleHash).length;
+  // FR : ⚠️ AJOUT (26/12/2026, C2-5a, décision 4) - « Obtenue ou non » seulement si les collections du compte sont lues ; remise à « Toutes » sinon (règle C2-4b). / EN: ⚠️ ADDED - "Obtained or not" only when account collections are read; reset to "All" otherwise.
+  useEffect(() => { if (!obtenus && reglages.obtention !== "toutes") appliqueReglage({ ...reglages, obtention: "toutes" }); }, [obtenus, reglages]);
+  const lignesPlusDeFiltres: LigneFiltre[] = useMemo(() => [
+    ...(obtenus ? [{ id: "obtention", libelle: "Obtenue ou non", valeurNeutre: "toutes", valeur: reglages.obtention, onChanger: (v: string) => appliqueReglage({ ...reglages, obtention: v as ReglagesArmures["obtention"] }), options: [{ valeur: "toutes", libelle: "Toutes" }, { valeur: "obtenues", libelle: "Obtenues" }, { valeur: "jamais", libelle: "Jamais obtenues" }] }] : []),
+    { id: "definitions", libelle: "Définitions", valeurNeutre: "collections", valeur: reglages.definitions, onChanger: (v) => appliqueReglage({ ...reglages, definitions: v as ReglagesArmures["definitions"] }), options: [{ valeur: "collections", libelle: "Collections du jeu" }, { valeur: "hors", libelle: "Hors Collections" }, { valeur: "toutes", libelle: "Toutes" }] },
+  ], [reglages, obtenus]);
   return (
     <div>
       <p role="status" data-collections-armures={obtenus ? "lues" : "non-lues"} style={{ fontSize: "0.8rem", margin: "0 0 0.6rem", color: obtenus ? "#7fd88f" : "#e0c080" }}>
         {obtenus ? "✅ Collections du compte lues : les armures jamais obtenues sont grisées." : `⚠️ Collections du compte non lues (${raisonCollections ?? "lecture en cours…"}) : aucune armure n'est grisée.`}
       </p>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.6rem" }}>
-        <input type="search" aria-label="Rechercher une armure du jeu" placeholder="Rechercher par nom ou ensemble…" value={filtres.texte} onChange={(e) => modifier({ texte: e.target.value })} style={{ ...styleChamp, minWidth: "15rem" }} />
-        {menu("Classe de l'armure du jeu", filtres.classe, (v) => modifier({ classe: v as FiltresArmures["classe"] }), [["toutes", "Toutes les classes"], ...Object.entries(CLASSES)])}
-        {menu("Emplacement de l'armure du jeu", filtres.slot, (v) => modifier({ slot: v as FiltresArmures["slot"] }), [["tous", "Tous emplacements"], ...(["casque", "gants", "torse", "jambes", "marque"] as const).map((s): [string, string] => [s, LIBELLES_SLOT[s]])])}
-        {menu("Rareté de l'armure du jeu", filtres.rarete, (v) => modifier({ rarete: v }), [["toutes", "Toutes raretés"], ...valeursDistinctesArmures(armures, "rarete").map((t): [string, string] => [t, t])])}
-        {menu("Ensemble d'armure", filtres.ensemble, (v) => modifier({ ensemble: v }), [["tous", "Tous les ensembles"], ...valeursDistinctesArmures(armures, "ensemble").map((t): [string, string] => [t, t])])}
-        {menu("Source des armures", filtres.source, (v) => modifier({ source: v as FiltresArmures["source"] }), [["collections", `Collections du jeu (${enCollections})`], ["hors", `Hors Collections (${armures.length - enCollections})`], ["tout", `Tout (${armures.length})`]])}
-        {menu("Obtention des armures", filtres.obtention, (v) => modifier({ obtention: v as FiltresArmures["obtention"] }), [["toutes", "Obtenues ou non"], ["obtenues", "Obtenues"], ["jamais", "Jamais obtenues"]], !obtenus)}
-        <BoutonEquerre taille="compacte" onClick={() => { setFiltres(FILTRES_ARMURES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }}   /* ⚠️ CHANGÉ (16/12/2026, lot B, B11-forge, règle 2) - bouton texte → BoutonEquerre (attributs conservés, style géré par la charte). / EN: text button → BoutonEquerre. */>✕ Réinitialiser les filtres</BoutonEquerre>
-      </div>
-      <p data-compteur-armures="" style={{ fontSize: "0.8rem", color: "#9a968a", margin: "0 0 0.5rem" }}>{resultats.length} armure{resultats.length > 1 ? "s" : ""}</p>
+      {/* FR : ⚠️ CHANGÉ (26/12/2026, C2-5a) - zone de recherche, menus, « Plus de filtres » et barre de résultat : le composant commun `ExplorateurForge` (barre « sur T dans le jeu »). / EN: ⚠️ CHANGED - search field, menus, "More filters" and result bar: the shared `ExplorateurForge`. */}
+      <ExplorateurForge
+        texte={texte}
+        onTexte={changerTexte}
+        clesPermises={CLES_ARMURES}
+        placeholder="Nom ou ensemble…"
+        ariaLabel="Rechercher une armure"
+        idChamp="armures-collection"
+        aide={AIDE_ARMURES}
+        menus={menusArmures}
+        onToutEffacer={() => { setTexte(""); setReglages(REGLAGES_ARMURES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }}
+        nbResultats={liste.length}
+        total={total}
+        libelleTotal="dans le jeu"
+        unite="armures"
+        lignesPlusDeFiltres={lignesPlusDeFiltres}
+      />
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(17rem, 1fr))", gap: "0.5rem" }}>
         {resultats.slice(0, affichees).map((a) => {
           const etat = obtentionDe(a);
