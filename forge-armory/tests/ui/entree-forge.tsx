@@ -20,6 +20,7 @@ if (params.has("paliers") || params.has("inventaire")) ajouterArmeRevisionAPalie
 // FR : ⚠️ AJOUT (26/12/2026, C2-5b) - `?souhaits` : QUATRE SOUHAITS d'essai en localStorage (cinétique 5003 « Arc d'essai », énergie 5001 « Fusil d'essai » + 5010 « Fusil à paliers », lourde 5002 « Lance-roquettes d'essai »), pour la série forge-souhaits.py. Scoping à `?souhaits` : les autres pages et les instantanés ne changent pas. / EN: ⚠️ ADDED - `?souhaits`: four test wishes in localStorage, scoped to this page only.
 if (params.has("souhaits")) {
   ajouterArmeRevisionAPaliers(defs);   // FR : arme 5010 « Fusil à paliers » (perks 6901 « Canon X »…). / EN: weapon 5010 « Fusil à paliers ».
+  ajouterArmeFaconnee(defs);   // ⚠️ AJOUT (26/12/2026, C2-5b relecture PR #152) : arme 5020 « Mesure corrective d'essai » (perk 7211 « Rainurage polygonal » qu'aucun souhait d'essai ne porte) : sert au contrôle « l'index est complété quand la liste grandit ». / EN: weapon 5020, for the "index completed when the list grows" control.
   localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ version: 1, souhaits: [
     { id: "s1", hashArme: 5003, nomArme: "Arc d'essai", categorie: "cinetique", perksVisées: { 1: 6101 }, ajouteLe: "2026-12-26T00:00:00.000Z" },
     { id: "s2", hashArme: 5001, nomArme: "Fusil d'essai", categorie: "energie", perksVisées: { 2: 6201, 3: 6301 }, ajouteLe: "2026-12-26T00:00:01.000Z" },
