@@ -28,11 +28,26 @@ import VignetteArme from "./VignetteArme";   // FR : AJOUT (02/12/2026, 3e retou
 import { urlIcone } from "../lib/manifest/search";   // FR : AJOUT (02/12/2026, lot 4) - URL de l’icône du modèle (https://www.bungie.net/...).   // FR : AJOUT (02/12/2026, lot 3 partie 2) - options de perks PAR COLONNE du modele (meme source que la fenetre Details).
 import { GearPiece } from "../types/build";
 import { LIBELLES_CATEGORIE, classerSouhaits, emplacementsPossedes, EVENEMENT_SOUHAITS_MODIFIES, exporterSouhaits, importerSouhaits, listerSouhaits, modifierSouhait, rapprocherInventaire, supprimerSouhait, type ExemplairePossede, type Souhait } from "../lib/souhaits/stockage";
+// FR : ⚠️ AJOUT (26/12/2026, ergonomie lot C2, C2-5b) - la vue passe sur l'explorateur commun des armes (spec §2.5 case 18) : catalogue des armes (mis en cache par base), index des perks possibles sur les seuls hashes des souhaits, module pur `explorateurArmes.ts`, composant `ExplorateurForge`. / EN: ⚠️ ADDED - the view moves to the shared weapon explorer: weapon catalogue (cached per base), possible-perks index over the wishes' hashes only, pure module, shared component.
+import { construireCatalogueArmes, type ArmeCatalogue } from "../lib/manifest/catalogueArmes";
+import { construireIndexPerksArmes, suggestionsPerks, correspondPerks, effetsArme, type IndexPerksArmes } from "../lib/manifest/indexPerksArmes";
+import ExplorateurForge from "./ExplorateurForge";
+import { filtrerArmesExplorateur, REGLAGES_ARMES_PAR_DEFAUT, type ContexteArmes, type ReglagesArmes } from "../lib/forge/explorateurArmes";
+import type { LigneFiltre } from "./charte/PlusDeFiltres";
+import { jointureSource } from "../data/sourceObjet";
+import { matchesSourceFilter } from "../data/sourceFilter";
+import type { DestinyItemDefinition } from "../types/manifest";
+import { filtrerSections, souhaitsVersExplorables } from "../lib/souhaits/explorateur";
 
 interface Props {
   membership: DestinyMembership | null;
   db: Database | null;
+  /** FR : ⚠️ AJOUT (26/12/2026, C2-5b, décision 6) - base anglaise du Manifest (noms anglais, différence (c)), transmise par `PageForge`. / EN: ⚠️ ADDED - EN Manifest base (English names), passed by `PageForge`. */
+  dbEn?: Database | null;
 }
+
+/** FR : réglages neutres des Souhaits : ceux des armes, avec `perk:` sur les perks POSSIBLES du modèle (comme la Collection) ; « Définitions » et « Obtenue ou non » sans objet ici (champs absents). / EN: neutral Wishlist settings: the weapons' ones, with `perk:` on the model's POSSIBLE perks (like the Collection). */
+const REGLAGES_SOUHAITS_PAR_DEFAUT: ReglagesArmes = { ...REGLAGES_ARMES_PAR_DEFAUT, perks: "possibles", definitions: "toutes", obtention: "toutes" };
 
 /** FR : libellé d'emplacement d'un exemplaire, mêmes termes que l'Inventaire. / EN: instance location label. */
 function libelleEmplacement(piece: GearPiece): string {
@@ -57,7 +72,7 @@ function nomPerk(db: Database | null, hash: number): string {
   }
 }
 
-export default function Souhaits({ membership, db }: Props) {
+export default function Souhaits({ membership, db, dbEn = null }: Props) {
   const confirmer = useConfirmation();   // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - demande de confirmation avant suppression. / EN: confirmation request before deletion.
   const [souhaits, setSouhaits] = useState<Souhait[]>(() => listerSouhaits());
   const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, l'inventaire vient du partage (lecture unique). / EN: when not null, the inventory comes from the share (single read).
@@ -117,6 +132,76 @@ export default function Souhaits({ membership, db }: Props) {
   }, [objets]);
 
   const groupes = useMemo(() => classerSouhaits(souhaits), [souhaits]);
+  // FR : ⚠️ AJOUT (26/12/2026, ergonomie lot C2, C2-5b) - l'explorateur des armes au-dessus des sections (spec §2.5 case 18) : mêmes recherche et filtres qu'Inventaire › Armes ; `perk:` et les mots libres sur les perks portent sur les perks POSSIBLES du modèle (index construit au premier besoin et dès que le texte n'est pas vide, sur les seuls hashes des souhaits — le complément à la demande de C2-4 bis s'en charge). / EN: ⚠️ ADDED - the weapon explorer above the sections: same search and filters as Inventory › Weapons; `perk:` and free words on perks match the model's POSSIBLE perks (index built on first need and as soon as the text is not empty, over the wishes' hashes only).
+  const [catalogue, setCatalogue] = useState<ArmeCatalogue[] | null>(null);
+  useEffect(() => {
+    setCatalogue(null);
+    if (!db) return;
+    let annule = false;
+    construireCatalogueArmes(db)   // FR : mis en cache par base : gratuit si la Collection l'a déjà construit. / EN: cached per base: free if the Collection already built it.
+      .then((l) => { if (!annule) setCatalogue(l); })
+      .catch(() => { if (!annule) setCatalogue([]); });   // FR : catalogue illisible : les souhaits gardent leur nom figé, les menus restent vides. / EN: unreadable catalogue: wishes keep their frozen name, menus stay empty.
+    return () => { annule = true; };
+  }, [db]);
+  const [texte, setTexte] = useState("");
+  const [reglages, setReglages] = useState<ReglagesArmes>(REGLAGES_SOUHAITS_PAR_DEFAUT);
+  const [indexPerks, setIndexPerks] = useState<IndexPerksArmes | null>(null);
+  const [indexEnCours, setIndexEnCours] = useState(false);
+  const [indexLues, setIndexLues] = useState(0);
+  const hashesSouhaits = useMemo(() => [...new Set(souhaits.map((s) => s.hashArme))], [souhaits]);
+  const armeParHash = useMemo(() => new Map((catalogue ?? []).map((a) => [a.hash, a])), [catalogue]);
+  // FR : table hash → nom anglais, calculée une fois sur [souhaits, dbEn] (pas à chaque frappe). / EN: hash → English name table, computed once over [souhaits, dbEn].
+  const nomsAnglaisParHash = useMemo(() => {
+    const m = new Map<number, string>();
+    if (!dbEn) return m;
+    for (const s of souhaits) {
+      if (m.has(s.hashArme)) continue;
+      try {
+        const nom = obtenirDefinition<DestinyItemDefinition>(dbEn, "DestinyInventoryItemDefinition", s.hashArme)?.displayProperties?.name;
+        if (nom) m.set(s.hashArme, nom);
+      } catch { /* nom anglais inconnu : ignoré */ }
+    }
+    return m;
+  }, [souhaits, dbEn]);
+  const armesExplorables = useMemo(() => souhaitsVersExplorables(souhaits, armeParHash, nomsAnglaisParHash), [souhaits, armeParHash, nomsAnglaisParHash]);
+  // FR : contexte identique à celui de la Collection, sur l'index des hashes des souhaits. / EN: context identical to the Collection's, over the wishes' hashes index.
+  const contexte = useMemo((): ContexteArmes => ({
+    perksDe: (a) => {
+      if (!indexPerks) return null;
+      const entree = indexPerks.armes[a.hash];
+      return entree ? new Set(Object.values(entree.colonnes).flat()) : new Set<string>();
+    },
+    correspondPerks: (a, cles, colonnesDifferentes) => (indexPerks ? correspondPerks(indexPerks, a.hash, [...cles], colonnesDifferentes) : null),
+    effetsDe: (a) => (indexPerks ? effetsArme(indexPerks, a.hash) : null),
+    sourceCorrespond: (a, valeur) => (db ? matchesSourceFilter(jointureSource(db, a.hash), valeur) : false),
+    antiChampionDe: (a) => (db ? obtenirAntiChampion(db, a.hash) : undefined),
+  }), [indexPerks, db]);
+  const liste = useMemo(() => filtrerArmesExplorateur(armesExplorables, texte, reglages, contexte), [armesExplorables, texte, reglages, contexte]);
+  // FR : un filtre est « actif » quand le texte n'est pas vide OU qu'un réglage filtrant n'est pas neutre (`colonnesDifferentes` et le mode de perks ne filtrent pas seuls) : c'est lui qui masque les sections vides et fait suivre les compteurs. / EN: a filter is "active" when the text is not empty or a filtering setting is not neutral; it is what hides empty sections and drives the counters.
+  const filtreActif = useMemo(() => {
+    if (texte.trim() !== "") return true;
+    const champs: (keyof ReglagesArmes)[] = ["slot", "rarete", "antiChampion", "archetype", "faconnee", "simulation", "doublons", "lieu", "obtention", "definitions"];
+    return champs.some((c) => reglages[c] !== REGLAGES_SOUHAITS_PAR_DEFAUT[c]);
+  }, [texte, reglages]);
+  const clesActives = useMemo(() => (filtreActif ? new Set(liste.map((a) => a.cle)) : null), [filtreActif, liste]);
+  const groupesAffiches = useMemo(() => filtrerSections(souhaits, clesActives), [souhaits, clesActives]);
+  // FR : menus : types, raretés et archétypes PRÉSENTS parmi les souhaits. / EN: menus: types, rarities and archetypes PRESENT among the wishes.
+  const types = useMemo(() => [...new Set(armesExplorables.map((a) => a.type).filter((v): v is string => !!v))].sort((x, y) => x.localeCompare(y, "fr")), [armesExplorables]);
+  const raretes = useMemo(() => [...new Set(armesExplorables.map((a) => a.rarete).filter((v): v is string => !!v))].sort((x, y) => x.localeCompare(y, "fr")), [armesExplorables]);
+  const archetypes = useMemo(() => [...new Set(armesExplorables.map((a) => a.archetype).filter((v): v is string => !!v))].sort((x, y) => x.localeCompare(y, "fr")), [armesExplorables]);
+  // FR : l'index des perks possibles des seuls hashes des souhaits, au premier besoin (suggestions `perk:`) et dès que le texte n'est pas vide (les mots libres cherchent aussi les noms des perks). / EN: the possible-perks index of the wishes' hashes only, on first need and as soon as the text is not empty.
+  const demarrerIndex = () => {
+    if (!db || hashesSouhaits.length === 0 || indexPerks || indexEnCours) return;
+    setIndexEnCours(true); setIndexLues(0);
+    construireIndexPerksArmes(db, hashesSouhaits, { onProgression: (n) => setIndexLues(n) })
+      .then((idx) => { setIndexPerks(idx); setIndexEnCours(false); })
+      .catch(() => setIndexEnCours(false));
+  };
+  useEffect(() => { if (texte.trim() !== "" && db && !indexPerks && !indexEnCours) demarrerIndex(); }, [texte, db, indexPerks, indexEnCours, hashesSouhaits]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // FR : « Plus de filtres », Souhaits : une seule ligne (décision 3). / EN: "More filters", Wishlist: a single row (decision 3).
+  const lignesPlusDeFiltres: LigneFiltre[] = useMemo(() => [
+    { id: "colonnes", libelle: "Perks dans des colonnes différentes", valeurNeutre: "oui", valeur: reglages.colonnesDifferentes ? "oui" : "non", onChanger: (v) => setReglages({ ...reglages, colonnesDifferentes: v === "oui" }), options: [{ valeur: "oui", libelle: "Oui" }, { valeur: "non", libelle: "Non" }] },
+  ], [reglages]);
   // FR : AJOUT (02/12/2026, retour d’aperçu : mêmes perks que Mon build / Inventaire) - colonnes PAR souhait, construites EXACTEMENT comme la fenêtre Détails (obtenirOptionsToutesColonnes + ordonnerColonnesPourAffichage + apparierPerksAmeliores) ; la perk VISÉE est passée comme « équipée » (equipesParColonne) pour le même surlignage que Mon build. / EN: per-wish perk columns like the Details window; the wished perk is marked equipped.
   const infosArmeParHash = useMemo((): Record<number, { type: string; icone?: string; rarete?: string; estExotique: boolean }> => {
     const m: Record<number, { type: string; icone?: string; rarete?: string; estExotique: boolean }> = {};
@@ -264,13 +349,36 @@ export default function Souhaits({ membership, db }: Props) {
         </div>
       )}
 
+      {/* FR : ⚠️ AJOUT (26/12/2026, C2-5b) - l'explorateur des armes au-dessus des sections (absent quand la liste est vide : le message « Aucun souhait » reste seul) ; barre « N armes sur T dans vos Souhaits ». Les exports gardent TOUTE la liste quel que soit le filtre (décision 7). / EN: ⚠️ ADDED - the weapon explorer above the sections (absent when the list is empty); bar "N weapons out of T in your Wishlist". Exports keep the WHOLE list whatever the filter. */}
+      {souhaits.length > 0 && (
+        <ExplorateurForge
+          texte={texte}
+          onTexte={setTexte}
+          reglages={reglages}
+          onReglages={setReglages}
+          onToutEffacer={() => setReglages(REGLAGES_SOUHAITS_PAR_DEFAUT)}
+          types={types}
+          raretes={raretes}
+          archetypes={archetypes}
+          nbResultats={liste.length}
+          total={souhaits.length}
+          libelleTotal="dans vos Souhaits"
+          unite="armes"
+          suggestionsPerks={(debut) => (indexPerks ? suggestionsPerks(indexPerks, debut).map((x) => ({ valeur: x.cle, libelle: x.nom })) : [])}
+          onIndexPerksDemande={demarrerIndex}
+          indexPerksEnCours={indexEnCours}
+          indexPerksLues={indexLues}
+          lignesPlusDeFiltres={lignesPlusDeFiltres}
+        />
+      )}
+
       {souhaits.length === 0 && (
         <p style={{ fontSize: "0.85rem", color: "var(--fa-texte-2)" }}>
           Aucun souhait pour l'instant. Ouvrez la fiche Détails d'un modèle d'arme dans la Collection et utilisez « Ajouter aux Souhaits ».
         </p>
       )}
 
-      {groupes.map((groupe) => (
+      {groupesAffiches.map((groupe) => (
         <section key={groupe.categorie} data-categorie-souhaits={groupe.categorie} style={{ marginBottom: "1rem" }}>
           <h4 style={{ fontSize: "0.9rem", color: "#e0c080", margin: "0 0 0.5rem" }}>{groupe.libelle} ({groupe.souhaits.length})</h4>
           <div style={{ display: "grid", gridTemplateColumns: `repeat(${nbColonnes}, minmax(0, 1fr))`, gap: "0.6rem" }}>
