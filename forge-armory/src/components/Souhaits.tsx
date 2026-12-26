@@ -1,6 +1,6 @@
 // FR : ⚠️f AJOUT (02/12/2026, chantier draft-souhaits, TODO §29, spec SPEC-SOUHAITS-2026-12-02 VALIDÉE) - VUE « Souhaits » de la Forge (lot 2) : la liste d'armes recherchées, CLASSÉE par catégorie cinétiques → énergétiques → lourdes (spéc §3.2), armes sur 2 ou 3 colonnes (RÉGLABLE, décision à l'aperçu, spéc §6.2). Chaque carte : nom, perks visées (noms via Manifest, badge « ✔ » quand la perk se trouve sur un exemplaire possédé), pièce maîtresse (info affichée, hors badge), source de loot, ligne de possession LISTANT les exemplaires (« sur Titan », « au Coffre »…) avec le « ★ exemplaire complet » SUR l'emplacement de l'exemplaire qui coche toutes les perks (décision utilisateur du 02/12) — moteur `lib/souhaits/stockage.ts` (§3.6, testé). Persistance localStorage + export/import JSON. Le BOUTON de la barre de vues est un PLACEHOLDER TEXTE en attendant l'icône de l'utilisateur (décision §6.1).
 // EN: the Forge's "Souhaits" (wishlist) view: slot-ordered weapon wish list with per-perk and complete-instance badges (§3.6), 2/3 columns (preview decision), localStorage + JSON export/import.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-2) - les sélecteurs de perks visées deviennent des MenuChoix compacts, avec les mêmes hash et la même colonne. / EN: ⚠️ CHANGED - wished-perk native selectors become compact MenuChoix, with the same hashes and column.
 import MenuChoix from "./charte/MenuChoix";
@@ -190,14 +190,19 @@ export default function Souhaits({ membership, db, dbEn = null }: Props) {
   const raretes = useMemo(() => [...new Set(armesExplorables.map((a) => a.rarete).filter((v): v is string => !!v))].sort((x, y) => x.localeCompare(y, "fr")), [armesExplorables]);
   const archetypes = useMemo(() => [...new Set(armesExplorables.map((a) => a.archetype).filter((v): v is string => !!v))].sort((x, y) => x.localeCompare(y, "fr")), [armesExplorables]);
   // FR : l'index des perks possibles des seuls hashes des souhaits, au premier besoin (suggestions `perk:`) et dès que le texte n'est pas vide (les mots libres cherchent aussi les noms des perks). / EN: the possible-perks index of the wishes' hashes only, on first need and as soon as the text is not empty.
-  const demarrerIndex = () => {
-    if (!db || hashesSouhaits.length === 0 || indexPerks || indexEnCours) return;
+  // FR : ⚠️ CORRIGÉ (26/12/2026, C2-5b, relecture PR #152) - l'index est COMPLÉTÉ quand la liste de souhaits grandit (import JSON, ou ajout depuis une fenêtre Détails arrivé par EVENEMENT_SOUHAITS_MODIFIES) : on rappelle `construireIndexPerksArmes` avec les hashes du moment ; le cache de C2-4 bis ne relit QUE les hashes manquants et rend le MÊME objet si rien ne manque (gratuit quand on ne fait que retirer un souhait). Un échec laisse l'index précédent en place. / EN: ⚠️ FIXED - the index is COMPLETED when the wish list grows: `construireIndexPerksArmes` is called again with the current hashes; the C2-4 bis cache re-reads ONLY the missing hashes and returns the SAME object when nothing is missing. A failure keeps the previous index.
+  const derniersHashes = useRef<number[]>([]);
+  const construireOuCompleter = () => {
+    if (!db || hashesSouhaits.length === 0 || indexEnCours) return;
+    if (indexPerks && derniersHashes.current.join(",") === hashesSouhaits.join(",")) return;   // rien de nouveau à lire
+    derniersHashes.current = hashesSouhaits;
     setIndexEnCours(true); setIndexLues(0);
     construireIndexPerksArmes(db, hashesSouhaits, { onProgression: (n) => setIndexLues(n) })
       .then((idx) => { setIndexPerks(idx); setIndexEnCours(false); })
-      .catch(() => setIndexEnCours(false));
+      .catch(() => { derniersHashes.current = []; setIndexEnCours(false); });   // échec : l'index précédent reste en place, on pourra réessayer
   };
-  useEffect(() => { if (texte.trim() !== "" && db && !indexPerks && !indexEnCours) demarrerIndex(); }, [texte, db, indexPerks, indexEnCours, hashesSouhaits]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const demarrerIndex = () => { if (!indexPerks) construireOuCompleter(); };   // suggestions `perk:` (le texte est non vide à ce moment-là)
+  useEffect(() => { if (texte.trim() !== "" || indexPerks) construireOuCompleter(); }, [texte, db, hashesSouhaits, indexPerks, indexEnCours]);   // eslint-disable-line react-hooks/exhaustive-deps
   // FR : « Plus de filtres », Souhaits : une seule ligne (décision 3). / EN: "More filters", Wishlist: a single row (decision 3).
   const lignesPlusDeFiltres: LigneFiltre[] = useMemo(() => [
     { id: "colonnes", libelle: "Perks dans des colonnes différentes", valeurNeutre: "oui", valeur: reglages.colonnesDifferentes ? "oui" : "non", onChanger: (v) => setReglages({ ...reglages, colonnesDifferentes: v === "oui" }), options: [{ valeur: "oui", libelle: "Oui" }, { valeur: "non", libelle: "Non" }] },
