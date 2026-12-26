@@ -51,10 +51,10 @@ export interface PropsExplorateurForge {
   menus?: ReactNode;
   /** FR : remplace la remise à zéro des réglages par « ✕ Tout effacer ». / EN: replaces the settings reset of "✕ Clear all". */
   onToutEffacer?: () => void;
-  /** FR : valeurs présentes dans la liste (avant filtre) pour les menus. / EN: values present in the (unfiltered) list, for the menus. */
-  types: string[];
-  raretes: string[];
-  archetypes: string[];
+  /** FR : valeurs présentes dans la liste (avant filtre) pour les menus des armes ; inutilisées quand `menus` est fourni. / EN: values present in the (unfiltered) list, for the weapon menus; unused when `menus` is provided. */
+  types?: string[];
+  raretes?: string[];
+  archetypes?: string[];
   /** FR : N résultats et T total (« sur T dans l'inventaire »). / EN: N results and T total ("sur T dans l'inventaire"). */
   nbResultats: number;
   total: number;
@@ -105,13 +105,13 @@ export default function ExplorateurForge(props: PropsExplorateurForge): ReactEle
       return props.suggestionsPerks?.(debut) ?? [];
     }
     if (cle === "element") return OPTIONS_ELEMENT.filter((o) => normaliser(o.valeur).includes(q) || normaliser(o.libelle).includes(q));
-    if (cle === "type") return props.types.map((t) => ({ valeur: t, libelle: t })).filter((o) => normaliserSansEspacesTirets(o.valeur).includes(normaliserSansEspacesTirets(debut)));
+    if (cle === "type") return (props.types ?? []).map((t) => ({ valeur: t, libelle: t })).filter((o) => normaliserSansEspacesTirets(o.valeur).includes(normaliserSansEspacesTirets(debut)));
     if (cle === "source") return OPTIONS_SOURCE.filter((o) => normaliser(o.valeur).includes(q) || normaliser(o.libelle).includes(q));
     return [];
   };
 
   // FR : lien menus ⇄ étiquettes, une seule vérité (le texte) : les menus Type, Élément et Source lisent `valeursCritere` et écrivent `remplacerCriteres`. / EN: menu ⇄ tag link, one single truth (the text): Type, Element and Source menus read `valeursCritere` and write `remplacerCriteres`.
-  const optionsType: OptionChoix[] = props.types.map((t) => ({ valeur: t, libelle: t }));
+  const optionsType: OptionChoix[] = (props.types ?? []).map((t) => ({ valeur: t, libelle: t }));
   const valeurAffichage = (options: OptionChoix[], v: string, parCleAussi?: (option: OptionChoix, n: string) => boolean): string =>
     options.find((o) => o.valeur === v || normaliser(o.valeur) === normaliser(v) || (parCleAussi?.(o, normaliser(v)) ?? false))?.valeur ?? v;
   const valeursType = valeursCritere(texte, "type", clesPermises).map((v) => valeurAffichage(optionsType, v, (o, n) => normaliserSansEspacesTirets(o.valeur) === n));
@@ -174,7 +174,7 @@ export default function ExplorateurForge(props: PropsExplorateurForge): ReactEle
         {menuMultipleLie("armes-type", "Type d'arme", "Tous types d'arme", optionsType, "type", valeursType)}
         {menuSimpleReglage("armes-emplacement", "Emplacement", "Tous emplacements", Object.entries(LIBELLES_SLOT).map(([valeur, libelle]) => ({ valeur, libelle })), reglages.slot, (v) => props.onReglages?.({ ...reglages, slot: v }))}
         {menuMultipleLie("armes-element", "Élément", "Tous les éléments", OPTIONS_ELEMENT, "element", valeursElement)}
-        {menuSimpleReglage("armes-rarete", "Rareté", "Toutes raretés", props.raretes.map((r) => ({ valeur: r, libelle: r })), reglages.rarete, (v) => props.onReglages?.({ ...reglages, rarete: v }), "toutes")}
+        {menuSimpleReglage("armes-rarete", "Rareté", "Toutes raretés", (props.raretes ?? []).map((r) => ({ valeur: r, libelle: r })), reglages.rarete, (v) => props.onReglages?.({ ...reglages, rarete: v }), "toutes")}
         <MenuChoix
           id="armes-source"
           libelle="Source"
@@ -184,7 +184,7 @@ export default function ExplorateurForge(props: PropsExplorateurForge): ReactEle
           onChanger={(vs) => { const r = remplacerCriteres(texte, "source", vs[0] === "tous" ? [] : [vs[0]], clesPermises); changerTexte(r ? `${r} ` : r); }}
         />
         {menuSimpleReglage("armes-anti-champion", "Anti-champion", "Tous anti-champions", OPTIONS_ANTI_CHAMPION, reglages.antiChampion, (v) => props.onReglages?.({ ...reglages, antiChampion: v }))}
-        {menuSimpleReglage("armes-archetype", "Archétype", "Tous archétypes", props.archetypes.map((a) => ({ valeur: a, libelle: a })), reglages.archetype, (v) => props.onReglages?.({ ...reglages, archetype: v }))}
+        {menuSimpleReglage("armes-archetype", "Archétype", "Tous archétypes", (props.archetypes ?? []).map((a) => ({ valeur: a, libelle: a })), reglages.archetype, (v) => props.onReglages?.({ ...reglages, archetype: v }))}
           </>
         )}
         <PlusDeFiltres lignes={props.lignesPlusDeFiltres} />
