@@ -24,3 +24,9 @@ Spec : [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](SPEC-ERGONOMIE-LOT-C2-2026-12-24.
 - Rouge d'abord (commit seul), puis vert, puis l'écran. `filtrerArmures`/`FiltresArmures` restent dans `catalogueArmures.ts` (l'instantané les utilise).
 - Instantanés inchangés : `REGENERER_INSTANTANES` interdit. R15/R16 identiques ; toute différence bloque.
 - Pas d'affaiblissement d'assertion dans les tests UI : chaque contrôle disparu est remplacé par son équivalent.
+
+## Correction de relecture (Claude)
+
+- Plusieurs étiquettes `effet:` = **ET** (`every`, pas `some`) dans les deux modules — `explorateurArmures.ts` **et** `explorateurArmes.ts` (vu en relisant C2-4a) ; tests rouges d'abord (`effet:énergie effet:puissance`, `effet:orbe effet:puissance`) puis verts (armures 25/25, armes 40/40, batterie 96/96 — 2210/2210, R1–R16 inchangés).
+- Les effets ne sont lus (`texteEffetsArmure`) que si une étiquette `effet:` est posée (`aUnEffet` dans les deux écrans) ; `ctx.effetsDe` n'est plus appelé sans étiquette `effet:`.
+- Bouton « ✕ Effacer TOUTES les simulations d'armures » retiré (doublon du bouton de la barre) ; aucun contrôle ne le cliquait.
