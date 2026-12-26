@@ -110,6 +110,24 @@ with sync_playwright() as p:
     champ.fill(""); pg.wait_for_timeout(150)
     pg.close()
 
+    # ---------- 11. C2-6b : mot libre ANGLAIS d'une perk possible (index fusionné FR+EN, 5e souhait s6 sur 5103 « Devour ») ----------
+    pg = ouvrir("?souhaits&reference=1&anglais=1&sansCompte=1")
+    sou = pg.locator("[data-vue-souhaits]"); ex = sou.locator("[data-explorateur-forge]"); champ = sou.get_by_label("Rechercher une arme", exact=True)   # ⚠️ on rebranche les helpers (lambdas à liaison tardive) sur la nouvelle page
+    ok("C2-6b, au repos : 5 souhaits (s6 ajouté), barre « 5 armes sur 5 dans vos Souhaits »", cartes() == 5 and barre() == "5 armes sur 5 dans vos Souhaits", [cartes(), barre()])
+    champ.fill("devour"); pg.wait_for_timeout(500)   # ⚠️ « Devour » = nom anglais de la perk 6503, portée par le seul modèle 5103 (s6)
+    ok("ANGLAIS PERKS, Souhaits : le mot libre « devour » ne trouve que s6 (modèle 5103, perk 6503 « Dévoration » = « Devour »), barre « 1 arme sur 5 dans vos Souhaits »", cartes() == 1 and ids_cartes() == ["s6"] and barre() == "1 arme sur 5 dans vos Souhaits", [cartes(), ids_cartes(), barre()])
+    pg.close()
+
+    # ---------- 12. C2-6b relecture PR #154 : base anglaise arrivée EN RETARD (après la construction de l'index FR) ----------
+    pg = ouvrir("?souhaits&reference=1&anglaisEnRetard=1&sansCompte=1")
+    sou = pg.locator("[data-vue-souhaits]"); ex = sou.locator("[data-explorateur-forge]"); champ = sou.get_by_label("Rechercher une arme", exact=True)
+    champ.fill("perk:dévoration "); pg.wait_for_timeout(600)   # ⚠️ construit l'index FR SEUL (dbEn pas encore arrivée)
+    sou.locator("[data-etiquette] button").first.click(); pg.wait_for_timeout(200)   # ⚠️ on RETIRE l'étiquette (son « × »), sinon elle s'ajoute au mot suivant
+    pg.evaluate("window.__chargerAnglais()"); pg.wait_for_timeout(700)   # ⚠️ la base anglaise arrive APRÈS l'index FR
+    champ.fill("devour"); pg.wait_for_timeout(500)
+    ok("ANGLAIS EN RETARD, Souhaits : « devour » trouve s6 même si dbEn est arrivée après l'index FR", cartes() == 1 and ids_cartes() == ["s6"], [cartes(), ids_cartes()])
+    pg.close()
+
     # ---------- 9. liste vide : pas d'explorateur, message seul ----------
     # FR : on ouvre SANS `?souhaits` (qui réinjecterait la fixture), après avoir vidé le localStorage partagé du contexte. / EN: open WITHOUT `?souhaits` (which would re-inject the fixture), after clearing the context's shared localStorage.
     pg2 = ctx.new_page()

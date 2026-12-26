@@ -30,7 +30,7 @@ import { GearPiece } from "../types/build";
 import { LIBELLES_CATEGORIE, classerSouhaits, emplacementsPossedes, EVENEMENT_SOUHAITS_MODIFIES, exporterSouhaits, importerSouhaits, listerSouhaits, modifierSouhait, rapprocherInventaire, supprimerSouhait, type ExemplairePossede, type Souhait } from "../lib/souhaits/stockage";
 // FR : ⚠️ AJOUT (26/12/2026, ergonomie lot C2, C2-5b) - la vue passe sur l'explorateur commun des armes (spec §2.5 case 18) : catalogue des armes (mis en cache par base), index des perks possibles sur les seuls hashes des souhaits, module pur `explorateurArmes.ts`, composant `ExplorateurForge`. / EN: ⚠️ ADDED - the view moves to the shared weapon explorer: weapon catalogue (cached per base), possible-perks index over the wishes' hashes only, pure module, shared component.
 import { construireCatalogueArmes, type ArmeCatalogue } from "../lib/manifest/catalogueArmes";
-import { construireIndexPerksArmes, suggestionsPerks, correspondPerks, effetsArme, type IndexPerksArmes } from "../lib/manifest/indexPerksArmes";
+import { construireIndexPerksArmes, suggestionsPerks, correspondPerks, effetsArme, fusionnerIndexBilingue, type IndexPerksArmes } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (26/12/2026, C2-6b) : fusionnerIndexBilingue
 import ExplorateurForge from "./ExplorateurForge";
 import { filtrerArmesExplorateur, REGLAGES_ARMES_PAR_DEFAUT, type ContexteArmes, type ReglagesArmes } from "../lib/forge/explorateurArmes";
 import type { LigneFiltre } from "./charte/PlusDeFiltres";
@@ -38,6 +38,7 @@ import { jointureSource } from "../data/sourceObjet";
 import { matchesSourceFilter } from "../data/sourceFilter";
 import type { DestinyItemDefinition } from "../types/manifest";
 import { filtrerSections, souhaitsVersExplorables } from "../lib/souhaits/explorateur";
+import { useIndexPerksAnglais } from "../lib/useIndexPerksAnglais";   // ⚠️ AJOUT (26/12/2026, C2-6b, relecture PR #154) : index anglais, même quand dbEn arrive en retard. / EN: EN index, even when dbEn arrives late.
 
 interface Props {
   membership: DestinyMembership | null;
@@ -149,6 +150,8 @@ export default function Souhaits({ membership, db, dbEn = null }: Props) {
   const [indexEnCours, setIndexEnCours] = useState(false);
   const [indexLues, setIndexLues] = useState(0);
   const hashesSouhaits = useMemo(() => [...new Set(souhaits.map((s) => s.hashArme))], [souhaits]);
+  // FR : ⚠️ CHANGÉ (26/12/2026, C2-6b, correction de relecture PR #154) - index ANGLAIS des perks construit par le hook partagé (mêmes hashs), y compris quand `dbEn` arrive EN RETARD, après l'index français. / EN: ⚠️ CHANGED - ENGLISH perk index built by the shared hook (same hashes), including when `dbEn` arrives LATE.
+  const { indexPerksEn, indexEnCoursEn, indexLuesEn } = useIndexPerksAnglais(dbEn, indexPerks, hashesSouhaits.length > 0 ? hashesSouhaits : null);
   const armeParHash = useMemo(() => new Map((catalogue ?? []).map((a) => [a.hash, a])), [catalogue]);
   // FR : table hash → nom anglais, calculée une fois sur [souhaits, dbEn] (pas à chaque frappe). / EN: hash → English name table, computed once over [souhaits, dbEn].
   const nomsAnglaisParHash = useMemo(() => {
@@ -164,18 +167,20 @@ export default function Souhaits({ membership, db, dbEn = null }: Props) {
     return m;
   }, [souhaits, dbEn]);
   const armesExplorables = useMemo(() => souhaitsVersExplorables(souhaits, armeParHash, nomsAnglaisParHash), [souhaits, armeParHash, nomsAnglaisParHash]);
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - index de RECHERCHE = index fusionné FR+EN si la base EN est chargée ; sinon l'index FR seul, rien ne change. / EN: ⚠️ ADDED - SEARCH index = merged FR+EN index when the EN base is loaded.
+  const indexRecherche = useMemo(() => (indexPerks && indexPerksEn ? fusionnerIndexBilingue(indexPerks, indexPerksEn) : indexPerks), [indexPerks, indexPerksEn]);
   // FR : contexte identique à celui de la Collection, sur l'index des hashes des souhaits. / EN: context identical to the Collection's, over the wishes' hashes index.
   const contexte = useMemo((): ContexteArmes => ({
     perksDe: (a) => {
-      if (!indexPerks) return null;
-      const entree = indexPerks.armes[a.hash];
+      if (!indexRecherche) return null;
+      const entree = indexRecherche.armes[a.hash];
       return entree ? new Set(Object.values(entree.colonnes).flat()) : new Set<string>();
     },
-    correspondPerks: (a, cles, colonnesDifferentes) => (indexPerks ? correspondPerks(indexPerks, a.hash, [...cles], colonnesDifferentes) : null),
-    effetsDe: (a) => (indexPerks ? effetsArme(indexPerks, a.hash) : null),
+    correspondPerks: (a, cles, colonnesDifferentes) => (indexRecherche ? correspondPerks(indexRecherche, a.hash, [...cles], colonnesDifferentes) : null),
+    effetsDe: (a) => (indexRecherche ? effetsArme(indexRecherche, a.hash) : null),
     sourceCorrespond: (a, valeur) => (db ? matchesSourceFilter(jointureSource(db, a.hash), valeur) : false),
     antiChampionDe: (a) => (db ? obtenirAntiChampion(db, a.hash) : undefined),
-  }), [indexPerks, db]);
+  }), [indexRecherche, db]);
   const liste = useMemo(() => filtrerArmesExplorateur(armesExplorables, texte, reglages, contexte), [armesExplorables, texte, reglages, contexte]);
   // FR : un filtre est « actif » quand le texte n'est pas vide OU qu'un réglage filtrant n'est pas neutre (`colonnesDifferentes` et le mode de perks ne filtrent pas seuls) : c'est lui qui masque les sections vides et fait suivre les compteurs. / EN: a filter is "active" when the text is not empty or a filtering setting is not neutral; it is what hides empty sections and drives the counters.
   const filtreActif = useMemo(() => {
@@ -198,7 +203,7 @@ export default function Souhaits({ membership, db, dbEn = null }: Props) {
     derniersHashes.current = hashesSouhaits;
     setIndexEnCours(true); setIndexLues(0);
     construireIndexPerksArmes(db, hashesSouhaits, { onProgression: (n) => setIndexLues(n) })
-      .then((idx) => { setIndexPerks(idx); setIndexEnCours(false); })
+      .then((idx) => { setIndexPerks(idx); setIndexEnCours(false); })   // ⚠️ CHANGÉ (26/12/2026, C2-6b, relecture PR #154) : plus de chaîne EN ici — `useIndexPerksAnglais` construit l'index EN dès que dbEn et l'index FR sont là (mêmes hashs), même en retard.
       .catch(() => { derniersHashes.current = []; setIndexEnCours(false); });   // échec : l'index précédent reste en place, on pourra réessayer
   };
   const demarrerIndex = () => { if (!indexPerks) construireOuCompleter(); };   // suggestions `perk:` (le texte est non vide à ce moment-là)
@@ -369,10 +374,10 @@ export default function Souhaits({ membership, db, dbEn = null }: Props) {
           total={souhaits.length}
           libelleTotal="dans vos Souhaits"
           unite="armes"
-          suggestionsPerks={(debut) => (indexPerks ? suggestionsPerks(indexPerks, debut).map((x) => ({ valeur: x.cle, libelle: x.nom })) : [])}
+          suggestionsPerks={(debut) => (indexRecherche ? suggestionsPerks(indexRecherche, debut).map((x) => ({ valeur: x.cle, libelle: x.nom })) : [])}
           onIndexPerksDemande={demarrerIndex}
-          indexPerksEnCours={indexEnCours}
-          indexPerksLues={indexLues}
+          indexPerksEnCours={indexEnCours || indexEnCoursEn}
+          indexPerksLues={indexLues + indexLuesEn}
           lignesPlusDeFiltres={lignesPlusDeFiltres}
         />
       )}

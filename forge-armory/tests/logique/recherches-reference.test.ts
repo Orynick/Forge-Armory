@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { construireCatalogueArmes, filtrerArmes, valeursDistinctes, FILTRES_ARMES_PAR_DEFAUT, type ArmeCatalogue, type FiltresArmes } from "../../src/lib/manifest/catalogueArmes";
 import { construireCatalogueArmures, filtrerArmures, FILTRES_ARMURES_PAR_DEFAUT, type ArmureCatalogue } from "../../src/lib/manifest/catalogueArmures";
-import { construireIndexPerksArmes, correspondPerks, effetsArme, type IndexPerksArmes } from "../../src/lib/manifest/indexPerksArmes";
+import { construireIndexPerksArmes, correspondPerks, effetsArme, fusionnerIndexBilingue, type IndexPerksArmes } from "../../src/lib/manifest/indexPerksArmes";
 import { filtrerArmesExplorateur, REGLAGES_ARMES_PAR_DEFAUT, type ArmeExplorable, type ContexteArmes, type ReglagesArmes } from "../../src/lib/forge/explorateurArmes";
 import { filtrerArmuresExplorateur, REGLAGES_ARMURES_PAR_DEFAUT, type ArmureExplorable, type ContexteArmures, type ReglagesArmures } from "../../src/lib/forge/explorateurArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a) : seconde passe R15. / EN: R15 second pass.
 import { texteEffetsArmure } from "../../src/lib/manifest/catalogueArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a, décision 2). / EN: effect text.
@@ -193,6 +193,25 @@ for (const [id, texte, reg] of secondesPasse) {
   const idsNouveau = nouveau.map((a) => a.hash);
   const memeOrdre = JSON.stringify(idsNouveau) === JSON.stringify(idsAncien);
   ok("R15 seconde passe (nouveau moteur armures) : mêmes ids et ordre que l'instantané, mêmes écartés", memeOrdre && armures.length - idsNouveau.length === r15.ecartes, { idsNouveau, idsAncien, ecartesNouveau: armures.length - idsNouveau.length, ecartesAncien: r15.ecartes });
+}
+
+// ---------- C2-6b : garde-fou — seconde passe « devour »/« rampage » avec l'INDEX FUSIONNÉ FR+EN (instantanés inchangés : hors de `references`) ----------
+// FR : ⚠️ AJOUT (26/12/2026, C2-6b) - l'index EN est construit avec la MÊME fonction sur dbEn, puis fusionné ; les recherches anglaises des perks passent par l'index fusionné. Sans dbEn : rien ne change (dernier contrôle). / EN: ⚠️ ADDED - EN index built with the same function on dbEn, then merged; English perk searches run on the merged index; snapshot untouched.
+{
+  const indexEn = await construireIndexPerksArmes(dbEn, armes.map((a) => a.hash), { pause: sansPause });
+  const indexFusionne = fusionnerIndexBilingue(indexPerks, indexEn);
+  const contexteFusion: ContexteArmes = {
+    perksDe: (a) => { const e = indexFusionne.armes[a.hash]; return e ? new Set(Object.values(e.colonnes).flat()) : new Set<string>(); },
+    correspondPerks: (a, cles, cd) => correspondPerks(indexFusionne, a.hash, [...cles], cd),
+    effetsDe: (a) => effetsArme(indexFusionne, a.hash),
+    sourceCorrespond: contexteRef.sourceCorrespond,
+    antiChampionDe: contexteRef.antiChampionDe,
+  };
+  const idsFusion = (texte: string) => filtrerArmesExplorateur(armesExplorablesRef, texte, R({}), contexteFusion).map((a) => a.hash);
+  const idsFrSeul = (texte: string) => filtrerArmesExplorateur(armesExplorablesRef, texte, R({}), contexteRef).map((a) => a.hash);
+  ok("C2-6b garde-fou : mot libre « devour » sur l'index fusionné → [5103] seul", JSON.stringify(idsFusion("devour")) === "[5103]", idsFusion("devour"));
+  ok("C2-6b garde-fou : mot libre « rampage » sur l'index fusionné → {5101,5102,5103,5104,5106} (5105 hors Collections, écartée par défaut)", JSON.stringify([...idsFusion("rampage")].sort((a, b) => a - b)) === "[5101,5102,5103,5104,5106]", idsFusion("rampage"));
+  ok("C2-6b garde-fou : SANS dbEn (index FR seul), « devour » et « rampage » ne trouvent RIEN (rien ne change sans dbEn)", idsFrSeul("devour").length === 0 && idsFrSeul("rampage").length === 0, [idsFrSeul("devour"), idsFrSeul("rampage")]);
 }
 
 if (REGENERER) {

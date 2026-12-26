@@ -16,7 +16,7 @@ import { obtenirElementFiltre, obtenirAntiChampion, obtenirArmatureArme } from "
 import { normaliser } from "../lib/manifest/search";
 import { obtenirDefinition } from "../lib/manifest/download";
 import type { DestinyItemDefinition } from "../types/manifest";
-import { construireIndexPerksArmes, suggestionsPerks, correspondPerks, hashesVersClesPerks, effetsArme } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : recherche par perks dans l'Inventaire   // ⚠️ AJOUT (25/12/2026, C2-4b) : effetsArme
+import { construireIndexPerksArmes, suggestionsPerks, correspondPerks, hashesVersClesPerks, effetsArme, fusionnerIndexBilingue } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : recherche par perks dans l'Inventaire   // ⚠️ AJOUT (25/12/2026, C2-4b) : effetsArme   // ⚠️ AJOUT (26/12/2026, C2-6b) : fusionnerIndexBilingue
 import type { IndexPerksArmes } from "../lib/manifest/indexPerksArmes";
 import { nbColonnesSimulees, armesSimulees, SIMULATIONS_VIDES, Simulations } from "../lib/forge/simulation";
 import { useSimulations, mettreAJourSimulations } from "../lib/forge/storeSimulations";   // ⚠️ v0.4.9 : magasin PARTAGÉ avec la page principale (le score réagit)
@@ -28,6 +28,7 @@ import AppliquerEnJeu from "./AppliquerEnJeu";   // ⚠️ AJOUT (04/11/2026, mo
 import ExplorateurForge, { LIBELLES_SLOT } from "./ExplorateurForge";   // ⚠️ AJOUT (24/12/2026, C2-4a) : explorateur commun (recherche, filtres, barre de résultat)
 import { CLES_ARMES, filtrerArmesExplorateur, REGLAGES_ARMES_PAR_DEFAUT, type ArmeExplorable, type ContexteArmes, type ReglagesArmes } from "../lib/forge/explorateurArmes";
 import { analyserRequete } from "../lib/recherche/requete";
+import { useIndexPerksAnglais } from "../lib/useIndexPerksAnglais";   // ⚠️ AJOUT (26/12/2026, C2-6b, relecture PR #154) : index anglais, même quand dbEn arrive en retard. / EN: EN index, even when dbEn arrives late.
 import type { LigneFiltre } from "./charte/PlusDeFiltres";
 import { jointureSource } from "../data/sourceObjet";
 import { matchesSourceFilter } from "../data/sourceFilter";
@@ -90,6 +91,9 @@ export default function InventaireArmes({ db, dbEn = null, membership, cible = n
   const [indexPerks, setIndexPerks] = useState<IndexPerksArmes | null>(null);
   const [indexEnCours, setIndexEnCours] = useState(false);
   const [indexLues, setIndexLues] = useState(0);
+  const hashesPieces = useMemo(() => (pieces ? [...new Set(pieces.map((p) => p.itemHash))] : null), [pieces]);
+  // FR : ⚠️ CHANGÉ (26/12/2026, C2-6b, correction de relecture PR #154) - index ANGLAIS des perks construit par le hook partagé (mêmes hashs), y compris quand `dbEn` arrive EN RETARD, après l'index français. / EN: ⚠️ CHANGED - ENGLISH perk index built by the shared hook (same hashes), including when `dbEn` arrives LATE.
+  const { indexPerksEn, indexEnCoursEn, indexLuesEn } = useIndexPerksAnglais(dbEn, indexPerks, hashesPieces);
   const [affichees, setAffichees] = useState(TAILLE_PAGE);
   const [ouverte, setOuverte] = useState<GearPiece | null>(null);
   // FR : les simulations viennent du MAGASIN PARTAGÉ (`storeSimulations.ts`) : la page principale les applique au score.
@@ -131,13 +135,18 @@ export default function InventaireArmes({ db, dbEn = null, membership, cible = n
   const nbSim = (p: GearPiece) => (p.itemInstanceId ? nbColonnesSimulees(simulations, p.itemInstanceId) : 0);
   // FR : ⚠️ AJOUT (14/10/2026, v0.4.10) - les armes FAÇONNÉES (« forgées ») : calculées une fois par chargement de l'inventaire (le repli par le nom interroge le Manifest), pas à chaque affichage. / EN: crafted weapons, computed once per inventory load.
   const faconnees = useMemo(() => new Set((pieces ?? []).filter((p) => p.itemInstanceId && estFaconnee(db, p.perkHashes)).map((p) => p.itemInstanceId as string)), [pieces, db]);
-  // FR : ⚠️ lot 3 - clés (noms normalisés) des perks RÉELLEMENT tirées sur chaque exemplaire, calculées une fois par chargement.
-  const clesParPiece = useMemo(() => new Map((pieces ?? []).map((p) => [p.itemInstanceId ?? "", db ? hashesVersClesPerks(db, p.perkHashes) : new Set<string>()])), [pieces, db]);
-  // FR : lot 3, point 5 : l'index des perks possibles (mode « possibles », et « tirées » pour les armes façonnées) est construit au premier usage, par morceaux, avec progression.
+  // FR : ⚠️ CHANGÉ (26/12/2026, C2-6b) - clés (noms normalisés) des perks RÉELLEMENT tirées sur chaque exemplaire : FR ∪ EN (base anglaise) quand `dbEn` est chargée. / EN: ⚠️ CHANGED - rolled perk keys per instance: FR ∪ EN when `dbEn` is loaded.
+  const clesParPiece = useMemo(() => new Map((pieces ?? []).map((p) => {
+    const fr = db ? hashesVersClesPerks(db, p.perkHashes) : new Set<string>();
+    if (!dbEn) return [p.itemInstanceId ?? "", fr] as const;
+    for (const c of hashesVersClesPerks(dbEn, p.perkHashes)) fr.add(c);
+    return [p.itemInstanceId ?? "", fr] as const;
+  })), [pieces, db, dbEn]);
+  // FR : lot 3, point 5 : l'index des perks possibles (mode « possibles », et « tirées » pour les armes façonnées) est construit au premier usage, par morceaux, avec progression. ⚠️ CHANGÉ (26/12/2026, C2-6b, relecture PR #154) : plus de chaîne EN ici — l'index anglais est construit par `useIndexPerksAnglais` dès que `dbEn` et l'index FR sont là. / EN: ⚠️ CHANGED - no EN chain here anymore: the EN index is built by `useIndexPerksAnglais` as soon as `dbEn` and the FR index exist.
   const demarrerIndex = () => {
-    if (!db || !pieces || indexPerks || indexEnCours) return;
+    if (!db || !hashesPieces || indexPerks || indexEnCours) return;
     setIndexEnCours(true); setIndexLues(0);
-    construireIndexPerksArmes(db, [...new Set(pieces.map((p) => p.itemHash))], { onProgression: (n) => setIndexLues(n) })
+    construireIndexPerksArmes(db, hashesPieces, { onProgression: (n) => setIndexLues(n) })
       .then((idx) => { setIndexPerks(idx); setIndexEnCours(false); })
       .catch(() => setIndexEnCours(false));
   };
@@ -185,48 +194,55 @@ export default function InventaireArmes({ db, dbEn = null, membership, cible = n
   const explorableParCle = useMemo(() => new Map(armesExplorables.map((a) => [a.cle, a])), [armesExplorables]);
   // FR : ⚠️ AJOUT (24/12/2026, C2-4a, relecture PR #147) - nom AFFICHÉ de chaque perk tirée (clé normalisée → nom du Manifest), calculé une fois : la ligne « perks trouvés » ne montre jamais la clé normalisée. / EN: ⚠️ ADDED - display name of each rolled perk (normalized key → Manifest name), computed once.
   // FR : ⚠️ CHANGÉ (24/12/2026, C2-4a, relecture PR #147, perf) - calculée seulement quand une étiquette `perk:` est posée (sinon table vide) : des milliers de lectures de définitions pour rien sur un gros coffre. / EN: ⚠️ CHANGED - computed only when a `perk:` tag is set (else empty map): thousands of definition reads for nothing on a large vault.
+  // FR : ⚠️ CHANGÉ (26/12/2026, C2-6b, correction de relecture PR #154) - nom AFFICHÉ de chaque perk tirée : lu dans la base FR ET dans la base EN, chacun enregistré sous SA clé (la clé anglaise « rampage » → « Rampage » est ainsi dans la table, pour la ligne « perks trouvés » en mode « tirées »). / EN: ⚠️ CHANGED - display name of each rolled perk: read from BOTH bases, each stored under ITS key (the English key "rampage" → "Rampage" is in the map).
   const nomParClePerks = useMemo(() => {
     const m = new Map<string, string>();
-    if (!db || perksSurlignees.length === 0) return m;
+    if ((!db && !dbEn) || perksSurlignees.length === 0) return m;
+    const bases = [db, dbEn].filter((b): b is Database => !!b);
     for (const p of pieces ?? []) {
       for (const h of p.perkHashes) {
-        const nom = obtenirDefinition<DestinyItemDefinition>(db, "DestinyInventoryItemDefinition", h)?.displayProperties?.name;
-        if (nom) { const cle = normaliser(nom); if (!m.has(cle)) m.set(cle, nom); }
+        for (const b of bases) {
+          const nom = obtenirDefinition<DestinyItemDefinition>(b, "DestinyInventoryItemDefinition", h)?.displayProperties?.name;
+          if (nom) { const cle = normaliser(nom); if (!m.has(cle)) m.set(cle, nom); }
+        }
       }
     }
     return m;
-  }, [pieces, db, perksSurlignees.length]);
+  }, [pieces, db, dbEn, perksSurlignees.length]);
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - index de RECHERCHE = index fusionné FR+EN si la base EN est chargée ; sinon l'index FR seul, rien ne change. / EN: ⚠️ ADDED - SEARCH index = merged FR+EN index when the EN base is loaded.
+  const indexRecherche = useMemo(() => (indexPerks && indexPerksEn ? fusionnerIndexBilingue(indexPerks, indexPerksEn) : indexPerks), [indexPerks, indexPerksEn]);
   const contexte = useMemo((): ContexteArmes => ({
     perksDe: (a) => {
       if (reglages.perks === "possibles" || a.faconnee) {
-        if (!indexPerks) return null;
-        const entree = indexPerks.armes[a.hash];
+        if (!indexRecherche) return null;
+        const entree = indexRecherche.armes[a.hash];
         return entree ? new Set(Object.values(entree.colonnes).flat()) : new Set<string>();
       }
       return clesParPiece.get(a.cle) ?? new Set<string>();
     },
     correspondPerks: (a, cles, colonnesDifferentes) => {
       if (reglages.perks === "possibles" || a.faconnee) {
-        if (!indexPerks) return null;
-        return correspondPerks(indexPerks, a.hash, [...cles], colonnesDifferentes);
+        if (!indexRecherche) return null;
+        return correspondPerks(indexRecherche, a.hash, [...cles], colonnesDifferentes);
       }
       const clesArme = clesParPiece.get(a.cle) ?? new Set<string>();
       return cles.every((c) => clesArme.has(c));
     },
     effetsDe: (a) => {
-      // FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - mode « possibles » : descriptions des perks possibles via l'index (effetsArme) ; sinon perks tirées de l'exemplaire.
-      if (reglages.perks === "possibles") return indexPerks ? effetsArme(indexPerks, a.hash) : null;
+      // FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - mode « possibles » : descriptions des perks possibles via l'index (effetsArme) ; sinon perks tirées de l'exemplaire. ⚠️ CHANGÉ (26/12/2026, C2-6b) : descriptions lues dans la base FR ET la base EN. / EN: ⚠️ CHANGED - "possible" mode: possible-perk descriptions via the index; otherwise the instance's rolled perks. ⚠️ CHANGED (C2-6b): descriptions read from BOTH the FR and EN bases.
+      if (reglages.perks === "possibles") return indexRecherche ? effetsArme(indexRecherche, a.hash) : null;
       const piece = pieceParCle.get(a.cle);
-      if (!db || !piece) return null;
+      if (!piece) return null;
+      const bases = [db, dbEn].filter((b): b is Database => !!b);
       const descriptions = piece.perkHashes
-        .map((h) => obtenirDefinition<DestinyItemDefinition>(db, "DestinyInventoryItemDefinition", h)?.displayProperties?.description)
-        .filter((d): d is string => !!d)
+        .map((h) => bases.map((b) => obtenirDefinition<DestinyItemDefinition>(b, "DestinyInventoryItemDefinition", h)?.displayProperties?.description).filter((d): d is string => !!d))
+        .flat()
         .map((d) => normaliser(d));
       return descriptions.join(" ");
     },
     sourceCorrespond: (a, valeur) => (db ? matchesSourceFilter(jointureSource(db, a.hash), valeur) : false),
     antiChampionDe: (a) => (db ? obtenirAntiChampion(db, a.hash) : undefined),
-  }), [reglages.perks, indexPerks, clesParPiece, db, pieceParCle]);
+  }), [reglages.perks, indexRecherche, clesParPiece, db, dbEn, pieceParCle]);
   const liste = useMemo(() => {
     if (!pieces) return [];
     return filtrerArmesExplorateur(armesExplorables, texte, reglages, contexte)
@@ -243,7 +259,7 @@ export default function InventaireArmes({ db, dbEn = null, membership, cible = n
     if (!perks) return [];
     return perksSurlignees
       .filter((c) => perks.has(c.cle))
-      .map((c) => nomParClePerks.get(c.cle) ?? indexPerks?.perks.find((x) => x.cle === c.cle)?.nom ?? c.valeur);
+      .map((c) => nomParClePerks.get(c.cle) ?? indexRecherche?.perks.find((x) => x.cle === c.cle)?.nom ?? c.valeur);
   };
   const appliqueReglage = (r: ReglagesArmes) => { setReglages(r); setAffichees(TAILLE_PAGE); };
   const changerTexte = (t: string) => { setTexte(t); setAffichees(TAILLE_PAGE); };
@@ -288,10 +304,10 @@ export default function InventaireArmes({ db, dbEn = null, membership, cible = n
             total={pieces.length}
             libelleTotal="dans l'inventaire"
             unite="armes"
-            suggestionsPerks={(debut) => (indexPerks ? suggestionsPerks(indexPerks, debut).map((s) => ({ valeur: s.cle, libelle: s.nom })) : [])}
+            suggestionsPerks={(debut) => (indexRecherche ? suggestionsPerks(indexRecherche, debut).map((s) => ({ valeur: s.cle, libelle: s.nom })) : [])}
             onIndexPerksDemande={demarrerIndex}
-            indexPerksEnCours={indexEnCours}
-            indexPerksLues={indexLues}
+            indexPerksEnCours={indexEnCours || indexEnCoursEn}
+            indexPerksLues={indexLues + indexLuesEn}
             lignesPlusDeFiltres={lignesPlusDeFiltres}
             nbSimulations={nbArmesSimulees}
             onEffacerSimulations={() => appliquer(() => SIMULATIONS_VIDES())}

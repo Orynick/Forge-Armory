@@ -152,3 +152,37 @@ export function hashesVersClesPerks(db: Database, hashes: number[]): Set<string>
   }
   return sortie;
 }
+
+// FR : ⚠️ AJOUT (26/12/2026, C2-6b, décision Ory 26/12/2026) - index FUSIONNÉ bilingue : l'index EN est construit avec la MÊME fonction sur `dbEn` (propre cache C2-4 bis), puis fusionné ici. Armes = union par colonne socket (FR d'abord, puis les clés EN nouvelles) ; perks = FR d'abord puis les clés EN nouvelles ; descriptions = union, FR prioritaire. `correspondPerks`/`suggestionsPerks`/`effetsArme` restent INCHANGÉS et sont appelés sur l'index fusionné. Sans `dbEn` : on n'appelle jamais cette fonction, rien ne change. Mémoïsé (WeakMap double : fr→en et en→fr rendent le même objet). / EN: ⚠️ ADDED - bilingual merged index: the EN index is built with the SAME function on `dbEn` (own C2-4 bis cache), then merged here; the search functions stay unchanged and run on the merged index.
+const MEMO_FUSION = new WeakMap<IndexPerksArmes, WeakMap<IndexPerksArmes, IndexPerksArmes>>();
+
+export function fusionnerIndexBilingue(fr: IndexPerksArmes, en: IndexPerksArmes): IndexPerksArmes {
+  const memoA = MEMO_FUSION.get(fr);
+  const memoB = MEMO_FUSION.get(en);
+  if (memoA?.has(en)) return memoA.get(en)!;
+  if (memoB?.has(fr)) return memoB.get(fr)!;
+  const armes: Record<number, EntreeIndexArme> = {};
+  for (const hash of new Set([...Object.keys(fr.armes), ...Object.keys(en.armes)].map(Number))) {
+    const a = fr.armes[hash];
+    const b = en.armes[hash];
+    if (!b) { if (a) armes[hash] = a; continue; }
+    if (!a) { armes[hash] = b; continue; }
+    const colonnes: Record<number, string[]> = {};
+    for (const col of new Set([...Object.keys(a.colonnes), ...Object.keys(b.colonnes)].map(Number))) {
+      const ca = a.colonnes[col] ?? [];
+      const cb = b.colonnes[col] ?? [];
+      colonnes[col] = [...ca, ...cb.filter((c) => !ca.includes(c))];   // FR d'abord, puis les clés EN nouvelles
+    }
+    armes[hash] = { colonnes };
+  }
+  const perks: PerkSuggestion[] = [...fr.perks];
+  const vus = new Set(fr.perks.map((p) => p.cle));
+  for (const p of en.perks) if (!vus.has(p.cle)) { perks.push(p); vus.add(p.cle); }
+  const descriptions = { ...en.descriptions, ...fr.descriptions };   // union, FR prioritaire
+  const fusion: IndexPerksArmes = { armes, perks, descriptions };
+  if (!memoA) MEMO_FUSION.set(fr, new WeakMap());
+  if (!memoB) MEMO_FUSION.set(en, new WeakMap());
+  MEMO_FUSION.get(fr)!.set(en, fusion);
+  MEMO_FUSION.get(en)!.set(fr, fusion);
+  return fusion;
+}
