@@ -11,13 +11,13 @@ Spec : [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](SPEC-ERGONOMIE-LOT-C2-2026-12-24.
 
 | # | Tâche | Fichiers | Dépend de | État |
 |---|---|---|---|---|
-| 1 | Module pur `explorateurArmures.ts` (`CLES_ARMURES = ["effet"]`, `ArmureExplorable`, `ReglagesArmures`, `ContexteArmures`, `filtrerArmuresExplorateur`) ; tests rouges d'abord puis verts | `src/lib/forge/explorateurArmures.ts` (nouveau), `tests/logique/explorateur-armures.test.ts` (nouveau) | — | [ ] |
-| 2 | `ExplorateurForge` réglable (props facultatives, décision 1) ; les écrans armes inchangés | `src/components/ExplorateurForge.tsx` | — | [ ] |
-| 3 | `InventaireArmures.tsx` sur l'explorateur (menus armures, « Plus de filtres » simulation/doublons/lieu, barre « armures », « ✕ Effacer toutes les simulations ») | `src/components/InventaireArmures.tsx` | 1, 2 | [ ] |
-| 4 | `CollectionArmures.tsx` sur l'explorateur (menus, « Plus de filtres » obtention/définitions, règle décision 4, barre « dans le jeu », `effetsDe`) | `src/components/CollectionArmures.tsx` | 1, 2 | [ ] |
-| 5 | Filet R15 (seconde passe `filtrerArmuresExplorateur`, instantané inchangé) + R16 (`recherches-reference.py` adapté au nouveau champ, attendu inchangé) | `tests/logique/recherches-reference.test.ts`, `tests/ui/recherches-reference.py` | 1 | [ ] |
-| 6 | Tests UI `forge-armures.py` + `forge-collection-armures.py` adaptés sans affaiblir ; séries armes vertes sans changement | `tests/ui/forge-armures.py`, `tests/ui/forge-collection-armures.py` | 2, 3, 4 | [ ] |
-| 7 | Vérifs, captures `captures/pr-NNN/`, DEVLOG, PR brouillon, CI | — | 1–6 | [ ] |
+| 1 | Module pur `explorateurArmures.ts` ; tests rouges (`…`) puis verts 24/24, batterie 96/96 — 2207/2207 | `src/lib/forge/explorateurArmures.ts` (nouveau), `tests/logique/explorateur-armures.test.ts` (nouveau) | — | [x] |
+| 2 | `ExplorateurForge` réglable (props facultatives ; reglages/onReglages/types/raretes/archetypes facultatives, fallback par défaut) — séries armes vertes sans changement | `src/components/ExplorateurForge.tsx` | — | [x] |
+| 3 | `InventaireArmures.tsx` sur l'explorateur — forge-armures 61/61 | `src/components/InventaireArmures.tsx` | 1, 2 | [x] |
+| 4 | `CollectionArmures.tsx` sur l'explorateur (idChamp « armures-collection ») — forge-collection-armures 38/38 ; `texteEffetsArmure` dans catalogueArmures.ts (décision 2) | `src/components/CollectionArmures.tsx`, `src/lib/manifest/catalogueArmures.ts` | 1, 2 | [x] |
+| 5 | R15 seconde passe identique à l'instantané (59/59) ; R16 17/17 attendu inchangé | `tests/logique/recherches-reference.test.ts`, `tests/ui/recherches-reference.py` | 1 | [x] |
+| 6 | forge-armures 61/61, forge-collection-armures 38/38 ; forge 98/98, forge-inventaire 96/96, menu-choix 71/71 (champ « armes » scopé) | `tests/ui/forge-armures.py`, `tests/ui/forge-collection-armures.py`, `tests/ui/forge.py` | 2, 3, 4 | [x] |
+| 7 | captures `captures/pr-151/`, DEVLOG, PR #151 brouillon, CI | — | 1–6 | [x] |
 
 ## Règles
 

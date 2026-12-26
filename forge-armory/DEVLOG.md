@@ -1,5 +1,9 @@
 # DEVLOG — Forge Armory
 
+## 26/12/2026 — CHANTIER : ergonomie lot C2 — C2-5a explorateur des armures
+
+Forge › Armures (Inventaire **et** Collection) passe sur l'explorateur commun `ExplorateurForge`, rendu réglable par props facultatives (décision 1 : `reglages`/`onReglages` facultatives, pas de générique, pas de duplication). Module pur `explorateurArmures.ts` (`CLES_ARMURES = ["effet"]`) ; `effet:` lit le texte de la fenêtre Détails via `texteEffetsArmure` (perk exotique + `obtenirBonusSet`, fonctions existantes). Branche `draft-ergo-c2-5a-forge-armures`, PR #151 (brouillon) vers `draft-ergonomie`. Tests rouges puis verts (module 24/24, batterie 96/96 — 2208/2208, tsc 0, build OK) ; R15 seconde passe identique à l'instantané, R16 inchangé ; UI forge-armures 61/61, forge-collection-armures 38/38, séries armes vertes sans changement (forge 98/98, forge-inventaire 96/96, menu-choix 71/71). Instantanés inchangés, `REGENERER_INSTANTANES` non utilisé. Captures : branche `captures`, `pr-151/`.
+
 ## 25/12/2026 — Correction de relecture (C2-4b, PR #150, commit `5fc5fe6`)
 
 « Obtenue ou non » n'est plus proposée dans « Plus de filtres » tant que les collections du compte ne sont pas lues (retour à « toutes » à la déconnexion), et `perksTrouvees` utilise deux tables par clé au lieu d'une recherche linéaire par carte ; l'assertion affaiblie de `forge.py` est rétablie (panneau `[colonnes, definitions]`, liste intacte, aucune grisée). forge 98/98, logique 95/95 — 2183/2183, tsc 0, build OK, instantanés inchangés.
