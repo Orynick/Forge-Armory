@@ -57,7 +57,7 @@ export function useExplorationCollectionArmes({ db, dbEn = null, membership, act
   const [indexEnCours, setIndexEnCours] = useState(false);
   const [indexLues, setIndexLues] = useState(0);
   // FR : index ANGLAIS des perks construit par le hook partagé (mêmes hashs), y compris quand `dbEn` arrive EN RETARD (C2-6b, relecture PR #154). / EN: ENGLISH perk index built by the shared hook (same hashes), including when `dbEn` arrives LATE.
-  const { indexPerksEn, indexEnCoursEn, indexLuesEn } = useIndexPerksAnglais(actif ? dbEn : null, indexPerks, hashesCatalogue);
+  const { indexPerksEn, indexEnCoursEn, indexLuesEn } = useIndexPerksAnglais(dbEn, indexPerks, hashesCatalogue);   // ⚠️ CHANGÉ (27/12/2026, C2-6c1, relecture PR #155) : `dbEn` tel quel, plus `actif ? dbEn : null` — l'index EN ne se construit que si l'index FR existe, et l'index FR ne démarre jamais tant que le hook est inactif (`demarrerIndex` s'arrête sur `!actif`) ; mais il ne faut pas effacer l'index EN quand la partie est cachée (actif repasse à false en changeant de partie). / EN: dbEn as-is — no EN index is wiped when the part is hidden.
   // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - table hash → nom anglais, calculée une fois sur [armes, dbEn] (pas à chaque frappe). / EN: ⚠️ ADDED - hash → English name table, computed once over [armes, dbEn].
   const nomsAnglaisParHash = useMemo(() => {
     const m = new Map<number, string>();

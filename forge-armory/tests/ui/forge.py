@@ -283,6 +283,17 @@ with sync_playwright() as p:
     ok("ANGLAIS PERKS, Inventaire (mode « tirées ») : « perk:rampage » trouve w9 (perk tirée 6501 « Frénésie » = « Rampage »)", ids_w == ["w9"], ids_w)
     ligne_w9 = panI.locator('[data-arme-possedee="w9"] [data-perks-trouves]').inner_text()
     ok("ANGLAIS PERKS, Inventaire : la ligne « perks trouvés » de w9 affiche « Rampage » (nom anglais sous sa clé), pas la valeur tapée « rampage »", ligne_w9.strip() == "Rampage", ligne_w9)
+    # ---------- C2-6c1 relecture PR #155 : l'index EN ne doit pas être effacé quand la partie Inventaire est cachée ----------
+    pg.get_by_role("tab", name="Collection").click(); pg.wait_for_timeout(300)
+    pg.get_by_role("tab", name="Inventaire").click()
+    reindexation_au_retour = True
+    try:
+        pg.wait_for_selector("[data-progression-index-perks]", state="attached", timeout=800)
+    except Exception:
+        reindexation_au_retour = False
+    pg.wait_for_timeout(150)
+    ids_apres = sorted(e.get_attribute("data-arme-possedee") for e in pg.locator("[data-arme-possedee]:visible").all())
+    ok("C2-6c1 relecture, Inventaire : après un aller-retour par la Collection, « perk:rampage » trouve IMMÉDIATEMENT w9 et aucune ligne « Indexation des perks… » n'apparaît au retour (l'index EN est resté en place)", ids_apres == ["w9"] and not reindexation_au_retour, {"ids_apres": ids_apres, "reindexation_au_retour": reindexation_au_retour})
     pg.close()
     # ---------- 7 sexies. C2-6b relecture PR #154 : base anglaise arrivée EN RETARD (après la construction de l'index FR) ----------
     pg = ouvrir("?reference=1&anglaisEnRetard=1")

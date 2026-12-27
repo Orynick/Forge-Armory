@@ -92,7 +92,7 @@ export function useExplorationInventaireArmes({ db, dbEn = null, membership, act
   const [indexEnCours, setIndexEnCours] = useState(false);
   const [indexLues, setIndexLues] = useState(0);
   // FR : index ANGLAIS des perks construit par le hook partagé (mêmes hashs), y compris quand `dbEn` arrive EN RETARD (C2-6b, relecture PR #154). / EN: ENGLISH perk index built by the shared hook (same hashes), including when `dbEn` arrives LATE.
-  const { indexPerksEn, indexEnCoursEn, indexLuesEn } = useIndexPerksAnglais(actif ? dbEn : null, indexPerks, hashesPieces);
+  const { indexPerksEn, indexEnCoursEn, indexLuesEn } = useIndexPerksAnglais(dbEn, indexPerks, hashesPieces);   // ⚠️ CHANGÉ (27/12/2026, C2-6c1, relecture PR #155) : `dbEn` tel quel, plus `actif ? dbEn : null` — idem : pas d'effacement de l'index EN quand la partie est cachée (l'index FR, lui, ne démarre jamais tant que le hook est inactif). / EN: dbEn as-is — the EN index is not wiped when the part is hidden.
   // FR : lot 3, point 5 : l'index des perks possibles (mode « possibles », et « tirées » pour les armes façonnées) est construit au premier usage, par morceaux, avec progression. ⚠️ C2-6b (relecture PR #154) : l'index anglais est construit par `useIndexPerksAnglais`. / EN: ⚠️ CHANGED - the EN index is built by `useIndexPerksAnglais`.
   const demarrerIndex = () => {
     if (!actif || !db || !hashesPieces || indexPerks || indexEnCours) return;
