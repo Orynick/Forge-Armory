@@ -5,7 +5,9 @@
 #   • boutons Où/Quoi de 24 px (± 1 px) ;
 #   • recherches Collection/Inventaire, armes/armures : 6 lignes au plus, attributs, « obtenue / jamais obtenue », lieu, « + Mon Build » (le build reçoit l'objet), clic → fenêtre Détails (« Transférer vers » présent en Inventaire, absent en Collection) ;
 #   • lien « Voir les N résultats dans la Forge → » : la Forge s'ouvre sur le même Où, le même Quoi, le même texte et les mêmes réglages ;
-#   • R17–R19 dans le bloc (résultats identiques à la logique) ; mode diagnostic ; 380 px sans défilement horizontal.
+#   • R17–R19 dans le bloc (résultats identiques à la logique) ; mode diagnostic ; 380 px sans défilement horizontal ;
+#   • correction de relecture (PR #156) : pendant le chargement (`?catalogueLent`) ou sans compte (`?sansCompte`, Où = Inventaire), le bloc affiche
+#     data-compact-chargement / data-compact-connexion et JAMAIS « Aucun objet ne correspond. » ; une fois les données là, « Aucun objet… » n'apparaît qu'à 0 résultat.
 # Depuis la racine : node tests/ui/build.mjs trouver-objet && python3 tests/ui/trouver-objet.py
 import glob, json, os, subprocess, sys
 from playwright.sync_api import sync_playwright
@@ -173,6 +175,34 @@ with sync_playwright() as p:
     champ(q).fill("référence"); q.wait_for_timeout(1500)
     v = q.evaluate("(()=>{const bloc=document.querySelector('[data-explorateur-compact]').closest('section');const iw=window.innerWidth;let depasse=null;if(bloc) bloc.querySelectorAll('*').forEach(e=>{const r=e.getBoundingClientRect();if(r.right>iw+1&&!depasse)depasse={t:e.tagName,c:String(e.getAttribute('class')).slice(0,40),r:Math.round(r.right)}});return {iw, swBloc: bloc?Math.round(bloc.getBoundingClientRect().right):null, depasse}})()")
     ok("à 380 px : le bloc « Trouver un objet » tient sur l'écran (aucun élément du bloc ne dépasse)", v["depasse"] is None and v["swBloc"] is not None and v["swBloc"] <= v["iw"] + 1, v)
+    q.close()
+
+    # ---------- 9. correction de relecture (PR #156) : « Aucun objet ne correspond. » JAMAIS pendant le chargement ----------
+    # catalogue lent : au premier mot tapé, état de chargement, pas de « Aucun objet… »
+    q, err = ouvrir("?reference=1&catalogueLent=1"); q.wait_for_timeout(800)
+    q.locator('[data-groupe-compact=ou] [data-sous-menu=collection]').click(); q.wait_for_timeout(200)
+    champ(q).fill("référence"); q.wait_for_timeout(600)   # le catalogue met 3 s à se construire
+    ok("catalogue lent, au premier mot : data-compact-chargement visible et « Aucun objet ne correspond. » ABSENT (et pas de lien)",
+       q.locator("[data-compact-chargement]").count() == 1 and "Aucun objet ne correspond." not in q.locator("[data-explorateur-compact]").inner_text() and q.locator("[data-compact-voir-forge]").count() == 0,
+       {"chargement": q.locator("[data-compact-chargement]").count(), "texte": q.locator("[data-explorateur-compact]").inner_text()[:200]})
+    ok("catalogue lent : la ligne de chargement affiche « Chargement des armes… »",
+       q.locator("[data-compact-chargement]").count() == 1 and "Chargement des armes…" in q.locator("[data-compact-chargement]").inner_text(),
+       q.locator("[data-compact-chargement]").all_inner_texts())
+    attendre_lignes(q); q.wait_for_timeout(500)
+    ok("catalogue lent : une fois le catalogue chargé, les lignes apparaissent et la ligne de chargement disparaît",
+       lignes(q).count() >= 1 and q.locator("[data-compact-chargement]").count() == 0, {"lignes": lignes(q).count(), "chargement": q.locator("[data-compact-chargement]").count()})
+    q.close()
+
+    # non connecté, Où = Inventaire, un mot tapé : « Connectez-vous à Bungie… », pas de « Aucun objet… »
+    q, err = ouvrir("?reference=1&sansCompte=1"); q.wait_for_timeout(1500)
+    q.locator('[data-groupe-compact=ou] [data-sous-menu=inventaire]').click(); q.wait_for_timeout(200)
+    champ(q).fill("référence"); q.wait_for_timeout(600)
+    ok("non connecté, Où = Inventaire, un mot tapé : data-compact-connexion visible (« Connectez-vous à Bungie pour chercher dans votre inventaire. ») et « Aucun objet ne correspond. » ABSENT",
+       q.locator("[data-compact-connexion]").count() == 1 and "Connectez-vous à Bungie pour chercher dans votre inventaire." in q.locator("[data-compact-connexion]").inner_text() and "Aucun objet ne correspond." not in q.locator("[data-explorateur-compact]").inner_text(),
+       {"connexion": q.locator("[data-compact-connexion]").all_inner_texts(), "texte": q.locator("[data-explorateur-compact]").inner_text()[:200]})
+    ok("non connecté : pas de lien « Voir dans la Forge », pas de ligne de chargement, aucune ligne de résultat",
+       q.locator("[data-compact-voir-forge]").count() == 0 and q.locator("[data-compact-chargement]").count() == 0 and lignes(q).count() == 0,
+       {"lien": q.locator("[data-compact-voir-forge]").count(), "chargement": q.locator("[data-compact-chargement]").count(), "lignes": lignes(q).count()})
     q.close()
 
     ok("aucune erreur JavaScript/console pendant tous les scénarios", len(err) == 0, err[:3])

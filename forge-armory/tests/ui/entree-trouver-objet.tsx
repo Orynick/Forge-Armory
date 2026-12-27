@@ -4,7 +4,9 @@
 //   - `?armures` : le catalogue d'armures d'essai ;
 //   - `?anglais` : fausse base EN (perks 6501/6502/6503 → Rampage/Master of Arms/Devour) ;
 //   - `?inventaire` : exemplaires possédés de référence dans le modèle Bungie (w9 = 5101 perk 6501 au Coffre, w10 = 5103 perk 6503 chez le Titan, équipée) ;
-//   - `?inventaireEnRetard` : lecture du profil ralentie (3 s) : le bloc démarre sur Collection puis passe sur Inventaire quand l'inventaire arrive.
+//   - `?inventaireEnRetard` : lecture du profil ralentie (3 s) : le bloc démarre sur Collection puis passe sur Inventaire quand l'inventaire arrive ;
+//   - `?catalogueLent` : construction du catalogue ralentie (3 s) — le bloc affiche son état de chargement au premier mot tapé (correction de relecture PR #156) ;
+//   - `?sansCompte` : aucun compte Destiny lié renvoyé (non connecté, `membership` null) — le bloc affiche « Connectez-vous à Bungie… » sur Où = Inventaire.
 //   `window.__pret` : page montée ; `window.__reseau` : journal des appels fetch (les collections du compte passent par `components=800`). / EN: test page of the compact "Find an item" block.
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
@@ -40,6 +42,18 @@ const fetchFaux = (window as unknown as { fetch: (u: string, i?: { method?: stri
   return r;
 };
 
+// FR : `?sansCompte` : non connecté — l'appel des comptes liés renvoie AUCUN compte Destiny (`membership` null dans toute la page). / EN: `?sansCompte`: signed out — the linked-accounts call returns NO Destiny account (membership null page-wide).
+if (params.has("sansCompte")) {
+  const fetchAvecReseau = (window as unknown as { fetch: unknown }).fetch as (u: string, i?: { method?: string }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown>; text: () => Promise<string> }>;
+  (window as unknown as { fetch: unknown }).fetch = async (url: string, init?: { method?: string }) => {
+    if (String(url).includes("/User/GetMembershipsForCurrentUser/")) {
+      const corps = { ErrorCode: 1, Response: { destinyMemberships: [], primaryMembershipId: null, bungieNetUser: { cachedBungieGlobalDisplayName: "Test", cachedBungieGlobalDisplayNameCode: 1234 } } };
+      return { ok: true, status: 200, json: async () => corps, text: async () => JSON.stringify(corps) };
+    }
+    return fetchAvecReseau(url, init);
+  };
+}
+
 const defs = manifestArmesDeTest();
 ajouterArmeRevisionAPaliers(defs);   // ⚠️ arme 5010 « Fusil à paliers » : présente dans le brouillon semé ci-dessous. / EN: weapon 5010, present in the seeded draft.
 if (params.has("reference")) ajouterArmesReference(defs);
@@ -56,7 +70,8 @@ if (params.has("anglais")) {
   }
   dbEn = creerFausseDb(defsEn).db;
 }
-w.__manifest = { etat: { fr: "a-jour", en: "a-jour" }, appels: [], simulations: [], db, ...(dbEn ? { dbEn } : {}) };
+// FR : `?catalogueLent` : le double de `catalogueArmes`/`catalogueArmures` retarde la construction du catalogue de 3 s. / EN: `?catalogueLent`: the catalog modules' test double delays the catalog build by 3 s.
+w.__manifest = { etat: { fr: "a-jour", en: "a-jour" }, appels: [], simulations: [], db, ...(dbEn ? { dbEn } : {}), ...(params.has("catalogueLent") ? { catalogueLent: 3000 } : {}) };
 
 // FR : `?inventaire` : exemplaires possédés de référence ajoutés au MODÈLE Bungie (lus par le VRAI listerObjetsPossedes du fournisseur partagé) : w9 = 5101 (perk 6501) au Coffre, w10 = 5103 (perk 6503) chez le Titan, équipée. / EN: `?inventaire`: reference instances added to the Bungie model (read by the shared provider's real listerObjetsPossedes).
 if (params.has("inventaire") && params.has("reference")) {

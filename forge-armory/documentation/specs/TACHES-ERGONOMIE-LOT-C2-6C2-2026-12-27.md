@@ -31,3 +31,11 @@ Spec : [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](SPEC-ERGONOMIE-LOT-C2-2026-12-24.
 - Rouge d'abord pour la logique. Instantanés inchangés (`REGENERER_INSTANTANES` interdit).
 - « manifest » et « inventaire » restent dans `BLOCS_REPLIABLES` (Article X).
 - Toute différence R17–R19 hors (d) bloque : signaler.
+
+## Correction de relecture (Claude) — 27/12/2026, PR #156
+
+Défaut constaté : le bloc affichait « Aucun objet ne correspond. » alors que le hook actif **chargeait** encore (catalogue de plusieurs secondes sur un vrai Manifest ; inventaire non lu ou absent sans `membership`).
+
+- `ExplorateurCompact.tsx` : quand le filtre est actif et que les données brutes du hook actif sont encore null (sans erreur) → ligne `data-compact-chargement` (« Chargement des données… », ou « Chargement des armes… {lues} lues » avec la progression rendue par les hooks Collection) ; Où = Inventaire sans `membership` → ligne `data-compact-connexion` (« Connectez-vous à Bungie pour chercher dans votre inventaire. ») ; erreur rendue par le hook → `data-compact-erreur` avec le même code FA-… par `<MessageDefaut>` que l'écran Forge correspondant ; « Aucun objet ne correspond. » seulement quand les données sont là et que le filtre ne garde rien (`nbResultats` ≠ 0 sinon). Le message « Indexation des perks… » de l'explorateur reste tel quel, à côté.
+- Page d'essai `entree-trouver-objet.tsx` : `?catalogueLent` (construction du catalogue ralentie de 3 s via les doubles `faux/catalogueArmes.ts` / `faux/catalogueArmures.ts`, enregistrés dans `build.mjs`) et `?sansCompte` (aucun compte Destiny lié renvoyé).
+- `trouver-objet.py` : 5 contrôles de plus (30 → 35) — contrôles 1 et 2 **rouges** constatés sur la version précédente (32/35 : « Aucun objet ne correspond. » visible pendant le chargement), puis 35/35 après correction ; le contrôle « 0 résultat → « Aucun objet ne correspond. » sans lien » reste vert avec des données chargées.

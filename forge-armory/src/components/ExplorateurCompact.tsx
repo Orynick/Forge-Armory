@@ -10,6 +10,8 @@ import type { LigneFiltre } from "./charte/PlusDeFiltres";
 import BoutonEquerre from "./charte/BoutonEquerre";
 import { BoutonSousMenu } from "./SelecteurVues";
 import FenetreDetailsPiece from "./FenetreDetailsPiece";
+import MessageDefaut from "./MessageDefaut";   // ⚠️ AJOUT (27/12/2026, C2-6c2, correction de relecture PR #156) : erreur de chargement du hook actif en code FA-… (<MessageDefaut>), comme l'écran Forge correspondant. / EN: active hook load error as an FA-… code (<MessageDefaut>), like the matching Forge screen.
+import { interpreterErreur } from "../lib/codesDefaut";
 import { CLES_ARMES, REGLAGES_ARMES_PAR_DEFAUT, filtrerArmesExplorateur, type ArmeExplorable, type ReglagesArmes } from "../lib/forge/explorateurArmes";
 import { CLES_ARMURES, REGLAGES_ARMURES_PAR_DEFAUT, filtrerArmuresExplorateur, type ArmureExplorable, type ReglagesArmures } from "../lib/forge/explorateurArmures";
 import { useExplorationCollectionArmes } from "../lib/forge/useExplorationCollectionArmes";
@@ -184,7 +186,16 @@ export default function ExplorateurCompact({ db, dbEn = null, membership = null,
 
   const liste = quoi === "armes" ? listeArmes : listeArmures;
   const total = quoi === "armes" ? (ou === "collection" ? ca.totalPour(reglagesArmes.definitions) : ia.total) : (ou === "collection" ? car.totalPour(reglagesArmures.definitions) : iar.total);
-  const nbResultats = filtreActif ? liste.length : 1;   // ⚠️ au repos (filtre inactif) : pas de message « Aucun objet » (seule la barre est visible)
+  // FR : ⚠️ AJOUT (27/12/2026, C2-6c2, correction de relecture PR #156) - état du hook actif quand le filtre est actif : « Aucun objet ne correspond. » ne vaut QUE quand les données sont là et que le filtre ne garde rien. Données brutes encore null sans erreur → chargement (ligne data-compact-chargement, avec la progression « lues » rendue par les hooks Collection) ; Où = Inventaire sans membership → data-compact-connexion ; erreur rendue par le hook → même affichage FA-… par <MessageDefaut> que l'écran Forge correspondant (data-compact-erreur). / EN: active hook state when the filter is active: "No item matches" only once data is loaded and nothing passes the filter.
+  const donneesBrutesNull = ou === "collection" ? (quoi === "armes" ? ca.armes === null : car.armures === null) : (quoi === "armes" ? ia.pieces === null : iar.pieces === null);
+  const erreurActive = filtreActif ? (ou === "collection" ? (quoi === "armes" ? ca.erreur : car.erreur) : (quoi === "armes" ? ia.erreur : iar.erreur)) : null;
+  const connexionRequise = filtreActif && ou === "inventaire" && !membership;
+  const chargement = filtreActif && !connexionRequise && !erreurActive && donneesBrutesNull;
+  const luesActif = ou === "collection" ? (quoi === "armes" ? ca.lues : car.lues) : null;
+  const texteChargement = luesActif !== null ? `Chargement des ${quoi === "armes" ? "armes" : "armures"}…${luesActif > 0 ? ` ${luesActif} lues` : ""}` : "Chargement des données…";
+  const defautActif = erreurActive ? interpreterErreur(new Error(erreurActive), ou === "inventaire" ? "inventaire" : "manifest") : null;
+  // ⚠️ au repos (filtre inactif), pendant le chargement, sans membership ou en erreur : nbResultats ≠ 0 pour que l'explorateur ne rende PAS « Aucun objet ne correspond. »
+  const nbResultats = filtreActif && !chargement && !connexionRequise && !erreurActive ? liste.length : 1;
 
   const lignes = liste.slice(0, TAILLE_LISTE);
   const metaLigne = (e: ArmeExplorable | ArmureExplorable): string => {
@@ -242,6 +253,18 @@ export default function ExplorateurCompact({ db, dbEn = null, membership = null,
       {/* FR : liste courte : 6 lignes au plus, seulement quand le filtre est actif (décision 3 / spec §2.7 : au repos, seule la barre est visible). / EN: short list: at most 6 rows, only when the filter is active. */}
       {filtreActif && (
         <ul data-compact-liste="" style={{ listStyle: "none", margin: "0.4rem 0 0", padding: 0 }}>
+          {/* FR : ⚠️ AJOUT (27/12/2026, C2-6c2, correction de relecture PR #156) - états du hook actif : chargement (avec progression « lues » des hooks Collection), connexion requise (Inventaire sans membership), erreur FA-… (<MessageDefaut>) — JAMAIS « Aucun objet ne correspond. » dans ces états. / EN: active hook states: loading, sign-in required, FA-… error — never "No item matches" in these states. */}
+          {connexionRequise && (
+            <li data-compact-connexion="" style={{ fontSize: "0.85rem", color: "#9a968a", padding: "0.3rem 0.2rem" }}>Connectez-vous à Bungie pour chercher dans votre inventaire.</li>
+          )}
+          {!connexionRequise && defautActif && (
+            <li data-compact-erreur="" style={{ padding: "0.3rem 0.2rem" }}>
+              <MessageDefaut code={defautActif.code} detail={defautActif.detail} valeurs={defautActif.valeurs} />
+            </li>
+          )}
+          {!connexionRequise && !defautActif && chargement && (
+            <li data-compact-chargement="" style={{ fontSize: "0.85rem", color: "#9a968a", padding: "0.3rem 0.2rem" }}>{texteChargement}</li>
+          )}
           {lignes.map((e) => {
             const piece = pieceDeLigne(e);
             const droite = droiteLigne(e);
