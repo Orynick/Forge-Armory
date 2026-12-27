@@ -49,7 +49,7 @@ with sync_playwright() as p:
     ok("C1-7 A2 — la ligne bilingue exacte est visible sans recherche et sans ligne de préparation résiduelle", "Recherche bilingue active — tapez en français ou en anglais, l'affichage reste en français." in corps(pg) and "Préparation de l'anglais…" not in corps(pg), corps(pg)[-700:])
     ok("C1-7 A3 — les durées ouverture/indexation EN sont relevées au démarrage", "ouverture (EN)" in durees(pg) and "indexation (EN)" in durees(pg), durees(pg))
     champ(pg).fill("devour"); pg.wait_for_timeout(700)
-    ok("C1-7 A4 — un mot anglais trouve son objet après le démarrage bilingue", "Dévoration" in corps(pg) and "Devour" in corps(pg) and "trouvé via l'anglais" in corps(pg), corps(pg)[-700:])
+    ok("C1-7 A4 — ⚠️ C2-6c2 : après le démarrage bilingue, un mot anglais trouve son arme dans le bloc compact « Trouver un objet » (perk 6503 « Devour » de l'arme 5103)", pg.locator("[data-compact-ligne]").count() >= 1 and "Fusil jumeau de référence" in corps(pg), corps(pg)[-700:])
     ok("C1-7 A5 — aucun bouton d'ajout manuel quand EN est déjà prêt", boutons_manuels(pg).count() == 0, boutons_manuels(pg).all_inner_texts())
     ok("C1-7 A6 — démarrage FR+EN à jour sans annonce de mise à jour ni outil de développement en version normale", pg.locator("[data-maj-auto-manifest]").count() == 0 and pg.get_by_role("button", name=re.compile("Manifest périmé")).count() == 0 and pg.evaluate("window.__charges") == 1, [pg.locator("[data-maj-auto-manifest]").count(), pg.evaluate("window.__charges")]); pg.close()
 
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     attendre_appels(pg, 2, 3500); pg.wait_for_timeout(700)
     if champ(pg).count() == 1:
         champ(pg).fill("dévoration"); pg.wait_for_timeout(450)
-        ok("C1-7 C5 — échec EN après FR cache : résultat FR, ligne FR seule exacte, bouton Ajouter l'anglais actif et aucun code FA-", appels(pg) == ["fr", "en"] and "FR chargé" in titre(pg) and pg.evaluate("window.__charges") == 1 and "Dévoration" in corps(pg) and "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and bouton_ajout(pg).count() == 1 and bouton_ajout(pg).is_enabled() and pg.locator("[data-code-defaut]").count() == 0, [appels(pg), titre(pg), corps(pg)[-700:]])
+        ok("C1-7 C5 — échec EN après FR cache : résultat FR dans le bloc compact, ligne FR seule exacte, bouton Ajouter l'anglais actif et aucun code FA-", appels(pg) == ["fr", "en"] and "FR chargé" in titre(pg) and pg.evaluate("window.__charges") == 1 and "Fusil jumeau de référence" in corps(pg) and "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and bouton_ajout(pg).count() == 1 and bouton_ajout(pg).is_enabled() and pg.locator("[data-code-defaut]").count() == 0, [appels(pg), titre(pg), corps(pg)[-700:]])
     else:
         ok("C1-7 C5 — échec EN après FR cache : le champ FR doit rester utilisable", False, [appels(pg), titre(pg), corps(pg)[-500:]])
     pg.close()
@@ -87,7 +87,7 @@ with sync_playwright() as p:
         bouton_ajout(pg).click(); attendre_appels(pg, 2); attendre_bilingue(pg); pg.wait_for_timeout(200)
         ok("C1-7 D2 — le bouton manuel ajoute EN seul, sans réouverture FR, puis masque le bouton", appels(pg) == ["fr", "en"] and appels(pg).count("fr") == 1 and "FR + EN" in titre(pg) and boutons_manuels(pg).count() == 0, [appels(pg), titre(pg)])
         champ(pg).fill("devour"); pg.wait_for_timeout(600)
-        ok("C1-7 D3 — la recherche anglaise fonctionne après l'ajout manuel", "trouvé via l'anglais" in corps(pg) and "Dévoration" in corps(pg), corps(pg)[-600:])
+        ok("C1-7 D3 — ⚠️ C2-6c2 : la recherche anglaise fonctionne dans le bloc compact après l'ajout manuel", "Fusil jumeau de référence" in corps(pg), corps(pg)[-600:])
     else:
         ok("C1-7 D2 — le bouton manuel devrait être présent", False, "bouton absent")
         ok("C1-7 D3 — la recherche anglaise après ajout devrait être testable", False, "bouton absent")
@@ -97,7 +97,7 @@ with sync_playwright() as p:
     pg = ouvrir({"etat": {"fr": "perime", "en": "absent"}, "rechercheBilingue": True})
     attendre_appels(pg, 1); pg.wait_for_timeout(200)
     champ(pg).fill("dévoration"); pg.wait_for_timeout(450)
-    ok("C1-7 D4 — EN absent après FR seul : résultat FR et ligne exacte, aucune préparation ni téléchargement EN à la recherche", "Dévoration" in corps(pg) and "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and "Préparation de l'anglais…" not in corps(pg) and appels(pg) == ["fr"] and bouton_ajout(pg).count() == 1, [appels(pg), corps(pg)[-600:]])
+    ok("C1-7 D4 — EN absent après FR seul : résultat FR dans le bloc compact et ligne exacte, aucune préparation ni téléchargement EN à la recherche", "Fusil jumeau de référence" in corps(pg) and "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and "Préparation de l'anglais…" not in corps(pg) and appels(pg) == ["fr"] and bouton_ajout(pg).count() == 1, [appels(pg), corps(pg)[-600:]])
     pg.close()
 
     # E — premier lancement : rien automatique, le bouton initial charge toujours FR+EN sur PC.
@@ -119,11 +119,11 @@ with sync_playwright() as p:
     pg.evaluate("window.__manifest.echecEn = false; window.__manifest.delai = 800")
     if champ(pg).count() == 1:
         champ(pg).fill("dévoration"); pg.wait_for_timeout(450)
-        ok("C1-7 F3 — première recherche après échec : résultats FR et texte exact « Préparation de l'anglais… »", "Dévoration" in corps(pg) and "Préparation de l'anglais… la recherche en anglais s'ajoutera dans quelques secondes." in corps(pg), corps(pg)[-800:])
+        ok("C1-7 F3 — première recherche après échec : résultats FR dans le bloc compact et texte exact « Préparation de l'anglais… »", "Fusil jumeau de référence" in corps(pg) and "Préparation de l'anglais… la recherche en anglais s'ajoutera dans quelques secondes." in corps(pg), corps(pg)[-800:])
         attendre_bilingue(pg, 5000); pg.wait_for_timeout(200)
         ok("C1-7 F4 — le filet réessaie EN une seconde fois puis active la recherche bilingue", appels(pg) == ["fr", "en", "en"] and "Recherche bilingue active" in corps(pg) and boutons_manuels(pg).count() == 0, [appels(pg), corps(pg)[-600:]])
         champ(pg).fill("devour"); pg.wait_for_timeout(600)
-        ok("C1-7 F5 — après reprise, le mot anglais trouve son objet sans code FA-", "trouvé via l'anglais" in corps(pg) and pg.locator("[data-code-defaut]").count() == 0, corps(pg)[-700:])
+        ok("C1-7 F5 — après reprise, le mot anglais trouve son arme dans le bloc compact sans code FA-", "Fusil jumeau de référence" in corps(pg) and pg.locator("[data-code-defaut]").count() == 0, corps(pg)[-700:])
     else:
         for n in range(3, 6): ok(f"C1-7 F{n} — champ de recherche disponible pour le filet", False, "champ absent")
     pg.close()

@@ -21,6 +21,7 @@ import { analyserRequete, remplacerCriteres, valeursCritere } from "../lib/reche
 import { suggestionsPerks } from "../lib/manifest/indexPerksArmes";
 import { ELEMENTS_FILTRE } from "../lib/manifest/doctrine";
 import { LIBELLES_ELEMENT_FR, libelleElement as libelleElementCentral } from "../data/libellesElements";
+import { LIBELLES_SLOT as LIBELLES_SLOT_UI } from "../data/libellesUI";   // ⚠️ AJOUT (27/12/2026, C2-6c2) : libellés d'emplacement ARMES ET ARMURES pour la méta des lignes (« Casque · Ensemble… »). / EN: weapon AND armor slot labels for row meta.
 import { SOURCE_FILTER_SUGGESTIONS } from "../data/sourceFilter";
 import { normaliser } from "../lib/manifest/search";
 import type { ArmureCatalogue } from "../lib/manifest/catalogueArmures";
@@ -189,10 +190,10 @@ export default function ExplorateurCompact({ db, dbEn = null, membership = null,
   const metaLigne = (e: ArmeExplorable | ArmureExplorable): string => {
     if (quoi === "armes") {
       const a = e as ArmeExplorable;
-      return [a.type, LIBELLES_SLOT[a.slot], libelleElement(a.element)].filter(Boolean).join(" · ");
+      return [a.type, LIBELLES_SLOT_UI[a.slot as keyof typeof LIBELLES_SLOT_UI], libelleElement(a.element)].filter(Boolean).join(" · ");
     }
     const a = e as ArmureExplorable;
-    return [LIBELLES_SLOT[a.slot as keyof typeof LIBELLES_SLOT], a.ensemble].filter(Boolean).join(" · ");
+    return [LIBELLES_SLOT_UI[a.slot as keyof typeof LIBELLES_SLOT_UI], a.ensemble].filter(Boolean).join(" · ");
   };
   const droiteLigne = (e: ArmeExplorable | ArmureExplorable): { texte: string; attr: string } => {
     if (ou === "inventaire") {

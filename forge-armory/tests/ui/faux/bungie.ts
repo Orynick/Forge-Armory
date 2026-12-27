@@ -47,8 +47,9 @@ export function installerFauxBungie() {
         characterEquipment: { data: parPerso(true) },
         characters: { data: Object.fromEntries(Object.entries(IDS).map(([id, e]) => [id, { classType: CLASSTYPE[e] }])) },
         // ⚠️ AJOUT (15/12/2026, lot B, B3.5) : composants « itemComponents » pour w1 (prises réelles + perks disponibles) — permet au parcours-inventaire d'ouvrir Détails sur « Fusil à paliers » et de simuler la perk 6903. / EN: itemComponents for w1 (real sockets + available plugs) so the inventory parcours can open Details and simulate perk 6903.
+        // ⚠️ AJOUT (27/12/2026, C2-6c2) : une page de test peut poser `window.__socketsSupplementaires` (id d'exemplaire → sockets) pour des exemplaires en plus du modèle. / EN: a test page can set `window.__socketsSupplementaires` for extra instances.
         itemComponents: {
-          sockets: { data: { w1: { sockets: [ { plugHash: 0, isEnabled: false }, { plugHash: 6901, isEnabled: true }, { plugHash: 6912, isEnabled: true }, { plugHash: 6921, isEnabled: true }, { plugHash: 6931, isEnabled: true } ] } } },
+          sockets: { data: { w1: { sockets: [ { plugHash: 0, isEnabled: false }, { plugHash: 6901, isEnabled: true }, { plugHash: 6912, isEnabled: true }, { plugHash: 6921, isEnabled: true }, { plugHash: 6931, isEnabled: true } ] }, ...((window as unknown as { __socketsSupplementaires?: Record<string, unknown> }).__socketsSupplementaires ?? {}) } },
           reusablePlugs: { data: { w1: { reusablePlugItems: [6901, 6903, 6902, 6904].map((h) => ({ plugItemHash: h })) } } },
         },
       } });
