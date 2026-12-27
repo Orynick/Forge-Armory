@@ -36,9 +36,10 @@ ok(`REPRODUCTIBLE : les ${reconstruit.length} fichiers reconstruits depuis l'arc
 const v = spawnSync("node", ["scripts/retoucher-visuels.mjs", "--verifier"], { cwd: racine, encoding: "utf-8" });
 ok("`node scripts/retoucher-visuels.mjs --verifier` sur le projet lui-même : aucune retouche ne manque", v.status === 0 && /\b0 retouche\(s\) manquante\(s\)/.test(v.stdout), v.stdout.slice(-200));
 // FR : le GÉNÉRATEUR doit redonner, octet pour octet, les cinq fichiers fabriqués (il lit les boutons et icônes déjà livrés, comme modèles). EN: the generator must reproduce the five fabricated files byte for byte.
+// FR : ⚠️ CHANGÉ (27/12/2026, C2-6c2) : `fabriques` reste les CINQ fichiers du générateur — les deux titres de la charte ne sont pas fabriqués par lui. / EN: ⚠️ CHANGED - `fabriques` stays the generator's FIVE files.
 const sortieGen = path.join(tmp, "generes");
 const g = spawnSync("node", ["scripts/generer-propositions-solo-forge.mjs", "--sortie", sortieGen], { cwd: racine, encoding: "utf-8" });
-const fabriques = [...forge];
+const fabriques = forge.filter((f) => !charter.includes(f));
 const ecartsGen = fabriques.filter((f) => !fs.existsSync(path.join(sortieGen, f)) || hash(path.join(sortieGen, f)) !== hash(path.join(racine, "public/assets", f)));
 ok(`le générateur (scripts/generer-propositions-solo-forge.mjs) redonne OCTET POUR OCTET les ${fabriques.length} fichiers qu'il fabrique (boutons Forge et Inventaire, icône Forge)`, g.status === 0 && ecartsGen.length === 0, ecartsGen.length ? ecartsGen : g.stderr.slice(-300));
 fs.rmSync(tmp, { recursive: true, force: true });
