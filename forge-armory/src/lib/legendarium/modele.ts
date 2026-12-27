@@ -789,7 +789,7 @@ export function rubriquesLegendarium(livresParSection: Partial<Record<SectionLeg
   return out;
 }
 
-// FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-7) - la recherche du Legendarium passe sur le moteur commun : `analyserRequete(motCle, ["rubrique"])` + `correspondTexte(…, "tous")` (règle « TOUS les mots », plus de OU) + critère `rubrique:`. La structure livre-ou-page est inchangée. Requête vide (aucun mot, +, -, "…" ET aucun critère) → [] ; une requête faite seulement de `rubrique:` n'est PAS vide (elle liste les pages de la rubrique, moins les exclusions). / EN: CHANGED - Legendarium search moves to the shared engine: "all words" rule + `rubrique:` criterion. Book-or-page structure unchanged. Empty query (no word/+/- /"…" AND no criterion) → []; a `rubrique:`-only query is NOT empty (lists the rubrique's pages minus exclusions).
+// FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-7, décision d'Ory, relecture PR #157) - la recherche du Legendarium passe sur le moteur commun : `analyserRequete(motCle, ["rubrique"])` + `correspondTexte(…, "tous")` (règle « TOUS les mots ») + critère `rubrique:`. Chaque page est comparée à UN SEUL texte (page + catégorie/titre du livre + propre sous-groupe), plus de correspondance au niveau du livre. Requête vide (aucun mot, +, -, "…" ET aucun critère) → [] ; une requête faite seulement de `rubrique:` n'est PAS vide (elle liste les pages de la rubrique, moins les exclusions). / EN: CHANGED - Legendarium search moves to the shared engine: "all words" rule + `rubrique:` criterion. Each page is matched against ONE text (page + book category/title + own sub-group), no more book-level match. Empty query (no word/+/- /"…" AND no criterion) → []; a `rubrique:`-only query is NOT empty (lists the rubrique's pages minus exclusions).
 export function rechercherPages(livresParSection: Partial<Record<SectionLegendarium, LivreLore[]>>, motCle: string, options?: { respecterCasse?: boolean }): ResultatRechercheLore[] {
   const requete = analyserRequete(motCle.trim(), CLES_LEGENDARIUM);
   if (requeteVide(requete) && requete.criteres.length === 0) return [];
@@ -801,19 +801,24 @@ export function rechercherPages(livresParSection: Partial<Record<SectionLegendar
   for (const section of SECTIONS) {
     const livres = livresParSection[section.id] ?? [];
     for (const livre of livres) {
-      // ⚠️ AJOUT (21/10/2026, suite 10) : la catégorie du livre est cherchée aussi (ex: « lumière » retrouve « La Lumière »)
-      // ⚠️ AJOUT (22/10/2026, suite 14) : les noms des SOUS-GROUPES repliables (classes, ensembles) sont cherchés aussi.
-      const sousGroupes = (livre.groupesPages ?? []).flatMap((g) => [g.classe ? libelleClasse(g.classe) : "", ...(g.ensembles ?? []).map((e) => e.titre)]);
-      const haystackLivre = `${livre.titre} ${livre.categorie ?? ""} ${sousGroupes.join(" ")}`;
+      // ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-7, décision d'Ory, relecture PR #157) : chaque page est comparée à UN SEUL texte — titre, sous-titre et texte de la page + catégorie et titre de SON livre + SEULEMENT SON PROPRE sous-groupe (libellé de SA classe + titre de SON ensemble). Plus de correspondance au niveau du livre entier (les noms des autres ensembles/classes du livre ne comptent plus). Le nom de la section n'entre PAS dans ce texte (`rubrique:` sert à ça). / EN: CHANGED - each page is matched against ONE text: its title/subtitle/body + its book's category and title + ONLY ITS OWN sub-group (its class label + its set title). No more book-level match; the section name is NOT in this text (`rubrique:` serves that).
+      const sousGroupeParPage = new Map<string, string>();
+      for (const g of livre.groupesPages ?? []) {
+        const classe = g.classe ? libelleClasse(g.classe) : "";
+        for (const e of g.ensembles ?? []) {
+          const propre = [classe, e.titre].filter(Boolean).join(" ");
+          for (const p of e.pages) if (!sousGroupeParPage.has(p.id)) sousGroupeParPage.set(p.id, propre);
+        }
+        for (const p of g.pages ?? []) if (!sousGroupeParPage.has(p.id)) sousGroupeParPage.set(p.id, classe);
+      }
       // ⚠️ AJOUT (27/12/2026, C2-7) : filtre `rubrique:` au niveau du livre (les rubriques d'une page = section + catégorie du livre + titre du livre)
       const rubriquesLivre = [section.libelle, livre.categorie ?? "", livre.titre].filter(Boolean).map(normaliserRecherche);
       if (rubriquesExclues.some((r) => rubriquesLivre.includes(r))) continue;
       if (rubriquesIncluses.length > 0 && !rubriquesIncluses.some((r) => rubriquesLivre.includes(r))) continue;
-      // ⚠️ CHANGÉ (27/12/2026, C2-7) : règle « tous les mots » (`correspondTexte(…, "tous")`), plus de OU (`correspondRecherche` reste pour Accomplissements jusqu'à C2-8)
-      const livreMatch = correspondTexte(haystackLivre, requete, respecterCasse, "tous");
       for (const page of livre.pages) {
-        const haystack = `${page.titre} ${page.sousTitre ?? ""} ${page.texte}`;
-        if (correspondTexte(haystack, requete, respecterCasse, "tous") || livreMatch) {
+        // ⚠️ CHANGÉ (27/12/2026, C2-7, décision d'Ory) : un seul texte par page (plus de livreMatch) ; règle « tous les mots » (`correspondTexte(…, "tous")`)
+        const haystack = `${page.titre} ${page.sousTitre ?? ""} ${page.texte} ${livre.categorie ?? ""} ${livre.titre} ${sousGroupeParPage.get(page.id) ?? ""}`;
+        if (correspondTexte(haystack, requete, respecterCasse, "tous")) {
           resultats.push({ section: section.id, livre, page, categorie: livre.categorie });
         }
       }

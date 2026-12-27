@@ -683,19 +683,19 @@ ok("aLore : FAUX sans Manifest ou hash inconnu, sans erreur", aLore(null, 6001) 
     ordreG);
 
   // Recherche : le nom d'un SOUS-GROUPE (ensemble) est cherché dans le livre « Ensembles d'armures ».
-  // ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-7, relecture PR #143) : règle « TOUS les mots » (plus « au moins un ») —
-  // « raid A » = « raid » ET « a » : le livre « Ensembles d'armures » contient les deux (sous-groupe « Armure du raid A »),
-  // donc ses 8 pages remontent ; les livres d'armes (Cinétiques/Énergétiques/Lourdes) ne contiennent ni « raid » ni « a ».
+  // ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-7, relecture PR #143) : règle « TOUS les mots » (plus « au moins un »).
+  // ⚠️ CHANGÉ (27/12/2026, décision d'Ory, relecture PR #157) : chaque page est comparée à UN SEUL texte (page + catégorie/titre du livre + SON PROPRE ensemble) —
+  // « raid A » ne sort que les 5 pièces de l'ensemble « Armure du raid A » (leur texte contient « raid » ET « a » via leur propre ensemble) ;
+  // les pièces de l'ensemble du donjon ne sortent plus (leur texte ne contient pas « raid »), même si le livre contient les deux noms d'ensembles.
   const rG = rechercherPages({ objets: livresObjG }, "raid A");
-  ok("⚠️ C2-7 : « raid A » (règle « tous les mots ») → SEULEMENT les 8 pages du livre « Ensembles d'armures » (son texte contient « raid » ET « a ») ; plus aucune page Cinétique/Énergétique/Lourde",
-    rG.length === 8 && rG.every((r) => r.livre.id === "objets-armures"),
+  ok("⚠️ C2-7 (décision d'Ory) : « raid A » → SEULEMENT les 5 pièces de l'ensemble « Armure du raid A » (7301–7305) ; les pièces du donjon (7311/7312) ne sortent plus, plus aucune page d'arme",
+    rG.length === 5 && rG.every((r) => r.livre.id === "objets-armures") && rG.map((r) => r.page.id).join(",") === "lore:7301,lore:7302,lore:7303,lore:7304,lore:7305",
     rG.map((r) => `${r.livre.titre}/${r.page.id}`));
-  // Avec un terme obligatoire, on cible proprement : « +raid +a » ne garde que les pages contenant « raid » ET « a »
-  // — le livre « Ensembles d'armures » correspond (son sous-groupe « Armure du raid A » contient « raid » et « a »),
-  // donc ses 8 pages remontent (la correspondance se fait au niveau du LIVRE).
+  // ⚠️ CHANGÉ (27/12/2026, décision d'Ory, relecture PR #157) : « +raid +a » ne remonte plus le livre entier, mais SEULEMENT
+  // les 5 pièces dont le PROPRE texte (avec leur propre ensemble) contient « raid » ET « a » — les 5 pièces de l'ensemble « Armure du raid A ».
   const rG2 = rechercherPages({ objets: livresObjG }, "+raid +a");
-  ok("⚠️ suite 15 : la recherche « +raid +a » (2 termes obligatoires) ne remonte QUE le livre « Ensembles d'armures » (8 pages, son sous-groupe « Armure du raid A » contient « raid » ET « a »)",
-    rG2.length === 8 && rG2.every((r) => r.livre.id === "objets-armures"),
+  ok("⚠️ C2-7 (décision d'Ory) : « +raid +a » (2 termes obligatoires) → SEULEMENT les 5 pièces de l'ensemble « Armure du raid A » (7301–7305)",
+    rG2.length === 5 && rG2.every((r) => r.livre.id === "objets-armures") && rG2.map((r) => r.page.id).join(",") === "lore:7301,lore:7302,lore:7303,lore:7304,lore:7305",
     rG2.map((r) => `${r.livre.titre}/${r.page.id}`));
   // La recherche par nom de PIÈCE (titre de page) : ⚠️ CHANGÉ (27/12/2026, C2-7) — règle « tous les mots » :
   // « casque donjon » = « casque » ET « donjon » dans le MÊME texte. Le livre « Ensembles d'armures » ne contient
@@ -776,11 +776,26 @@ ok("aLore : FAUX sans Manifest ou hash inconnu, sans erreur", aLore(null, 6001) 
     rCasseFaux.length === 0 && rCasseVrai.length > 0,
     { faux: rCasseFaux.length, vrai: rCasseVrai.length });
 
-  // Requête avec UNIQUEMENT des exclus : « -donjon » remonte toutes les pages SAUF celles contenant « donjon »
+  // Requête avec UNIQUEMENT des exclus : « -donjon » remonte toutes les pages SAUF celles dont le texte contient « donjon »
+  // ⚠️ CHANGÉ (27/12/2026, décision d'Ory, relecture PR #157) : le texte d'une page inclut maintenant SON PROPRE ensemble —
+  // les pièces de l'ensemble « Armure du donjon B » (7311, 7312) sont écartées même si leur propre texte ne contenait pas « donjon ».
   const rSauf = rechercherPages({ objets: livresObjG }, "-donjon");
-  ok("⚠️ suite 15 : une requête avec UNIQUEMENT un exclu (« -donjon ») remonte toutes les pages SAUF celles contenant « donjon »",
-    rSauf.length > 0 && rSauf.every((r) => !`${r.page.titre} ${r.page.texte}`.toLowerCase().includes("donjon")),
+  ok("⚠️ C2-7 (décision d'Ory) : « -donjon » seul → toutes les pages SAUF celles dont le texte contient « donjon », y compris les pièces de l'ensemble du donjon (lore:7311, lore:7312 absentes)",
+    rSauf.length > 0 && rSauf.every((r) => !`${r.page.titre} ${r.page.texte} ${r.livre.titre}`.toLowerCase().includes("donjon")) && !rSauf.some((r) => r.page.id === "lore:7311" || r.page.id === "lore:7312"),
     rSauf.map((r) => r.page.titre));
+
+  // ⚠️ AJOUT (27/12/2026, C2-7, décision d'Ory, relecture PR #157) : SOUS-GROUPE PROPRE — le nom d'un ensemble + le nom d'une pièce d'un AUTRE ensemble → 0 résultat
+  // (« raid donjon » : « raid » n'est dans le propre texte d'aucune pièce du donjon, et « donjon » d'aucune pièce du raid — le livre entier les contenait tous deux)
+  const rEnsembleCroise = rechercherPages({ objets: livresObjG }, "raid donjon");
+  ok("⚠️ C2-7 (décision d'Ory) : « raid donjon » (nom d'ensemble + pièce de l'autre ensemble) → 0 résultat (le livre entier ne matche plus)",
+    rEnsembleCroise.length === 0, rEnsembleCroise.map((r) => `${r.livre.titre}/${r.page.id}`));
+
+  // ⚠️ AJOUT (27/12/2026, C2-7, décision d'Ory) : CLASSE PROPRE — libellé d'une classe + pièce d'une autre classe → 0 ; bonne classe + pièce → la pièce sort
+  const rClasseCroisee = rechercherPages({ objets: livresObjG }, "titan donjon");
+  const rClasseOK = rechercherPages({ objets: livresObjG }, "titan casque");
+  ok("⚠️ C2-7 (décision d'Ory) : « titan donjon » (classe Titan + pièce Chasseur du donjon) → 0 résultat ; « titan casque » → la pièce Titan lore:7301 (et PAS lore:7311, Chasseur)",
+    rClasseCroisee.length === 0 && rClasseOK.length === 1 && rClasseOK[0].page.id === "lore:7301",
+    { croisee: rClasseCroisee.map((r) => r.page.id), ok: rClasseOK.map((r) => r.page.id) });
 
   // Sans tables collectibles/nœuds : toutes les armures dans l'ensemble « Autres armures » DU livre unique (pas de régression)
   const { db: dbSans } = creerFausseDb({
@@ -836,12 +851,25 @@ ok("aLore : FAUX sans Manifest ou hash inconnu, sans erreur", aLore(null, 6001) 
   };
   const ids = (r: { page: { id: string } }[]) => r.map((x) => x.page.id);
 
-  // 1. Deux mots libres jamais ensemble dans une même page ni un même livre → 0 résultat ; un seul mot → des résultats
+  // 1. ⚠️ CHANGÉ (27/12/2026, décision d'Ory, relecture PR #157) : une page est comparée à UN SEUL texte (page + catégorie/titre de son livre + propre sous-groupe) —
+  // « alpha bêta » trouve la page lore:8002 (« bêta » dans son texte + « alpha » dans le titre de SON livre « Livre Alpha ») ;
+  // « alpha gamma » (deux mots jamais dans le même texte) → 0 résultat ; « alpha » seul → les 2 pages du « Livre Alpha ».
   const r2mots = rechercherPages(livresC27, "alpha bêta");
+  const rJamais = rechercherPages(livresC27, "alpha gamma");
   const r1mot = rechercherPages(livresC27, "alpha");
-  ok("⚠️ C2-7 : « alpha bêta » (deux mots jamais ensemble dans une même page ni un même livre) → 0 résultat ; « alpha » seul → les 2 pages du « Livre Alpha » (son titre contient « alpha »)",
-    r2mots.length === 0 && r1mot.length === 2 && ids(r1mot).join(",") === "lore:8001,lore:8002",
-    { deuxMots: ids(r2mots), unMot: ids(r1mot) });
+  ok("⚠️ C2-7 (décision d'Ory) : « alpha bêta » → 1 résultat (lore:8002 : « bêta » dans la page + « alpha » dans le titre du livre) ; « alpha gamma » → 0 ; « alpha » seul → les 2 pages du « Livre Alpha »",
+    r2mots.length === 1 && r2mots[0].page.id === "lore:8002" && rJamais.length === 0 && r1mot.length === 2 && ids(r1mot).join(",") === "lore:8001,lore:8002",
+    { deuxMots: ids(r2mots), jamais: ids(rJamais), unMot: ids(r1mot) });
+
+  // 4.2a. Livre contenant X + propre texte contenant Y exclu : « alpha -bêta » → la page 8002 (texte « bêta », livre « Livre Alpha ») ne sort PAS ; 8001 (même livre, sans « bêta ») sort
+  const rExclTexte = rechercherPages(livresC27, "alpha -bêta");
+  ok("⚠️ C2-7 (décision d'Ory) : « alpha -bêta » → SEULE lore:8001 (lore:8002 exclue : son texte unique contient « alpha » via le livre ET « bêta » via son texte)",
+    rExclTexte.length === 1 && rExclTexte[0].page.id === "lore:8001", ids(rExclTexte));
+
+  // 4.2d. Le nom de la section seul ne fait sortir AUCUNE page (« armes » : ni page, ni livre, ni ensemble du fixture C2-7 ne le contient) — `rubrique:` sert à cibler une section
+  const rSection = rechercherPages(livresC27, "armes");
+  ok("⚠️ C2-7 (décision d'Ory) : le nom de la section (« Armes et Armures » → « armes ») ne fait sortir aucune page (0 résultat dans ce fixture)",
+    rSection.length === 0, ids(rSection));
 
   // 2. rubrique:"Légendes D2" seule → toutes les pages de la section, rien d'ailleurs (requête non vide)
   const rRubSec = rechercherPages(livresC27, 'rubrique:"Légendes D2"');
