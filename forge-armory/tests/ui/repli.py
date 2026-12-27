@@ -53,10 +53,10 @@ try:
         # ---------- revue #99 : la règle globale sur les tableaux est retirée ----------
         t9 = q.evaluate("""() => { const t = [...document.querySelectorAll('table')].find((t) => (t.getAttribute('style')||'').includes('width: 100%')); if (!t) return null; const p = t.parentElement; const tr = t.getBoundingClientRect(); return { display: getComputedStyle(t).display, tableW: Math.round(tr.width), parentContentW: p.clientWidth - 40 }; }""")
         ok("1 150 px (revue #99) : le tableau du bloc Contexte reste display:table et aussi large que son bloc (± 2 px)", t9 is not None and t9["display"] == "table" and abs(t9["tableW"] - t9["parentContentW"]) <= 2, t9)
-        # ---------- revue #99 : rangée de filtres de la recherche, même disposition qu'avant B9 ----------
-        # base 97fdc4c mesuré : rangée 688 px × 113 px à 1 150 px (select « Toutes catégories… » 576 px)
-        f9 = q.evaluate("""() => { const sel = [...document.querySelectorAll('select')].find((s) => (s.textContent||'').includes('catégories')); if (!sel) return null; const r = sel.parentElement.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; }""")
-        ok("1 150 px (revue #99) : rangée de filtres de la recherche = même disposition qu'avant B9 (688×113 sur 97fdc4c, ± 4 px)", f9 is not None and abs(f9["w"] - 688) <= 4 and abs(f9["h"] - 113) <= 4, f9)
+        # ---------- revue #99 : rangée de filtres de la recherche ----------
+        # ⚠️ CHANGÉ (27/12/2026, C2-6c2) : la recherche du Manifest (select « Toutes catégories… », 688×113 sur 97fdc4c) est RETIRÉE du Build Analyzer ; à la place, le bloc compact « Trouver un objet » doit tenir dans sa section à 1 150 px.
+        f9 = q.evaluate("""() => { const sel = [...document.querySelectorAll('select')].find((s) => (s.textContent||'').includes('catégories')); const bloc = document.querySelector('[data-explorateur-compact]'); if (!bloc) return { selectPresent: !!sel, compact: false }; const section = bloc.closest('section'); return { selectPresent: !!sel, compact: true, depasse: section ? section.scrollWidth - section.clientWidth : null, w: Math.round(section.getBoundingClientRect().width) }; }""")
+        ok("1 150 px (revue #99, ⚠️ C2-6c2) : le select « catégories » de l'ancienne recherche Manifest est retiré ; le bloc compact « Trouver un objet » tient dans sa section (aucun débordement)", f9 is not None and f9.get("selectPresent") is False and f9.get("compact") is True and (f9.get("depasse") or 0) <= 0, f9)
         # ---------- 4. fond assombri derrière le tiroir ouvert ----------
         ok("tiroir fermé : aucun data-fond-tiroir", q.locator("[data-fond-tiroir]").count() == 0)
         q.locator('button[aria-label^="Loadouts"]').click(); q.wait_for_timeout(400)

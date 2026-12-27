@@ -75,5 +75,7 @@ simulation-mods-fenetres
 teinte
 titre-svg
 transfert
+# ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) : bloc compact « Trouver un objet » du Build Analyzer. / EN: compact "Find an item" block.
+trouver-objet
 vue-accomplissements
 vue-carriere
