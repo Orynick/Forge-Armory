@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 28/12/2026 — Spec : précisions de l'ergonomie lot C2 avant C2-8 (Accomplissements)
+
+**Précisions de Claude** (relecture de `VueAccomplissements.tsx` et de `filtrerSceaux`, avant de rédiger la tâche C2-8), écrites au §2.8 et au §3.1 de la spec C2 :
+- la règle « tous les mots » (décision d'Ory du 24/12, Clarify Q1) s'applique dans `filtrerSceaux` (`src/lib/bungie/sceaux.ts`), qui manquait au périmètre de C2-8 ;
+- par analogie avec la décision d'Ory du 27/12 pour le Legendarium (choix de Claude, à changer d'un mot) : chaque triomphe est comparé à un seul texte (nom et description du triomphe, nom, catégorie et titre de son sceau), au lieu de deux textes séparés (sceau entier, ou triomphe) ;
+- aucune clé permise ; texte d'attente « Rechercher un triomphe… » ; ligne d'aide sans « rubrique: » ;
+- tests ajoutés au périmètre : `sceaux.test.ts`, le contrôle C2-7 n° 11 de `legendarium-modele.test.ts` (il vérifiait l'ancienne règle d'Accomplissements).
+
+**Accord d'Ory pour pousser ces précisions** : 28/12/2026.
+
+---
+
 ## 27/12/2026 — CHANTIER : ergonomie lot C2 — C2-7 Legendarium
 
 Spec C2 §2.8 (avec les précisions du 27/12/2026) et §2.1 (règle « tous les mots »). Branche `draft-ergo-c2-7-legendarium`. Le champ du Legendarium devient le `ChampRecherche` commun (`Bibliotheque.tsx` : `id="legendarium"`, seule clé `rubrique`, aide exacte, suggestions = rubriques commençant par la saisie, 8 max) ; `rechercherPages` (`src/lib/legendarium/modele.ts`) passe sur `analyserRequete(motCle, ["rubrique"])` + `correspondTexte(…, "tous")` + filtre `rubrique:` (section/catégorie/titre du livre, valeur entière, toujours insensible à la casse, OU entre plusieurs, `-rubrique:` écarte, requête `rubrique:`-seule non vide) ; `correspondRecherche` inchangée (Accomplissements, C2-8) ; nouveau `rubriquesLegendarium` (ordre colonne de gauche, sans doublon) ; surlignage sur le texte sans les critères `rubrique:` (nouvelle prop `motCleSurlignage` de `ZoneLecture`, barre « Résultat i / N » garde le texte complet). Case « Aa », compteur, liste, barre, « Retour aux résultats », « Effacer la recherche », export : inchangés. **Preuve rouge** : logique 109/118 (9 contrôles rouges : « raid A », « casque donjon », « casque raid » réécrits + rubrique), UI 11/11 puis échec au 1ᵉʳ nouveau contrôle (pas de `data-champ-recherche` avant correction). Après : tsc 0, logique **99/99 — 2270/2270** (`legendarium-modele` 118/118, `legendarium-page` 82/82, `legendarium-acceptation` 32/32 et `legendarium-fixtures` 19/19 inchangés, `recherches-reference` 65/65 — **R20 identique, instantané non régénéré**, `sceaux` 31/31, `surlignage` 11/11), build OK, UI `legendarium-recherche` **24/24** (13 existants + 11 nouveaux), `recherches-reference` 17/17, `fenetre-details` 28/28, `selecteur` 25/25, `vue-accomplissements` 23/23, `mesure-a11` OK (séries lancées une par une, Chrome tués entre chaque). Cas limite documenté : `rubrique:legendes d2` sans guillemets → 0 résultat (valeur « legendes » = aucune rubrique exacte, « d2 » mot libre). Périmètre : `Bibliotheque.tsx`, `modele.ts`, 3 fichiers de tests, DEVLOG.

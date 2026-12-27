@@ -227,6 +227,11 @@ Nouveau composant `src/components/ExplorateurCompact.tsx`, au-dessus de « Doctr
   - le surlignage ne prend que les mots cherchés, jamais le texte d'un critère `rubrique:` ;
   - fichiers et tests ajoutés au périmètre de C2-7 (§3.1) : `src/lib/legendarium/modele.ts`, `tests/logique/legendarium-modele.test.ts` (contrôles « raid A », « casque donjon », « casque raid », qui vérifient l'ancienne règle), `tests/logique/legendarium-page.test.tsx`, `tests/ui/entree-legendarium-recherche.tsx` si la page d'essai doit être complétée.
 - **Accomplissements** (`VueAccomplissements.tsx`, C2-8) : même champ, aucune clé ; case « Aa », tri et compteur « {n} sceau(x) » gardés ; le texte d'attente devient « Rechercher un triomphe… » et la syntaxe passe dans la ligne d'aide (même texte que le Legendarium, sans « rubrique: »).
+- **Précisions du 28/12/2026 avant C2-8** (Claude, relecture du code ; à changer d'un mot par Ory) :
+  - la règle « tous les mots » s'applique dans `filtrerSceaux` (`src/lib/bungie/sceaux.ts`), qui manquait au périmètre de C2-8, avec `analyserRequete(texte, [])` et `correspondTexte(…, "tous")` ; `correspondRecherche` n'a alors plus d'utilisateur à l'écran (elle reste dans `requete.ts` pour les tests d'instantané, comme `regle = "un"`) ;
+  - par analogie avec la décision d'Ory du 27/12 pour le Legendarium (choix de Claude) : chaque triomphe est comparé à **un seul texte** : son nom, sa description, et le nom, la catégorie et le titre de son sceau ; la correspondance au niveau du sceau seul disparaît. Ainsi un mot du nom du sceau et un mot de la description d'un triomphe se combinent, et `-mot` écarte un triomphe dont ce texte contient le mot ;
+  - aucune clé permise : `rubrique:`, `perk:`… restent du texte libre ; le texte d'attente devient « Rechercher un triomphe… » ; ligne d'aide : « « + » obligatoire, « - » exclu, « "phrase exacte" » » ; `aria-label` « Rechercher un triomphe » gardé ;
+  - fichiers et tests ajoutés au périmètre de C2-8 (§3.1) : `src/lib/bungie/sceaux.ts`, `tests/logique/sceaux.test.ts`, `tests/logique/legendarium-modele.test.ts` (le contrôle C2-7 n° 11, qui vérifiait que `filtrerSceaux` gardait « au moins un mot »), `tests/logique/recherches-reference.test.ts` (lecture seule : R20 doit rester identique).
 - **Garde-fou** : R20.
 
 ### 2.9 L'optimiseur d'armures fusionné (C2-9a moteur, C2-9b écran)
@@ -359,7 +364,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-5 : `src/components/InventaireArmures.tsx`, `CollectionArmures.tsx`, `Souhaits.tsx`, `src/lib/manifest/catalogueArmures.ts` (si besoin)
 - C2-6 : `src/components/FenetreDetailsPiece.tsx`, `RechercheManifest.tsx`, `BlocRepliable.tsx` (identifiant `trouver-objet`), `src/data/forge/forgeAssets.ts` et `public/assets/blocs-repliables/` (visuels livrés par la charte), `src/pages/DashboardPage.tsx` ; supprimés si plus utilisés : `SelecteurInventaire.tsx`, `MenuDerouantIcone.tsx`
 - C2-7 : `src/components/Bibliotheque.tsx`, `src/lib/legendarium/modele.ts` (`rechercherPages`, précisions du 27/12/2026, §2.8)
-- C2-8 : `src/components/VueAccomplissements.tsx`
+- C2-8 : `src/components/VueAccomplissements.tsx`, `src/lib/bungie/sceaux.ts` (`filtrerSceaux`, précisions du 28/12/2026, §2.8)
 - C2-9a : `src/lib/forge/optimiseurPieces.ts` (paramètre `masterwork`), `src/data/buildOptimizer.ts` (export de `bonusMasterworkHypothetique`, rien d'autre)
 - C2-9b : `src/components/OptimiseurArmures.tsx`, `PageOptimiseur.tsx`, `ResumeBuild.tsx` (le bouton « Optimiseur » ouvre la vue `optimiseur`, Q5), `src/pages/DashboardPage.tsx`
 - C2-10 : `package.json`, `package-lock.json`, `netlify.toml`, `DEVLOG.md`, `documentation/specs/INDEX.md`, `TODO.md`
@@ -371,7 +376,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-5 : `tests/ui/forge-armures.py`, `forge-collection-armures.py`, `bouton-souhaits.py`
 - C2-6 : `tests/ui/inventaire.py`, `parcours-inventaire.py`, `parcours-equiper.py`, `infobulle-build-analyzer.py`, `fenetre-au-dessus.py`, `manifest-demarrage.py`, `transfert.py`, et leurs `entree-*.tsx` ; `tests/logique/index-par-tranches.test.ts` si elle vise l'écran
 - C2-7 : `tests/ui/legendarium-recherche.py`, `tests/logique/legendarium-acceptation.test.ts`, `tests/logique/legendarium-modele.test.ts`, `tests/logique/legendarium-page.test.tsx`, `tests/ui/entree-legendarium-recherche.tsx` (ajoutés le 27/12/2026, §2.8)
-- C2-8 : `tests/ui/vue-accomplissements.py`
+- C2-8 : `tests/ui/vue-accomplissements.py`, `tests/logique/sceaux.test.ts`, `tests/logique/legendarium-modele.test.ts` (contrôle C2-7 n° 11) (ajoutés le 28/12/2026, §2.8)
 - C2-9b : `tests/ui/optimiseur-ecran.py`, `entree-optimiseur.tsx`, `tests/logique/optimiseur-ui.test.ts`
 
 ### 3.2 Hors périmètre (explicite — Article V)
