@@ -13,6 +13,7 @@ import type { GearPiece } from "../../src/types/build";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeRevisionAPaliers, ajouterArmeAmelioree, ajouterArmeFaconnee, ajouterCatalogueArmures, ajouterSaisons, ajouterArmesReference, T_OBJET, T_PLUGSET } from "../logique/fixtures/fauxManifest";
 import { CLE_STOCKAGE, type Souhait } from "../../src/lib/souhaits/stockage";
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (26/12/2026, C2-5b) : comme App.tsx, pour que la confirmation « Retirer » d'un souhait soit testable. / EN: ⚠️ ADDED - as in App.tsx, so the wish-removal confirmation is testable.
+import { useExplorationCollectionArmes } from "../../src/lib/forge/useExplorationCollectionArmes";   // ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c1) : sonde `?inactif`. / EN: ⚠️ ADDED - `?inactif` probe.
 
 const params = new URLSearchParams(location.search);
 const defs = manifestArmesDeTest();
@@ -139,6 +140,14 @@ function Espion() {
 }
 type MemoireTest = { ou: "collection" | "inventaire" | "souhaits"; quoi: "armes" | "armures" };
 
+// FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c1) - `?inactif` : sonde montant `useExplorationCollectionArmes` avec `actif: false` : AUCUN chargement (catalogue, collections du compte, index) ne doit être lancé (0 appel réseau), et le hook rend null partout. / EN: ⚠️ ADDED - `?inactif`: probe mounting `useExplorationCollectionArmes` with `actif: false`: NO load (catalog, account collections, index) may start (0 network calls), and the hook returns null everywhere.
+function SondeHookInactif() {
+  const r = useExplorationCollectionArmes({ db, dbEn: dbEnBase, membership, actif: false });
+  const toutNull = r.armes === null && r.lues === 0 && r.obtenus === null && r.explorables === null && r.contexte === null && r.indexRecherche === null && !r.indexEnCours ? "1" : "0";
+  (window as unknown as { __hookInactif?: unknown }).__hookInactif = r;
+  return <p data-sonde-inactif="" data-tout-null={toutNull}>sonde hook inactif</p>;
+}
+
 function Hote() {
   const inventaire = params.has("inventaire");
   // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - la mémoire et le provider ne sont activés que par `?memoireForge`, pour ne pas changer les anciens scénarios `?inventaire`. / EN: ⚠️ CHANGED - memory and provider are enabled only by `?memoireForge`, leaving legacy `?inventaire` scenarios unchanged.
@@ -180,11 +189,12 @@ function Hote() {
         <button type="button" data-vue-autre="" onClick={() => setVue("autre")}>Quitter la Forge</button>
         {inventaire && <button type="button" data-demander-simulations="" onClick={() => setDemandeSimulations({ objet: params.get("simulations") === "armures" ? "armures" : "armes", demande: Date.now() })}>Voir les simulations</button>}
       </div>
-      {vue === "forge" && <PageForge db={params.has("sansManifest") ? null : db} dbEn={dbEn} membership={membership}
+      {/* FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - `?inactif` : la sonde remplace PageForge (contrôle « actif: false » : aucun chargement, hook null). / EN: ⚠️ CHANGED - `?inactif`: the probe replaces PageForge (the "actif: false" control: no load, hook null). */}
+      {vue === "forge" && (params.has("inactif") ? <SondeHookInactif /> : <PageForge db={params.has("sansManifest") ? null : db} dbEn={dbEn} membership={membership}
         memoire={memoireActive ? memoire : null} onMemoire={memoireActive ? setMemoire : undefined}
         onLireLore={params.has("lore") ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined}
         demandeVoirSimulations={demandeSimulations}
-        {...(inventaire ? { cible, onRetour: () => { w.__retours++; setCible(null); }, onAjouterAuBuild: (p: { itemInstanceId?: string }) => { w.__ajoutsBuild.push(p.itemInstanceId ?? "?"); setIds((x) => new Set([...x, p.itemInstanceId ?? "?"])); }, idsDansBuild: ids, demandeOptimiseur: demande, onDemandeOptimiseurTraitee: () => { w.__demandeTraitee = (w.__demandeTraitee ?? 0) + 1; setDemande(false); } } : {})} />}
+        {...(inventaire ? { cible, onRetour: () => { w.__retours++; setCible(null); }, onAjouterAuBuild: (p: { itemInstanceId?: string }) => { w.__ajoutsBuild.push(p.itemInstanceId ?? "?"); setIds((x) => new Set([...x, p.itemInstanceId ?? "?"])); }, idsDansBuild: ids, demandeOptimiseur: demande, onDemandeOptimiseurTraitee: () => { w.__demandeTraitee = (w.__demandeTraitee ?? 0) + 1; setDemande(false); } } : {})} />)}
       {vue === "autre" && <p data-vue-autre-contenu="">Autre vue de test</p>}
       {inventaire && <Espion />}
     </div>

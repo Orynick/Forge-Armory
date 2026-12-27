@@ -430,6 +430,14 @@ with sync_playwright() as p:
     tops = pg2.evaluate("""() => [...document.querySelectorAll('[data-exporter-souhaits], [data-exporter-infographie], label.fa-eq')].map(b => Math.round(b.getBoundingClientRect().top))""")
     ok("B11-forge Souhaits : à 1 150 px, les boutons d'export et « Importer » ont le même top (± 2 px)", len(tops) >= 2 and max(tops) - min(tops) <= 2, tops)
     pg2.close()
+
+    # ---------- C2-6c1 : hook avec actif: false — aucun chargement, hook null ----------
+    pg = ouvrir("?inactif=1"); pg.wait_for_timeout(400)
+    tout_null = pg.locator("[data-sonde-inactif]").get_attribute("data-tout-null")
+    nb_reseau = pg.evaluate("window.__reseau.length")
+    hook = pg.evaluate("window.__hookInactif ? { armes: window.__hookInactif.armes, explorables: window.__hookInactif.explorables, contexte: window.__hookInactif.contexte, indexRecherche: window.__hookInactif.indexRecherche, obtenus: window.__hookInactif.obtenus } : null")
+    ok("C2-6c1 : `?inactif` monte useExplorationCollectionArmes avec actif:false — AUCUN chargement (0 appel réseau : ni catalogue, ni collections, ni index) et le hook rend null partout", tout_null == "1" and nb_reseau == 0 and hook is not None and hook["armes"] is None and hook["explorables"] is None and hook["contexte"] is None and hook["indexRecherche"] is None and hook["obtenus"] is None, {"data-tout-null": tout_null, "reseau": nb_reseau, "hook": hook})
+    pg.close()
     ok("aucune erreur dans la console du navigateur pendant tout le scénario", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)
