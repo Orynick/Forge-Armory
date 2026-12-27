@@ -1,6 +1,6 @@
 // FR : ⚠️ AJOUT (16/10/2026, v0.4.12), demande de l'utilisateur : « on enchaîne sur les armures de la Collection » - TOUTES LES ARMURES DU JEU (Manifest), avec leurs emplacements et leurs plugs possibles, grisées quand le compte ne les a jamais obtenues (collections du compte, comme pour les armes). LECTURE SEULE : rien n'est simulé, rien n'est écrit ; pas de lien avec le score.
 // Une fenêtre par armure : son ENSEMBLE et ses bonus (Armor 3.0), puis ses EMPLACEMENTS lus dans la définition du modèle (archétype, amélioration… avec tous les plugs possibles et leurs bonus de statistiques). Les emplacements de MODS (listes très longues) et COSMÉTIQUES sont repliés par défaut (cases à cocher). ⚠️ Structure réelle des armures non vérifiée sur le Manifest de l'utilisateur : voir le diagnostic en `npm run dev`. EN: ⚠️ ADDED - the game's armors (Manifest) with their sockets and possible plugs, greyed when never obtained; read-only.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 // FR : ⚠️ AJOUT (23/10/2026, audit) - styles partagés des fenêtres liste (dedup). / EN: ⚠️ ADDED - shared list-window styles (dedup).
@@ -37,12 +37,26 @@ interface Props {
   db: Database | null;
   membership: DestinyMembership | null;
   /** FR : ⚠️ AJOUT (21/10/2026, Legendarium étape 5) - clic du bouton « Lire le Lore » (fiche Détails → Legendarium). / EN: ⚠️ ADDED - "Read the Lore" click (Details sheet → Legendarium). */
-  onLireLore?: (itemHash: number, nomObjet: string) => void;
+  onLireLore?: (itemHash: number, nomObjet: string) => void;  /** FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir dans la Forge » du bloc compact : { texte, reglages, demande } appliqués quand `demande` change. / EN: ⚠️ ADDED. */
+  demandeRecherche?: { texte: string; reglages: ReglagesArmures; demande: number };
+
 }
 
-export default function CollectionArmures({ db, membership, onLireLore }: Props) {
+export default function CollectionArmures({ db, membership, onLireLore, demandeRecherche }: Props) {
   // FR : ⚠️ CHANGÉ (26/12/2026, C2-5a) - l'état de la recherche devient `texte` + `reglages` (module pur `explorateurArmures.ts`). / EN: ⚠️ CHANGED - search state becomes `texte` + `reglages` (pure module).
   const [texte, setTexte] = useState("");
+  // FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir dans la Forge » du bloc compact : applique texte et réglages quand `demande` change. Prop facultative : sans elle, rien ne change. / EN: ⚠️ ADDED - compact block's Forge link: applies text and settings when `demande` changes.
+  const demandeRef = useRef(0);
+  useEffect(() => {
+    const d = demandeRecherche;
+    if (d && typeof d.demande === "number" && d.demande > demandeRef.current) {
+      demandeRef.current = d.demande;
+      setTexte(d.texte);
+      setReglages(d.reglages);
+      setAffichees(TAILLE_PAGE);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demandeRecherche?.demande]);
   const [reglages, setReglages] = useState<ReglagesArmures>(REGLAGES_ARMURES_PAR_DEFAUT);
   const [affichees, setAffichees] = useState(TAILLE_PAGE);
   const [ouverte, setOuverte] = useState<ArmureCatalogue | null>(null);

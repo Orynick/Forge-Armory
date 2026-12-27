@@ -1,6 +1,6 @@
 // FR : ⚠️ AJOUT (15/10/2026, v0.4.12), demande de l'utilisateur : « Go les armures » - FORGE DES ARMURES, ÉTAPE 1 : tes armures possédées (personnages et Coffre) ; une fenêtre par armure avec ses EMPLACEMENTS (archétype, amélioration, mods, mods d'ajustement…), le plug équipé et les plugs DISPONIBLES sur l'exemplaire ; SIMULATION LOCALE des MODS, avec l'effet sur les six statistiques. Comme pour les armes (étape 0.4.6) : RIEN n'est modifié dans le jeu, et la simulation n'influence PAS encore le score ni Mon Build (étape suivante, quand les données réelles de l'utilisateur auront été vérifiées : voir le diagnostic en `npm run dev`).
 // ⚠️ HYPOTHÈSE de conception (voir `lib/forge/armure.ts`) : on ne peut changer que les MODS ; l'archétype, l'amélioration, le bonus d'ensemble et le perk exotique sont fixes. Le magasin de simulations est celui des armes (clé = identifiant d'exemplaire + index de prise) ; `appliquerSimulations` ne parcourt que les armes du build, donc une simulation d'armure est inerte pour le score. EN: ⚠️ ADDED - armor Forge step 1: owned armor list, a window per piece with its sockets, local simulation of mods with the stat effect; not linked to the score yet.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import type { Database } from "sql.js";
@@ -67,14 +67,28 @@ interface Props {
   /** FR : ⚠️ AJOUT (12/12/2026, A6) - demande « Voir les simulations » : à chaque nouvelle valeur > 0, le filtre « Seulement les … simulées » s'active. / EN: filter request. */
   filtreSimuleesDemande?: number;
   /** FR : ⚠️ AJOUT (12/12/2026, A4) - vrai quand la partie « armures » de l'inventaire est active : l'inventaire se charge tout seul (une fois). PAS pour l'optimiseur. / EN: active part → auto-load. */
-  actif?: boolean;
+  actif?: boolean;  /** FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir dans la Forge » du bloc compact : { texte, reglages, demande } appliqués quand `demande` change. / EN: ⚠️ ADDED. */
+  demandeRecherche?: { texte: string; reglages: ReglagesArmures; demande: number };
+
 }
 // FR : ⚠️ RETIRÉ (30/10/2026) - la fenêtre de détails est devenue la fenêtre UNIQUE `FenetreDetailsPiece` ; ce style de bouton d'action ne sert plus ici. / EN: removed - the details window is now the shared one.
 
-export default function InventaireArmures({ db, membership, cible = null, onRetour, libelleRetour = "la vue d'origine", onLireLore, onAjouterAuBuild, idsDansBuild, prismatiqueDuBuild = false, classeDuBuild = null, vueOptimiseur = false, filtreSimuleesDemande, actif = false }: Props) {
+export default function InventaireArmures({ db, membership, cible = null, onRetour, libelleRetour = "la vue d'origine", onLireLore, onAjouterAuBuild, idsDansBuild, prismatiqueDuBuild = false, classeDuBuild = null, vueOptimiseur = false, filtreSimuleesDemande, actif = false, demandeRecherche }: Props) {
   const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, la relecture après une écriture réussie passe par `marquerPerime` (ici) ; la source des exemplaires elle-même est gérée par le hook (C2-6c1). / EN: when not null, the post-write re-read goes through `marquerPerime`; the instance source itself is handled by the hook.
   // FR : ⚠️ CHANGÉ (26/12/2026, C2-5a) - l'état de la recherche devient `texte` + `reglages` (module pur `explorateurArmures.ts`), comme les armes. / EN: ⚠️ CHANGED - search state becomes `texte` + `reglages` (pure module), like weapons.
   const [texte, setTexte] = useState("");
+  // FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir dans la Forge » du bloc compact : applique texte et réglages quand `demande` change. Prop facultative : sans elle, rien ne change. / EN: ⚠️ ADDED - compact block's Forge link: applies text and settings when `demande` changes.
+  const demandeRef = useRef(0);
+  useEffect(() => {
+    const d = demandeRecherche;
+    if (d && typeof d.demande === "number" && d.demande > demandeRef.current) {
+      demandeRef.current = d.demande;
+      setTexte(d.texte);
+      setReglages(d.reglages);
+      setAffichees(TAILLE_PAGE);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demandeRecherche?.demande]);
   const [reglages, setReglages] = useState<ReglagesArmures>(REGLAGES_ARMURES_PAR_DEFAUT);
   // ⚠️ CHANGÉ (26/12/2026, C2-5a) : demande « Voir les simulations » → réglage « Seulement les simulées » (une fois par demande).
   useEffect(() => {

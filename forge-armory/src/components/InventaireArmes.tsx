@@ -3,7 +3,7 @@
 // Les colonnes sont celles de la popup « Détails » (même fonction, même ordre, mod en bas), dessinées par le composant partagé `ColonnesPerks`. Version d'un perk simulé : sa version AMÉLIORÉE si l'arme en a déjà une dans son roll réel (voir `armeEstAmelioree`). EN: ⚠️ ADDED - Forge "Inventory" view: owned weapons with their real roll and a local what-if simulation; nothing is ever written to Bungie.
 // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-4a) - les deux champs, cinq menus et cases sont remplacés par l'explorateur commun `ExplorateurForge`, adossé au module pur `explorateurArmes.ts` ; l'état devient `texte` + `reglages`. / EN: ⚠️ CHANGED (2026-12-24, ergonomics lot C2, C2-4a) - the two fields, five selects and checkboxes are replaced by the shared `ExplorateurForge` explorer, backed by the pure `explorateurArmes.ts` module; state becomes `texte` + `reglages`.
 import VignetteArme from "./VignetteArme";   // ⚠️ AJOUT (14/10/2026, v0.4.10)
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import type { Database } from "sql.js";
@@ -59,13 +59,27 @@ interface Props {
   /** FR : ⚠️ AJOUT (12/12/2026, A6) - demande « Voir les simulations » : à chaque nouvelle valeur > 0, le filtre « Seulement les … simulées » s'active. / EN: filter request. */
   filtreSimuleesDemande?: number;
   /** FR : ⚠️ AJOUT (12/12/2026, A4) - vrai quand cette partie est la vue active de la Forge : l'inventaire se charge tout seul (une fois). / EN: active part → auto-load. */
-  actif?: boolean;
+  actif?: boolean;  /** FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir dans la Forge » du bloc compact : { texte, reglages, demande } appliqués quand `demande` change. / EN: ⚠️ ADDED. */
+  demandeRecherche?: { texte: string; reglages: ReglagesArmes; demande: number };
+
 }
 
-export default function InventaireArmes({ db, dbEn = null, membership, cible = null, onAjouterAuBuild, idsDansBuild, onRetour, libelleRetour = "la vue d'origine", onLireLore, filtreSimuleesDemande, actif = false }: Props) {
+export default function InventaireArmes({ db, dbEn = null, membership, cible = null, onAjouterAuBuild, idsDansBuild, onRetour, libelleRetour = "la vue d'origine", onLireLore, filtreSimuleesDemande, actif = false, demandeRecherche }: Props) {
   const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, la relecture après une écriture réussie passe par `marquerPerime` (ici) ; la source des exemplaires elle-même est gérée par le hook (C2-6c1). / EN: when not null, the post-write re-read goes through `marquerPerime`; the instance source itself is handled by the hook.
   // FR : ⚠️ CHANGÉ (24/12/2026, C2-4a) - l'état de la recherche devient `texte` + `reglages` (lus par le module pur `explorateurArmes.ts`). / EN: ⚠️ CHANGED (2026-12-24, C2-4a) - the search state becomes `texte` + `reglages` (read by the pure `explorateurArmes.ts` module).
   const [texte, setTexte] = useState("");
+  // FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir dans la Forge » du bloc compact : applique texte et réglages quand `demande` change. Prop facultative : sans elle, rien ne change. / EN: ⚠️ ADDED - compact block's Forge link: applies text and settings when `demande` changes.
+  const demandeRef = useRef(0);
+  useEffect(() => {
+    const d = demandeRecherche;
+    if (d && typeof d.demande === "number" && d.demande > demandeRef.current) {
+      demandeRef.current = d.demande;
+      setTexte(d.texte);
+      setReglages(d.reglages);
+      setAffichees(TAILLE_PAGE);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demandeRecherche?.demande]);
   const [reglages, setReglages] = useState<ReglagesArmes>(REGLAGES_ARMES_PAR_DEFAUT);
   // ⚠️ AJOUT (12/12/2026, A6) : demande « Voir les simulations » → filtre « seulement simulées » activé (une fois par demande).
   // FR : ⚠️ CHANGÉ (24/12/2026, C2-4a) : le filtre passe par `reglages.simulation`. / EN: ⚠️ CHANGED - the filter goes through `reglages.simulation`.

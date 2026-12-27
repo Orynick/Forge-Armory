@@ -6,7 +6,7 @@ import FiligraneSaison from "./FiligraneSaison";
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import IconeSaison from "./IconeSaison";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)   // ⚠️ AJOUT (14/10/2026, v0.4.11)
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Database } from "sql.js";
 import BoutonLireLore from "./BoutonLireLore";   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : bouton « Lire le Lore » (fiche → page de Lore)
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : la croix de la fenêtre devient le bouton charte « Fermer » (`actions.fermer`)
@@ -48,13 +48,27 @@ interface Props {
   membership: DestinyMembership | null;
   /** FR : ⚠️ AJOUT (21/10/2026, Legendarium étape 5) - clic du bouton « Lire le Lore » (fiche Détails → Legendarium). / EN: ⚠️ ADDED - "Read the Lore" click (Details sheet → Legendarium). */
   onLireLore?: (itemHash: number, nomObjet: string) => void;
+  /** FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir dans la Forge » du bloc compact : { texte, reglages, demande } appliqués quand `demande` change. / EN: ⚠️ ADDED. */
+  demandeRecherche?: { texte: string; reglages: ReglagesArmes; demande: number };
 }
 
-export default function CollectionArmes({ db, dbEn = null, membership, onLireLore }: Props) {
+export default function CollectionArmes({ db, dbEn = null, membership, onLireLore, demandeRecherche }: Props) {
   // FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - données de recherche déplacées dans `useExplorationCollectionArmes` (catalogue, collections, explorables, contexte, menus, total, index FR+EN) : AUCUN changement de comportement. L'écran garde son état d'interface (texte, réglages, pagination, fenêtre, diagnostics). / EN: ⚠️ CHANGED - search data moved to `useExplorationCollectionArmes`; the screen keeps its UI state.
   const { armes, lues, erreur, obtenus, raisonCollections, explorables: armesExplorables, contexte, valeursMenus, totalPour, indexRecherche, indexEnCours, indexLues, demarrerIndex } = useExplorationCollectionArmes({ db, dbEn, membership, actif: true });
   // FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - l'état de la recherche devient `texte` + `reglages` (module pur `explorateurArmes.ts`), comme l'Inventaire. / EN: ⚠️ CHANGED - search state becomes `texte` + `reglages` (pure module), like the Inventory.
   const [texte, setTexte] = useState("");
+  // FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir dans la Forge » du bloc compact : applique texte et réglages quand `demande` change. Prop facultative : sans elle, rien ne change. / EN: ⚠️ ADDED - compact block's Forge link: applies text and settings when `demande` changes.
+  const demandeRef = useRef(0);
+  useEffect(() => {
+    const d = demandeRecherche;
+    if (d && typeof d.demande === "number" && d.demande > demandeRef.current) {
+      demandeRef.current = d.demande;
+      setTexte(d.texte);
+      setReglages(d.reglages);
+      setAffichees(TAILLE_PAGE);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demandeRecherche?.demande]);
   const [reglages, setReglages] = useState<ReglagesArmes>(REGLAGES_ARMES_PAR_DEFAUT);
   const [affichees, setAffichees] = useState(TAILLE_PAGE);
   const [ouverte, setOuverte] = useState<ArmeCatalogue | null>(null);
