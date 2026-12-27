@@ -12,28 +12,21 @@ import BoutonLireLore from "./BoutonLireLore";   // ⚠️ AJOUT (21/10/2026, Le
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : la croix de la fenêtre devient le bouton charte « Fermer » (`actions.fermer`)
 import type { DestinyMembership } from "../lib/bungie/api";
 // FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - l'écran passe sur l'explorateur commun `ExplorateurForge` + module pur `explorateurArmes.ts` ; `filtrerArmes`/`FiltresArmes` restent dans `catalogueArmes.ts` (l'instantané les utilise). / EN: ⚠️ CHANGED - the screen moves to the shared `ExplorateurForge` explorer + pure module; `filtrerArmes`/`FiltresArmes` stay in `catalogueArmes.ts` (the snapshot uses them).
-import { construireCatalogueArmes, valeursDistinctes, ArmeCatalogue } from "../lib/manifest/catalogueArmes";
-import { construireIndexPerksArmes, suggestionsPerks, correspondPerks, effetsArme, fusionnerIndexBilingue } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : recherche par perks   // ⚠️ AJOUT (25/12/2026, C2-4b) : correspondPerks, effetsArme   // ⚠️ AJOUT (26/12/2026, C2-6b) : fusionnerIndexBilingue
-import type { IndexPerksArmes } from "../lib/manifest/indexPerksArmes";
+import { ArmeCatalogue } from "../lib/manifest/catalogueArmes";
+import { suggestionsPerks } from "../lib/manifest/indexPerksArmes";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 3) : suggestions de perks dans la recherche
 import ExplorateurForge from "./ExplorateurForge";   // ⚠️ AJOUT (25/12/2026, C2-4b) : explorateur commun
-import { CLES_ARMES, filtrerArmesExplorateur, REGLAGES_ARMES_PAR_DEFAUT, type ArmeExplorable, type ContexteArmes, type ReglagesArmes } from "../lib/forge/explorateurArmes";
+import { CLES_ARMES, filtrerArmesExplorateur, REGLAGES_ARMES_PAR_DEFAUT, type ArmeExplorable, type ReglagesArmes } from "../lib/forge/explorateurArmes";
 import { analyserRequete } from "../lib/recherche/requete";
-import { useIndexPerksAnglais } from "../lib/useIndexPerksAnglais";   // ⚠️ AJOUT (26/12/2026, C2-6b, relecture PR #154) : index anglais, même quand dbEn arrive en retard. / EN: EN index, even when dbEn arrives late.
+import { useExplorationCollectionArmes } from "../lib/forge/useExplorationCollectionArmes";   // ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c1) : données de recherche déplacées dans le hook partagé (sans changement de comportement). / EN: search data moved to the shared hook.
 import type { LigneFiltre } from "./charte/PlusDeFiltres";
-import { jointureSource } from "../data/sourceObjet";
-import { matchesSourceFilter } from "../data/sourceFilter";
-import { obtenirAntiChampion } from "../lib/manifest/doctrine";
-import { obtenirDefinition } from "../lib/manifest/download";
-import type { DestinyItemDefinition } from "../types/manifest";
-import { lireCollections, classerObtention, ObtenusParCollectible } from "../lib/bungie/collections";
-import { obtenirOptionsToutesColonnes } from "../lib/manifest/doctrine";   // ⚠️ CHANGÉ (25/12/2026, C2-4b) : ELEMENTS_FILTRE n'est plus utilisé (les menus <select> disparaissent) ; obtenirAntiChampion est importé plus haut (contexte explorateur)
+import { classerObtention } from "../lib/bungie/collections";   // ⚠️ CHANGÉ (27/12/2026, C2-6c1) : lireCollections/ObtenusParCollectible partent dans `useCollectionsCompte` ; classerObtention reste (état d'affichage des cartes).
+import { obtenirOptionsToutesColonnes } from "../lib/manifest/doctrine";   // ⚠️ CHANGÉ (25/12/2026, C2-4b) : ELEMENTS_FILTRE n'est plus utilisé (les menus <select> disparaissent) ; obtenirAntiChampion est déplacé dans le contexte (hook C2-6c1)
 import { normaliser } from "../lib/manifest/search";
 import { ordonnerColonnesPourAffichage } from "../lib/manifest/colonnesArme";
 import { libelleElement as libelleElementCentral } from "../data/libellesElements";
 import type { DamageElement } from "../types/build";
 // FR : ⚠️ AJOUT (23/10/2026, audit) - styles partagés des fenêtres liste (dedup). / EN: ⚠️ ADDED - shared list-window styles (dedup).
 import { couleurRarete } from "../lib/forge/stylesListes";   // ⚠️ CHANGÉ (25/12/2026, C2-4b) : styleChamp n'est plus utilisé (les champs <input>/<select> disparaissent)
-import { SessionExpiree } from "../lib/bungie/oauth";
 import { obtenirDiagnosticPerksArme } from "../lib/manifest/diagnosticPerksArme";   // ⚠️ AJOUT (13/10/2026, v0.4.3) : diagnostic (npm run dev)
 import IconesArme from "./IconesArme";
 import ColonnesPerks from "./ColonnesPerks";   // ⚠️ AJOUT (13/10/2026, v0.4.4) : les quatre icônes de la carte
@@ -58,124 +51,42 @@ interface Props {
 }
 
 export default function CollectionArmes({ db, dbEn = null, membership, onLireLore }: Props) {
-  const [armes, setArmes] = useState<ArmeCatalogue[] | null>(null);
-  const [lues, setLues] = useState(0);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [obtenus, setObtenus] = useState<ObtenusParCollectible | null>(null);
-  const [raisonCollections, setRaisonCollections] = useState<string | null>(null);
+  // FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - données de recherche déplacées dans `useExplorationCollectionArmes` (catalogue, collections, explorables, contexte, menus, total, index FR+EN) : AUCUN changement de comportement. L'écran garde son état d'interface (texte, réglages, pagination, fenêtre, diagnostics). / EN: ⚠️ CHANGED - search data moved to `useExplorationCollectionArmes`; the screen keeps its UI state.
+  const { armes, lues, erreur, obtenus, raisonCollections, explorables: armesExplorables, contexte, valeursMenus, totalPour, indexRecherche, indexEnCours, indexLues, demarrerIndex } = useExplorationCollectionArmes({ db, dbEn, membership, actif: true });
   // FR : ⚠️ CHANGÉ (25/12/2026, C2-4b) - l'état de la recherche devient `texte` + `reglages` (module pur `explorateurArmes.ts`), comme l'Inventaire. / EN: ⚠️ CHANGED - search state becomes `texte` + `reglages` (pure module), like the Inventory.
   const [texte, setTexte] = useState("");
   const [reglages, setReglages] = useState<ReglagesArmes>(REGLAGES_ARMES_PAR_DEFAUT);
-  const [indexPerks, setIndexPerks] = useState<IndexPerksArmes | null>(null);
-  const [indexEnCours, setIndexEnCours] = useState(false);
-  const [indexLues, setIndexLues] = useState(0);
-  const hashesCatalogue = useMemo(() => (armes ? armes.map((a) => a.hash) : null), [armes]);
-  // FR : ⚠️ CHANGÉ (26/12/2026, C2-6b, correction de relecture PR #154) - index ANGLAIS des perks construit par le hook partagé (mêmes hashs), y compris quand `dbEn` arrive EN RETARD, après l'index français. / EN: ⚠️ CHANGED - ENGLISH perk index built by the shared hook (same hashes), including when `dbEn` arrives LATE, after the French index.
-  const { indexPerksEn, indexEnCoursEn, indexLuesEn } = useIndexPerksAnglais(dbEn, indexPerks, hashesCatalogue);
   const [affichees, setAffichees] = useState(TAILLE_PAGE);
   const [ouverte, setOuverte] = useState<ArmeCatalogue | null>(null);
   const [voirInutiles, setVoirInutiles] = useState(false);
   const [diagnostic, setDiagnostic] = useState<string | null>(null);   // ⚠️ v0.4.3 : texte du diagnostic des perks (npm run dev seulement)
 
-  // FR : le catalogue se construit (une fois par Manifest) pendant que l'écran reste réactif.
-  useEffect(() => {
-    setArmes(null); setErreur(null); setLues(0);
-    if (!db) return;
-    let annule = false;
-    construireCatalogueArmes(db, { onProgression: (n) => !annule && setLues(n) })
-      .then((liste) => !annule && setArmes(liste))
-      .catch((e) => !annule && setErreur((e as Error).message));
-    return () => { annule = true; };
-  }, [db]);
-
-  // FR : les collections du compte (lecture seule) ; toute erreur est expliquée et rien n'est grisé.
-  useEffect(() => {
-    setObtenus(null); setRaisonCollections(null);
-    if (!membership) { setRaisonCollections("vous n'êtes pas connecté à Bungie"); return; }
-    let annule = false;
-    lireCollections(membership)
-      .then((r) => { if (annule) return; if (r.ok) setObtenus(r.obtenus); else setRaisonCollections(r.raison); })
-      .catch((e) => !annule && setRaisonCollections(e instanceof SessionExpiree ? "votre session Bungie a expiré : reconnectez-vous" : (e as Error).message));
-    return () => { annule = true; };
-  }, [membership]);
-
   const obtentionDe = (a: ArmeCatalogue) => classerObtention(a.collectibleHash, obtenus);
-  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - table hash → nom anglais, calculée une fois sur [armes, dbEn] (pas à chaque frappe). / EN: ⚠️ ADDED - hash → English name table, computed once over [armes, dbEn].
-  const nomsAnglaisParHash = useMemo(() => {
-    const m = new Map<number, string>();
-    if (!dbEn) return m;
-    for (const a of armes ?? []) {
-      if (m.has(a.hash)) continue;
-      try {
-        const nom = obtenirDefinition<DestinyItemDefinition>(dbEn, "DestinyInventoryItemDefinition", a.hash)?.displayProperties?.name;
-        if (nom) m.set(a.hash, nom);
-      } catch { /* nom anglais inconnu : ignoré */ }
-    }
-    return m;
-  }, [armes, dbEn]);
-  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - les armes telles que l'explorateur les voit. / EN: ⚠️ ADDED - weapons as the explorer sees them.
-  const armesExplorables = useMemo((): ArmeExplorable[] => (armes ?? []).map((a) => ({
-    cle: String(a.hash),
-    hash: a.hash,
-    nom: a.nom,
-    nomAnglais: nomsAnglaisParHash.get(a.hash),
-    type: a.type,
-    slot: a.slot,
-    rarete: a.rarete,
-    element: a.element,
-    archetype: a.armature,
-    obtention: classerObtention(a.collectibleHash, obtenus),
-    dansCollections: !!a.collectibleHash,
-  })), [armes, nomsAnglaisParHash, obtenus]);
   const armeParHash = useMemo(() => new Map((armes ?? []).map((a) => [a.hash, a])), [armes]);
-  // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - index de RECHERCHE = index fusionné FR+EN si la base EN est chargée (mêmes fonctions de recherche, inchangées, sur l'index fusionné) ; sinon l'index FR seul, rien ne change. / EN: ⚠️ ADDED - SEARCH index = merged FR+EN index when the EN base is loaded; otherwise the FR index alone.
-  const indexRecherche = useMemo(() => (indexPerks && indexPerksEn ? fusionnerIndexBilingue(indexPerks, indexPerksEn) : indexPerks), [indexPerks, indexPerksEn]);
-  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - contexte fourni au module pur. / EN: ⚠️ ADDED - context given to the pure module.
-  const contexte = useMemo((): ContexteArmes => ({
-    perksDe: (a) => {
-      if (!indexRecherche) return null;
-      const entree = indexRecherche.armes[a.hash];
-      return entree ? new Set(Object.values(entree.colonnes).flat()) : new Set<string>();
-    },
-    correspondPerks: (a, cles, colonnesDifferentes) => (indexRecherche ? correspondPerks(indexRecherche, a.hash, [...cles], colonnesDifferentes) : null),
-    effetsDe: (a) => (indexRecherche ? effetsArme(indexRecherche, a.hash) : null),
-    sourceCorrespond: (a, valeur) => (db ? matchesSourceFilter(jointureSource(db, a.hash), valeur) : false),
-    antiChampionDe: (a) => (db ? obtenirAntiChampion(db, a.hash) : undefined),
-  }), [indexRecherche, db]);
-  const liste = useMemo(() => (armes ? filtrerArmesExplorateur(armesExplorables, texte, reglages, contexte) : []), [armes, armesExplorables, texte, reglages, contexte]);
+  const liste = useMemo(() => (armes && armesExplorables && contexte ? filtrerArmesExplorateur(armesExplorables, texte, reglages, contexte) : []), [armes, armesExplorables, texte, reglages, contexte]);
   const resultats = useMemo(() => liste.map((a) => armeParHash.get(a.hash)).filter((a): a is ArmeCatalogue => !!a), [liste, armeParHash]);
   const appliqueReglage = (r: ReglagesArmes) => { setReglages(r); setAffichees(TAILLE_PAGE); };
   const changerTexte = (t: string) => { setTexte(t); setAffichees(TAILLE_PAGE); };
-  // FR : ⚠️ lot 3, point 5 + C2-4b : l'index des perks possibles de tout le catalogue est lu PAR MORCEAUX au premier besoin, et DÈS QUE le texte n'est pas vide (les mots libres cherchent aussi les noms des perks) ; ensuite c'est instantané (cache par Manifest). ⚠️ CHANGÉ (26/12/2026, C2-6b, relecture PR #154) : plus de chaîne EN ici — l'index anglais est construit par `useIndexPerksAnglais` dès que `dbEn` et l'index FR sont là (même si `dbEn` arrive après). / EN: ⚠️ CHANGED - no EN chain here anymore: the EN index is built by `useIndexPerksAnglais` as soon as `dbEn` and the FR index exist (even if `dbEn` arrives later).
-  const demarrerIndex = () => {
-    if (!db || !hashesCatalogue || indexPerks || indexEnCours) return;
-    setIndexEnCours(true); setIndexLues(0);
-    construireIndexPerksArmes(db, hashesCatalogue, { onProgression: (n) => setIndexLues(n) })
-      .then((idx) => { setIndexPerks(idx); setIndexEnCours(false); })
-      .catch(() => setIndexEnCours(false));
-  };
-  useEffect(() => { if (texte.trim() !== "" && db && armes && !indexPerks && !indexEnCours) demarrerIndex(); }, [texte, db, armes, indexPerks, indexEnCours]);
+  // FR : ⚠️ CHANGÉ (26/12/2026, C2-6b, relecture PR #154) - l'index anglais est construit par le hook partagé (dans `useExplorationCollectionArmes`, via `useIndexPerksAnglais`) dès que `dbEn` et l'index FR sont là (même si `dbEn` arrive après). / EN: ⚠️ CHANGED - the EN index is built by the shared hook as soon as `dbEn` and the FR index exist.
+  // FR : lot 3, point 5 + C2-4b : l'index des perks possibles de tout le catalogue est lu PAR MORCEAUX au premier besoin, et DÈS QUE le texte n'est pas vide (les mots libres cherchent aussi les noms des perks) ; ensuite c'est instantané (cache par Manifest). / EN: the index is read in chunks at first need, as soon as the text is not empty.
+  useEffect(() => { if (texte.trim() !== "" && db && armes && !indexRecherche && !indexEnCours) demarrerIndex(); }, [texte, db, armes, indexRecherche, indexEnCours]);
   // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - étiquettes `perk:` du texte (clé + valeur tapée) : surlignées dans la fenêtre + ligne `data-perks-trouves` des cartes.
   const perksSurlignees = useMemo(() => analyserRequete(texte, CLES_ARMES).criteres.filter((c) => c.cle === "perk" && !c.exclu).map((c) => ({ cle: normaliser(c.valeur), valeur: c.valeur })), [texte]);
   // FR : ⚠️ CORRIGÉ (25/12/2026, C2-4b, relecture PR #150) - tables par clé au lieu d'une recherche linéaire par carte (2 208 armes × perks). / EN: ⚠️ CORRECTED - keyed tables instead of a linear scan per card.
-  const explorableParHash = useMemo(() => new Map(armesExplorables.map((a) => [a.hash, a])), [armesExplorables]);
+  const explorableParHash = useMemo(() => new Map((armesExplorables ?? []).map((a) => [a.hash, a])), [armesExplorables]);
   const nomPerkParCle = useMemo(() => {
     if (perksSurlignees.length === 0 || !indexRecherche) return new Map<string, string>();
     return new Map(indexRecherche.perks.map((p) => [p.cle, p.nom]));
   }, [indexRecherche, perksSurlignees.length]);
   const perksTrouvees = (a: ArmeExplorable): string[] => {
-    if (perksSurlignees.length === 0) return [];
+    if (perksSurlignees.length === 0 || !contexte) return [];
     const perks = contexte.perksDe(a);
     if (!perks) return [];
     // FR : nom affiché pris dans la table de l'index, jamais la clé normalisée ; dernier recours : la valeur tapée. / EN: display name from the index table, never the normalized key; last resort: the typed value.
     return perksSurlignees.filter((c) => perks.has(c.cle)).map((c) => nomPerkParCle.get(c.cle) ?? c.valeur);
   };
-  // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - total de la barre = armes du champ « Définitions » choisi. / EN: ⚠️ ADDED - bar total = weapons of the chosen "Definitions" field.
-  const total = useMemo(() => {
-    if (!armes) return 0;
-    if (reglages.definitions === "toutes") return armes.length;
-    return armes.filter((a) => (reglages.definitions === "collections" ? !!a.collectibleHash : !a.collectibleHash)).length;
-  }, [armes, reglages.definitions]);
+  // FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - total de la barre = `totalPour` du hook (même calcul, déplacé). / EN: ⚠️ CHANGED - bar total = the hook's `totalPour` (same computation, moved).
+  const total = totalPour(reglages.definitions);
   // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - « Plus de filtres », Collection : ces lignes (décision : pas de « Façonnée »). ⚠️ CORRIGÉ (25/12/2026, C2-4b, relecture PR #150) : « Obtenue ou non » n'est proposée que quand les collections du compte sont lues (`obtenus` non null) — sinon toutes les armes sont « inconnues » et le filtre n'a pas de sens ; si `obtenus` repasse à null (déconnexion), le réglage revient à « toutes ». / EN: ⚠️ CORRECTED - "Obtained or not" is only offered when account collections are read; on logout the setting resets to "all".
   useEffect(() => { if (!obtenus && reglages.obtention !== "toutes") appliqueReglage({ ...reglages, obtention: "toutes" }); }, [obtenus, reglages]);
   const lignesPlusDeFiltres: LigneFiltre[] = useMemo(() => [
@@ -217,17 +128,17 @@ export default function CollectionArmes({ db, dbEn = null, membership, onLireLor
         onTexte={changerTexte}
         reglages={reglages}
         onReglages={appliqueReglage}
-        types={valeursDistinctes(armes, "type")}
-        raretes={valeursDistinctes(armes, "rarete")}
-        archetypes={valeursDistinctes(armes, "armature")}
+        types={valeursMenus.types}
+        raretes={valeursMenus.raretes}
+        archetypes={valeursMenus.archetypes}
         nbResultats={resultats.length}
         total={total}
         libelleTotal="dans le jeu"
         unite="armes"
         suggestionsPerks={(debut) => (indexRecherche ? suggestionsPerks(indexRecherche, debut).map((x) => ({ valeur: x.cle, libelle: x.nom })) : [])}
         onIndexPerksDemande={demarrerIndex}
-        indexPerksEnCours={indexEnCours || indexEnCoursEn}
-        indexPerksLues={indexLues + indexLuesEn}
+        indexPerksEnCours={indexEnCours}
+        indexPerksLues={indexLues}
         lignesPlusDeFiltres={lignesPlusDeFiltres}
       />
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(17rem, 1fr))", gap: "0.5rem" }}>
