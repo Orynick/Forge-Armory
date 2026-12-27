@@ -283,6 +283,17 @@ with sync_playwright() as p:
     ok("ANGLAIS PERKS, Inventaire (mode « tirées ») : « perk:rampage » trouve w9 (perk tirée 6501 « Frénésie » = « Rampage »)", ids_w == ["w9"], ids_w)
     ligne_w9 = panI.locator('[data-arme-possedee="w9"] [data-perks-trouves]').inner_text()
     ok("ANGLAIS PERKS, Inventaire : la ligne « perks trouvés » de w9 affiche « Rampage » (nom anglais sous sa clé), pas la valeur tapée « rampage »", ligne_w9.strip() == "Rampage", ligne_w9)
+    # ---------- C2-6c1 relecture PR #155 : l'index EN ne doit pas être effacé quand la partie Inventaire est cachée ----------
+    pg.get_by_role("tab", name="Collection").click(); pg.wait_for_timeout(300)
+    pg.get_by_role("tab", name="Inventaire").click()
+    reindexation_au_retour = True
+    try:
+        pg.wait_for_selector("[data-progression-index-perks]", state="attached", timeout=800)
+    except Exception:
+        reindexation_au_retour = False
+    pg.wait_for_timeout(150)
+    ids_apres = sorted(e.get_attribute("data-arme-possedee") for e in pg.locator("[data-arme-possedee]:visible").all())
+    ok("C2-6c1 relecture, Inventaire : après un aller-retour par la Collection, « perk:rampage » trouve IMMÉDIATEMENT w9 et aucune ligne « Indexation des perks… » n'apparaît au retour (l'index EN est resté en place)", ids_apres == ["w9"] and not reindexation_au_retour, {"ids_apres": ids_apres, "reindexation_au_retour": reindexation_au_retour})
     pg.close()
     # ---------- 7 sexies. C2-6b relecture PR #154 : base anglaise arrivée EN RETARD (après la construction de l'index FR) ----------
     pg = ouvrir("?reference=1&anglaisEnRetard=1")
@@ -430,6 +441,14 @@ with sync_playwright() as p:
     tops = pg2.evaluate("""() => [...document.querySelectorAll('[data-exporter-souhaits], [data-exporter-infographie], label.fa-eq')].map(b => Math.round(b.getBoundingClientRect().top))""")
     ok("B11-forge Souhaits : à 1 150 px, les boutons d'export et « Importer » ont le même top (± 2 px)", len(tops) >= 2 and max(tops) - min(tops) <= 2, tops)
     pg2.close()
+
+    # ---------- C2-6c1 : hook avec actif: false — aucun chargement, hook null ----------
+    pg = ouvrir("?inactif=1"); pg.wait_for_timeout(400)
+    tout_null = pg.locator("[data-sonde-inactif]").get_attribute("data-tout-null")
+    nb_reseau = pg.evaluate("window.__reseau.length")
+    hook = pg.evaluate("window.__hookInactif ? { armes: window.__hookInactif.armes, explorables: window.__hookInactif.explorables, contexte: window.__hookInactif.contexte, indexRecherche: window.__hookInactif.indexRecherche, obtenus: window.__hookInactif.obtenus } : null")
+    ok("C2-6c1 : `?inactif` monte useExplorationCollectionArmes avec actif:false — AUCUN chargement (0 appel réseau : ni catalogue, ni collections, ni index) et le hook rend null partout", tout_null == "1" and nb_reseau == 0 and hook is not None and hook["armes"] is None and hook["explorables"] is None and hook["contexte"] is None and hook["indexRecherche"] is None and hook["obtenus"] is None, {"data-tout-null": tout_null, "reseau": nb_reseau, "hook": hook})
+    pg.close()
     ok("aucune erreur dans la console du navigateur pendant tout le scénario", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

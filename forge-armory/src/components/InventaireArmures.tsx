@@ -1,20 +1,18 @@
 // FR : ⚠️ AJOUT (15/10/2026, v0.4.12), demande de l'utilisateur : « Go les armures » - FORGE DES ARMURES, ÉTAPE 1 : tes armures possédées (personnages et Coffre) ; une fenêtre par armure avec ses EMPLACEMENTS (archétype, amélioration, mods, mods d'ajustement…), le plug équipé et les plugs DISPONIBLES sur l'exemplaire ; SIMULATION LOCALE des MODS, avec l'effet sur les six statistiques. Comme pour les armes (étape 0.4.6) : RIEN n'est modifié dans le jeu, et la simulation n'influence PAS encore le score ni Mon Build (étape suivante, quand les données réelles de l'utilisateur auront été vérifiées : voir le diagnostic en `npm run dev`).
 // ⚠️ HYPOTHÈSE de conception (voir `lib/forge/armure.ts`) : on ne peut changer que les MODS ; l'archétype, l'amélioration, le bonus d'ensemble et le perk exotique sont fixes. Le magasin de simulations est celui des armes (clé = identifiant d'exemplaire + index de prise) ; `appliquerSimulations` ne parcourt que les armes du build, donc une simulation d'armure est inerte pour le score. EN: ⚠️ ADDED - armor Forge step 1: owned armor list, a window per piece with its sockets, local simulation of mods with the stat effect; not linked to the score yet.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : boutons texte en BoutonEquerre (règle 2). / EN: text buttons as BoutonEquerre (rule 2).
 import type { Database } from "sql.js";
 import type { DestinyMembership } from "../lib/bungie/api";
 import type { GearPiece } from "../types/build";
-import { listerObjetsPossedes } from "../lib/bungie/inventaire";
-import { SessionExpiree } from "../lib/bungie/oauth";
-import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : inventaire partagé si fournisseur présent. / EN: shared inventory when a provider is present.
-import { obtenirBonusSet } from "../lib/manifest/doctrine";
+import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : inventaire partagé si fournisseur présent (la source des exemplaires est gérée par le hook C2-6c1 ; le partage reste lu ici pour `apresEcritureReussie`). / EN: shared inventory when a provider is present.
+
 import { statsSimulees } from "../lib/forge/armure";
 import { DIAGNOSTICS_ACTIFS } from "../lib/diagnosticsArchives";   // ⚠️ AJOUT (24/10/2026)
 import { diagnosticEnergieMods, diagnosticModsEnDouble } from "../lib/forge/diagnosticEnergie";   // ⚠️ AJOUT (24/10/2026)
 import { diagnosticStatsBaseArmures } from "../lib/forge/diagnosticStatsBase";   // ⚠️ AJOUT (27/10/2026)
-import { reinitialiserArme, nbColonnesSimulees, armuresSimulees, Simulations } from "../lib/forge/simulation";
+import { reinitialiserArme, armuresSimulees, Simulations } from "../lib/forge/simulation";
 import AppliquerEnJeu from "./AppliquerEnJeu";   // ⚠️ AJOUT (03/11/2026, mods-phase-2, retour utilisateur) : bouton + écran de confirmation PARTAGÉS avec la fenêtre Détails
 import { useSimulations, mettreAJourSimulations } from "../lib/forge/storeSimulations";
 import StatsArmure from "./StatsArmure";   // ⚠️ AJOUT (27/10/2026)
@@ -30,9 +28,9 @@ import VignetteArme from "./VignetteArme";
 import ExplorateurForge from "./ExplorateurForge";   // ⚠️ AJOUT (26/12/2026, C2-5a) : explorateur commun. / EN: shared explorer.
 import MenuChoix from "./charte/MenuChoix";   // ⚠️ AJOUT (26/12/2026, C2-5a) : menus des armures. / EN: armor menus.
 import type { LigneFiltre } from "./charte/PlusDeFiltres";   // ⚠️ AJOUT (26/12/2026, C2-5a)
-import { CLES_ARMURES, filtrerArmuresExplorateur, REGLAGES_ARMURES_PAR_DEFAUT, type ArmureExplorable, type ContexteArmures, type ReglagesArmures } from "../lib/forge/explorateurArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a) : module pur des armures. / EN: pure armor module.
+import { CLES_ARMURES, filtrerArmuresExplorateur, REGLAGES_ARMURES_PAR_DEFAUT, type ReglagesArmures } from "../lib/forge/explorateurArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a) : module pur des armures. / EN: pure armor module.
 import { analyserRequete } from "../lib/recherche/requete";   // ⚠️ AJOUT (26/12/2026, C2-5a relecture) : détection d'une étiquette effet:.
-import { texteEffetsArmure } from "../lib/manifest/catalogueArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a, décision 2) : texte des effets (perk exotique + bonus d'ensemble). / EN: effect text.
+import { useExplorationInventaireArmures } from "../lib/forge/useExplorationInventaireArmures";   // ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c1) : données de recherche déplacées dans le hook partagé (sans changement de comportement). / EN: search data moved to the shared hook.
 import type { CibleForge } from "./InventaireArmes";
 
 const TAILLE_PAGE = 60;
@@ -44,8 +42,7 @@ const CLASSES: Record<string, string> = { titan: "Titan", chasseur: "Chasseur", 
 // EN: ADDED - "Courrier" in the location labels: a postmaster item is listed
 // (origin "courrier"), even though it cannot be simulated here.
 const LIEUX: Record<string, string> = { titan: "Titan", chasseur: "Chasseur", arcaniste: "Arcaniste", coffre: "Coffre", courrier: "Courrier" };
-
-const estArmure = (p: GearPiece) => SLOTS_ARMURE.includes(p.slot as string);
+// FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - `estArmure` part dans le hook (filtrage des armures dans la source des exemplaires) ; SLOTS_ARMURE reste ici (menu « Emplacement »). / EN: ⚠️ CHANGED - `estArmure` moved to the hook; SLOTS_ARMURE stays (slot menu).
 
 
 interface Props {
@@ -75,13 +72,7 @@ interface Props {
 // FR : ⚠️ RETIRÉ (30/10/2026) - la fenêtre de détails est devenue la fenêtre UNIQUE `FenetreDetailsPiece` ; ce style de bouton d'action ne sert plus ici. / EN: removed - the details window is now the shared one.
 
 export default function InventaireArmures({ db, membership, cible = null, onRetour, libelleRetour = "la vue d'origine", onLireLore, onAjouterAuBuild, idsDansBuild, prismatiqueDuBuild = false, classeDuBuild = null, vueOptimiseur = false, filtreSimuleesDemande, actif = false }: Props) {
-  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, liste/état/erreur viennent du partage. / EN: when not null, list/state/error come from the share.
-  const [piecesLocales, setPieces] = useState<GearPiece[] | null>(null);
-  const [enCoursLocal, setEnCours] = useState(false);
-  const [erreurLocal, setErreur] = useState<string | null>(null);
-  const pieces = partage ? (partage.objets ? partage.objets.filter(estArmure) : null) : piecesLocales;
-  const enCours = partage ? partage.etat === "en-cours" || partage.etat === "perime" : enCoursLocal;
-  const erreur = partage ? (partage.erreur ? (partage.erreur instanceof SessionExpiree ? "Votre session Bungie a expiré : reconnectez-vous, puis réessayez." : String((partage.erreur as Error).message ?? partage.erreur)) : null) : erreurLocal;
+  const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, la relecture après une écriture réussie passe par `marquerPerime` (ici) ; la source des exemplaires elle-même est gérée par le hook (C2-6c1). / EN: when not null, the post-write re-read goes through `marquerPerime`; the instance source itself is handled by the hook.
   // FR : ⚠️ CHANGÉ (26/12/2026, C2-5a) - l'état de la recherche devient `texte` + `reglages` (module pur `explorateurArmures.ts`), comme les armes. / EN: ⚠️ CHANGED - search state becomes `texte` + `reglages` (pure module), like weapons.
   const [texte, setTexte] = useState("");
   const [reglages, setReglages] = useState<ReglagesArmures>(REGLAGES_ARMURES_PAR_DEFAUT);
@@ -97,74 +88,21 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
   const [diagnosticStatsBase, setDiagnosticStatsBase] = useState<string | null>(null);   // ⚠️ AJOUT (27/10/2026) : texte du diagnostic global des statistiques de base
   useEffect(() => { if (cible) { setOuverte(cible.piece); } }, [cible?.demande]);   // eslint-disable-line react-hooks/exhaustive-deps
   const simulations = useSimulations();
-
-
-  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A4) - chargement AUTOMATIQUE de l'inventaire quand la partie est active (une seule tentative par montage ; en cas d'échec, le message d'erreur existant s'affiche et le bouton « Charger mon inventaire » reste pour réessayer). Lecture seule du profil (même appel listerObjetsPossedes). / EN: auto-load when the part is active, one attempt per mount.
-  const tentativeAuto = useRef(false);
-  useEffect(() => { tentativeAuto.current = false; }, [membership]);   // reconnexion : on retente une fois
-  useEffect(() => {
-    if (partage) return;   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : avec fournisseur, le chargement auto est géré par le provider (une seule lecture). / EN: with a provider, auto-load is handled by the provider (one read).
-    if (actif && membership && db && pieces === null && !enCours && !tentativeAuto.current) {
-      tentativeAuto.current = true;
-      void charger();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- charger est stable (fonction du composant)
-  }, [actif, membership, db, pieces, enCours]);
-  async function charger() {
-    // ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : avec fournisseur, le chargement passe par le partage. / EN: with a provider, loading goes through the share.
-    if (partage) { await partage.charger(); return; }
-    if (!membership || !db) return;
-    setEnCours(true); setErreur(null);
-    try {
-      const r = await listerObjetsPossedes(membership, db);
-      setPieces(r.pieces.filter(estArmure)); setAffichees(TAILLE_PAGE);
-    } catch (e) {
-      setErreur(e instanceof SessionExpiree ? "Votre session Bungie a expiré : reconnectez-vous, puis réessayez." : (e as Error).message);
-    } finally {
-      setEnCours(false);
-    }
-  }
-
-  // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : après une écriture RÉUSSIE en jeu (« Appliquer en jeu ») : relecture via le partage (marquerPerime), sinon rechargement local. / EN: after a SUCCESSFUL in-game write: re-read via the share (marquerPerime), else local reload.
-  const apresEcritureReussie = () => { if (partage) partage.marquerPerime(); else void charger(); };
-  const nbSim = (p: GearPiece) => (p.itemInstanceId ? nbColonnesSimulees(simulations, p.itemInstanceId, "armures") : 0);
-  /** FR : nom de l'ensemble d'armure (Armor 3.0), lu une fois par armure. / EN: armor set name, read once per piece. */
-  const ensembles = useMemo(() => {
-    const m = new Map<GearPiece, string | undefined>();
-    if (db) for (const p of pieces ?? []) { try { m.set(p, obtenirBonusSet(db, p.itemHash)?.nomSet); } catch { m.set(p, undefined); } }
-    return m;
-  }, [pieces, db]);
-  // FR : ⚠️ AJOUT (26/12/2026, C2-5a) - les armures telles que l'explorateur les voit, + contexte (texte des effets, lu une fois par hash). / EN: ⚠️ ADDED - armor as the explorer sees it, + context (effect text, read once per hash).
-  const armuresExplorables = useMemo((): ArmureExplorable[] => (pieces ?? []).map((p) => ({
-    cle: p.itemInstanceId ?? `${p.itemHash}-${p.origine}`,
-    hash: p.itemHash,
-    nom: p.nom ?? `Armure ${p.itemHash}`,
-    ensemble: ensembles.get(p),
-    classe: p.classeRequise,
-    slot: p.slot,
-    rarete: p.rarete,
-    exotique: !!p.isExotic,
-    lieu: p.origine,
-    simulee: nbSim(p) > 0,
-  })), [pieces, ensembles, simulations]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const pieceParCle = useMemo(() => new Map((pieces ?? []).map((p) => [p.itemInstanceId ?? `${p.itemHash}-${p.origine}`, p])), [pieces]);
-  // FR : ⚠️ CORRIGÉ (26/12/2026, C2-5a relecture PR #151) - les effets ne sont lus (plusieurs requêtes Manifest par armure) que si une étiquette effet: est posée. / EN: ⚠️ CORRECTED - effects are only read (several Manifest queries per armor) when an effet: tag is set.
+  // FR : ⚠️ CORRIGÉ (26/12/2026, C2-5a relecture PR #151) - les effets ne sont lus (plusieurs requêtes Manifest par armure) que si une étiquette effet: est posée (règle C2-5a, transmise au hook via `aUnEffet`). / EN: ⚠️ CORRECTED - effects are only read when an effet: tag is set (rule C2-5a, passed to the hook via `aUnEffet`).
   const aUnEffet = useMemo(() => analyserRequete(texte, CLES_ARMURES).criteres.some((c) => c.cle === "effet"), [texte]);
-  const effetsParHash = useMemo(() => {
-    const m = new Map<number, string>();
-    if (db && aUnEffet) for (const p of pieces ?? []) {
-      if (m.has(p.itemHash)) continue;
-      try { m.set(p.itemHash, texteEffetsArmure(db, p.itemHash)); } catch { m.set(p.itemHash, ""); }
-    }
-    return m;
-  }, [pieces, db, aUnEffet]);
-  const contexte = useMemo((): ContexteArmures => ({ effetsDe: (a) => effetsParHash.get(a.hash) ?? null }), [effetsParHash]);
-  const liste = useMemo(() => (pieces ? filtrerArmuresExplorateur(armuresExplorables, texte, reglages, contexte) : []), [pieces, armuresExplorables, texte, reglages, contexte]);
+  // FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - données de recherche déplacées dans `useExplorationInventaireArmures` (source des exemplaires, chargement auto, explorables, contexte/effets, ensembles, tables des cartes, menus, total, nbSim) : AUCUN changement de comportement. L'écran garde son état d'interface (texte, réglages, pagination, fenêtre, diagnostics, simulations). `onRecharge` rend le `setAffichees(TAILLE_PAGE)` d'origine après un chargement local. / EN: ⚠️ CHANGED - search data moved to `useExplorationInventaireArmures`; the screen keeps its UI state.
+  const { pieces, enCours, erreur, recharger, explorables: armuresExplorables, contexte, ensembles, pieceParCle, valeursMenus, total, nbSim } = useExplorationInventaireArmures({ db, membership, actif, aUnEffet, onRecharge: () => setAffichees(TAILLE_PAGE) });
+
+  // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : après une écriture RÉUSSIE en jeu (« Appliquer en jeu ») : relecture via le partage (marquerPerime), sinon rechargement local. / EN: after a SUCCESSFUL in-game write: re-read via the share (marquerPerime), else local reload. ⚠️ CHANGÉ (27/12/2026, C2-6c1) : le rechargement local passe par `recharger` du hook.
+  const apresEcritureReussie = () => { if (partage) partage.marquerPerime(); else recharger(); };
+  // FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - `armuresExplorables`, `contexte`, `ensembles` et `pieceParCle` viennent du hook (mêmes calculs, déplacés). / EN: ⚠️ CHANGED - they come from the hook.
+  const liste = useMemo(() => (pieces && armuresExplorables && contexte ? filtrerArmuresExplorateur(armuresExplorables, texte, reglages, contexte) : []), [pieces, armuresExplorables, texte, reglages, contexte]);
   const resultats = useMemo(() => liste.map((a) => pieceParCle.get(a.cle)).filter((p): p is GearPiece => !!p), [liste, pieceParCle]);
   const appliqueReglage = (r: ReglagesArmures) => { setReglages(r); setAffichees(TAILLE_PAGE); };
   const changerTexte = (t: string) => { setTexte(t); setAffichees(TAILLE_PAGE); };
-  // FR : ⚠️ AJOUT (19/10/2026) - les ensembles DISTINCTS des armures chargées, pour le filtre « Ensemble » (comme le menu de la Collection). / EN: distinct set names for the Ensemble filter.
-  const ensemblesDistincts = useMemo(() => [...new Set((pieces ?? []).map((p) => ensembles.get(p)).filter((n): n is string => !!n))].sort((a, b) => a.localeCompare(b, "fr")), [pieces, ensembles]);
+  // FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - `ensemblesDistincts` et `raretesDistinctes` = `valeursMenus` du hook (mêmes calculs, déplacés). / EN: ⚠️ CHANGED - they are the hook's `valeursMenus`.
+  const ensemblesDistincts = valeursMenus.ensembles;
+  const raretesDistinctes = valeursMenus.raretes;
 
   const instance = ouverte?.itemInstanceId;
   const choixOuverte = instance ? simulations.armures?.[instance] : undefined;
@@ -176,7 +114,6 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
 
   // FR : ⚠️ AJOUT (26/12/2026, C2-5a) - menus des armures (choix unique, à la charte) + « Plus de filtres » Inventaire + ligne d'aide. / EN: ⚠️ ADDED - armor menus (single choice, charter) + Inventory "More filters" + help line.
   const AIDE_ARMURES = "En français · « effet: » · « + » obligatoire, « - » exclu, « \"phrase exacte\" »";
-  const raretesDistinctes = useMemo(() => [...new Set((pieces ?? []).map((p) => p.rarete).filter((r): r is string => !!r))].sort((a, b) => a.localeCompare(b, "fr")), [pieces]);
   const menusArmures = (
     <>
       <MenuChoix id="armures-classe" libelle="Classe" valeurNeutre="toutes" options={[{ valeur: "toutes", libelle: "Toutes les classes" }, ...Object.entries(CLASSES).map(([valeur, libelle]) => ({ valeur, libelle }))]} valeurs={[reglages.classe]} onChanger={(vs) => appliqueReglage({ ...reglages, classe: vs[0] ?? "toutes" })} />
@@ -204,7 +141,7 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
           {pieces === null ? (
             <div data-optimiseur-charger="" style={{ margin: "0 0 0.6rem" }}>
               <p style={{ fontSize: "0.85rem", color: "#e0c080", margin: "0 0 0.4rem" }}>⚠️ Chargez d'abord votre inventaire pour lancer l'optimiseur.</p>
-              <BoutonEquerre onClick={charger} disabled={enCours}>{enCours ? "Chargement…" : "Charger mon inventaire"}</BoutonEquerre>   {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur les deux boutons. / EN: 24 px target on both buttons. */}
+              <BoutonEquerre onClick={recharger} disabled={enCours}>{enCours ? "Chargement…" : "Charger mon inventaire"}</BoutonEquerre>   {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur les deux boutons. / EN: 24 px target on both buttons. */}
             </div>
           ) : (
             <OptimiseurArmures db={db} pieces={pieces} prismatiqueDuBuild={prismatiqueDuBuild} classeDuBuild={classeDuBuild} onAjouterAuBuild={onAjouterAuBuild} />
@@ -217,8 +154,8 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
       </p>
       <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap", marginBottom: "0.6rem" }}>
         {pieces
-          ? <BoutonAction id="actions.actualisation-inventaire" libelle="Actualisation de l'inventaire : recharger mon inventaire" onClick={charger} disabled={enCours} hauteur="2.5rem" donnees={{ "actualiser-inventaire": true }} />
-          : <BoutonEquerre onClick={charger} disabled={enCours}>{enCours ? "Chargement…" : "Charger mon inventaire"}</BoutonEquerre>}   {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur les deux boutons. / EN: 24 px target on both buttons. */}
+          ? <BoutonAction id="actions.actualisation-inventaire" libelle="Actualisation de l'inventaire : recharger mon inventaire" onClick={recharger} disabled={enCours} hauteur="2.5rem" donnees={{ "actualiser-inventaire": true }} />
+          : <BoutonEquerre onClick={recharger} disabled={enCours}>{enCours ? "Chargement…" : "Charger mon inventaire"}</BoutonEquerre>}   {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur les deux boutons. / EN: 24 px target on both buttons. */}
         {idsAvecSimulation.length > 0 && <BoutonEquerre taille="compacte" onClick={() => appliquer((s) => idsAvecSimulation.reduce((acc, id) => reinitialiserArme(acc, id, "armures"), s))} data-effacer-simulations-armures="">✕ Effacer les simulations d'armures ({idsAvecSimulation.length})</BoutonEquerre>}
         {/* ⚠️ RETIRÉ (26/12/2026, C2-5a relecture PR #151) : « ✕ Effacer TOUTES les simulations d'armures » — doublon du bouton « ✕ Effacer toutes les simulations (n) » de la barre (même action sur armuresSimulees). */}
       </div>
@@ -237,7 +174,7 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
             menus={menusArmures}
             onToutEffacer={() => { setTexte(""); setReglages(REGLAGES_ARMURES_PAR_DEFAUT); setAffichees(TAILLE_PAGE); }}
             nbResultats={liste.length}
-            total={pieces?.length ?? 0}
+            total={total}
             libelleTotal="dans l'inventaire"
             unite="armures"
             lignesPlusDeFiltres={lignesPlusDeFiltres}

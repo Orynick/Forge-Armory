@@ -9,16 +9,16 @@ import type { Database } from "sql.js";
 import BoutonLireLore from "./BoutonLireLore";   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : bouton « Lire le Lore » (fiche → page de Lore)
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : la croix de la fenêtre devient le bouton charte « Fermer » (`actions.fermer`)
 import type { DestinyMembership } from "../lib/bungie/api";
-import { construireCatalogueArmures, valeursDistinctesArmures, ArmureCatalogue, texteEffetsArmure } from "../lib/manifest/catalogueArmures";   // ⚠️ CHANGÉ (26/12/2026, C2-5a) : + texteEffetsArmure (décision 2) ; `filtrerArmures`/`FiltresArmures` restent dans le module (instantané). / EN: filtrerArmures stays in the module (snapshot).
+import { ArmureCatalogue } from "../lib/manifest/catalogueArmures";   // ⚠️ CHANGÉ (26/12/2026, C2-5a) : `filtrerArmures`/`FiltresArmures` restent dans le module (instantané). ⚠️ CHANGÉ (27/12/2026, C2-6c1) : construireCatalogueArmures/valeursDistinctesArmures/texteEffetsArmure partent dans le hook. / EN: catalog build moved to the hook.
 import ExplorateurForge from "./ExplorateurForge";   // ⚠️ AJOUT (26/12/2026, C2-5a) : explorateur commun. / EN: shared explorer.
 import MenuChoix from "./charte/MenuChoix";   // ⚠️ AJOUT (26/12/2026, C2-5a) : menus des armures. / EN: armor menus.
 import type { LigneFiltre } from "./charte/PlusDeFiltres";   // ⚠️ AJOUT (26/12/2026, C2-5a)
-import { CLES_ARMURES, filtrerArmuresExplorateur, REGLAGES_ARMURES_PAR_DEFAUT, type ArmureExplorable, type ContexteArmures, type ReglagesArmures } from "../lib/forge/explorateurArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a) : module pur des armures. / EN: pure armor module.
+import { CLES_ARMURES, filtrerArmuresExplorateur, REGLAGES_ARMURES_PAR_DEFAUT, type ReglagesArmures } from "../lib/forge/explorateurArmures";   // ⚠️ AJOUT (26/12/2026, C2-5a) : module pur des armures. / EN: pure armor module.
+import { useExplorationCollectionArmures } from "../lib/forge/useExplorationCollectionArmures";   // ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c1) : données de recherche déplacées dans le hook partagé (sans changement de comportement). / EN: search data moved to the shared hook.
 import { analyserRequete } from "../lib/recherche/requete";   // ⚠️ AJOUT (26/12/2026, C2-5a relecture) : détection d'une étiquette effet:.
-import { lireCollections, classerObtention, ObtenusParCollectible } from "../lib/bungie/collections";
+import { classerObtention } from "../lib/bungie/collections";   // ⚠️ CHANGÉ (27/12/2026, C2-6c1) : lireCollections/ObtenusParCollectible partent dans `useCollectionsCompte` ; classerObtention reste (état d'affichage des cartes).
 import { obtenirBonusSet } from "../lib/manifest/doctrine";
 import { colonnesModeleArmure, diagnosticArmureManifest, PlugArmure } from "../lib/forge/armure";
-import { SessionExpiree } from "../lib/bungie/oauth";
 import { LIBELLES_SLOT, LIBELLES_STAT, ORDRE_STATS } from "../data/libellesUI";
 import FiligraneSaison from "./FiligraneSaison";
 import IconeSaison from "./IconeSaison";
@@ -41,11 +41,6 @@ interface Props {
 }
 
 export default function CollectionArmures({ db, membership, onLireLore }: Props) {
-  const [armures, setArmures] = useState<ArmureCatalogue[] | null>(null);
-  const [lues, setLues] = useState(0);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [obtenus, setObtenus] = useState<ObtenusParCollectible | null>(null);
-  const [raisonCollections, setRaisonCollections] = useState<string | null>(null);
   // FR : ⚠️ CHANGÉ (26/12/2026, C2-5a) - l'état de la recherche devient `texte` + `reglages` (module pur `explorateurArmures.ts`). / EN: ⚠️ CHANGED - search state becomes `texte` + `reglages` (pure module).
   const [texte, setTexte] = useState("");
   const [reglages, setReglages] = useState<ReglagesArmures>(REGLAGES_ARMURES_PAR_DEFAUT);
@@ -54,65 +49,20 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
   const [voirMods, setVoirMods] = useState(false);
   const [voirCosmetiques, setVoirCosmetiques] = useState(false);
   const [diagnostic, setDiagnostic] = useState<string | null>(null);
-
-  // FR : le catalogue se construit (une fois par Manifest) pendant que l'écran reste réactif.
-  useEffect(() => {
-    setArmures(null); setErreur(null); setLues(0);
-    if (!db) return;
-    let annule = false;
-    construireCatalogueArmures(db, { onProgression: (n) => !annule && setLues(n) })
-      .then((liste) => !annule && setArmures(liste))
-      .catch((e) => !annule && setErreur((e as Error).message));
-    return () => { annule = true; };
-  }, [db]);
-
-  // FR : les collections du compte (lecture seule) ; toute erreur est expliquée et rien n'est grisé.
-  useEffect(() => {
-    setObtenus(null); setRaisonCollections(null);
-    if (!membership) { setRaisonCollections("vous n'êtes pas connecté à Bungie"); return; }
-    let annule = false;
-    lireCollections(membership)
-      .then((r) => { if (annule) return; if (r.ok) setObtenus(r.obtenus); else setRaisonCollections(r.raison); })
-      .catch((e) => !annule && setRaisonCollections(e instanceof SessionExpiree ? "votre session Bungie a expiré : reconnectez-vous" : (e as Error).message));
-    return () => { annule = true; };
-  }, [membership]);
+  // FR : ⚠️ CORRIGÉ (26/12/2026, C2-5a relecture PR #151) - les effets ne sont lus (plusieurs requêtes Manifest par armure, ~3 000 en Collection) que si une étiquette effet: est posée (règle C2-5a, transmise au hook via `aUnEffet`). / EN: ⚠️ CORRECTED - effects are only read when an effet: tag is set (rule C2-5a, passed to the hook via `aUnEffet`).
+  const aUnEffet = useMemo(() => analyserRequete(texte, CLES_ARMURES).criteres.some((c) => c.cle === "effet"), [texte]);
+  // FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - données de recherche déplacées dans `useExplorationCollectionArmures` (catalogue, collections, explorables, contexte/effets, menus, total) : AUCUN changement de comportement. L'écran garde son état d'interface (texte, réglages, pagination, fenêtre, diagnostics). / EN: ⚠️ CHANGED - search data moved to `useExplorationCollectionArmures`; the screen keeps its UI state.
+  const { armures, lues, erreur, obtenus, raisonCollections, explorables: armuresExplorables, contexte, valeursMenus, totalPour } = useExplorationCollectionArmures({ db, membership, actif: true, aUnEffet });
 
   const obtentionDe = (a: ArmureCatalogue) => classerObtention(a.collectibleHash, obtenus);
-  // FR : ⚠️ AJOUT (26/12/2026, C2-5a) - les armures telles que l'explorateur les voit, + contexte (texte des effets, lu une fois par hash). / EN: ⚠️ ADDED - armor as the explorer sees it, + context (effect text, read once per hash).
-  const armuresExplorables = useMemo((): ArmureExplorable[] => (armures ?? []).map((a) => ({
-    cle: String(a.hash),
-    hash: a.hash,
-    nom: a.nom,
-    ensemble: a.ensemble,
-    classe: a.classe,
-    slot: a.slot,
-    rarete: a.rarete,
-    exotique: a.estExotique,
-    obtention: classerObtention(a.collectibleHash, obtenus),
-    dansCollections: !!a.collectibleHash,
-  })), [armures, obtenus]);
   const armureParHash = useMemo(() => new Map((armures ?? []).map((a) => [a.hash, a])), [armures]);
-  // FR : ⚠️ CORRIGÉ (26/12/2026, C2-5a relecture PR #151) - les effets ne sont lus (plusieurs requêtes Manifest par armure, ~3 000 en Collection) que si une étiquette effet: est posée. / EN: ⚠️ CORRECTED - effects are only read (several Manifest queries per armor, ~3,000 in the Collection) when an effet: tag is set.
-  const aUnEffet = useMemo(() => analyserRequete(texte, CLES_ARMURES).criteres.some((c) => c.cle === "effet"), [texte]);
-  const effetsParHash = useMemo(() => {
-    const m = new Map<number, string>();
-    if (db && aUnEffet) for (const a of armures ?? []) {
-      if (m.has(a.hash)) continue;
-      try { m.set(a.hash, texteEffetsArmure(db, a.hash)); } catch { m.set(a.hash, ""); }
-    }
-    return m;
-  }, [armures, db, aUnEffet]);
-  const contexte = useMemo((): ContexteArmures => ({ effetsDe: (a) => effetsParHash.get(a.hash) ?? null }), [effetsParHash]);
-  const liste = useMemo(() => (armures ? filtrerArmuresExplorateur(armuresExplorables, texte, reglages, contexte) : []), [armures, armuresExplorables, texte, reglages, contexte]);
+  // FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - `armuresExplorables` et `contexte` viennent du hook (mêmes calculs, déplacés). / EN: ⚠️ CHANGED - `armuresExplorables` and `contexte` come from the hook.
+  const liste = useMemo(() => (armures && armuresExplorables && contexte ? filtrerArmuresExplorateur(armuresExplorables, texte, reglages, contexte) : []), [armures, armuresExplorables, texte, reglages, contexte]);
   const resultats = useMemo(() => liste.map((a) => armureParHash.get(a.hash)).filter((a): a is ArmureCatalogue => !!a), [liste, armureParHash]);
   const appliqueReglage = (r: ReglagesArmures) => { setReglages(r); setAffichees(TAILLE_PAGE); };
   const changerTexte = (t: string) => { setTexte(t); setAffichees(TAILLE_PAGE); };
-  // FR : ⚠️ AJOUT (26/12/2026, C2-5a) - total de la barre = armures du champ « Définitions » choisi (comme les armes). / EN: ⚠️ ADDED - bar total = armors of the chosen "Definitions" field.
-  const total = useMemo(() => {
-    if (!armures) return 0;
-    if (reglages.definitions === "toutes") return armures.length;
-    return armures.filter((a) => (reglages.definitions === "collections" ? !!a.collectibleHash : !a.collectibleHash)).length;
-  }, [armures, reglages.definitions]);
+  // FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - total de la barre = `totalPour` du hook (même calcul, déplacé). / EN: ⚠️ CHANGED - bar total = the hook's `totalPour` (same computation, moved).
+  const total = totalPour(reglages.definitions);
   const colonnes = useMemo(() => (db && ouverte ? colonnesModeleArmure(db, ouverte.hash, { mods: voirMods, cosmetiques: voirCosmetiques }) : []), [db, ouverte, voirMods, voirCosmetiques]);
   const bonus = useMemo(() => { if (!db || !ouverte) return undefined; try { return obtenirBonusSet(db, ouverte.hash); } catch { return undefined; } }, [db, ouverte]);
   // FR : ⚠️ AJOUT (26/12/2026, C2-5a) - menus des armures (comme l'Inventaire) + « Plus de filtres » Collection + ligne d'aide. / EN: ⚠️ ADDED - armor menus (like Inventory) + Collection "More filters" + help line.
@@ -122,8 +72,8 @@ export default function CollectionArmures({ db, membership, onLireLore }: Props)
     <>
       <MenuChoix id="armures-classe" libelle="Classe" valeurNeutre="toutes" options={[{ valeur: "toutes", libelle: "Toutes les classes" }, ...Object.entries(CLASSES).map(([valeur, libelle]) => ({ valeur, libelle }))]} valeurs={[reglages.classe]} onChanger={(vs) => appliqueReglage({ ...reglages, classe: vs[0] ?? "toutes" })} />
       <MenuChoix id="armures-emplacement" libelle="Emplacement" valeurNeutre="tous" options={[{ valeur: "tous", libelle: "Tous les emplacements" }, ...SLOTS_ARMURE.map((sl): { valeur: string; libelle: string } => ({ valeur: sl, libelle: LIBELLES_SLOT[sl] }))]} valeurs={[reglages.slot]} onChanger={(vs) => appliqueReglage({ ...reglages, slot: vs[0] ?? "tous" })} />
-      <MenuChoix id="armures-rarete" libelle="Rareté" valeurNeutre="toutes" options={[{ valeur: "toutes", libelle: "Toutes raretés" }, ...valeursDistinctesArmures(armures ?? [], "rarete").map((r) => ({ valeur: r, libelle: r }))]} valeurs={[reglages.rarete]} onChanger={(vs) => appliqueReglage({ ...reglages, rarete: vs[0] ?? "toutes" })} />
-      <MenuChoix id="armures-ensemble" libelle="Ensemble" valeurNeutre="tous" options={[{ valeur: "tous", libelle: "Tous les ensembles" }, ...valeursDistinctesArmures(armures ?? [], "ensemble").map((n) => ({ valeur: n, libelle: n }))]} valeurs={[reglages.ensemble]} onChanger={(vs) => appliqueReglage({ ...reglages, ensemble: vs[0] ?? "tous" })} />
+      <MenuChoix id="armures-rarete" libelle="Rareté" valeurNeutre="toutes" options={[{ valeur: "toutes", libelle: "Toutes raretés" }, ...valeursMenus.raretes.map((r) => ({ valeur: r, libelle: r }))]} valeurs={[reglages.rarete]} onChanger={(vs) => appliqueReglage({ ...reglages, rarete: vs[0] ?? "toutes" })} />
+      <MenuChoix id="armures-ensemble" libelle="Ensemble" valeurNeutre="tous" options={[{ valeur: "tous", libelle: "Tous les ensembles" }, ...valeursMenus.ensembles.map((n) => ({ valeur: n, libelle: n }))]} valeurs={[reglages.ensemble]} onChanger={(vs) => appliqueReglage({ ...reglages, ensemble: vs[0] ?? "tous" })} />
     </>
   );
   // FR : ⚠️ AJOUT (26/12/2026, C2-5a, décision 4) - « Obtenue ou non » seulement si les collections du compte sont lues ; remise à « Toutes » sinon (règle C2-4b). / EN: ⚠️ ADDED - "Obtained or not" only when account collections are read; reset to "All" otherwise.
