@@ -74,6 +74,7 @@ try:
         # même hauteur (± 2 px) et, sur une même ligne, même top (± 2 px) ; si la ligne wrappe (polices CI plus
         # larges), le décalage vaut une ligne ENTIÈRE (hauteur du bouton), jamais un désalignement partiel.
         # ⚠️ CHANGÉ (27/12/2026, C2-6c2) : la recherche du Manifest (« + Ajouter au build », « Aller à ») est retirée du Build Analyzer ; la rangée de résultats testée est celle du bloc compact « Trouver un objet » (boutons « + Mon Build » des `data-compact-ligne`).
+        q.locator('[data-groupe-compact=ou] [data-sous-menu=collection]').click(); q.wait_for_timeout(200)   # ⚠️ C2-6c2 : la recherche se fait en Collection (catalogue), pas dans l'inventaire
         q.locator('[data-explorateur-compact] input[type=text]').first.fill("fusil"); q.wait_for_timeout(1500)
         mes = q.evaluate("""() => [...document.querySelectorAll('[data-compact-ligne] [data-compact-ajouter]')].map(b => { const r = b.getBoundingClientRect(); return { t: Math.round(r.top), h: Math.round(r.height) }; })""")
         aligne = len(mes) >= 2 and (max(m["h"] for m in mes) - min(m["h"] for m in mes)) <= 2 and (max(m["t"] for m in mes) - min(m["t"] for m in mes) <= 2 or all(abs(a["t"] - b["t"]) >= min(m["h"] for m in mes) - 2 for a in mes for b in mes if a is not b))
