@@ -73,7 +73,7 @@ export function useExplorationCollectionArmes({ db, dbEn = null, membership, act
   }, [armes, dbEn]);
   // FR : les armes telles que l'explorateur les voit. / EN: weapons as the explorer sees them.
   const explorables = useMemo((): ArmeExplorable[] | null => {
-    if (!actif) return null;
+    if (!actif && !armes) return null;   // ⚠️ C2-6c1 : inactif ET aucune donnée chargée → null ; inactif avec données chargées (partie cachée de la Forge) → on garde le rendu, comme avant
     return (armes ?? []).map((a) => ({
       cle: String(a.hash),
       hash: a.hash,
@@ -92,7 +92,7 @@ export function useExplorationCollectionArmes({ db, dbEn = null, membership, act
   const indexRecherche = useMemo(() => (indexPerks && indexPerksEn ? fusionnerIndexBilingue(indexPerks, indexPerksEn) : indexPerks), [indexPerks, indexPerksEn]);
   // FR : contexte fourni au module pur. / EN: context given to the pure module.
   const contexte = useMemo((): ContexteArmes | null => {
-    if (!actif) return null;
+    if (!actif && !armes) return null;   // ⚠️ C2-6c1 : inactif ET aucune donnée chargée → null ; inactif avec données chargées (partie cachée de la Forge) → on garde le rendu, comme avant
     return {
       perksDe: (a) => {
         if (!indexRecherche) return null;

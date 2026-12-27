@@ -38,7 +38,7 @@ export function useExplorationCollectionArmures({ db, membership, actif = true, 
 
   // FR : les armures telles que l'explorateur les voit. / EN: armors as the explorer sees them.
   const explorables = useMemo((): ArmureExplorable[] | null => {
-    if (!actif) return null;
+    if (!actif && !armures) return null;   // ⚠️ C2-6c1 : inactif ET aucune donnée chargée → null ; inactif avec données chargées (partie cachée de la Forge) → on garde le rendu, comme avant
     return (armures ?? []).map((a) => ({
       cle: String(a.hash),
       hash: a.hash,
@@ -61,7 +61,7 @@ export function useExplorationCollectionArmures({ db, membership, actif = true, 
     }
     return m;
   }, [armures, db, aUnEffet]);
-  const contexte = useMemo((): ContexteArmures | null => (actif ? { effetsDe: (a) => effetsParHash.get(a.hash) ?? null } : null), [actif, effetsParHash]);
+  const contexte = useMemo((): ContexteArmures | null => ((!actif && !armures) ? null : { effetsDe: (a) => effetsParHash.get(a.hash) ?? null }), [actif, armures, effetsParHash]);   // ⚠️ C2-6c1 : inactif avec données chargées (partie cachée) → contexte gardé, comme avant
   const valeursMenus = useMemo(() => ({
     raretes: valeursDistinctesArmures(armures ?? [], "rarete"),
     ensembles: valeursDistinctesArmures(armures ?? [], "ensemble"),

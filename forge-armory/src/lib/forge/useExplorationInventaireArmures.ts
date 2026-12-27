@@ -76,7 +76,7 @@ export function useExplorationInventaireArmures({ db, membership, actif = true, 
   }, [pieces, db]);
   // FR : ⚠️ AJOUT (26/12/2026, C2-5a) - les armures telles que l'explorateur les voit. / EN: ⚠️ ADDED - armors as the explorer sees them.
   const explorables = useMemo((): ArmureExplorable[] | null => {
-    if (!actif) return null;
+    if (!actif && !pieces) return null;   // ⚠️ C2-6c1 : inactif ET aucune donnée chargée → null ; inactif avec données chargées (partie cachée de la Forge) → on garde le rendu, comme avant
     return (pieces ?? []).map((p) => ({
       cle: p.itemInstanceId ?? `${p.itemHash}-${p.origine}`,
       hash: p.itemHash,
@@ -100,7 +100,7 @@ export function useExplorationInventaireArmures({ db, membership, actif = true, 
     }
     return m;
   }, [pieces, db, aUnEffet]);
-  const contexte = useMemo((): ContexteArmures | null => (actif ? { effetsDe: (a) => effetsParHash.get(a.hash) ?? null } : null), [actif, effetsParHash]);
+  const contexte = useMemo((): ContexteArmures | null => ((!actif && !pieces) ? null : { effetsDe: (a) => effetsParHash.get(a.hash) ?? null }), [actif, pieces, effetsParHash]);   // ⚠️ C2-6c1 : inactif avec données chargées (partie cachée) → contexte gardé, comme avant
   // FR : les ensembles DISTINCTS des armures chargées, pour le filtre « Ensemble ». / EN: distinct set names for the Ensemble filter.
   const ensemblesDistincts = useMemo(() => [...new Set((pieces ?? []).map((p) => ensembles.get(p)).filter((n): n is string => !!n))].sort((a, b) => a.localeCompare(b, "fr")), [pieces, ensembles]);
   const raretesDistinctes = useMemo(() => [...new Set((pieces ?? []).map((p) => p.rarete).filter((r): r is string => !!r))].sort((a, b) => a.localeCompare(b, "fr")), [pieces]);

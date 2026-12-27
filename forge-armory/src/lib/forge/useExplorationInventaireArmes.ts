@@ -126,7 +126,7 @@ export function useExplorationInventaireArmes({ db, dbEn = null, membership, act
     return m;
   }, [pieces, dbEn]);
   const explorables = useMemo((): ArmeExplorable[] | null => {
-    if (!actif) return null;
+    if (!actif && !pieces) return null;   // ⚠️ C2-6c1 : inactif ET aucune donnée chargée → null ; inactif avec données chargées (partie cachée de la Forge) → on garde le rendu, comme avant
     return (pieces ?? []).map((p) => ({
       cle: p.itemInstanceId ?? `${p.itemHash}-${p.origine}`,
       hash: p.itemHash,
@@ -146,7 +146,7 @@ export function useExplorationInventaireArmes({ db, dbEn = null, membership, act
   // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - index de RECHERCHE = index fusionné FR+EN si la base EN est chargée ; sinon l'index FR seul. / EN: ⚠️ ADDED - SEARCH index = merged FR+EN index when the EN base is loaded.
   const indexRecherche = useMemo(() => (indexPerks && indexPerksEn ? fusionnerIndexBilingue(indexPerks, indexPerksEn) : indexPerks), [indexPerks, indexPerksEn]);
   const contexte = useMemo((): ContexteArmes | null => {
-    if (!actif) return null;
+    if (!actif && !pieces) return null;   // ⚠️ C2-6c1 : inactif ET aucune donnée chargée → null ; inactif avec données chargées (partie cachée de la Forge) → on garde le rendu, comme avant
     return {
       perksDe: (a) => {
         if (reglagesPerks === "possibles" || a.faconnee) {
