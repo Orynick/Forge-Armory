@@ -33,6 +33,13 @@ const bandeauAvecRecherche = renderToStaticMarkup(<BandeauLegendarium motCle="vo
 ok("bandeau : pendant une recherche, le compteur de résultats s'affiche",
   bandeauAvecRecherche.includes("12") && bandeauAvecRecherche.includes("résultat(s)") && bandeauAvecRecherche.includes('value="voyageur"'));
 
+// ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-7) : le champ est le `ChampRecherche` commun (étiquettes + aide), clé `rubrique` permise.
+const bandeauC27 = renderToStaticMarkup(<BandeauLegendarium motCle="" onChangerMotCle={() => {}} dbPresent={true} nbResultats={0} respecterCasse={false} onChangerRespecterCasse={() => {}} rubriques={["Légendes D2"]} />);
+ok("⚠️ C2-7 : bandeau — le champ est le `ChampRecherche` commun (`data-champ-recherche=\"legendarium\"`), placeholder « Rechercher un mot-clé… » gardé au caractère près",
+  bandeauC27.includes('data-champ-recherche="legendarium"') && bandeauC27.includes('placeholder="Rechercher un mot-clé…"') && bandeauC27.includes('aria-label="Rechercher dans le Lore"'), bandeauC27.slice(0, 500));
+ok("⚠️ C2-7 : bandeau — la ligne d'aide exacte est présente : « + » obligatoire, « - » exclu, « \"phrase exacte\" », « rubrique: » (les guillemets droits rendus &quot; en HTML)",
+  bandeauC27.includes('fa-champ-recherche__aide') && bandeauC27.includes('« + » obligatoire, « - » exclu, « &quot;phrase exacte&quot; », « rubrique: »'), bandeauC27.match(/fa-champ-recherche__aide[^<]*<[^>]*>([^<]*)</)?.[1]);
+
 // ⚠️ AJOUT (22/10/2026, suite 15) : case « Aa » = respecter la casse (recherche avancée : guillemets, +, -).
 const bandeauCasseDefaut = renderToStaticMarkup(<BandeauLegendarium motCle="" onChangerMotCle={() => {}} dbPresent={true} nbResultats={0} respecterCasse={false} onChangerRespecterCasse={() => {}} />);
 const inputCasseDefaut = bandeauCasseDefaut.match(/<input[^>]*data-respecter-casse[^>]*>/)?.[0] ?? "";
