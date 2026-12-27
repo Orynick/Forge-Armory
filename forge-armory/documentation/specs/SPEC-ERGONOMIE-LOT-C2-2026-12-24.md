@@ -219,6 +219,13 @@ Nouveau composant `src/components/ExplorateurCompact.tsx`, au-dessus de « Doctr
 ### 2.8 Legendarium et Accomplissements : même syntaxe (C2-7, C2-8)
 
 - **Legendarium** (`Bibliotheque.tsx`, C2-7) : le champ devient un `ChampRecherche` ; clé permise : `rubrique` (valeurs : les rubriques affichées, « Grimoire D1 », « Gardiens », « Inventaire », « Alliés », « Légendes D2 », « Armes et Armures »… telles qu'elles s'affichent) ; case « Aa » gardée ; ligne d'aide : « « + » obligatoire, « - » exclu, « "phrase exacte" », « rubrique: » ». Texte d'attente actuel « Rechercher un mot-clé… » gardé. Surlignage, barre « Résultat i / N » et export : inchangés. Règle des mots libres : **tous les mots** (§2.1) ; aujourd'hui « au moins un ».
+- **Précisions du 27/12/2026 avant C2-7** (Claude, relecture du code ; aucune décision d'Ory changée) :
+  - la règle « tous les mots » s'applique dans `rechercherPages` (`src/lib/legendarium/modele.ts`) avec `analyserRequete(motCle, ["rubrique"])` et `correspondTexte(…, "tous")` ; `correspondRecherche` n'est **pas** modifiée (elle sert encore à Accomplissements jusqu'à C2-8) ;
+  - comme aujourd'hui, une page passe si le texte de son livre (titre, catégorie, noms des sous-groupes) **ou** son propre texte (titre, sous-titre, texte) correspond ; seule la règle des mots libres change (choix de Claude : R20 reste identique, la requête R20 n'ayant aucun mot libre) ;
+  - **rubriques d'une page** : le nom de sa section (« Grimoire D1 », « Légendes D2 », « Armes et Armures », « Cosmétiques et utilitaires »), la catégorie de son livre s'il en a une (Légendes D2) et le titre de son livre (« Gardiens », « Inventaire », « Alliés »… dans le Grimoire D1) ; `rubrique:` compare la valeur **en entier** à ces noms, sans tenir compte des majuscules, des accents ni de la case « Aa » ; plusieurs `rubrique:` = au moins une (OU, comme `type:` dans la Forge) ; `-rubrique:` écarte ; une valeur inconnue ne rend aucune page ; une requête faite seulement de `rubrique:` n'est pas vide (elle liste les pages de la rubrique) ;
+  - suggestions de `rubrique:` dans le champ : les rubriques qui commencent par ce qui est tapé, sans doublon, dans l'ordre de la colonne de gauche, 8 au plus ;
+  - le surlignage ne prend que les mots cherchés, jamais le texte d'un critère `rubrique:` ;
+  - fichiers et tests ajoutés au périmètre de C2-7 (§3.1) : `src/lib/legendarium/modele.ts`, `tests/logique/legendarium-modele.test.ts` (contrôles « raid A », « casque donjon », « casque raid », qui vérifient l'ancienne règle), `tests/logique/legendarium-page.test.tsx`, `tests/ui/entree-legendarium-recherche.tsx` si la page d'essai doit être complétée.
 - **Accomplissements** (`VueAccomplissements.tsx`, C2-8) : même champ, aucune clé ; case « Aa », tri et compteur « {n} sceau(x) » gardés ; le texte d'attente devient « Rechercher un triomphe… » et la syntaxe passe dans la ligne d'aide (même texte que le Legendarium, sans « rubrique: »).
 - **Garde-fou** : R20.
 
@@ -351,7 +358,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-4b : `src/components/CollectionArmes.tsx`, `src/lib/manifest/catalogueArmes.ts` et `src/lib/manifest/indexPerksArmes.ts` (descriptions des perks possibles pour `effet:`), `ExplorateurForge.tsx` (lignes de Collection)
 - C2-5 : `src/components/InventaireArmures.tsx`, `CollectionArmures.tsx`, `Souhaits.tsx`, `src/lib/manifest/catalogueArmures.ts` (si besoin)
 - C2-6 : `src/components/FenetreDetailsPiece.tsx`, `RechercheManifest.tsx`, `BlocRepliable.tsx` (identifiant `trouver-objet`), `src/data/forge/forgeAssets.ts` et `public/assets/blocs-repliables/` (visuels livrés par la charte), `src/pages/DashboardPage.tsx` ; supprimés si plus utilisés : `SelecteurInventaire.tsx`, `MenuDerouantIcone.tsx`
-- C2-7 : `src/components/Bibliotheque.tsx`
+- C2-7 : `src/components/Bibliotheque.tsx`, `src/lib/legendarium/modele.ts` (`rechercherPages`, précisions du 27/12/2026, §2.8)
 - C2-8 : `src/components/VueAccomplissements.tsx`
 - C2-9a : `src/lib/forge/optimiseurPieces.ts` (paramètre `masterwork`), `src/data/buildOptimizer.ts` (export de `bonusMasterworkHypothetique`, rien d'autre)
 - C2-9b : `src/components/OptimiseurArmures.tsx`, `PageOptimiseur.tsx`, `ResumeBuild.tsx` (le bouton « Optimiseur » ouvre la vue `optimiseur`, Q5), `src/pages/DashboardPage.tsx`
@@ -363,7 +370,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-4b : `tests/ui/forge.py` (partie Collection), `recherches-reference` (R1 à R10)
 - C2-5 : `tests/ui/forge-armures.py`, `forge-collection-armures.py`, `bouton-souhaits.py`
 - C2-6 : `tests/ui/inventaire.py`, `parcours-inventaire.py`, `parcours-equiper.py`, `infobulle-build-analyzer.py`, `fenetre-au-dessus.py`, `manifest-demarrage.py`, `transfert.py`, et leurs `entree-*.tsx` ; `tests/logique/index-par-tranches.test.ts` si elle vise l'écran
-- C2-7 : `tests/ui/legendarium-recherche.py`, `tests/logique/legendarium-acceptation.test.ts`
+- C2-7 : `tests/ui/legendarium-recherche.py`, `tests/logique/legendarium-acceptation.test.ts`, `tests/logique/legendarium-modele.test.ts`, `tests/logique/legendarium-page.test.tsx`, `tests/ui/entree-legendarium-recherche.tsx` (ajoutés le 27/12/2026, §2.8)
 - C2-8 : `tests/ui/vue-accomplissements.py`
 - C2-9b : `tests/ui/optimiseur-ecran.py`, `entree-optimiseur.tsx`, `tests/logique/optimiseur-ui.test.ts`
 
