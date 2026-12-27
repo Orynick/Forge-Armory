@@ -14,6 +14,9 @@ import type { GearPiece } from "../types/build";
 import { BoutonSousMenu } from "./SelecteurVues";   // ⚠️ AJOUT (13/10/2026, v0.4.4) : boutons stylisés des sous-menus
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT (30/10/2026) : boutons d'action visuels de la charte
 import { useInventairePartage } from "../lib/inventairePartage";
+import type { DemandeRechercheForge } from "./ExplorateurCompact";   // ⚠️ AJOUT (27/12/2026, C2-6c2) : lien « Voir dans la Forge » du bloc compact. / EN: ⚠️ ADDED.
+import type { ReglagesArmes } from "../lib/forge/explorateurArmes";
+import type { ReglagesArmures } from "../lib/forge/explorateurArmures";
 
 export type OuForge = "collection" | "inventaire" | "souhaits";
 export type QuoiForge = "armes" | "armures";
@@ -46,12 +49,15 @@ interface Props {
   /** FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - mémoire Où/Quoi portée par DashboardPage pendant la session, sans stockage. / EN: ⚠️ CHANGED - Where/What memory held by DashboardPage for the session, without storage. */
   memoire?: MemoireForge | null;
   onMemoire?: (memoire: MemoireForge) => void;
+  /** FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir les N résultats dans la Forge → » du bloc compact : règle Où/Quoi (+ mémoire C2-3) et transmet { texte, reglages, demande } à l'écran visé. / EN: ⚠️ ADDED - "See N results in the Forge" request from the compact block. */
+  demandeRecherche?: DemandeRechercheForge | null;
+  onDemandeRechercheTraitee?: () => void;
 }
 
 /** FR : ⚠️ AJOUT (30/10/2026, retour de l'utilisateur : barre « pas cohérente ») - hauteur COMMUNE des CINQ boutons stylisés de la barre (Collection, Inventaire, Armes, Armures, Optimisation) : 2,5 rem = 40 px, le minimum de la charte ; à 2,75 rem (44 px) les cinq boutons (185 px de large chacun) ne tenaient pas sur une ligne dans le cadre de la page et « Optimisation » passait à la ligne. / EN: ⚠️ ADDED - common height of the five stylised buttons of the bar: 2.5rem = 40px (charter minimum), so they fit on one row. */
 const HAUTEUR_BOUTONS_BARRE = "clamp(2rem, calc((min(1032px, 100vw - 1.1rem) - 3rem - 5rem) / 6 * 1024 / 4316), 2.05rem)";   // FR : ⚠️f CHANGÉ (02/12/2026, retour d'aperçu : « le bouton Souhaits apparaît sur 2 lignes ») - SIX boutons de ratio uniforme 4316/1024 sur UNE ligne : la hauteur commune est calculée pour que 6 × (hauteur × 4316/1024) + espacements + séparateurs tiennent dans le cadre (formule calquée sur --hauteur-logo-titre, qui fait la même chose pour les QUATRE boutons du sélecteur principal). Plafond 2,05rem depuis C2-3 pour loger les libellés « Où » et « Quoi » à 1 150 px ; au-delà, la rangée enveloppe comme avant (repli naturel sur écran étroit). Règle TAILLE-DES-BOUTONS.md respectée : ON FIXE LA HAUTEUR SEULE. / EN: one row for the SIX ratio-uniform buttons; height-only, charter rule.
 
-export default function PageForge({ db, dbEn = null, membership = null, cible = null, onRetour, onAjouterAuBuild, idsDansBuild, onLireLore, prismatiqueDuBuild = false, classeDuBuild = null, demandeOptimiseur = false, onDemandeOptimiseurTraitee, demandeVoirSimulations, memoire = null, onMemoire }: Props) {
+export default function PageForge({ db, dbEn = null, membership = null, cible = null, onRetour, onAjouterAuBuild, idsDansBuild, onLireLore, prismatiqueDuBuild = false, classeDuBuild = null, demandeOptimiseur = false, onDemandeOptimiseurTraitee, demandeVoirSimulations, memoire = null, onMemoire, demandeRecherche = null, onDemandeRechercheTraitee }: Props) {
   // FR : ⚠️ CORRIGÉ (24/12/2026, ergonomie lot C2, C2-3, relecture PR #146) - un seul Où et un seul Quoi ; la première ouverture est décidée au montage sans attendre l'inventaire, et l'optimiseur conserve le Où courant. / EN: ⚠️ FIXED - one shared Where and What; first opening is decided at mount without waiting for inventory, and the optimizer keeps the current Where.
   const partage = useInventairePartage();
   const initialisationTerminee = useRef(!onMemoire || memoire !== null);
@@ -128,6 +134,22 @@ export default function PageForge({ db, dbEn = null, membership = null, cible = 
   }, [demandeVoirSimulations?.demande]);
 
   useEffect(() => { if (demandeOptimiseur) { ouvrirOptimiseur(); onDemandeOptimiseurTraitee?.(); } }, [demandeOptimiseur]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // FR : ⚠️ AJOUT (27/12/2026, C2-6c2) - lien « Voir dans la Forge » du bloc compact : règle Où et Quoi (et la mémoire C2-3) quand `demande` change ; le texte et les réglages sont transmis à l'écran visé par la prop `demandeRechercheEcran` ci-dessous. / EN: ⚠️ ADDED - compact block's Forge link: sets Where/What (and the C2-3 memory) when `demande` changes.
+  useEffect(() => {
+    const d = demandeRecherche;
+    if (d && typeof d.demande === "number" && d.demande > 0) {
+      initialisationTerminee.current = true;
+      setOptimiseurOuvert(false);
+      setOu(d.ou);
+      setQuoi(d.quoi);
+      monterPartie(d.ou, d.quoi);
+      onMemoire?.({ ou: d.ou, quoi: d.quoi });
+      onDemandeRechercheTraitee?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demandeRecherche?.demande]);
+  const demandeRechercheEcran = demandeRecherche ? { texte: demandeRecherche.texte, demande: demandeRecherche.demande, reglages: demandeRecherche.reglages } : undefined;
   const quoiAffiche = ou === "souhaits" ? "armes" : quoi;
   return (
     <div className="pilier-carte" role="region" aria-label="Forge">
@@ -171,22 +193,22 @@ export default function PageForge({ db, dbEn = null, membership = null, cible = 
       </div>
 <div role="tabpanel" aria-label="Collection" hidden={optimiseurOuvert || ou !== "collection"}>
         <div hidden={quoi !== "armes"}>
-          <CollectionArmes db={db} dbEn={dbEn} membership={membership} onLireLore={onLireLore} />
+          <CollectionArmes db={db} dbEn={dbEn} membership={membership} onLireLore={onLireLore} demandeRecherche={demandeRechercheEcran ? { texte: demandeRechercheEcran.texte, reglages: demandeRechercheEcran.reglages as ReglagesArmes, demande: demandeRechercheEcran.demande } : undefined} />
         </div>
         {collectionArmuresMontee && (
           <div hidden={quoi !== "armures"}>
-            <CollectionArmures db={db} membership={membership} onLireLore={onLireLore} />
+            <CollectionArmures db={db} membership={membership} onLireLore={onLireLore} demandeRecherche={demandeRechercheEcran ? { texte: demandeRechercheEcran.texte, reglages: demandeRechercheEcran.reglages as ReglagesArmures, demande: demandeRechercheEcran.demande } : undefined} />
           </div>
         )}
       </div>
       {/* FR : ⚠️ CHANGÉ (13/10/2026, v0.4.6) - la vue Inventaire existe : tes armes possédées, leur roll réel et la simulation locale des perks et du mod (voir `InventaireArmes.tsx`). Le panneau reste MONTÉ (caché quand on est sur « Collection ») : l'inventaire chargé, la recherche et la fenêtre ouverte ne sont pas perdus en changeant de vue. / EN: ⚠️ CHANGED - the Inventory view now exists. */}
       <div role="tabpanel" aria-label="Inventaire" hidden={ou !== "inventaire" && !optimiseurOuvert}>
         <div hidden={optimiseurOuvert || quoi !== "armes"}>
-          <InventaireArmes db={db} dbEn={dbEn} membership={membership} cible={cibleArmure ? null : cible} onAjouterAuBuild={onAjouterAuBuild} idsDansBuild={idsDansBuild} onRetour={onRetour} libelleRetour={cible ? LIBELLES_ORIGINE[cible.origine] : undefined} onLireLore={onLireLore} actif={ou === "inventaire" && !optimiseurOuvert && quoi === "armes"} filtreSimuleesDemande={demandeVoirSimulations?.demande} />   {/* ⚠️ AJOUT (12/12/2026, A4) : chargement auto quand la partie est active ; A6 : filtre des simulées */}
+          <InventaireArmes db={db} dbEn={dbEn} membership={membership} cible={cibleArmure ? null : cible} onAjouterAuBuild={onAjouterAuBuild} idsDansBuild={idsDansBuild} onRetour={onRetour} libelleRetour={cible ? LIBELLES_ORIGINE[cible.origine] : undefined} onLireLore={onLireLore} actif={ou === "inventaire" && !optimiseurOuvert && quoi === "armes"} filtreSimuleesDemande={demandeVoirSimulations?.demande} demandeRecherche={demandeRechercheEcran ? { texte: demandeRechercheEcran.texte, reglages: demandeRechercheEcran.reglages as ReglagesArmes, demande: demandeRechercheEcran.demande } : undefined} />   {/* ⚠️ AJOUT (12/12/2026, A4) : chargement auto quand la partie est active ; A6 : filtre des simulées */}
         </div>
         {armuresMontees && (
           <div hidden={!optimiseurOuvert && quoi !== "armures"}>
-            <InventaireArmures db={db} membership={membership} cible={cibleArmure ? cible : null} onRetour={onRetour} libelleRetour={cible ? LIBELLES_ORIGINE[cible.origine] : undefined} onLireLore={onLireLore} prismatiqueDuBuild={prismatiqueDuBuild} classeDuBuild={classeDuBuild} onAjouterAuBuild={onAjouterAuBuild} idsDansBuild={idsDansBuild} vueOptimiseur={optimiseurOuvert} actif={ou === "inventaire" && !optimiseurOuvert && quoi === "armures"} filtreSimuleesDemande={demandeVoirSimulations?.demande} />   {/* ⚠️ AJOUT (12/12/2026, A4) : chargement auto — PAS pour l'optimiseur ; A6 : filtre des simulées */}
+            <InventaireArmures db={db} membership={membership} cible={cibleArmure ? cible : null} onRetour={onRetour} libelleRetour={cible ? LIBELLES_ORIGINE[cible.origine] : undefined} onLireLore={onLireLore} prismatiqueDuBuild={prismatiqueDuBuild} classeDuBuild={classeDuBuild} onAjouterAuBuild={onAjouterAuBuild} idsDansBuild={idsDansBuild} vueOptimiseur={optimiseurOuvert} actif={ou === "inventaire" && !optimiseurOuvert && quoi === "armures"} filtreSimuleesDemande={demandeVoirSimulations?.demande} demandeRecherche={demandeRechercheEcran ? { texte: demandeRechercheEcran.texte, reglages: demandeRechercheEcran.reglages as ReglagesArmures, demande: demandeRechercheEcran.demande } : undefined} />   {/* ⚠️ AJOUT (12/12/2026, A4) : chargement auto — PAS pour l'optimiseur ; A6 : filtre des simulées */}
           </div>
         )}
       </div>

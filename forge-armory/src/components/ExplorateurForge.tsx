@@ -71,6 +71,8 @@ export interface PropsExplorateurForge {
   /** FR : Inventaire seulement : bouton « Effacer toutes les simulations » dans la barre, s'il y en a. / EN: Inventory only: "Clear all simulations" button in the bar, when there are some. */
   nbSimulations?: number;
   onEffacerSimulations?: () => void;
+  /** FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2, spec §2.7) - bloc compact « Trouver un objet » : espacements serrés et PAS de barre « N … sur T … » (l'appelant affiche sa liste courte et son lien). Sans `compact`, la Forge ne change pas. / EN: ⚠️ ADDED - compact block: tighter spacing and NO "N of T" bar (the caller shows its short list and link). Without `compact`, the Forge is unchanged. */
+  compact?: boolean;
 }
 
 export default function ExplorateurForge(props: PropsExplorateurForge): ReactElement {
@@ -167,7 +169,7 @@ export default function ExplorateurForge(props: PropsExplorateurForge): ReactEle
       {refusPerks && <p role="status" style={{ fontSize: "0.75rem", color: "#e0a080", margin: "0.25rem 0 0" }}>4 perks au plus.</p>}
       {props.indexPerksEnCours && <p role="status" data-progression-index-perks="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0.25rem 0 0" }}>Indexation des perks… {props.indexPerksLues ?? 0} arme{(props.indexPerksLues ?? 0) > 1 ? "s" : ""} lue{(props.indexPerksLues ?? 0) > 1 ? "s" : ""}</p>}
       {/* FR : ⚠️ AJOUT (24/12/2026, C2-4a, relecture PR #147) - className fa-explorateur-rangée : le panneau « Plus de filtres » s'ouvre sous la rangée, pleine largeur, sans déplacer « ✕ Tout effacer » (charte.css). / EN: ⚠️ ADDED - fa-explorateur-rangée class: the "More filters" panel opens below the row, full width, without moving "✕ Tout effacer". */}
-      <div data-rangée-filtres="" className="fa-explorateur-rangée" style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center", margin: "0.5rem 0" }}>
+      <div data-rangée-filtres="" className="fa-explorateur-rangée" style={{ display: "flex", flexWrap: "wrap", gap: props.compact ? "0.3rem" : "0.5rem", alignItems: "center", margin: props.compact ? "0.3rem 0" : "0.5rem 0" }}>
         {/* FR : ⚠️ AJOUT (26/12/2026, C2-5a, décision 1) - `menus` fourni (armures) : il remplace les 7 menus des armes ; « Plus de filtres » et « ✕ Tout effacer » restent à leur place. / EN: ⚠️ ADDED - `menus` provided (armor): it replaces the 7 weapon menus; "More filters" and "✕ Clear all" stay in place. */}
         {props.menus ?? (
           <>
@@ -190,12 +192,15 @@ export default function ExplorateurForge(props: PropsExplorateurForge): ReactEle
         <PlusDeFiltres lignes={props.lignesPlusDeFiltres} />
         <BoutonEquerre data-tout-effacer="" onClick={effacerTout}>✕ Tout effacer</BoutonEquerre>
       </div>
+      {/* FR : ⚠️ CHANGÉ (27/12/2026, C2-6c2) - en mode `compact`, la barre de résultat n'est PAS rendue (l'appelant affiche sa liste courte + son lien). / EN: ⚠️ CHANGED - in `compact` mode, the result bar is NOT rendered. */}
+      {!props.compact && (
       <div data-barre-resultat="" data-nb-armes-possedees={props.nbResultats} style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center", justifyContent: "space-between", margin: "0 0 0.5rem" }}>
         <p data-nb-armes-possedees={props.nbResultats} style={{ fontSize: "0.8rem", color: "#9a968a", margin: 0 }}>{compteur} sur {props.total} {props.libelleTotal}</p>
         {props.nbSimulations !== undefined && props.nbSimulations > 0 && props.onEffacerSimulations && (
           <BoutonEquerre taille="compacte" onClick={props.onEffacerSimulations} data-effacer-simulations="">✕ Effacer toutes les simulations ({props.nbSimulations})</BoutonEquerre>
         )}
       </div>
+      )}
       {props.nbResultats === 0 && (
         <div style={{ margin: "0 0 0.5rem" }}>
           <p style={{ fontSize: "0.85rem", margin: "0 0 0.4rem" }}>Aucun objet ne correspond.</p>

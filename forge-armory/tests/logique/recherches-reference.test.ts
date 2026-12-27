@@ -214,6 +214,45 @@ for (const [id, texte, reg] of secondesPasse) {
   ok("C2-6b garde-fou : SANS dbEn (index FR seul), « devour » et « rampage » ne trouvent RIEN (rien ne change sans dbEn)", idsFrSeul("devour").length === 0 && idsFrSeul("rampage").length === 0, [idsFrSeul("devour"), idsFrSeul("rampage")]);
 }
 
+// ---------- C2-6c2 : garde-fou R17–R19 — moteur et contexte de la Collection › Armes du BLOC COMPACT « Trouver un objet » ----------
+// FR : ⚠️ AJOUT (27/12/2026, C2-6c2, spec §2.7 case 24) - rejoue R17–R19 avec le moteur du bloc compact : `filtrerArmesExplorateur` + contexte identique à `useExplorationCollectionArmes` (réglages par défaut du bloc : « Définitions » = Collections du jeu, « Perks » = tirées). Instantanés inchangés (hors de `references`). R17/R18 : résultats écrits en attendu EXPLICITE ; chaque arme qui entre ou sort a sa raison : trouvée par le nom d'une perk (C2-6b), ou description propre de l'arme plus lue (différence (d)). R19 : mêmes armes que l'instantané (ids seuls), entrée traduite dans la nouvelle syntaxe (`source:raid`). Toute autre différence bloque. / EN: ⚠️ ADDED - replays R17–R19 with the compact block's engine and the Collection › Weapons context; snapshots untouched; R17/R18 explicit expected results with per-weapon reasons; R19 same weapon ids.
+{
+  const contexteCompact = (index: IndexPerksArmes): ContexteArmes => ({
+    perksDe: (a) => { const e = index.armes[a.hash]; return e ? new Set(Object.values(e.colonnes).flat()) : new Set<string>(); },
+    correspondPerks: (a, cles, cd) => correspondPerks(index, a.hash, [...cles], cd),
+    effetsDe: (a) => effetsArme(index, a.hash),
+    sourceCorrespond: contexteRef.sourceCorrespond,
+    antiChampionDe: contexteRef.antiChampionDe,
+  });
+  const idsCompact = (texte: string, index: IndexPerksArmes) => filtrerArmesExplorateur(armesExplorablesRef, texte, REGLAGES_ARMES_PAR_DEFAUT, contexteCompact(index)).map((a) => a.hash);
+  const indexEnC2c2 = await construireIndexPerksArmes(dbEn, armes.map((a) => a.hash), { pause: sansPause });
+  const indexFusionne = fusionnerIndexBilingue(indexPerks, indexEnC2c2);
+  const descriptionDe = (hash: number, base: typeof dbFr) => normaliser(obtenirDefinition<DestinyItemDefinition>(base, "DestinyInventoryItemDefinition", hash)?.displayProperties?.description ?? "");
+  const r17 = references.find((x) => x.id === "R17")!;
+  const r18 = references.find((x) => x.id === "R18")!;
+  const r19 = references.find((x) => x.id === "R19")!;
+  const idsAncien = (r: Reference) => r.resultats.map((x) => Number(x.id));
+
+  const resR17 = idsCompact("dévoration", indexPerks);
+  const ajoutesR17 = resR17.filter((h) => !idsAncien(r17).includes(h));
+  const retiresR17 = idsAncien(r17).filter((h) => !resR17.includes(h));
+  // raisons acceptées : entrante = le mot est dans un nom de perk de l'arme (C2-6b) ; sortante = la description PROPRE de l'arme contenait le mot (différence (d)), ou l'arme est hors Collections (défaut « Définitions » du bloc)
+  const justifieR17 = ajoutesR17.every((h) => { const a = armesExplorablesRef.find((x) => x.hash === h)!; const perks = contexteCompact(indexPerks).perksDe(a) ?? new Set<string>(); return [...perks].some((p) => p.includes(normaliser("dévoration"))); })
+    && retiresR17.every((h) => descriptionDe(h, dbFr).includes(normaliser("dévoration")) || !armesExplorablesRef.find((x) => x.hash === h)!.dansCollections);
+  ok("C2-6c2 R17 « dévoration » (bloc compact, index FR) → [5103] seul ; 5103 entre par le nom de la perk 6503 (C2-6b) ; 5101/5102/5104/5106 sortent (description propre plus lue, différence (d)) ; 5105 idem + hors Collections", JSON.stringify(resR17) === "[5103]" && justifieR17, { resR17, ajoutesR17, retiresR17 });
+
+  const resR18 = idsCompact("devour", indexFusionne);
+  const ajoutesR18 = resR18.filter((h) => !idsAncien(r18).includes(h));
+  const retiresR18 = idsAncien(r18).filter((h) => !resR18.includes(h));
+  const justifieR18 = ajoutesR18.every((h) => { const a = armesExplorablesRef.find((x) => x.hash === h)!; const perks = contexteCompact(indexFusionne).perksDe(a) ?? new Set<string>(); return [...perks].some((p) => p.includes(normaliser("devour"))); })
+    && retiresR18.every((h) => descriptionDe(h, dbEn).includes(normaliser("devour")) || !armesExplorablesRef.find((x) => x.hash === h)!.dansCollections);
+  ok("C2-6c2 R18 « devour » (bloc compact, index fusionné FR+EN) → [5103] seul ; 5103 entre par le nom anglais de la perk 6503 « Devour » (C2-6b) ; les autres sortent (description propre EN plus lue, différence (d))", JSON.stringify(resR18) === "[5103]" && justifieR18, { resR18, ajoutesR18, retiresR18 });
+
+  // R19 : entrée de l'instantané traduite dans la nouvelle syntaxe (source en étiquette `source:`), mêmes armes que l'instantané (ids seuls)
+  const resR19 = idsCompact("référence source:raid", indexPerks);
+  ok("C2-6c2 R19 « référence source:raid » (bloc compact) → mêmes ids d'armes que l'instantané [5101, 5102]", JSON.stringify([...resR19].sort((a, b) => a - b)) === JSON.stringify([...idsAncien(r19)].sort((a, b) => a - b)), { resR19, idsAncienR19: idsAncien(r19) });
+}
+
 if (REGENERER) {
   const structureValide = references.every((r) => r.resultats.length >= 2 && r.ecartes >= 1) && resultatsPagesR20.length >= 2 && ecartesPagesR20 >= 1 && resultatsTriomphesR20.length >= 2 && ecartesTriomphesR20 >= 1;
   if (structureValide) writeFileSync(CHEMIN, `${JSON.stringify({ references }, null, 2)}\n`);

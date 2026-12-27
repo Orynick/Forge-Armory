@@ -53,10 +53,10 @@ try:
         # ---------- revue #99 : la règle globale sur les tableaux est retirée ----------
         t9 = q.evaluate("""() => { const t = [...document.querySelectorAll('table')].find((t) => (t.getAttribute('style')||'').includes('width: 100%')); if (!t) return null; const p = t.parentElement; const tr = t.getBoundingClientRect(); return { display: getComputedStyle(t).display, tableW: Math.round(tr.width), parentContentW: p.clientWidth - 40 }; }""")
         ok("1 150 px (revue #99) : le tableau du bloc Contexte reste display:table et aussi large que son bloc (± 2 px)", t9 is not None and t9["display"] == "table" and abs(t9["tableW"] - t9["parentContentW"]) <= 2, t9)
-        # ---------- revue #99 : rangée de filtres de la recherche, même disposition qu'avant B9 ----------
-        # base 97fdc4c mesuré : rangée 688 px × 113 px à 1 150 px (select « Toutes catégories… » 576 px)
-        f9 = q.evaluate("""() => { const sel = [...document.querySelectorAll('select')].find((s) => (s.textContent||'').includes('catégories')); if (!sel) return null; const r = sel.parentElement.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; }""")
-        ok("1 150 px (revue #99) : rangée de filtres de la recherche = même disposition qu'avant B9 (688×113 sur 97fdc4c, ± 4 px)", f9 is not None and abs(f9["w"] - 688) <= 4 and abs(f9["h"] - 113) <= 4, f9)
+        # ---------- revue #99 : rangée de filtres de la recherche ----------
+        # ⚠️ CHANGÉ (27/12/2026, C2-6c2) : la recherche du Manifest (select « Toutes catégories… », 688×113 sur 97fdc4c) est RETIRÉE du Build Analyzer ; à la place, le bloc compact « Trouver un objet » doit tenir dans sa section à 1 150 px.
+        f9 = q.evaluate("""() => { const sel = [...document.querySelectorAll('select')].find((s) => (s.textContent||'').includes('catégories')); const bloc = document.querySelector('[data-explorateur-compact]'); if (!bloc) return { selectPresent: !!sel, compact: false }; const section = bloc.closest('section'); return { selectPresent: !!sel, compact: true, depasse: section ? section.scrollWidth - section.clientWidth : null, w: Math.round(section.getBoundingClientRect().width) }; }""")
+        ok("1 150 px (revue #99, ⚠️ C2-6c2) : le select « catégories » de l'ancienne recherche Manifest est retiré ; le bloc compact « Trouver un objet » tient dans sa section (aucun débordement)", f9 is not None and f9.get("selectPresent") is False and f9.get("compact") is True and (f9.get("depasse") or 0) <= 0, f9)
         # ---------- 4. fond assombri derrière le tiroir ouvert ----------
         ok("tiroir fermé : aucun data-fond-tiroir", q.locator("[data-fond-tiroir]").count() == 0)
         q.locator('button[aria-label^="Loadouts"]').click(); q.wait_for_timeout(400)
@@ -73,10 +73,12 @@ try:
         # 5a. ligne de résultat de recherche à 1 150 px : tous les boutons de la rangée sont alignés —
         # même hauteur (± 2 px) et, sur une même ligne, même top (± 2 px) ; si la ligne wrappe (polices CI plus
         # larges), le décalage vaut une ligne ENTIÈRE (hauteur du bouton), jamais un désalignement partiel.
-        q.locator('input[placeholder*="dévoration"]').first.click(); q.locator('input[placeholder*="dévoration"]').first.fill("casque"); q.wait_for_timeout(1200)
-        mes = q.evaluate("""() => { const btn = [...document.querySelectorAll('button.fa-eq--compacte')].find(b => b.textContent.includes('Ajouter au build')); if (!btn) return null; const res = btn.closest('li') || btn.parentElement.parentElement; return [...res.querySelectorAll('button.fa-eq--compacte')].map(b => { const r = b.getBoundingClientRect(); return { t: Math.round(r.top), h: Math.round(r.height) }; }); }""")
-        aligne = mes is not None and len(mes) >= 2 and (max(m["h"] for m in mes) - min(m["h"] for m in mes)) <= 2 and (max(m["t"] for m in mes) - min(m["t"] for m in mes) <= 2 or all(abs(a["t"] - b["t"]) >= min(m["h"] for m in mes) - 2 for a in mes for b in mes if a is not b))
-        ok("1 150 px (revue #101 3ᵉ vague) : ligne de résultat de recherche, tous les boutons de la rangée (« + Ajouter au build », « Aller à ») alignés (même hauteur ± 2 px ; même top ± 2 px sur une ligne, wrap d'une ligne entière sinon)", aligne, mes)
+        # ⚠️ CHANGÉ (27/12/2026, C2-6c2) : la recherche du Manifest (« + Ajouter au build », « Aller à ») est retirée du Build Analyzer ; la rangée de résultats testée est celle du bloc compact « Trouver un objet » (boutons « + Mon Build » des `data-compact-ligne`).
+        q.locator('[data-groupe-compact=ou] [data-sous-menu=collection]').click(); q.wait_for_timeout(200)   # ⚠️ C2-6c2 : la recherche se fait en Collection (catalogue), pas dans l'inventaire
+        q.locator('[data-explorateur-compact] input[type=text]').first.fill("fusil"); q.wait_for_timeout(1500)
+        mes = q.evaluate("""() => [...document.querySelectorAll('[data-compact-ligne] [data-compact-ajouter]')].map(b => { const r = b.getBoundingClientRect(); return { t: Math.round(r.top), h: Math.round(r.height) }; })""")
+        aligne = len(mes) >= 2 and (max(m["h"] for m in mes) - min(m["h"] for m in mes)) <= 2 and (max(m["t"] for m in mes) - min(m["t"] for m in mes) <= 2 or all(abs(a["t"] - b["t"]) >= min(m["h"] for m in mes) - 2 for a in mes for b in mes if a is not b))
+        ok("1 150 px (revue #101 3ᵉ vague, ⚠️ C2-6c2 : rangée du bloc compact) : lignes de résultat du bloc « Trouver un objet », tous les boutons « + Mon Build » alignés (même hauteur ± 2 px ; même top ± 2 px sur une ligne, wrap d'une ligne entière sinon)", aligne, mes)
         # 5b. cartes de classe Doctrine en équerres : une choisie = fa-carte + selectionnee, les autres fa-carte sans selectionnee, aucun border-radius, hauteur 48 px (52 px avant finitions b5 : la bordure navigateur 2px outset retirée, border: 0, ± 2 px)
         bloc_doc = q.locator('[data-bloc-repliable="doctrine"]')
         bloc_doc.scroll_into_view_if_needed(); q.wait_for_timeout(300)

@@ -35,8 +35,9 @@ const substitutions = { name: "substitutions-de-test", setup(b) {
   // FR : ⚠️ AJOUT (12/10/2026, v0.4.2) - faux module d'authentification (jeton fixe, session expirée simulable) : remplace `lib/bungie/oauth`, quel que soit le chemin relatif par lequel il est importé. EN: fake auth module.
   b.onResolve({ filter: /(^|\/)oauth$/ }, (a) => (path.resolve(a.resolveDir, a.path).endsWith(path.join("lib", "bungie", "oauth")) ? { path: path.join(racine, "tests/ui/faux/oauth.ts") } : undefined));
   // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - doubles de `download`, `search` et `perkSource` (réseau, disque, indexation) : ils RÉUTILISENT le vrai module et ne changent que ces points, et seulement si la page définit un scénario `window.__manifest`. Le double importe le vrai module par son chemin complet (avec `.ts`) : pas de boucle. EN: test doubles that re-export the real modules.
-  const doubles = [["manifest/download", "tests/ui/faux/download.ts"], ["manifest/search", "tests/ui/faux/search.ts"], ["manifest/perkSource", "tests/ui/faux/perkSource.ts"]];
-  b.onResolve({ filter: /(^|\/)(download|search|perkSource)$/ }, (a) => {
+  // FR : ⚠️ AJOUT (27/12/2026, C2-6c2, correction de relecture PR #156) : doubles de `catalogueArmes` et `catalogueArmures` (retard de la construction du catalogue, `catalogueLent`). / EN: catalog modules doubles (delayed catalog build).
+  const doubles = [["manifest/download", "tests/ui/faux/download.ts"], ["manifest/search", "tests/ui/faux/search.ts"], ["manifest/perkSource", "tests/ui/faux/perkSource.ts"], ["manifest/catalogueArmes", "tests/ui/faux/catalogueArmes.ts"], ["manifest/catalogueArmures", "tests/ui/faux/catalogueArmures.ts"]];
+  b.onResolve({ filter: /(^|\/)(download|search|perkSource|catalogueArmes|catalogueArmures)$/ }, (a) => {
     if (a.importer.includes(`${path.sep}faux${path.sep}`)) return undefined;
     const cible = path.resolve(a.resolveDir, a.path);
     const trouve = doubles.find(([fin]) => cible.endsWith(path.join("lib", ...fin.split("/"))));

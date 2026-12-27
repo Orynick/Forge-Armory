@@ -649,6 +649,31 @@ export const FORGE_ASSETS: readonly ForgeAsset[] = [
   "hauteurMinPx": 40,
   "format": "svg"
  },
+ // ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) : entrées fournies par la charte (documentation/identite-visuelle/livraisons/titre-trouver-objet/forgeAssets-entrees-a-ajouter.txt), APRÈS celles de « manifest ». / EN: ⚠️ ADDED - entries supplied by the charter, AFTER "manifest".
+ {
+  "id": "blocs-repliables.trouver-objet.replie",
+  "famille": "blocs-repliables",
+  "label": "Trouver un objet",
+  "etat": "replie",
+  "fichier": "assets/blocs-repliables/titre-trouver-objet-replie.svg",
+  "largeur": 7805,
+  "hauteur": 1024,
+  "ratio": 7.6221,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
+ {
+  "id": "blocs-repliables.trouver-objet.deplie",
+  "famille": "blocs-repliables",
+  "label": "Trouver un objet",
+  "etat": "deplie",
+  "fichier": "assets/blocs-repliables/titre-trouver-objet-deplie.svg",
+  "largeur": 7805,
+  "hauteur": 1024,
+  "ratio": 7.6221,
+  "hauteurMinPx": 40,
+  "format": "svg"
+ },
  {
   "id": "blocs-repliables.mon-build.replie",
   "famille": "blocs-repliables",

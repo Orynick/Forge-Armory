@@ -20,6 +20,7 @@ version courante : 0.11.1 ; recette du site close le 24/12/2026, cases `.exe` en
 ## 🧽 Nettoyage (audit du 16/10/2026) — reste
 
 - 🔵 **Découpages à l'étude** (doctrine.ts 3 052 lignes, SelecteurInventaire.tsx, ResumeBuild.tsx, search.ts, pillars.ts, PanneauLoadouts.tsx, verbes.ts ; données SVG : IconeLoadout.tsx, IconeTypeArme.tsx) — pas du code à réécrire.
+- 🔵 **Nettoyage (27/12/2026, lot C2, C2-6c2)** : déplacer `contenuResumePiece` hors de `SelecteurInventaire.tsx` (le bloc compact « Trouver un objet » a remplacé « Mon Inventaire » dans le Build Analyzer ; `ResumeBuild` importe encore `contenuResumePiece` depuis ce fichier), puis supprimer ce fichier et ses pages d'essai devenues inutiles.
 
 ## 🧭 Prochaines étapes — mises à jour le 12/10/2026
 

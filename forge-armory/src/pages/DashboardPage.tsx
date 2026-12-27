@@ -45,6 +45,7 @@ import {
   Personnage,
 } from "../lib/bungie/api";
 import RechercheManifest from "../components/RechercheManifest";
+import type { DemandeRechercheForge } from "../components/ExplorateurCompact";   // ⚠️ AJOUT (27/12/2026, C2-6c2). / EN: ⚠️ ADDED.
 import { creerGardeLancementAuto } from "../lib/manifest/download";   // ⚠️ AJOUT (15/12/2026, lot B, B2.1) : garde du lancement automatique du chargement des données du jeu. / EN: auto-launch guard for the game data load.
 import { InventairePartageProvider, useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.2) : inventaire partagé (lu une fois, relu après chaque action en jeu). / EN: shared inventory (read once, re-read after each in-game action).
 
@@ -56,7 +57,7 @@ function RelaisInventaire({ onObjets }: { onObjets: (o: GearPiece[] | null) => v
   useEffect(() => { onObjets(partage?.objets ?? null); }, [partage?.objets, onObjets]);
   return null;
 }
-import SelecteurInventaire, { CibleInventaire } from "../components/SelecteurInventaire";
+// FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c2) : `SelecteurInventaire` n'est PLUS monté par le Build Analyzer (remplacé par le bloc compact « Trouver un objet ») ; le FICHIER reste (`ResumeBuild` importe `contenuResumePiece` depuis ce fichier, et des pages d'essai l'utilisent) — voir TODO.md. / EN: ⚠️ CHANGED - no longer mounted here; the file stays.
 import ResumeBuild from "../components/ResumeBuild";
 import { useConfirmation } from "../components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
 import PageOptimiseur from "../components/PageOptimiseur";   // ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) : page dédiée de l'optimiseur de build v2
@@ -327,8 +328,7 @@ export default function DashboardPage() {
   function changerVue(v: VueApp) {
     navigate(cheminDeVue(v));
   }
-  // FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - objet visé par « Aller à » (recherche dans le Manifest → Mon Inventaire). / EN: ⚠️ ADDED - target of the "Go to" button.
-  const [cibleInventaire, setCibleInventaire] = useState<CibleInventaire | null>(null);
+  // FR : ⚠️ CHANGÉ (27/12/2026, C2-6c2) : `cibleInventaire` (« Aller à » de l'ancienne recherche du Manifest) est RETIRÉ avec la recherche. / EN: ⚠️ CHANGED - removed with the Manifest search.
   // FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - arme envoyée à la Forge par un bouton « Forge » des fenêtres Détails (Mon Inventaire, Coffre, Mon Build) ; la Forge part du roll RÉEL (`pieceReelle`), pas du roll simulé. Le Build Analyzer reste monté (caché) : le retour retrouve tout tel quel. / EN: a weapon sent to the Forge by a "Forge" button; the Forge starts from the REAL roll.
   const [cibleForge, setCibleForge] = useState<CibleForge | null>(null);
   // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - la mémoire Où/Quoi survit au démontage de la Forge pendant la session, sans localStorage ni sessionStorage. / EN: ⚠️ CHANGED - Where/What memory survives the Forge unmount for the session, without localStorage or sessionStorage.
@@ -337,6 +337,8 @@ export default function DashboardPage() {
   const [demandeOptimiseur, setDemandeOptimiseur] = useState(false);
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - demande « Voir les simulations » envoyée à la Forge (bascule de vue + filtre « seulement simulées ») ; `demande` (nombre) sert de déclencheur. / EN: "see simulations" request sent to the Forge.
   const [demandeVoirSimulations, setDemandeVoirSimulations] = useState<{ objet: "armes" | "armures"; demande: number } | null>(null);
+  // FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir les N résultats dans la Forge → » du bloc compact : { ou, quoi, texte, reglages, demande }. / EN: ⚠️ ADDED - "See N results in the Forge" request from the compact block.
+  const [demandeRechercheForge, setDemandeRechercheForge] = useState<DemandeRechercheForge | null>(null);
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Revenir au réel » : mémorise les simulations d'avant effacement pour le bouton « Annuler » (10 s). / EN: remembers the pre-clear simulations for "Undo".
   const [retourReel, setRetourReel] = useState<{ avant: Simulations; vide: Simulations } | null>(null);
   function ouvrirOptimiseur() {
@@ -812,7 +814,7 @@ export default function DashboardPage() {
       {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : `vue` est dérivée du chemin (plus d'état local) — plus besoin de normaliser les valeurs legacy ici (vueDeChemin ne renvoie jamais « carriere »/« accomplissements »). / EN: `vue` is derived from the path — no more legacy normalization needed here. */}
       <SelecteurVues vue={vue} onChanger={changerVue} />
 
-      {vue === "forge" && <PageForge db={db} dbEn={dbEn} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} memoire={memoireForge} onMemoire={setMemoireForge} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} demandeVoirSimulations={demandeVoirSimulations ?? undefined} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}
+      {vue === "forge" && <PageForge db={db} dbEn={dbEn} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} memoire={memoireForge} onMemoire={setMemoireForge} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} demandeVoirSimulations={demandeVoirSimulations ?? undefined} demandeRecherche={demandeRechercheForge} onDemandeRechercheTraitee={() => setDemandeRechercheForge(null)} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}   {/* ⚠️ AJOUT (27/12/2026, C2-6c2) : lien du bloc compact. */}
       {vue === "bibliotheque" && <Bibliotheque db={db} pageCible={cibleLegendarium?.pageId} provenance={cibleLegendarium?.provenance} onRetourObjet={cibleLegendarium ? retourDepuisLegendarium : undefined} />}   {/* ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : lien profond fiche Détails → page de Lore + retour vers l'objet */}
 
       {/* FR : ⚠️ AJOUT (06/10/2026, v0.3.5) - vue « Load-outs » : le MÊME panneau que le tiroir, en pleine page (mode « page »). Le tiroir, lui, est masqué avec la vue Build Analyzer (qui reste montée) : les deux se tiennent
@@ -897,19 +899,12 @@ export default function DashboardPage() {
       2nd column (20rem). Narrower: no grid, the panel renders its bottom-fixed bar (B8.2). */}
       <div style={auDessusDuSeuil ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr) 20rem", gap: "1.5rem", alignItems: "start", marginRight: margePoigneeLoadouts } : undefined}>
       <div>
-      <RechercheManifest onManifestCharge={setDb} onBaseAnglaisChargee={setDbEn} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} demandeAnnulation={demandeAnnulation} onEtapesPassees={setEtapesPassees} />   {/* ⚠️ CHANGÉ (15/12/2026, lot B, B4.2) : annulation + étapes passées pour la barre « Prêt ». / EN: cancel + past steps for the Ready bar. */}   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
+      {/* ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c2) : le bloc « Recherche dans le Manifest » devient le bloc « Trouver un objet » (chargement inchangé + ExplorateurCompact) ; `onAllerA`/`cibleInventaire` retirés avec « Aller à » ; `membership`, `onOuvrirForge`, `onLireLore` et `onVoirDansForge` passent au bloc compact (fenêtre Détails, lien Forge). / EN: ⚠️ CHANGED - the block becomes "Trouver un objet"; new props forwarded. */}
+      <RechercheManifest onManifestCharge={setDb} onBaseAnglaisChargee={setDbEn} onAjouterObjet={ajouterObjetAuBuild} onOuvrirForge={ouvrirForge} onLireLore={ouvrirLoreDepuisObjet} membership={memberships[0] ?? null} onVoirDansForge={(d) => { setDemandeRechercheForge(d); navigate(cheminDeVue("forge")); window.scrollTo({ top: 0 }); }} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} demandeAnnulation={demandeAnnulation} onEtapesPassees={setEtapesPassees} />   {/* ⚠️ CHANGÉ (15/12/2026, lot B, B4.2) : annulation + étapes passées pour la barre « Prêt ». / EN: cancel + past steps for the Ready bar. */}   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
 
       {/* ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : `onObjetsCharges` retiré — setObjetsPossedes est alimenté par partage.objets via RelaisInventaire. / EN: `onObjetsCharges` removed — setObjetsPossedes is fed from partage.objets via RelaisInventaire. */}
       <RelaisInventaire onObjets={setObjetsPossedes} />
-      <SelecteurInventaire
-        membership={memberships[0] ?? null}
-        db={db}
-        onAjouterObjet={ajouterObjetAuBuild}
-        cible={cibleInventaire}
-        onEffacerCible={() => setCibleInventaire(null)}
-        onOuvrirForge={ouvrirForge}   // ⚠️ AJOUT (14/10/2026, v0.4.9) : bouton « Forge » de la fenêtre Détails (Mon Inventaire et Coffre)
-        onLireLore={ouvrirLoreDepuisObjet}   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : bouton « Lire le Lore » de la popup Détails du Build Analyzer
-      />
+      {/* ⚠️ RETIRÉ (27/12/2026, C2-6c2, spec §2.7) : le bloc « Mon Inventaire » (`SelecteurInventaire`) disparaît du Build Analyzer — remplacé par le bloc compact « Trouver un objet » (Où = Inventaire). Le FICHIER SelecteurInventaire.tsx reste (contenuResumePiece + pages d'essai). / EN: ⚠️ REMOVED - the "My Inventory" block is replaced by the compact block. */}
 
       {/* FR : ⚠️ AJOUT (01/10/2026) - contrôle de l'anti-champion des armes exotiques (dev). / EN: exotic anti-champion check (dev). */}
       {modeDiagnostic && DIAGNOSTICS_ACTIFS.controleAntiChampionExotiques && db && <ControleAntiChampionExotiques db={db} />}

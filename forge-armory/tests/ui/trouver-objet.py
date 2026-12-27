@@ -1,0 +1,210 @@
+# FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2, spec §2.7) - tests d'interface du bloc compact « Trouver un objet » du Build Analyzer, sur la page d'essai `trouver-objet` (vraie appli DashboardPage + faux Bungie/Manifest/inventaire) :
+#   • un seul bloc « Trouver un objet » au-dessus de « Doctrine et Élément » ; plus de « Recherche dans le Manifest » ni « Mon Inventaire » dans le Build Analyzer ;
+#   • au repos : aucune ligne, aucun lien, AUCUNE lecture de collections (0 appel `components=800`) ;
+#   • Où au départ : Inventaire si l'inventaire est chargé, sinon Collection, et passage à Inventaire quand l'inventaire arrive en retard ; un clic fige le choix ;
+#   • boutons Où/Quoi de 24 px (± 1 px) ;
+#   • recherches Collection/Inventaire, armes/armures : 6 lignes au plus, attributs, « obtenue / jamais obtenue », lieu, « + Mon Build » (le build reçoit l'objet), clic → fenêtre Détails (« Transférer vers » présent en Inventaire, absent en Collection) ;
+#   • lien « Voir les N résultats dans la Forge → » : la Forge s'ouvre sur le même Où, le même Quoi, le même texte et les mêmes réglages ;
+#   • R17–R19 dans le bloc (résultats identiques à la logique) ; mode diagnostic ; 380 px sans défilement horizontal ;
+#   • correction de relecture (PR #156) : pendant le chargement (`?catalogueLent`) ou sans compte (`?sansCompte`, Où = Inventaire), le bloc affiche
+#     data-compact-chargement / data-compact-connexion et JAMAIS « Aucun objet ne correspond. » ; une fois les données là, « Aucun objet… » n'apparaît qu'à 0 résultat.
+# Depuis la racine : node tests/ui/build.mjs trouver-objet && python3 tests/ui/trouver-objet.py
+import glob, json, os, subprocess, sys
+from playwright.sync_api import sync_playwright
+
+racine = os.getcwd()
+for args in (["trouver-objet"], ["trouver-objet", "dev"]):
+    if subprocess.run(["node", "tests/ui/build.mjs", *args], capture_output=True).returncode != 0:
+        print("❌ construction de la page impossible", args); sys.exit(1)
+chrome = os.environ.get("CHROME_PATH") or next(iter(sorted(glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome")))), None)
+PAGE = "file://" + racine + "/tests/ui/_sortie/trouver-objet.html"
+PAGE_DEV = "file://" + racine + "/tests/ui/_sortie/trouver-objet-dev.html"
+res = []
+def ok(nom, cond, detail=""):
+    res.append(bool(cond)); print(("✅" if cond else "❌"), nom, ("— " + str(detail)[:500]) if (detail and not cond) else "")
+
+def attendre(pg, expr, timeout=6000):
+    try:
+        pg.wait_for_function(expr, timeout=timeout); return True
+    except Exception:
+        return False
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=chrome, args=["--no-sandbox", "--disable-dev-shm-usage"]) if chrome else p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
+    def ouvrir(scenario="", largeur=1150, hauteur=900, dev=False):
+        q = b.new_context(viewport={"width": largeur, "height": hauteur}).new_page()
+        err = []
+        q.on("pageerror", lambda e: err.append(str(e)))
+        q.on("console", lambda m: err.append(m.text) if m.type == "error" else None)
+        q.route("https://**/*", lambda route: route.fulfill(status=204, body=""))
+        q.goto((PAGE_DEV if dev else PAGE) + scenario)
+        q.wait_for_function("window.__pret===true")
+        return q, err
+    def champ(q): return q.locator("[data-explorateur-compact] input[type=text]")
+    def lignes(q): return q.locator("[data-compact-ligne]")
+    def noms(q): return lignes(q).all_inner_texts()
+    def ou_actif(q): return q.evaluate("[...document.querySelectorAll('[data-groupe-compact=ou] [data-sous-menu]')].find(b=>b.getAttribute('data-actif')==='true')?.getAttribute('data-sous-menu')")
+    def quoi_actif(q): return q.evaluate("[...document.querySelectorAll('[data-groupe-compact=quoi] [data-sous-menu]')].find(b=>b.getAttribute('data-actif')==='true')?.getAttribute('data-sous-menu')")
+    def appels_collections(q): return q.evaluate("window.__reseau.filter(r=>r.url.includes('components=800')).length")
+    def attendre_lignes(q, n=1, timeout=8000):
+        try:
+            q.wait_for_function(f"document.querySelectorAll('[data-compact-ligne]').length >= {n}", timeout=timeout); return True
+        except Exception:
+            return False
+
+    # ---------- 1. structure du Build Analyzer ----------
+    q, err = ouvrir("?reference=1&anglais=1&inventaire=1")
+    q.wait_for_timeout(1500)
+    titres = q.evaluate("[...document.querySelectorAll('section img')].map(i=>i.alt).filter(Boolean)")
+    corps = q.locator("body").inner_text()
+    ok("un seul bloc « Trouver un objet », placé AVANT « Doctrine et Élément » ; plus de « Recherche dans le Manifest » ni de « Mon Inventaire » dans le Build Analyzer",
+       titres.count("Trouver un objet") == 1 and titres.index("Trouver un objet") < titres.index("Doctrine et Élément") and "Recherche dans le Manifest" not in corps and "Mon Inventaire" not in corps, titres)
+    ok("le bloc compact est rendu (barre Où/Quoi + champ + menus serrés)", q.locator("[data-explorateur-compact]").count() == 1 and q.locator("[data-barre-compact]").count() == 1 and champ(q).count() == 1, "")
+
+    # ---------- 2. au repos : rien n'est chargé ni affiché ----------
+    ok("au repos : aucune ligne, aucun lien, aucun message « Aucun objet », et 0 lecture de collections (components=800)",
+       lignes(q).count() == 0 and q.locator("[data-compact-voir-forge]").count() == 0 and "Aucun objet ne correspond." not in q.locator("[data-explorateur-compact]").inner_text() and appels_collections(q) == 0,
+       {"lignes": lignes(q).count(), "lien": q.locator("[data-compact-voir-forge]").count(), "appels800": appels_collections(q)})
+
+    # ---------- 3. Où au départ ----------
+    ok("Où au départ = Inventaire (l'inventaire est chargé)", ou_actif(q) == "inventaire", ou_actif(q))
+    ok("Quoi au départ = Armes", quoi_actif(q) == "armes", quoi_actif(q))
+    q.locator('[data-groupe-compact=ou] [data-sous-menu=collection]').click(); q.wait_for_timeout(200)
+    ok("un clic sur Où fige le choix (Collection choisie, l'inventaire étant déjà chargé elle ne revient pas)", ou_actif(q) == "collection", ou_actif(q))
+    q.close()
+    q, err = ouvrir("?reference=1&anglais=1&inventaireEnRetard=1")
+    q.wait_for_timeout(600)
+    ok("inventaire en retard : au départ le bloc est sur Collection (inventaire non encore chargé)", ou_actif(q) == "collection", ou_actif(q))
+    attendre(q, "[...document.querySelectorAll('[data-groupe-compact=ou] [data-sous-menu]')].find(b=>b.getAttribute('data-actif')==='true')?.getAttribute('data-sous-menu')==='inventaire'", 6000)
+    ok("quand l'inventaire arrive après l'ouverture, le bloc passe sur Inventaire (tant que l'utilisateur n'a pas cliqué)", ou_actif(q) == "inventaire", ou_actif(q))
+    q.locator('[data-groupe-compact=ou] [data-sous-menu=collection]').click(); q.wait_for_timeout(400)
+    ok("après un clic manuel, le choix tient (Collection)", ou_actif(q) == "collection", ou_actif(q))
+    q.close()
+
+    # ---------- 4. boutons Où/Quoi de 24 px ----------
+    q, err = ouvrir("?reference=1&anglais=1&inventaire=1"); q.wait_for_timeout(1200)
+    hauteurs = q.evaluate("[...document.querySelectorAll('[data-barre-compact] [data-sous-menu]')].map(b=>Math.round(b.getBoundingClientRect().height))")
+    tailles = q.evaluate("[...document.querySelectorAll('[data-barre-compact] [data-sous-menu]')].map(b=>b.getAttribute('data-taille-bouton'))")
+    ok("les 4 boutons Où/Quoi du bloc compact sont en taille « compacte » et font 24 px de haut (± 1 px)", tailles == ["compacte"] * 4 and all(abs(h - 24) <= 1 for h in hauteurs), {"hauteurs": hauteurs, "tailles": tailles})
+
+    # ---------- 5. recherches ----------
+    # Collection › Armes : R17, R18, R19 + lien
+    q.locator('[data-groupe-compact=ou] [data-sous-menu=collection]').click(); q.wait_for_timeout(200)
+    champ(q).fill("dévoration"); attendre_lignes(q)
+    ok("R17 — Collection, mot libre « dévoration » → seule l'arme 5103 (perk 6503), méta « type · emplacement · élément », « jamais obtained »", noms(q) == ["Fusil jumeau de référence\nFusil à pompe · Arme cinétique · Cinétique\njamais obtenue\n+ Mon Build"] and lignes(q).first.get_attribute("data-compact-obtention") == "jamais", noms(q))
+    ok("R17 — lien « Voir le résultat dans la Forge → » (1 résultat)", q.locator("[data-compact-voir-forge]").inner_text() == "Voir le résultat dans la Forge →", q.locator("[data-compact-voir-forge]").all_inner_texts())
+    champ(q).fill("devour"); attendre_lignes(q); q.wait_for_timeout(800)
+    ok("R18 — avec la base anglaise, « devour » → la même arme 5103 (nom anglais de la perk, C2-6b)", len(noms(q)) == 1 and "Fusil jumeau de référence" in noms(q)[0], noms(q))
+    champ(q).fill("référence source:raid"); attendre_lignes(q, 2); q.wait_for_timeout(800)
+    ok("R19 — « référence source:raid » → 5101 + 5102 (mêmes armes que la logique), « obtained », lien « Voir les 2 résultats… »",
+       len(noms(q)) == 2 and "Fusil à pompe solaire référence" in noms(q)[0] and "Fusil jumeau de référence" in noms(q)[1] and q.locator("[data-compact-voir-forge]").inner_text() == "Voir les 2 résultats dans la Forge →" and q.evaluate("[...document.querySelectorAll('[data-compact-ligne]')].every(l=>l.getAttribute('data-compact-obtention')==='obtenu')"), noms(q))
+    champ(q).fill("zzzz"); q.wait_for_timeout(1200)
+    ok("0 résultat : « Aucun objet ne correspond. » et PAS de lien", "Aucun objet ne correspond." in q.locator("[data-explorateur-compact]").inner_text() and q.locator("[data-compact-voir-forge]").count() == 0, "")
+    champ(q).fill("fusil"); attendre_lignes(q); q.wait_for_timeout(800)
+    ok("liste courte : 6 lignes au plus quand tout le catalogue correspond", lignes(q).count() <= 6 and lignes(q).count() >= 2, lignes(q).count())
+    nb_appels = appels_collections(q)
+    ok("une recherche en Collection a bien lu les collections du compte (≥ 1 appel components=800)", nb_appels >= 1, nb_appels)
+
+    # + Mon Build (Collection : objet construit depuis la définition)
+    champ(q).fill("dévoration"); attendre_lignes(q); q.wait_for_timeout(500)
+    q.locator("[data-compact-ajouter]").first.click(); q.wait_for_timeout(900)   # ⚠️ écriture du brouillon anti-rebondée à 500 ms
+    hashes = q.evaluate("(JSON.parse(window.localStorage.getItem('forge-armory.brouillon-mon-build.v1')||'{}').armes||[]).map(a=>a.itemHash)")
+    ok("« + Mon Build » : l'objet de la Collection (hash 5103) est posé dans le build", 5103 in hashes, hashes)
+
+    # clic ligne Collection → fenêtre Détails SANS « Transférer vers »
+    q.locator("[data-compact-ligne] button").first.click(); q.wait_for_timeout(500)
+    fenetre = q.locator("[data-fenetre-details]")
+    ok("clic sur une ligne de Collection → fenêtre Détails ouverte, SANS « Transférer vers » (pas d'exemplaire)", fenetre.count() == 1 and "Transférer vers" not in fenetre.inner_text(), fenetre.inner_text()[:200] if fenetre.count() else "")
+    q.keyboard.press("Escape"); q.wait_for_timeout(300)
+    if fenetre.count(): q.locator("[data-fenetre-details]").evaluate("e=>e.style.display='none'")
+    q.close()
+
+    # Inventaire › Armes : recherche + lieu + Transférer vers
+    q, err = ouvrir("?reference=1&anglais=1&inventaire=1"); q.wait_for_timeout(1500)
+    ok("Où au départ = Inventaire", ou_actif(q) == "inventaire", ou_actif(q))
+    champ(q).fill("devour"); attendre_lignes(q); q.wait_for_timeout(800)
+    ok("Inventaire, « devour » → l'exemplaire w10 (5103, perk tirée 6503 « Devour »), lieu « Titan · équipée »",
+       len(noms(q)) == 1 and "Fusil jumeau de référence" in noms(q)[0] and lignes(q).first.get_attribute("data-compact-lieu") == "titan" and "Titan · équipée" in noms(q)[0], noms(q))
+    champ(q).fill("perk:rampage"); attendre_lignes(q); q.wait_for_timeout(800)
+    ok("Inventaire, « perk:rampage » (mode tirées, base EN) → l'exemplaire w9 (5101, perk 6501 « Rampage »), lieu Coffre",
+       len(noms(q)) == 1 and "Fusil à pompe solaire référence" in noms(q)[0] and lignes(q).first.get_attribute("data-compact-lieu") == "coffre", noms(q))
+    q.locator("[data-compact-ligne] button").first.click(); q.wait_for_timeout(500)
+    fenetre = q.locator("[data-fenetre-details]")
+    ok("clic sur une ligne d'Inventaire → fenêtre Détails AVEC « Transférer vers » (exemplaire)", fenetre.count() == 1 and "Transférer vers" in fenetre.inner_text(), fenetre.inner_text()[:200] if fenetre.count() else "")
+    q.close()
+
+    # Armures (Collection)
+    q, err = ouvrir("?reference=1&armures=1&inventaire=1"); q.wait_for_timeout(1500)
+    q.locator('[data-groupe-compact=quoi] [data-sous-menu=armures]').click(); q.wait_for_timeout(200)
+    q.locator('[data-groupe-compact=ou] [data-sous-menu=collection]').click(); q.wait_for_timeout(200)
+    champ(q).fill("bastion"); attendre_lignes(q); q.wait_for_timeout(800)
+    ok("Collection › Armures : « bastion » → les armures de l'ensemble, méta « emplacement · ensemble » (ex. « Casque · Ensemble de bastion d'essai »)",
+       lignes(q).count() >= 1 and all(" · " in n for n in noms(q)) and any("Casque ·" in n for n in noms(q)), noms(q))
+    q.close()
+
+    # ---------- 6. lien « Voir dans la Forge » : Où, Quoi, texte ET réglages ----------
+    q, err = ouvrir("?reference=1&anglais=1&inventaire=1"); q.wait_for_timeout(1500)
+    q.locator('[data-groupe-compact=ou] [data-sous-menu=collection]').click(); q.wait_for_timeout(200)
+    # réglage : Emplacement = Cinétique (menu du compact)
+    menu = q.locator('[data-menu-choix="compact-armes-emplacement"]')
+    if menu.get_attribute("data-menu-ouvert") != "true":
+        menu.locator("> button").click(); q.wait_for_timeout(150)
+    menu.locator('[data-option="cinetique"]').click(); q.wait_for_timeout(300)
+    champ(q).fill("référence"); attendre_lignes(q); q.wait_for_timeout(800)
+    ok("réglage actif : seules les armes cinétiques listées (5101 énergie écartée)", len(noms(q)) >= 1 and all("Cinétique" in n for n in noms(q)), noms(q))
+    q.locator("[data-compact-voir-forge]").click(); q.wait_for_timeout(1500)
+    ok("le lien ouvre la Forge (URL /forge) sur Collection › Armes, avec le MÊME texte et le MÊME réglage (Emplacement = Cinétique)",
+       "/forge" in q.url and q.locator('[role=tabpanel][aria-label="Collection"]').count() == 1
+       and q.locator('[role=tabpanel][aria-label="Collection"] input[type=text]').input_value() == "référence"
+       and "Cinétique" in q.locator('[role=tabpanel][aria-label="Collection"] [data-menu-choix="armes-emplacement"] > button').inner_text(),
+       {"url": q.url, "champ": q.locator('[role=tabpanel][aria-label="Collection"] input[type=text]').input_value() if q.locator('[role=tabpanel][aria-label="Collection"] input[type=text]').count() else None})
+    q.close()
+
+    # ---------- 7. mode diagnostic ----------
+    q, err = ouvrir("?reference=1&inventaire=1")
+    q.wait_for_timeout(1200)
+    ok("hors mode diagnostic : le bouton « 🔍 Diagnostic (dev) » du bloc est ABSENT", q.get_by_role("button", name="🔍 Diagnostic (dev)").count() == 0, "")
+    q.close()
+    q, err = ouvrir("?reference=1&inventaire=1", dev=True); q.wait_for_timeout(1200)
+    champ(q).fill("dévoration"); q.wait_for_timeout(800)
+    ok("page dev : le bouton diagnostic reste derrière le registre archivé (diagnosticCheminsJson: false) — absent aussi en dev, fonctionnement actuel conservé (le câblage modeDiagnostic est vérifié en logique)", q.get_by_role("button", name="🔍 Diagnostic (dev)").count() == 0, "")
+    q.close()
+
+    # ---------- 8. 380 px : pas de défilement horizontal ----------
+    q, err = ouvrir("?reference=1&anglais=1&inventaire=1", largeur=380, hauteur=800); q.wait_for_timeout(1200)
+    champ(q).fill("référence"); q.wait_for_timeout(1500)
+    v = q.evaluate("(()=>{const bloc=document.querySelector('[data-explorateur-compact]').closest('section');const iw=window.innerWidth;let depasse=null;if(bloc) bloc.querySelectorAll('*').forEach(e=>{const r=e.getBoundingClientRect();if(r.right>iw+1&&!depasse)depasse={t:e.tagName,c:String(e.getAttribute('class')).slice(0,40),r:Math.round(r.right)}});return {iw, swBloc: bloc?Math.round(bloc.getBoundingClientRect().right):null, depasse}})()")
+    ok("à 380 px : le bloc « Trouver un objet » tient sur l'écran (aucun élément du bloc ne dépasse)", v["depasse"] is None and v["swBloc"] is not None and v["swBloc"] <= v["iw"] + 1, v)
+    q.close()
+
+    # ---------- 9. correction de relecture (PR #156) : « Aucun objet ne correspond. » JAMAIS pendant le chargement ----------
+    # catalogue lent : au premier mot tapé, état de chargement, pas de « Aucun objet… »
+    q, err = ouvrir("?reference=1&catalogueLent=1"); q.wait_for_timeout(800)
+    q.locator('[data-groupe-compact=ou] [data-sous-menu=collection]').click(); q.wait_for_timeout(200)
+    champ(q).fill("référence"); q.wait_for_timeout(600)   # le catalogue met 3 s à se construire
+    ok("catalogue lent, au premier mot : data-compact-chargement visible et « Aucun objet ne correspond. » ABSENT (et pas de lien)",
+       q.locator("[data-compact-chargement]").count() == 1 and "Aucun objet ne correspond." not in q.locator("[data-explorateur-compact]").inner_text() and q.locator("[data-compact-voir-forge]").count() == 0,
+       {"chargement": q.locator("[data-compact-chargement]").count(), "texte": q.locator("[data-explorateur-compact]").inner_text()[:200]})
+    ok("catalogue lent : la ligne de chargement affiche « Chargement des armes… »",
+       q.locator("[data-compact-chargement]").count() == 1 and "Chargement des armes…" in q.locator("[data-compact-chargement]").inner_text(),
+       q.locator("[data-compact-chargement]").all_inner_texts())
+    attendre_lignes(q); q.wait_for_timeout(500)
+    ok("catalogue lent : une fois le catalogue chargé, les lignes apparaissent et la ligne de chargement disparaît",
+       lignes(q).count() >= 1 and q.locator("[data-compact-chargement]").count() == 0, {"lignes": lignes(q).count(), "chargement": q.locator("[data-compact-chargement]").count()})
+    q.close()
+
+    # non connecté, Où = Inventaire, un mot tapé : « Connectez-vous à Bungie… », pas de « Aucun objet… »
+    q, err = ouvrir("?reference=1&sansCompte=1"); q.wait_for_timeout(1500)
+    q.locator('[data-groupe-compact=ou] [data-sous-menu=inventaire]').click(); q.wait_for_timeout(200)
+    champ(q).fill("référence"); q.wait_for_timeout(600)
+    ok("non connecté, Où = Inventaire, un mot tapé : data-compact-connexion visible (« Connectez-vous à Bungie pour chercher dans votre inventaire. ») et « Aucun objet ne correspond. » ABSENT",
+       q.locator("[data-compact-connexion]").count() == 1 and "Connectez-vous à Bungie pour chercher dans votre inventaire." in q.locator("[data-compact-connexion]").inner_text() and "Aucun objet ne correspond." not in q.locator("[data-explorateur-compact]").inner_text(),
+       {"connexion": q.locator("[data-compact-connexion]").all_inner_texts(), "texte": q.locator("[data-explorateur-compact]").inner_text()[:200]})
+    ok("non connecté : pas de lien « Voir dans la Forge », pas de ligne de chargement, aucune ligne de résultat",
+       q.locator("[data-compact-voir-forge]").count() == 0 and q.locator("[data-compact-chargement]").count() == 0 and lignes(q).count() == 0,
+       {"lien": q.locator("[data-compact-voir-forge]").count(), "chargement": q.locator("[data-compact-chargement]").count(), "lignes": lignes(q).count()})
+    q.close()
+
+    ok("aucune erreur JavaScript/console pendant tous les scénarios", len(err) == 0, err[:3])
+    b.close()
+print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)
