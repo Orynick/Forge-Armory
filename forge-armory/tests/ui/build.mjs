@@ -25,7 +25,7 @@ const fauxInventaire = path.join(racine, "tests/ui/faux/inventaire.ts");
 const substitutions = { name: "substitutions-de-test", setup(b) {
   b.onResolve({ filter: /^(sql\.js(\/.*)?|fflate|idb)$/ }, (a) => ({ path: a.path, namespace: "factice" }));
   b.onLoad({ filter: /.*/, namespace: "factice" }, () => ({ loader: "js", contents: "const indisponible = () => { throw new Error('module indisponible dans les tests'); }; export default indisponible; export const unzipSync = indisponible, openDB = indisponible;" }));
-  b.onResolve({ filter: /lib\/bungie\/inventaire$/ }, () => ({ path: fauxInventaire }));
+  b.onResolve({ filter: /(^|\/)bungie\/inventaire$/ }, () => ({ path: fauxInventaire }));   // ⚠️ CHANGÉ (27/12/2026, C2-6c1) : le filtre était `/lib\/bungie\/inventaire$/` ; les hooks de `src/lib/forge/` importent `../bungie/inventaire` (sans `lib/`) — le faux inventaire doit remplacer le module QUEL QUE SOIT le chemin relatif d'import. / EN: ⚠️ CHANGED - the filter required the `lib/` prefix; hooks under `src/lib/forge/` import `../bungie/inventaire`, so the fake must match any relative path.
   // FR : ⚠️ AJOUT (12/12/2026, rapatriement #57) - import `?raw` (CHANGELOG.md embarqué par FenetreChangelog) : servi comme texte. / EN: `?raw` imports served as text.
   b.onResolve({ filter: /\?raw$/ }, (a) => ({ path: path.resolve(a.resolveDir, a.path.slice(0, -4)), namespace: "raw" }));
   b.onLoad({ filter: /.*/, namespace: "raw" }, (a) => ({ loader: "text", contents: fs.readFileSync(a.path, "utf8") }));
