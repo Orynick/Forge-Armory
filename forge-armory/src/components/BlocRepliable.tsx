@@ -7,7 +7,7 @@ import "./BlocRepliable.css";
 
 /** FR : les 7 blocs du pack (voir manifest.json, famille « blocs-repliables »). / EN: the pack's 7 block ids. */
 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : + "connexion-compte" (nouvel id, l'ancien "connexion" RESTE dans la liste — ni renommé ni réutilisé, Article X). / EN: + "connexion-compte" (new id; the old "connexion" STAYS in the list — not renamed, not reused, Article X).
-export const BLOCS_REPLIABLES = ["connexion", "connexion-compte", "mon-build", "inventaire", "manifest", "doctrine", "artefact", "sauvegarde"] as const;
+export const BLOCS_REPLIABLES = ["connexion", "connexion-compte", "mon-build", "inventaire", "manifest", "trouver-objet", "doctrine", "artefact", "sauvegarde"] as const;   // ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c2) : + "trouver-objet" ; "manifest" et "inventaire" RESTENT dans la liste (ni renommés ni réutilisés, Article X). / EN: + "trouver-objet"; "manifest" and "inventaire" STAY.
 export type BlocId = (typeof BLOCS_REPLIABLES)[number];
 
 // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - VRAIS NOMS des blocs pour les lecteurs d'écran (libellés repris des titres des images SVG du pack, `public/assets/blocs-repliables/titre-*-deplie.svg`) ; le `Record<BlocId, string>` garantit à la compilation qu'aucun bloc n'est oublié. / EN: real block NAMES for screen readers (labels from the pack's SVG titles); `Record<BlocId, string>` guarantees at compile time that no block is forgotten.
@@ -16,7 +16,8 @@ const LIBELLES_BLOCS: Record<BlocId, string> = {
   "connexion-compte": "Connexion",   // ⚠️ AJOUT (15/12/2026, lot B, B5.2) : rubrique Connexion de l'espace Compte (visuel `blocs-repliables.connexion-compte.*` au catalogue). / EN: Connection section of the Account space.
   "mon-build": "Mon Build",
   inventaire: "Mon Inventaire",
-  manifest: "Recherche dans le Manifest",
+  manifest: "Recherche dans le Manifest",   // ⚠️ CHANGÉ (27/12/2026, C2-6c2) : id conservé (Article X) mais plus utilisé par le Build Analyzer ; le bloc actif est « Trouver un objet ». / EN: id kept (Article X) but no longer used by the Build Analyzer.
+  "trouver-objet": "Trouver un objet",   // ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2). / EN: ⚠️ ADDED.
   doctrine: "Doctrine et Élément",
   artefact: "Artefact",
   sauvegarde: "Sauvegarde et partage du build",
