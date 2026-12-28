@@ -283,6 +283,14 @@ export function optimiser(db: Database, pieces: readonly GearPiece[], r: Reglage
 6. **Actions** : « Simuler cette solution » (mode valeurs seulement : en minimums il n'y a aucun mod à simuler, le bouton est absent), « Ajouter ces pièces à Mon Build », « Enregistrer comme build simulé » (flux actuel `enregistrerLoadout` de `PageOptimiseur.tsx`, même confirmation, même badge « simulé »), « Voir le plan à suivre en jeu » (`construirePlan` ; en minimums, seulement les transferts et l'équipement). **Enregistrer en mode valeurs** (décision d'Ory du 24/12, Clarify Q7) : le load-out contient **les pièces seulement**, et la fenêtre de confirmation ajoute la phrase « Les réglages de mods ne sont pas enregistrés : suivez le plan en jeu. » **Aucune écriture chez Bungie.**
 7. **Retiré** : « Énergie libre par pièce » ; dans la Forge, l'onglet « Optimisation » (retiré ici, en C2-9b, décision d'Ory du 24/12/2026) ; l'ancien écran de `PageOptimiseur.tsx` (formulaire « Objectifs (minimum par stat, 0 à 100) », « Priorité des statistiques », « Exotique et masterwork », « Lancer l’optimisation »).
 - **Réglages gardés** : en mode valeurs, `forge-armory.optimiseur.v1` comme aujourd'hui (objectifs, exotique, prismatique). Le mode choisi, les minimums et les priorités : gardés pendant la session seulement (aucune clé nouvelle).
+- **Précisions du 28/12/2026 avant C2-9b1** (Claude, relecture du code ; à changer d'un mot par Ory) :
+  - **Stockage** : `forge-armory.optimiseur.v1` garde exactement son format ; son champ `exotique` ne prend toujours que « choix » ou « aucune ». « Celle de Mon Build », « Un précis… » et « Supposer masterwork » sont gardés en mémoire seulement, tant que la page est ouverte (choix de Claude) ; le champ `energieLibre` est relu et réécrit tel quel, jamais utilisé.
+  - **Mode** : gardé en mémoire tant que la page est ouverte ; en revenant sur la page, « Viser des valeurs » (choix de Claude).
+  - **En-tête** : la page s'intitule « ⚙️ Optimiseur d'armures » (choix de Claude), garde « Retour à Build Analyzer » et la zone de chargement de l'inventaire ; en mode valeurs, son texte d'introduction est remplacé par celui de l'écran de la Forge (« Cherche, parmi vos armures chargées, les pièces et les réglages de mods qui s'approchent le plus de vos objectifs. Rien n'est modifié en jeu. ») ; le titre propre de `OptimiseurArmures` disparaît.
+  - **Confirmation de l'enregistrement en mode valeurs** : titre « Enregistrer comme build simulé », texte « Les réglages de mods ne sont pas enregistrés : suivez le plan en jeu. », bouton « Enregistrer » ; si la doctrine est incomplète, une seule fenêtre : la fenêtre actuelle « Doctrine incomplète » avec cette phrase ajoutée à la fin.
+  - **Emplacement sous le nom de la pièce** : « ★ équipée », sinon « Coffre », « Titan », « Chasseur », « Arcaniste » ou « Courrier ».
+  - **Textes retouchés par le retrait de « Énergie libre »** : « Aucune combinaison possible avec ces réglages (essayez d'autoriser une armure exotique ou de vérifier la doctrine prismatique). » et « Énergie : chaque pièce tient dans sa capacité. Les autres mods (Source de Super, Siphon…) ne sont pas touchés. »
+  - **Exotique introuvable** (`exotiqueIntrouvable`) : « Cette armure exotique n'est pas utilisable pour cette classe et cette doctrine. » ; « Un précis… » grisé sans armure exotique chargée pour la classe, raison au survol « Aucune armure exotique chargée pour cette classe. ».
 
 ### 2.10 Le filet : recherches et optimisations de référence (C2-0)
 
@@ -344,7 +352,8 @@ Le faux Manifest (`tests/logique/fixtures/fauxManifest.ts`) est complété si be
 | **C2-7** Legendarium | `draft-ergo-c2-7-legendarium` | §2.8 (Legendarium) | Vibe |
 | **C2-8** Accomplissements | `draft-ergo-c2-8-accomplissements` | §2.8 (Accomplissements) | Vibe |
 | **C2-9a** optimiseur, moteur | `draft-ergo-c2-9a-optimiseur-moteur` | §2.9 C2-9a | Vibe |
-| **C2-9b** optimiseur, écran | `draft-ergo-c2-9b-optimiseur-ecran` | §2.9 C2-9b | Vibe |
+| **C2-9b1** optimiseur, page et mode « valeurs » | `draft-ergo-c2-9b1-optimiseur-page` | §2.9 C2-9b : la vue `optimiseur` ouverte par les deux boutons de Mon Build, le choix du mode, les réglages, le mode « Viser des valeurs » sur `optimiser()`, « Enregistrer comme build simulé » en mode valeurs, retrait de « Énergie libre » et du bouton « Optimisation » de la Forge ; le mode « minimums » montre encore l'ancien formulaire (découpage du 28/12/2026) | Vibe |
+| **C2-9b2** optimiseur, mode « minimums » | `draft-ergo-c2-9b2-optimiseur-minimums` | §2.9 C2-9b : le mode « Atteindre des minimums » sur les mêmes cartes, pastilles de priorité, tableau « Masterwork supposé », retrait de l'ancien formulaire | Vibe |
 | **C2-10** livraison | `draft-ergo-c2-10-livraison` | version `0.12.0`, retrait du bloc Netlify (accord d'Ory), DEVLOG, INDEX, TODO, A-TESTER ; puis PR finale vers `main` | Claude |
 
 Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, puis C2-3 à C2-9b dans l'ordre, une PR à la fois. C2-9a ne dépend que de C2-0 : il peut passer plus tôt si Vibe attend une relecture.
@@ -373,7 +382,8 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-7 : `src/components/Bibliotheque.tsx`, `src/lib/legendarium/modele.ts` (`rechercherPages`, précisions du 27/12/2026, §2.8)
 - C2-8 : `src/components/VueAccomplissements.tsx`, `src/lib/bungie/sceaux.ts` (`filtrerSceaux`, précisions du 28/12/2026, §2.8)
 - C2-9a : `src/lib/forge/optimiseurPieces.ts` (paramètre `masterwork`), `src/data/buildOptimizer.ts` (export de `bonusMasterworkHypothetique`, rien d'autre)
-- C2-9b : `src/components/OptimiseurArmures.tsx`, `PageOptimiseur.tsx`, `ResumeBuild.tsx` (le bouton « Optimiseur » ouvre la vue `optimiseur`, Q5), `src/pages/DashboardPage.tsx`
+- C2-9b1 : `src/components/OptimiseurArmures.tsx`, `PageOptimiseur.tsx`, `PageForge.tsx` et `InventaireArmures.tsx` (retrait de l'optimiseur de la Forge), `src/pages/DashboardPage.tsx` (les deux boutons ouvrent la vue `optimiseur`, Q5), `ResumeBuild.tsx` seulement si besoin
+- C2-9b2 : `src/components/OptimiseurArmures.tsx`, `PageOptimiseur.tsx`
 - C2-10 : `package.json`, `package-lock.json`, `netlify.toml`, `DEVLOG.md`, `documentation/specs/INDEX.md`, `TODO.md`
 
 **Tests existants à adapter** (assertions équivalentes, jamais affaiblies, nommés dans la PR du sous-lot) :
@@ -384,7 +394,8 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-6 : `tests/ui/inventaire.py`, `parcours-inventaire.py`, `parcours-equiper.py`, `infobulle-build-analyzer.py`, `fenetre-au-dessus.py`, `manifest-demarrage.py`, `transfert.py`, et leurs `entree-*.tsx` ; `tests/logique/index-par-tranches.test.ts` si elle vise l'écran
 - C2-7 : `tests/ui/legendarium-recherche.py`, `tests/logique/legendarium-acceptation.test.ts`, `tests/logique/legendarium-modele.test.ts`, `tests/logique/legendarium-page.test.tsx`, `tests/ui/entree-legendarium-recherche.tsx` (ajoutés le 27/12/2026, §2.8)
 - C2-8 : `tests/ui/vue-accomplissements.py`, `tests/logique/sceaux.test.ts`, `tests/logique/legendarium-modele.test.ts` (contrôle C2-7 n° 11) (ajoutés le 28/12/2026, §2.8)
-- C2-9b : `tests/ui/optimiseur-ecran.py`, `entree-optimiseur.tsx`, `tests/logique/optimiseur-ui.test.ts`
+- C2-9b1 : `tests/ui/optimiseur-ecran.py`, `entree-optimiseur.tsx`, `tests/logique/optimiseur-ui.test.ts`, `tests/logique/cablage-forge.test.ts`, `tests/ui/forge.py`, `entree-forge.tsx`, `entree-resumebuild.tsx`, et toute série qui ouvrait l'optimiseur par la Forge (liste par `grep` dans la PR) ; nouveaux : `tests/ui/page-optimiseur.py`, `entree-page-optimiseur.tsx` (ajoutés à `PORTE-RELEASE.txt`)
+- C2-9b2 : `tests/ui/page-optimiseur.py`, `optimiseur-ecran.py`, leurs `entree-*.tsx`
 
 ### 3.2 Hors périmètre (explicite — Article V)
 
@@ -509,6 +520,8 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 **Précisions du 24/12/2026** (relecture de la PR #143, aucune décision changée) : `retirerEtiquette` reçoit les mêmes clés permises qu'`analyserRequete`, sinon les numéros d'étiquette ne concordent pas (§2.1) ; le passage du Legendarium et d'Accomplissements à « tous les mots » se fait en C2-7 et C2-8, pas en C2-1 (§2.1).
 
 Valeurs par défaut retenues sans question (choix de Claude, à changer d'un mot) : mode « Viser des valeurs » à l'ouverture de l'optimiseur ; liste courte à 6 lignes ; limite de 4 perks gardée ; « Souhaits » absent du « Où » compact ; tri par nom par défaut ; les menus des écrans qui disparaissent ne sont pas convertis avant leur disparition.
+
+**Découpage du 28/12/2026** (décision d'Ory, « Oui on coupe ») : C2-9b est scindé en **C2-9b1** (page, mode « Viser des valeurs », réglages, retrait de la Forge ; le mode « minimums » montre encore l'ancien formulaire) et **C2-9b2** (mode « Atteindre des minimums » refait, retrait de l'ancien formulaire), au-delà de 400 lignes de diff (§9).
 
 **Visuel du titre « Trouver un objet »** : livré le 24/12/2026 par la conversation de la charte (variante C), rangé par C2-0 (§2.7).
 
