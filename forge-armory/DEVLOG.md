@@ -1,5 +1,20 @@
 # DEVLOG — Forge Armory
 
+## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-9b2 optimiseur, mode « minimums »
+
+Branche `draft-ergo-c2-9b2-optimiseur-minimums` (depuis `origin/draft-ergonomie` à jour, `49417ff`). PR en brouillon vers `draft-ergonomie`.
+
+- **Module pur nouveau** `src/lib/forge/prioritesOptimiseur.ts` (`ajouterPriorite`, `retirerPriorite`, `deplacerPriorite`, `placerPriorite`, `prioritesPourMoteur`) + suite `priorites-optimiseur.test.ts` **18/18**.
+- **`optimiseurPlan.ts`** : `construirePlan` accepte une pièce sans `option` (aucune étape « mod » ; transferts/équipement inchangés) ; plan du mode « valeurs » identique au bit près (contrôle ajouté dans `optimiseur-chasse-plan.test.ts`, **19/19**).
+- **`OptimiseurArmures.tsx`** : prop `mode` (défaut « valeurs », composant jamais démonté ; changer de mode efface le résultat mais garde réglages/objectifs/minimums) ; mode « minimums » : cartes « minimum » (`data-minimum`, 0–200, pas de 5), pastilles de priorité (`data-pastille-priorite`, ← → au clavier, glisser-déposer natif — testé avec `drag_to` de Playwright), ligne `data-ordre-priorite`, calcul par `optimiser(…, mode:"minimums", priorites: prioritesPourMoteur(ordre))`, onglets « Solution {i} · {exotique} », tableau « Les 5 pièces » + colonne « Masterwork supposé », pas de simulation ni de « à chasser », plan sans étape « mod », pied « Ce mode choisit des pièces sans régler leurs mods. ».
+- **`PageOptimiseur.tsx`** : l'ancien formulaire « minimums » supprimé ; UN seul `OptimiseurArmures` avec `mode={mode}` ; enregistrement factorisé pour les deux modes (phrase sur les mods en « valeurs » seulement, hypothèse masterwork dans la description dans les deux modes).
+- **Moteurs intouchés** (`optimiseurFusionne.ts`, `buildOptimizer.ts`, `optimiseurPieces.ts`, `optimiseur.ts`, `optimiseurSimulation.ts`, `optimiseurChasse.ts`) ; `forge-armory.optimiseur.v1` inchangé (minimums/ordre jamais écrits — contrôle UI) ; aucune écriture Bungie (contrôle réseau).
+- **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **101/101 suites, 2364/2364 contrôles** (suites modifiées : `optimiseur-ui` 29/29, `optimiseur-fusionne` 57/57 dont 3 nouveaux garde-fous F ; ajoutées : `priorites-optimiseur` 18/18 ; `optimiseur-chasse-plan` 19/19) ; `npm run build` OK ; UI une par une : `optimiseur-ecran` **81/81** (15 nouveaux contrôles C2-9b2), `page-optimiseur` **25/25**, `forge` 103/103, `resumebuild` 23/23 ; `optimisations-reference` 38/38, `optimiseur-fusionne` 57/57, `optimiseur-chasse-plan` 19/19, `recherches-reference` 65/65 — instantanés non régénérés.
+- **Preuve rouge** (nouveaux contrôles lancés sur `origin/draft-ergonomie` `49417ff`, `src/` revertie) : `optimiseur-ui.test.ts` **9/29 contrôles en rouge** ; `optimiseur-chasse-plan.test.ts` en échec (option non facultative) ; `priorites-optimiseur.test.ts` illisible (module absent) ; `optimiseur-ecran.py` / `page-optimiseur.py` : les contrôles C2-9b2 en rouge (séries interrompues au premier `[data-minimum]` absent).
+- **Diff src** : +231/−396 (sous les ≈450 lignes hors tests).
+
+---
+
 ## 28/12/2026 — Spec : précisions de l'ergonomie lot C2 avant C2-9b2 (optimiseur, mode « minimums »)
 
 **Précisions de Claude** (relecture de `OptimiseurArmures.tsx`, `PageOptimiseur.tsx`, `optimiseurPlan.ts` et de `optimiserBuild`, avant de rédiger la tâche C2-9b2), écrites au §2.9 et au §3.1 de la spec C2 (choix à changer d'un mot) :
