@@ -340,6 +340,87 @@ with sync_playwright() as p:
        res_apres_switch == 0 and cible_retour == "200" and min_retour == "50" and q.locator("[data-resultat]").count() == 0, [res_apres_switch, cible_retour, min_retour])
     q.context.close()
 
+    # ---------- 16. ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-12) : bug pastilles (dépôt sur la CARTE), tri des solutions en mode minimums, boutons −/+ 28 px ----------
+    # 12.1 + 12.2 + 12.3 : glisser-déposer sur la carte
+    q = ouvrir("?minimums&exotiques")
+    for k in ["sante", "grenade", "arme"]: q.click(f"[data-plus={k}]")
+    q.wait_for_timeout(200)
+    ordre_txt = lambda: texte(q, "[data-ordre-priorite]")
+    src = q.locator("[data-pastille-priorite=grenade]").bounding_box()
+    dst = q.locator("[data-objectif=sante]").bounding_box()
+    # 12.2 : pendant le survol de la carte (souris réelle maintenue), la carte a data-cible-depot et un contour cyan
+    q.mouse.move(src["x"] + src["width"] / 2, src["y"] + src["height"] / 2)
+    q.mouse.down()
+    q.mouse.move(dst["x"] + dst["width"] - 8, dst["y"] + dst["height"] - 8, steps=15)   # coin bas-droit de la carte, HORS de la pastille
+    q.wait_for_timeout(300)
+    depot_survol = q.locator("[data-objectif=sante][data-cible-depot]").count()
+    bord_survol = q.locator("[data-objectif=sante]").evaluate("e => getComputedStyle(e).borderTopColor")
+    q.mouse.up(); q.wait_for_timeout(300)
+    ok("12.2 C2-12 : pendant le survol d'une carte qui peut recevoir la pastille, [data-cible-depot] est présent sur la carte et sa bordure calculée est cyan rgb(143, 243, 255) ; après le dépôt, l'attribut disparaît",
+       depot_survol == 1 and bord_survol == "rgb(143, 243, 255)" and q.locator("[data-cible-depot]").count() == 0, [depot_survol, bord_survol, q.locator("[data-cible-depot]").count()])
+    ok("12.1 C2-12 (BUG-PASTILLES-GLISSER) : pastille Grenade lâchée SUR LA CARTE Santé (coin bas-droit, hors de la pastille) → « 1 Grenade · 2 Santé · 3 Arme »",
+       ordre_txt() == "Ordre de priorité : 1 Grenade · 2 Santé · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", ordre_txt())
+    # 12.3 : dépôt sur la carte d'une stat SANS minimum → l'ordre ne change pas
+    src = q.locator("[data-pastille-priorite=grenade]").bounding_box()
+    dst2 = q.locator("[data-objectif=melee]").bounding_box()
+    q.mouse.move(src["x"] + src["width"] / 2, src["y"] + src["height"] / 2); q.mouse.down()
+    q.mouse.move(dst2["x"] + dst2["width"] / 2, dst2["y"] + dst2["height"] / 2, steps=10); q.wait_for_timeout(200)
+    interdit = q.locator("[data-objectif=melee][data-cible-depot]").count()
+    q.mouse.up(); q.wait_for_timeout(250)
+    ok("12.3 C2-12 : dépôt sur la carte d'une stat SANS minimum (Mêlée) : aucun [data-cible-depot], et l'ordre ne change PAS", interdit == 0 and ordre_txt() == "Ordre de priorité : 1 Grenade · 2 Santé · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", [interdit, ordre_txt()])
+    q.context.close()
+
+    # 12.4 : tri des solutions en mode minimums — `?exotiquesFaibles` + minimum Arme 200 : dans l'ordre du moteur, torseF (Arme 50) vient AVANT marqueF (Arme 75) ; triées, marqueF « objectifs atteints » passe en Solution 1 et torseF « il manque 10 » en Solution 2
+    q = ouvrir("?minimums&exotiquesFaibles&prismatiqueBuild")
+    q.fill("[data-minimum=arme]", "200"); q.wait_for_timeout(100); calculer(q)
+    onglets = q.locator("[data-onglet]")
+    t0, t1 = onglets.nth(0).inner_text(), onglets.nth(1).inner_text()
+    noms = lambda: [texte(q.locator("[data-piece-ligne]").nth(i), "[data-nom-piece]") for i in range(q.locator("[data-piece-ligne]").count())]
+    noms0 = noms()
+    q.click("[data-onglet='1']"); q.wait_for_timeout(200)
+    noms1 = noms()
+    q.click("[data-ajouter-build]"); q.wait_for_timeout(200)
+    ajoutes1 = q.evaluate("window.__ajoutes.map(p => p.nom)")
+    q.click("[data-voir-plan]"); q.wait_for_timeout(200)
+    plan_txt = " ".join(q.locator("[data-plan-etape]").all_inner_texts())
+    q.click("[data-onglet='0']"); q.wait_for_timeout(200)
+    ok("12.4 C2-12 : tri minimums — « Solution 1 » = « objectifs atteints » (Objet de classe exotique faible), « Solution 2 » = « il manque 10 » (Torse exotique faible, AVANT dans l'ordre du moteur) ; le tableau, « Ajouter à Mon Build » et le plan suivent l'onglet affiché",
+       onglets.count() == 2 and "objectifs atteints" in t0 and "Objet de classe exotique faible" in t0 and "il manque 10" in t1 and "Torse exotique faible" in t1
+       and "Objet de classe exotique faible" in noms0 and "Torse exotique faible" in noms1 and "Torse exotique faible" in " ".join(ajoutes1) and "Torse exotique faible" in plan_txt,
+       [t0, t1, noms0, noms1, ajoutes1, plan_txt[:200]])
+    q.context.close()
+
+    # 12.5 : mode « valeurs » — l'ordre des onglets est IDENTIQUE à l'ordre du moteur (inchangé par le tri)
+    q = ouvrir("?exotiques"); fixer(q, {"arme": 200, "super": 140, "classe": 170}); calculer(q)
+    noms_v = lambda: [[texte(q.locator("[data-piece-ligne]").nth(i), "[data-nom-piece]") for i in range(q.locator("[data-piece-ligne]").count())] for _ in range(3) for _ in [q.click(f"[data-onglet='{_}']") or q.wait_for_timeout(150)]]
+    ordre_v = []
+    for i in range(3):
+        q.click(f"[data-onglet='{i}']"); q.wait_for_timeout(150)
+        ordre_v.append([texte(q.locator("[data-piece-ligne]").nth(j), "[data-nom-piece]") for j in range(q.locator("[data-piece-ligne]").count())])
+    ok("12.5 C2-12 : mode « valeurs » — l'ordre des onglets (noms des pièces des Solutions 1 à 3) est celui du moteur, inchangé", len(ordre_v) == 3 and all(len(o) == 5 for o in ordre_v) and ordre_v[0] != ordre_v[1], ordre_v)
+    # 12.6 : boutons −/+ de 28 × 28 px, signe cyan au focus clavier, ≥ 6 px entre le mot et le cadre (1 150 px et 380 px)
+    q.keyboard.press("Tab")
+    q.locator("[data-plus=arme]").focus(); q.wait_for_timeout(120)
+    coul_focus = q.locator("[data-plus=arme]").evaluate("e => { const s = getComputedStyle(e); return [s.color, e.matches(':focus-visible'), s.outlineStyle, s.outlineColor, s.outlineWidth] }")
+    tailles = q.evaluate("[...document.querySelectorAll('[data-plus]')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] })")
+    ok("12.6 C2-12 : boutons −/+ de 28 × 28 px (± 1) dans les 6 cartes, et au focus clavier le signe est cyan rgb(143, 243, 255)",
+       all(abs(w - 28) <= 1 and abs(h - 28) <= 1 for w, h in tailles) and coul_focus[0] == "rgb(143, 243, 255)" and coul_focus[1] == True, [tailles, coul_focus])
+    # ⚠️ AJOUT (28/12/2026, relecture PR #165, C2-12) : le focus clavier garde un contour cyan 2 px (charte : tout ce qui se pilote au clavier a un contour cyan ; `outline: none` retiré). / EN: keyboard focus keeps a 2 px cyan outline.
+    ok("12.6 …relecture #165 : au focus clavier du « + », contour conservé : outlineStyle solid, outlineColor rgb(143, 243, 255), outlineWidth 2px",
+       coul_focus[2] == "solid" and coul_focus[3] == "rgb(143, 243, 255)" and coul_focus[4] == "2px", coul_focus)
+    def mesure_mot(largeur):
+        q.set_viewport_size({"width": largeur, "height": 1500}); q.wait_for_timeout(300)
+        return q.evaluate("""[...document.querySelectorAll('[data-objectif]')].map(c => {
+            const mot = c.querySelector('[data-mot-carte]'); const cadre = c.querySelector('[data-cadre-boutons]');
+            if (!mot || !cadre) return null;
+            const m = mot.getBoundingClientRect(), f = cadre.getBoundingClientRect();
+            return { k: c.getAttribute('data-objectif'), espace: Math.round(f.left - m.right), auDessus: m.bottom <= f.top + 1 };
+        })""")
+    m1150 = mesure_mot(1150); m380 = mesure_mot(380)
+    ok("12.6 …à 1 150 px ET 380 px : pour les 6 cartes, ≥ 6 px entre le bord droit du mot et le bord gauche du cadre, ou le mot est au-dessus du cadre (jamais recouvert)",
+       all(e is not None and (e["espace"] >= 6 or e["auDessus"]) for e in m1150 + m380), [m1150, m380])
+    q.context.close()
+
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

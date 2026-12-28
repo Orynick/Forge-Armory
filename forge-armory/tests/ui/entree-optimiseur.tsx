@@ -23,6 +23,11 @@ if (params.has("exotiques")) {
   pieces.push(piece("torseX", "torse", { sante: 0, melee: 5, grenade: 5, super: 25, classe: 5, arme: 95 }, { isExotic: true, nom: "Torse exotique d'essai" }));
   pieces.push(piece("marqueX", "marque", { sante: 0, melee: 5, grenade: 5, super: 25, classe: 5, arme: 110 }, { isExotic: true, nom: "Objet de classe exotique d'essai" }));
 }
+// FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-12) - `?exotiquesFaibles` : deux exotiques à FAIBLE Arme (50 / 75) : avec un minimum Arme de 200 (borne 200 exclue sinon), la solution torseF manque des points et la solution marqueF atteint son minimum → le tri des onglets (manque croissant) est visible. / EN: two low-Weapon exotics so a Weapon minimum discriminates the two solutions (sort visible).
+if (params.has("exotiquesFaibles")) {
+  pieces.push(piece("torseF", "torse", { sante: 0, melee: 5, grenade: 5, super: 25, classe: 5, arme: 50 }, { isExotic: true, nom: "Torse exotique faible" }));
+  pieces.push(piece("marqueF", "marque", { sante: 0, melee: 5, grenade: 5, super: 25, classe: 5, arme: 75 }, { isExotic: true, nom: "Objet de classe exotique faible" }));
+}
 if (params.has("ecartee")) pieces.push(piece("casqueI", "casque", null, { nom: "Casque aux statistiques incomplètes" }));
 if (params.has("chasseur")) pieces.push(piece("casqueH", "casque", { sante: 0, melee: 5, grenade: 5, super: 25, classe: 40, arme: 25 }, { classeRequise: "chasseur", nom: "Casque de Chasseur" }));
 // FR : ⚠️ AJOUT (28/12/2026, relecture PR #160, C2-9b1) - `?queExotiques` : seules les CINQ pièces « A » existent, TOUTES exotiques : avec exotique « Aucune », aucun candidat ne reste → aucune solution (data-aucune-solution). / EN: ⚠️ ADDED - `?queExotiques`: only the five "A" pieces, all exotic: with exotic "None", no candidate remains → no solution.

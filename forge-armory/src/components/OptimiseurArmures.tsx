@@ -87,6 +87,8 @@ export default function OptimiseurArmures({ db, pieces, mode = "valeurs", prisma
   const [minimums, setMinimums] = useState<Partial<Record<StatKey, number>>>({});
   const [ordre, setOrdre] = useState<StatKey[]>([]);
   const enCoursDrag = useRef<StatKey | null>(null);
+  // FR : ⚠️ CORRIGÉ (28/12/2026, BUG-PASTILLES-GLISSER, C2-12) - carte visée pendant un glisser-déposer (contour cyan + `data-cible-depot`). / EN: card hovered during a drag-and-drop (cyan outline + `data-cible-depot`).
+  const [cibleDepot, setCibleDepot] = useState<StatKey | null>(null);
 
   const [resultat, setResultat] = useState<ResultatFusionne | null>(null);
   const [calcule, setCalcule] = useState<{ cibles: Partial<Record<StatKey, number>>; classe: string; prismatique: boolean; exotique: ChoixExotique; mode: ModeOptimiseur } | null>(null);
@@ -175,7 +177,16 @@ export default function OptimiseurArmures({ db, pieces, mode = "valeurs", prisma
     return { nbCandidats: dispos.length, slotsManquants: (SLOTS_ARMURE as readonly string[]).filter((s) => !dispos.some((p) => p.slot === s)) };
   }, [resultat, calcule, pieces, exotiqueDuBuild]);
 
-  const solutionFusionnee: SolutionFusionnee | undefined = resultat?.solutions[onglet];
+  // FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-12) - mode « minimums » : les onglets affichent une COPIE TRIÉE de `resultat.solutions` (d'abord `manque === 0`, puis `manque` croissant, tri stable sur l'index d'origine) ; tout ce qui lit la solution affichée lit cette liste (solution, tableau, « Ajouter à Mon Build », enregistrement, plan). En mode « valeurs », AUCUN changement : l'ordre du moteur est gardé. / EN: ⚠️ CHANGED - "minimums" mode: tabs show a SORTED COPY of `resultat.solutions`; "valeurs" mode: engine order kept.
+  const solutionsAffichees = useMemo(() => {
+    if (!resultat) return [];
+    if (mode !== "minimums") return resultat.solutions;
+    return resultat.solutions
+      .map((s, i) => [s, i] as [SolutionFusionnee, number])
+      .sort((a, b) => ((a[0].manque === 0 ? 0 : 1) - (b[0].manque === 0 ? 0 : 1)) || (a[0].manque - b[0].manque) || (a[1] - b[1]))
+      .map(([s]) => s);
+  }, [resultat, mode]);
+  const solutionFusionnee: SolutionFusionnee | undefined = solutionsAffichees[onglet];
   const cibleCalc = calcule?.cibles ?? {};
   // FR : ⚠️ CHANGÉ (28/12/2026, C2-9b2) - la conversion ne sert qu'en mode « valeurs » (simulation, « à chasser »). / EN: conversion only in "valeurs" mode (simulation, hunt).
   const solution: SolutionPieces | undefined = mode === "valeurs" && solutionFusionnee ? versSolutionPieces(solutionFusionnee, cibleCalc) : undefined;
@@ -246,7 +257,22 @@ export default function OptimiseurArmures({ db, pieces, mode = "valeurs", prisma
           const c = ciblesActuelles[k];
           const rang = mode === "minimums" ? ordre.indexOf(k) + 1 : 0;
           return (
-            <div key={k} data-objectif={k} data-carte-minimum={mode === "minimums" ? "" : undefined} style={{ ...carte, padding: "0.6rem 0.75rem", display: "flex", flexDirection: "column", gap: 6 }}>
+            // FR : ⚠️ CORRIGÉ (28/12/2026, BUG-PASTILLES-GLISSER, C2-12) - en mode « minimums », TOUTE la carte d'une stat qui a un minimum reçoit le dépôt (la pastille ronde de 22 px seule était une zone trop petite) : `onDragOver`/`onDrop` sur la carte, contour cyan `#8ff3ff` + `data-cible-depot` pendant le survol. Une carte SANS minimum n'a aucun gestionnaire : le navigateur montre « interdit » et l'ordre ne change pas. / EN: ⚠️ FIXED - in "minimums" mode, the WHOLE card of a stat with a minimum is the drop zone; hover shows a cyan outline + `data-cible-depot`. A card without a minimum has no handler.
+            <div key={k} data-objectif={k} data-carte-minimum={mode === "minimums" ? "" : undefined}
+              {...(mode === "minimums" && c !== undefined ? {
+                "data-cible-depot": cibleDepot === k ? "" : undefined,
+                // ⚠️ C2-12 : `onDragEnter` aussi (Chromium ne tire `dragover` qu'à intervalles ; sans `dragenter`, le survol restait sans retour visuel) ; la carte source du glisser n'est pas mise en évidence. / EN: onDragEnter too (Chromium fires dragover only at intervals); the dragged card itself is not highlighted.
+                onDragEnter: (e: React.DragEvent) => { e.preventDefault(); if (enCoursDrag.current !== k) setCibleDepot(k); },
+                onDragOver: (e: React.DragEvent) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (enCoursDrag.current !== k) setCibleDepot(k); },
+                onDragLeave: (e: React.DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setCibleDepot(null); },
+                onDrop: (e: React.DragEvent) => {
+                  e.preventDefault(); e.stopPropagation();
+                  const source = enCoursDrag.current ?? e.dataTransfer.getData("text/plain");
+                  if (source && source !== k) { setOrdre((o) => placerPriorite(o, source as StatKey, k)); setResultat(null); }
+                  enCoursDrag.current = null; setCibleDepot(null);
+                },
+              } : {})}
+              style={{ ...carte, padding: "0.6rem 0.75rem", display: "flex", flexDirection: "column", gap: 6, ...(cibleDepot === k ? { border: "1px solid #8ff3ff" } : {}) }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                 <span style={{ color: COULEURS[k], fontSize: "0.82rem", display: "inline-flex", gap: 6, alignItems: "center" }}>
                   {LIBELLES_STAT[k]}
@@ -265,9 +291,10 @@ export default function OptimiseurArmures({ db, pieces, mode = "valeurs", prisma
                         setResultat(null);
                       }}
                       onDragStart={(e) => { enCoursDrag.current = k; e.dataTransfer.setData("text/plain", k); e.dataTransfer.effectAllowed = "move"; }}
-                      onDragEnd={() => { enCoursDrag.current = null; }}
-                      onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
-                      onDrop={(e) => { e.preventDefault(); const source = enCoursDrag.current ?? e.dataTransfer.getData("text/plain"); if (source && source !== k) { setOrdre((o) => placerPriorite(o, source as StatKey, k)); setResultat(null); } enCoursDrag.current = null; }}
+                      onDragEnd={() => { enCoursDrag.current = null; setCibleDepot(null); }}
+                      // ⚠️ C2-12 : stopPropagation pour que le dépôt sur la pastille ne soit pas traité DEUX fois (pastille + carte) ; le dépôt sur la pastille continue de marcher. / EN: stopPropagation so a drop on the badge is not handled twice (badge + card); dropping on the badge still works.
+                      onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = "move"; }}
+                      onDrop={(e) => { e.preventDefault(); e.stopPropagation(); const source = enCoursDrag.current ?? e.dataTransfer.getData("text/plain"); if (source && source !== k) { setOrdre((o) => placerPriorite(o, source as StatKey, k)); setResultat(null); } enCoursDrag.current = null; setCibleDepot(null); }}
                       // ⚠️ CHANGÉ (28/12/2026, relecture PR #161, C2-9b2) : cyan de la sélection #8ff3ff (comme .fa-eq[aria-pressed="true"]) — JAMAIS le doré #e8c547, réservé au « simulé » (charte). Focus clavier : voir la règle [data-pastille-priorite]:focus-visible dans charte.css. / EN: selection cyan, never the gold reserved for "simulated"; keyboard focus via the charte.css rule.
                       style={{ width: 22, height: 22, borderRadius: "50%", border: "1px solid #8ff3ff", background: "#232733", color: "#8ff3ff", fontSize: "0.72rem", fontWeight: 700, cursor: "grab", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0 }}
                     >{rang}</button>
@@ -275,13 +302,15 @@ export default function OptimiseurArmures({ db, pieces, mode = "valeurs", prisma
                 </span>
                 <span data-actuel={k} style={{ fontSize: "0.75rem", color: "#9a968a" }}>actuel {equipees.length > 0 ? actuel.totaux[k] : "—"}</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              {/* ⚠️ CHANGÉ (28/12/2026, C2-12) : au moins 6 px entre le mot et le cadre (gap 8 + retour à la ligne possible). / EN: at least 6 px between the label and the buttons frame. */}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 {/* FR : ⚠️ CHANGÉ (28/12/2026, C2-9b2) - « minimum » en mode minimums (data-minimum), « objectif » en valeurs (data-cible). / EN: "minimum" in "minimums" mode (data-minimum), "objectif" in "valeurs" (data-cible). */}
-                <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{mode === "valeurs" ? "objectif" : "minimum"}</span>
-                <span style={{ display: "inline-flex", alignItems: "center", border: "1px solid #3a3f4b", borderRadius: 6, overflow: "hidden", background: "#12151c" }}>
-                  <button type="button" aria-label={mode === "valeurs" ? `Diminuer l'objectif ${LIBELLES_STAT[k]}` : `Diminuer le minimum ${LIBELLES_STAT[k]}`} data-moins={k} onClick={() => regler(k, -5)} style={{ width: 24, height: 24, border: 0, background: "transparent", color: "var(--fa-texte)", cursor: "pointer" }}>−</button>
-                  <input type="number" inputMode="numeric" min={0} max={borneMax} step={5} aria-label={mode === "valeurs" ? `Objectif ${LIBELLES_STAT[k]}` : `Minimum ${LIBELLES_STAT[k]}`} {...(mode === "valeurs" ? { "data-cible": k } : { "data-minimum": k })} placeholder="—" value={c === undefined ? "" : c} onChange={(e) => fixer(k, e.target.value)} style={{ width: 46, textAlign: "center", fontSize: "0.8rem", border: 0, borderLeft: "1px solid #2a2e38", borderRight: "1px solid #2a2e38", background: "transparent", color: c === undefined ? "#9a968a" : "var(--fa-texte)", MozAppearance: "textfield" }} />
-                  <button type="button" aria-label={mode === "valeurs" ? `Augmenter l'objectif ${LIBELLES_STAT[k]}` : `Augmenter le minimum ${LIBELLES_STAT[k]}`} data-plus={k} onClick={() => regler(k, 5)} style={{ width: 24, height: 24, border: 0, background: "transparent", color: "var(--fa-texte)", cursor: "pointer" }}>+</button>
+                <span data-mot-carte={k} style={{ fontSize: "0.75rem", color: "#9a968a" }}>{mode === "valeurs" ? "objectif" : "minimum"}</span>
+                <span data-cadre-boutons={k} style={{ display: "inline-flex", alignItems: "center", border: "1px solid #3a3f4b", borderRadius: 6, overflow: "hidden", background: "#12151c" }}>
+                  {/* ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-12) : boutons − / + de 28 × 28 px, fond #232733, signe #e8ebef 1 rem gras, filet 1 px #3a3f4b entre bouton et champ ; au survol/focus clavier le signe passe en cyan #8ff3ff (règle charte.css sur [data-moins]/[data-plus]). / EN: 28×28 px buttons, #232733 background, #e8ebef 1rem bold sign, 1px #3a3f4b separators; cyan on hover/keyboard focus (charte.css rule). */}
+                  <button type="button" aria-label={mode === "valeurs" ? `Diminuer l'objectif ${LIBELLES_STAT[k]}` : `Diminuer le minimum ${LIBELLES_STAT[k]}`} data-moins={k} onClick={() => regler(k, -5)} style={{ width: 28, height: 28, border: 0, borderRight: "1px solid #3a3f4b", background: "#232733", fontSize: "1rem", fontWeight: 700, cursor: "pointer" }}>−</button>
+                  <input type="number" inputMode="numeric" min={0} max={borneMax} step={5} aria-label={mode === "valeurs" ? `Objectif ${LIBELLES_STAT[k]}` : `Minimum ${LIBELLES_STAT[k]}`} {...(mode === "valeurs" ? { "data-cible": k } : { "data-minimum": k })} placeholder="—" value={c === undefined ? "" : c} onChange={(e) => fixer(k, e.target.value)} style={{ width: 46, textAlign: "center", fontSize: "0.8rem", border: 0, background: "transparent", color: c === undefined ? "#9a968a" : "var(--fa-texte)", MozAppearance: "textfield" }} />
+                  <button type="button" aria-label={mode === "valeurs" ? `Augmenter l'objectif ${LIBELLES_STAT[k]}` : `Augmenter le minimum ${LIBELLES_STAT[k]}`} data-plus={k} onClick={() => regler(k, 5)} style={{ width: 28, height: 28, border: 0, borderLeft: "1px solid #3a3f4b", background: "#232733", fontSize: "1rem", fontWeight: 700, cursor: "pointer" }}>+</button>
                 </span>
               </div>
             </div>
@@ -310,7 +339,7 @@ export default function OptimiseurArmures({ db, pieces, mode = "valeurs", prisma
       {resultat && (
         <div data-resultat="" style={{ display: "flex", flexDirection: "column", gap: "0.8rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", fontSize: "0.78rem", color: "#9a968a" }}>
-            <span data-bilan="">{LIBELLE_CLASSE[calcule?.classe ?? classe] ?? classe} · doctrine prismatique {calcule?.prismatique ? "équipée" : "non équipée"} · {bilanPieces.nbCandidats} pièce{bilanPieces.nbCandidats > 1 ? "s" : ""} étudiée{bilanPieces.nbCandidats > 1 ? "s" : ""}{resultat.ecartees.length > 0 ? `, ${resultat.ecartees.length} écartée${resultat.ecartees.length > 1 ? "s" : ""}` : ""}{!resultat.exact && (resultat.solutions[0]?.manque ?? 0) > 0 ? " · résultat approché (calcul limité dans le temps)" : ""}</span>
+            <span data-bilan="">{LIBELLE_CLASSE[calcule?.classe ?? classe] ?? classe} · doctrine prismatique {calcule?.prismatique ? "équipée" : "non équipée"} · {bilanPieces.nbCandidats} pièce{bilanPieces.nbCandidats > 1 ? "s" : ""} étudiée{bilanPieces.nbCandidats > 1 ? "s" : ""}{resultat.ecartees.length > 0 ? `, ${resultat.ecartees.length} écartée${resultat.ecartees.length > 1 ? "s" : ""}` : ""}{!resultat.exact && (solutionsAffichees[0]?.manque ?? 0) > 0 ? " · résultat approché (calcul limité dans le temps)" : ""}</span>
             {resultat.ecartees.length > 0 && <BoutonEquerre taille="compacte" type="button" data-voir-ecartees="" onClick={() => setVoirEcartees((v) => !v)}>{voirEcartees ? "Masquer" : "Voir pourquoi"}</BoutonEquerre>}
           </div>
           {voirEcartees && (
@@ -321,13 +350,13 @@ export default function OptimiseurArmures({ db, pieces, mode = "valeurs", prisma
           {resultat.exotiqueIntrouvable && <p data-exotique-introuvable="" style={{ margin: 0, fontSize: "0.85rem", color: "#e0c080" }}>Cette armure exotique n'est pas utilisable pour cette classe et cette doctrine.</p>}
           {bilanPieces.slotsManquants.length > 0 && <p data-slots-manquants="" style={{ margin: 0, fontSize: "0.8rem", color: "#e0c080" }}>⚠️ Aucune armure disponible pour : {bilanPieces.slotsManquants.map((s) => LIBELLE_SLOT[s] ?? s).join(", ")}. Les solutions ne couvrent pas {bilanPieces.slotsManquants.length > 1 ? "ces emplacements" : "cet emplacement"}.</p>}
 
-          {resultat.solutions.length === 0 && !resultat.exotiqueIntrouvable && <p data-aucune-solution="" style={{ ...carte, margin: 0, fontSize: "0.85rem", color: "#e0c080" }}>Aucune combinaison possible avec ces réglages (essayez d'autoriser une armure exotique ou de vérifier la doctrine prismatique).</p>}
+          {solutionsAffichees.length === 0 && !resultat.exotiqueIntrouvable && <p data-aucune-solution="" style={{ ...carte, margin: 0, fontSize: "0.85rem", color: "#e0c080" }}>Aucune combinaison possible avec ces réglages (essayez d'autoriser une armure exotique ou de vérifier la doctrine prismatique).</p>}
 
           {solutionFusionnee && (
             <>
-              {solutionFusionnee.manque > 0 && <p data-objectifs-non-atteints="" style={{ margin: 0, background: "#2a1f16", border: "1px solid #8f6a4f", borderRadius: 12, padding: "0.7rem 1rem", fontSize: "0.82rem", color: "#e8c9ac" }}><strong>Aucune combinaison de vos armures n'atteint tous vos objectifs.</strong> La plus proche manque {resultat.solutions[0].manque} point{resultat.solutions[0].manque > 1 ? "s" : ""}.</p>}
+              {solutionFusionnee.manque > 0 && <p data-objectifs-non-atteints="" style={{ margin: 0, background: "#2a1f16", border: "1px solid #8f6a4f", borderRadius: 12, padding: "0.7rem 1rem", fontSize: "0.82rem", color: "#e8c9ac" }}><strong>Aucune combinaison de vos armures n'atteint tous vos objectifs.</strong> La plus proche manque {solutionsAffichees[0]?.manque ?? 0} point{(solutionsAffichees[0]?.manque ?? 0) > 1 ? "s" : ""}.</p>}
               <div role="tablist" aria-label="Solutions" style={{ display: "flex", gap: 8, borderBottom: "1px solid #2a2e38", flexWrap: "wrap" }}>
-                {resultat.solutions.map((s, i) => {
+                {solutionsAffichees.map((s, i) => {
                   const solP = mode === "valeurs" ? versSolutionPieces(s, cibleCalc) : undefined;
                   return (
                   <button key={i} type="button" role="tab" data-onglet={i} aria-selected={onglet === i} onClick={() => setOnglet(i)} style={{ padding: "0.55rem 0.9rem", border: `1px solid ${onglet === i ? "#3a3f4b" : "transparent"}`, borderBottom: 0, borderRadius: "10px 10px 0 0", background: onglet === i ? "#161922" : "#0d0f14", color: "var(--fa-texte)", fontSize: "0.82rem", display: "flex", gap: 8, alignItems: "center", marginBottom: -1, cursor: "pointer" , minHeight: "1.5rem"}}>
