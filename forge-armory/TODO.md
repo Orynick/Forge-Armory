@@ -13,7 +13,7 @@ passages retirés ou condensés lors du nettoyage du 06/10/2026 dans
 `documentation/todo/ARCHIVE-TODO-2026-10-06.md`. Conception du scoring :
 section « Le scoring » de `NOTES-CONCEPTION.md`. Tests en cours :
 `A-TESTER-<version>.pdf` (le numéro de version de l'appli est dans le nom ;
-version courante : 0.11.1 ; recette du site close le 24/12/2026, cases `.exe` en attente).
+version courante : 0.12.0, en recette sur la préversion ; les cases `.exe` des versions 0.9.0 à 0.11.1 restantes y sont regroupées).
 
 ---
 
@@ -87,7 +87,7 @@ doctrine, scoring des 5 piliers, partage et exports).
 
 ## 🟡 Important
 
-### 0. Chantier ergonomie — lot C (C1 livré en 0.11.0 ; C2, C3 à venir)
+### 0. Chantier ergonomie — lot C (C1 livré en 0.11.0 ; C2 livré en 0.12.0, en recette ; C3 à venir)
 
 Lot A livré en 0.9.0 (15/12/2026), lot B livré en 0.10.0 (19/12/2026), lot C1 livré
 en 0.11.0 (22/12/2026), détail au DEVLOG. Le lot C est sur le canevas « Forge Armory — audit ergonomique » (planche 6,
@@ -101,12 +101,12 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      (BUG-FENETRE-VUE-CACHEE, PR #140). **Recette du site validée le 24/12/2026**
      (DEVLOG, entrée « RECETTE 0.11.0 et 0.11.1 »). **Reste** : les cases `.exe`
      (voir plus bas).
-   - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
-     menus déroulants à la charte — **spec validée le 24/12/2026**
-     (`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`, sous-lots C2-0 à C2-10 ; maquettes sur le
-     canevas, page « Lot C2 — maquettes ») ; préparation C2-0 faite le 24/12
-     (`draft-ergonomie` sur `main`, `0.12.0-provisoire`, préversion Netlify remise).
-     Les points de la recette du lot B et la molette ci-dessous y sont traités.
+   - **C2 → 0.12.0** — **livré dans `draft-ergonomie` le 28/12/2026** (spec
+     `SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`, 20 sous-lots C2-0 à C2-9b2, PR #142 à #161
+     hors #148, toutes relues par Claude ; détail au DEVLOG, entrée « LIVRAISON 0.12.0 »).
+     **Reste** : la recette d'Ory sur la préversion (`A-TESTER-0.12.0.pdf`, relevé R1 à
+     R20 refait par Claude), la PR finale vers `main` et le tag `v0.12.0`, puis les
+     cases `.exe`. Les points de la recette du lot B et la molette y ont été traités.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58
      et #59, gardées en brouillon) — maquettes avant la spec détaillée.
    - **Après le lot C** (décision d'Ory du 19/12/2026, fiche de bug) : données du jeu
@@ -115,36 +115,21 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      mesurées par Claude le 22/12 (fiche `BUG-BLOCAGE-CHARGEMENT-2026-12-19.md` §1.8,
      §1.9) : 12 à 14 s de page figée au démarrage, **communs à 0.10.0 et 0.11.0** —
      3 à 5 lectures IndexedDB de 0,8 à 2,2 s chacune (contenu exact à identifier) ;
-     **Mon Inventaire monté au démarrage même replié** (la page compte ≈ 31 500 éléments, dont l'essentiel dans Mon Inventaire) ; second bloc
+     **Mon Inventaire monté au démarrage même replié** (la page comptait ≈ 31 500 éléments, dont l'essentiel dans Mon Inventaire ; le bloc est **retiré en 0.12.0**, remplacé par « Trouver un objet » qui n'affiche rien tant que la recherche est vide : mesure à refaire) ; second bloc
      de rendu (0,5 à 2,3 s) vu dans 2 essais sur 3 sur la préversion, à diagnostiquer.
-   **Ajouts de la recette du lot B (18–19/12/2026)** restant pour C2 (FA-RES-01, blocage
-   au chargement et poignée LOAD-OUTS traités en C1) :
-   - **Navigation de la Forge** (décision d'Ory du 18/12) : Collection (1 860 armes du
-     jeu) et Inventaire (armes possédées) pourraient devenir une seule liste avec un
-     filtre « Possédées » ; revoir la vue d'ouverture (aujourd'hui Collection alors
-     que l'inventaire est déjà chargé) et l'effet d'« Inventaire » depuis Souhaits ou
-     Optimisation (il ramène aux Armes).
-   - **Grande case grise « Seulement les armes façonnées »** et **menus déroulants
-     des filtres** à passer dans la charte.
-   - **Titre dessiné « Recherche dans le Manifest »** à remplacer (« données du jeu »).
-   **Vu pendant la recette du lot C1 (22/12/2026)** :
-   - 🔵 **Molette au-dessus d'une bulle de perk** ouverte dans une fenêtre Détails : elle
-     fait défiler la page derrière la fenêtre, pas la fenêtre (probablement antérieur au
-     lot C1 ; bulle rendue dans `document.body`). À traiter en C2 ou avec l'Article XIV.
 - 🟡 **Chantier smartphone** (à part, décision d'Ory du 17–18/12/2026) : sous Firefox
   Android, la barre du score en bas de l'écran disparaît sous la barre d'adresse quand
   on remonte la page (garder le score en bas, « Détails » qui déplie) ; Optimiseur
   d'armures et Legendarium à 380 px de large (rien ne doit déborder ni se couper).
 - 🔵 **Cases `.exe` restantes** (gardées par Ory le 24/12/2026) : 0.11.1 (1 case),
-  0.11.0 (2), 0.10.0 (4) et 0.9.0 (3), regroupées dans `A-TESTER-0.11.1.pdf` ; elles
-  se font toutes sur le `.exe` 0.11.1 (release GitHub `v0.11.1`).
-- 🔵 **Fermer la préversion Netlify** (GUIDE-MISE-EN-LIGNE §3.5, étapes 1 et 3) — sauf si
-  Ory la garde pour la recette de C2 (son choix du 19/12 pour le lot C ; le bloc
-  `[context.draft-ergonomie]` de `netlify.toml`, retiré à la livraison 0.11.0, est
-  **remis par la préparation C2-0 le 24/12/2026** et sera retiré à la livraison 0.12.0) :
-  retirer `draft-ergonomie` des branch deploys et les valeurs « Branch » des
-  variables (accord d'Ory requis) ; garder ou supprimer l'application Bungie de
-  préversion.
+  0.11.0 (2), 0.10.0 (4) et 0.9.0 (3), regroupées avec celles de 0.12.0 (3) dans
+  `A-TESTER-0.12.0.pdf` ; elles se feront sur le `.exe` 0.12.0 (release `v0.12.0`).
+- 🔵 **Fermer la préversion Netlify** (GUIDE-MISE-EN-LIGNE §3.5, étapes 1 et 3), après la
+  recette de 0.12.0 : retirer le bloc `[context.draft-ergonomie]` de `netlify.toml`
+  (remis par C2-0 le 24/12/2026), puis, dans l'interface Netlify, retirer
+  `draft-ergonomie` des branch deploys et les valeurs « Branch » des variables (accord
+  d'Ory requis pour chaque étape) ; garder ou supprimer l'application Bungie de
+  préversion (ou la garder pour le lot C3).
 
 ### 0 bis. Après le chantier ergonomie — priorité haute (décisions d'Ory du 17/12/2026)
 
