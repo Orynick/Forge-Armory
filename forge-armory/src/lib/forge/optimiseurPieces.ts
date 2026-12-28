@@ -7,6 +7,8 @@ import { colonnesArmure, statsSimulees, type ColonneArmure } from "./armure";
 import { energieSimulee, modeleSimulation } from "./energieMods";
 import type { ChoixColonne } from "./simulation";
 import { resoudre, manqueDe, STATS_ORDRE, SLOTS_ARMURE, type Bloc, type CandidatAbstrait, type OptionAbstraite, type ParametresSolveur } from "./optimiseur";
+// FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-9a) - `bonusMasterworkHypothetique` et `pieceVersEntree` importées (pas copiées) : le nouveau paramètre `masterwork` applique le MÊME bonus hypothétique que l'optimiseur de build. Aucun import circulaire : `buildOptimizer.ts` n'importe rien de `lib/forge`. / EN: ⚠️ ADDED - `bonusMasterworkHypothetique` and `pieceVersEntree` imported (not copied): the new `masterwork` parameter applies the SAME hypothetical bonus as the build optimizer. No circular import: `buildOptimizer.ts` imports nothing from `lib/forge`.
+import { bonusMasterworkHypothetique, pieceVersEntree, type ModeMasterwork } from "../../data/buildOptimizer";
 
 export interface OptionPiece extends OptionAbstraite {
   /** FR : les changements à rejouer dans la simulation (un par emplacement modifié ; vide = la pièce telle qu'équipée). */
@@ -64,6 +66,8 @@ export interface ParametresSelection {
   verrous?: Partial<Record<string, string>>;
   /** FR : itemInstanceId à ne jamais utiliser. */
   exclues?: readonly string[];
+  /** FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-9a) - hypothèse masterwork : ajoute à chaque option de chaque pièce NON masterworkée le bonus `bonusMasterworkHypothetique` (même règle que l'optimiseur de build). Absent ou `"aucun"` → résultat IDENTIQUE à avant, au bit près. / EN: ⚠️ ADDED - masterwork assumption: adds to every option of every NON-masterworked piece the `bonusMasterworkHypothetique` bonus (same rule as the build optimizer). Absent or `"aucun"` → result IDENTICAL to before, bit for bit. */
+  masterwork?: ModeMasterwork;
 }
 
 /** FR : les pièces utilisables, avec leurs options ; les autres sont rendues avec la RAISON de leur exclusion (jamais écartées en silence). / EN: usable pieces with their options; the others come back with the reason. */
@@ -80,7 +84,20 @@ export function candidatsDepuisPieces(db: Database, pieces: readonly GearPiece[]
     if (!sixStatsLues(piece)) { ecartees.push({ piece, raison: "statistiques incomplètes (non lues)" }); continue; }
     const options = optionsDePiece(db, piece, { energieLibre: s.energieLibre });
     if (options.length === 0) { ecartees.push({ piece, raison: "aucune combinaison ne tient dans l'énergie demandée" }); continue; }
-    candidats.push({ id, slot: piece.slot, exotique: piece.isExotic === true, options, piece });
+    // FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-9a) - bonus masterwork hypothétique ajouté à CHAQUE option (nouvel objet `stats`, l'option d'origine n'est pas modifiée). Sans bonus (pièce déjà masterworkée, exotique en « legendaire », mode « aucun ») : l'option telle quelle. / EN: ⚠️ ADDED - hypothetical masterwork bonus added to EVERY option (new `stats` object, the original option is untouched). No bonus (already masterworked, exotic in "legendaire", mode "aucun"): the option as-is.
+    let optionsAvecBonus = options;
+    if (s.masterwork && s.masterwork !== "aucun") {
+      const bonus = bonusMasterworkHypothetique(s.masterwork, pieceVersEntree(piece));
+      const cles = (Object.keys(bonus) as StatKey[]).filter((k) => bonus[k] !== undefined);
+      if (cles.length > 0) {
+        optionsAvecBonus = options.map((o) => {
+          const stats: Bloc = { ...o.stats };
+          for (const k of cles) stats[k] = (stats[k] ?? 0) + (bonus[k] as number);
+          return { ...o, stats };
+        });
+      }
+    }
+    candidats.push({ id, slot: piece.slot, exotique: piece.isExotic === true, options: optionsAvecBonus, piece });
   }
   return { candidats, ecartees };
 }

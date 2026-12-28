@@ -121,7 +121,8 @@ export interface ResultatOptimiseur {
 }
 
 /** Bonus hypothétique par statistique pour une pièce non masterworked. */
-function bonusMasterworkHypothetique(mode: ModeMasterwork, piece: EntreePiece): Partial<StatBlock> {
+// FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-9a) - exportée (pas copiée) pour que le paramètre `masterwork` de `optimiseurPieces.ts` applique le MÊME bonus en mode « valeurs » de l'optimiseur fusionné. / EN: ⚠️ CHANGED - exported (not copied) so the `masterwork` parameter of `optimiseurPieces.ts` applies the SAME bonus in the merged optimizer's "valeurs" mode.
+export function bonusMasterworkHypothetique(mode: ModeMasterwork, piece: EntreePiece): Partial<StatBlock> {
   if (mode === "aucun") return {};
   if (piece.estMasterwork) return {}; // déjà compté dans les stats lues
   const estLegendaire = piece.rarete === "Légendaire" || (!piece.isExotic && piece.rarete === undefined);
