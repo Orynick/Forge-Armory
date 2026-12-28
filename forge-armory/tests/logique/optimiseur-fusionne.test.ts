@@ -4,7 +4,8 @@ import { optimiser, type ReglagesOptimiseur, type SolutionFusionnee } from "../.
 import { optimiserArmures, optionsDePiece, type ParametresOptimisation } from "../../src/lib/forge/optimiseurPieces";
 import { bonusMasterworkHypothetique, optimiserBuild, pieceVersEntree, SLOTS_ARMURE as SLOTS_BUILD, type EntreeOptimiseur, type EntreePiece } from "../../src/data/buildOptimizer";
 import { ORDRE_STATS } from "../../src/data/libellesUI";
-import type { GearPiece, StatBlock } from "../../src/types/build";
+import type { GearPiece, StatBlock, StatKey } from "../../src/types/build";
+import { prioritesPourMoteur } from "../../src/lib/forge/prioritesOptimiseur";   // ⚠️ AJOUT (28/12/2026, C2-9b2) : garde-fou d'équivalence écran ↔ moteur. / EN: screen ↔ engine equivalence guard.
 import { creerCasqueChatoyant } from "./fixtures/casqueChatoyant";
 
 const res: boolean[] = [];
@@ -351,6 +352,48 @@ casMinimums("O12", entreesO12, { genre: "precis", itemInstanceId: "o12-exo-casqu
     JSON.stringify(piecesE) === JSON.stringify(copiePieces) && JSON.stringify(reglagesE) === JSON.stringify(copieReglages));
   const r2 = optimiser(db, piecesE, reglagesE, null);
   ok("E : deux appels identiques rendent le même résultat (JSON.stringify égal)", JSON.stringify(r1) === JSON.stringify(r2));
+}
+
+// ---------- F. garde-fou C2-9b2 : l'appel fait par l'écran = optimiserBuild avec les six priorités ----------
+{
+  // ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-9b2) - cas à la main : deux sets légendaires + une pièce masterworkée.
+  const entreesF = entreeBuild({
+    pieces: [
+      ...setBuild("f-leg", () => ({ sante: 20, melee: 10, grenade: 10, super: 10, classe: 10, arme: 10 })),
+      ...setBuild("f-fort", () => ({ sante: 10, melee: 10, grenade: 30, super: 10, classe: 10, arme: 10 })),
+      pieceLeg("f-mw-gants", "gants", { sante: 10, melee: 10, grenade: 25, super: 10, classe: 10, arme: 10 }, { estMasterwork: true }),
+    ],
+    minimums: { sante: 50, grenade: 30 },
+    modeExotique: "aucun",
+    masterwork: "tout",
+  });
+  const ordre: StatKey[] = ["grenade", "sante"];
+  const prioritesMoteur = prioritesPourMoteur(ordre);
+  ok("F (C2-9b2) : `prioritesPourMoteur(ordre partiel)` = ordre puis les autres stats dans l'ordre d'ORDRE_STATS : 6 éléments, sans doublon",
+    prioritesMoteur.length === 6 && new Set(prioritesMoteur).size === 6 && prioritesMoteur[0] === "grenade" && prioritesMoteur[1] === "sante"
+    && prioritesMoteur.slice(2).every((k) => !ordre.includes(k)) && prioritesMoteur.slice(2).every((k, i, t) => i === 0 || ORDRE_STATS.indexOf(t[i - 1]) < ORDRE_STATS.indexOf(k)));
+  const gearF = entreesF.pieces.map(gearDepuisEntree);
+  // FR : l'appel fait par l'écran (OptimiseurArmures, mode « minimums ») : `optimiser` avec `priorites: prioritesPourMoteur(ordre)`. / EN: the call made by the screen.
+  const ecran = optimiser(db, gearF, { mode: "minimums", classe: "chasseur", prismatique: true, masterwork: "tout", exotique: { genre: "aucune" }, objectifs: entreesF.minimums, priorites: prioritesMoteur }, null);
+  const directF = optimiserBuild({ ...entreesF, priorites: prioritesMoteur });
+  const idsEcran = ecran.solutions.flatMap((s) => s.pieces.map((p) => pieceVersEntree(p.piece).id));
+  const idsDirectF = directF.groupes.flatMap((g) => g.sets.flatMap((s) => s.pieces));
+  ok("F (C2-9b2) : l'appel de l'écran (`optimiser`, mode « minimums », `prioritesPourMoteur(ordre)`) rend les MÊMES ensembles, dans le même ordre, que `optimiserBuild` appelé avec ces six priorités",
+    ecran.solutions.length > 0 && JSON.stringify(idsEcran) === JSON.stringify(idsDirectF), { ecran: idsEcran, direct: idsDirectF });
+  // FR : totaux = stats lues + bonus masterwork supposé, vérifiés à la main sur la première solution (masterwork « tout », dont une pièce masterworkée qui ne reçoit aucun bonus). / EN: totals = read stats + assumed masterwork bonus, hand-checked on the first solution.
+  const s0 = ecran.solutions[0];
+  const attendu: Record<string, number> = { sante: 0, melee: 0, grenade: 0, super: 0, classe: 0, arme: 0 };
+  for (const { piece, masterworkSuppose } of s0.pieces) {
+    const e = pieceVersEntree(piece);
+    for (const k of ORDRE_STATS) attendu[k] += e.stats[k] ?? 0;
+    if (masterworkSuppose) { const b = bonusMasterworkHypothetique("tout", e); for (const k of ORDRE_STATS) attendu[k] += b[k] ?? 0; }
+  }
+  const toutesPieces = ecran.solutions.flatMap((s) => s.pieces);
+  ok("F (C2-9b2) : totaux d'une solution = stats lues + bonus masterwork supposé (cas à la main ; toute pièce masterworkée a masterworkSuppose=false, et au moins une pièce non masterworkée a le bonus)",
+    egal(s0.totaux, attendu)
+    && toutesPieces.filter((p) => pieceVersEntree(p.piece).estMasterwork === true).every((p) => p.masterworkSuppose === false)
+    && toutesPieces.some((p) => p.masterworkSuppose === true),
+    { totaux: s0.totaux, attendu });
 }
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);

@@ -262,6 +262,84 @@ with sync_playwright() as p:
     ok("C2-9b1 - MON BUILD : le bouton « ⚙️ Optimiser le build » existe UNE fois et un clic appelle aussi l'ouverture de l'optimiseur fusionné", bouton_opt_build.count() == 1 and "Optimiser le build" in bouton_opt_build.inner_text() and (bouton_opt_build.click(), m.wait_for_timeout(150), m.evaluate("window.__optimiseurBuild"))[2] == 1)
     ctxm.close()
 
+    # ---------- 15. ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-9b2) : mode « Atteindre des minimums » (?minimums) ----------
+    CLE_PREFS = "forge-armory.optimiseur.v1"
+    # ⚠️ `?exotiques` : le moteur « minimums » (« tous » = un groupe PAR exotique, inchangé) rend des solutions quand des exotiques sont chargés — avec zéro exotique, « Au choix de l'outil » ne rend aucun groupe (comportement du moteur, spec §2.9).
+    q = ouvrir("?minimums&exotiques")
+    ok("C2-9b2 MINIMUMS : intro du mode « Cherche, parmi vos armures chargées, les pièces qui atteignent vos minimums, puis les meilleures selon votre ordre de priorité. Rien n'est modifié en jeu. » ; les cartes disent « minimum » (pas « objectif »), champ `data-minimum` ×6 et AUCUN `data-cible`",
+       "atteignent vos minimums, puis les meilleures selon votre ordre de priorité" in texte(q, "[data-optimiseur]") and "Rien n'est modifié en jeu." in texte(q, "[data-optimiseur]") and "minimum" in texte(q, "[data-objectifs]") and "objectif" not in texte(q, "[data-objectifs]") and q.locator("[data-minimum]").count() == 6 and q.locator("[data-cible]").count() == 0, texte(q, "[data-objectifs]")[:200])
+    ok("C2-9b2 MINIMUMS : « + » sur « — » part de l'actuel arrondi aux 5 (Armes : 125) ; SAISIE bornée à 200 (250 → 200) et 0/vide retire le minimum (« — »)",
+       (q.click("[data-plus=arme]"), q.input_value("[data-minimum=arme]"))[1] == "125" and (q.fill("[data-minimum=arme]", "250"), q.input_value("[data-minimum=arme]"))[1] == "200" and (q.fill("[data-minimum=arme]", "0"), q.input_value("[data-minimum=arme]"))[1] == "", [q.input_value("[data-minimum=arme]")])
+    ok("C2-9b2 MINIMUMS : sans aucun minimum, aide « Fixez au moins un minimum (bouton « + » d'une statistique). » et « Calculer » grisé",
+       texte(q, "[data-aide-cibles]") == "Fixez au moins un minimum (bouton « + » d'une statistique)." and q.locator("[data-calculer]").is_disabled(), texte(q, "[data-aide-cibles]"))
+    # pastilles de priorité
+    q.click("[data-plus=sante]"); q.click("[data-plus=grenade]"); q.click("[data-plus=arme]"); q.wait_for_timeout(150)
+    ordre_txt = lambda: texte(q, "[data-ordre-priorite]")
+    ok("C2-9b2 PASTILLES : trois minimums (Santé, Grenade, Arme) → pastilles 1, 2, 3 dans cet ordre, et la ligne EXACTE « Ordre de priorité : 1 Santé · 2 Grenade · 3 Arme — glissez une pastille ou utilisez ← → pour le changer. »",
+       [texte(q, f"[data-pastille-priorite={k}]") for k in ["sante", "grenade", "arme"]] == ["1", "2", "3"] and ordre_txt() == "Ordre de priorité : 1 Santé · 2 Grenade · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", [texte(q, f"[data-pastille-priorite={k}]") for k in ["sante", "grenade", "arme"]], )
+    pa = q.locator("[data-pastille-priorite=arme]")
+    ok("C2-9b2 PASTILLES : aria-label « Priorité 3 : Arme. Utilisez ← et → pour changer l'ordre. » ; draggable", pa.get_attribute("aria-label") == "Priorité 3 : Arme. Utilisez ← et → pour changer l'ordre." and pa.get_attribute("draggable") == "true")
+    # ⚠️ AJOUT (28/12/2026, relecture PR #161, C2-9b2) : la pastille est au CYAN de la sélection (#8ff3ff = rgb(143, 243, 255)), jamais au doré #e8c547 = rgb(232, 197, 71) réservé au « simulé » ; focus clavier = contour cyan 2 px (charte.css).
+    coul = pa.evaluate("e => { const s = getComputedStyle(e); return [s.color, s.borderTopColor] }")
+    q.keyboard.press("Tab")   # interaction clavier : un focus programmatique suivant passera :focus-visible
+    pa.focus(); q.wait_for_timeout(120)
+    focus_coul = q.evaluate("(() => { const e = document.activeElement; const s = getComputedStyle(e); return [e.getAttribute('data-pastille-priorite'), e.matches(':focus-visible'), s.outlineColor, s.outlineWidth, s.outlineStyle] })()")
+    ok("C2-9b2 PASTILLES (relecture #161) : couleur calculée CYAN de la sélection rgb(143, 243, 255) (texte ET bordure) — PAS le doré du « simulé » rgb(232, 197, 71) ; au focus clavier (:focus-visible), contour 2 px cyan", coul == ["rgb(143, 243, 255)", "rgb(143, 243, 255)"] and focus_coul[0] == "arme" and focus_coul[1] == True and focus_coul[2] == "rgb(143, 243, 255)" and focus_coul[3] == "2px" and focus_coul[4] == "solid", [coul, focus_coul])
+    pa.focus(); q.keyboard.press("ArrowLeft"); q.wait_for_timeout(150)
+    focus_sur = q.evaluate("document.activeElement && document.activeElement.getAttribute('data-pastille-priorite')")
+    ok("C2-9b2 CLAVIER : focus sur la pastille Arme + ← → « 1 Santé · 2 Arme · 3 Grenade », et le focus RESTE sur la pastille Arme", ordre_txt() == "Ordre de priorité : 1 Santé · 2 Arme · 3 Grenade — glissez une pastille ou utilisez ← → pour le changer." and focus_sur == "arme", [ordre_txt(), focus_sur])
+    q.keyboard.press("ArrowRight"); q.wait_for_timeout(150)
+    ok("C2-9b2 CLAVIER : → remet Arme en 3ᵉ (« 1 Santé · 2 Grenade · 3 Arme »)", ordre_txt() == "Ordre de priorité : 1 Santé · 2 Grenade · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", ordre_txt())
+    q.locator("[data-pastille-priorite=sante]").focus(); q.keyboard.press("ArrowLeft"); q.wait_for_timeout(150)
+    ok("C2-9b2 CLAVIER : ← sur la pastille 1 ne change rien (bornée)", ordre_txt() == "Ordre de priorité : 1 Santé · 2 Grenade · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", ordre_txt())
+    # glisser-déposer natif (Playwright drag_to) : Grenade déposée sur Santé
+    q.locator("[data-pastille-priorite=grenade]").drag_to(q.locator("[data-pastille-priorite=sante]")); q.wait_for_timeout(200)
+    ok("C2-9b2 GLISSER-DÉPOSER (Playwright `drag_to`, événements natifs) : la pastille Grenade déposée sur Santé → « 1 Grenade · 2 Santé · 3 Arme »", ordre_txt() == "Ordre de priorité : 1 Grenade · 2 Santé · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", ordre_txt())
+    # retirer le minimum de Grenade : sa pastille disparaît, les rangs se resserrent
+    for _ in range(5): q.click("[data-moins=grenade]")
+    q.wait_for_timeout(150)
+    ok("C2-9b2 RETRAIT : enlever le minimum de Grenade (5 clics « − » depuis 25) fait disparaître sa pastille et resserre les rangs → « 1 Santé · 2 Arme »", q.locator("[data-pastille-priorite=grenade]").count() == 0 and ordre_txt() == "Ordre de priorité : 1 Santé · 2 Arme — glissez une pastille ou utilisez ← → pour le changer.", ordre_txt())
+    # calcul en mode minimums (exotiques chargés : « Solution {i} · {nom de l'exotique} ») — minimums ATTEIGNABLES (le moteur « minimums » ne rend que les ensembles qui satisfont tous les minimums)
+    q.fill("[data-minimum=arme]", "200"); q.fill("[data-minimum=sante]", "40"); q.wait_for_timeout(100)
+    calculer(q)
+    onglets = q.locator("[data-onglet]")
+    ok("C2-9b2 CALCUL : onglets « Solution {i} · {nom de l'exotique} » (ici « Solution 1 · Torse exotique d'essai »), pastille « objectifs atteints » ; NI compte de « modifications » NI marque « simulée » dans les onglets",
+       onglets.count() >= 1 and "Solution 1 · Torse exotique d'essai" in onglets.nth(0).inner_text() and "objectifs atteints" in onglets.nth(0).inner_text() and "modification" not in onglets.nth(0).inner_text() and q.locator("[data-onglet-simulee]").count() == 0, [onglets.nth(i).inner_text() for i in range(onglets.count())])
+    lignes = q.locator("[data-piece-ligne]")
+    ok("C2-9b2 TABLEAU : titre « Les 5 pièces » ; colonne « Masterwork supposé » (5 lignes `data-masterwork-suppose`) ; AUCUNE colonne « Mod de statistique » (`data-mod`) ni « Ajustement » (`data-ajustement`) ; pied EXACT « Ce mode choisit des pièces sans régler leurs mods. » ; AUCUN « Simuler cette solution » ; AUCUN `data-a-chasser`/`data-chasse`",
+       "Les 5 pièces" in texte(q, "[data-pieces-solution]") and "Masterwork supposé" in texte(q, "[data-pieces-solution]") and lignes.count() == 5 and q.locator("[data-masterwork-suppose]").count() == 5 and q.locator("[data-mod]").count() == 0 and q.locator("[data-ajustement]").count() == 0 and texte(q, "[data-sans-mods]") == "Ce mode choisit des pièces sans régler leurs mods." and q.locator("[data-simuler],[data-annuler]").count() == 0 and q.locator("[data-a-chasser],[data-chasse]").count() == 0, texte(q, "[data-pieces-solution]")[:300])
+    # plan en mode minimums : aucune étape « mod »
+    q.click("[data-voir-plan]"); q.wait_for_timeout(200)
+    etapes = q.locator("[data-plan-etape]")
+    ok("C2-9b2 PLAN : uniquement des étapes « transfert » ou « équipement » (`data-plan-etape`), AUCUNE étape « mod »", etapes.count() > 0 and all(etapes.nth(i).get_attribute("data-plan-etape") in ("transfert", "equipement") for i in range(etapes.count())), [etapes.nth(i).get_attribute("data-plan-etape") for i in range(etapes.count())])
+    # les minimums ne sont PAS écrits dans le stockage
+    prefs = json.loads(q.evaluate(f"localStorage.getItem('{CLE_PREFS}')") or "{}")
+    ok("C2-9b2 STOCKAGE : les minimums et l'ordre de priorité ne sont PAS écrits dans `forge-armory.optimiseur.v1` (format inchangé : aucune clé « minimums » ni « ordre », `cibles` vide en mode minimums)", "minimums" not in prefs and "ordre" not in prefs and not prefs.get("cibles"), prefs)
+    q.context.close()
+    # masterwork « Tout » en mode minimums, avec une pièce masterworkée (?masterworked) : oui/non
+    q = ouvrir("?minimums&exotiques&masterworked")
+    q.locator('[data-menu-choix="masterwork-optimiseur"] > button').click(); q.wait_for_timeout(150)
+    q.locator('[data-menu-choix="masterwork-optimiseur"] [data-option="tout"]').click(); q.wait_for_timeout(150)
+    ok("C2-9b2 MASTERWORK : « Supposer masterwork : Tout » → le rappel `data-rappel-masterwork` apparaît sous les réglages", q.locator("[data-rappel-masterwork]").count() == 1 and "RÉELLEMENT" in texte(q, "[data-rappel-masterwork]"), texte(q, "[data-rappel-masterwork]"))
+    q.fill("[data-minimum=arme]", "200"); q.wait_for_timeout(100); calculer(q)
+    supposes = {texte(q.locator("[data-piece-ligne]").nth(i), "[data-nom-piece]"): q.locator("[data-piece-ligne]").nth(i).locator("[data-masterwork-suppose]").get_attribute("data-masterwork-suppose") for i in range(q.locator("[data-piece-ligne]").count())}
+    ok("C2-9b2 MASTERWORK « Tout » : au moins une ligne « Masterwork supposé : oui » (pièce non masterworkée) et la pièce masterworkée (Pièce gantsB, ajoutée à l'entrée) dit « non »",
+       any(v == "oui" for v in supposes.values()) and supposes.get("Pièce gantsB") == "non", supposes)
+    q.context.close()
+    # changer de mode efface le résultat mais garde objectifs et minimums (?modes : boutons data-mode-optimiseur, composant non démonté)
+    q = ouvrir("?modes")
+    q.fill("[data-cible=arme]", "200"); q.wait_for_timeout(100); calculer(q)
+    q.click("[data-mode-optimiseur=minimums]"); q.wait_for_timeout(200)
+    res_apres_switch = q.locator("[data-resultat]").count()
+    q.fill("[data-minimum=sante]", "50"); q.wait_for_timeout(100)
+    q.click("[data-mode-optimiseur=valeurs]"); q.wait_for_timeout(150)
+    cible_retour = q.input_value("[data-cible=arme]")
+    q.click("[data-mode-optimiseur=minimums]"); q.wait_for_timeout(150)
+    min_retour = q.input_value("[data-minimum=sante]")
+    ok("C2-9b2 CHANGEMENT DE MODE : passer en « minimums » efface le résultat affiché ; l'objectif Armes 200 est retrouvé en revenant en « valeurs », et le minimum Santé 50 en revenant en « minimums » (réglages gardés, composant non démonté)",
+       res_apres_switch == 0 and cible_retour == "200" and min_retour == "50" and q.locator("[data-resultat]").count() == 0, [res_apres_switch, cible_retour, min_retour])
+    q.context.close()
+
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)
