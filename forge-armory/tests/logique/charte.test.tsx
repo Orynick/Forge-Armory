@@ -200,9 +200,10 @@ ok("B11-forge : aucun #b7b3a8 / #7d7a70 en couleur de texte dans les 12 fichiers
 
 // --- B11-forge : OptimiseurArmures utilise fa-carte--compacte pour data-classe et data-exotique (décision d'Ory du 16/12) ---
 const optArmures = readFileSync("src/components/OptimiseurArmures.tsx", "utf-8");
-ok("B11-forge (décision d'Ory du 16/12) : data-classe et data-exotique en cartes « fa-encart fa-carte fa-carte--compacte »",
-  optArmures.includes('data-classe={c}') && optArmures.includes('fa-carte--compacte${classe === c ? " selectionnee" : ""}')
-  && optArmures.includes('data-exotique={m}') && optArmures.includes('fa-carte--compacte${prefs.exotique === m ? " selectionnee" : ""}'));
+// ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-9b1) : exotique à QUATRE cartes littérales (« choix »/« monBuild »/« precis »/« aucune »), classe carte commune `classeCarte(...)`. / EN: four literal exotic cards, shared `classeCarte(...)` class.
+ok("B11-forge (décision d'Ory du 16/12) puis ⚠️ CHANGÉ (28/12/2026, C2-9b1) : data-classe et les QUATRE data-exotique en cartes « fa-encart fa-carte fa-carte--compacte » (classeCarte)",
+  optArmures.includes('data-classe={c}') && optArmures.includes('fa-carte--compacte${actif ? " selectionnee" : ""}')
+  && ['data-exotique="choix"', 'data-exotique="monBuild"', 'data-exotique="precis"', 'data-exotique="aucune"'].every((m) => optArmures.includes(m)) && (optArmures.match(/classeCarte\(/g) ?? []).length >= 4);
 
 // --- B11-loadouts : plus aucun gris #b7b3a8 / #7d7a70 en COULEUR DE TEXTE dans les 6 fichiers de la zone « loadouts » ---
 // ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) - contrôle scopé à la zone loadouts (le contrôle global sur tout src/ viendra avec la dernière PR B11, -reste). / EN: zone-scoped check (global src/ check comes with the last B11 PR, -reste).

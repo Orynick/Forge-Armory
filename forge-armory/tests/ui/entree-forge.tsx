@@ -162,7 +162,7 @@ function Hote() {
   }, [inventaireDiffere]);
   const [ids, setIds] = useState<Set<string>>(new Set());
   const [cible, setCible] = useState<{ piece: never; origine: "analyseur"; demande: number } | null>(params.has("cible") ? { piece: (((window as unknown as { __piecesForge?: { itemInstanceId?: string }[] }).__piecesForge ?? []).find((x) => x.itemInstanceId === params.get("cible")) ?? w1) as never, origine: "analyseur", demande: 1 } : null);
-  const [demande, setDemande] = useState(params.has("demandeOptimiseur"));
+  // FR : ⚠️ RETIRÉ (28/12/2026, ergonomie lot C2, C2-9b1) - l'état `demande` (`?demandeOptimiseur`) : la Forge ne reçoit plus de demande d'optimiseur (l'optimiseur est la vue `optimiseur`). / EN: ⚠️ REMOVED - no more optimizer request for the Forge.
   const [demandeSimulations, setDemandeSimulations] = useState<{ objet: "armes" | "armures"; demande: number } | undefined>(undefined);
   const [memoire, setMemoire] = useState<MemoireTest | null>(null);
   const [vue, setVue] = useState<"forge" | "autre">("forge");
@@ -194,7 +194,7 @@ function Hote() {
         memoire={memoireActive ? memoire : null} onMemoire={memoireActive ? setMemoire : undefined}
         onLireLore={params.has("lore") ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined}
         demandeVoirSimulations={demandeSimulations}
-        {...(inventaire ? { cible, onRetour: () => { w.__retours++; setCible(null); }, onAjouterAuBuild: (p: { itemInstanceId?: string }) => { w.__ajoutsBuild.push(p.itemInstanceId ?? "?"); setIds((x) => new Set([...x, p.itemInstanceId ?? "?"])); }, idsDansBuild: ids, demandeOptimiseur: demande, onDemandeOptimiseurTraitee: () => { w.__demandeTraitee = (w.__demandeTraitee ?? 0) + 1; setDemande(false); } } : {})} />)}
+        {...(inventaire ? { cible, onRetour: () => { w.__retours++; setCible(null); }, onAjouterAuBuild: (p: { itemInstanceId?: string }) => { w.__ajoutsBuild.push(p.itemInstanceId ?? "?"); setIds((x) => new Set([...x, p.itemInstanceId ?? "?"])); }, idsDansBuild: ids } : {})} />)}   {/* ⚠️ RETIRÉ (28/12/2026, C2-9b1) : demandeOptimiseur / onDemandeOptimiseurTraitee. / EN: removed. */}
       {vue === "autre" && <p data-vue-autre-contenu="">Autre vue de test</p>}
       {inventaire && <Espion />}
     </div>

@@ -18,7 +18,7 @@ import { useSimulations, mettreAJourSimulations } from "../lib/forge/storeSimula
 import StatsArmure from "./StatsArmure";   // ⚠️ AJOUT (27/10/2026)
 import FenetreDetailsPiece from "./FenetreDetailsPiece";   // ⚠️ AJOUT (30/10/2026) : la fenêtre de détails UNIQUE (Build Analyzer et Forge)
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT (31/10/2026) : visuel de la charte « Actualisation de l'inventaire » (remplace le texte « Recharger ») 
-import OptimiseurArmures from "./OptimiseurArmures";   // ⚠️ AJOUT (29/10/2026) : l'optimiseur de statistiques d'armure (troisième partie de la barre)
+// FR : ⚠️ RETIRÉ (28/12/2026, ergonomie lot C2, C2-9b1) - l'import et le montage d'`OptimiseurArmures` : l'optimiseur a quitté la Forge (il vit dans la vue `optimiseur`, `PageOptimiseur.tsx`). / EN: ⚠️ REMOVED - the OptimiseurArmures import/mount: the optimizer left the Forge.
 import { LIBELLES_SLOT } from "../data/libellesUI";
 // FR : ⚠️ AJOUT (23/10/2026, audit) - styles partagés des fenêtres liste (dedup). / EN: ⚠️ ADDED - shared list-window styles (dedup).
 import { couleurRarete } from "../lib/forge/stylesListes";
@@ -55,25 +55,21 @@ interface Props {
   libelleRetour?: string;
   /** FR : ⚠️ AJOUT (21/10/2026, Legendarium étape 5) - clic du bouton « Lire le Lore » (fiche Détails → Legendarium). / EN: ⚠️ ADDED - "Read the Lore" click (Details sheet → Legendarium). */
   onLireLore?: (itemHash: number, nomObjet: string) => void;
-  /** FR : ⚠️ AJOUT (29/10/2026) - pose une pièce dans Mon Build (transite ici UNIQUEMENT pour l'écran de l'optimiseur : « Ajouter ces pièces à Mon Build »). / EN: adds a piece to My Build (only forwarded to the optimizer screen here). */
+  /** FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-9b1) - pose une pièce dans Mon Build : sert UNIQUEMENT à la fenêtre Détails (« Ajouter à Mon Build »), plus à l'optimiseur (hors de la Forge). / EN: ⚠️ CHANGED - adds a piece to My Build: only for the Details window now. */
   onAjouterAuBuild?: (piece: GearPiece) => void;
   /** FR : ⚠️ AJOUT (29/10/2026) - identifiants d'exemplaire déjà dans Mon Build (badge « Déjà dans Mon Build » de la fenêtre). / EN: instance ids already in My Build. */
   idsDansBuild?: ReadonlySet<string>;
-  /** FR : ⚠️ AJOUT (29/10/2026) - doctrine prismatique du build et classe du build : valeurs de départ de l'optimiseur. / EN: build's Prismatic doctrine and class: optimizer defaults. */
-  prismatiqueDuBuild?: boolean;
-  classeDuBuild?: string | null;
-  /** FR : ⚠️ AJOUT (29/10/2026) - vrai quand la partie « optimiseur » est active : le composant affiche alors l'optimiseur à la place de la liste. / EN: true when the "optimizer" part is active: the optimizer is shown instead of the list. */
-  vueOptimiseur?: boolean;
+  // FR : ⚠️ RETIRÉ (28/12/2026, ergonomie lot C2, C2-9b1) - `prismatiqueDuBuild`, `classeDuBuild` et `vueOptimiseur` : ne servaient qu'à l'optimiseur, retiré de la Forge. / EN: ⚠️ REMOVED - only served the optimizer.
   /** FR : ⚠️ AJOUT (12/12/2026, A6) - demande « Voir les simulations » : à chaque nouvelle valeur > 0, le filtre « Seulement les … simulées » s'active. / EN: filter request. */
   filtreSimuleesDemande?: number;
-  /** FR : ⚠️ AJOUT (12/12/2026, A4) - vrai quand la partie « armures » de l'inventaire est active : l'inventaire se charge tout seul (une fois). PAS pour l'optimiseur. / EN: active part → auto-load. */
+  /** FR : ⚠️ AJOUT (12/12/2026, A4) - vrai quand la partie « armures » de l'inventaire est active : l'inventaire se charge tout seul (une fois). / EN: active part → auto-load. */
   actif?: boolean;  /** FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir dans la Forge » du bloc compact : { texte, reglages, demande } appliqués quand `demande` change. / EN: ⚠️ ADDED. */
   demandeRecherche?: { texte: string; reglages: ReglagesArmures; demande: number };
 
 }
 // FR : ⚠️ RETIRÉ (30/10/2026) - la fenêtre de détails est devenue la fenêtre UNIQUE `FenetreDetailsPiece` ; ce style de bouton d'action ne sert plus ici. / EN: removed - the details window is now the shared one.
 
-export default function InventaireArmures({ db, membership, cible = null, onRetour, libelleRetour = "la vue d'origine", onLireLore, onAjouterAuBuild, idsDansBuild, prismatiqueDuBuild = false, classeDuBuild = null, vueOptimiseur = false, filtreSimuleesDemande, actif = false, demandeRecherche }: Props) {
+export default function InventaireArmures({ db, membership, cible = null, onRetour, libelleRetour = "la vue d'origine", onLireLore, onAjouterAuBuild, idsDansBuild, filtreSimuleesDemande, actif = false, demandeRecherche }: Props) {
   const partage = useInventairePartage();   // ⚠️ AJOUT (15/12/2026, lot B, B3.3) : si non null, la relecture après une écriture réussie passe par `marquerPerime` (ici) ; la source des exemplaires elle-même est gérée par le hook (C2-6c1). / EN: when not null, the post-write re-read goes through `marquerPerime`; the instance source itself is handled by the hook.
   // FR : ⚠️ CHANGÉ (26/12/2026, C2-5a) - l'état de la recherche devient `texte` + `reglages` (module pur `explorateurArmures.ts`), comme les armes. / EN: ⚠️ CHANGED - search state becomes `texte` + `reglages` (pure module), like weapons.
   const [texte, setTexte] = useState("");
@@ -147,22 +143,10 @@ export default function InventaireArmures({ db, membership, cible = null, onReto
   if (!membership) return <MessagePrerequis compteManquant quoi="voir vos armures" />;   // ⚠️ CHANGÉ (12/12/2026, A3.4)
   if (!db) return <MessagePrerequis manifestManquant quoi="voir vos armures" />;
 
-  // FR : ⚠️ AJOUT (29/10/2026) - la partie « optimiseur » de la barre : l'écran de l'optimiseur réutilise l'inventaire des armures. La LISTE reste montée (cachée) : rien n'est rechargé en basculant. La fenêtre de détails reste montée au-dessus si elle est ouverte. / EN: the "optimizer" part reuses the armor inventory; the list stays mounted (hidden).
+  // FR : ⚠️ RETIRÉ (28/12/2026, ergonomie lot C2, C2-9b1) - la partie « optimiseur » de la barre (montage d'`OptimiseurArmures` et message `data-optimiseur-charger`) : l'optimiseur est la vue `optimiseur`, il n'est plus dans la Forge. La liste des armures ne change pas. / EN: ⚠️ REMOVED - the "optimizer" part (OptimiseurArmures mount + data-optimiseur-charger message): the optimizer is the `optimiseur` view now.
   return (
     <div>
-      {vueOptimiseur && (
-        <div>
-          {pieces === null ? (
-            <div data-optimiseur-charger="" style={{ margin: "0 0 0.6rem" }}>
-              <p style={{ fontSize: "0.85rem", color: "#e0c080", margin: "0 0 0.4rem" }}>⚠️ Chargez d'abord votre inventaire pour lancer l'optimiseur.</p>
-              <BoutonEquerre onClick={recharger} disabled={enCours}>{enCours ? "Chargement…" : "Charger mon inventaire"}</BoutonEquerre>   {/* ⚠️ CHANGÉ (14/12/2026, lot A, A13.5) : cible 24 px sur les deux boutons. / EN: 24 px target on both buttons. */}
-            </div>
-          ) : (
-            <OptimiseurArmures db={db} pieces={pieces} prismatiqueDuBuild={prismatiqueDuBuild} classeDuBuild={classeDuBuild} onAjouterAuBuild={onAjouterAuBuild} />
-          )}
-        </div>
-      )}
-      <div data-vue-armures="" hidden={vueOptimiseur}>
+      <div data-vue-armures="">
       <p style={{ margin: "0 0 0.5rem", fontSize: "0.85rem", maxWidth: "70ch" }}>
         Vos armures (personnages et Coffre). Ouvrez une armure pour voir ses <strong>emplacements</strong> et <strong>simuler</strong> d'autres <strong>mods</strong>, avec l'effet sur les statistiques. <strong>Rien n'est modifié dans le jeu</strong> ; la simulation reste dans l'appli, mais <strong>le score et Mon Build en tiennent compte</strong> (statistiques recalculées, « réel → simulé » à côté du score). Une simulation qui dépasse l'énergie de la pièce est ignorée par le score.
       </p>

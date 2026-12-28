@@ -333,8 +333,7 @@ export default function DashboardPage() {
   const [cibleForge, setCibleForge] = useState<CibleForge | null>(null);
   // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - la mémoire Où/Quoi survit au démontage de la Forge pendant la session, sans localStorage ni sessionStorage. / EN: ⚠️ CHANGED - Where/What memory survives the Forge unmount for the session, without localStorage or sessionStorage.
   const [memoireForge, setMemoireForge] = useState<MemoireForge | null>(null);
-  // FR : ⚠️ AJOUT (29/10/2026, demande de l'utilisateur) - le bouton « Optimiseur » de Mon Build ouvre la Forge directement sur l'optimiseur ; la demande est remise à faux dès que la Forge l'a prise en compte (elle ne se rejoue pas à la prochaine visite). / EN: ⚠️ ADDED - My Build's "Optimizer" button opens the Forge on the optimizer.
-  const [demandeOptimiseur, setDemandeOptimiseur] = useState(false);
+  // FR : ⚠️ RETIRÉ (28/12/2026, ergonomie lot C2, C2-9b1) - l'état `demandeOptimiseur` : le bouton « Optimiseur » de Mon Build ouvre directement la VUE `optimiseur` (comme « Optimiser le build »), la Forge n'a plus d'optimiseur. / EN: ⚠️ REMOVED - `demandeOptimiseur` state: the "Optimizer" button now opens the `optimiseur` view directly.
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - demande « Voir les simulations » envoyée à la Forge (bascule de vue + filtre « seulement simulées ») ; `demande` (nombre) sert de déclencheur. / EN: "see simulations" request sent to the Forge.
   const [demandeVoirSimulations, setDemandeVoirSimulations] = useState<{ objet: "armes" | "armures"; demande: number } | null>(null);
   // FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir les N résultats dans la Forge → » du bloc compact : { ou, quoi, texte, reglages, demande }. / EN: ⚠️ ADDED - "See N results in the Forge" request from the compact block.
@@ -342,9 +341,9 @@ export default function DashboardPage() {
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Revenir au réel » : mémorise les simulations d'avant effacement pour le bouton « Annuler » (10 s). / EN: remembers the pre-clear simulations for "Undo".
   const [retourReel, setRetourReel] = useState<{ avant: Simulations; vide: Simulations } | null>(null);
   function ouvrirOptimiseur() {
+    // FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-9b1, décision d'Ory du 24/12, Clarify Q5) - les DEUX boutons de Mon Build (« Optimiseur » et « Optimiser le build ») ouvrent la vue `optimiseur` : plus de demande transmise à la Forge. / EN: ⚠️ CHANGED - both My Build buttons open the `optimiseur` view.
     setCibleForge(null);
-    setDemandeOptimiseur(true);
-    navigate(cheminDeVue("forge"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("forge") → navigation. / EN: setVue → navigate.
+    navigate(cheminDeVue("optimiseur"));
   }
   function ouvrirForge(piece: GearPiece) {
     setCibleForge({ piece: pieceReelle(piece), origine: "analyseur", demande: Date.now() });
@@ -814,7 +813,7 @@ export default function DashboardPage() {
       {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : `vue` est dérivée du chemin (plus d'état local) — plus besoin de normaliser les valeurs legacy ici (vueDeChemin ne renvoie jamais « carriere »/« accomplissements »). / EN: `vue` is derived from the path — no more legacy normalization needed here. */}
       <SelecteurVues vue={vue} onChanger={changerVue} />
 
-      {vue === "forge" && <PageForge db={db} dbEn={dbEn} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} memoire={memoireForge} onMemoire={setMemoireForge} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} demandeVoirSimulations={demandeVoirSimulations ?? undefined} demandeRecherche={demandeRechercheForge} onDemandeRechercheTraitee={() => setDemandeRechercheForge(null)} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}   {/* ⚠️ AJOUT (27/12/2026, C2-6c2) : lien du bloc compact. */}
+      {vue === "forge" && <PageForge db={db} dbEn={dbEn} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} memoire={memoireForge} onMemoire={setMemoireForge} demandeVoirSimulations={demandeVoirSimulations ?? undefined} demandeRecherche={demandeRechercheForge} onDemandeRechercheTraitee={() => setDemandeRechercheForge(null)} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}   {/* ⚠️ RETIRÉ (28/12/2026, C2-9b1) : `prismatiqueDuBuild`/`classeDuBuild` (servaient uniquement à l'optimiseur de la Forge) et `demandeOptimiseur`/`onDemandeOptimiseurTraitee`. / EN: removed. */}   {/* ⚠️ AJOUT (27/12/2026, C2-6c2) : lien du bloc compact. */}
       {vue === "bibliotheque" && <Bibliotheque db={db} pageCible={cibleLegendarium?.pageId} provenance={cibleLegendarium?.provenance} onRetourObjet={cibleLegendarium ? retourDepuisLegendarium : undefined} />}   {/* ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : lien profond fiche Détails → page de Lore + retour vers l'objet */}
 
       {/* FR : ⚠️ AJOUT (06/10/2026, v0.3.5) - vue « Load-outs » : le MÊME panneau que le tiroir, en pleine page (mode « page »). Le tiroir, lui, est masqué avec la vue Build Analyzer (qui reste montée) : les deux se tiennent
@@ -861,13 +860,13 @@ export default function DashboardPage() {
       {/* FR : ⚠️ AJOUT (22/10/2026, TODO §25) - vue « Accomplissements » : PAGE dédiée aux Triomphes du compte, ouverte par le bouton « Accomplissements » du bloc Connexion. ⚠️ CHANGÉ (22/10/2026, retour utilisateur) : la page n'affiche PAS la vitrine « Solo sans mourir » (elle reste dans le tiroir latéral du Build Analyzer). ⚠️ CHANGÉ (23/10/2026, TODO n°23) : la page reçoit le PROFIL DES TRIOMPHES (`profilTriomphes`, composant 900 → records du compte) et le MANIFEST (`db`) pour les noms/descriptions FR des triomphes et des sceaux. / EN: the Accomplishments page (no Solo Flawless showcase here). CHANGED - the page gets the TRIUMPHS PROFILE (`profilTriomphes`, component 900) and the Manifest (`db`) for the FR names/descriptions. */}
       {/* FR : (la page Accomplissements est rendue par PageCompte ci-dessus, rubrique « accomplissements ».) */}
 
-      {/* FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - vue « optimiseur » : PAGE DÉDIÉE de
-      l'optimiseur de build v2, ouverte par le bouton « ⚙️ Optimiser » de « Mon Build » (pas un onglet
-      du sélecteur : pas de doublon). HORS SCORING : la page ne lit pas le score et ne modifie pas le
-      build courant ; sa seule écriture est « Enregistrer comme build simulé » (flux Load-outs).
-      EN: the "optimizer" view: DEDICATED page of the build optimizer v2, opened by "Mon Build"'s
-      "⚙️ Optimize" button (not a selector tab: no duplicate). OUTSIDE scoring: the page neither
-      reads the score nor modifies the current build; its only write is "Save as simulated build". */}
+      {/* FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-9b1) - vue « optimiseur » : l'OPTIMISEUR FUSIONNÉ
+      (page dédiée, deux modes), ouvert par les DEUX boutons de « Mon Build » (« Optimiseur » sous les stats
+      et « ⚙️ Optimiser le build », pas un onglet du sélecteur : pas de doublon). HORS SCORING : la page ne lit
+      pas le score ; « Ajouter ces pièces à Mon Build » modifie Mon Build, comme le faisait déjà l'optimiseur
+      de la Forge ; la seule autre écriture est « Enregistrer comme build simulé » (flux Load-outs).
+      EN: the MERGED optimizer view, opened by BOTH "My Build" buttons. OUTSIDE scoring; "Add these pieces to
+      My Build" does modify My Build, as the Forge optimizer already did. */}
       {vue === "optimiseur" && (
         <PageOptimiseur
           build={monBuild}
@@ -875,6 +874,9 @@ export default function DashboardPage() {
           db={db}
           auteur={connecte ? (nomBungie ?? resume?.compte ?? null) : null}
           onRetour={() => navigate(cheminDeVue("analyseur"))}   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("analyseur") → navigation. / EN: setVue → navigate.
+          // FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-9b1) - mêmes expressions que pour PageForge (qui ne les a plus). / EN: same expressions as PageForge used to get.
+          prismatiqueDuBuild={monBuild.subclass.element === "prismatique"}
+          onAjouterAuBuild={ajouterObjetAuBuild}
         />
       )}
 
@@ -960,8 +962,8 @@ export default function DashboardPage() {
         <ResumeBuild
           build={buildEffectif}
           onOuvrirForge={ouvrirForge}
-          onOuvrirOptimiseur={ouvrirOptimiseur}   // ⚠️ bouton « Optimiseur » sous les stats (main) : ouvre la Forge sur l'optimiseur d'armures
-          onOuvrirOptimiseurBuild={() => navigate(cheminDeVue("optimiseur"))}   // ⚠️ 23/10/2026 (draft-optimiseur) : bouton « ⚙️ Optimiser le build » → page dédiée optimiseur de build v2 (vue « optimiseur ») ; ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue → navigation (/optimiseur).
+          onOuvrirOptimiseur={ouvrirOptimiseur}   // ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-9b1, Clarify Q5) : bouton « Optimiseur » sous les stats → vue « optimiseur » (optimiseur fusionné), comme « Optimiser le build »
+          onOuvrirOptimiseurBuild={() => navigate(cheminDeVue("optimiseur"))}   // ⚠️ 23/10/2026 (draft-optimiseur) : bouton « ⚙️ Optimiser le build » → vue « optimiseur » ; ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue → navigation (/optimiseur).
           onLireLore={ouvrirLoreDepuisObjet}   // ⚠️ AJOUT (30/10/2026) : « Lire le Lore » aussi dans la fenêtre Détails de Mon Build
           membership={memberships[0] ?? null}
           personnages={personnages}

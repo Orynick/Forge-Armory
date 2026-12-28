@@ -52,6 +52,8 @@ menu-choix
 # ⚠️ AJOUT (18/12/2026, lot B, finitions b3) : largeur des lignes de Mon Build à 1 050/1 400 px — aucune icône de perks sous la colonne des boutons. / EN: Mon Build row width at 1050/1400px — no perk icon under the buttons column.
 mon-build-largeur
 optimiseur-ecran
+# ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-9b1) : page de l'optimiseur fusionné (modes, exotique à 4 choix, masterwork, enregistrement simulé). / EN: merged optimizer page.
+page-optimiseur
 # ⚠️ AJOUT (16/12/2026, lot B, B8.4) : panneau Résultat (score identique pour 3 contextes, bascule retenue, barre basse < 1 100 px, pas de doublon). / EN: Result panel (same score for 3 contexts, persisted switch, bottom bar < 1100px, no duplicate).
 panneau-resultat
 # ⚠️ AJOUT (12/12/2026, lot A, A12, revue #76) : les 5 parcours d'interface sont aussi dans la porte (ils tournent avant chaque .exe)
