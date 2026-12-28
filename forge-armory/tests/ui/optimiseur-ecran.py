@@ -401,10 +401,13 @@ with sync_playwright() as p:
     # 12.6 : boutons −/+ de 28 × 28 px, signe cyan au focus clavier, ≥ 6 px entre le mot et le cadre (1 150 px et 380 px)
     q.keyboard.press("Tab")
     q.locator("[data-plus=arme]").focus(); q.wait_for_timeout(120)
-    coul_focus = q.locator("[data-plus=arme]").evaluate("e => { const s = getComputedStyle(e); return [s.color, e.matches(':focus-visible')] }")
+    coul_focus = q.locator("[data-plus=arme]").evaluate("e => { const s = getComputedStyle(e); return [s.color, e.matches(':focus-visible'), s.outlineStyle, s.outlineColor, s.outlineWidth] }")
     tailles = q.evaluate("[...document.querySelectorAll('[data-plus]')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] })")
     ok("12.6 C2-12 : boutons −/+ de 28 × 28 px (± 1) dans les 6 cartes, et au focus clavier le signe est cyan rgb(143, 243, 255)",
        all(abs(w - 28) <= 1 and abs(h - 28) <= 1 for w, h in tailles) and coul_focus[0] == "rgb(143, 243, 255)" and coul_focus[1] == True, [tailles, coul_focus])
+    # ⚠️ AJOUT (28/12/2026, relecture PR #165, C2-12) : le focus clavier garde un contour cyan 2 px (charte : tout ce qui se pilote au clavier a un contour cyan ; `outline: none` retiré). / EN: keyboard focus keeps a 2 px cyan outline.
+    ok("12.6 …relecture #165 : au focus clavier du « + », contour conservé : outlineStyle solid, outlineColor rgb(143, 243, 255), outlineWidth 2px",
+       coul_focus[2] == "solid" and coul_focus[3] == "rgb(143, 243, 255)" and coul_focus[4] == "2px", coul_focus)
     def mesure_mot(largeur):
         q.set_viewport_size({"width": largeur, "height": 1500}); q.wait_for_timeout(300)
         return q.evaluate("""[...document.querySelectorAll('[data-objectif]')].map(c => {

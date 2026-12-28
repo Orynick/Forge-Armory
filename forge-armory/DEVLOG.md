@@ -9,6 +9,7 @@ Branche `draft-ergo-c2-12-optimiseur-finitions` (depuis `origin/draft-ergonomie`
 - **Boutons −/+ des cartes** : 28 × 28 px, fond `#232733`, signe `#e8ebef` 1 rem gras (couleur de base dans `charte.css`, PAS en ligne, pour laisser passer les pseudo-classes), filet 1 px `#3a3f4b` entre bouton et champ, cyan `#8ff3ff` au survol/focus clavier ; ≥ 6 px entre le mot « objectif »/« minimum » et le cadre (à 1 150 px et 380 px).
 - **Preuve rouge** (sur `origin/draft-ergonomie` `ab84ce3`, `src/` revertie) : `optimiseur-ecran` **83/89** — 12.1, 12.2, 12.3, 12.4, 12.6 ×2 rouges.
 - **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **101/101 suites, 2364/2364 contrôles** ; `npm run build` OK ; UI une par une : `optimiseur-ecran` **89/89**, `page-optimiseur` **25/25** ; `optimisations-reference` 38/38, `optimiseur-fusionne` 57/57, `optimiseur-chasse-plan` 19/19, `recherches-reference` 65/65 (instantanés non régénérés).
+- **Correction après relecture (PR #165)** : contour de focus clavier gardé sur − / + (2 px cyan, `outline-offset: -2px` pour rester visible dans le cadre en `overflow: hidden`), sélecteurs limités aux cartes de l'optimiseur (`[data-objectif] [data-moins]` / `[data-plus]`) ; `outline: none` retiré. `optimiseur-ecran` 89/90 rouge sur `500af87` (contrôle 12.6 contour) → **90/90** ; `page-optimiseur` **25/25**.
 
 ---
 
