@@ -14,6 +14,8 @@ import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeR
 import { CLE_STOCKAGE, type Souhait } from "../../src/lib/souhaits/stockage";
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (26/12/2026, C2-5b) : comme App.tsx, pour que la confirmation « Retirer » d'un souhait soit testable. / EN: ⚠️ ADDED - as in App.tsx, so the wish-removal confirmation is testable.
 import { useExplorationCollectionArmes } from "../../src/lib/forge/useExplorationCollectionArmes";   // ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c1) : sonde `?inactif`. / EN: ⚠️ ADDED - `?inactif` probe.
+import { REGLAGES_ARMES_PAR_DEFAUT } from "../../src/lib/forge/explorateurArmes";   // ⚠️ AJOUT (28/12/2026, BUG-PERKS-FACONNEES-INVENTAIRE, C2-4 ter) : `?demande=<texte>` passe une demande « Voir dans la Forge » à PageForge. / EN: `?demande=` passes a "See in Forge" request to PageForge.
+import type { DemandeRechercheForge } from "../../src/components/ExplorateurCompact";   // ⚠️ AJOUT (28/12/2026, C2-4 ter) : forme exacte de la demande. / EN: exact shape of the request.
 
 const params = new URLSearchParams(location.search);
 const defs = manifestArmesDeTest();
@@ -166,6 +168,8 @@ function Hote() {
   const [demandeSimulations, setDemandeSimulations] = useState<{ objet: "armes" | "armures"; demande: number } | undefined>(undefined);
   const [memoire, setMemoire] = useState<MemoireTest | null>(null);
   const [vue, setVue] = useState<"forge" | "autre">("forge");
+  // FR : ⚠️ AJOUT (28/12/2026, BUG-PERKS-FACONNEES-INVENTAIRE, C2-4 ter) - `?demande=<texte>` : demande « Voir dans la Forge » arrivée toute faite (lien du bloc compact), SANS aucune saisie : PageForge reçoit `demandeRecherche` avec les réglages par défaut. / EN: `?demande=<text>`: an arriving "See in Forge" request, with NO typing.
+  const demandeRecherche: DemandeRechercheForge | null = params.has("demande") ? { ou: "inventaire", quoi: "armes", texte: params.get("demande") ?? "", reglages: REGLAGES_ARMES_PAR_DEFAUT, demande: 1 } : null;
   // FR : ⚠️ AJOUT (26/12/2026, C2-6b, relecture PR #154) - `?anglaisEnRetard` : la fausse base anglaise n'est fournie à PageForge qu'au moment où le test appelle `window.__chargerAnglais()` — simulant le chargement en arrière-plan qui arrive APRÈS la construction de l'index FR. / EN: ⚠️ ADDED - `?anglaisEnRetard`: the fake English base is given to PageForge only when the test calls `window.__chargerAnglais()` — simulating the background load arriving AFTER the FR index was built.
   const [dbEn, setDbEn] = useState<Database | null>(params.has("anglaisEnRetard") ? null : dbEnBase);
   useEffect(() => {
@@ -194,6 +198,7 @@ function Hote() {
         memoire={memoireActive ? memoire : null} onMemoire={memoireActive ? setMemoire : undefined}
         onLireLore={params.has("lore") ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined}
         demandeVoirSimulations={demandeSimulations}
+        demandeRecherche={demandeRecherche}   // ⚠️ AJOUT (28/12/2026, C2-4 ter) : `?demande=<texte>`. / EN: `?demande=<text>`.
         {...(inventaire ? { cible, onRetour: () => { w.__retours++; setCible(null); }, onAjouterAuBuild: (p: { itemInstanceId?: string }) => { w.__ajoutsBuild.push(p.itemInstanceId ?? "?"); setIds((x) => new Set([...x, p.itemInstanceId ?? "?"])); }, idsDansBuild: ids } : {})} />)}   {/* ⚠️ RETIRÉ (28/12/2026, C2-9b1) : demandeOptimiseur / onDemandeOptimiseurTraitee. / EN: removed. */}
       {vue === "autre" && <p data-vue-autre-contenu="">Autre vue de test</p>}
       {inventaire && <Espion />}

@@ -91,6 +91,11 @@ export default function InventaireArmes({ db, dbEn = null, membership, cible = n
   const [ouverte, setOuverte] = useState<GearPiece | null>(null);
   // FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - données de recherche déplacées dans `useExplorationInventaireArmes` (source des exemplaires, chargement auto, explorables, contexte, index FR+EN, tables des cartes) : AUCUN changement de comportement. L'écran garde son état d'interface (texte, réglages, pagination, fenêtre, simulations). `onRecharge` rend le `setAffichees(TAILLE_PAGE)` d'origine après un chargement local. / EN: ⚠️ CHANGED - search data moved to `useExplorationInventaireArmes`; the screen keeps its UI state.
   const { pieces, enCours, erreur, recharger, explorables: armesExplorables, contexte, pieceParCle, valeursMenus, total, indexRecherche, indexEnCours, indexLues, demarrerIndex, faconnees } = useExplorationInventaireArmes({ db, dbEn, membership, actif, reglagesPerks: reglages.perks, onRecharge: () => setAffichees(TAILLE_PAGE) });
+  // FR : ⚠️ CORRIGÉ (28/12/2026, BUG-PERKS-FACONNEES-INVENTAIRE, C2-4 ter) - l'index des perks possibles démarre DÈS QUE la recherche n'est pas vide (comme `CollectionArmes.tsx`), et aussi quand l'inventaire arrive APRÈS le texte (lien « Voir dans la Forge » avec inventaire pas encore chargé) : sinon un mot libre ou une étiquette arrivée toute faite oubliait en silence les armes façonnées (leurs perks possibles valent null tant que l'index n'existe pas). L'appel depuis les suggestions (`onIndexPerksDemande={demarrerIndex}`) est conservé ; `demarrerIndex` se garde tout seul s'il manque quelque chose. / EN: ⚠️ FIXED - the possible-perks index starts as soon as the search is non-empty (like `CollectionArmes.tsx`), and when the inventory arrives after the text; the suggestions call is kept.
+  useEffect(() => {
+    if (texte.trim() !== "" && pieces && !indexRecherche && !indexEnCours) demarrerIndex();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [texte, pieces, db, indexRecherche, indexEnCours]);
   // FR : les simulations viennent du MAGASIN PARTAGÉ (`storeSimulations.ts`) : la page principale les applique au score.
   const simulations = useSimulations();
   const appliquer = (transformation: (s: Simulations) => Simulations) => mettreAJourSimulations(transformation);

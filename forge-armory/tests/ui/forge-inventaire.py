@@ -1,5 +1,6 @@
 # FR : ⚠️ AJOUT (13/10/2026, v0.4.6) - TEST D'INTERFACE de la vue INVENTAIRE de la Forge (armes possédées, roll réel, simulation locale des perks et du mod, persistance) avec le VRAI composant `PageForge`, un faux Manifest et de fausses armes possédées (`?inventaire`). Depuis la racine du projet : python3 tests/ui/forge-inventaire.py   (construit la page lui-même)
 import glob, json, os, re, subprocess, sys
+from urllib.parse import quote   # ⚠️ AJOUT (28/12/2026, C2-4 ter) : encodage du paramètre `?demande=`. / EN: URL-encoding of `?demande=`.
 from playwright.sync_api import sync_playwright
 racine = os.getcwd()
 if subprocess.run(["node", "tests/ui/build.mjs", "forge"], capture_output=True).returncode != 0: print("❌ construction de la page impossible"); sys.exit(1)
@@ -369,5 +370,44 @@ with sync_playwright() as p:
     champC.type('perk:"trait 1a" ', delay=40); px2.wait_for_timeout(800)   # étiquette perk: dans le champ commun
     ok("11.1 BUG-INDEX-PERKS-PARTAGE : après l'index de l'Inventaire, la Collection trouve « Fusil à traits améliorés » (5009, absente de l'inventaire) par sa perk « Trait 1a »", col.locator('[data-arme="5009"]').count() == 1, [e.get_attribute("data-arme") for e in col.locator("[data-arme]").all()])
     px2.close()
+
+    # ---------- 12. ⚠️ AJOUT (28/12/2026, BUG-PERKS-FACONNEES-INVENTAIRE, C2-4 ter) : les armes FAÇONNÉES ne sont plus oubliées d'une recherche par perk ----------
+    # ROUGE sans le correctif : l'index des perks possibles ne démarrait que via les suggestions de `perk:` (ExplorateurForge), jamais pour un mot libre rempli d'un coup ni pour une étiquette arrivée toute faite (lien « Voir dans la Forge »).
+    # Arme utilisée : « Mesure corrective d'essai » (w8, hash 5020, façonnée) : son canon TIRÉ est 7212 « Frein tête-de-flèche ». Perk choisie : « Rainurage polygonal » (7211) — possible (liste directe du canon) et NON tirée, donc présente dans l'index. « Canon lisse » (7213) n'est que dans le POOL (jeu 8211) : l'index (`indexPerksArmes.ts`, intouché) ne retient que la première source non vide de chaque prise, le pool n'en fait pas partie.
+    def ouvrir_faconnees(suite=""):
+        q = ctx.new_page(); q.on("pageerror", lambda e: erreurs.append(str(e)))
+        q.goto(URL + "?inventaire=1&faconnees=1&pool=1" + suite); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
+        q.get_by_role("tab", name="Inventaire").click(); q.wait_for_selector("[data-arme-possedee]", timeout=8000); q.wait_for_timeout(250)
+        return q, q.get_by_role("tabpanel", name="Inventaire")
+    def reset12(q, pan):
+        q.keyboard.press("Escape"); q.wait_for_timeout(60)
+        pan.locator("[data-tout-effacer]").first.click(); q.wait_for_timeout(120)
+    def attendre_index(q):   # au plus 3 s que l'index soit construit (la ligne de progression disparaît)
+        q.wait_for_timeout(300)
+        q.wait_for_selector("[data-progression-index-perks]", state="detached", timeout=3000)
+        q.wait_for_timeout(250)
+
+    q, pan = ouvrir_faconnees()
+    champ = pan.get_by_label("Rechercher une arme")
+    reset12(q, pan)
+    champ.fill("rainurage polygonal"); attendre_index(q)   # mot libre rempli d'un coup, SANS passer par les suggestions
+    ok("12.1 C2-4 ter : mot libre « rainurage polygonal » rempli d'un coup (fill, sans suggestion) → la carte w8 (façonnée, perk possible non tirée) est dans les résultats", q.locator('[data-arme-possedee="w8"]').count() == 1, [e.get_attribute("data-arme-possedee") for e in q.locator("[data-arme-possedee]").all()])
+    reset12(q, pan)
+    champ.fill('perk:"Rainurage polygonal" '); attendre_index(q)   # étiquette perk: remplie d'un coup (espace finale la pose)
+    ok("12.2 C2-4 ter : étiquette `perk:\"Rainurage polygonal\"` remplie d'un coup → w8 est dans les résultats", q.locator('[data-arme-possedee="w8"]').count() == 1, [e.get_attribute("data-arme-possedee") for e in q.locator("[data-arme-possedee]").all()])
+    # 12.4 non-régression : le mode « Perks » est resté « Tirées sur l'exemplaire » ; seules les façonnées figurent (w8 porte la perk en possible)
+    ouvrir_plus(pan); q.wait_for_timeout(150)
+    sel_perks = pan.locator('[data-ligne-filtre="perks"] [data-option="tirees"]').get_attribute("aria-selected")
+    ok("12.4 C2-4 ter : le réglage « Perks » est resté sur « Tirées sur l'exemplaire » (aria-selected) ; dans les résultats de 12.2, seules des armes FAÇONNÉES figurent (w8 a « Rainurage polygonal » en possible, aucune non façonnée ne l'a tiré)", sel_perks == "true" and all(e.get_attribute("data-faconnee") == "1" for e in q.locator('[data-arme-possedee]').all()), [sel_perks, [e.get_attribute("data-arme-possedee") for e in q.locator("[data-arme-possedee]").all()]])
+    q.close()
+
+    # 12.3 : étiquette arrivée toute faite (lien « Voir dans la Forge »), sans aucune frappe — attendre l'étiquette posée, pas une carte (sans le correctif il n'y a AUCUN résultat)
+    q3 = ctx.new_page(); q3.on("pageerror", lambda e: erreurs.append(str(e)))
+    q3.goto(URL + "?inventaire=1&faconnees=1&pool=1&demande=" + quote('perk:"Rainurage polygonal" ')); q3.wait_for_function("window.__pret===true"); q3.wait_for_timeout(400)
+    pan3 = q3.get_by_role("tabpanel", name="Inventaire")
+    pan3.locator("[data-etiquette]").first.wait_for(state="visible", timeout=8000); q3.wait_for_timeout(250)
+    attendre_index(q3)
+    ok("12.3 C2-4 ter : étiquette `perk:\"Rainurage polygonal\"` arrivée par une DEMANDE « Voir dans la Forge » (?demande=, sans aucune saisie : étiquette posée d'emblée) → w8 est dans les résultats", any("Rainurage polygonal" in t for t in pan3.locator("[data-etiquette]").all_inner_texts()) and q3.locator('[data-arme-possedee="w8"]').count() == 1, [pan3.locator("[data-etiquette]").all_inner_texts(), [e.get_attribute("data-arme-possedee") for e in q3.locator("[data-arme-possedee]").all()]])
+    q3.close()
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

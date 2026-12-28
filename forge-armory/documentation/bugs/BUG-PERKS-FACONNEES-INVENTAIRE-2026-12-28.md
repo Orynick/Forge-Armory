@@ -4,7 +4,7 @@
 **Fichier cible :** `documentation/bugs/BUG-PERKS-FACONNEES-INVENTAIRE-2026-12-28.md`, référencé dans `documentation/bugs/INDEX.md`.
 **Date du signalement :** 2026-12-28 — **Signalé par :** Claude, pendant le relevé R1 à R20 de la recette 0.12.0 (préversion, compte d'Ory).
 **Version concernée :** 0.12.0 (`draft-ergonomie` = `a189915`) — site et `.exe` (même code React). Introduit par C2-4a (PR #147) pour `perk:` ; le mot libre qui trouve une arme par ses perks est nouveau en 0.12.0 (différence (b)).
-**Statut :** **diagnostiqué** (28/12/2026)
+**Statut :** **corrigé** (28/12/2026)
 
 > But : ne jamais passer directement du signalement au correctif. On **prouve la cause**, on corrige **juste cette cause**, puis on vérifie que **le symptôme d'origine** a disparu.
 
@@ -58,18 +58,18 @@ Les trois armes absentes sont **façonnées**. **Reproduit :** oui, trois fois.
 
 ## 2. Corriger
 
-- [ ] **Test qui reproduit le bug écrit d'abord**, constaté **rouge** sur `a189915`
-- [ ] Correctif limité à la cause prouvée
-- [ ] Commentaire `FR : ⚠️ CORRIGÉ (JJ/MM/AAAA, BUG-PERKS-FACONNEES-INVENTAIRE) - …` / `EN: …`
+- [x] **Test qui reproduit le bug écrit d'abord**, constaté **rouge** sur `e8e5fd3` (branche `draft-ergo-c2-4ter-perks-faconnees`) : `tests/ui/forge-inventaire.py`, section 12 (12.1 mot libre rempli d'un coup, 12.2 étiquette `perk:` remplie d'un coup, 12.3 étiquette arrivée par `?demande=` sans saisie) — **12.1, 12.2, 12.3 rouges, série 97/100** ; 12.4 (non-régression) vert. Commit `22cc845`.
+- [x] Correctif limité à la cause prouvée : `src/components/InventaireArmes.tsx` **seul** dans `src/` — `useEffect` démarrant `demarrerIndex()` dès que `texte.trim() !== ""` (comme `CollectionArmes.tsx`), `pieces` dans les dépendances pour le cas « inventaire arrivé après le texte » ; l'appel depuis les suggestions est conservé. Commit `98e2086`. **Ce qui a été changé :** +5 lignes dans `InventaireArmes.tsx` (l'effet et son commentaire) ; rien d'autre dans `src/`. Note : le test utilise « Rainurage polygonal » (7211, possible non tirée, présente dans l'index) et non « Canon lisse » (7213, pool 8211 uniquement — l'index ne retient que la première source non vide de chaque prise).
+- [x] Commentaire `FR : ⚠️ CORRIGÉ (28/12/2026, BUG-PERKS-FACONNEES-INVENTAIRE, C2-4 ter) - …` / `EN: …`
 
 ## 3. Tester
 
-- [ ] Le test du §2 est **vert**
-- [ ] Le **symptôme d'origine** ne se produit plus : recette sur la préversion (Claude), lien « Voir les 20 résultats dans la Forge → » = 20 armes ; « frénésie » tapé = 20
-- [ ] Batterie complète verte : `npx tsc -b` 0 · `npm run test:logique` N/N · `npm run build` OK · CI verte
-- [ ] Case ajoutée à l'A-TESTER-0.12.0
+- [x] Le test du §2 est **vert** : `forge-inventaire` **100/100** après le correctif (12.1–12.4 verts).
+- [ ] Le **symptôme d'origine** ne se produit plus : recette sur la préversion (Claude), lien « Voir les 20 résultats dans la Forge → » = 20 armes ; « frénésie » tapé = 20 — **à faire par Claude**
+- [x] Batterie complète verte : `npx tsc -b` 0 · `npm run test:logique` 101/101 suites, 2364/2364 contrôles · `npm run build` OK · CI verte (PR #163)
+- [ ] Case ajoutée à l'A-TESTER-0.12.0 — **à faire par Claude**
 
 ## 4. Traçabilité
 
-- Commit / PR : à remplir
-- Entrée DEVLOG : 28/12/2026 — RECETTE 0.12.0 (relevé R1 à R20) et décision C2-4 ter
+- Commit / PR : test rouge `22cc845` · correctif `98e2086` · **PR #163** (brouillon vers `draft-ergonomie`, branche `draft-ergo-c2-4ter-perks-faconnees`)
+- Entrée DEVLOG : 28/12/2026 — CORRECTIF (lot C2, C2-4 ter) : armes façonnées dans une recherche par perk (BUG-PERKS-FACONNEES-INVENTAIRE)
