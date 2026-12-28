@@ -1,5 +1,16 @@
 # DEVLOG — Forge Armory
 
+## 28/12/2026 — CORRECTIF (lot C2, C2-4 ter) : armes façonnées dans une recherche par perk (BUG-PERKS-FACONNEES-INVENTAIRE)
+
+Branche `draft-ergo-c2-4ter-perks-faconnees` (depuis `origin/draft-ergonomie` `e8e5fd3`), PR #163 (brouillon). Un seul fichier dans `src/` : `InventaireArmes.tsx` (+5 lignes) — l'index des perks possibles démarre dès que la recherche n'est pas vide (comme `CollectionArmes.tsx`), aussi quand l'inventaire arrive après le texte (lien « Voir dans la Forge ») ; l'appel depuis les suggestions est conservé. Hook, moteurs, règles de recherche, instantanés : intouchés.
+
+- **Preuve rouge** (sur `e8e5fd3`, `src/` revertie) : `forge-inventaire` **97/100**, contrôles **12.1, 12.2, 12.3 rouges** (mot libre `fill`, étiquette `perk:` remplie d'un coup, étiquette `?demande=` sans saisie — w8 absente), 12.4 vert. Commit du test rouge : `22cc845`.
+- **Après correctif** (`98e2086`) : `forge-inventaire` **100/100** ; `forge` 103/103, `parcours-perks` 7/7, `faconnee-listes` 19/19, `recherches-reference` 17/17 (instantanés inchangés), `trouver-objet` 35/35 ; `npx tsc -b` 0 erreur ; `npm run test:logique` **101/101 suites, 2364/2364 contrôles** ; `npm run build` OK ; CI verte.
+- Perk de test : « Rainurage polygonal » (7211, possible non tirée sur w8) — « Canon lisse » (7213) n'est que dans le pool 8211, que l'index (première source non vide) ne retient pas. `?demande=<texte>` ajouté à `tests/ui/entree-forge.tsx`.
+- Fiche `BUG-PERKS-FACONNEES-INVENTAIRE-2026-12-28.md` passée à **corrigé** (recette préversion et A-TESTER laissées à Claude) ; `bugs/INDEX.md` à jour. Captures avant/après : branche `captures`, `pr-163/`.
+
+---
+
 ## 28/12/2026 — RECETTE 0.12.0 (relevé R1 à R20) et décision C2-4 ter
 
 **Relevé réel R1 à R20** (spec C2 §2.10, case §5-31), fait par Claude dans le Chrome d'Ory. Préversion `v0.12.0.ergonomie` (`draft-ergonomie` = `a189915`), compte Orygamer#4497, connecté par Ory lui-même, inventaire chargé à 20 h 32. Référence : relevé 0.11.1 du 25/12. Le détail est dans les documents du projet (`RELEVE-R1-R20-0.12.0-2026-12-28.md`).
