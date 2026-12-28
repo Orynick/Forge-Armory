@@ -291,6 +291,15 @@ export function optimiser(db: Database, pieces: readonly GearPiece[], r: Reglage
   - **Emplacement sous le nom de la pièce** : « ★ équipée », sinon « Coffre », « Titan », « Chasseur », « Arcaniste » ou « Courrier ».
   - **Textes retouchés par le retrait de « Énergie libre »** : « Aucune combinaison possible avec ces réglages (essayez d'autoriser une armure exotique ou de vérifier la doctrine prismatique). » et « Énergie : chaque pièce tient dans sa capacité. Les autres mods (Source de Super, Siphon…) ne sont pas touchés. »
   - **Exotique introuvable** (`exotiqueIntrouvable`) : « Cette armure exotique n'est pas utilisable pour cette classe et cette doctrine. » ; « Un précis… » grisé sans armure exotique chargée pour la classe, raison au survol « Aucune armure exotique chargée pour cette classe. ».
+- **Précisions du 28/12/2026 avant C2-9b2** (Claude, relecture du code ; à changer d'un mot par Ory) :
+  - **Un seul écran pour les deux modes** : `OptimiseurArmures` reçoit le mode de la page et reste monté quand on change de mode ; réglages (Classe, Doctrine prismatique, Supposer masterwork, Exotique) communs aux deux modes ; objectifs (mode valeurs, stockés comme aujourd'hui) et minimums (mémoire seulement) séparés ; changer de mode efface le résultat affiché.
+  - **Cartes en mode minimums** : « minimum − v + », pas de 5, de 0 (« — », pas de minimum) à 200 (choix de Claude : l'ancien champ s'arrêtait à 100, hérité d'avant Armor 3.0) ; « Fixez au moins un minimum (bouton « + » d'une statistique). » tant qu'aucun minimum n'est posé.
+  - **Priorités** : la liste ordonnée des stats qui ont un minimum ; poser un minimum ajoute la stat à la fin, l'enlever la retire ; le moteur reçoit toujours les six stats (`optimiserBuild` n'utilise `priorites` que si elle en contient six) : d'abord celles qui ont un minimum, dans l'ordre choisi, puis les autres dans l'ordre habituel (choix de Claude). Fonctions pures dans un nouveau module `src/lib/forge/prioritesOptimiseur.ts`, testé.
+  - **Texte d'introduction en mode minimums** : « Cherche, parmi vos armures chargées, les pièces qui atteignent vos minimums, puis les meilleures selon votre ordre de priorité. Rien n'est modifié en jeu. »
+  - **Onglets en mode minimums** : « Solution {i} · {nom de l'exotique} » (ou « Solution {i} » sans exotique), puis « objectifs atteints » ou « il manque {n} » ; pas de compte de modifications ni de marque « simulée » ; les onglets passent à la ligne s'ils sont nombreux (un ensemble par exotique, comme l'ancien outil).
+  - **Plan en mode minimums** : `construirePlan` (`src/lib/forge/optimiseurPlan.ts`) accepte une pièce sans `option` et ne produit alors aucune étape « mod » ; en mode valeurs, plan identique. « Pièces à chasser » n'est affiché qu'en mode valeurs.
+  - **Enregistrer en mode minimums** : flux actuel de l'ancien formulaire (seule la fenêtre « Doctrine incomplète », sans la phrase sur les mods).
+  - **Retiré** avec l'ancien formulaire : ses attributs de test (`data-minimum-stat`, `data-liste-priorites`, `data-priorite`, `data-mode-exotique`, `data-exotique-fixe`, `data-mode-masterwork`, `data-groupe-exotique`, `data-set-rang`, `data-paliers-set`, `data-zone-resultats`, `data-resume-calcul`, `data-progression`), le menu « + ajouter… » et « Inverser ».
 
 ### 2.10 Le filet : recherches et optimisations de référence (C2-0)
 
@@ -383,7 +392,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-8 : `src/components/VueAccomplissements.tsx`, `src/lib/bungie/sceaux.ts` (`filtrerSceaux`, précisions du 28/12/2026, §2.8)
 - C2-9a : `src/lib/forge/optimiseurPieces.ts` (paramètre `masterwork`), `src/data/buildOptimizer.ts` (export de `bonusMasterworkHypothetique`, rien d'autre)
 - C2-9b1 : `src/components/OptimiseurArmures.tsx`, `PageOptimiseur.tsx`, `PageForge.tsx` et `InventaireArmures.tsx` (retrait de l'optimiseur de la Forge), `src/pages/DashboardPage.tsx` (les deux boutons ouvrent la vue `optimiseur`, Q5), `ResumeBuild.tsx` seulement si besoin
-- C2-9b2 : `src/components/OptimiseurArmures.tsx`, `PageOptimiseur.tsx`
+- C2-9b2 : `src/components/OptimiseurArmures.tsx`, `PageOptimiseur.tsx`, `src/lib/forge/optimiseurPlan.ts` (pièce sans `option`), `src/lib/forge/prioritesOptimiseur.ts` (nouveau) (précisions du 28/12/2026, §2.9)
 - C2-10 : `package.json`, `package-lock.json`, `netlify.toml`, `DEVLOG.md`, `documentation/specs/INDEX.md`, `TODO.md`
 
 **Tests existants à adapter** (assertions équivalentes, jamais affaiblies, nommés dans la PR du sous-lot) :
@@ -395,7 +404,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-7 : `tests/ui/legendarium-recherche.py`, `tests/logique/legendarium-acceptation.test.ts`, `tests/logique/legendarium-modele.test.ts`, `tests/logique/legendarium-page.test.tsx`, `tests/ui/entree-legendarium-recherche.tsx` (ajoutés le 27/12/2026, §2.8)
 - C2-8 : `tests/ui/vue-accomplissements.py`, `tests/logique/sceaux.test.ts`, `tests/logique/legendarium-modele.test.ts` (contrôle C2-7 n° 11) (ajoutés le 28/12/2026, §2.8)
 - C2-9b1 : `tests/ui/optimiseur-ecran.py`, `entree-optimiseur.tsx`, `tests/logique/optimiseur-ui.test.ts`, `tests/logique/cablage-forge.test.ts`, `tests/ui/forge.py`, `entree-forge.tsx`, `entree-resumebuild.tsx`, et toute série qui ouvrait l'optimiseur par la Forge (liste par `grep` dans la PR) ; nouveaux : `tests/ui/page-optimiseur.py`, `entree-page-optimiseur.tsx` (ajoutés à `PORTE-RELEASE.txt`)
-- C2-9b2 : `tests/ui/page-optimiseur.py`, `optimiseur-ecran.py`, leurs `entree-*.tsx`
+- C2-9b2 : `tests/ui/page-optimiseur.py`, `optimiseur-ecran.py`, leurs `entree-*.tsx`, `tests/logique/optimiseur-ui.test.ts`, `tests/logique/optimiseur-plan.test.ts` (ou la suite qui teste `construirePlan`), `tests/logique/priorites-optimiseur.test.ts` (nouveau)
 
 ### 3.2 Hors périmètre (explicite — Article V)
 

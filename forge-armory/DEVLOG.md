@@ -1,5 +1,19 @@
 # DEVLOG — Forge Armory
 
+## 28/12/2026 — Spec : précisions de l'ergonomie lot C2 avant C2-9b2 (optimiseur, mode « minimums »)
+
+**Précisions de Claude** (relecture de `OptimiseurArmures.tsx`, `PageOptimiseur.tsx`, `optimiseurPlan.ts` et de `optimiserBuild`, avant de rédiger la tâche C2-9b2), écrites au §2.9 et au §3.1 de la spec C2 (choix à changer d'un mot) :
+- un seul écran monté pour les deux modes ; réglages communs ; minimums en mémoire seulement ;
+- minimums de 0 à 200 par pas de 5 (l'ancien champ s'arrêtait à 100, hérité d'avant Armor 3.0) ;
+- priorités = les stats qui ont un minimum, dans l'ordre choisi, puis les autres (le moteur exige les six) ; fonctions pures dans `prioritesOptimiseur.ts` (nouveau) ;
+- texte d'introduction et onglets du mode minimums ; « Pièces à chasser » en mode valeurs seulement ;
+- `construirePlan` accepte une pièce sans réglage de mod (plan du mode minimums : transferts et équipement) ; ajouté au périmètre ;
+- enregistrement en mode minimums : flux actuel ; attributs de test de l'ancien formulaire retirés avec lui.
+
+**Accord d'Ory pour pousser ces précisions** : 28/12/2026.
+
+---
+
 ## 28/12/2026 — Correction après relecture de la PR #160 (C2-9b1)
 
 Trois corrections sur `draft-ergo-c2-9b1-optimiseur-page`, rien d'autre.
