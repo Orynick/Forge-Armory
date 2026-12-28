@@ -1,5 +1,37 @@
 # DEVLOG — Forge Armory
 
+## 28/12/2026 — RECETTE 0.12.0 (relevé R1 à R20) et décision C2-4 ter
+
+**Relevé réel R1 à R20** (spec C2 §2.10, case §5-31), fait par Claude dans le Chrome d'Ory. Préversion `v0.12.0.ergonomie` (`draft-ergonomie` = `a189915`), compte Orygamer#4497, connecté par Ory lui-même, inventaire chargé à 20 h 32. Référence : relevé 0.11.1 du 25/12. Le détail est dans les documents du projet (`RELEVE-R1-R20-0.12.0-2026-12-28.md`).
+
+- **Identiques** (mêmes nombres, mêmes 10 premiers noms), 17 recherches :
+  - R1 942, R2 / R2 bis 150 / 150, R3 2, R4 381, R5 131 ;
+  - R6 **91** (le bug de l'index partagé est corrigé sur le compte réel) ;
+  - R7 9, R8 1 560, R9 / R9 bis 1 / 408, R10 348 ;
+  - R11 268, R12 99, R13 73 ;
+  - R15 15 / 15, R16 10 / 28 ;
+  - R20 c 1 (Dernier vœu).
+- **Différences expliquées** :
+  - R17 et R18 : 0 et 1, différences (c) et (d) acceptées ;
+  - R19 `source:raid` + « fusil » = 98 au lieu de 74 : la Collection compte chaque version d'une arme ; les 10 premiers noms de 0.11.1 sont tous présents.
+- **R20 a** `+"la Lumière" -Ténèbres` (Legendarium) : 711 au lieu de 806, mêmes 10 premiers. **R20 b** `+"de la" -raid` (Accomplissements) : 15 au lieu de 16, « Crypte de la pierre » en moins. Ce sont des conséquences de la règle « un seul texte par page / par triomphe » (décisions des 27 et 28/12). **Acceptées par Ory le 28/12/2026** (« On accepte. »).
+- **R14** `perk:Frénésie` (Inventaire) : 20 si l'étiquette est posée par les suggestions, mais **17** par le lien du bloc compact → **bug**, ci-dessous.
+- **Point de ressenti laissé à Ory** (case de la liste) : les boutons Où et Quoi du bloc « Trouver un objet » font 24 px de haut, avec des libellés très petits.
+
+**Bug trouvé** : `documentation/bugs/BUG-PERKS-FACONNEES-INVENTAIRE-2026-12-28.md`, statut **diagnostiqué**.
+- **Symptôme** : dans Forge › Inventaire › Armes, une recherche par perk oublie en silence les armes façonnées. Cela arrive avec un mot libre, ou avec une étiquette `perk:` arrivée toute faite par le lien du bloc compact.
+- **Cause** : l'index des perks possibles n'y démarre que par les suggestions de `perk:` (`ExplorateurForge.tsx`). La Collection, les Souhaits et le bloc compact, eux, le démarrent dès que le texte n'est pas vide.
+
+**Décision d'Ory** (28/12/2026, « OK on corrige ») : le correctif passe **avant** la PR finale vers `main`, en sous-lot dédié **C2-4 ter**.
+- Branche : `draft-ergo-c2-4ter-perks-faconnees`. Codeur : Vibe.
+- Périmètre : `src/components/InventaireArmes.tsx` seul dans `src/`, avec un test rouge d'abord.
+- Ajouts dans la spec C2 : §3.0, §3.1, et la case §5 « 15 bis ».
+- La préversion reste en place pour vérifier le correctif (choix « 1 » du 28/12).
+
+**Suite** : PR C2-4 ter, relue par Claude ; vérification du symptôme sur la préversion ; recette d'Ory (`A-TESTER-0.12.0.pdf`) et validation chiffrée ici ; puis retrait du bloc Netlify (avec l'accord d'Ory) et PR finale.
+
+---
+
 ## 28/12/2026 — LIVRAISON 0.12.0 : ergonomie lot C2 (explorateur unique, « Trouver un objet », optimiseur fusionné)
 
 **Demande d'Ory** (28/12/2026, « On passe à C2-10 ? ») : préparer la PR de livraison du lot C2 vers `draft-ergonomie`, avant la recette sur la préversion, la PR finale vers `main` et le tag `v0.12.0`. Branche `draft-ergo-c2-10-livraison` depuis `draft-ergonomie` à `797f13b` (fusion de C2-9b2, PR #161). Préparée par Claude. Aucun code applicatif ni test modifié.

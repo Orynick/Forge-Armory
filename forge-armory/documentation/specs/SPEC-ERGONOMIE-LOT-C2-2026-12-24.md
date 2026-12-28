@@ -352,6 +352,7 @@ Le faux Manifest (`tests/logique/fixtures/fauxManifest.ts`) est complété si be
 | **C2-4a** Forge Armes : module commun et Inventaire | `draft-ergo-c2-4a-inventaire-armes` | §2.4 (module `explorateurArmes.ts`, composant `ExplorateurForge`, Inventaire › Armes) | Vibe |
 | **C2-4 bis** index des perks (Bug fix, ajouté le 25/12/2026, accord d'Ory) | `draft-ergo-c2-4bis-index-perks` | fiche `documentation/bugs/BUG-INDEX-PERKS-PARTAGE-2026-12-25.md` : l'index des perks, mis en cache par base seule, rendait à la Collection l'index réduit aux armes possédées si l'Inventaire l'avait construit en premier ; correctif limité à `src/lib/manifest/indexPerksArmes.ts` (index complété à la demande). Fait : PR #149 | Vibe |
 | **C2-4b** Forge Armes : Collection | `draft-ergo-c2-4b-collection-armes` | §2.4 (Collection › Armes, effets des perks possibles) | Vibe |
+| **C2-4 ter** perks des armes façonnées (Bug fix, ajouté le 28/12/2026 pendant la recette, accord d'Ory) | `draft-ergo-c2-4ter-perks-faconnees` | fiche `documentation/bugs/BUG-PERKS-FACONNEES-INVENTAIRE-2026-12-28.md` : dans Forge › Inventaire › Armes, l'index des perks possibles (lu pour les armes façonnées) ne se construisait que par les suggestions de `perk:` ; un mot libre ou une étiquette arrivée toute faite (lien du bloc compact) oubliait les armes façonnées en silence. Correctif limité à `src/components/InventaireArmes.tsx` (index démarré dès que le texte n'est pas vide, comme la Collection) | Vibe |
 | **C2-5a** Forge Armures : Inventaire et Collection (découpage décidé par Ory le 26/12/2026) | `draft-ergo-c2-5a-forge-armures` | §2.5 (module `explorateurArmures.ts`, `ExplorateurForge` réglable, Inventaire › Armures, Collection › Armures). Fait : PR #151 | Vibe |
 | **C2-5b** Forge Souhaits | `draft-ergo-c2-5b-souhaits` | §2.5 (Souhaits : recherche et filtres des armes au-dessus des sections, cartes inchangées) | Vibe |
 | **C2-6a** « Transférer vers » dans la fenêtre Détails (découpage décidé par Ory le 26/12/2026) | `draft-ergo-c2-6a-transfert-details` | §2.6 | Vibe |
@@ -386,6 +387,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-3 : `src/components/PageForge.tsx`, `src/pages/DashboardPage.tsx` (mémoire Où/Quoi, demande d'optimiseur)
 - C2-4a : `src/lib/forge/explorateurArmes.ts` (nouveau), `src/lib/recherche/requete.ts` (`valeursCritere`, `remplacerCriteres`), `src/components/ExplorateurForge.tsx` (nouveau), `src/components/InventaireArmes.tsx`
 - C2-4b : `src/components/CollectionArmes.tsx`, `src/lib/manifest/catalogueArmes.ts` et `src/lib/manifest/indexPerksArmes.ts` (descriptions des perks possibles pour `effet:`), `ExplorateurForge.tsx` (lignes de Collection)
+- C2-4 ter : `src/components/InventaireArmes.tsx`, `documentation/bugs/BUG-PERKS-FACONNEES-INVENTAIRE-2026-12-28.md`, `documentation/bugs/INDEX.md`
 - C2-5 : `src/components/InventaireArmures.tsx`, `CollectionArmures.tsx`, `Souhaits.tsx`, `src/lib/manifest/catalogueArmures.ts` (si besoin)
 - C2-6 : `src/components/FenetreDetailsPiece.tsx`, `RechercheManifest.tsx`, `BlocRepliable.tsx` (identifiant `trouver-objet`), `src/data/forge/forgeAssets.ts` et `public/assets/blocs-repliables/` (visuels livrés par la charte), `src/pages/DashboardPage.tsx` ; supprimés si plus utilisés : `SelecteurInventaire.tsx`, `MenuDerouantIcone.tsx`
 - C2-7 : `src/components/Bibliotheque.tsx`, `src/lib/legendarium/modele.ts` (`rechercherPages`, précisions du 27/12/2026, §2.8)
@@ -399,6 +401,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-3 : `tests/ui/forge.py`, `tests/logique/cablage-forge.test.ts`, `tests/ui/entree-forge.tsx`
 - C2-4a : `tests/ui/forge-inventaire.py`, `faconnee-listes.py`, `parcours-perks.py`, `saisons.py`, `recherches-reference.py` (pilotage de R11 à R14) ; nouvelle suite `tests/logique/explorateur-armes.test.ts`
 - C2-4b : `tests/ui/forge.py` (partie Collection), `recherches-reference` (R1 à R10)
+- C2-4 ter : `tests/ui/forge-inventaire.py` (contrôles nouveaux, rouges sur `a189915`), `tests/ui/entree-forge.tsx` (si besoin, pour passer une demande « Voir dans la Forge » à `PageForge`)
 - C2-5 : `tests/ui/forge-armures.py`, `forge-collection-armures.py`, `bouton-souhaits.py`
 - C2-6 : `tests/ui/inventaire.py`, `parcours-inventaire.py`, `parcours-equiper.py`, `infobulle-build-analyzer.py`, `fenetre-au-dessus.py`, `manifest-demarrage.py`, `transfert.py`, et leurs `entree-*.tsx` ; `tests/logique/index-par-tranches.test.ts` si elle vise l'écran
 - C2-7 : `tests/ui/legendarium-recherche.py`, `tests/logique/legendarium-acceptation.test.ts`, `tests/logique/legendarium-modele.test.ts`, `tests/logique/legendarium-page.test.tsx`, `tests/ui/entree-legendarium-recherche.tsx` (ajoutés le 27/12/2026, §2.8)
@@ -463,6 +466,9 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 13. « ✕ Tout effacer » vide la recherche et les filtres, sans changer Où ni Quoi. *(test UI)*
 14. Les cartes d'Inventaire montrent l'emplacement ; le perk cherché est surligné ; aucune action réelle dans la liste. *(test UI + A-TESTER)*
 15. R1 à R14 rendent les mêmes armes qu'à C2-0, hors différences acceptées en Clarify (listées dans la PR). *(CI)*
+
+**C2-4 ter — perks des armes façonnées** (ajouté le 28/12/2026, fiche BUG-PERKS-FACONNEES-INVENTAIRE)
+15 bis. Dans Forge › Inventaire › Armes, une arme façonnée qui a la perk parmi ses perks possibles est trouvée, même si la perk n'est pas tirée sur l'exemplaire. Cela vaut par le mot libre, par une étiquette `perk:` arrivée toute faite (lien « Voir les N résultats dans la Forge → » du bloc compact) et par les suggestions. Le lien du bloc compact donne le même nombre que le bloc. *(test UI + A-TESTER)*
 
 **C2-5 — Armures, Collection, Souhaits**
 16. Armures : filtres Classe, Emplacement, Rareté, Ensemble, Plus de filtres. R15, R16 identiques. *(CI + A-TESTER)*
