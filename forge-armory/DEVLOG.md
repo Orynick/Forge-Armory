@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-12 optimiseur, finitions (dont BUG-PASTILLES-GLISSER)
+
+Branche `draft-ergo-c2-12-optimiseur-finitions` (depuis `origin/draft-ergonomie` `ab84ce3`), PR en brouillon. `src/` : `OptimiseurArmures.tsx` seul (+ une règle `charte.css` pour −/+). Moteurs, instantanés O1–O12, mode « valeurs » : inchangés.
+
+- **BUG-PASTILLES-GLISSER (corrigé)** : en mode « minimums », toute la carte d'une stat qui a un minimum devient zone de dépôt (`onDragEnter`/`onDragOver`/`onDragLeave`/`onDrop` ; `onDragEnter` ajouté car Chromium ne tire `dragover` qu'à intervalles) ; survol = bordure cyan `#8ff3ff` + `data-cible-depot` ; la pastille garde ses gestionnaires avec `stopPropagation`. Cartes sans minimum : aucun gestionnaire.
+- **Tri des solutions en mode « minimums »** : onglets affichés triés (`manque` croissant, « objectifs atteints » d'abord, stable) ; tableau, « Ajouter à Mon Build », « Enregistrer » et plan suivent l'onglet affiché. Mode « valeurs » : ordre du moteur inchangé.
+- **Boutons −/+ des cartes** : 28 × 28 px, fond `#232733`, signe `#e8ebef` 1 rem gras (couleur de base dans `charte.css`, PAS en ligne, pour laisser passer les pseudo-classes), filet 1 px `#3a3f4b` entre bouton et champ, cyan `#8ff3ff` au survol/focus clavier ; ≥ 6 px entre le mot « objectif »/« minimum » et le cadre (à 1 150 px et 380 px).
+- **Preuve rouge** (sur `origin/draft-ergonomie` `ab84ce3`, `src/` revertie) : `optimiseur-ecran` **83/89** — 12.1, 12.2, 12.3, 12.4, 12.6 ×2 rouges.
+- **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **101/101 suites, 2364/2364 contrôles** ; `npm run build` OK ; UI une par une : `optimiseur-ecran` **89/89**, `page-optimiseur` **25/25** ; `optimisations-reference` 38/38, `optimiseur-fusionne` 57/57, `optimiseur-chasse-plan` 19/19, `recherches-reference` 65/65 (instantanés non régénérés).
+
+---
+
 ## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-11 recherche, finitions
 
 Branche `draft-ergo-c2-11-recherche-finitions` (depuis `origin/draft-ergonomie` `fca3443`), PR en brouillon. Affichage seul ; modules de filtrage et instantanés inchangés.

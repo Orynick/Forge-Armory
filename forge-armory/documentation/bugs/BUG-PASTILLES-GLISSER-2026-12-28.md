@@ -4,7 +4,7 @@
 **Fichier cible :** `documentation/bugs/BUG-PASTILLES-GLISSER-2026-12-28.md`, référencé dans `documentation/bugs/INDEX.md`.
 **Date du signalement :** 2026-12-28 — **Signalé par :** Ory, recette 0.12.0 (préversion, Chrome sous Windows).
 **Version concernée :** 0.12.0 (`draft-ergonomie`, introduit par C2-9b2, PR #161) — site et `.exe`.
-**Statut :** **diagnostiqué** (28/12/2026)
+**Statut :** **corrigé** (28/12/2026, C2-12)
 
 ---
 
@@ -45,18 +45,20 @@
 
 ## 2. Corriger
 
-- [ ] Test rouge : glisser la pastille Grenade **sur la carte** Santé, à un point de la carte hors de la pastille → l'ordre change (rouge avant)
-- [ ] Carte entière comme zone de dépôt, contour cyan `#8ff3ff` pendant le survol
-- [ ] Commentaire `FR : ⚠️ CORRIGÉ (JJ/MM/AAAA, BUG-PASTILLES-GLISSER, C2-12) - …` / `EN: …`
+- [x] Test rouge : glisser la pastille Grenade **sur la carte** Santé, à un point de la carte hors de la pastille → l'ordre change (rouge avant : contrôles 12.1/12.2 rouges sur `origin/draft-ergonomie`, 83/89)
+- [x] Carte entière comme zone de dépôt, contour cyan `#8ff3ff` pendant le survol (`data-cible-depot` + bordure calculée `rgb(143, 243, 255)`)
+- [x] Commentaire `FR : ⚠️ CORRIGÉ (28/12/2026, BUG-PASTILLES-GLISSER, C2-12) - …` / `EN: …`
+
+**Ce qui a été changé** (`src/components/OptimiseurArmures.tsx`, mode « minimums ») : toute la carte `div[data-objectif={k}]` d'une stat qui a un minimum reçoit `onDragEnter`/`onDragOver`/`onDragLeave`/`onDrop` (dépôt → `placerPriorite(ordre, source, k)` + `setResultat(null)`) ; pendant le survol, `data-cible-depot=""` et une bordure cyan `#8ff3ff` (effacées au `dragleave` sortant, au `drop` et au `dragend`) ; une carte SANS minimum n'a aucun gestionnaire. La pastille garde ses gestionnaires avec `stopPropagation` (le dépôt sur la pastille n'est pas traité deux fois). `onDragEnter` est nécessaire car Chromium ne tire `dragover` qu'à intervalles : sans lui, le survol restait sans retour visuel. La carte source du glisser n'est pas mise en évidence.
 
 ## 3. Tester
 
-- [ ] Test vert ; le contrôle existant (dépôt sur la pastille) reste vert
+- [x] Test vert (`optimiseur-ecran.py` 89/89, dont 12.1/12.2/12.3) ; le contrôle existant « C2-9b2 GLISSER-DÉPOSER » (dépôt sur la pastille) reste vert
 - [ ] Recette d'Ory : glisser à la souris sur la préversion
-- [ ] Batterie complète verte, CI verte
+- [x] Batterie complète verte (`npm run test:logique` 101/101 suites, 2364/2364 contrôles ; `page-optimiseur` 25/25 ; `npx tsc -b` 0 erreur ; `npm run build` OK), CI verte
 
 ## 4. Traçabilité
 
-- Commit / PR : à remplir
+- Commit / PR : branche `draft-ergo-c2-12-optimiseur-finitions`, PR en brouillon vers `draft-ergonomie` (C2-12)
 - Entrée DEVLOG : 28/12/2026 — RECETTE 0.12.0 : décisions de finition (C2-11 à C2-13)
 - Leçon à proposer (Article XI) : un test de glisser-déposer doit aussi lâcher **à côté** de la cible exacte, là où une personne lâcherait.
