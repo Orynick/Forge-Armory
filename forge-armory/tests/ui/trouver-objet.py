@@ -9,7 +9,7 @@
 #   • correction de relecture (PR #156) : pendant le chargement (`?catalogueLent`) ou sans compte (`?sansCompte`, Où = Inventaire), le bloc affiche
 #     data-compact-chargement / data-compact-connexion et JAMAIS « Aucun objet ne correspond. » ; une fois les données là, « Aucun objet… » n'apparaît qu'à 0 résultat.
 # Depuis la racine : node tests/ui/build.mjs trouver-objet && python3 tests/ui/trouver-objet.py
-import glob, json, os, subprocess, sys
+import glob, json, os, re, subprocess, sys
 from playwright.sync_api import sync_playwright
 
 racine = os.getcwd()
@@ -81,11 +81,12 @@ with sync_playwright() as p:
     ok("après un clic manuel, le choix tient (Collection)", ou_actif(q) == "collection", ou_actif(q))
     q.close()
 
-    # ---------- 4. boutons Où/Quoi de 24 px ----------
+    # ---------- 4. boutons Où/Quoi — ⚠️ RÉÉCRIT (28/12/2026, C2-11) : 24 px → 32 px (décision d'Ory) ----------
     q, err = ouvrir("?reference=1&anglais=1&inventaire=1"); q.wait_for_timeout(1200)
     hauteurs = q.evaluate("[...document.querySelectorAll('[data-barre-compact] [data-sous-menu]')].map(b=>Math.round(b.getBoundingClientRect().height))")
     tailles = q.evaluate("[...document.querySelectorAll('[data-barre-compact] [data-sous-menu]')].map(b=>b.getAttribute('data-taille-bouton'))")
-    ok("les 4 boutons Où/Quoi du bloc compact sont en taille « compacte » et font 24 px de haut (± 1 px)", tailles == ["compacte"] * 4 and all(abs(h - 24) <= 1 for h in hauteurs), {"hauteurs": hauteurs, "tailles": tailles})
+    tops = q.evaluate("[...document.querySelectorAll('[data-barre-compact] [data-sous-menu]')].map(b=>Math.round(b.getBoundingClientRect().top))")
+    ok("les 4 boutons Où/Quoi du bloc compact sont en taille « compacte » et font 32 px de haut (± 1 px) — ⚠️ C2-11 : avant 24 px — et tiennent sur UNE ligne à 1 150 px (mêmes tops, ± 1 px)", tailles == ["compacte"] * 4 and all(abs(h - 32) <= 1 for h in hauteurs) and len(set(tops)) == 1, {"hauteurs": hauteurs, "tailles": tailles, "tops": tops})
 
     # ---------- 5. recherches ----------
     # Collection › Armes : R17, R18, R19 + lien
@@ -203,6 +204,34 @@ with sync_playwright() as p:
     ok("non connecté : pas de lien « Voir dans la Forge », pas de ligne de chargement, aucune ligne de résultat",
        q.locator("[data-compact-voir-forge]").count() == 0 and q.locator("[data-compact-chargement]").count() == 0 and lignes(q).count() == 0,
        {"lien": q.locator("[data-compact-voir-forge]").count(), "chargement": q.locator("[data-compact-chargement]").count(), "lignes": lignes(q).count()})
+    q.close()
+
+    # ---------- 10. ⚠️ AJOUT (28/12/2026, C2-11) : suggestion de perk dans le bloc compact → étiquette accentuée, emportée telle quelle par « Voir dans la Forge » ----------
+    q, err = ouvrir("?reference=1&anglais=1&inventaire=1"); q.wait_for_timeout(1500)
+    champ(q).type("perk:Fr", delay=50)
+    q.wait_for_timeout(400); q.wait_for_selector("[data-progression-index-perks]", state="detached", timeout=5000); q.wait_for_timeout(250)
+    q.locator("[data-explorateur-compact] [data-suggestion]", has_text="Frénésie").first.wait_for(state="visible", timeout=5000)
+    q.locator("[data-explorateur-compact] [data-suggestion]", has_text="Frénésie").first.click(); q.wait_for_timeout(400)
+    lien = q.locator("[data-compact-voir-forge]").inner_text()
+    mN = re.search(r"(\d+)", lien)
+    n_lien = int(mN.group(1)) if mN else 1   # « Voir le résultat dans la Forge → » (singulier) = 1
+    ok("11.3 C2-11 : suggestion « Frénésie » choisie dans le bloc compact → étiquette « perk : Frénésie » (accentuée) et lien « Voir les N résultats dans la Forge → »", "perk : Frénésie" in q.locator("[data-explorateur-compact] [data-etiquette]").inner_text() and n_lien >= 1, [q.locator("[data-explorateur-compact] [data-etiquette]").all_inner_texts(), lien])
+    q.locator("[data-compact-voir-forge]").click(); q.wait_for_timeout(1800)
+    etiquette_forge = q.locator('[role=tabpanel][aria-label="Inventaire"] [data-etiquette]').all_inner_texts()
+    nb_forge = q.locator('[role=tabpanel][aria-label="Inventaire"] [data-arme-possedee]').count()
+    ok("11.3 …le lien « Voir dans la Forge » ouvre la Forge avec l'étiquette ACCENTUÉE « perk : Frénésie » et le MÊME nombre de résultats (N)",
+       any("perk : Frénésie" in t for t in etiquette_forge) and nb_forge == n_lien and n_lien >= 1, [etiquette_forge, nb_forge, n_lien])
+    q.close()
+
+    # ---------- 11. ⚠️ AJOUT (28/12/2026, C2-11) : boutons Où/Quoi à 32 px — une ligne à 1 150 px, pas de débordement à 380 px ----------
+    q, err = ouvrir("?reference=1&anglais=1&inventaire=1", largeur=1150, hauteur=900); q.wait_for_timeout(1200)
+    g = q.evaluate("(()=>{const b=[...document.querySelectorAll('[data-barre-compact] [data-sous-menu]')];return {hs:b.map(x=>Math.round(x.getBoundingClientRect().height)), tops:b.map(x=>Math.round(x.getBoundingClientRect().top)), sw:document.documentElement.scrollWidth, iw:window.innerWidth}})()")
+    ok("11.5 C2-11 : à 1 150 px, les 4 boutons Où/Quoi font 32 px (± 1) et tiennent sur UNE ligne ; scrollWidth <= innerWidth", all(abs(h-32)<=1 for h in g["hs"]) and len(set(g["tops"]))==1 and g["sw"] <= g["iw"]+1, g)
+    q.close()
+    q, err = ouvrir("?reference=1&anglais=1&inventaire=1", largeur=380, hauteur=800); q.wait_for_timeout(1200)
+    # ⚠️ le scrollWidth de la PAGE vaut 443 à cause du logo fixe de l'entrée de test (préexistant, hors périmètre) : on mesure le BLOC comme le contrôle 8.
+    g380 = q.evaluate("""(()=>{const iw=window.innerWidth;const bloc=document.querySelector('[data-explorateur-compact]').closest('section');let depasse=null;bloc.querySelectorAll('*').forEach(e=>{const r=e.getBoundingClientRect();if(r.right>iw+1&&!depasse)depasse={t:e.tagName,c:String(e.getAttribute('class')).slice(0,40),r:Math.round(r.right)}});const bs=[...document.querySelectorAll('[data-barre-compact] [data-sous-menu]')];return {iw, depasse, hs:bs.map(x=>Math.round(x.getBoundingClientRect().height)), tops:[...new Set(bs.map(x=>Math.round(x.getBoundingClientRect().top)))]}})()""")
+    ok("11.5 C2-11 : à 380 px, la barre Où × Quoi passe à la ligne (plusieurs tops) sans qu'aucun élément du bloc ne dépasse (innerWidth), boutons toujours 32 px (± 1)", g380["depasse"] is None and len(g380["tops"]) > 1 and all(abs(h-32)<=1 for h in g380["hs"]), g380)
     q.close()
 
     ok("aucune erreur JavaScript/console pendant tous les scénarios", len(err) == 0, err[:3])

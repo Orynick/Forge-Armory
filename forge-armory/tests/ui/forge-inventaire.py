@@ -409,5 +409,43 @@ with sync_playwright() as p:
     attendre_index(q3)
     ok("12.3 C2-4 ter : étiquette `perk:\"Rainurage polygonal\"` arrivée par une DEMANDE « Voir dans la Forge » (?demande=, sans aucune saisie : étiquette posée d'emblée) → w8 est dans les résultats", any("Rainurage polygonal" in t for t in pan3.locator("[data-etiquette]").all_inner_texts()) and q3.locator('[data-arme-possedee="w8"]').count() == 1, [pan3.locator("[data-etiquette]").all_inner_texts(), [e.get_attribute("data-arme-possedee") for e in q3.locator("[data-arme-possedee]").all()]])
     q3.close()
+
+    # ---------- 13. ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-11) : étiquette ACCENTUÉE après une suggestion ; message pendant la frappe d'un critère ----------
+    def ouvrir_ref():
+        q = ctx.new_page(); q.on("pageerror", lambda e: erreurs.append(str(e)))
+        q.goto(URL + "?inventaire=1&reference=1"); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
+        q.get_by_role("tab", name="Inventaire").click(); q.wait_for_selector("[data-arme-possedee]", timeout=8000); q.wait_for_timeout(250)
+        return q, q.get_by_role("tabpanel", name="Inventaire")
+    def attendre_index2(q):
+        q.wait_for_timeout(300)
+        q.wait_for_selector("[data-progression-index-perks]", state="detached", timeout=5000)
+        q.wait_for_timeout(250)
+
+    # 11.4 : « perk:Fr » tapé, SANS choisir de suggestion
+    q, pan = ouvrir_ref()
+    champ = pan.get_by_label("Rechercher une arme")
+    champ.type("perk:Fr", delay=50); attendre_index2(q)
+    ok("11.4 C2-11 : « perk:Fr » en cours de frappe (0 résultat, suggestions présentes) → [data-critere-en-cours] avec le texte EXACT « Terminez le critère : choisissez une suggestion, ou tapez une espace. », et « Aucun objet ne correspond. » ABSENT",
+       pan.locator("[data-critere-en-cours]").count() == 1 and pan.locator("[data-critere-en-cours]").inner_text() == "Terminez le critère : choisissez une suggestion, ou tapez une espace." and "Aucun objet ne correspond." not in pan.inner_text(),
+       pan.locator("[data-critere-en-cours]").inner_text() if pan.locator("[data-critere-en-cours]").count() else pan.inner_text()[-250:])
+    champ.fill("perk:zzz"); q.wait_for_timeout(300)
+    ok("11.4 …puis « perk:zzz » (aucune suggestion) : « Aucun objet ne correspond. » reste et [data-critere-en-cours] est ABSENT",
+       "Aucun objet ne correspond." in pan.inner_text() and pan.locator("[data-critere-en-cours]").count() == 0, pan.inner_text()[-250:])
+    q.close()
+    # 11.1 : on choisit la suggestion « Frénésie » au clic
+    q, pan = ouvrir_ref()
+    champ = pan.get_by_label("Rechercher une arme")
+    champ.type("perk:Fr", delay=50); attendre_index2(q)
+    sugg = pan.locator("[data-suggestion]", has_text="Frénésie").first
+    sugg.wait_for(state="visible", timeout=5000); sugg.click(); q.wait_for_timeout(250)
+    n_sugg = q.locator("[data-arme-possedee]").count()
+    ok("11.1 C2-11 : suggestion « Frénésie » choisie au clic → l'étiquette affiche le NOM ACCENTUÉ « perk : Frénésie » (avant : « perk : frenesie »)",
+       pan.locator("[data-etiquette]").count() == 1 and "perk : Frénésie" in pan.locator("[data-etiquette]").first.inner_text(), pan.locator("[data-etiquette]").all_inner_texts())
+    pan.locator("[data-tout-effacer]").first.click(); q.wait_for_timeout(150)
+    champ.fill("perk:Frénésie "); q.wait_for_timeout(250)
+    n_manuel = q.locator("[data-arme-possedee]").count()
+    ok("11.1 …et le nombre de résultats est IDENTIQUE à l'étiquette tapée à la main en entier (perk:Frénésie) — le filtrage ne change pas",
+       n_sugg == n_manuel and n_sugg > 0, [n_sugg, n_manuel])
+    q.close()
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

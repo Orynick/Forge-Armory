@@ -432,6 +432,18 @@ with sync_playwright() as p:
     hook = pg.evaluate("window.__hookInactif ? { armes: window.__hookInactif.armes, explorables: window.__hookInactif.explorables, contexte: window.__hookInactif.contexte, indexRecherche: window.__hookInactif.indexRecherche, obtenus: window.__hookInactif.obtenus } : null")
     ok("C2-6c1 : `?inactif` monte useExplorationCollectionArmes avec actif:false — AUCUN chargement (0 appel réseau : ni catalogue, ni collections, ni index) et le hook rend null partout", tout_null == "1" and nb_reseau == 0 and hook is not None and hook["armes"] is None and hook["explorables"] is None and hook["contexte"] is None and hook["indexRecherche"] is None and hook["obtenus"] is None, {"data-tout-null": tout_null, "reseau": nb_reseau, "hook": hook})
     pg.close()
+
+    # ---------- C2-11 (28/12/2026) : Collection › Armes — une suggestion de perk posée au clic garde ses ACCENTS dans l'étiquette ----------
+    pg = ouvrir("?reference=1&inventaire=1"); pg.wait_for_timeout(1200)
+    col = pg.get_by_role("tabpanel", name="Collection")
+    champC = col.get_by_label("Rechercher une arme", exact=True)
+    champC.type("perk:Fr", delay=50)
+    pg.wait_for_timeout(300); pg.wait_for_selector("[data-progression-index-perks]", state="detached", timeout=5000); pg.wait_for_timeout(250)
+    sugC = col.locator("[data-suggestion]", has_text="Frénésie").first
+    sugC.wait_for(state="visible", timeout=5000); sugC.click(); pg.wait_for_timeout(250)
+    ok("11.2 C2-11, Collection › Armes : suggestion « Frénésie » choisie au clic → étiquette « perk : Frénésie » (accentuée, avant : « perk : frenesie »)", col.locator("[data-etiquette]").count() == 1 and "perk : Frénésie" in col.locator("[data-etiquette]").first.inner_text(), col.locator("[data-etiquette]").all_inner_texts())
+    pg.close()
+
     ok("aucune erreur dans la console du navigateur pendant tout le scénario", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

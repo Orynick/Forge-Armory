@@ -149,7 +149,8 @@ export default function CollectionArmes({ db, dbEn = null, membership, onLireLor
         total={total}
         libelleTotal="dans le jeu"
         unite="armes"
-        suggestionsPerks={(debut) => (indexRecherche ? suggestionsPerks(indexRecherche, debut).map((x) => ({ valeur: x.cle, libelle: x.nom })) : [])}
+        // FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-11) - la VALEUR d'une suggestion de perk est le NOM affiché (accentué), pas la clé normalisée : l'étiquette posée garde ses accents (« perk : Frénésie »), et le lien « Voir dans la Forge » emporte `perk:Frénésie`. Le résultat ne change pas (correspondance sur le nom normalisé) ; les espaces restent entre guillemets (`ChampRecherche.choisirSuggestion`). / EN: ⚠️ CHANGED - a perk suggestion's VALUE is the display NAME (accented), not the normalized key.
+        suggestionsPerks={(debut) => (indexRecherche ? suggestionsPerks(indexRecherche, debut).map((x) => ({ valeur: x.nom, libelle: x.nom })) : [])}
         onIndexPerksDemande={demarrerIndex}
         indexPerksEnCours={indexEnCours}
         indexPerksLues={indexLues}
