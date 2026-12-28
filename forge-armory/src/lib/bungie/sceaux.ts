@@ -21,7 +21,8 @@ import type { Database } from "sql.js";
 import { obtenirDefinition, idSqliteVersHash } from "../manifest/download";
 import { urlIcone } from "../manifest/search";
 import { BIT_OBJECTIF_NON_COMPLETE } from "./triomphes";
-import { parserRecherche, requeteVide, correspondRecherche, type RequeteRecherche } from "../legendarium/modele";
+// FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-8) - la recherche des sceaux passe sur le moteur commun `lib/recherche/requete` (`analyserRequete(…, [])` + `correspondTexte(…, "tous")`) ; `correspondRecherche` n'est plus utilisée ici (elle reste dans `requete.ts`, réexportée par `legendarium/modele.ts` pour les instantanés et `surlignage.ts`). / EN: ⚠️ CHANGED - seal search moves to the shared engine; `correspondRecherche` no longer used here (it stays in `requete.ts`, re-exported by `legendarium/modele.ts` for snapshots and `surlignage.ts`).
+import { analyserRequete, correspondTexte, requeteVide, type RequeteRecherche } from "../recherche/requete";
 import type { DestinyPresentationNodeDefinition, DestinyRecordDefinition } from "../../types/manifest";
 
 const TABLE_NOEUDS = "DestinyPresentationNodeDefinition";
@@ -317,18 +318,16 @@ export function compteursGlobaux(sceaux: Sceau[]): { obtenus: number; total: num
   return { obtenus, total, score: scoreConnue ? score : undefined };
 }
 
-/** FR : ⚠️ AJOUT (23/10/2026, TODO n°23) - RECHERCHE dans les sceaux : la requête (syntaxe avancée du Legendarium : guillemets `"phrase exacte"`/`« »`, `+obligatoire`, `-exclu`) porte sur le NOM et la DESCRIPTION de chaque triomphe, PLUS le nom du sceau et de sa catégorie : si le SCEAU correspond, TOUS ses triomphes sont remontés (la recherche cible un sceau, pas un triomphe isolé). `respecterCasse` : VRAI = sensible à la casse (accents toujours normalisés), FAUX (défaut) = insensible. Requête vide → tous les sceaux. Exemple : `+"solo sans mourir" -gambit "Chute de la Maison"`. / EN: ADDED - SEARCH across seals: the query (Legendarium's advanced syntax: quotes `"exact phrase"`/`« »`, `+required`, `-excluded`) matches each triumph's NAME and DESCRIPTION, PLUS the seal's name and category: if the SEAL matches, ALL its triumphs are returned (the search targets a seal, not a lone triumph). `respecterCasse`: TRUE = case-sensitive (accents still normalized), FALSE (default) = case-insensitive. Empty query → all seals. Example: `+"solo sans mourir" -gambit "Chute de la Maison"`. */
+/** FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-8) - RECHERCHE dans les sceaux : chaque TRIOMPHE est comparé à UN SEUL texte — `${t.nom} ${t.description} ${sceau.nom} ${sceau.categorie ?? ""} ${sceau.titre ?? ""}` — avec la règle « TOUS les mots » (`correspondTexte(…, "tous")`) ; la correspondance au niveau du sceau seul (`sceauMatch`) disparaît. AUCUNE clé de critère permise (`analyserRequete(…, [])`) : `rubrique:`… restent du texte libre. Un sceau sans aucun triomphe gardé disparaît. `respecterCasse` : VRAI = sensible à la casse (accents toujours normalisés), FAUX (défaut) = insensible. Requête vide → tous les sceaux. Exemple : `+"solo sans mourir" -gambit "Chute de la Maison"`. / EN: ⚠️ CHANGED (2026-12-28, ergonomics lot C2, C2-8) - SEARCH across seals: each TRIUMPH is matched against ONE text — `${t.nom} ${t.description} ${sceau.nom} ${sceau.categorie ?? ""} ${sceau.titre ?? ""}` — with the "ALL words" rule (`correspondTexte(…, "tous")`); the seal-level-only match (`sceauMatch`) is gone. NO criterion key allowed (`analyserRequete(…, [])`): `rubrique:`… stay free text. A seal with no remaining triumph disappears. `respecterCasse`: TRUE = case-sensitive (accents still normalized), FALSE (default) = case-insensitive. Empty query → all seals. Example: `+"solo sans mourir" -gambit "Chute de la Maison"`. */
 export function filtrerSceaux(sceaux: Sceau[], texteRecherche: string, options?: { respecterCasse?: boolean }): Sceau[] {
-  const requete: RequeteRecherche = parserRecherche(texteRecherche.trim());
+  const requete: RequeteRecherche = analyserRequete(texteRecherche.trim(), []);
   if (requeteVide(requete)) return sceaux;
   const respecterCasse = options?.respecterCasse === true;
   return sceaux
     .map((sceau) => {
-      const haystackSceau = `${sceau.nom} ${sceau.categorie ?? ""} ${sceau.titre ?? ""}`;
-      const sceauMatch = correspondRecherche(haystackSceau, requete, respecterCasse);
-      const triomphes = sceauMatch
-        ? sceau.triomphes
-        : sceau.triomphes.filter((t) => correspondRecherche(`${t.nom} ${t.description}`, requete, respecterCasse));
+      // FR : ⚠️ CHANGÉ (28/12/2026, C2-8) - un seul texte par triomphe : le triomphe + le nom, la catégorie et le titre de SON sceau. / EN: ⚠️ CHANGED - one text per triumph: the triumph + its OWN seal's name, category and title.
+      const texteSceau = `${sceau.nom} ${sceau.categorie ?? ""} ${sceau.titre ?? ""}`;
+      const triomphes = sceau.triomphes.filter((t) => correspondTexte(`${t.nom} ${t.description} ${texteSceau}`, requete, respecterCasse, "tous"));
       if (triomphes.length === 0) return null;
       return { ...sceau, triomphes };
     })

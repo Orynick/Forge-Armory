@@ -919,7 +919,7 @@ ok("aLore : FAUX sans Manifest ou hash inconnu, sans erreur", aLore(null, 6001) 
     typeof rubriquesLegendariumFn === "function" && JSON.stringify(rubriquesLegendariumFn(livresC27)) === JSON.stringify(attenduRubriques),
     typeof rubriquesLegendariumFn === "function" ? rubriquesLegendariumFn(livresC27) : "fonction absente (code avant correction)");
 
-  // 11. filtrerSceaux (Accomplissements) : inchangé en C2-7 — deux mots libres = OU (au moins un), comme avant
+  // 11. ⚠️ RÉÉCRIT (28/12/2026, ergonomie lot C2, C2-8) : filtrerSceaux (Accomplissements) passe à la règle « tous les mots » sur UN SEUL texte par triomphe (nom + description + nom/catégorie/titre du sceau)
   const sceauxC27: Sceau[] = [{
     hash: 8101, nom: "Sceau test",
     triomphes: [
@@ -928,9 +928,13 @@ ok("aLore : FAUX sans Manifest ou hash inconnu, sans erreur", aLore(null, 6001) 
     ],
   }];
   const rSceaux2mots = filtrerSceaux(sceauxC27, "alpha bêta");
-  ok("⚠️ C2-7 : `filtrerSceaux` à deux mots libres rend EXACTEMENT comme avant (règle « au moins un » = OU : les 2 triomphes remontent) — Accomplissements change en C2-8",
-    rSceaux2mots.length === 1 && rSceaux2mots[0].triomphes.length === 2,
+  ok("⚠️ C2-8 (réécrit, ancien attendu : 1 sceau / 2 triomphes en « au moins un ») : `filtrerSceaux` « alpha bêta » → 0 sceau (aucun texte unique ne contient « alpha » ET « bêta » : T1 a « alpha », T2 a « bêta »)",
+    rSceaux2mots.length === 0,
     rSceaux2mots.map((s) => s.triomphes.map((t) => t.hash)));
+  const rSceauxSceauDesc = filtrerSceaux(sceauxC27, "test alpha");
+  ok("⚠️ C2-8 (ajouté) : « test alpha » → T1 seul (« test » vient du NOM DU SCEAU, « alpha » de la description de T1 ; T2 n'a pas « alpha »)",
+    rSceauxSceauDesc.length === 1 && rSceauxSceauDesc[0].triomphes.length === 1 && rSceauxSceauDesc[0].triomphes[0].hash === 6101,
+    rSceauxSceauDesc.map((s) => s.triomphes.map((t) => t.hash)));
 }
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
