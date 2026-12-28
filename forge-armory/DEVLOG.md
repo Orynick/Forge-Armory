@@ -1,5 +1,11 @@
 # DEVLOG — Forge Armory
 
+## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-9a optimiseur fusionné, moteur
+
+Spec C2 §2.9 (précisions du 28/12/2026). Branche `draft-ergo-c2-9a-optimiseur-moteur`. **Aucun écran ne change.** Nouveau module pur `src/lib/forge/optimiseurFusionne.ts` (`optimiser(db, pieces, reglages, exotiqueDuBuild)`) qui appelle les deux moteurs existants sans les réécrire : mode « valeurs » → `optimiserArmures` (jamais d'`energieLibre`, exotique traduit en `exclues`/`verrous` comme `OptimiseurArmures.tsx`, `delaiMs` transmis) ; mode « minimums » → `optimiserBuild` inchangé (sans doctrine prismatique, les objets de classe exotiques retirés d'abord et rendus dans `ecartees` avec la raison exacte ; `totaux` = stats lues + bonus masterwork supposé, `manque` = somme des max(0, min−total), `exact: true`, ordre groupes × ensembles, `libelleExotique` = `nomExotique`). Exotique « monBuild »/« precis » introuvable → `{ solutions: [], exact: true, ecartees: [], exotiqueIntrouvable: true }`. `bonusMasterworkHypothetique` exportée de `buildOptimizer.ts` (diff = l'export + commentaire) ; nouveau paramètre `masterwork` de `ParametresSelection` (`optimiseurPieces.ts`) : bonus ajouté à chaque option des pièces non masterworkées (nouvel objet), absent/« aucun » = identique au bit près. **Preuve rouge** : suite `optimiseur-fusionne` entière rouge (module absent, échec de résolution esbuild, 0 contrôle vert). Après : tsc 0, logique **100/100 — 2340/2340** (nouvelle suite `optimiseur-fusionne` 54/54 : garde-fou O1–O12 vs moteurs directs ET instantané, B masterwork, C exotique, D minimums, E pureté ; `optimisations-reference` 38/38 — **instantané non régénéré, non modifié**), build OK, UI `optimiseur-ecran` 59/59 et `forge` 106/106 (séries une par une, Chrome tués entre chaque). Périmètre : `optimiseurFusionne.ts` (nouveau), `optimiseurPieces.ts`, `buildOptimizer.ts` (export seul), `optimiseur-fusionne.test.ts` (nouveau ; découverte automatique par `scripts/test-logique.mjs`, non modifié), DEVLOG.
+
+---
+
 ## 28/12/2026 — Spec : précisions de l'ergonomie lot C2 avant C2-9a (optimiseur, moteur)
 
 **Précisions de Claude** (relecture de `optimiseurPieces.ts`, `buildOptimizer.ts`, `OptimiseurArmures.tsx`, `PageOptimiseur.tsx` et des instantanés O1 à O12, avant de rédiger la tâche C2-9a), écrites au §2.9 de la spec C2 :
