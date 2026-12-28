@@ -1,5 +1,38 @@
 # DEVLOG — Forge Armory
 
+## 28/12/2026 — LIVRAISON 0.12.0 : ergonomie lot C2 (explorateur unique, « Trouver un objet », optimiseur fusionné)
+
+**Demande d'Ory** (28/12/2026, « On passe à C2-10 ? ») : préparer la PR de livraison du lot C2 vers `draft-ergonomie`, avant la recette sur la préversion, la PR finale vers `main` et le tag `v0.12.0`. Branche `draft-ergo-c2-10-livraison` depuis `draft-ergonomie` à `797f13b` (fusion de C2-9b2, PR #161). Préparée par Claude. Aucun code applicatif ni test modifié.
+
+**Livré dans `draft-ergonomie`** (20 sous-lots, une PR chacun, tous relus par Claude sur le code réel, les journaux de CI et les captures, fusionnés par Ory) :
+- **C2-0** (PR #142) : filet de 20 recherches (R1 à R20) et 12 optimisations (O1 à O12) de référence, pris sur le code d'avant ; relevé réel R1 à R20 sur le compte d'Ory (25/12, documents du projet).
+- **C2-1** (PR #143) : moteur de recherche commun `requete.ts` (critères `perk:`, `élément:`, `type:`, `source:`, `effet:`, `rubrique:`, étiquettes).
+- **C2-2** (PR #144) : `MenuChoix`, `ChampRecherche`, `PlusDeFiltres` ; six menus du navigateur passés à la charte.
+- **C2-2 bis** (PR #145) : bug de la molette au-dessus d'une bulle (BUG-MOLETTE-BULLE).
+- **C2-3** (PR #146) : Forge Où × Quoi, mémoire de session, ouverture sur l'inventaire.
+- **C2-4a, C2-4 bis, C2-4b** (PR #147, #149, #150) : explorateur des armes (Inventaire, puis Collection) ; bug de l'index des perks partagé (BUG-INDEX-PERKS-PARTAGE).
+- **C2-5a, C2-5b** (PR #151, #152) : armures, Souhaits.
+- **C2-6a, C2-6b, C2-6c1, C2-6c2** (PR #153 à #156) : « Transférer vers » dans Détails ; perks en anglais partout ; hooks partagés ; bloc « Trouver un objet » à la place de « Recherche dans le Manifest » et de « Mon Inventaire ».
+- **C2-7, C2-8** (PR #157, #158) : Legendarium et Accomplissements sur le même champ ; « tous les mots » ; un seul texte par page ou par triomphe (décision d'Ory du 27/12).
+- **C2-9a, C2-9b1, C2-9b2** (PR #159 à #161) : optimiseur fusionné (moteur, page et mode « Viser des valeurs », mode « Atteindre des minimums » avec pastilles de priorité) ; bouton « Optimisation » retiré de la Forge ; ancien formulaire retiré.
+
+**Décisions d'Ory pendant le lot** (consignées au DEVLOG du jour et dans la spec, §2 et §7) : découpages de C2-4, C2-5, C2-6, C2-6c et C2-9b ; « Anglais aussi sur les perks » ; différence (d) acceptée pour R17 à R19 ; règle « un seul texte par page » (Legendarium, 27/12), étendue par analogie à Accomplissements (28/12) ; bouton « Optimisation » gardé jusqu'à C2-9b.
+
+**Dans cette PR** :
+- **Version** : `0.12.0-provisoire` → **`0.12.0`** (`package.json`, `package-lock.json`). Mineure : chantier majeur (la Forge, la recherche et l'optimiseur changent d'écran, spec §0).
+- **`documentation/specs/INDEX.md`** : spec C2 **livrée** (0.12.0, 28/12/2026).
+- **`TODO.md`** : C2 livré, recette en cours ; ajouts de la recette du lot B et molette retirés (traités en C2) ; « Mon Inventaire monté au démarrage » : bloc retiré, mesure à refaire au chantier performance ; cases `.exe` regroupées dans `A-TESTER-0.12.0.pdf` ; fermeture de la préversion après la recette.
+- **Liste de tests** `A-TESTER-0.12.0.pdf` (source `documentation/sources/A-TESTER.md`, hors dépôt) : 0.12.0 en haut (relevé R1 à R20 et cases marquées *(Claude)* faites par Claude dans le Chrome d'Ory ; points notés en route : boutons de 24 px, boutons de la Forge réduits de 2 px, aide de `source:`, bug de l'index des perks, messages du bloc compact, « tous les mots », optimiseur à 380 px), puis les cases `.exe` restantes de 0.9.0 à 0.11.1.
+- **`netlify.toml`** : le bloc `[context.draft-ergonomie]` **reste en place** (choix d'Ory du 28/12/2026, réponse « 1 ») : la préversion continue de se reconstruire pendant la recette, pour qu'une correction y soit testable ; le bloc sera retiré après la recette, juste avant la PR finale vers `main`, avec l'accord d'Ory.
+
+**Accord d'Ory pour pousser et ouvrir cette PR** : 28/12/2026.
+
+**Vérifications** : aucun fichier de code ni de test modifié ; `npx tsc -b`, batterie logique, build et porte UI : CI GitHub de cette PR (chiffres relevés dans la PR). Dernier état connu (PR #161) : batterie **101/101 suites, 2 364/2 364 contrôles**, instantanés O et R identiques.
+
+**Suite** : recette d'Ory sur la préversion, validation chiffrée consignée ici (Article IX) ; PR finale `draft-ergonomie` → `main` ; tag `v0.12.0` par Ory (le `.exe` est fabriqué par la CI sur le tag) ; cases `.exe`.
+
+---
+
 ## 28/12/2026 — Correction après relecture de la PR #161 (C2-9b2)
 
 Deux corrections, rien d'autre.
@@ -524,6 +557,8 @@ Après correction (`205a028`), `recherche-requete` passe à **141/141 contrôles
 **Mesures (Claude, Chrome d'Ory, 22/12/2026, fiche §1.7 à §1.9)** : indexation FR 0,3 s et EN 0,2 à 0,6 s (au lieu de 2 à 3 s et 7 s) ; recherche bilingue prête 8 s plus tôt ; 31 513 éléments au lieu de 41 236 après C1-8 ; rendu après l'inventaire au niveau de 0.10.0. Le blocage cumulé au démarrage (12 à 14 s) est commun à 0.10.0 et 0.11.0 : chantier performance.
 
 **Recette** : Claude a vérifié dans le Chrome d'Ory, sur la préversion, 24 cases de `A-TESTER-0.11.0` (sur 48, ajouts de C1-9 et C1-10 compris) et chaque correctif C1-7 à C1-12 après fusion ; Ory a validé les équerres et le lien Discord. **Reste à Ory** : 12 cases site et les cases `.exe` (après le tag). La validation chiffrée d'Ory sera consignée ici à son retour (Article IX).
+
+**Accord d'Ory pour pousser et ouvrir cette PR** : 28/12/2026.
 
 **Vérifications** : aucun fichier de code ni de test modifié ; `npx tsc -b`, batterie logique, build et porte UI : CI GitHub de cette PR (chiffres relevés dans la PR).
 
