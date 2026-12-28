@@ -1,5 +1,49 @@
 # DEVLOG — Forge Armory
 
+## 28/12/2026 — RECETTE 0.12.0 : décisions de finition (C2-11 à C2-13)
+
+**Cases faites par Claude dans le Chrome d'Ory** (préversion, compte Orygamer#4497, avant la fusion de C2-4 ter) : 25 cases de `A-TESTER-0.12.0` sont conformes, avec le résultat écrit dans la liste (source hors dépôt, copie dans les documents du projet). Ce qui a été vérifié :
+- **Menus** : les cinq menus à la charte (l'artefact n'en a pas) ;
+- **Molette** : au-dessus d'une bulle, c'est la fenêtre qui défile (300 px) et la page reste à 0 ;
+- **Index des perks** : en partant de l'Inventaire puis en allant à la Collection, on obtient 91 ;
+- **Forge** : la recherche, les étiquettes, les filtres dans les deux sens, « Tout effacer », l'anglais, `effet:`, la Collection grisée, les Souhaits ;
+- **« Transférer vers »** : liste ouverte, puis refermée sans rien choisir ;
+- **« Trouver un objet »**, **Legendarium**, **Accomplissements** : conformes ;
+- **Optimiseur** : les deux boutons, la mémoire de l'exotique, la fenêtre d'enregistrement (texte exact, puis « Annuler »), le mode minimums et son plan.
+
+**Relevé par Ory** (28/12/2026) :
+- les boutons de 24 px du bloc « Trouver un objet » sont « un peu petits » ;
+- le glisser-déposer des pastilles « ne fonctionne pas » ;
+- les boutons « + / − » des cartes de l'optimiseur « ne sont pas bien visibles » ;
+- les blocs du score n'ont pas les encarts à équerres, et la page de Build Analyzer est longue : « On pourrait masquer ces blocs ? Ou tout réduire ? ».
+
+**Relevé par Claude** :
+- une perk choisie dans les suggestions s'affiche sans accents dans son étiquette ;
+- « Aucun objet ne correspond. » s'affiche pendant la frappe d'un critère ;
+- le mot « objectif » touche le bouton « − » ;
+- en mode minimums, les solutions sont dans l'ordre des exotiques (55 onglets avec « Au choix de l'outil »), et 48 sur 55 annoncent « il manque N ».
+
+**Décisions d'Ory** (28/12/2026) :
+- « On corrige » ;
+- pour l'optimiseur, « solution de tri maintenant » ;
+- pour les blocs du score, « avant la 0.12.0 » ;
+- pour le découpage, « Deux voir 3 PR si besoin ».
+
+Ces décisions sont consignées dans la spec C2 : §2.11, §3.0, §3.1 et §5, cases 27 bis à 27 quater.
+- **C2-11 recherche** : la perk choisie en suggestion garde ses accents ; un message remplace « Aucun objet ne correspond. » pendant la frappe d'un critère ; les boutons du bloc compact passent à 32 px (choix de Claude).
+- **C2-12 optimiseur** :
+  - bug du glisser-déposer : fiche `BUG-PASTILLES-GLISSER-2026-12-28.md`, au statut diagnostiqué. Le dépôt n'est accepté que sur la pastille de 22 px. Le correctif est dans C2-12, avec son test rouge, pour tenir dans les trois PR demandées ;
+  - tri des solutions du mode minimums, à l'affichage seulement ;
+  - boutons − / + plus visibles.
+- **C2-13 blocs du score** : les six cartes deviennent des blocs repliables à équerres, la note reste visible quand le bloc est replié, avec « Tout replier / Tout déplier » et les boutons du panneau Score qui ouvrent le bloc. Les titres dessinés sont livrés par Claude dans `documentation/identite-visuelle/livraisons/titres-score-repliables/`.
+- **Renvoyé après la 0.12.0** : fiche `BUG-OPTIMISEUR-PALIERS-PAR-PIECE-2026-12-28.md`, au statut diagnostiqué. Le moteur des minimums arrondit chaque pièce au palier supérieur avant d'additionner. Sa correction change les instantanés O : il lui faut un chantier du moteur.
+
+**Réponses d'Ory du 28/12/2026, consignées dans la spec et dans la fiche** :
+- les blocs du score sont **repliés au départ** (« Replié ») ;
+- pour les pastilles, Ory les avait lâchées sur une autre carte, et l'échange entre deux pastilles fonctionne : la cause de la fiche BUG-PASTILLES-GLISSER est confirmée.
+
+---
+
 ## 28/12/2026 — CORRECTIF (lot C2, C2-4 ter) : armes façonnées dans une recherche par perk (BUG-PERKS-FACONNEES-INVENTAIRE)
 
 Branche `draft-ergo-c2-4ter-perks-faconnees` (depuis `origin/draft-ergonomie` `e8e5fd3`), PR #163 (brouillon). Un seul fichier dans `src/` : `InventaireArmes.tsx` (+5 lignes) — l'index des perks possibles démarre dès que la recherche n'est pas vide (comme `CollectionArmes.tsx`), aussi quand l'inventaire arrive après le texte (lien « Voir dans la Forge ») ; l'appel depuis les suggestions est conservé. Hook, moteurs, règles de recherche, instantanés : intouchés.

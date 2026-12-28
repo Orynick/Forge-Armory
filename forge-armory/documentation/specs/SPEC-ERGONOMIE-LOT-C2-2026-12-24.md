@@ -338,6 +338,92 @@ Le faux Manifest (`tests/logique/fixtures/fauxManifest.ts`) est complété si be
 
 ---
 
+### 2.11 Finitions de la recette (C2-11, C2-12, C2-13 ; décisions d'Ory du 28/12/2026)
+
+Points relevés pendant la recette de la 0.12.0 par Claude (dans le Chrome d'Ory) et par Ory. Ory a décidé de les corriger **avant** la PR finale vers `main` (« On corrige », « avant la 0.12.0 », « deux voire trois PR »). La version reste **0.12.0**. Trois sous-lots, une PR chacun, dans cet ordre, après la fusion de C2-4 ter.
+
+#### C2-11 — Recherche : étiquettes, frappe, boutons du bloc compact
+
+1. **Une perk choisie dans les suggestions garde ses accents.**
+   - **Avant** : un clic sur « Frénésie » dans les suggestions pose l'étiquette « perk : frenesie » et écrit `perk:frenesie` dans le texte, donc aussi dans le lien « Voir dans la Forge ». En effet, la suggestion transmet la clé normalisée `x.cle`.
+   - **Après** : l'étiquette est « perk : Frénésie », et le texte contient `perk:Frénésie`. Les noms qui contiennent une espace sont mis entre guillemets : `ChampRecherche.choisirSuggestion` le fait déjà.
+   - **Où** : partout où l'on écrit `suggestionsPerks(…).map((x) => ({ valeur: x.cle, libelle: x.nom }))`, la valeur devient `x.nom`. Il y a quatre endroits : `InventaireArmes.tsx`, `CollectionArmes.tsx`, `Souhaits.tsx` et `ExplorateurCompact.tsx`.
+   - **Ce qui ne change pas** : le résultat de la recherche, car la correspondance se fait sur le nom normalisé.
+2. **Pas de « Aucun objet ne correspond. » trompeur pendant la frappe d'un critère.**
+   - **Avant** : pendant la frappe de `perk:Fréné`, la liste se vide et affiche « Aucun objet ne correspond. ».
+   - **Après** : la liste reste vide, mais le message change quand ces trois conditions sont réunies :
+     - 0 résultat ;
+     - la saisie en cours, qui n'est pas encore une étiquette (`decouperPourAffichage(…).saisie`), commence par une clé de critère permise suivie de « : » ;
+     - la liste de suggestions de ce critère n'est pas vide.
+   - **Message affiché** dans ce cas, à la place de « Aucun objet ne correspond. » : « Terminez le critère : choisissez une suggestion, ou tapez une espace. ».
+   - **Sinon**, par exemple pour une perk qui n'existe pas, « Aucun objet ne correspond. » reste affiché.
+   - **Où** : `ExplorateurForge.tsx`, qui rend ce message pour la Forge et pour le bloc compact.
+   - *Choix de Claude* : le filtrage n'est pas modifié, pour que les instantanés R1 à R20 restent identiques.
+3. **Les boutons Où et Quoi du bloc « Trouver un objet » passent de 24 px à 32 px de haut.**
+   - **Où** : `BoutonSousMenu`, `taille="compacte"`, dans `SelecteurVues.tsx`. Le libellé de repli, quand il n'y a pas de visuel, passe de 0,7 rem à 0,75 rem.
+   - **Contrôles** :
+     - la barre Où × Quoi du bloc tient sur une ligne à 1 150 px ;
+     - elle passe à la ligne sans déborder à 380 px.
+   - *Choix de Claude* : 32 px. La Forge garde sa taille.
+
+#### C2-12 — Optimiseur : glisser-déposer, ordre des solutions, boutons − / +
+
+1. **Bug du glisser-déposer des pastilles.**
+   - **Fiche** : `documentation/bugs/BUG-PASTILLES-GLISSER-2026-12-28.md`.
+   - **Symptôme** : à la souris, faire glisser une pastille ne change pas l'ordre (Ory, 28/12).
+   - **Correctif attendu** : **toute la carte** d'une stat qui a un minimum reçoit le dépôt (`data-objectif`).
+     - Pendant le survol, la carte visée a un contour cyan `#8ff3ff`.
+     - La pastille déplacée prend la place de celle de la carte visée (`placerPriorite`).
+     - Un dépôt sur une carte sans minimum ne change rien.
+   - **Ce qui ne change pas** : les flèches ← → et le texte de la ligne « Ordre de priorité ».
+2. **Ordre des solutions en mode « Atteindre des minimums »**, sur décision d'Ory (« solution de tri maintenant »).
+   - **Avant** : un onglet par exotique, dans l'ordre de l'inventaire. Les solutions complètes sont noyées : avec « Au choix de l'outil », il y a 55 onglets sur le compte d'Ory.
+   - **Après** : l'**affichage** trie les solutions :
+     - d'abord celles qui atteignent tous les minimums (`manque === 0`) ;
+     - puis par `manque` croissant ;
+     - à égalité, l'ordre du moteur est gardé (tri stable).
+   - Les onglets sont renumérotés après le tri (« Solution 1 » est la première affichée).
+   - **Où** : `OptimiseurArmures.tsx`, en mode minimums seulement. On trie une copie de `resultat.solutions`.
+   - **Ce qui ne change pas** : le moteur (`optimiseurFusionne.ts`, `buildOptimizer.ts`), les instantanés O1 à O12 et le mode « Viser des valeurs ».
+   - **Renvoyé après la 0.12.0** : le moteur des minimums arrondit chaque pièce au palier supérieur avant d'additionner, donc il croit atteints des ensembles auxquels il manque des points. Voir la fiche `BUG-OPTIMISEUR-PALIERS-PAR-PIECE-2026-12-28.md` (diagnostiqué), à corriger dans un chantier du moteur, car les instantanés O changeront.
+3. **Boutons « − » et « + » des six cartes, plus visibles.**
+   - **Avant** : 24 × 24 px, fond transparent ; le mot « objectif » ou « minimum » touche le « − ».
+   - **Après** :
+     - boutons de 28 × 28 px, sur fond `#232733`, signe en `#e8ebef`, en gras, de taille 1 rem ;
+     - un filet de 1 px `#3a3f4b` entre chaque bouton et le champ ;
+     - au survol et au focus clavier, le signe passe en cyan `#8ff3ff` ;
+     - au moins 6 px entre le mot « objectif » ou « minimum » et le cadre des boutons.
+   - **Contrôle** : à 1 150 px et à 380 px, le mot n'est jamais recouvert. On le vérifie en mesurant le bord droit du mot et le bord gauche du cadre.
+
+#### C2-13 — Build Analyzer : les blocs du score repliables et à équerres, « Tout replier »
+
+1. **Les six cartes du score deviennent des blocs repliables à équerres**, comme Doctrine, Mon Build et les autres : « 0. Contexte du build » (`BlocContexte.tsx`), puis « 1. Doctrine élémentaire » à « 5. Statistiques » (`PilierCarte.tsx`).
+   - Elles utilisent le composant existant `BlocRepliable`, avec six nouveaux identifiants : `contexte`, `pilier-1`, `pilier-2`, `pilier-3`, `pilier-4` et `pilier-5`.
+   - **Libellés** pour les lecteurs d'écran : « 0. Contexte du build », « 1. Doctrine élémentaire », « 2. Armes et Armures », « 3. Artefact », « 4. Effets du Build », « 5. Statistiques ».
+   - L'état ouvert ou replié reste **en mémoire de session seulement**, comme les blocs actuels : **aucune clé de stockage nouvelle** (Article X).
+2. **Titres dessinés**.
+   - Claude les livre, dérivés des titres actuels (`public/assets/titres/titre-*.svg`) par la même transformation que les blocs existants : cadre élargi, séparateur, losange « + » pour replié, « − » cyan pour déplié.
+   - **Dossier** : `documentation/identite-visuelle/livraisons/titres-score-repliables/`. Il contient 12 SVG, l'aperçu et les entrées à ajouter à `src/data/forge/forgeAssets.ts`.
+   - Vibe copie les SVG dans `public/assets/blocs-repliables/` et ajoute ces entrées.
+3. **La note du pilier** (« 100/100 », avec le badge « simulé » s'il y a lieu) reste visible **sur la ligne du titre**, que le bloc soit replié ou déplié.
+   - Le composant `BlocRepliable` reçoit une propriété facultative `aDroite?: ReactNode`, rendue à droite du titre, hors du bouton.
+   - Ce qui ne change pas pour les blocs existants : sans `aDroite`, rien ne change.
+4. **Ouverture au départ** (décision d'Ory du 28/12/2026, « Replié ») : les six blocs du score sont **repliés** au départ (le panneau Score montre déjà leurs notes) ; les cinq autres blocs de Build Analyzer restent ouverts comme aujourd'hui. Le fournisseur part avec tous les blocs ouverts sauf `contexte` et `pilier-1` à `pilier-5`.
+5. **« Tout replier » / « Tout déplier »**.
+   - Le bouton est à la charte (`BoutonEquerre`, compact), aligné à droite, au-dessus du premier bloc de Build Analyzer (« Trouver un objet »), avec l'attribut `data-tout-replier`.
+   - Si au moins un bloc de Build Analyzer est ouvert, le bouton s'appelle « Tout replier » et ferme les **onze** blocs de la vue : trouver-objet, doctrine, mon-build, artefact, sauvegarde, et les six du score.
+   - Sinon, il s'appelle « Tout déplier » et les ouvre tous.
+   - Les blocs des autres vues (`connexion-compte`) ne sont pas touchés.
+   - Le fournisseur `BlocsRepliablesProvider` expose `replierTout(ids)` et `deplierTout(ids)`.
+6. **Les boutons du panneau Score** (« 1. Doctrine élémentaire · 100/100 », …, « Contexte : … ») **ouvrent** le bloc s'il est replié, puis amènent l'écran jusqu'à lui.
+   - Le principe est le même que l'ancien « Aller à » : on ouvre, on attend le rendu, puis on défile.
+   - Les ancres `data-pilier` et `data-bloc-contexte` sont gardées.
+7. **Ce qui ne change pas** :
+   - le contenu des cartes (textes, barres, graphique du pilier 5) ;
+   - le score (Article I) ;
+   - le panneau Score lui-même ;
+   - la vue Compte.
+
 ## 3. Périmètre
 
 ### 3.0 Découpage en sous-lots (approuvé par Ory le 24/12/2026, « 1 »)
@@ -364,6 +450,9 @@ Le faux Manifest (`tests/logique/fixtures/fauxManifest.ts`) est complété si be
 | **C2-9a** optimiseur, moteur | `draft-ergo-c2-9a-optimiseur-moteur` | §2.9 C2-9a | Vibe |
 | **C2-9b1** optimiseur, page et mode « valeurs » | `draft-ergo-c2-9b1-optimiseur-page` | §2.9 C2-9b : la vue `optimiseur` ouverte par les deux boutons de Mon Build, le choix du mode, les réglages, le mode « Viser des valeurs » sur `optimiser()`, « Enregistrer comme build simulé » en mode valeurs, retrait de « Énergie libre » et du bouton « Optimisation » de la Forge ; le mode « minimums » montre encore l'ancien formulaire (découpage du 28/12/2026) | Vibe |
 | **C2-9b2** optimiseur, mode « minimums » | `draft-ergo-c2-9b2-optimiseur-minimums` | §2.9 C2-9b : le mode « Atteindre des minimums » sur les mêmes cartes, pastilles de priorité, tableau « Masterwork supposé », retrait de l'ancien formulaire | Vibe |
+| **C2-11** recherche, finitions (ajouté le 28/12/2026, décision d'Ory) | `draft-ergo-c2-11-recherche-finitions` | §2.11 C2-11 : accents des perks choisies en suggestion, message pendant la frappe d'un critère, boutons du bloc compact à 32 px | Vibe |
+| **C2-12** optimiseur, finitions (ajouté le 28/12/2026, décision d'Ory) | `draft-ergo-c2-12-optimiseur-finitions` | §2.11 C2-12 : bug du glisser-déposer (fiche `BUG-PASTILLES-GLISSER-2026-12-28.md`), tri des solutions du mode minimums, boutons − / + | Vibe |
+| **C2-13** blocs du score repliables (ajouté le 28/12/2026, décision d'Ory) | `draft-ergo-c2-13-blocs-score` | §2.11 C2-13 : les six cartes du score en blocs repliables à équerres, « Tout replier / Tout déplier », boutons du panneau Score qui ouvrent le bloc | Vibe (+ Claude : titres dessinés) |
 | **C2-10** livraison | `draft-ergo-c2-10-livraison` | version `0.12.0`, retrait du bloc Netlify (accord d'Ory), DEVLOG, INDEX, TODO, A-TESTER ; puis PR finale vers `main` | Claude |
 
 Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, puis C2-3 à C2-9b dans l'ordre, une PR à la fois. C2-9a ne dépend que de C2-0 : il peut passer plus tôt si Vibe attend une relecture.
@@ -395,6 +484,9 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-9a : `src/lib/forge/optimiseurPieces.ts` (paramètre `masterwork`), `src/data/buildOptimizer.ts` (export de `bonusMasterworkHypothetique`, rien d'autre)
 - C2-9b1 : `src/components/OptimiseurArmures.tsx`, `PageOptimiseur.tsx`, `PageForge.tsx` et `InventaireArmures.tsx` (retrait de l'optimiseur de la Forge), `src/pages/DashboardPage.tsx` (les deux boutons ouvrent la vue `optimiseur`, Q5), `ResumeBuild.tsx` seulement si besoin
 - C2-9b2 : `src/components/OptimiseurArmures.tsx`, `PageOptimiseur.tsx`, `src/lib/forge/optimiseurPlan.ts` (pièce sans `option`), `src/lib/forge/prioritesOptimiseur.ts` (nouveau) (précisions du 28/12/2026, §2.9)
+- C2-11 : `src/components/InventaireArmes.tsx`, `CollectionArmes.tsx`, `Souhaits.tsx`, `ExplorateurCompact.tsx` (valeur des suggestions), `ExplorateurForge.tsx` (message), `SelecteurVues.tsx` (`BoutonSousMenu` compact)
+- C2-12 : `src/components/OptimiseurArmures.tsx`, `documentation/bugs/BUG-PASTILLES-GLISSER-2026-12-28.md`, `documentation/bugs/INDEX.md`
+- C2-13 : `src/components/BlocRepliable.tsx` (+ `BlocRepliable.css` si besoin), `PilierCarte.tsx`, `BlocContexte.tsx`, `src/pages/DashboardPage.tsx`, `src/data/forge/forgeAssets.ts`, `public/assets/blocs-repliables/` (12 titres livrés par Claude)
 - C2-10 : `package.json`, `package-lock.json`, `netlify.toml`, `DEVLOG.md`, `documentation/specs/INDEX.md`, `TODO.md`
 
 **Tests existants à adapter** (assertions équivalentes, jamais affaiblies, nommés dans la PR du sous-lot) :
@@ -408,6 +500,9 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-8 : `tests/ui/vue-accomplissements.py`, `tests/logique/sceaux.test.ts`, `tests/logique/legendarium-modele.test.ts` (contrôle C2-7 n° 11) (ajoutés le 28/12/2026, §2.8)
 - C2-9b1 : `tests/ui/optimiseur-ecran.py`, `entree-optimiseur.tsx`, `tests/logique/optimiseur-ui.test.ts`, `tests/logique/cablage-forge.test.ts`, `tests/ui/forge.py`, `entree-forge.tsx`, `entree-resumebuild.tsx`, et toute série qui ouvrait l'optimiseur par la Forge (liste par `grep` dans la PR) ; nouveaux : `tests/ui/page-optimiseur.py`, `entree-page-optimiseur.tsx` (ajoutés à `PORTE-RELEASE.txt`)
 - C2-9b2 : `tests/ui/page-optimiseur.py`, `optimiseur-ecran.py`, leurs `entree-*.tsx`, `tests/logique/optimiseur-ui.test.ts`, `tests/logique/optimiseur-plan.test.ts` (ou la suite qui teste `construirePlan`), `tests/logique/priorites-optimiseur.test.ts` (nouveau)
+- C2-11 : `tests/ui/forge-inventaire.py`, `forge.py`, `explorateur-compact.py` (ou `trouver-objet`), `bouton-souhaits.py` (étiquettes posées par une suggestion), `recherches-reference` (instantanés inchangés)
+- C2-12 : `tests/ui/optimiseur-ecran.py`, `page-optimiseur.py`
+- C2-13 : toute série qui lit `.pilier-carte`, `data-pilier` ou `data-bloc-contexte` (liste par `grep` dans la PR), `tests/ui/blocs-repliables*` s'il existe ; nouvelle série `tests/ui/blocs-score.py` + `entree-*.tsx` si besoin (ajoutée à `PORTE-RELEASE.txt`)
 
 ### 3.2 Hors périmètre (explicite — Article V)
 
@@ -492,6 +587,11 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 28. L'optimiseur s'ouvre depuis les deux boutons de Mon Build, « Optimiseur » et « Optimiser le build », avec « Retour à Build Analyzer » ; il n'est plus dans la Forge. *(test UI + A-TESTER)*
 29. Mode, réglages (Classe, Doctrine prismatique, Supposer masterwork, Exotique à quatre choix dont « Un précis… »), six cartes, pastilles de priorité réordonnables à la souris et au clavier ; « Énergie libre » absente. *(test UI + A-TESTER)*
 30. Les quatre actions marchent ; « Enregistrer comme build simulé » crée un load-out marqué « simulé » sans toucher à Mon Build ; aucune requête d'écriture vers Bungie pendant tout l'écran. *(test UI + A-TESTER, site et .exe)*
+
+**C2-11 à C2-13 — finitions de la recette** (ajoutées le 28/12/2026)
+27 bis. Une perk choisie dans les suggestions garde ses accents dans l'étiquette et dans le lien vers la Forge ; pendant la frappe de « perk:Fréné », le message « Terminez le critère : choisissez une suggestion, ou tapez une espace. » remplace « Aucun objet ne correspond. » ; les boutons Où et Quoi du bloc « Trouver un objet » font 32 px. *(test UI + A-TESTER)*
+27 ter. Optimiseur : une pastille lâchée **sur la carte** d'une autre stat prend sa place (souris) ; en mode minimums, les solutions complètes viennent en premier, puis par manque croissant ; les boutons − / + sont lisibles et le mot « objectif » / « minimum » ne les touche pas, à 1 150 et 380 px. *(test UI + A-TESTER)*
+27 quater. Build Analyzer : les six blocs du score ont les équerres et se replient ; la note reste visible replié ; « Tout replier » / « Tout déplier » agit sur les onze blocs de la vue ; un bouton du panneau Score ouvre son bloc puis y amène l'écran ; le score ne change pas. *(test UI + A-TESTER)*
 
 **Relevé réel (Claude, recette)**
 31. R1 à R20 sur le compte d'Ory, sur la préversion : mêmes nombres et mêmes 10 premiers noms qu'au relevé de C2-0, hors différences acceptées. *(Claude, dans Chrome)*
