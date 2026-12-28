@@ -4,7 +4,7 @@ import ChampRecherche from "./charte/ChampRecherche";
 import MenuChoix, { type OptionChoix } from "./charte/MenuChoix";
 import PlusDeFiltres, { type LigneFiltre } from "./charte/PlusDeFiltres";
 import BoutonEquerre from "./charte/BoutonEquerre";
-import { analyserRequete, remplacerCriteres, valeursCritere, type CleCritere } from "../lib/recherche/requete";
+import { analyserRequete, decouperPourAffichage, remplacerCriteres, valeursCritere, type CleCritere } from "../lib/recherche/requete";
 import { CLES_ARMES, REGLAGES_ARMES_PAR_DEFAUT, type ReglagesArmes } from "../lib/forge/explorateurArmes";
 import { ELEMENTS_FILTRE } from "../lib/manifest/doctrine";
 import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";
@@ -100,16 +100,18 @@ export default function ExplorateurForge(props: PropsExplorateurForge): ReactEle
     else props.onReglages?.(REGLAGES_ARMES_PAR_DEFAUT);
   };
 
-  const suggestions = (cle: CleCritere, debut: string): Array<{ valeur: string; libelle: string }> => {
+  // FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-11) - calcul PUR des suggestions (séparé du déclenchement de l'index), réutilisé par le message « Terminez le critère… » sans effet de bord au rendu. / EN: ⚠️ CHANGED - PURE suggestion calc (split from the index trigger), reused by the "Finish the criterion…" message with no render side effect.
+  const calculerSuggestions = (cle: CleCritere, debut: string): Array<{ valeur: string; libelle: string }> => {
     const q = normaliser(debut);
-    if (cle === "perk") {
-      if (debut.length >= 2) props.onIndexPerksDemande?.();
-      return props.suggestionsPerks?.(debut) ?? [];
-    }
+    if (cle === "perk") return props.suggestionsPerks?.(debut) ?? [];
     if (cle === "element") return OPTIONS_ELEMENT.filter((o) => normaliser(o.valeur).includes(q) || normaliser(o.libelle).includes(q));
     if (cle === "type") return (props.types ?? []).map((t) => ({ valeur: t, libelle: t })).filter((o) => normaliserSansEspacesTirets(o.valeur).includes(normaliserSansEspacesTirets(debut)));
     if (cle === "source") return OPTIONS_SOURCE.filter((o) => normaliser(o.valeur).includes(q) || normaliser(o.libelle).includes(q));
     return [];
+  };
+  const suggestions = (cle: CleCritere, debut: string): Array<{ valeur: string; libelle: string }> => {
+    if (cle === "perk" && debut.length >= 2) props.onIndexPerksDemande?.();
+    return calculerSuggestions(cle, debut);
   };
 
   // FR : lien menus ⇄ étiquettes, une seule vérité (le texte) : les menus Type, Élément et Source lisent `valeursCritere` et écrivent `remplacerCriteres`. / EN: menu ⇄ tag link, one single truth (the text): Type, Element and Source menus read `valeursCritere` and write `remplacerCriteres`.
@@ -153,6 +155,12 @@ export default function ExplorateurForge(props: PropsExplorateurForge): ReactEle
 
   const singulier = props.unite.endsWith("s") ? props.unite.slice(0, -1) : props.unite;
   const compteur = props.nbResultats === 0 ? `Aucune ${singulier}` : props.nbResultats === 1 ? `1 ${singulier}` : `${props.nbResultats} ${props.unite}`;
+
+  // FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-11) - pendant la frappe d'un critère (`clé:début` en cours de saisie, clé permise avec ou sans accents), avec 0 résultat et AU MOINS UNE suggestion : le message « Terminez le critère… » remplace « Aucun objet ne correspond. » (attribut `data-critere-en-cours`). Sinon, « Aucun objet ne correspond. » reste. Le filtrage ne change pas (instantanés identiques). / EN: ⚠️ CHANGED - while typing a criterion (`key:prefix` in progress, allowed key with or without accents), with 0 results and AT LEAST ONE suggestion: the "Finish the criterion…" message replaces "No item matches." (attribute `data-critere-en-cours`). Otherwise unchanged; filtering untouched.
+  const saisieEnCours = decouperPourAffichage(texte, clesPermises).saisie;
+  const mCritere = /^([^:\s]+):([\s\S]*)$/.exec(saisieEnCours);
+  const cleSaisie = mCritere ? (normaliser(mCritere[1]) as CleCritere) : null;
+  const critereEnCours = props.nbResultats === 0 && !!mCritere && !!cleSaisie && clesPermises.includes(cleSaisie) && calculerSuggestions(cleSaisie, mCritere[2]).length > 0;
 
   return (
     <div data-explorateur-forge="">
@@ -203,7 +211,10 @@ export default function ExplorateurForge(props: PropsExplorateurForge): ReactEle
       )}
       {props.nbResultats === 0 && (
         <div style={{ margin: "0 0 0.5rem" }}>
-          <p style={{ fontSize: "0.85rem", margin: "0 0 0.4rem" }}>Aucun objet ne correspond.</p>
+          {/* ⚠️ CHANGÉ (28/12/2026, C2-11) : message « Terminez le critère… » quand un critère est en cours de frappe avec des suggestions. / EN: "Finish the criterion…" message while a criterion is being typed with suggestions. */}
+          {critereEnCours
+            ? <p data-critere-en-cours="" style={{ fontSize: "0.85rem", margin: "0 0 0.4rem" }}>Terminez le critère : choisissez une suggestion, ou tapez une espace.</p>
+            : <p style={{ fontSize: "0.85rem", margin: "0 0 0.4rem" }}>Aucun objet ne correspond.</p>}
           <BoutonEquerre data-tout-effacer-aucun-resultat="" onClick={effacerTout}>✕ Tout effacer</BoutonEquerre>
         </div>
       )}

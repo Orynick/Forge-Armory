@@ -242,7 +242,8 @@ export default function ExplorateurCompact({ db, dbEn = null, membership = null,
         ariaLabel={quoi === "armes" ? "Rechercher une arme" : "Rechercher une armure"}
         idChamp={quoi === "armes" ? "compact-armes" : "compact-armures"}
         {...(quoi === "armes"
-          ? { reglages: reglagesArmes, onReglages: setReglagesArmes, menus: menusArmes, types: ca.valeursMenus.types, raretes: ca.valeursMenus.raretes, suggestionsPerks: (debut: string) => (indexActif.indexRecherche ? suggestionsPerks(indexActif.indexRecherche, debut).map((x) => ({ valeur: x.cle, libelle: x.nom })) : []), onIndexPerksDemande: demarrerIndexActif, indexPerksEnCours: indexActif.indexEnCours, indexPerksLues: indexActif.indexLues }
+          // FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-11) - la VALEUR d'une suggestion de perk est le NOM affiché (accentué), pas la clé normalisée : l'étiquette posée garde ses accents (« perk : Frénésie »), et le lien « Voir dans la Forge » emporte `perk:Frénésie`. Le résultat ne change pas (correspondance sur le nom normalisé) ; les espaces restent entre guillemets (`ChampRecherche.choisirSuggestion`). / EN: ⚠️ CHANGED - a perk suggestion's VALUE is the display NAME (accented), not the normalized key.
+          ? { reglages: reglagesArmes, onReglages: setReglagesArmes, menus: menusArmes, types: ca.valeursMenus.types, raretes: ca.valeursMenus.raretes, suggestionsPerks: (debut: string) => (indexActif.indexRecherche ? suggestionsPerks(indexActif.indexRecherche, debut).map((x) => ({ valeur: x.nom, libelle: x.nom })) : []), onIndexPerksDemande: demarrerIndexActif, indexPerksEnCours: indexActif.indexEnCours, indexPerksLues: indexActif.indexLues }
           : { menus: menusArmures, onToutEffacer: () => { setTexte(""); setReglagesArmures(REGLAGES_ARMURES_PAR_DEFAUT); } })}
         nbResultats={nbResultats}
         total={total}

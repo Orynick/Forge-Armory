@@ -137,6 +137,18 @@ with sync_playwright() as p:
     pg2.get_by_role("tab", name="Souhaits").click(); pg2.wait_for_selector("[data-vue-souhaits]", timeout=8000); pg2.wait_for_timeout(300)
     ok("liste vide : aucun explorateur, le message « Aucun souhait pour l'instant » reste seul", pg2.locator("[data-vue-souhaits] [data-explorateur-forge]").count() == 0 and "Aucun souhait pour l'instant." in pg2.locator("[data-vue-souhaits]").inner_text() and pg2.locator("[data-vue-souhaits] [data-carte-souhait]").count() == 0, pg2.locator("[data-vue-souhaits]").inner_text()[:150])
     pg2.close()
+
+    # ---------- C2-11 (28/12/2026) : Souhaits — une suggestion de perk posée au clic garde ses ACCENTS ----------
+    pg3 = ouvrir("?souhaits&sansCompte=1&reference=1")   # s6 = 5103, perk visée 6503 « Dévoration » (accentuée)
+    sou3 = pg3.locator("[data-vue-souhaits]")
+    champ3 = sou3.get_by_label("Rechercher une arme", exact=True)
+    champ3.type("perk:Dé", delay=50)
+    pg3.wait_for_timeout(300); pg3.wait_for_selector("[data-progression-index-perks]", state="detached", timeout=5000); pg3.wait_for_timeout(250)
+    sug3 = sou3.locator("[data-suggestion]", has_text="Dévoration").first
+    sug3.wait_for(state="visible", timeout=5000); sug3.click(); pg3.wait_for_timeout(250)
+    ok("11.2 C2-11, Souhaits : suggestion « Dévoration » choisie au clic → étiquette « perk : Dévoration » (accentuée, avant : « perk : devoration »)", sou3.locator("[data-etiquette]").count() == 1 and "perk : Dévoration" in sou3.locator("[data-etiquette]").first.inner_text(), sou3.locator("[data-etiquette]").all_inner_texts())
+    pg3.close()
+
     ok("aucune erreur dans la console du navigateur pendant tout le scénario", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

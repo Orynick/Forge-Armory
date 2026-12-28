@@ -1,5 +1,18 @@
 # DEVLOG — Forge Armory
 
+## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-11 recherche, finitions
+
+Branche `draft-ergo-c2-11-recherche-finitions` (depuis `origin/draft-ergonomie` `fca3443`), PR en brouillon. Affichage seul ; modules de filtrage et instantanés inchangés.
+
+- **Étiquettes accentuées** : dans les 4 endroits (`InventaireArmes.tsx`, `CollectionArmes.tsx`, `Souhaits.tsx`, `ExplorateurCompact.tsx`), la valeur d'une suggestion de perk devient le **nom** (`x.nom`) au lieu de la clé (`x.cle`) — « perk : Frénésie » au lieu de « perk : frenesie », emporté tel quel par le lien « Voir dans la Forge ». `grep valeur: x.cle / s.cle` : aucun 5ᵉ endroit. Résultat de recherche identique (correspondance sur le nom normalisé).
+- **Message pendant la frappe d'un critère** (`ExplorateurForge.tsx`) : 0 résultat + saisie `clé:début` (clé permise, accents admis) + au moins une suggestion → « Terminez le critère : choisissez une suggestion, ou tapez une espace. » (`data-critere-en-cours`) à la place de « Aucun objet ne correspond. » ; sinon le message d'avant reste. Calcul pur des suggestions extrait (`calculerSuggestions`) pour éviter tout effet de bord au rendu.
+- **Boutons compacts 32 px** (`SelecteurViews.tsx` `BoutonSousMenu`) : « compacte » 24 px → 32 px, libellé de repli 0,7 rem → 0,75 rem ; la Forge (2,75 rem) ne change pas.
+- **Contrôles réécrits** : `trouver-objet.py` §4 « boutons de 24 px » → « 32 px (± 1) + une ligne à 1 150 px ». Contrôles ajoutés : 11.1 (`forge-inventaire.py`, suggestion « Frénésie » au clic → étiquette accentuée + même nombre qu'en tapé main ; 11.4 message `perk:Fr` / `perk:zzz`), 11.2 (`forge.py` Collection « Frénésie », `forge-souhaits.py` Souhaits « Dévoration »), 11.3 + 11.5 (`trouver-objet.py`, lien « Voir dans la Forge » + 32 px à 1 150/380 px).
+- **Preuve rouge** (sur `fca3443`, `src/` revertie) : `forge-inventaire` 102/104 (11.1, 11.4 rouges), `forge` 103/104 (11.2 rouge), `forge-souhaits` 27/28 (11.2 rouge), `trouver-objet` 34/39 (5 rouges : §4 32 px, 11.3 ×2, 11.5 ×2). Note : à 380 px le `scrollWidth` de la page vaut 443 à cause du logo fixe de l'entrée de test (préexistant) — le contrôle 11.5 mesure le bloc, comme le §8 existant.
+- **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **101/101 suites, 2364/2364 contrôles** ; `npm run build` OK ; UI une par une : `forge-inventaire` **104/104**, `forge` **104/104**, `forge-souhaits` **28/28**, `trouver-objet` **39/39**, `recherches-reference` 17/17 (instantanés inchangés), `menu-choix` 71/71.
+
+---
+
 ## 28/12/2026 — RECETTE 0.12.0 : décisions de finition (C2-11 à C2-13)
 
 **Cases faites par Claude dans le Chrome d'Ory** (préversion, compte Orygamer#4497, avant la fusion de C2-4 ter) : 25 cases de `A-TESTER-0.12.0` sont conformes, avec le résultat écrit dans la liste (source hors dépôt, copie dans les documents du projet). Ce qui a été vérifié :
