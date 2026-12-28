@@ -108,6 +108,25 @@ with sync_playwright() as p:
     ok("MÉMORISATION : après un rechargement de la page, les objectifs (Armes 200, Super 140, Classe 170) sont revenus ; le résultat, lui, n'est pas conservé", q2.input_value("[data-cible=arme]") == "200" and q2.input_value("[data-cible=super]") == "140" and q2.input_value("[data-cible=classe]") == "170" and q2.locator("[data-resultat]").count() == 0)
     q2.close()
 
+    # ---------- 7 bis. ⚠️ RELECTURE PR #160 (28/12/2026, C2-9b1) : `prefs.exotique` persiste « choix »/« aucune » ; « Celle de Mon Build »/« Un précis… » restent en mémoire seulement ----------
+    CLE_PREFS = "forge-armory.optimiseur.v1"
+    prefs_exo = lambda q: json.loads(q.evaluate(f"localStorage.getItem('{CLE_PREFS}')") or "{}").get("exotique")
+    ctxe = b.new_context(viewport={"width": 1160, "height": 1500})
+    qe = ouvrir("?exotiques&exotiqueBuild", ctx=ctxe)
+    qe.click("[data-exotique=aucune]"); qe.wait_for_timeout(200)
+    ok("RELECTURE #160 — exotique « Aucune » : prefs.exotique === \"aucune\" dans forge-armory.optimiseur.v1, bouton sélectionné", prefs_exo(qe) == "aucune" and qe.locator("[data-exotique=aucune]").get_attribute("aria-pressed") == "true", prefs_exo(qe))
+    qe2 = ouvrir("?exotiques&exotiqueBuild", ctx=ctxe)
+    ok("…au rechargement, « Aucune » est sélectionné (valeur relue du stockage)", qe2.locator("[data-exotique=aucune]").get_attribute("aria-pressed") == "true" and prefs_exo(qe2) == "aucune", qe2.locator("[data-exotique=aucune]").get_attribute("aria-pressed"))
+    qe2.click("[data-exotique=choix]"); qe2.wait_for_timeout(200)
+    ok("RELECTURE #160 — retour à « Au choix de l'outil » : prefs.exotique === \"choix\" (bug corrigé : le bouton écrivait seulement l'état local, le stockage gardait \"aucune\")", prefs_exo(qe2) == "choix" and qe2.locator("[data-exotique=choix]").get_attribute("aria-pressed") == "true", prefs_exo(qe2))
+    qe3 = ouvrir("?exotiques&exotiqueBuild", ctx=ctxe)
+    ok("…au rechargement, « Au choix de l'outil » est sélectionné", qe3.locator("[data-exotique=choix]").get_attribute("aria-pressed") == "true")
+    qe3.locator('[data-menu-choix="exotique-precis"] > button').click(); qe3.wait_for_timeout(150)
+    qe3.locator('[data-menu-choix="exotique-precis"] [data-option="torseX"]').click(); qe3.wait_for_timeout(150)
+    qe3.click("[data-exotique=monBuild]"); qe3.wait_for_timeout(200)
+    ok("« Un précis… » puis « Celle de Mon Build » : prefs.exotique INCHANGÉ (\"choix\") — ces deux choix vivent en mémoire seulement (format de stockage inchangé)", prefs_exo(qe3) == "choix" and qe3.locator("[data-exotique=monBuild]").get_attribute("aria-pressed") == "true", [prefs_exo(qe3), qe3.locator("[data-exotique=monBuild]").get_attribute("aria-pressed")])
+    ctxe.close()
+
     # ---------- 8. exotique et doctrine prismatique ----------
     EXO = {"arme": 330}
     q = ouvrir("?exotiques"); fixer(q, EXO)
@@ -175,6 +194,19 @@ with sync_playwright() as p:
     # ---------- 11. ⚠️ C2-9b1 : « Énergie libre » RETIRÉE (contrôle d'absence, nommé dans la PR) ----------
     q = ouvrir(); fixer(q, CIBLES); calculer(q)
     ok("⚠️ C2-9b1 - ÉNERGIE LIBRE RETIRÉE : aucun attribut data-energie-* dans tout l'écran ; le pied du tableau dit « Énergie : chaque pièce tient dans sa capacité. Les autres mods (Source de Super, Siphon…) ne sont pas touchés. »", q.evaluate("[...document.querySelectorAll('*')].filter(e => [...e.attributes].some(a => a.name.startsWith('data-energie-'))).length") == 0 and "Énergie : chaque pièce tient dans sa capacité. Les autres mods (Source de Super, Siphon…) ne sont pas touchés." in texte(q, "[data-pieces-solution]"), texte(q, "[data-pieces-solution]")[-200:])
+    q.context.close()
+
+    # ---------- 11 bis. ⚠️ RELECTURE PR #160 : contrôle du message data-aucune-solution (texte exact, au caractère près) — cas : toutes les pièces exotiques + exotique « Aucune » → aucun candidat → aucune solution ----------
+    q = ouvrir("?queExotiques"); fixer(q, CIBLES)
+    q.click("[data-exotique=aucune]"); q.wait_for_timeout(200)
+    calculer(q)
+    ok("AUCUNE SOLUTION (?queExotiques + « Aucune » : plus aucun candidat) : le message EXACT « Aucune combinaison possible avec ces réglages (essayez d'autoriser une armure exotique ou de vérifier la doctrine prismatique). » et AUCUN onglet", texte(q, "[data-aucune-solution]") == "Aucune combinaison possible avec ces réglages (essayez d'autoriser une armure exotique ou de vérifier la doctrine prismatique)." and q.locator("[data-onglet]").count() == 0 and q.locator("[data-exotique-introuvable]").count() == 0, [texte(q, "[data-aucune-solution]"), q.locator("[data-onglet]").count()])
+    q.context.close()
+    # contraste : inventaire normal + « Aucune » → des solutions existent (le message n'apparaît que quand aucun candidat ne reste)
+    q = ouvrir(); fixer(q, CIBLES)
+    q.click("[data-exotique=aucune]"); q.wait_for_timeout(200)
+    calculer(q)
+    ok("…contraste : inventaire normal + « Aucune » → des solutions existent, AUCUN message data-aucune-solution", q.locator("[data-aucune-solution]").count() == 0 and q.locator("[data-onglet]").count() > 0, [q.locator("[data-aucune-solution]").count(), q.locator("[data-onglet]").count()])
     q.context.close()
 
     # ---------- 13. la liste « à chasser » et le plan « à faire en jeu » ----------

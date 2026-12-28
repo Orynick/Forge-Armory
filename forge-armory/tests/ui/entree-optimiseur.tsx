@@ -25,6 +25,8 @@ if (params.has("exotiques")) {
 }
 if (params.has("ecartee")) pieces.push(piece("casqueI", "casque", null, { nom: "Casque aux statistiques incomplètes" }));
 if (params.has("chasseur")) pieces.push(piece("casqueH", "casque", { sante: 0, melee: 5, grenade: 5, super: 25, classe: 40, arme: 25 }, { classeRequise: "chasseur", nom: "Casque de Chasseur" }));
+// FR : ⚠️ AJOUT (28/12/2026, relecture PR #160, C2-9b1) - `?queExotiques` : seules les CINQ pièces « A » existent, TOUTES exotiques : avec exotique « Aucune », aucun candidat ne reste → aucune solution (data-aucune-solution). / EN: ⚠️ ADDED - `?queExotiques`: only the five "A" pieces, all exotic: with exotic "None", no candidate remains → no solution.
+if (params.has("queExotiques")) for (const p of pieces) p.isExotic = true;
 const w = window as unknown as { __ajoutes: GearPiece[]; __enregistrements: { solution: string[]; masterwork: ModeMasterwork }[] };
 w.__ajoutes = [];
 w.__enregistrements = [];

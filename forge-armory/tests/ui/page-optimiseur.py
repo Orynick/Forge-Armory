@@ -113,10 +113,15 @@ try:
       ecritures = q.evaluate("window.__reseau.filter(r => r.methode !== 'GET' || r.url.includes('bungie.net'))")
       ok("RÉSEAU : pendant toute la série, aucune requête d'écriture (ni même de lecture) vers Bungie", ecritures == [], ecritures)
 
-      # ---------- 9. 1 150 px et 380 px : rien ne déborde ----------
+      # ---------- 9. 1 150 px et 380 px : rien ne déborde, DANS LES DEUX MODES (⚠️ relecture PR #160 : le mode « valeurs » avec une solution affichée aussi) ----------
+      calculer(q)   # mode « Viser des valeurs » AVEC une solution affichée
       for largeur in (1150, 380):
           q.set_viewport_size({"width": largeur, "height": 1500}); q.wait_for_timeout(250)
-          ok(f"DÉBORDEMENT : à {largeur} px, scrollWidth <= innerWidth (rien ne déborde)", q.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), q.evaluate("({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })"))
+          ok(f"DÉBORDEMENT mode « Viser des valeurs » (solution affichée) : à {largeur} px, scrollWidth <= innerWidth (rien ne déborde)", q.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") and q.locator("[data-resultat]").count() == 1, q.evaluate("({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })"))
+      q.click('[data-mode-optimiseur="minimums"]'); q.wait_for_timeout(250)
+      for largeur in (1150, 380):
+          q.set_viewport_size({"width": largeur, "height": 1500}); q.wait_for_timeout(250)
+          ok(f"DÉBORDEMENT mode « Atteindre des minimums » (ancien formulaire) : à {largeur} px, scrollWidth <= innerWidth (rien ne déborde)", q.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") and q.locator("[data-minimum-stat]").count() == 6, q.evaluate("({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })"))
       q.context.close()
 
       ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
