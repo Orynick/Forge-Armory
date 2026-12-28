@@ -251,6 +251,8 @@
 .fa-encart.fa-carte { --fa-bras: 14px; --fa-trait: 1px; padding: 0.75rem 0.5rem; color: var(--fa-texte-2); border: 0; font-family: inherit; }
 .fa-encart.fa-carte:hover { color: var(--fa-texte); }
 .fa-encart.fa-carte:focus-visible { outline: 2px solid #8ff3ff; outline-offset: 2px; }
+/* ⚠️ AJOUT (28/12/2026, relecture PR #161, ergonomie lot C2, C2-9b2) : pastille de priorité de l'optimiseur — focus clavier visible, même cyan que les cartes (la pastille se pilote au clavier ← →). / EN: priority badge — visible keyboard focus, same cyan as cards (it is keyboard-driven ← →). */
+[data-pastille-priorite]:focus-visible { outline: 2px solid #8ff3ff; outline-offset: 2px; }
 /* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
 .fa-encart.fa-carte.selectionnee {
   color: #e6fbff; filter: drop-shadow(0 0 5px rgb(63 220 255 / .55));

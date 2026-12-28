@@ -268,7 +268,8 @@ export default function OptimiseurArmures({ db, pieces, mode = "valeurs", prisma
                       onDragEnd={() => { enCoursDrag.current = null; }}
                       onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
                       onDrop={(e) => { e.preventDefault(); const source = enCoursDrag.current ?? e.dataTransfer.getData("text/plain"); if (source && source !== k) { setOrdre((o) => placerPriorite(o, source as StatKey, k)); setResultat(null); } enCoursDrag.current = null; }}
-                      style={{ width: 22, height: 22, borderRadius: "50%", border: "1px solid #e8c547", background: "#232733", color: "#e8c547", fontSize: "0.72rem", fontWeight: 700, cursor: "grab", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0 }}
+                      // ⚠️ CHANGÉ (28/12/2026, relecture PR #161, C2-9b2) : cyan de la sélection #8ff3ff (comme .fa-eq[aria-pressed="true"]) — JAMAIS le doré #e8c547, réservé au « simulé » (charte). Focus clavier : voir la règle [data-pastille-priorite]:focus-visible dans charte.css. / EN: selection cyan, never the gold reserved for "simulated"; keyboard focus via the charte.css rule.
+                      style={{ width: 22, height: 22, borderRadius: "50%", border: "1px solid #8ff3ff", background: "#232733", color: "#8ff3ff", fontSize: "0.72rem", fontWeight: 700, cursor: "grab", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0 }}
                     >{rang}</button>
                   )}
                 </span>

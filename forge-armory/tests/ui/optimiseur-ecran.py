@@ -279,6 +279,12 @@ with sync_playwright() as p:
        [texte(q, f"[data-pastille-priorite={k}]") for k in ["sante", "grenade", "arme"]] == ["1", "2", "3"] and ordre_txt() == "Ordre de priorité : 1 Santé · 2 Grenade · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", [texte(q, f"[data-pastille-priorite={k}]") for k in ["sante", "grenade", "arme"]], )
     pa = q.locator("[data-pastille-priorite=arme]")
     ok("C2-9b2 PASTILLES : aria-label « Priorité 3 : Arme. Utilisez ← et → pour changer l'ordre. » ; draggable", pa.get_attribute("aria-label") == "Priorité 3 : Arme. Utilisez ← et → pour changer l'ordre." and pa.get_attribute("draggable") == "true")
+    # ⚠️ AJOUT (28/12/2026, relecture PR #161, C2-9b2) : la pastille est au CYAN de la sélection (#8ff3ff = rgb(143, 243, 255)), jamais au doré #e8c547 = rgb(232, 197, 71) réservé au « simulé » ; focus clavier = contour cyan 2 px (charte.css).
+    coul = pa.evaluate("e => { const s = getComputedStyle(e); return [s.color, s.borderTopColor] }")
+    q.keyboard.press("Tab")   # interaction clavier : un focus programmatique suivant passera :focus-visible
+    pa.focus(); q.wait_for_timeout(120)
+    focus_coul = q.evaluate("(() => { const e = document.activeElement; const s = getComputedStyle(e); return [e.getAttribute('data-pastille-priorite'), e.matches(':focus-visible'), s.outlineColor, s.outlineWidth, s.outlineStyle] })()")
+    ok("C2-9b2 PASTILLES (relecture #161) : couleur calculée CYAN de la sélection rgb(143, 243, 255) (texte ET bordure) — PAS le doré du « simulé » rgb(232, 197, 71) ; au focus clavier (:focus-visible), contour 2 px cyan", coul == ["rgb(143, 243, 255)", "rgb(143, 243, 255)"] and focus_coul[0] == "arme" and focus_coul[1] == True and focus_coul[2] == "rgb(143, 243, 255)" and focus_coul[3] == "2px" and focus_coul[4] == "solid", [coul, focus_coul])
     pa.focus(); q.keyboard.press("ArrowLeft"); q.wait_for_timeout(150)
     focus_sur = q.evaluate("document.activeElement && document.activeElement.getAttribute('data-pastille-priorite')")
     ok("C2-9b2 CLAVIER : focus sur la pastille Arme + ← → « 1 Santé · 2 Arme · 3 Grenade », et le focus RESTE sur la pastille Arme", ordre_txt() == "Ordre de priorité : 1 Santé · 2 Arme · 3 Grenade — glissez une pastille ou utilisez ← → pour le changer." and focus_sur == "arme", [ordre_txt(), focus_sur])

@@ -1,5 +1,15 @@
 # DEVLOG — Forge Armory
 
+## 28/12/2026 — Correction après relecture de la PR #161 (C2-9b2)
+
+Deux corrections, rien d'autre.
+1. **Pastilles de priorité en cyan, pas en doré** : la pastille `data-pastille-priorite` passe au cyan de la sélection `#8ff3ff` (texte + bordure, comme `.fa-eq[aria-pressed="true"]`), le doré `#e8c547` restant réservé au « simulé » ; règle `[data-pastille-priorite]:focus-visible { outline: 2px solid #8ff3ff; outline-offset: 2px; }` ajoutée dans `charte.css` (focus clavier visible, même contour que `.fa-carte:focus-visible`). Fond/taille/forme/curseur inchangés. Nouveau contrôle nommé dans `optimiseur-ecran.py` : couleur calculée = `rgb(143, 243, 255)` (texte et bordure), pas `rgb(232, 197, 71)`, et au focus clavier contour 2 px cyan — `optimiseur-ecran` **82/82**.
+2. **Capture 380 px refaite** : l'ancienne faisait 1 132 px (l'entrée de test `optimiseur.html` a un conteneur fixe de 1 100 px). Refateau avec l'entrée `page-optimiseur.html` à `innerWidth = 380` (`scrollWidth = 380`, aucun débordement) : `pr-161/optimiseur-380-minimums.png` = **380 × 3 021 px**, mode minimums, 3 pastilles, solution de 5 pièces. Le contrôle « DÉBORDEMENT mode minimums » de `page-optimiseur.py` mesurait déjà après le `set_viewport_size` (vérifié, inchangé) — **25/25**.
+
+Chiffres : `npx tsc -b` 0 erreur ; `npm run test:logique` 101/101 suites, 2364/2364 contrôles ; `npm run build` OK ; `optimiseur-ecran` 82/82, `page-optimiseur` 25/25.
+
+---
+
 ## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-9b2 optimiseur, mode « minimums »
 
 Branche `draft-ergo-c2-9b2-optimiseur-minimums` (depuis `origin/draft-ergonomie` à jour, `49417ff`). PR en brouillon vers `draft-ergonomie`.
