@@ -1,27 +1,9 @@
-// FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - PAGE DÉDIÉE de l'OPTIMISEUR DE BUILD v2.
-// Le module pur (data/buildOptimizer.ts) fait le calcul ; cette page ne fait que le câbler :
-//   - formulaire : minimum 0-100 par stat, classement des priorités, choix de l'exotique
-//     (précis / aucun / tous ceux du personnage), option « supposer masterwork » (aucune /
-//     légendaires / tout) avec le RAPPEL visible que les items choisis doivent RÉELLEMENT être
-//     masterworked ;
-//   - scope : compte ENTIER (coffre + tous les personnages, armes comprises pour le build
-//     sauvegardé), via listerObjetsPossedes ; filtre STRICT sur la classe du build courant
-//     (pas d'armure « toute classe ») ;
-//   - résultats : triés par priorité, affichés en PALIERS (T), par groupe d'exotique ;
-//   - indicateur de progression au-delà de 500 ms (le module expose `dureeMs`) ;
-//   - « Enregistrer comme build simulé » : flux de sauvegarde EXISTANT (enregistrerLoadout),
-//     marqué estSimulation = true (badge 🔨 simulé dans la liste des Load-outs et dans
-//     l'infographie d'export).
-// SÉPARATION STRICTE (contrat) : cette page est HORS SCORING — elle ne lit pas le score, ne le
-// modifie pas, et n'écrit JAMAIS dans le build courant (`monBuild`) : la seule passerelle est le
-// bouton d'enregistrement, qui produit un loadout marqué « simulé ».
-// EN: DEDICATED page of the BUILD OPTIMIZER v2. The pure module does the computing; this page only
-// wires it: form (per-stat minimums 0-100, priority ranking, exotic choice, masterwork assumption
-// with a visible reminder), whole-account scope (vault + all characters) with a strict class
-// filter, results sorted by priority and shown in TIERS (T), per exotic group, progress indicator
-// past 500 ms, and an "Save as simulated build" button reusing the existing save flow.
-// STRICT SEPARATION (contract): this page is OUTSIDE scoring — it never reads or modifies the
-// score, and NEVER writes to the current build: the only gateway is the save button.
+// FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - PAGE DÉDIÉE de l'OPTIMISEUR v2, devenue (⚠️ CHANGÉ 28/12/2026, ergonomie lot C2, C2-9b1) la page de l'OPTIMISEUR FUSIONNÉ, à deux modes :
+//   - « Viser des valeurs » (défaut) : l'écran de l'optimiseur d'armures (`OptimiseurArmures`), calcul par le moteur fusionné `optimiser()` ;
+//   - « Atteindre des minimums » : l'ancien formulaire (inchangé en C2-9b1 ; refait en C2-9b2).
+// La page ne fait que câbler : chargement de l'inventaire (partagé ou local), choix du mode (mémoire seulement), et « Enregistrer comme build simulé » factorisé pour les deux modes.
+// SÉPARATION (contrat) : la page est HORS SCORING — elle ne lit pas le score ; « Ajouter ces pièces à Mon Build » modifie Mon Build (comme le faisait déjà l'optimiseur de la Forge) ; la seule autre écriture est l'enregistrement, qui produit un loadout marqué « simulé ».
+// EN: ⚠️ ADDED then CHANGED - DEDICATED page of the optimizer v2, now the MERGED optimizer page with two modes. OUTSIDE scoring; "Add these pieces to My Build" does modify My Build; the only other write is the simulation-marked save.
 
 import { useMemo, useState } from "react";
 import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
@@ -48,12 +30,17 @@ import { enregistrerLoadout } from "../lib/loadouts/stockage";
 import { doctrineManquante, messageDoctrineIncomplete } from "../lib/loadouts/doctrineIncomplete";
 import BadgeSimule from "./BadgeSimule";
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT (pack v19) : « Retour à Build Analyzer » et « Lancer l'optimisation » en boutons charte
+import OptimiseurArmures from "./OptimiseurArmures";   // ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-9b1) : mode « Viser des valeurs » de l'optimiseur fusionné. / EN: "Target values" mode.
+import type { ModeOptimiseur, SolutionFusionnee } from "../lib/forge/optimiseurFusionne";   // ⚠️ AJOUT (28/12/2026, C2-9b1). / EN: merged engine types.
 
 // FR : les 5 emplacements d'armure, dans l'ordre d'affichage. / EN: the 5 armor slots, display order.
 const SLOTS: SlotArmure[] = ["casque", "gants", "torse", "jambes", "marque"];
 
+// FR : ⚠️ AJOUT (28/12/2026, C2-9b1) - phrase ajoutée à la confirmation d'enregistrement en mode « valeurs » (Q7 : les pièces seulement dans le load-out). / EN: phrase added to the save confirmation in "valeurs" mode.
+const PHRASE_MODS_NON_ENREGISTRES = "Les réglages de mods ne sont pas enregistrés : suivez le plan en jeu.";
+
 interface Props {
-  /** FR : build courant (réel) — JAMAIS modifié par cette page ; sert à reprendre classe, doctrine, artefact, armes. / EN: the current (real) build — NEVER modified by this page; provides class, doctrine, artifact, weapons. */
+  /** FR : build courant (réel) — sert à reprendre classe, doctrine, artefact, armes, et l'exotique porté (« Celle de Mon Build »). « Ajouter ces pièces à Mon Build » LE modifie (via `onAjouterAuBuild`). / EN: the current (real) build — provides class, doctrine, artifact, weapons, the worn exotic. */
   build: BuildDraft;
   membership: DestinyMembership | null;
   db: Database | null;
@@ -61,6 +48,10 @@ interface Props {
   auteur: string | null;
   /** FR : retour à la vue d'origine (bouton « Retour »). / EN: back to the origin view (the "Back" button). */
   onRetour: () => void;
+  /** FR : ⚠️ AJOUT (28/12/2026, C2-9b1) - la doctrine du build est-elle prismatique ? Valeur de départ du mode « valeurs » (même expression que pour PageForge). / EN: is the build's doctrine Prismatic? Starting value of "valeurs" mode. */
+  prismatiqueDuBuild?: boolean;
+  /** FR : ⚠️ AJOUT (28/12/2026, C2-9b1) - pose une pièce dans Mon Build (« Ajouter ces pièces à Mon Build » du mode « valeurs »). / EN: adds a piece to My Build. */
+  onAjouterAuBuild?: (piece: GearPiece) => void;
 }
 
 /** Construit le BuildDraft d'un résultat : doctrine/artefact du build courant + armes du build courant + armures proposées. */
@@ -77,10 +68,11 @@ function buildDepuisResultat(build: BuildDraft, piecesParId: Map<string, GearPie
   return resultat;
 }
 
-export default function PageOptimiseur({ build, membership, db, auteur, onRetour }: Props) {
+export default function PageOptimiseur({ build, membership, db, auteur, onRetour, prismatiqueDuBuild = false, onAjouterAuBuild }: Props) {
   const classe = build.subclass.classe;
-  // --- état du formulaire ---
+  // --- état du formulaire (mode « minimums » ; inchangé en C2-9b1) ---
   const confirmer = useConfirmation();   // ⚠️ AJOUT (15/12/2026, lot B, B1.1)
+  const [mode, setMode] = useState<ModeOptimiseur>("valeurs");   // ⚠️ AJOUT (28/12/2026, C2-9b1) : mode de l'optimiseur, gardé en mémoire seulement (aucun stockage) ; défaut « Viser des valeurs ». / EN: optimizer mode, memory only, no storage; default "valeurs".
   const [minimums, setMinimums] = useState<Partial<Record<StatKey, number>>>({});
   const [priorites, setPriorites] = useState<StatKey[]>([...ORDRE_STATS]);
   const [modeExotique, setModeExotique] = useState<ModeExotique>("tous");
@@ -102,6 +94,12 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
   const [nomTouche, setNomTouche] = useState(false);
   const [messageEnregistrement, setMessageEnregistrement] = useState<string | null>(null);
   const [erreurEnregistrement, setErreurEnregistrement] = useState<string | null>(null);
+
+  // FR : ⚠️ AJOUT (28/12/2026, C2-9b1) - l'armure exotique de Mon Build (« Celle de Mon Build » du mode « valeurs »), ou null. / EN: My Build's exotic armor piece (or null).
+  const exotiqueDuBuild = useMemo(() => {
+    const p = build.armure.find((a) => a.isExotic === true && (SLOTS as readonly string[]).includes(a.slot));
+    return p?.itemInstanceId ?? null;
+  }, [build.armure]);
 
   const exotiquesPossedes = useMemo(
     () => (pieces ?? []).filter((p) => p.isExotic && p.classeRequise === classe && ["casque", "gants", "torse", "jambes", "marque"].includes(p.slot)),
@@ -161,11 +159,14 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
 
   // FR : « Enregistrer comme build simulé » — flux de sauvegarde EXISTANT (enregistrerLoadout),
   // marqué estSimulation = true : le badge 🔨 simulé apparaîtra dans la liste des Load-outs ET
-  // dans l'infographie d'export. Le build courant n'est PAS modifié.
-  // EN: "Save as simulated build" — the EXISTING save flow (enregistrerLoadout), flagged
-  // estSimulation = true: the 🔨 simulated badge shows in the Load-outs list AND in the export
-  // infographic. The current build is NOT modified.
-  async function enregistrerSet(idsArmure: string[], exotiqueId: string | null) {
+  // dans l'infographie d'export. Le build courant n'est PAS modifié par l'enregistrement.
+  // ⚠️ CHANGÉ (28/12/2026, C2-9b1) : factorisé pour les DEUX modes ; en mode « valeurs » (`opts.phraseMods`),
+  // la confirmation porte en plus « Les réglages de mods ne sont pas enregistrés : suivez le plan en jeu. »
+  // (et si la doctrine est incomplète, UNE SEULE fenêtre « Doctrine incomplète » avec cette phrase ajoutée).
+  // Le load-out contient les 5 pièces seulement (+ les armes du build courant) : aucun mod simulé.
+  // EN: "Save as simulated build" — the EXISTING save flow, flagged estSimulation = true. ⚠️ CHANGED - factorized
+  // for BOTH modes; in "valeurs" mode the confirmation also says the mod settings are not saved.
+  async function enregistrer(idsArmure: string[], exotiqueId: string | null, opts?: { phraseMods?: boolean; masterwork?: ModeMasterwork }) {
     if (!pieces) return;
     const nom = nomSaisie.trim();
     if (!nom) {
@@ -173,12 +174,24 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
       return;
     }
     const manquants = doctrineManquante(build);
-        // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison. / EN: window.confirm → in-app confirmation.
-    if (manquants.length > 0 && !(await confirmer({
-      titre: "Doctrine incomplète",
-      message: <p style={{ whiteSpace: "pre-line" }}>{messageDoctrineIncomplete(manquants)}</p>,
-      libelleConfirmer: "Enregistrer quand même",
-    }))) return;
+    const phrase = opts?.phraseMods ? PHRASE_MODS_NON_ENREGISTRES : null;
+    if (manquants.length > 0) {
+      // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1) : window.confirm → confirmation maison ; ⚠️ CHANGÉ (28/12/2026, C2-9b1) : en mode valeurs, la phrase sur les mods est ajoutée à la fin de CETTE fenêtre (une seule). / EN: in-app confirmation; in "valeurs" mode the mods phrase is appended to THIS single window.
+      const ok = await confirmer({
+        titre: "Doctrine incomplète",
+        message: <p style={{ whiteSpace: "pre-line" }}>{messageDoctrineIncomplete(manquants)}{phrase ? `\n\n${phrase}` : ""}</p>,
+        libelleConfirmer: "Enregistrer quand même",
+      });
+      if (!ok) return;
+    } else if (phrase) {
+      // FR : ⚠️ AJOUT (28/12/2026, C2-9b1) - mode « valeurs », doctrine complète : fenêtre « Enregistrer comme build simulé ». / EN: "valeurs" mode, complete doctrine: the save confirmation window.
+      const ok = await confirmer({
+        titre: "Enregistrer comme build simulé",
+        message: <p>{phrase}</p>,
+        libelleConfirmer: "Enregistrer",
+      });
+      if (!ok) return;
+    }
     const piecesParId = new Map(pieces.map((p) => [p.itemInstanceId ?? `hash:${p.itemHash}`, p]));
     // FR : les armes du build courant sont reprises telles quelles (elles peuvent être sur les
     // personnages ou dans le coffre) ; seules les 5 armures viennent de l'optimiseur.
@@ -186,8 +199,9 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
     // vault); only the 5 armor pieces come from the optimizer.
     const idsArmesBuild = build.armes.filter((a) => a.itemHash !== 0 && a.itemInstanceId).map((a) => a.itemInstanceId as string);
     const buildPropose = buildDepuisResultat(build, piecesParId, idsArmure, idsArmesBuild);
+    const mw = opts?.masterwork ?? masterwork;
     const description = `Ensemble proposé par l'optimiseur (classe ${classe})${exotiqueId ? ", exotique porté" : ", sans exotique"}. Fruit d'une simulation : les armures proposées doivent être réellement possédées et portées en jeu.`
-      + (masterwork !== "aucun" ? " Hypothèse masterwork appliquée : les items choisis doivent RÉELLEMENT être masterworked." : "");
+      + (mw !== "aucun" ? " Hypothèse masterwork appliquée : les items choisis doivent RÉELLEMENT être masterworked." : "");
     const res = enregistrerLoadout(nom, buildPropose, description, "", auteur ?? "", true);
     if (!res.ok) {
       setErreurEnregistrement(res.erreur ?? "Enregistrement impossible.");
@@ -200,22 +214,36 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
     setNomTouche(false);
   }
 
+  // FR : ⚠️ AJOUT (28/12/2026, C2-9b1) - enregistrement depuis le mode « valeurs » : les 5 pièces de la solution seulement. / EN: save from "valeurs" mode: the solution's 5 pieces only.
+  function enregistrerDepuisValeurs(solution: SolutionFusionnee, mw: ModeMasterwork) {
+    const idsArmure = solution.pieces.map(({ piece }) => piece.itemInstanceId ?? `hash:${piece.itemHash}`);
+    const exotiqueId = solution.pieces.find(({ piece }) => piece.isExotic)?.piece.itemInstanceId ?? null;
+    void enregistrer(idsArmure, exotiqueId, { phraseMods: true, masterwork: mw });
+  }
+
   const piecesParId = useMemo(() => new Map((pieces ?? []).map((p) => [p.itemInstanceId ?? `hash:${p.itemHash}`, p])), [pieces]);
+
+  // FR : ⚠️ AJOUT (28/12/2026, C2-9b1) - les messages d'enregistrement, partagés par les deux modes (mêmes textes que l'ancien formulaire). / EN: shared save messages (same texts as the old form).
+  const blocMessages = (
+    <>
+      {nomTouche && nomSaisie.trim() === "" && (
+        <div role="alert" data-nom-vide="" style={{ fontSize: "0.75rem", color: "#e08080" }}>Le nom ne peut pas être vide.</div>
+      )}
+      {erreurEnregistrement && <p style={{ color: "#e08080" }}>⚠️ {erreurEnregistrement}</p>}
+      {messageEnregistrement && <p style={{ color: "#7fd47f" }} data-message-enregistrement="">✅ {messageEnregistrement}</p>}
+    </>
+  );
 
   return (
     <div className="pilier-carte" data-page-optimiseur="">
       <h3>
-        <span>⚙️ Optimiseur de build</span>
+        {/* FR : ⚠️ CHANGÉ (28/12/2026, C2-9b1) - titre de la page de l'optimiseur FUSIONNÉ. / EN: merged optimizer page title. */}
+        <span>⚙️ Optimiseur d'armures</span>
         {/* FR : ⚠️ CHANGÉ (pack v19) - retour vers la vue d'origine (Build Analyzer) en bouton charte. / EN: charter back button. */}
         <BoutonAction id="actions.retour-build-analyzer" libelle="Retour à Build Analyzer" onClick={onRetour} hauteur="2.5rem" />
       </h3>
-      <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
-        Propose les meilleurs ensembles d'armures de votre compte (coffre + tous les personnages) pour des
-        minimums de stats. <strong>Hors scoring</strong> : cette page ne modifie ni le score ni votre build courant ;
-        l'enregistrement se fait via « Enregistrer comme build simulé ».
-      </p>
 
-      {/* --- zone de chargement de l'inventaire (compte entier) --- */}
+      {/* --- zone de chargement de l'inventaire (compte entier), partagée par les deux modes --- */}
       <div style={{ marginBottom: "0.75rem", display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
         <BoutonEquerre type="button" data-bouton-charger-inventaire="" onClick={chargerInventaire} disabled={!membership || !db || !classePrete || chargement}>
           {chargement ? "Chargement de l'inventaire…" : pieces ? "Recharger l'inventaire du compte" : "Charger l'inventaire du compte"}
@@ -229,7 +257,43 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
 
       {pieces && classePrete && (
         <>
-          {/* --- formulaire --- */}
+          {/* --- choix du mode (mémoire seulement ; défaut « Viser des valeurs ») --- */}
+          {/* FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-9b1) - groupe de deux cartes à équerres, même classe CSS que les boutons « Classe » ; texte gris à droite selon le mode. / EN: two corner cards, same CSS class as the "Classe" buttons; grey text on the right per mode. */}
+          <div role="group" aria-label="Mode de l'optimiseur" style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: "0.75rem" }}>
+            {(["valeurs", "minimums"] as const).map((m) => (
+              <button key={m} type="button" data-mode-optimiseur={m} aria-pressed={mode === m} onClick={() => setMode(m)} className={`fa-encart fa-carte fa-carte--compacte${mode === m ? " selectionnee" : ""}`}>
+                {m === "valeurs" ? "Viser des valeurs" : "Atteindre des minimums"}
+              </button>
+            ))}
+            <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>{mode === "valeurs" ? "· s'approcher le plus possible des valeurs choisies, sans ordre" : "· minimums à atteindre, puis les stats dans votre ordre de priorité"}</span>
+          </div>
+
+          {mode === "valeurs" ? (
+            <>
+              {/* FR : ⚠️ AJOUT (28/12/2026, C2-9b1) - mode « Viser des valeurs » : l'écran de l'optimiseur d'armures (moteur fusionné), avec l'exotique de Mon Build, « Ajouter à Mon Build » et l'enregistrement factorisé. / EN: "Target values" mode: the armor optimizer screen. */}
+              <OptimiseurArmures
+                db={db}
+                pieces={pieces}
+                prismatiqueDuBuild={prismatiqueDuBuild}
+                classeDuBuild={classe}
+                exotiqueDuBuild={exotiqueDuBuild}
+                onAjouterAuBuild={onAjouterAuBuild}
+                onEnregistrer={enregistrerDepuisValeurs}
+                nomSaisie={nomSaisie}
+                onChangerNom={(v) => { setNomSaisie(v); setNomTouche(true); }}
+              />
+              {blocMessages}
+            </>
+          ) : (
+            <>
+      {/* FR : ⚠️ CHANGÉ (28/12/2026, C2-9b1) - le texte d'introduction (« Propose les meilleurs ensembles… Hors scoring… ») ne s'affiche QU'EN MODE « minimums » (il décrit l'ancien formulaire). / EN: the intro text shows only in "minimums" mode. */}
+      <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
+        Propose les meilleurs ensembles d'armures de votre compte (coffre + tous les personnages) pour des
+        minimums de stats. <strong>Hors scoring</strong> : cette page ne modifie ni le score ni votre build courant ;
+        l'enregistrement se fait via « Enregistrer comme build simulé ».
+      </p>
+
+          {/* --- formulaire (mode « minimums » ; inchangé en C2-9b1) --- */}
           <fieldset style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.6rem", marginBottom: "0.75rem" }}>
             <legend style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)" }}>Objectifs (minimum par stat, 0 à 100)</legend>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "0.4rem" }}>
@@ -341,7 +405,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
             {calculEnCours && progression && <span style={{ fontSize: "0.75rem", color: "#e8c547" }} data-progression="">Calcul long… (inventaire important)</span>}
           </div>
 
-          {/* --- résultats --- */}
+          {/* --- résultats (mode « minimums » ; inchangé en C2-9b1) --- */}
           {resultat && (
             <div data-zone-resultats="">
               <p style={{ fontSize: "0.75rem", color: "#9a968a" }} data-resume-calcul="">
@@ -389,7 +453,7 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                               type="button"
                               data-enregistrer-simule=""
                               disabled={nomSaisie.trim() === ""}
-                              onClick={() => enregistrerSet(set.pieces, g.exotiqueId)}
+                              onClick={() => void enregistrer(set.pieces, g.exotiqueId)}
                               // ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A1) : vouvoiement — « tu/tes/ton » → « vous/vos/votre » dans le texte visible. EN: vouvoiement.
                               title="Enregistrez ce set comme load-out marqué « simulé » (badge 🔨). Le build courant n'est pas modifié."
                             >
@@ -403,12 +467,11 @@ export default function PageOptimiseur({ build, membership, db, auteur, onRetour
                   })}
                 </div>
               ))}
-              {nomTouche && nomSaisie.trim() === "" && (
-                <div role="alert" data-nom-vide="" style={{ fontSize: "0.75rem", color: "#e08080" }}>Le nom ne peut pas être vide.</div>
-              )}
-              {erreurEnregistrement && <p style={{ color: "#e08080" }}>⚠️ {erreurEnregistrement}</p>}
-              {messageEnregistrement && <p style={{ color: "#7fd47f" }} data-message-enregistrement="">✅ {messageEnregistrement}</p>}
+              {/* FR : ⚠️ CHANGÉ (28/12/2026, C2-9b1) - les messages d'enregistrement sont le bloc partagé `blocMessages` (mêmes textes). / EN: shared messages block. */}
+              {blocMessages}
             </div>
+          )}
+            </>
           )}
         </>
       )}

@@ -41,8 +41,8 @@ function Hote() {
   const effectif = useMemo(() => (casqueChat ? appliquerSimulations(build as never, simulations, db) : build), [simulations]);
   return (
     <ResumeBuild build={effectif as never} membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} personnages={[{ characterId: "p1", classe: "Titan", lumiere: 2000 }]} db={db}
-      onOuvrirForge={(p) => (window as unknown as { __forge: GearPiece[] }).__forge.push(p)} onLireLore={/lore/.test(location.search) ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined} onOuvrirOptimiseur={() => ((window as unknown as { __optimiseur?: number }).__optimiseur = ((window as unknown as { __optimiseur?: number }).__optimiseur ?? 0) + 1)} />
-  );   // ⚠️ AJOUT (12/12/2026, A0bis) : onOuvrirOptimiseur câblé sur window.__optimiseur (optimiseur-ecran.py)
+      onOuvrirForge={(p) => (window as unknown as { __forge: GearPiece[] }).__forge.push(p)} onLireLore={/lore/.test(location.search) ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined} onOuvrirOptimiseur={() => ((window as unknown as { __optimiseur?: number }).__optimiseur = ((window as unknown as { __optimiseur?: number }).__optimiseur ?? 0) + 1)} onOuvrirOptimiseurBuild={() => ((window as unknown as { __optimiseurBuild?: number }).__optimiseurBuild = ((window as unknown as { __optimiseurBuild?: number }).__optimiseurBuild ?? 0) + 1)} />
+  );   // ⚠️ AJOUT (12/12/2026, A0bis) : onOuvrirOptimiseur câblé sur window.__optimiseur (optimiseur-ecran.py) ; ⚠️ AJOUT (28/12/2026, C2-9b1) : onOuvrirOptimiseurBuild câblé sur window.__optimiseurBuild
 }
 function HoteFinitions({ negatif = false }: { negatif?: boolean }) {
   const [buildFinitions, setBuildFinitions] = useState<BuildDraft>(() => ({
