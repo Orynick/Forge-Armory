@@ -424,6 +424,41 @@ Points relevés pendant la recette de la 0.12.0 par Claude (dans le Chrome d'Ory
    - le panneau Score lui-même ;
    - la vue Compte.
 
+### 2.12 Dernières finitions avant la livraison (C2-14 ; décisions d'Ory du 29/12/2026)
+
+Trois remarques d'Ory du 29/12/2026, vues sur le site **et** sur le `.exe` qu'il a fabriqué lui-même depuis `draft-ergonomie`. Ory a décidé de les corriger **avant la 0.12.0**, en une seule PR. La version reste 0.12.0.
+
+1. **« Trouver un objet » : l'état des données du jeu est masqué quand tout est prêt** (choix d'Ory : « Masquer quand tout est prêt »).
+   - **Avant** : en haut du bloc, il y a toujours « ✅ FR + EN chargés », puis la ligne « Recherche bilingue active — tapez en français ou en anglais, l'affichage reste en français. ».
+   - **Après**, quand le français **et** l'anglais sont chargés : ni « ✅ FR + EN chargés », ni la ligne « Recherche bilingue active… ». La barre du haut dit déjà « Données du jeu prêtes », et la ligne d'aide sous le champ dit « En français ou en anglais ».
+   - **Ce qui reste affiché**, comme aujourd'hui :
+     - les états intermédiaires ou en défaut : « ◯ non chargé », « ✅ FR chargé » sans l'anglais ;
+     - les lignes « Préparation de l'anglais… » et « Données du jeu en anglais non chargées… » ;
+     - le bouton « Ajouter l'anglais… » ;
+     - le message de téléchargement et le bouton de développement.
+   - **Où** : `src/components/RechercheManifest.tsx`, seulement l'affichage de ces deux textes quand `dbFr && dbEn`.
+2. **Optimiseur : les petites lignes de chiffres tiennent toujours sur une ligne** (« Fige sur 1 ligne »).
+   - **Avant** : selon la largeur (site ou `.exe`, taille de la fenêtre), deux textes passent sur deux lignes :
+     - « Équipement actuel : manque N points », à côté du bouton « Calculer » ;
+     - l'en-tête des six cartes, « Santé … actuel N ».
+   - **Après** : chacun de ces deux textes reste **sur une seule ligne** (`white-space: nowrap`).
+     - Si la place manque à côté du bouton, la phrase entière passe sous le bouton, mais sur une ligne.
+     - Si une carte est trop étroite, l'en-tête garde le nom et « actuel N » sur une ligne, en réduisant l'écart, sans rien couper ni faire déborder.
+   - **Où** : `src/components/OptimiseurArmures.tsx`.
+3. **« Détails » d'un objet de la Collection : les statistiques du modèle** (choix d'Ory : « Afficher les stats du modèle »).
+   - **Avant** : pour un objet **non possédé** (Collection, ou objet de la Collection ajouté à Mon Build), le bloc « Statistiques » dit « Statistiques non disponibles pour cet exemplaire. ». C'était déjà le cas en 0.11.1 : un objet non possédé n'a pas de stats d'exemplaire (composant 304).
+   - **Après** : pour une **arme** sans exemplaire (`!piece.itemInstanceId`), le bloc s'appelle « Statistiques du modèle ».
+     - Il affiche les stats calculées par la fonction existante `calculerStatsArme(db, itemHash, [])` : les `investmentStats` de base de la définition, interpolés par le groupe de stats, comme pour le calcul du lot 2.
+     - Il ajoute la phrase « Sans perks ni mods : celles de votre exemplaire peuvent différer. ».
+     - Si le calcul ne donne aucune stat, la phrase reste « Statistiques non disponibles pour ce modèle. ».
+   - **Ce qui ne change pas** :
+     - une arme **possédée** garde ses vraies stats du jeu, avec le réel → simulé ;
+     - une simulation de perks sur un objet de la Collection continue de passer par `comparerStatsArme` ;
+     - les armures ne changent pas ;
+     - la règle « les stats d'une arme ne changent que par les perks, les mods et la pièce maîtresse » (spec des stats d'arme, §8) n'est pas touchée.
+   - **Où** : `src/components/StatsArme.tsx` seulement. Aucune nouvelle fonction de calcul : on réutilise `calculerStatsArme`.
+   - **Contrôle de cohérence** : pour toute arme du faux Manifest, chaque valeur « modèle » est un nombre entre 0 et le maximum de sa stat (`maximum` de `listerStatsArme`), sans `NaN`, et au moins une stat est non nulle pour une arme qui a des `investmentStats`.
+
 ## 3. Périmètre
 
 ### 3.0 Découpage en sous-lots (approuvé par Ory le 24/12/2026, « 1 »)
@@ -453,6 +488,7 @@ Points relevés pendant la recette de la 0.12.0 par Claude (dans le Chrome d'Ory
 | **C2-11** recherche, finitions (ajouté le 28/12/2026, décision d'Ory) | `draft-ergo-c2-11-recherche-finitions` | §2.11 C2-11 : accents des perks choisies en suggestion, message pendant la frappe d'un critère, boutons du bloc compact à 32 px | Vibe |
 | **C2-12** optimiseur, finitions (ajouté le 28/12/2026, décision d'Ory) | `draft-ergo-c2-12-optimiseur-finitions` | §2.11 C2-12 : bug du glisser-déposer (fiche `BUG-PASTILLES-GLISSER-2026-12-28.md`), tri des solutions du mode minimums, boutons − / + | Vibe |
 | **C2-13** blocs du score repliables (ajouté le 28/12/2026, décision d'Ory) | `draft-ergo-c2-13-blocs-score` | §2.11 C2-13 : les six cartes du score en blocs repliables à équerres, « Tout replier / Tout déplier », boutons du panneau Score qui ouvrent le bloc | Vibe (+ Claude : titres dessinés) |
+| **C2-14** dernières finitions (ajouté le 29/12/2026, décision d'Ory) | `draft-ergo-c2-14-finitions` | §2.12 : état des données masqué quand tout est prêt (« Trouver un objet »), lignes de l'optimiseur sur une ligne, statistiques du modèle dans « Détails » d'un objet de la Collection | Vibe |
 | **C2-10** livraison | `draft-ergo-c2-10-livraison` | version `0.12.0`, retrait du bloc Netlify (accord d'Ory), DEVLOG, INDEX, TODO, A-TESTER ; puis PR finale vers `main` | Claude |
 
 Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, puis C2-3 à C2-9b dans l'ordre, une PR à la fois. C2-9a ne dépend que de C2-0 : il peut passer plus tôt si Vibe attend une relecture.
@@ -487,6 +523,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-11 : `src/components/InventaireArmes.tsx`, `CollectionArmes.tsx`, `Souhaits.tsx`, `ExplorateurCompact.tsx` (valeur des suggestions), `ExplorateurForge.tsx` (message), `SelecteurVues.tsx` (`BoutonSousMenu` compact)
 - C2-12 : `src/components/OptimiseurArmures.tsx`, `documentation/bugs/BUG-PASTILLES-GLISSER-2026-12-28.md`, `documentation/bugs/INDEX.md`
 - C2-13 : `src/components/BlocRepliable.tsx` (+ `BlocRepliable.css` si besoin), `PilierCarte.tsx`, `BlocContexte.tsx`, `src/pages/DashboardPage.tsx`, `src/data/forge/forgeAssets.ts`, `public/assets/blocs-repliables/` (12 titres livrés par Claude)
+- C2-14 : `src/components/RechercheManifest.tsx`, `src/components/OptimiseurArmures.tsx`, `src/components/StatsArme.tsx`
 - C2-10 : `package.json`, `package-lock.json`, `netlify.toml`, `DEVLOG.md`, `documentation/specs/INDEX.md`, `TODO.md`
 
 **Tests existants à adapter** (assertions équivalentes, jamais affaiblies, nommés dans la PR du sous-lot) :
@@ -503,6 +540,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 - C2-11 : `tests/ui/forge-inventaire.py`, `forge.py`, `explorateur-compact.py` (ou `trouver-objet`), `bouton-souhaits.py` (étiquettes posées par une suggestion), `recherches-reference` (instantanés inchangés)
 - C2-12 : `tests/ui/optimiseur-ecran.py`, `page-optimiseur.py`
 - C2-13 : toute série qui lit `.pilier-carte`, `data-pilier` ou `data-bloc-contexte` (liste par `grep` dans la PR), `tests/ui/blocs-repliables*` s'il existe ; nouvelle série `tests/ui/blocs-score.py` + `entree-*.tsx` si besoin (ajoutée à `PORTE-RELEASE.txt`)
+- C2-14 : `tests/ui/trouver-objet.py` (ou `manifest-demarrage.py`), `optimiseur-ecran.py`, `fenetre-details.py` (ou `stats-arme` s'il existe) ; une suite logique si le calcul « modèle » a besoin d'un contrôle pur
 
 ### 3.2 Hors périmètre (explicite — Article V)
 
@@ -592,6 +630,7 @@ Ordre : C2-0, puis C2-1 et C2-2 (les sous-lots 3 à 8 en dépendent), C2-2 bis, 
 27 bis. Une perk choisie dans les suggestions garde ses accents dans l'étiquette et dans le lien vers la Forge ; pendant la frappe de « perk:Fréné », le message « Terminez le critère : choisissez une suggestion, ou tapez une espace. » remplace « Aucun objet ne correspond. » ; les boutons Où et Quoi du bloc « Trouver un objet » font 32 px. *(test UI + A-TESTER)*
 27 ter. Optimiseur : une pastille lâchée **sur la carte** d'une autre stat prend sa place (souris) ; en mode minimums, les solutions complètes viennent en premier, puis par manque croissant ; les boutons − / + sont lisibles et le mot « objectif » / « minimum » ne les touche pas, à 1 150 et 380 px. *(test UI + A-TESTER)*
 27 quater. Build Analyzer : les six blocs du score ont les équerres et se replient ; la note reste visible replié ; « Tout replier » / « Tout déplier » agit sur les onze blocs de la vue ; un bouton du panneau Score ouvre son bloc puis y amène l'écran ; le score ne change pas. *(test UI + A-TESTER)*
+27 quinquies. « Trouver un objet » ne montre plus « ✅ FR + EN chargés » ni « Recherche bilingue active… » quand les deux langues sont chargées (les autres états restent) ; dans l'optimiseur, « Équipement actuel : manque N points » et l'en-tête « Stat … actuel N » des cartes tiennent sur une ligne à 1 150 px, à la largeur du `.exe` et à 380 px ; « Détails » d'une arme de la Collection affiche « Statistiques du modèle » et « Sans perks ni mods : celles de votre exemplaire peuvent différer. ». *(test UI + A-TESTER, site et `.exe`)*
 
 **Relevé réel (Claude, recette)**
 31. R1 à R20 sur le compte d'Ory, sur la préversion : mêmes nombres et mêmes 10 premiers noms qu'au relevé de C2-0, hors différences acceptées. *(Claude, dans Chrome)*

@@ -12,6 +12,26 @@ Branche `draft-ergo-c2-14-finitions` (depuis `origin/draft-ergonomie` `bab6b5f` 
 
 ---
 
+## 29/12/2026 — RECETTE 0.12.0 : `.exe` validé (fabrication locale), décisions de finition C2-14
+
+**`.exe`** : Ory l'a fabriqué lui-même (`npm run electron:build`, `Forge-Armory-Setup-0.12.0.exe`) depuis un ZIP de `draft-ergonomie`. Le journal de fabrication est normal :
+- alertes du build déjà connues ;
+- « no code signing certificate », attendu ;
+- « duplicate dependency references react-dom », sans effet.
+
+**Les 13 cases `.exe` de `A-TESTER-0.12.0` sont validées** (Ory, 29/12/2026 : « Tout le reste semble bon », « Oui, toutes validées ») : 3 pour 0.12.0, et 10 restantes de 0.9.0 à 0.11.1. Le `.exe` officiel du tag `v0.12.0` aura un coup d'œil de contrôle.
+
+**Remarques d'Ory, sur le site et le `.exe`**, et ses décisions (29/12/2026) :
+1. « ✅ FR + EN chargés » dans « Trouver un objet » → « Masquer quand tout est prêt ».
+2. Dans l'optimiseur, « l'info apparaît tantôt sur 1 ligne tantôt sur 2. Fige sur 1 ligne ».
+3. Dans « Détails », « Statistiques non disponibles pour cet exemplaire. ». Claude a vérifié sur la préversion : ce message s'affiche pour tout objet de la Collection, et c'était déjà le cas en 0.11.1 → « Afficher les stats du modèle ».
+
+Ces points sont corrigés **avant la 0.12.0**, en une PR (« Avant la 0.12.0 ») : sous-lot **C2-14**, spec C2 §2.12, §3.0, §3.1 et §5 case 27 quinquies.
+
+**Préversion gardée pour le lot C3** (décision d'Ory du 30/12/2026 : « On garde la préversion pour C3 ») : le bloc `[context.draft-ergonomie]` de `netlify.toml` reste en place et part dans `main` avec la PR finale de 0.12.0 ; il ne vise que les déploiements de la branche `draft-ergonomie`, le site public construit depuis `main` n'est pas touché. La préversion (`draft-ergonomie--forge-armory.netlify.app`, branch deploy, variables « Branch », application Bungie de préversion) sert donc aussi au lot C3 ; on la ferme après la recette du C3 (GUIDE-MISE-EN-LIGNE §3.5, accord d'Ory à chaque étape).
+
+---
+
 ## 29/12/2026 — RECETTE 0.12.0 : validation du site (lot C2)
 
 **Validation chiffrée** (Article IX) sur la préversion `v0.12.0.ergonomie` (`draft-ergonomie`, avec les correctifs C2-4 ter, C2-11, C2-12, C2-13 et C2-13 bis, PR #163 à #167), compte Orygamer#4497, avec la liste `A-TESTER-0.12.0` (section 0.12.0, site) :
@@ -35,7 +55,7 @@ Branche `draft-ergo-c2-14-finitions` (depuis `origin/draft-ergonomie` `bab6b5f` 
 
 **Index des bugs** : BUG-POLICE-BLOCS-SCORE et BUG-PASTILLES-GLISSER passent à « vérifié sur le site ». Les cinq correctifs du lot C2 sont maintenant vérifiés sur le site, et le `.exe` reste à recetter.
 
-**Reste** :
+**Reste** (état au moment de cette entrée, voir l'entrée suivante pour le `.exe` et C2-14) :
 - retirer le bloc `[context.draft-ergonomie]` de `netlify.toml`, avec l'accord d'Ory ;
 - la PR finale `draft-ergonomie` → `main` ;
 - le tag `v0.12.0`, qui fabrique le `.exe` ;

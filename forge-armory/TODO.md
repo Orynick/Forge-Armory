@@ -94,7 +94,7 @@ doctrine, scoring des 5 piliers, partage et exports).
 
 ## 🟡 Important
 
-### 0. Chantier ergonomie — lot C (C1 livré en 0.11.0 ; C2 livré en 0.12.0, en recette ; C3 à venir)
+### 0. Chantier ergonomie — lot C (C1 livré en 0.11.0 ; C2 → 0.12.0, recette validée le 29/12/2026 ; C3 à venir)
 
 Lot A livré en 0.9.0 (15/12/2026), lot B livré en 0.10.0 (19/12/2026), lot C1 livré
 en 0.11.0 (22/12/2026), détail au DEVLOG. Le lot C est sur le canevas « Forge Armory — audit ergonomique » (planche 6,
@@ -131,15 +131,13 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
   d'armures et Legendarium à 380 px de large (rien ne doit déborder ni se couper).
   La case « optimiseur à 380 px » de la recette 0.12.0 y est renvoyée (décision d'Ory du 29/12/2026 :
   « On s'occupera du téléphone dans le chantier dédié »).
-- 🔵 **Cases `.exe` restantes** (gardées par Ory le 24/12/2026) : 0.11.1 (1 case),
-  0.11.0 (2), 0.10.0 (4) et 0.9.0 (3), regroupées avec celles de 0.12.0 (3) dans
-  `A-TESTER-0.12.0.pdf` ; elles se feront sur le `.exe` 0.12.0 (release `v0.12.0`).
-- 🔵 **Fermer la préversion Netlify** (GUIDE-MISE-EN-LIGNE §3.5, étapes 1 et 3), après la
-  recette de 0.12.0 : retirer le bloc `[context.draft-ergonomie]` de `netlify.toml`
-  (remis par C2-0 le 24/12/2026), puis, dans l'interface Netlify, retirer
-  `draft-ergonomie` des branch deploys et les valeurs « Branch » des variables (accord
-  d'Ory requis pour chaque étape) ; garder ou supprimer l'application Bungie de
-  préversion (ou la garder pour le lot C3).
+  À regarder aussi : sur la capture de la PR #168 à 1 000 px de large, la 6ᵉ carte de l'optimiseur (« Arme »)
+  dépasse le bord droit de la page de test (déjà le cas avant C2-14) ; vérifier dans la fenêtre du `.exe`.
+- 🔵 **Fermer la préversion Netlify** après la recette du lot C3 (décision d'Ory du 30/12/2026 :
+  « On garde la préversion pour C3 » ; le bloc `[context.draft-ergonomie]` de `netlify.toml` part donc
+  dans `main` avec la 0.12.0). Étapes (GUIDE-MISE-EN-LIGNE §3.5, accord d'Ory requis pour chacune) :
+  retirer le bloc de `netlify.toml`, puis, dans l'interface Netlify, retirer `draft-ergonomie` des branch
+  deploys et les valeurs « Branch » des variables ; garder ou supprimer l'application Bungie de préversion.
 
 ### 0 bis. Après le chantier ergonomie — priorité haute (décisions d'Ory du 17/12/2026)
 
