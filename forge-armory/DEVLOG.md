@@ -1,5 +1,14 @@
 # DEVLOG — Forge Armory
 
+## 29/12/2026 — CORRECTIF (lot C2, C2-13 bis) : texte des blocs du score (BUG-POLICE-BLOCS-SCORE)
+
+Branche `draft-ergo-c2-13bis-police-score` (depuis `origin/draft-ergonomie` `ebcb8a3`, fusion PR #166), PR en brouillon. **Régression de C2-13** : retirer `pilier-carte` des cartes du score a fait perdre les règles `ul`/`ul ul` de `index.css` → listes en 16 px / couleur par défaut / retrait 40 px / puces rondes au lieu de 0,85 rem / `--fa-texte-2` / 1,1 rem / « – ». Correctif minimal : classe `pilier-contenu` sur le contenu (`PilierCarte.tsx`, `BlocContexte.tsx`) + les deux règles étendues à cette classe dans `index.css`, `.pilier-carte` inchangé (autres vues). **Score inchangé (Article I)**, aucune clé de stockage nouvelle. Fiche : `documentation/bugs/BUG-POLICE-BLOCS-SCORE-2026-12-29.md` + INDEX.md.
+
+- **Preuve rouge** (sur `ebcb8a3`, `src/` revertie) : `blocs-score` **21/22** — rouge : 13.11 (li à 16 px au lieu de 13,6 px). **Après : 22/22**. Le faux build n'a pas de sous-liste `ul ul` dans le pilier 4 déplié : le contrôle 13.11 ne porte que sur le 1er niveau (dit dans la PR).
+- **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **101/101 suites, 2364/2364 contrôles** ; `npm run build` OK ; UI : `blocs-score` 22/22, `panneau-resultat` 51/51, `repli` 25/25, `badge-verbe-simule` 9/9. Diff `src/` : seulement `PilierCarte.tsx`, `BlocContexte.tsx`, `index.css`.
+
+---
+
 ## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-13 blocs du score repliables, « Tout replier »
 
 Branche `draft-ergo-c2-13-blocs-score` (depuis `origin/draft-ergonomie` `a90cd7b`), PR en brouillon. **Aucune clé de stockage nouvelle (Article X)** — l'état ouvert/replié reste en mémoire de session ; les ids existants de `BLOCS_REPLIABLES` ne sont ni renommés ni retirés (six ajoutés à la fin). **Score inchangé (Article I)** — aucun fichier de `src/lib/scoring/` touché.

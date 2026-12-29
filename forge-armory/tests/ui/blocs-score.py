@@ -166,6 +166,32 @@ try:
            t1310b["fond"] == "rgb(13, 15, 20)" and t1310b["retrait"] >= 12, t1310b)
         q.set_viewport_size({"width": 1150, "height": 900}); q.wait_for_timeout(400)
 
+        # ---------- 13.11 : police des listes des blocs du score (BUG-POLICE-BLOCS-SCORE, C2-13 bis) ----------
+        # ⚠️ AJOUT (29/12/2026, BUG-POLICE-BLOCS-SCORE, C2-13 bis) : page dédiée avec index.css injecté (comme l'appli) : bloc pilier-4 déplié, une li de 1er niveau dans [data-pilier] a fontSize 13.6px (0,85 rem), la couleur de --fa-texte-2, son ul paddingLeft 17.6px (1,1 rem) ; une sous-liste ul ul (si le faux build en a) a listStyleType « – » et paddingLeft 20.8px (1,3 rem). / EN: ADDED - list typography of score blocks restored.
+        CSS_INDEX = open("src/index.css").read()
+        q3 = b.new_context(viewport={"width": 1150, "height": 900}, reduced_motion="reduce").new_page()
+        err3 = []
+        q3.on("pageerror", lambda e: err3.append(str(e)))
+        q3.goto(PAGE); q3.wait_for_function("window.__pret===true")
+        q3.wait_for_function("() => { const e = document.querySelector('[data-panneau-resultat] .score-global'); return !!(e && e.textContent.trim() === window.__attendu('neutre') + '/100'); }", timeout=20000)
+        q3.add_style_tag(content=CSS_BLOCS); q3.add_style_tag(content=CSS_INDEX)
+        q3.wait_for_timeout(600)
+        q3.locator('section[data-bloc-repliable="pilier-4"] .bloc__titre').click(); q3.wait_for_timeout(700)
+        t1311 = q3.evaluate("""() => { const anc = document.querySelector('[data-pilier="verbes_element"]'); const ul = anc.querySelector('ul'); const li = ul ? ul.querySelector(':scope > li') : null; const ulul = ul ? ul.querySelector('ul') : null;
+          const sonde = document.createElement('span'); sonde.style.color = 'var(--fa-texte-2)'; document.body.appendChild(sonde);
+          const attenduCouleur = getComputedStyle(sonde).color; sonde.remove();
+          const csLi = li ? getComputedStyle(li) : null; const csUl = ul ? getComputedStyle(ul) : null; const csUlul = ulul ? getComputedStyle(ulul) : null;
+          return { aUl: !!ul, aLi: !!li, aUlul: !!ulul, fontSize: csLi && csLi.fontSize, color: csLi && csLi.color, attenduCouleur, paddingLeft: csUl && csUl.paddingLeft, ululType: csUlul && csUlul.listStyleType, ululPadding: csUlul && csUlul.paddingLeft }; }""")
+        ok("13.11 C2-13 bis (BUG-POLICE-BLOCS-SCORE) : bloc pilier-4 déplié, li de 1er niveau = 13.6px (0,85 rem), couleur = --fa-texte-2, ul paddingLeft = 17.6px (1,1 rem)",
+           t1311["aLi"] and t1311["fontSize"] == "13.6px" and t1311["color"] == t1311["attenduCouleur"] and t1311["paddingLeft"] == "17.6px", t1311)
+        if t1311["aUlul"]:
+            ok("13.11 …sous-liste ul ul : puce « – » et paddingLeft 20.8px (1,3 rem)",
+               t1311["ululType"] in ('"– "', '– ') and t1311["ululPadding"] == "20.8px", t1311)
+        else:
+            ok("13.11 …sous-liste ul ul : le faux build n'en a pas (déplié) — contrôle du 1er niveau seulement", True, t1311)
+        ok("13.11 …aucune erreur JavaScript (page index.css)", len(err3) == 0, err3[:3])
+        q3.context.close()
+
         ok("aucune erreur JavaScript", len(err) == 0, err[:3])
         q.context.close()
 finally:
