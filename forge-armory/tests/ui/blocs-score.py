@@ -152,6 +152,20 @@ try:
            t139b["contexte"] and t139b["pilier1"] and abs(t139b["pilier1"]["left"] - t139b["contexte"]["left"]) <= 1 and not t139b["pilier1"]["chevauche"], t139b)
         q.set_viewport_size({"width": 1150, "height": 900}); q.wait_for_timeout(400)
 
+        # ---------- 13.10 : bloc pilier DÉPLIÉ — la note n'est pas barrée par le trait du cadre (relecture PR #166, 2) ----------
+        # ⚠️ AJOUT (28/12/2026, relecture PR #166, 2ᵉ correction, C2-13) : [data-a-droite] a un fond --fond (rgb(13, 15, 20)) qui masque le trait du cadre, et son bord droit est à >= 12 px du bord droit du .bloc__cadre (l'équerre du coin reste visible). Bloc pilier-3 déplié, à 1 150 px et à 380 px. / EN: ADDED - the note has an opaque --fond background and stays clear of the frame's right corner.
+        q.set_viewport_size({"width": 1150, "height": 900}); q.wait_for_timeout(400)
+        if q.locator('section[data-bloc-repliable="pilier-3"] .bloc__titre').count():
+            q.locator('section[data-bloc-repliable="pilier-3"] .bloc__titre').click(); q.wait_for_timeout(700)
+        t1310 = q.evaluate("""() => { const s = document.querySelector('section[data-bloc-repliable="pilier-3"]'); const ad = s.querySelector('[data-a-droite]'); const cadre = s.querySelector('.bloc__cadre'); const rA = ad.getBoundingClientRect(), rC = cadre.getBoundingClientRect(); return { fond: getComputedStyle(ad).backgroundColor, retrait: rC.right - rA.right, ouvert: s.classList.contains('bloc--ouvert') }; }""")
+        ok("13.10 C2-13 (relecture #166, 2) : à 1 150 px, bloc pilier-3 déplié — [data-a-droite] a le fond rgb(13, 15, 20) et son bord droit est à >= 12 px du bord droit du .bloc__cadre (équerre non recouverte)",
+           t1310["ouvert"] and t1310["fond"] == "rgb(13, 15, 20)" and t1310["retrait"] >= 12, t1310)
+        q.set_viewport_size({"width": 380, "height": 1400}); q.wait_for_timeout(500)
+        t1310b = q.evaluate("""() => { const s = document.querySelector('section[data-bloc-repliable="pilier-3"]'); const ad = s.querySelector('[data-a-droite]'); const cadre = s.querySelector('.bloc__cadre'); const rA = ad.getBoundingClientRect(), rC = cadre.getBoundingClientRect(); return { fond: getComputedStyle(ad).backgroundColor, retrait: rC.right - rA.right }; }""")
+        ok("13.10 …à 380 px : idem (fond rgb(13, 15, 20), retrait >= 12 px)",
+           t1310b["fond"] == "rgb(13, 15, 20)" and t1310b["retrait"] >= 12, t1310b)
+        q.set_viewport_size({"width": 1150, "height": 900}); q.wait_for_timeout(400)
+
         ok("aucune erreur JavaScript", len(err) == 0, err[:3])
         q.context.close()
 finally:

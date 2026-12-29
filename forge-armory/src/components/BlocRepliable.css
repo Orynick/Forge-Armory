@@ -41,6 +41,8 @@
   flex: 0 0 auto; margin-left: auto; position: relative; z-index: 3;
   display: inline-flex; align-items: center; gap: 0.4rem;
   font-size: 0.85rem; color: var(--fa-texte, #e8e6df); white-space: nowrap;
+  /* FR : ⚠️ AJOUT (28/12/2026, relecture PR #166, 2ᵉ correction, C2-13) - fond `--fond` + padding : masque le trait horizontal du cadre (`.bloc__cadre`, top: 512u) qui barrait la note quand le bloc est DÉPLIÉ, comme le fait déjà `.bloc__titre::before` sous le titre ; `margin-right: 700u` (~28 px) : retrait par rapport au coin droit du cadre pour ne pas recouvrir l'équerre. Rien d'autre ne change (centrage vertical, apparence repliée hormis le retrait). / EN: ADDED - `--fond` background + padding: masks the frame's horizontal line that struck through the note when the block is UNFOLDED, like `.bloc__titre::before` already does under the title; `margin-right: 700u`: offset from the frame's right corner so the bracket stays visible. */
+  background: var(--fond); padding: 0 0.5rem; margin-right: calc(700 * var(--u));
 }
 /* disque de fond derrière le logo rond : évite de voir le fond de l'encart à travers le cercle */
 .bloc__titre::before {
