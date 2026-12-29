@@ -19,6 +19,13 @@ version courante : 0.12.0, en recette sur la préversion ; les cases `.exe` des 
 
 ## 🧽 Nettoyage (audit du 16/10/2026) — reste
 
+- 🟡 **Chantier « Nettoyage » (décision d'Ory du 29/12/2026) : après la livraison de la 0.12.0, juste AVANT le chantier « performance »**, pour mesurer la vitesse sur un code propre. Il commence par l'**audit complet** (ergonomie et code) décidé le même jour. Contenu déjà connu :
+  - fichiers que plus rien n'importe (relevé de Claude du 29/12, contrôle avant livraison, depuis `src/main.tsx`) : `components/ListeResultatsMasques.tsx` (mort depuis C2, ancienne recherche du Manifest), `PastilleConnexion.tsx` + `BlocConnexion.css`, `PanneauTriomphes.tsx` + `VitrineSoloFlawless.tsx` (« Solo sans mourir » retiré en lot A, remis à plus tard : garder ou supprimer, à décider par Ory), `lib/dim/apiKey.ts` + `lib/dim/export.ts` ;
+  - `SelecteurInventaire.tsx` (ligne ci-dessous) ;
+  - doublons et code mort à chercher avec un outil (exports jamais importés, variables inutilisées : `tsc --noUnusedLocals`) ;
+  - les découpages à l'étude (ligne ci-dessous) ;
+  - les deux alertes du build : un morceau de plus de 500 ko (`index` 2,26 Mo, `grimoire` 0,99 Mo) et `legendarium/modele.ts` importé à la fois en dynamique et en statique (le découpage ne se fait pas) — à traiter avec le chantier « performance ».
+
 - 🔵 **Découpages à l'étude** (doctrine.ts 3 052 lignes, SelecteurInventaire.tsx, ResumeBuild.tsx, search.ts, pillars.ts, PanneauLoadouts.tsx, verbes.ts ; données SVG : IconeLoadout.tsx, IconeTypeArme.tsx) — pas du code à réécrire.
 - 🔵 **Nettoyage (27/12/2026, lot C2, C2-6c2)** : déplacer `contenuResumePiece` hors de `SelecteurInventaire.tsx` (le bloc compact « Trouver un objet » a remplacé « Mon Inventaire » dans le Build Analyzer ; `ResumeBuild` importe encore `contenuResumePiece` depuis ce fichier), puis supprimer ce fichier et ses pages d'essai devenues inutiles.
 
@@ -110,7 +117,7 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58
      et #59, gardées en brouillon) — maquettes avant la spec détaillée.
    - **Après le lot C** (décision d'Ory du 19/12/2026, fiche de bug) : données du jeu
-     allégées (décision sur la mesure faite pendant C1), puis chantier « performance »
+     allégées (décision sur la mesure faite pendant C1), puis chantier « Nettoyage » (décision d'Ory du 29/12/2026, section 🧽), puis chantier « performance »
      (données du jeu en arrière-plan), avant ou avec le chantier smartphone. Pistes
      mesurées par Claude le 22/12 (fiche `BUG-BLOCAGE-CHARGEMENT-2026-12-19.md` §1.8,
      §1.9) : 12 à 14 s de page figée au démarrage, **communs à 0.10.0 et 0.11.0** —

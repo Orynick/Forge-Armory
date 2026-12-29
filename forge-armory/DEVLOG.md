@@ -1,5 +1,33 @@
 # DEVLOG — Forge Armory
 
+## 29/12/2026 — RECETTE 0.12.0 : contrôle ciblé avant la livraison ; décision « Nettoyage avant Performance »
+
+**Décisions d'Ory** (29/12/2026) :
+- un « contrôle ciblé maintenant, audit complet après 0.12.0 » ;
+- un « chantier Nettoyage avant Performance ». Il est inscrit dans la TODO, section 🧽, et il commence par l'audit complet (ergonomie et code).
+
+**Contrôle ciblé** fait par Claude, en relecture seule, sur l'écart `main` (`3171b6f`) → `draft-ergonomie` (`f65e1a4`) :
+- **Volume** : 69 fichiers de l'appli changent, avec 5 583 lignes ajoutées et 1 733 retirées. Il y a 33 fichiers ajoutés, 34 modifiés et aucun supprimé. Le seul changement de `package.json` est la version, 0.11.1 → 0.12.0 : aucune dépendance nouvelle (Article VIII).
+- **Restes de débogage dans les lignes ajoutées** : 0 `console.log`, `debugger`, `alert`, `window.confirm` ou `prompt` ; aucun TODO ou FIXME nouveau ; aucun tutoiement dans les textes affichés.
+- **Clés de stockage** : les 8 mêmes qu'en 0.11.1 (Article X).
+- **Fichiers du dossier `public/`** : tous les fichiers ajoutés sont cités dans le code. Le dossier passe de 3,92 à 4,17 Mo : ce sont surtout les titres dessinés de C2.
+- **Poids du build**, d'après la CI, 0.11.1 → 0.12.0 :
+  - `index.js` passe de 2 241 à 2 255 ko (+0,6 % ; compressé, de 730,6 à 737,5 ko) ;
+  - la feuille de style passe de 32,8 à 36,9 ko ;
+  - `grimoire.js` ne change pas.
+  - Les deux alertes du build étaient déjà là en 0.11.1 (morceau de plus de 500 ko, import dynamique inefficace) : elles sont renvoyées à Nettoyage et Performance.
+- **Code que plus rien n'importe** depuis `src/main.tsx` : 7 fichiers, dont un seul devenu inutile à cause de C2, `ListeResultatsMasques.tsx`. Les autres l'étaient déjà avant. Ils sont listés dans la TODO (chantier Nettoyage), et on ne les supprime pas avant la livraison.
+- **CI du commit de fusion de la #167** (`f65e1a4`) : la série `menu-choix` s'était arrêtée sur un `Page.goto` de plus de 30 s. Le code est identique, à l'octet près, à celui de la PR #167, où la série était verte. Après relance de la tâche, tout est vert : 57/57 séries, 1 665/1 665 contrôles.
+- **Index des bugs** : trois statuts passent à « vérifié sur le site », d'après les vérifications de Claude sur la préversion, sur le compte d'Ory :
+  - BUG-PERKS-FACONNEES-INVENTAIRE (29/12) ;
+  - BUG-MOLETTE-BULLE (28/12) ;
+  - BUG-INDEX-PERKS-PARTAGE (28/12).
+  - BUG-PASTILLES-GLISSER et BUG-POLICE-BLOCS-SCORE attendent la recette d'Ory.
+
+**Rien de bloquant pour la livraison.**
+
+---
+
 ## 29/12/2026 — CORRECTIF (lot C2, C2-13 bis) : texte des blocs du score (BUG-POLICE-BLOCS-SCORE)
 
 Branche `draft-ergo-c2-13bis-police-score` (depuis `origin/draft-ergonomie` `ebcb8a3`, fusion PR #166), PR en brouillon. **Régression de C2-13** : retirer `pilier-carte` des cartes du score a fait perdre les règles `ul`/`ul ul` de `index.css` → listes en 16 px / couleur par défaut / retrait 40 px / puces rondes au lieu de 0,85 rem / `--fa-texte-2` / 1,1 rem / « – ». Correctif minimal : classe `pilier-contenu` sur le contenu (`PilierCarte.tsx`, `BlocContexte.tsx`) + les deux règles étendues à cette classe dans `index.css`, `.pilier-carte` inchangé (autres vues). **Score inchangé (Article I)**, aucune clé de stockage nouvelle. Fiche : `documentation/bugs/BUG-POLICE-BLOCS-SCORE-2026-12-29.md` + INDEX.md.
