@@ -25,6 +25,9 @@ with sync_playwright() as p:
     ok("SANS SIMULATION : aucun badge, et la ligne lit « Blessure solaire (Mod de grenade solaire, Siphon quelconque) » : texte INCHANGÉ", q.locator(f"#sans {badge}").count() == 0 and ligne("sans", "Blessure solaire (").first.inner_text().replace("\n", " ") == "Blessure solaire (Mod de grenade solaire, Siphon quelconque)")
     ok("ORIGINE CACHÉE (le perk porte le nom du verbe : l'appli n'affiche pas cette origine) : le badge est à côté du VERBE : « Blessure solaire 🔨 simulé »", q.locator(f"#cachee {badge}").count() == 1 and ligne("cachee", "Blessure solaire").filter(has=q.locator(badge)).first.inner_text().replace("\n", " ") == "Blessure solaire 🔨 simulé", q.locator("#cachee li li").all_inner_texts())
     ok("UN AUTRE PILIER (statistiques) N'EST PAS TOUCHÉ : aucun badge, textes tels quels", q.locator(f"#stats {badge}").count() == 0 and "Santé : T6" in q.locator("#stats").inner_text() and "Grenade : T3" in q.locator("#stats").inner_text())
+    # ⚠️ AJOUT (28/12/2026, C2-13) : badge « simulé » du pilier 5 rendu dans `aDroite` (ligne du titre du bloc, hors du bouton). / EN: pillar-5 "simulé" badge rendered in `aDroite` (block title row, outside the button).
+    ad5 = q.locator('#simule5 [data-a-droite]')
+    ok("C2-13 : pilier 5 marqué « simulé » (detailsMarques) → badge `data-badge-simule` dans [data-a-droite] de la carte, à côté de la note « 20/100 »", ad5.locator("[data-badge-simule]").count() == 1 and "20/100" in ad5.inner_text(), ad5.inner_text() if ad5.count() else "absent")
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     q.screenshot(path="/tmp/badge_verbe.png"); b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

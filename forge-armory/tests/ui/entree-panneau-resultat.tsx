@@ -29,6 +29,7 @@ const w = window as unknown as {
   __attendu?: (contexte: ContexteBuild) => number;
   __simulerPerk?: () => void;
   __simulerMod?: () => void;
+  __effacerSimulations?: () => void;
 };
 const params = new URLSearchParams(location.search);
 installerFauxBungie();
@@ -105,12 +106,16 @@ buildW1.armure[0] = {
 // ⚠️ AJOUT (16/12/2026, lot B, B8.4, revue #98) : `?vide=1` = PAS de brouillon semé → build VIDE
 // (demoBuild) pour le contrôle de disposition du panneau. / EN: `?vide=1` = no draft seeded → EMPTY
 // build (demoBuild) for the panel layout check.
+// FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-13) - `?ajustement=1` : un ajustement de stats manuel (boutons −/+ du pilier 5) dans le faux build → le pilier 5 porte detailsMarques « simulé » (badge dans aDroite). / EN: `?ajustement=1`: a manual stat adjustment in the fake build → pillar 5 carries "simulé" detailsMarques.
+if (params.has("ajustement")) buildW1.ajustementsStats = { grenade: 10 };
 if (!params.has("vide")) localStorage.setItem(CLE_BROUILLON_MON_BUILD, JSON.stringify(buildW1));
 
 w.__attendu = (contexte) => evaluerBuild({ ...buildW1, contexte }, [], db, poidsActifsEnFractions(lirePonderations())).scoreGlobal;
 
 w.__simulerPerk = () => mettreAJourSimulations((s) => ({ ...s, armes: { ...s.armes, w1: { ...(s.armes["w1"] ?? {}), 1: { choisi: 6903, effectif: 6904 } } } }));
 w.__simulerMod = () => mettreAJourSimulations((s) => ({ ...s, armures: { ...(s.armures ?? {}), a1: { 2: { choisi: 7414, effectif: 7414 } } } }));
+// FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-13) - `window.__effacerSimulations()` : remet le magasin de simulations à vide (pour le contrôle 13.3 du badge « simulé » du pilier 5, puis retour au réel avant 13.6). / EN: resets the simulations store to empty.
+w.__effacerSimulations = () => mettreAJourSimulations((s) => ({ ...s, armes: {}, armures: {} }));
 
 // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - `?shell=1` reproduce le `.app-shell` de l'application réelle pour mesurer la poignée sans double dégagement. / EN: `?shell=1` reproduces the real app shell for handle measurements without double spacing.
 createRoot(document.getElementById("racine")!).render(

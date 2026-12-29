@@ -13,7 +13,9 @@
 // calculation). Placed first, BEFORE Pillar 1: it's the setting that
 // determines how every other pillar is weighted.
 
-import TitreCategorie from "./TitreCategorie";
+// FR : ⚠️ RETIRÉ (28/12/2026, ergonomie lot C2, C2-13) - TitreCategorie n'est plus rendu par ce bloc : le titre est le titre dessiné DU BlocRepliable « contexte ». / EN: TitreCategorie no longer rendered by this block: the title is the "contexte" block's drawn title.
+// ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-13) - le bloc Contexte est rendu DANS un BlocRepliable (id « contexte »), comme les cartes du score. / EN: the Context block is rendered INSIDE a BlocRepliable (id "contexte"), like the score cards.
+import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";
 // ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur, revue #101) - sur les BoutonEquerre de ce fichier, les réglages de taille inline (padding, minHeight, height, fontSize, border, borderRadius, background) sont retirés : la charte .fa-eq fixe la taille ; seuls les propriétés de placement (margin*, flex*, width, display, gap…) sont gardées. / EN: on this file's BoutonEquerre buttons, inline sizing (padding, minHeight, height, fontSize, border, borderRadius, background) is removed: charter .fa-eq owns the size; only layout properties are kept.
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur) : boutons du bloc Contexte en BoutonEquerre. / EN: Context block buttons as BoutonEquerre.
 // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-2) - le choix de pondération natif devient un MenuChoix compact sans valeur neutre. / EN: ⚠️ CHANGED - the native weighting choice becomes a compact MenuChoix without a neutral value.
@@ -99,11 +101,11 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
   const totalEdition = edition ? ORDRE_PILIERS.reduce((s, cle) => s + (edition.poids[cle] || 0), 0) : 0;
   const erreurEdition = edition ? verifierPoids(edition.poids) : null;
 
+  // FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-13) - le bloc est un BlocRepliable « contexte » (titre dessiné, replié au départ) ; pas de `aDroite` (pas de note) ; l'ancre `data-bloc-contexte` est gardée sur le contenu. Le cadre `.pilier-carte` et le <h3> disparaissent ici. / EN: the block is a "contexte" BlocRepliable (drawn title, folded by default); no `aDroite`; the `data-bloc-contexte` anchor stays on the content.
+  const { ouvert, actif, onBasculer, onActiver } = useBlocRepliable("contexte");
   return (
-    <div className="pilier-carte">
-      <h3>
-        <TitreCategorie categorie="contexte-0" />
-      </h3>
+    <BlocRepliable id="contexte" ouvert={ouvert} actif={actif} onBasculer={onBasculer} onActiver={onActiver}>
+    <div data-bloc-contexte="" style={{ scrollMarginTop: "0.5rem" }}>
 
       <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
         Détermine le poids de chaque pilier dans le score global, et la pondération de chaque
@@ -235,5 +237,6 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
 
       {/* ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A2) : paragraphe « Détail des choix de pondération : … NOTICE.md » supprimé (l'explication viendra dans le menu d'aide, lot C). */}
     </div>
+    </BlocRepliable>
   );
 }

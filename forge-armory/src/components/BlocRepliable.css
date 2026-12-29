@@ -33,6 +33,14 @@
 }
 .bloc__titre img { display: block; width: 100%; height: 100%; }
 .bloc__titre:focus-visible { outline: 2px solid rgb(var(--cyan)); outline-offset: 4px; }
+/* FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-13) - ligne d'en-tête quand `aDroite` est fourni : le titre se réduit (l'image SVG se met à l'échelle) et le contenu à droite reste sur la même ligne, HORS du bouton, sans chevauchement même à 380 px. Sans `aDroite`, aucun de ces éléments n'existe (rendu identique). / EN: header row when `aDroite` is provided: the title shrinks (SVG scales) and the right-side content stays on the same line, OUTSIDE the button, no overlap even at 380 px. Without `aDroite`, none of these exist. */
+.bloc__entete { display: flex; align-items: center; gap: calc(160 * var(--u)); }
+.bloc__entete--avec-droite .bloc__titre { flex: 1 1 auto; min-width: 0; }
+.bloc__a-droite {
+  flex: 0 0 auto; position: relative; z-index: 3;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.85rem; color: var(--fa-texte, #e8e6df); white-space: nowrap;
+}
 /* disque de fond derrière le logo rond : évite de voir le fond de l'encart à travers le cercle */
 .bloc__titre::before {
   content: ""; position: absolute; z-index: -1;

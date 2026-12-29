@@ -31,7 +31,9 @@ import type { CibleForge } from "../components/InventaireArmes";
 // optimizer work (`StatKey` stays imported: `changerAjustementStat` uses it).
 import { demoBuild } from "../data/demoBuild";
 import { BuildDraft, GearPiece, StatKey, SubclassConfig, poserPieceDansBuild, type PillarScore } from "../types/build";
-import PilierCarte from "../components/PilierCarte";
+import PilierCarte, { BLOC_PAR_PILIER } from "../components/PilierCarte";
+// FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-13) - état des blocs repliables (bouton « Tout replier » + ouverture depuis le panneau Score). / EN: collapsible-block state ("Fold all" button + opening from the Score panel).
+import { useEtatBlocsRepliables, type BlocId } from "../components/BlocRepliable";
 import BlocContexte from "../components/BlocContexte";
 // FR : ⚠️ RETIRÉ (12/12/2026, ergonomie lot A, A9) - import `PanneauTriomphes` supprimé : le tiroir « Solo sans mourir » n'est plus affiché (décision du 11/12/2026). Le composant et ses fichiers restent (vitrine reprise par l'espace « Compte »). / EN: import removed: the "Solo Flawless" drawer is no longer displayed.
 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2, revue #95) : VueCarriere/VueAccomplissements ne sont PLUS importés ici — ils sont rendus PAR PageCompte (espace « Compte »), inchangés. / EN: no longer imported here; rendered BY PageCompte, unchanged.
@@ -189,17 +191,29 @@ export default function DashboardPage() {
   // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - marge additionnelle mesurée pour que la poignée Load-outs ne recouvre pas le panneau Résultat, sans double dégagement. / EN: measured additional margin so the Load-outs handle does not cover the Result panel, without double spacing.
   const [margePoigneeLoadouts, setMargePoigneeLoadouts] = useState(0);
 
-  // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - clic sur un pilier du panneau : défilement
-  // jusqu'à sa PilierCarte (les cartes ne sont pas repliables : « l'ouvrir » = l'amener à
-  // l'écran) ; clic sur « Contexte » : défilement jusqu'au bloc Contexte.
-  // EN: ⚠️ ADDED - pillar click in the panel: scrolls to its PilierCarte (cards are not
-  // collapsible: "opening" it = bringing it on screen); "Context" click: scrolls to the
-  // Context block.
+  // FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-13) - les blocs du score sont repliables : un clic
+  // sur un pilier du panneau OUVRE d'abord son bloc (`ouvrir`), puis amène l'écran jusqu'à l'ancre
+  // une fois le bloc rendu ouvert (double requestAnimationFrame, comme l'ancien « Aller à » de
+  // SelecteurInventaire) ; si le bloc était déjà ouvert, on fait défiler seulement. Idem « Contexte ».
+  // EN: ⚠️ CHANGED - score blocks are collapsible: a pillar click in the panel first OPENS its block,
+  // then scrolls to the anchor once rendered (double rAF, like the old "Go to"); if already open,
+  // scroll only.
+  const etatBlocs = useEtatBlocsRepliables();
+  // FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-13) - les ONZE blocs de la vue Build Analyzer sur lesquels agit « Tout replier » (les six du score + les cinq autres ; « connexion-compte » de la vue Compte n'est PAS touché). / EN: the ELEVEN blocks of the Build Analyzer view that "Fold all" acts on.
+  const BLOCS_VUE_ANALYSEUR: readonly BlocId[] = ["trouver-objet", "doctrine", "mon-build", "artefact", "sauvegarde", "contexte", "pilier-1", "pilier-2", "pilier-3", "pilier-4", "pilier-5"];
+  const auMoinsUnBlocOuvert = BLOCS_VUE_ANALYSEUR.some((id) => etatBlocs.ouverts.has(id));
+  function ouvrirPuisDefiler(bloc: BlocId, selecteur: string) {
+    const dejaOuvert = etatBlocs.ouverts.has(bloc);
+    etatBlocs.ouvrir(bloc);
+    const aller = () => defilerVers(document.querySelector(selecteur) as HTMLElement | null);
+    if (dejaOuvert) aller();
+    else requestAnimationFrame(() => requestAnimationFrame(aller));
+  }
   function ouvrirPilierDepuisPanneau(pilier: PillarScore["pilier"]) {
-    defilerVers(document.querySelector(`[data-pilier="${pilier}"]` as string) as HTMLElement | null);
+    ouvrirPuisDefiler(BLOC_PAR_PILIER[pilier], `[data-pilier="${pilier}"]`);
   }
   function ouvrirContexteDepuisPanneau() {
-    defilerVers(document.querySelector("[data-bloc-contexte]") as HTMLElement | null);
+    ouvrirPuisDefiler("contexte", "[data-bloc-contexte]");
   }
   const nbArmuresRejetes = nbArmuresRejetees(buildEffectif);
 
@@ -901,6 +915,12 @@ export default function DashboardPage() {
       2nd column (20rem). Narrower: no grid, the panel renders its bottom-fixed bar (B8.2). */}
       <div style={auDessusDuSeuil ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr) 20rem", gap: "1.5rem", alignItems: "start", marginRight: margePoigneeLoadouts } : undefined}>
       <div>
+      {/* FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-13) - « Tout replier » / « Tout déplier » : BoutonEquerre compact, aligné à droite, AU-DESSUS du premier bloc de la vue (« Trouver un objet »). Libellé « Tout replier » si AU MOINS UN des onze blocs de la vue est ouvert, sinon « Tout déplier » ; le clic agit sur ces onze ids SEULEMENT (les blocs des autres vues, ex. « connexion-compte », ne sont pas touchés). / EN: ⚠️ ADDED - "Fold all" / "Unfold all": compact BoutonEquerre, right-aligned, ABOVE the view's first block; acts on these eleven ids only. */}
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "0.4rem" }}>
+        <BoutonEquerre type="button" taille="compacte" data-tout-replier="" onClick={() => auMoinsUnBlocOuvert ? etatBlocs.replierTout(BLOCS_VUE_ANALYSEUR) : etatBlocs.deplierTout(BLOCS_VUE_ANALYSEUR)}>
+          {auMoinsUnBlocOuvert ? "Tout replier" : "Tout déplier"}
+        </BoutonEquerre>
+      </div>
       {/* ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c2) : le bloc « Recherche dans le Manifest » devient le bloc « Trouver un objet » (chargement inchangé + ExplorateurCompact) ; `onAllerA`/`cibleInventaire` retirés avec « Aller à » ; `membership`, `onOuvrirForge`, `onLireLore` et `onVoirDansForge` passent au bloc compact (fenêtre Détails, lien Forge). / EN: ⚠️ CHANGED - the block becomes "Trouver un objet"; new props forwarded. */}
       <RechercheManifest onManifestCharge={setDb} onBaseAnglaisChargee={setDbEn} onAjouterObjet={ajouterObjetAuBuild} onOuvrirForge={ouvrirForge} onLireLore={ouvrirLoreDepuisObjet} membership={memberships[0] ?? null} onVoirDansForge={(d) => { setDemandeRechercheForge(d); navigate(cheminDeVue("forge")); window.scrollTo({ top: 0 }); }} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} demandeAnnulation={demandeAnnulation} onEtapesPassees={setEtapesPassees} />   {/* ⚠️ CHANGÉ (15/12/2026, lot B, B4.2) : annulation + étapes passées pour la barre « Prêt ». / EN: cancel + past steps for the Ready bar. */}   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
 
@@ -1048,17 +1068,13 @@ export default function DashboardPage() {
       mixed in with the buttons above the score, without explaining the
       weighting it applies. Now grouped in a dedicated block, BEFORE the
       pillars since it's the setting that determines all of them. */}
-      {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - ancre du clic « Contexte » du panneau
-      Résultat (défilement jusqu'ici). / EN: ⚠️ ADDED - anchor for the Result panel's "Context"
-      click (scrolls here). */}
-      <div data-bloc-contexte="" style={{ scrollMarginTop: "0.5rem" }}>
+      {/* FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-13) - l'ancre `data-bloc-contexte` est maintenant DANS BlocContexte (le bloc est un BlocRepliable) ; le wrapper sans style disparaît ici. / EN: the `data-bloc-contexte` anchor is now INSIDE BlocContexte (the block is a BlocRepliable); the unstyled wrapper is gone. */}
       <BlocContexte
         contexte={monBuild.contexte ?? "neutre"}
         onChanger={(contexte) => setMonBuild((b) => ({ ...b, contexte }))}
         ponderations={ponderations}
         onPonderations={setPonderations}
       />
-      </div>
 
       {resultat.piliers.map((p) => (
         <PilierCarte
