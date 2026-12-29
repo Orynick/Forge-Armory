@@ -33,6 +33,17 @@
 }
 .bloc__titre img { display: block; width: 100%; height: 100%; }
 .bloc__titre:focus-visible { outline: 2px solid rgb(var(--cyan)); outline-offset: 4px; }
+/* FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-13) - ligne d'en-tête quand `aDroite` est fourni : le contenu à droite reste sur la même ligne, HORS du bouton, sans chevauchement même à 380 px. Sans `aDroite`, aucun de ces éléments n'existe (rendu identique). / EN: header row when `aDroite` is provided: the right-side content stays on the same line, OUTSIDE the button, no overlap even at 380 px. Without `aDroite`, none of these exist. */
+.bloc__entete { display: flex; align-items: center; gap: calc(160 * var(--u)); }
+/* FR : ⚠️ CORRIGÉ (28/12/2026, relecture PR #166, C2-13) - le bouton titre ne s'étire PAS sur la ligne (`flex: 0 1 auto`) : il garde la taille qu'il a sans `aDroite` (titre aligné à gauche comme les autres blocs) et ne rétrécit que si la place manque (380 px) ; `aDroite` est poussé à droite par `margin-left: auto`. Avant : `flex: 1 1 auto` étirait le bouton, et comme il centre son image, le titre apparaissait décalé ~185 px vers la droite. / EN: FIXED - the title button does NOT stretch (`flex: 0 1 auto`): it keeps its no-`aDroite` size (title left-aligned like other blocks) and only shrinks when space is tight; `aDroite` is pushed right with `margin-left: auto`. */
+.bloc__entete--avec-droite .bloc__titre { flex: 0 1 auto; min-width: 0; }
+.bloc__a-droite {
+  flex: 0 0 auto; margin-left: auto; position: relative; z-index: 3;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.85rem; color: var(--fa-texte, #e8e6df); white-space: nowrap;
+  /* FR : ⚠️ AJOUT (28/12/2026, relecture PR #166, 2ᵉ correction, C2-13) - fond `--fond` + padding : masque le trait horizontal du cadre (`.bloc__cadre`, top: 512u) qui barrait la note quand le bloc est DÉPLIÉ, comme le fait déjà `.bloc__titre::before` sous le titre ; `margin-right: 700u` (~28 px) : retrait par rapport au coin droit du cadre pour ne pas recouvrir l'équerre. Rien d'autre ne change (centrage vertical, apparence repliée hormis le retrait). / EN: ADDED - `--fond` background + padding: masks the frame's horizontal line that struck through the note when the block is UNFOLDED, like `.bloc__titre::before` already does under the title; `margin-right: 700u`: offset from the frame's right corner so the bracket stays visible. */
+  background: var(--fond); padding: 0 0.5rem; margin-right: calc(700 * var(--u));
+}
 /* disque de fond derrière le logo rond : évite de voir le fond de l'encart à travers le cercle */
 .bloc__titre::before {
   content: ""; position: absolute; z-index: -1;
