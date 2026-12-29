@@ -23,13 +23,16 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=chrome, args=["--no-sandbox", "--disable-dev-shm-usage"]) if chrome else p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
         TAILLE_TITRE = ":root{--hauteur-logo-titre:clamp(2.6rem, calc((min(1032px, 100vw - 1.1rem) - 3rem - 3rem) / 5 * 1024 / 4316), 3.5rem);}"
+        # ⚠️ AJOUT (28/12/2026, relecture PR #166, C2-13, contrôle 13.9) : injecte AUSSI BlocRepliable.css (l'entrée n'embarque que charte.css) pour mesurer les titres comme dans l'appli. / EN: also inject BlocRepliable.css for the title measurements (control 13.9).
+        CSS_BLOCS = open("src/components/BlocRepliable.css").read()
         def ouvrir(largeur=1150, hauteur=900):
-            q = b.new_context(viewport={"width": largeur, "height": hauteur}).new_page()
+            # ⚠️ CHANGÉ (28/12/2026, relecture PR #166, C2-13) : `reduced_motion="reduce"` → `defilerVers` défile en INSTANTANÉ (déterministe) et l'animation d'ouverture est coupée : le contrôle 13.5 mesure l'état final, pas un arrêt sur image du scroll doux. / EN: reduced motion → instant scroll, deterministic 13.5.
+            q = b.new_context(viewport={"width": largeur, "height": hauteur}, reduced_motion="reduce").new_page()
             err = []
             q.on("pageerror", lambda e: err.append(str(e)))
             # ⚠️ l'entrée ne charge que charte.css : on remet la VRAIE variable de hauteur de titre (index.css :root) pour mesurer les blocs comme dans l'appli. / EN: the entry loads only charte.css: restore the real title-height variable.
             q.add_init_style = None
-            q.goto(PAGE); q.add_style_tag(content=TAILLE_TITRE)
+            q.goto(PAGE); q.add_style_tag(content=TAILLE_TITRE); q.add_style_tag(content=CSS_BLOCS)
             q.wait_for_function("window.__pret===true")
             # ⚠️ attend que le score affiché soit CELUI ATTENDU (données factices prêtes), sinon lecture trop tôt (course constatée en CI). / EN: waits for the displayed score to BE the expected one.
             q.wait_for_function("() => { const e = document.querySelector('[data-panneau-resultat] .score-global'); return !!(e && e.textContent.trim() === window.__attendu('neutre') + '/100'); }", timeout=20000)
@@ -85,24 +88,28 @@ try:
         if tout.count(): tout.click(); q.wait_for_timeout(600)
 
         # ---------- 13.5 : panneau Score — clic sur un pilier replié l'OUVRE et amène l'écran jusqu'à lui ----------
+        # ⚠️ AJOUT (28/12/2026, relecture PR #166) : espace réservé de 4 000 px en bas de page pour que le défilement puisse VRAIMENT amener le haut du bloc en haut de la fenêtre (sinon la page est trop courte et le test ne distingue pas « ancre » de « section »). / EN: 4 000 px spacer so the scroll can really pin the block top.
+        q.evaluate("() => { const d = document.createElement('div'); d.id = 'espace-test-13-5'; d.style.height = '4000px'; document.body.appendChild(d); }")
+        q.evaluate("window.scrollTo(0, 0)"); q.wait_for_timeout(200)
         try:
             q.locator('[data-ouvrir-pilier="perks_artefact"]').click(timeout=5000)
-            q.wait_for_function("""() => { const s = document.querySelector('section[data-bloc-repliable="pilier-3"] .bloc__titre'); const a = document.querySelector('[data-pilier="perks_artefact"]'); if (!s || !a) return false; const r = a.getBoundingClientRect(); return s.getAttribute('aria-expanded') === 'true' && r.y >= 0 && r.y < 800; }""", timeout=15000)
+            # ⚠️ CHANGÉ (28/12/2026, relecture PR #166, C2-13) : on vérifie AUSSI que le haut du TITRE du bloc est dans la fenêtre (0 <= y < hauteur fenêtre), pas seulement l'ancre. / EN: ALSO check the block TITLE's top is inside the window.
+            q.wait_for_function("""() => { const s = document.querySelector('section[data-bloc-repliable="pilier-3"] .bloc__titre'); const a = document.querySelector('[data-pilier="perks_artefact"]'); if (!s || !a) return false; const r = a.getBoundingClientRect(); const rt = s.getBoundingClientRect(); return s.getAttribute('aria-expanded') === 'true' && r.y >= 0 && r.y < window.innerHeight && rt.y >= -1 && rt.y <= 2; }""", timeout=15000)
             ok13_5a = True
         except Exception:
             ok13_5a = False
         t3 = q.locator('section[data-bloc-repliable="pilier-3"] .bloc__titre')
-        ok("13.5 C2-13 : clic sur « 3. Artefact · … » du panneau : le bloc pilier-3 se DÉPLIE (aria-expanded=true) et l'ancre data-pilier est amenée dans la fenêtre",
+        ok("13.5 C2-13 : clic sur « 3. Artefact · … » du panneau : le bloc pilier-3 se DÉPLIE (aria-expanded=true), l'ancre est dans la fenêtre ET le haut de son TITRE est en haut de la fenêtre (y ≈ 0)",
            ok13_5a and t3.count() == 1 and t3.get_attribute("aria-expanded") == "true")
         q.evaluate("window.scrollTo(0, 0)"); q.wait_for_timeout(300)
         try:
             q.locator("[data-ouvrir-contexte]").click(timeout=5000)
-            q.wait_for_function("""() => { const s = document.querySelector('section[data-bloc-repliable="contexte"] .bloc__titre'); const a = document.querySelector('[data-bloc-contexte]'); if (!s || !a) return false; const r = a.getBoundingClientRect(); return s.getAttribute('aria-expanded') === 'true' && r.y >= 0 && r.y < 800; }""", timeout=15000)
+            q.wait_for_function("""() => { const s = document.querySelector('section[data-bloc-repliable="contexte"] .bloc__titre'); const a = document.querySelector('[data-bloc-contexte]'); if (!s || !a) return false; const r = a.getBoundingClientRect(); const rt = s.getBoundingClientRect(); return s.getAttribute('aria-expanded') === 'true' && r.y >= 0 && r.y < window.innerHeight && rt.y >= -1 && rt.y <= 2; }""", timeout=15000)
             ok13_5b = True
         except Exception:
             ok13_5b = False
         tc = q.locator('section[data-bloc-repliable="contexte"] .bloc__titre')
-        ok("13.5 …idem « Contexte : … » : le bloc contexte se déplie et l'ancre data-bloc-contexte est à l'écran",
+        ok("13.5 …idem « Contexte : … » : le bloc contexte se déplie, l'ancre est à l'écran ET le haut de son TITRE est en haut de la fenêtre (y ≈ 0)",
            ok13_5b and tc.count() == 1 and tc.get_attribute("aria-expanded") == "true")
 
         # ---------- 13.6 : notes et score global identiques (mêmes valeurs que le panneau, inchangées par le repli) ----------
@@ -112,7 +119,7 @@ try:
         boutons = q.evaluate("""() => [...document.querySelectorAll('[data-ouvrir-pilier]')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())""")
         ok("13.6 C2-13 : les six notes « N/100 » des blocs = celles des boutons du panneau, et le score global = attendu (score inchangé, Article I)",
            len(notes) == 5 and score == f"{attendu}/100" and all(any(n in b and b.endswith(n) for b in boutons) for n in notes), [notes, boutons, score, attendu])
-        q.reload(); q.wait_for_function("window.__pret===true"); q.add_style_tag(content=TAILLE_TITRE); q.wait_for_function("() => { const e = document.querySelector('[data-panneau-resultat] .score-global'); return !!(e && e.textContent.trim() === window.__attendu('neutre') + '/100'); }", timeout=20000); q.wait_for_timeout(400)
+        q.reload(); q.wait_for_function("window.__pret===true"); q.add_style_tag(content=TAILLE_TITRE); q.add_style_tag(content=CSS_BLOCS); q.wait_for_function("() => { const e = document.querySelector('[data-panneau-resultat] .score-global'); return !!(e && e.textContent.trim() === window.__attendu('neutre') + '/100'); }", timeout=20000); q.wait_for_timeout(400)
         score2 = q.locator("[data-panneau-resultat] .score-global").inner_text().strip()
         notes2 = q.evaluate("""() => [...document.querySelectorAll('section[data-bloc-repliable] [data-a-droite] [data-note-pilier]')].map(e => e.textContent.trim())""")
         ok("13.6 …après rechargement : mêmes notes et même score global (identiques avant/après, sur le même faux build)", notes2 == notes and score2 == score, [notes, notes2, score, score2])
@@ -130,6 +137,20 @@ try:
         d = q.evaluate("""() => { const s = document.querySelector('section[data-bloc-repliable="doctrine"]'); const t = s.querySelector('.bloc__titre'); return { entete: !!s.querySelector('.bloc__entete'), aDroite: s.querySelectorAll('[data-a-droite]').length, filsDirect: t.parentElement === s, ouvert: s.classList.contains('bloc--ouvert'), imgAlt: t.querySelector('img').getAttribute('alt') }; }""")
         ok("13.8 C2-13 : sans aDroite, le bloc « doctrine » (ouvert) n'a NI .bloc__entete NI [data-a-droite] : le bouton titre reste enfant direct de la section, alt inchangé — le DOM est identique à avant",
            d["entete"] == False and d["aDroite"] == 0 and d["filsDirect"] == True and d["ouvert"] == True and d["imgAlt"] == "Doctrine et Élément", d)
+
+        # ---------- 13.9 : titres des piliers alignés à gauche comme les autres blocs (relecture PR #166) ----------
+        # ⚠️ AJOUT (28/12/2026, relecture PR #166, C2-13) : à 1 150 px, bord gauche ET hauteur de l'image du titre de pilier-1 = ceux du titre de contexte (± 1 px) ; à 380 px, bord gauche identique (± 1 px) et pas de chevauchement image/aDroite. / EN: title images left-aligned like other blocks.
+        q.set_viewport_size({"width": 1150, "height": 900}); q.wait_for_timeout(500)
+        # ⚠️ la largeur compte aussi : si le bouton s'étire, l'image SVG (texte centré dans le viewBox) paraît décalée vers la droite même si son bord gauche est à 0. / EN: width matters too: a stretched button shifts the centered SVG text rightward even with left=0.
+        t139 = q.evaluate("""() => { const g = (id) => { const s = document.querySelector(`section[data-bloc-repliable="${id}"]`); if (!s) return null; const img = s.querySelector('.bloc__titre img'); if (!img) return null; const r = img.getBoundingClientRect(); return { left: r.left, h: r.height, w: r.width }; }; return { contexte: g('contexte'), pilier1: g('pilier-1') }; }""")
+        ok("13.9 C2-13 (relecture #166) : à 1 150 px, l'image du titre de pilier-1 a le même bord gauche, la même largeur ET la même hauteur que celle du titre de contexte (± 1 px) — titres alignés à gauche, non étirés",
+           t139["contexte"] and t139["pilier1"] and abs(t139["pilier1"]["left"] - t139["contexte"]["left"]) <= 1 and abs(t139["pilier1"]["w"] - t139["contexte"]["w"]) <= 1 and abs(t139["pilier1"]["h"] - t139["contexte"]["h"]) <= 1, t139)
+        q.set_viewport_size({"width": 380, "height": 1400}); q.wait_for_timeout(500)
+        # ⚠️ le bloc contexte n'a PAS d'aDroite : on mesure quand même le bord gauche de son titre ; le chevauchement n'est testé que pour pilier-1. / EN: contexte has no aDroite: still measure its title's left edge; overlap only checked for pilier-1.
+        t139b = q.evaluate("""() => { const g = (id, avecAd) => { const s = document.querySelector(`section[data-bloc-repliable="${id}"]`); if (!s) return null; const img = s.querySelector('.bloc__titre img'); if (!img) return null; const r = img.getBoundingClientRect(); const ad = s.querySelector('[data-a-droite]'); let chevauche = false; if (avecAd && ad) { const ra = ad.getBoundingClientRect(); chevauche = !(r.right <= ra.left || r.left >= ra.right || r.bottom <= ra.top || r.top >= ra.bottom); } return { left: r.left, chevauche }; }; return { contexte: g('contexte', false), pilier1: g('pilier-1', true) }; }""")
+        ok("13.9 …à 380 px : même bord gauche (± 1 px) et l'image du titre de pilier-1 ne chevauche pas [data-a-droite]",
+           t139b["contexte"] and t139b["pilier1"] and abs(t139b["pilier1"]["left"] - t139b["contexte"]["left"]) <= 1 and not t139b["pilier1"]["chevauche"], t139b)
+        q.set_viewport_size({"width": 1150, "height": 900}); q.wait_for_timeout(400)
 
         ok("aucune erreur JavaScript", len(err) == 0, err[:3])
         q.context.close()

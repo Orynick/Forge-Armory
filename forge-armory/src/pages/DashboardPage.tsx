@@ -205,7 +205,11 @@ export default function DashboardPage() {
   function ouvrirPuisDefiler(bloc: BlocId, selecteur: string) {
     const dejaOuvert = etatBlocs.ouverts.has(bloc);
     etatBlocs.ouvrir(bloc);
-    const aller = () => defilerVers(document.querySelector(selecteur) as HTMLElement | null);
+    // FR : ⚠️ CORRIGÉ (28/12/2026, relecture PR #166, C2-13) - on défile jusqu'à la SECTION du bloc (son titre en haut de fenêtre), pas jusqu'à l'ancre `data-pilier`/`data-bloc-contexte` qui est DANS le contenu : l'ancre plaçait le haut du contenu en haut de fenêtre et le titre restait hors écran. Repli : l'ancre si la section est introuvable. / EN: FIXED - scroll to the block's SECTION (its title at the top of the window), not to the anchor inside the content; fallback: the anchor.
+    const aller = () => {
+      const ancre = document.querySelector(selecteur) as HTMLElement | null;
+      defilerVers((ancre?.closest('section[data-bloc-repliable]') as HTMLElement | null) ?? ancre);
+    };
     if (dejaOuvert) aller();
     else requestAnimationFrame(() => requestAnimationFrame(aller));
   }
