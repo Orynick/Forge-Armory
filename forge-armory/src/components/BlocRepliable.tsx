@@ -91,7 +91,7 @@ export const BlocRepliable = forwardRef<HTMLElement, Props>(function BlocRepliab
 
       <div className="bloc__corps" id={corpsId} role="region" aria-label={LIBELLES_BLOCS[id]}
            onPointerDownCapture={onActiver} onFocusCapture={onActiver}
-           {...(ouvert ? {} : ({ inert: "" } as object))}>
+           {...(ouvert ? {} : { inert: true })}>   {/* ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-13) : `inert: true` au lieu de `inert: ""` — React 19 avertissait en console (« empty string for a boolean attribute ») dès qu'un bloc est replié, et les six blocs du score démarrent repliés (alerte « aucune erreur console » des séries UI). Même attribut rendu. / EN: `inert: true` instead of `inert: ""` — React 19 warned in the console as soon as a block is folded, and the six score blocks start folded. Same rendered attribute. */}
         <div className="bloc__contenu">
           <div className="bloc__contenu-int">{children}</div>
         </div>
