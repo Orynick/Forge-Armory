@@ -48,7 +48,8 @@ body {
   gap: 0.25rem 0.5rem;
 }
 
-.pilier-carte ul {
+/* FR : ⚠️ CORRIGÉ (29/12/2026, BUG-POLICE-BLOCS-SCORE, C2-13 bis) - la règle est étendue à `.pilier-contenu` (contenu des blocs du score repliables, qui n'ont plus la classe `pilier-carte` depuis C2-13) : mêmes valeurs, inchangées pour `.pilier-carte`. / EN: FIXED - rule extended to `.pilier-contenu` (score blocks' content, no longer `pilier-carte` since C2-13): same values, unchanged for `.pilier-carte`. */
+.pilier-carte ul, .pilier-contenu ul {
   margin: 0.5rem 0 0;
   padding-left: 1.1rem;
   font-size: 0.85rem;
@@ -58,7 +59,8 @@ body {
 /* FR : sous-liste des verbes, en retrait sous leur titre. Puce en tiret
 plutôt qu'un point, pour distinguer les deux niveaux (demande utilisateur,
 capture d'écran à l'appui). */
-.pilier-carte ul ul {
+/* FR : ⚠️ CORRIGÉ (29/12/2026, BUG-POLICE-BLOCS-SCORE, C2-13 bis) - idem, extension à `.pilier-contenu` sans changer `.pilier-carte`. / EN: FIXED - same, extended to `.pilier-contenu` without changing `.pilier-carte`. */
+.pilier-carte ul ul, .pilier-contenu ul ul {
   margin: 0.15rem 0 0;
   padding-left: 1.3rem;
   list-style-type: "– ";

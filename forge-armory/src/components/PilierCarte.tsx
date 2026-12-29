@@ -110,7 +110,8 @@ export default function PilierCarte({ pilier, stats }: Props) {
     {/* FR : ⚠️ CHANGÉ (16/12/2026, lot B, B8.1) - `data-pilier` sur la carte : ancre du clic
     d'un pilier dans le panneau Résultat (défilement jusqu'ici). / EN: ⚠️ CHANGED - `data-pilier`
     on the card: anchor for a pillar click in the Result panel (scrolls here). */}
-    <div data-pilier={pilier.pilier} style={{ scrollMarginTop: "0.5rem" }}>
+    {/* FR : ⚠️ CORRIGÉ (29/12/2026, BUG-POLICE-BLOCS-SCORE, C2-13 bis) - classe `pilier-contenu` : C2-13 avait retiré `pilier-carte` (pour enlever le cadre arrondi), ce qui a fait perdre les règles `ul`/`ul ul` de index.css (police 0,85 rem, couleur --fa-texte-2, puces « – ») → le texte des listes reprenait les valeurs par défaut du navigateur (16 px, plus gros et plus serré). La classe porte UNIQUEMENT le style des listes, sans cadre ni padding (le bloc à équerres fait le cadre). / EN: FIXED - `pilier-contenu` class: C2-13 removed `pilier-carte`, which dropped the ul/ul ul rules; this class restores the list typography only, no card frame. */}
+    <div className="pilier-contenu" data-pilier={pilier.pilier} style={{ scrollMarginTop: "0.5rem" }}>
       {/* FR : ⚠️ RETIRÉ (28/12/2026, C2-13) - le <h3> avec TitreCategorie et la note disparaît : le titre est le titre dessiné DU BLOC, la note est dans `aDroite`. / EN: the <h3> title and note are gone: the block renders the drawn title, the note is in `aDroite`. */}
       {/* FR : ⚠️ AJOUT (25/08/2026) - légende pour ⛓️/🔋, demande de
       l'utilisateur. Visible UNIQUEMENT sur ce pilier : ce sont les 2 seuls

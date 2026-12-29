@@ -105,7 +105,8 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
   const { ouvert, actif, onBasculer, onActiver } = useBlocRepliable("contexte");
   return (
     <BlocRepliable id="contexte" ouvert={ouvert} actif={actif} onBasculer={onBasculer} onActiver={onActiver}>
-    <div data-bloc-contexte="" style={{ scrollMarginTop: "0.5rem" }}>
+    {/* FR : ⚠️ CORRIGÉ (29/12/2026, BUG-POLICE-BLOCS-SCORE, C2-13 bis) - classe `pilier-contenu` sur le contenu : même raison que PilierCarte (les listes du bloc Contexte perdent leur police sans la classe). / EN: FIXED - `pilier-contenu` class on the content, same reason as PilierCarte. */}
+    <div className="pilier-contenu" data-bloc-contexte="" style={{ scrollMarginTop: "0.5rem" }}>
 
       <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
         Détermine le poids de chaque pilier dans le score global, et la pondération de chaque
