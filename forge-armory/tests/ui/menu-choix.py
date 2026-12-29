@@ -213,6 +213,9 @@ with sync_playwright() as p:
     q.add_init_script(script_stockage("d2-build-analyzer.ponderations.v1", ponderation))
     q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=connexion")
     q.wait_for_function("window.__pret===true")
+    # ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-13) : le bloc Contexte est un bloc repliable REPLIÉ au départ → on l'ouvre avant d'atteindre le menu « Pondération » (contenu inert sinon). / EN: the Context block is a collapsible block, folded by default → open it before reaching the "Pondération" menu.
+    if q.locator('section[data-bloc-repliable="contexte"] .bloc__titre').count():
+        q.locator('section[data-bloc-repliable="contexte"] .bloc__titre').click(); q.wait_for_timeout(600)
     q.locator('[data-menu-choix="ponderation"]').wait_for(timeout=20000)
     q.locator('[data-menu-choix="equiper-sur"]').wait_for(timeout=20000)
     choisir_sur(q, "ponderation", "p-test")
