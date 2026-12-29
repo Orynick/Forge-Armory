@@ -12,6 +12,37 @@ Branche `draft-ergo-c2-14-finitions` (depuis `origin/draft-ergonomie` `bab6b5f` 
 
 ---
 
+## 29/12/2026 — RECETTE 0.12.0 : validation du site (lot C2)
+
+**Validation chiffrée** (Article IX) sur la préversion `v0.12.0.ergonomie` (`draft-ergonomie`, avec les correctifs C2-4 ter, C2-11, C2-12, C2-13 et C2-13 bis, PR #163 à #167), compte Orygamer#4497, avec la liste `A-TESTER-0.12.0` (section 0.12.0, site) :
+
+**41 cases validées sur 42**, réparties ainsi :
+- **29 cases faites par Claude** dans le Chrome d'Ory les 28 et 29/12, avec leur résultat écrit dans la liste :
+  - le relevé R1 à R20 ;
+  - les menus, la molette, la Forge, « Trouver un objet », le Legendarium, Accomplissements, l'optimiseur ;
+  - la vérification des quatre correctifs sur la préversion ;
+  - la police des blocs du score (13,6 px, tirets « – »).
+- **12 cases faites par Ory** le 29/12 :
+  - « Le ressenti est bon » : boutons de la Forge, boutons à 32 px du bloc « Trouver un objet », boutons − / + de l'optimiseur, page plus courte et fond sombre des notes, « tous les mots » du Legendarium ;
+  - « Le glisser pour la pastille aussi ! » (deux cases) ;
+  - messages du bloc compact (« Je crois que c'est bon ») ;
+  - « Celle de Mon Build » grisée sans exotique ;
+  - enregistrement réel d'un build simulé ;
+  - vrai transfert (« OK déjà fait »).
+- **1 case renvoyée** au chantier smartphone, sur décision d'Ory (« On s'occupera du téléphone dans le chantier dédié ») : l'optimiseur à 380 px. C'est noté dans la TODO.
+
+**Écarts acceptés** (Ory, 28/12) : R20 a et b, conséquences de la règle « un seul texte par page / par triomphe ».
+
+**Index des bugs** : BUG-POLICE-BLOCS-SCORE et BUG-PASTILLES-GLISSER passent à « vérifié sur le site ». Les cinq correctifs du lot C2 sont maintenant vérifiés sur le site, et le `.exe` reste à recetter.
+
+**Reste** :
+- retirer le bloc `[context.draft-ergonomie]` de `netlify.toml`, avec l'accord d'Ory ;
+- la PR finale `draft-ergonomie` → `main` ;
+- le tag `v0.12.0`, qui fabrique le `.exe` ;
+- les cases `.exe` : celles de 0.12.0 (3), plus celles de 0.9.0 à 0.11.1 restantes (10).
+
+---
+
 ## 29/12/2026 — RECETTE 0.12.0 : contrôle ciblé avant la livraison ; décision « Nettoyage avant Performance »
 
 **Décisions d'Ory** (29/12/2026) :

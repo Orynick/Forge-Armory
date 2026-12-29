@@ -13,7 +13,7 @@ passages retirés ou condensés lors du nettoyage du 06/10/2026 dans
 `documentation/todo/ARCHIVE-TODO-2026-10-06.md`. Conception du scoring :
 section « Le scoring » de `NOTES-CONCEPTION.md`. Tests en cours :
 `A-TESTER-<version>.pdf` (le numéro de version de l'appli est dans le nom ;
-version courante : 0.12.0, en recette sur la préversion ; les cases `.exe` des versions 0.9.0 à 0.11.1 restantes y sont regroupées).
+version courante : 0.12.0, site validé le 29/12/2026, reste le `.exe` ; les cases `.exe` des versions 0.9.0 à 0.11.1 restantes y sont regroupées).
 
 ---
 
@@ -111,9 +111,10 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
    - **C2 → 0.12.0** — **livré dans `draft-ergonomie` le 28/12/2026** (spec
      `SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`, 20 sous-lots C2-0 à C2-9b2, PR #142 à #161
      hors #148, toutes relues par Claude ; détail au DEVLOG, entrée « LIVRAISON 0.12.0 »).
-     **Reste** : la recette d'Ory sur la préversion (`A-TESTER-0.12.0.pdf`, relevé R1 à
-     R20 refait par Claude), la PR finale vers `main` et le tag `v0.12.0`, puis les
-     cases `.exe`. Les points de la recette du lot B et la molette y ont été traités.
+     Correctifs de recette C2-4 ter, C2-11 à C2-13 bis (PR #163 à #167). **Recette du site
+     validée le 29/12/2026** (41 cases sur 42 ; la case « optimiseur à 380 px » est renvoyée au
+     chantier smartphone ; DEVLOG, entrée « RECETTE 0.12.0 : validation »). **Reste** : la PR
+     finale vers `main`, le tag `v0.12.0`, puis les cases `.exe`.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58
      et #59, gardées en brouillon) — maquettes avant la spec détaillée.
    - **Après le lot C** (décision d'Ory du 19/12/2026, fiche de bug) : données du jeu
@@ -128,6 +129,8 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
   Android, la barre du score en bas de l'écran disparaît sous la barre d'adresse quand
   on remonte la page (garder le score en bas, « Détails » qui déplie) ; Optimiseur
   d'armures et Legendarium à 380 px de large (rien ne doit déborder ni se couper).
+  La case « optimiseur à 380 px » de la recette 0.12.0 y est renvoyée (décision d'Ory du 29/12/2026 :
+  « On s'occupera du téléphone dans le chantier dédié »).
 - 🔵 **Cases `.exe` restantes** (gardées par Ory le 24/12/2026) : 0.11.1 (1 case),
   0.11.0 (2), 0.10.0 (4) et 0.9.0 (3), regroupées avec celles de 0.12.0 (3) dans
   `A-TESTER-0.12.0.pdf` ; elles se feront sur le `.exe` 0.12.0 (release `v0.12.0`).
