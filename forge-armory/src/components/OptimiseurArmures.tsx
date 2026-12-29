@@ -273,8 +273,9 @@ export default function OptimiseurArmures({ db, pieces, mode = "valeurs", prisma
                 },
               } : {})}
               style={{ ...carte, padding: "0.6rem 0.75rem", display: "flex", flexDirection: "column", gap: 6, ...(cibleDepot === k ? { border: "1px solid #8ff3ff" } : {}) }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <span style={{ color: COULEURS[k], fontSize: "0.82rem", display: "inline-flex", gap: 6, alignItems: "center" }}>
+              {/* FR : ⚠️ CHANGÉ (29/12/2026, ergonomie lot C2, C2-14) - l'en-tête de la carte (nom + « actuel N ») tient sur UNE ligne : flex-wrap: nowrap, gap réductible 0.25rem, min-width: 0 sur le nom ; « actuel N » en nowrap. Rien n'est coupé ni ne déborde. / EN: ⚠️ CHANGED - the card header (name + "current N") fits on ONE line: nowrap, 0.25rem gap, min-width: 0 on the name; "current N" nowrap. Nothing cut or overflowing. */}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "nowrap", gap: "0.25rem" }}>
+                <span style={{ color: COULEURS[k], fontSize: "0.82rem", display: "inline-flex", gap: 6, alignItems: "center", minWidth: 0 }}>
                   {LIBELLES_STAT[k]}
                   {/* FR : ⚠️ AJOUT (28/12/2026, C2-9b2) - pastille de priorité (mode « minimums », stat qui a un minimum) : bouton draggable, ← → au clavier, glisser-déposer natif (aucune bibliothèque). / EN: priority badge ("minimums" mode, stat with a minimum): draggable button, ← → keys, native drag-and-drop (no library). */}
                   {mode === "minimums" && c !== undefined && rang > 0 && (
@@ -300,7 +301,7 @@ export default function OptimiseurArmures({ db, pieces, mode = "valeurs", prisma
                     >{rang}</button>
                   )}
                 </span>
-                <span data-actuel={k} style={{ fontSize: "0.75rem", color: "#9a968a" }}>actuel {equipees.length > 0 ? actuel.totaux[k] : "—"}</span>
+                <span data-actuel={k} style={{ fontSize: "0.75rem", color: "#9a968a", whiteSpace: "nowrap" }}>actuel {equipees.length > 0 ? actuel.totaux[k] : "—"}</span>
               </div>
               {/* ⚠️ CHANGÉ (28/12/2026, C2-12) : au moins 6 px entre le mot et le cadre (gap 8 + retour à la ligne possible). / EN: at least 6 px between the label and the buttons frame. */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -332,7 +333,8 @@ export default function OptimiseurArmures({ db, pieces, mode = "valeurs", prisma
         />
         {/* ⚠️ CHANGÉ (28/12/2026, C2-9b2) : en mode minimums, l'aide dit « Fixez au moins un minimum… ». / EN: in "minimums" mode, the help says "Set at least one minimum…". */}
         {!aDesCibles && <span data-aide-cibles="" style={{ fontSize: "0.78rem", color: "#e0c080" }}>{mode === "valeurs" ? "Fixez au moins un objectif (bouton « + » d'une statistique)." : "Fixez au moins un minimum (bouton « + » d'une statistique)."}</span>}
-        {aDesCibles && equipees.length > 0 && <span data-manque-actuel={actuel.manque} style={{ fontSize: "0.78rem", color: "var(--fa-texte-2)" }}>Équipement actuel : <strong style={{ color: actuel.manque === 0 ? "#7fd88f" : "#e0a080" }}>manque {actuel.manque} point{actuel.manque > 1 ? "s" : ""}</strong></span>}
+        {/* FR : ⚠️ CHANGÉ (29/12/2026, ergonomie lot C2, C2-14) - « Équipement actuel : manque N points » sur UNE ligne (white-space: nowrap) ; le parent garde flex-wrap: wrap, donc si la place manque la phrase ENTIÈRE passe sous le bouton. / EN: ⚠️ CHANGED - the "current equipment: missing N points" line on ONE line (nowrap); the parent keeps flex-wrap: wrap, so the whole phrase wraps below the button if needed. */}
+        {aDesCibles && equipees.length > 0 && <span data-manque-actuel={actuel.manque} style={{ fontSize: "0.78rem", color: "var(--fa-texte-2)", whiteSpace: "nowrap" }}>Équipement actuel : <strong style={{ color: actuel.manque === 0 ? "#7fd88f" : "#e0a080" }}>manque {actuel.manque} point{actuel.manque > 1 ? "s" : ""}</strong></span>}
       </div>
 
       {/* résultat */}

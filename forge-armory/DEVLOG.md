@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 29/12/2026 — CHANTIER : ergonomie lot C2 — C2-14 dernières finitions
+
+Branche `draft-ergo-c2-14-finitions` (depuis `origin/draft-ergonomie` `bab6b5f` ; ⚠️ le commit attendu « Recette 0.12.0 : .exe validé (fabrication locale), décisions de finition C2-14 (spec §2.12) » n'existait pas — branche créée depuis le tip, écart signalé dans la PR ; la spec §2.12 est absente, le prompt C2-14 fait foi), PR en brouillon. **Score inchangé (Article I)**, aucune clé de stockage nouvelle, instantanés R et O inchangés (`recherches-reference` 17/17, `optimisations-reference` 38/38), aucune écriture Bungie. Trois fichiers `src/` : `RechercheManifest.tsx`, `OptimiseurArmures.tsx`, `StatsArme.tsx` (réutilise `calculerStatsArme` sans la modifier).
+
+- **2.1 « Trouver un objet »** : quand `dbFr && dbEn`, plus de « ✅ FR + EN chargés » ni de « Recherche bilingue active… » (éléments non rendus, pas de ligne vide) ; FR seul identique (« ✅ FR chargé », « Données du jeu en anglais non chargées… », bouton « Ajouter l'anglais… », diagnostic mobile). Contrôles `manifest-demarrage.py` réécrits (A1, A2, B1, C2, D2, E2, F4, J2) + 14.1 ajouté.
+- **2.2 Optimiseur sur une ligne** : `white-space: nowrap` sur `[data-manque-actuel]` (le parent garde `flex-wrap: wrap`) ; en-tête des cartes en `flex-wrap: nowrap`, `gap: 0.25rem`, `min-width: 0` sur le nom, `nowrap` sur « actuel N ». Boutons −/+ de C2-12 intacts. Nouveau 14.2 dans `optimiseur-ecran.py` (1 150 / 1 000 / 380 px).
+- **2.3 Stats du modèle (Collection)** : `StatsArme.tsx` — arme sans exemplaire (`!itemInstanceId`, vérifié : `pieceDepuisDefinition` et la Collection n'en ont pas) : valeurs de base = `calculerStatsArme(db, itemHash, []).affichees` via `listerStatsArme`, titre « Statistiques du modèle », phrase `data-stats-modele` « Sans perks ni mods : celles de votre exemplaire peuvent différer. », « Statistiques non disponibles pour ce modèle. » si vide ; avec simulation : comportement `comparerStatsArme` inchangé + titre/phrase gardés ; arme possédée : inchangé (« Statistiques », « …pour cet exemplaire. » si pas de composant 304). 14.3/14.4 dans `trouver-objet.py` (entrée enrichie : investmentStats + groupe sur l'arme 5103), 14.5 logique nouveau (`stats-modele.test.ts`) ; contrôle « SANS DONNÉES » de `inventaire-stats-jeu.test.ts` réécrit (« …pour ce modèle. » pour un objet de Collection) + non-régression possédée ajoutée.
+- **Preuve rouge** (sur `origin/draft-ergonomie` `bab6b5f`, `src/` revertie) : `manifest-demarrage` **27/35** (8 rouges : A1, A2, B1, C2, D2, E2, F4, J2) ; `optimiseur-ecran` **93/96** (14.2 en-têtes ×3 rouges) ; `trouver-objet` **40/41** (14.3 rouge). Après : 35/35, 96/96, 41/41.
+- **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **102/102 suites, 2366/2366 contrôles** ; `npm run build` OK ; UI : `forge` 104/104, `forge-inventaire` 104/104, `page-optimiseur` 25/25, `blocs-score` 22/22, `panneau-resultat` 51/51.
+
+---
+
 ## 29/12/2026 — RECETTE 0.12.0 : contrôle ciblé avant la livraison ; décision « Nettoyage avant Performance »
 
 **Décisions d'Ory** (29/12/2026) :

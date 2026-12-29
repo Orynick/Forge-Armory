@@ -454,7 +454,8 @@ export default function RechercheManifest({ onManifestCharge, onBaseAnglaisCharg
             🧪 Manifest périmé (test)
           </button>
         )}
-        {dbFr ? (dbEn ? "✅ FR + EN chargés" : "✅ FR chargé") : "◯ non chargé"}
+        {/* FR : ⚠️ CHANGÉ (29/12/2026, ergonomie lot C2, C2-14) - quand les DEUX langues sont prêtes, plus de « ✅ FR + EN chargés » : rien n'est rendu (pas de ligne vide). Les autres cas sont identiques (« ✅ FR chargé », « ◯ non chargé »). / EN: ⚠️ CHANGED - when BOTH languages are ready, no more "✅ FR + EN loaded": nothing rendered (no empty line). Other cases identical. */}
+        {dbFr ? (dbEn ? null : "✅ FR chargé") : "◯ non chargé"}
         </span>
       </div>
 
@@ -511,13 +512,14 @@ export default function RechercheManifest({ onManifestCharge, onBaseAnglaisCharg
       {dbFr && (
         <>
           {/* FR : ⚠️ CORRIGÉ (21/12/2026, BUG-blocage-chargement) - texte de préparation pendant l'ouverture/indexation EN, puis ligne bilingue ; absent, inconnu ou échec → ligne FR seule. / EN: ⚠️ FIXED - preparation text during EN open/indexing, then bilingual line; absent, unknown or failure → French-only line. */}
+          {/* FR : ⚠️ CHANGÉ (29/12/2026, ergonomie lot C2, C2-14) - « Recherche bilingue active… » n'est plus affiché quand EN est prêt : le paragraphe entier n'est pas rendu (pas de ligne vide). FR seul : « Préparation de l'anglais… » / « Données du jeu en anglais non chargées… » inchangés. / EN: ⚠️ CHANGED - the "bilingual search active…" line is no longer shown when EN is ready: the whole paragraph is not rendered. French-only cases unchanged. */}
+          {!dbEn && (
           <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
-            {dbEn
-              ? "Recherche bilingue active — tapez en français ou en anglais, l'affichage reste en français."
-              : anglaisEnPreparation
-                ? "Préparation de l'anglais… la recherche en anglais s'ajoutera dans quelques secondes."
-                : "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant."}
+            {anglaisEnPreparation
+              ? "Préparation de l'anglais… la recherche en anglais s'ajoutera dans quelques secondes."
+              : "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant."}
           </p>
+          )}
           {!telephone && !dbEn && (etatCacheAnglais === "absent" || etatCacheAnglais === "inconnu" || echecPreparationAnglais) && (
             // FR : ⚠️ CORRIGÉ (21/12/2026, revue PR #127, BUG-blocage-chargement, décision Ory) - bouton EN seul visible seulement si EN absent/inconnu ou après échec ; masqué si EN est en cache, car la première recherche le prépare. / EN: ⚠️ FIXED (Ory decision) - EN-only button shown only when EN is absent/unknown or after failure; hidden when EN is cached because the first search prepares it.
             <BoutonEquerre onClick={ajouterAnglais} disabled={!!etapeChargement || anglaisEnPreparation} style={{ margin: "0 0 0.5rem" }}>
