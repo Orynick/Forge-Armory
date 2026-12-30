@@ -94,7 +94,7 @@ doctrine, scoring des 5 piliers, partage et exports).
 
 ## 🟡 Important
 
-### 0. Chantier ergonomie — lot C (C1 livré en 0.11.0 ; C2 → 0.12.0, recette validée le 29/12/2026 ; C3 à venir)
+### 0. Chantier ergonomie — lot C (C1 livré en 0.11.0 ; C2 livré en 0.12.0 le 30/12/2026 ; C3 à venir)
 
 Lot A livré en 0.9.0 (15/12/2026), lot B livré en 0.10.0 (19/12/2026), lot C1 livré
 en 0.11.0 (22/12/2026), détail au DEVLOG. Le lot C est sur le canevas « Forge Armory — audit ergonomique » (planche 6,
@@ -108,13 +108,10 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      (BUG-FENETRE-VUE-CACHEE, PR #140). **Recette du site validée le 24/12/2026**
      (DEVLOG, entrée « RECETTE 0.11.0 et 0.11.1 »). **Reste** : les cases `.exe`
      (voir plus bas).
-   - **C2 → 0.12.0** — **livré dans `draft-ergonomie` le 28/12/2026** (spec
-     `SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`, 20 sous-lots C2-0 à C2-9b2, PR #142 à #161
-     hors #148, toutes relues par Claude ; détail au DEVLOG, entrée « LIVRAISON 0.12.0 »).
-     Correctifs de recette C2-4 ter, C2-11 à C2-13 bis (PR #163 à #167). **Recette du site
-     validée le 29/12/2026** (41 cases sur 42 ; la case « optimiseur à 380 px » est renvoyée au
-     chantier smartphone ; DEVLOG, entrée « RECETTE 0.12.0 : validation »). **Reste** : la PR
-     finale vers `main`, le tag `v0.12.0`, puis les cases `.exe`.
+   - **C2 → 0.12.0** — **livré le 30/12/2026** (tag `v0.12.0`, PR finale #169 ; spec
+     `SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`, PR #142 à #168 ; recette : site 41/42, `.exe` 13/13 ;
+     détail au DEVLOG). **Reste** : republier le site public après la remise à zéro des crédits
+     Netlify (« Netlify — republier le site », accord d'Ory), puis vérifier « v0.12.0 » en pied de page.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58
      et #59, gardées en brouillon) — maquettes avant la spec détaillée.
    - **Après le lot C** (décision d'Ory du 19/12/2026, fiche de bug) : données du jeu

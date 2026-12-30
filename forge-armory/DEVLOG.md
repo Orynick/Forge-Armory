@@ -1,5 +1,19 @@
 # DEVLOG — Forge Armory
 
+## 30/12/2026 — LIVRAISON 0.12.0 (tag `v0.12.0`) : PR finale fusionnée, `.exe` publié ; site public en attente (crédits Netlify épuisés)
+
+**PR finale #169** (`draft-ergonomie` → `main`) ouverte par Claude avec l'accord d'Ory (« Go », 30/12/2026), fusionnée par Ory : commit de fusion `c6c7548`. Vérifié après fusion : l'arbre de `main` est **identique** à celui de `draft-ergonomie` (`4f83507`, celui de la recette) ; CI de la PR verte (logique **102/102 suites, 2 366/2 366 contrôles** ; porte UI **57/57 séries, 1 674 contrôles** ; parcours **5/5 séries, 43 contrôles**) ; CI de `main` verte.
+
+**Release `v0.12.0`** créée par Ory sur GitHub (tag sur `c6c7548`, texte rédigé par Claude dans le style de la 0.11.0). Workflow « Release Windows » vert : `Forge-Armory-Setup-0.12.0.exe` (137 Mo) et son `.blockmap` joints à la release.
+
+**Site public** : le build hook a bien été appelé à la fin de la release (journal : « Build hook appelé : Netlify publie le site de la version v0.12.0 »), mais Netlify n'a pas publié : **crédits du mois épuisés** (plan Free, constaté par Ory le 30/12/2026 ; « on a déjà eu cette situation »). forge-armory.orynick.fr sert encore la 0.11.1. **À faire** après la remise à zéro mensuelle : relancer « Netlify — republier le site » (onglet Actions), **avec l'accord d'Ory**, puis vérifier le pied de page « v0.12.0 ».
+
+**Préversion** : gardée pour le lot C3 (décision d'Ory du 30/12/2026, entrée « RECETTE 0.12.0 : `.exe` validé »). Point noté par Claude : chaque push sur `draft-ergonomie` relance un build de la préversion (45 depuis le 24/12/2026) ; à garder en tête pour la cadence du C3.
+
+**Reste** : coup d'œil d'Ory au `.exe` officiel ; republication du site (ci-dessus).
+
+---
+
 ## 29/12/2026 — CHANTIER : ergonomie lot C2 — C2-14 dernières finitions
 
 Branche `draft-ergo-c2-14-finitions` (depuis `origin/draft-ergonomie` `bab6b5f` ; ⚠️ le commit attendu « Recette 0.12.0 : .exe validé (fabrication locale), décisions de finition C2-14 (spec §2.12) » n'existait pas — branche créée depuis le tip, écart signalé dans la PR ; la spec §2.12 est absente, le prompt C2-14 fait foi), PR en brouillon. **Score inchangé (Article I)**, aucune clé de stockage nouvelle, instantanés R et O inchangés (`recherches-reference` 17/17, `optimisations-reference` 38/38), aucune écriture Bungie. Trois fichiers `src/` : `RechercheManifest.tsx`, `OptimiseurArmures.tsx`, `StatsArme.tsx` (réutilise `calculerStatsArme` sans la modifier).
