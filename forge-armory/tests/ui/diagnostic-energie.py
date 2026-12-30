@@ -23,6 +23,12 @@ with sync_playwright() as p:
         q.get_by_role("tab", name="Armures").click(); q.wait_for_timeout(200)
         q.wait_for_selector("[data-armure-possedee]", timeout=8000); q.wait_for_timeout(250)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
         return q
+    # ⚠️ CHANGÉ (26/12/2026, C2-5a) : le filtre « Classe » est un menu MenuChoix de l'explorateur (champ « armures »).
+    def menu_classe(q, option):
+        ex = q.get_by_role("tabpanel", name="Inventaire").locator('[data-explorateur-forge]:has([data-champ-recherche="armures"])')
+        if ex.locator('[data-menu-choix="armures-classe"]').get_attribute("data-menu-ouvert") != "true":
+            ex.locator('[data-menu-choix="armures-classe"] > button').click(); q.wait_for_timeout(80)
+        ex.locator(f'[data-menu-choix="armures-classe"] [data-option="{option}"]').click(); q.wait_for_timeout(120)
     # ---------- 1. hors mode développement ----------
     q = ouvrir("?inventaire=1&armures=1&energie=1", dev=False)
     ok("HORS MODE DÉVELOPPEMENT (logiciel installé) : le bouton « coûts d'énergie » n'existe pas, ni son bloc ; le texte non plus", q.locator("[data-diagnostic-energie]").count() == 0 and q.locator("[data-diagnostic-energie-texte]").count() == 0 and q.get_by_role("button", name="coûts d'énergie").count() == 0)
@@ -45,13 +51,13 @@ with sync_playwright() as p:
     ok("CONTENU : les mods possibles avec leur coût (« Mod de classe | coût 1 | casque, torse », ajustements à 0) et les points à vérifier (2 pièces comparées sur 4, une en écart nommée, aucun mod sans coût)", "Mod de classe | coût 1 | casque, torse | catégorie « enhancements.v2_general » | 1 hash" in lignes and "Ajustement : mêlée vers grenade | coût 0 | casque | catégorie « enhancements.v2_tuning » | 1 hash" in lignes and "- Pièces comparées (énergie lue et emplacement de mod lu) : 2 sur 4 ; pièces en écart : 1 → Plastron exotique d'essai (utilisée 4, somme lue 1)" in lignes and "- Mods sans coût dans le Manifest (comptés 0) : 0" in lignes and "Règle appliquée : un plug sans coût dans le Manifest compte 0 (validée sur les données réelles)." in lignes, lignes[-8:])
     ok("AUCUN APPEL RÉSEAU : le diagnostic ne fait que lire ce qui est déjà chargé (le journal des appels réseau n'a pas bougé)", q.evaluate("window.__reseau.length") == reseau0, [reseau0, q.evaluate("window.__reseau.length")])
     # ---------- 4. portée globale ----------
-    q.get_by_label("Classe de l'armure").select_option("titan"); q.wait_for_timeout(200)
+    menu_classe(q, "titan")
     nb_cartes = q.locator("[data-armure-possedee]").count()
     q.locator("[data-diagnostic-energie] button").click(); q.wait_for_timeout(250)
     t2 = q.locator("[data-diagnostic-energie-texte]").input_value()
     ok("PORTÉE GLOBALE : avec le filtre « Titan » la liste n'affiche plus qu'UNE carte, mais le diagnostic parle toujours des QUATRE armures chargées", nb_cartes == 1 and "Armures lues : 4 |" in t2.split("\n")[1], [nb_cartes, t2.split("\n")[1][:80]])
     # ---------- 7. le diagnostic de l'armure ouverte existe toujours ----------
-    q.get_by_label("Classe de l'armure").select_option("toutes"); q.wait_for_timeout(150)
+    menu_classe(q, "toutes")
     q.locator('[data-armure-possedee="a1"]').click(); q.wait_for_selector("[role=dialog]"); q.wait_for_timeout(200)
     ok("RÉGRESSION : le diagnostic des emplacements de l'armure OUVERTE existe toujours dans sa fenêtre (et le nouveau n'y est pas dupliqué)", q.locator("[role=dialog]").get_by_role("button", name="Diagnostic des emplacements de cette armure").count() == 1 and q.locator("[role=dialog] [data-diagnostic-energie]").count() == 0)
     q.close()

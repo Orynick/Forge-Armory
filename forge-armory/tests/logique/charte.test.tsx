@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import BoutonEquerre from "../../src/components/charte/BoutonEquerre";
 import PastilleEtat from "../../src/components/charte/PastilleEtat";
 import Modale from "../../src/components/Modale";
+import VueAccomplissements from "../../src/components/VueAccomplissements";   // ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-8) : rendu statique de la page Accomplissements. / EN: static render of the Accomplishments page.
 
 const res: boolean[] = [];
 const ok = (nom: string, cond: unknown, detail?: unknown) => { res.push(!!cond); console.log(cond ? "✅" : "❌", nom); if (!cond && detail !== undefined) console.log("   détail :", String(detail).slice(0, 600)); };
@@ -199,9 +200,10 @@ ok("B11-forge : aucun #b7b3a8 / #7d7a70 en couleur de texte dans les 12 fichiers
 
 // --- B11-forge : OptimiseurArmures utilise fa-carte--compacte pour data-classe et data-exotique (décision d'Ory du 16/12) ---
 const optArmures = readFileSync("src/components/OptimiseurArmures.tsx", "utf-8");
-ok("B11-forge (décision d'Ory du 16/12) : data-classe et data-exotique en cartes « fa-encart fa-carte fa-carte--compacte »",
-  optArmures.includes('data-classe={c}') && optArmures.includes('fa-carte--compacte${classe === c ? " selectionnee" : ""}')
-  && optArmures.includes('data-exotique={m}') && optArmures.includes('fa-carte--compacte${prefs.exotique === m ? " selectionnee" : ""}'));
+// ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-9b1) : exotique à QUATRE cartes littérales (« choix »/« monBuild »/« precis »/« aucune »), classe carte commune `classeCarte(...)`. / EN: four literal exotic cards, shared `classeCarte(...)` class.
+ok("B11-forge (décision d'Ory du 16/12) puis ⚠️ CHANGÉ (28/12/2026, C2-9b1) : data-classe et les QUATRE data-exotique en cartes « fa-encart fa-carte fa-carte--compacte » (classeCarte)",
+  optArmures.includes('data-classe={c}') && optArmures.includes('fa-carte--compacte${actif ? " selectionnee" : ""}')
+  && ['data-exotique="choix"', 'data-exotique="monBuild"', 'data-exotique="precis"', 'data-exotique="aucune"'].every((m) => optArmures.includes(m)) && (optArmures.match(/classeCarte\(/g) ?? []).length >= 4);
 
 // --- B11-loadouts : plus aucun gris #b7b3a8 / #7d7a70 en COULEUR DE TEXTE dans les 6 fichiers de la zone « loadouts » ---
 // ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) - contrôle scopé à la zone loadouts (le contrôle global sur tout src/ viendra avec la dernière PR B11, -reste). / EN: zone-scoped check (global src/ check comes with the last B11 PR, -reste).
@@ -283,6 +285,17 @@ ok("B11-reste : le bouton « Fermer » de la fenêtre Crédits (DashboardPage, d
 const avertCache = readFileSync("src/components/AvertissementCacheWeb.tsx", "utf-8");
 ok("B11-reste : « ⬇ Exporter en JSON » (data-bouton-exporter-json, AvertissementCacheWeb) est un BoutonEquerre taille compacte",
   /<BoutonEquerre taille="compacte"[^>]*data-bouton-exporter-json=""[^>]*>/.test(avertCache));
+
+// --- ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-8) : page Accomplissements — le champ devient le `ChampRecherche` commun ---
+// EN: Accomplishments page — the field becomes the shared `ChampRecherche`.
+const accMarkup = renderToStaticMarkup(<VueAccomplissements profil={null} db={null} />);
+ok("C2-8 : page Accomplissements — champ commun `data-champ-recherche=\"accomplissements\"`, placeholder « Rechercher un triomphe… », aria-label « Rechercher un triomphe » conservés",
+  accMarkup.includes('data-champ-recherche="accomplissements"') && accMarkup.includes('placeholder="Rechercher un triomphe…"') && accMarkup.includes('aria-label="Rechercher un triomphe"'), accMarkup.slice(0, 400));
+// ⚠️ les guillemets sont échappés en &quot; par React dans le texte rendu. / EN: quotes are escaped to &quot; by React in rendered text.
+ok("C2-8 : page Accomplissements — ligne d'aide EXACTE : « + » obligatoire, « - » exclu, « \"phrase exacte\" » (dans .fa-champ-recherche__aide)",
+  accMarkup.includes('fa-champ-recherche__aide') && accMarkup.includes('« + » obligatoire, « - » exclu, « &quot;phrase exacte&quot; »'), accMarkup.slice(0, 400));
+ok("C2-8 : page Accomplissements — le champ a bien UNE SEULE zone de saisie (input) et la case « Aa » (`data-respecter-casse`) reste à côté",
+  (accMarkup.match(/<input/g) ?? []).length >= 2 && accMarkup.includes('data-respecter-casse=""') && (accMarkup.match(/type="checkbox"/g) ?? []).length === 1, (accMarkup.match(/<input[^>]*>/g) ?? []).join(" | "));
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);

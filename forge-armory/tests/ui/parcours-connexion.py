@@ -48,7 +48,8 @@ try:
         except Exception:
             pass
         q.wait_for_timeout(800)
-        q.click('[data-vue="forge"]'); q.click('[data-sous-menu="inventaire"]'); q.click('[data-sous-menu="armes"]')
+        # ⚠️ CHANGÉ (27/12/2026, C2-6c2) : scoping sous `[data-barre-forge]` — le bloc compact « Trouver un objet » de l'analyseur (resté monté) porte lui aussi des `data-sous-menu`. / EN: scoped — the compact block also has data-sous-menu buttons.
+        q.click('[data-vue="forge"]'); q.click('[data-barre-forge] [data-sous-menu="inventaire"]'); q.click('[data-barre-forge] [data-sous-menu="armes"]')
         try:
             q.wait_for_selector("[data-arme-possedee]", timeout=8000)
             charge = q.locator("[data-arme-possedee]").count() > 0

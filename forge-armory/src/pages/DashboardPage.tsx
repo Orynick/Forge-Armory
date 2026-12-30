@@ -31,7 +31,9 @@ import type { CibleForge } from "../components/InventaireArmes";
 // optimizer work (`StatKey` stays imported: `changerAjustementStat` uses it).
 import { demoBuild } from "../data/demoBuild";
 import { BuildDraft, GearPiece, StatKey, SubclassConfig, poserPieceDansBuild, type PillarScore } from "../types/build";
-import PilierCarte from "../components/PilierCarte";
+import PilierCarte, { BLOC_PAR_PILIER } from "../components/PilierCarte";
+// FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-13) - état des blocs repliables (bouton « Tout replier » + ouverture depuis le panneau Score). / EN: collapsible-block state ("Fold all" button + opening from the Score panel).
+import { useEtatBlocsRepliables, type BlocId } from "../components/BlocRepliable";
 import BlocContexte from "../components/BlocContexte";
 // FR : ⚠️ RETIRÉ (12/12/2026, ergonomie lot A, A9) - import `PanneauTriomphes` supprimé : le tiroir « Solo sans mourir » n'est plus affiché (décision du 11/12/2026). Le composant et ses fichiers restent (vitrine reprise par l'espace « Compte »). / EN: import removed: the "Solo Flawless" drawer is no longer displayed.
 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2, revue #95) : VueCarriere/VueAccomplissements ne sont PLUS importés ici — ils sont rendus PAR PageCompte (espace « Compte »), inchangés. / EN: no longer imported here; rendered BY PageCompte, unchanged.
@@ -45,6 +47,7 @@ import {
   Personnage,
 } from "../lib/bungie/api";
 import RechercheManifest from "../components/RechercheManifest";
+import type { DemandeRechercheForge } from "../components/ExplorateurCompact";   // ⚠️ AJOUT (27/12/2026, C2-6c2). / EN: ⚠️ ADDED.
 import { creerGardeLancementAuto } from "../lib/manifest/download";   // ⚠️ AJOUT (15/12/2026, lot B, B2.1) : garde du lancement automatique du chargement des données du jeu. / EN: auto-launch guard for the game data load.
 import { InventairePartageProvider, useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.2) : inventaire partagé (lu une fois, relu après chaque action en jeu). / EN: shared inventory (read once, re-read after each in-game action).
 
@@ -56,7 +59,7 @@ function RelaisInventaire({ onObjets }: { onObjets: (o: GearPiece[] | null) => v
   useEffect(() => { onObjets(partage?.objets ?? null); }, [partage?.objets, onObjets]);
   return null;
 }
-import SelecteurInventaire, { CibleInventaire } from "../components/SelecteurInventaire";
+// FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c2) : `SelecteurInventaire` n'est PLUS monté par le Build Analyzer (remplacé par le bloc compact « Trouver un objet ») ; le FICHIER reste (`ResumeBuild` importe `contenuResumePiece` depuis ce fichier, et des pages d'essai l'utilisent) — voir TODO.md. / EN: ⚠️ CHANGED - no longer mounted here; the file stays.
 import ResumeBuild from "../components/ResumeBuild";
 import { useConfirmation } from "../components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm. / EN: replaces window.confirm.
 import PageOptimiseur from "../components/PageOptimiseur";   // ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) : page dédiée de l'optimiseur de build v2
@@ -78,7 +81,7 @@ import ControleAntiChampionExotiques from "../components/ControleAntiChampionExo
 import ControleIconesPerksArtefact from "../components/ControleIconesPerksArtefact";
 import { useModeDiagnostic } from "../lib/modeDiagnostic";
 import SelecteurVues, { VueApp } from "../components/SelecteurVues";
-import PageForge from "../components/PageForge";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : onglet Forge
+import PageForge, { type MemoireForge } from "../components/PageForge";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : onglet Forge
 import { defilerVers } from "../lib/defilerVers";
 import PanneauResultat, { useAuDessusDe, BoutonInfoScore, LARGEUR_PANNEAU } from "../components/PanneauResultat";   // ⚠️ AJOUT (16/12/2026, lot B, B8.1) : panneau Résultat (colonne droite ≥ LARGEUR_PANNEAU, barre en bas sinon ; ⚠️ CHANGÉ 18/12/2026, finitions : LARGEUR_PANNEAU = 1 000 au lieu de 1 100 écrit en dur) ; ⚠️ AJOUT (revue #98) : BoutonInfoScore = « ⓘ » à droite du score (pop-up « Ce que mesure ce score »). / EN: Result panel (right column ≥ LARGEUR_PANNEAU, bottom bar otherwise; CHANGED 18/12/2026: LARGEUR_PANNEAU = 1000 instead of hard-coded 1100); "ⓘ" button next to the score.
 import { LIBELLES_CONTEXTE } from "../components/icones/BadgeContexte";   // ⚠️ AJOUT (16/12/2026, lot B, B8.1) : libellé du contexte pour la ligne « Contexte : … » du panneau. / EN: context label for the panel's "Context: …" line.
@@ -133,6 +136,8 @@ export default function DashboardPage() {
   // EN: ADDED - the raw full profile (component 200, per-character playtime), for the Career page.
   const [profilComplet, setProfilComplet] = useState<unknown | null>(null);
   const [db, setDb] = useState<Database | null>(null);
+  // FR : ⚠️ AJOUT (25/12/2026, C2-4b, décision actée) - base anglaise du Manifest, gardée ici et transmise à la Forge (recherche en anglais). / EN: ⚠️ ADDED - EN Manifest base, kept here and passed to the Forge (English search). */
+  const [dbEn, setDbEn] = useState<Database | null>(null);
   // FR : ⚠️ AJOUT (06/10/2026) - mode diagnostic (réglable depuis le pied de page, actif aussi dans l'appli installée) : voir lib/modeDiagnostic.ts.
   const modeDiagnostic = useModeDiagnostic();
   const [diagPilier2, setDiagPilier2] = useState<string | null>(null);
@@ -186,17 +191,33 @@ export default function DashboardPage() {
   // FR : ⚠️ AJOUT (20/12/2026, lot C1, C1-4) - marge additionnelle mesurée pour que la poignée Load-outs ne recouvre pas le panneau Résultat, sans double dégagement. / EN: measured additional margin so the Load-outs handle does not cover the Result panel, without double spacing.
   const [margePoigneeLoadouts, setMargePoigneeLoadouts] = useState(0);
 
-  // FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - clic sur un pilier du panneau : défilement
-  // jusqu'à sa PilierCarte (les cartes ne sont pas repliables : « l'ouvrir » = l'amener à
-  // l'écran) ; clic sur « Contexte » : défilement jusqu'au bloc Contexte.
-  // EN: ⚠️ ADDED - pillar click in the panel: scrolls to its PilierCarte (cards are not
-  // collapsible: "opening" it = bringing it on screen); "Context" click: scrolls to the
-  // Context block.
+  // FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-13) - les blocs du score sont repliables : un clic
+  // sur un pilier du panneau OUVRE d'abord son bloc (`ouvrir`), puis amène l'écran jusqu'à l'ancre
+  // une fois le bloc rendu ouvert (double requestAnimationFrame, comme l'ancien « Aller à » de
+  // SelecteurInventaire) ; si le bloc était déjà ouvert, on fait défiler seulement. Idem « Contexte ».
+  // EN: ⚠️ CHANGED - score blocks are collapsible: a pillar click in the panel first OPENS its block,
+  // then scrolls to the anchor once rendered (double rAF, like the old "Go to"); if already open,
+  // scroll only.
+  const etatBlocs = useEtatBlocsRepliables();
+  // FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-13) - les ONZE blocs de la vue Build Analyzer sur lesquels agit « Tout replier » (les six du score + les cinq autres ; « connexion-compte » de la vue Compte n'est PAS touché). / EN: the ELEVEN blocks of the Build Analyzer view that "Fold all" acts on.
+  const BLOCS_VUE_ANALYSEUR: readonly BlocId[] = ["trouver-objet", "doctrine", "mon-build", "artefact", "sauvegarde", "contexte", "pilier-1", "pilier-2", "pilier-3", "pilier-4", "pilier-5"];
+  const auMoinsUnBlocOuvert = BLOCS_VUE_ANALYSEUR.some((id) => etatBlocs.ouverts.has(id));
+  function ouvrirPuisDefiler(bloc: BlocId, selecteur: string) {
+    const dejaOuvert = etatBlocs.ouverts.has(bloc);
+    etatBlocs.ouvrir(bloc);
+    // FR : ⚠️ CORRIGÉ (28/12/2026, relecture PR #166, C2-13) - on défile jusqu'à la SECTION du bloc (son titre en haut de fenêtre), pas jusqu'à l'ancre `data-pilier`/`data-bloc-contexte` qui est DANS le contenu : l'ancre plaçait le haut du contenu en haut de fenêtre et le titre restait hors écran. Repli : l'ancre si la section est introuvable. / EN: FIXED - scroll to the block's SECTION (its title at the top of the window), not to the anchor inside the content; fallback: the anchor.
+    const aller = () => {
+      const ancre = document.querySelector(selecteur) as HTMLElement | null;
+      defilerVers((ancre?.closest('section[data-bloc-repliable]') as HTMLElement | null) ?? ancre);
+    };
+    if (dejaOuvert) aller();
+    else requestAnimationFrame(() => requestAnimationFrame(aller));
+  }
   function ouvrirPilierDepuisPanneau(pilier: PillarScore["pilier"]) {
-    defilerVers(document.querySelector(`[data-pilier="${pilier}"]` as string) as HTMLElement | null);
+    ouvrirPuisDefiler(BLOC_PAR_PILIER[pilier], `[data-pilier="${pilier}"]`);
   }
   function ouvrirContexteDepuisPanneau() {
-    defilerVers(document.querySelector("[data-bloc-contexte]") as HTMLElement | null);
+    ouvrirPuisDefiler("contexte", "[data-bloc-contexte]");
   }
   const nbArmuresRejetes = nbArmuresRejetees(buildEffectif);
 
@@ -325,20 +346,22 @@ export default function DashboardPage() {
   function changerVue(v: VueApp) {
     navigate(cheminDeVue(v));
   }
-  // FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - objet visé par « Aller à » (recherche dans le Manifest → Mon Inventaire). / EN: ⚠️ ADDED - target of the "Go to" button.
-  const [cibleInventaire, setCibleInventaire] = useState<CibleInventaire | null>(null);
+  // FR : ⚠️ CHANGÉ (27/12/2026, C2-6c2) : `cibleInventaire` (« Aller à » de l'ancienne recherche du Manifest) est RETIRÉ avec la recherche. / EN: ⚠️ CHANGED - removed with the Manifest search.
   // FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - arme envoyée à la Forge par un bouton « Forge » des fenêtres Détails (Mon Inventaire, Coffre, Mon Build) ; la Forge part du roll RÉEL (`pieceReelle`), pas du roll simulé. Le Build Analyzer reste monté (caché) : le retour retrouve tout tel quel. / EN: a weapon sent to the Forge by a "Forge" button; the Forge starts from the REAL roll.
   const [cibleForge, setCibleForge] = useState<CibleForge | null>(null);
-  // FR : ⚠️ AJOUT (29/10/2026, demande de l'utilisateur) - le bouton « Optimiseur » de Mon Build ouvre la Forge directement sur l'optimiseur ; la demande est remise à faux dès que la Forge l'a prise en compte (elle ne se rejoue pas à la prochaine visite). / EN: ⚠️ ADDED - My Build's "Optimizer" button opens the Forge on the optimizer.
-  const [demandeOptimiseur, setDemandeOptimiseur] = useState(false);
+  // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - la mémoire Où/Quoi survit au démontage de la Forge pendant la session, sans localStorage ni sessionStorage. / EN: ⚠️ CHANGED - Where/What memory survives the Forge unmount for the session, without localStorage or sessionStorage.
+  const [memoireForge, setMemoireForge] = useState<MemoireForge | null>(null);
+  // FR : ⚠️ RETIRÉ (28/12/2026, ergonomie lot C2, C2-9b1) - l'état `demandeOptimiseur` : le bouton « Optimiseur » de Mon Build ouvre directement la VUE `optimiseur` (comme « Optimiser le build »), la Forge n'a plus d'optimiseur. / EN: ⚠️ REMOVED - `demandeOptimiseur` state: the "Optimizer" button now opens the `optimiseur` view directly.
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - demande « Voir les simulations » envoyée à la Forge (bascule de vue + filtre « seulement simulées ») ; `demande` (nombre) sert de déclencheur. / EN: "see simulations" request sent to the Forge.
   const [demandeVoirSimulations, setDemandeVoirSimulations] = useState<{ objet: "armes" | "armures"; demande: number } | null>(null);
+  // FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) - demande « Voir les N résultats dans la Forge → » du bloc compact : { ou, quoi, texte, reglages, demande }. / EN: ⚠️ ADDED - "See N results in the Forge" request from the compact block.
+  const [demandeRechercheForge, setDemandeRechercheForge] = useState<DemandeRechercheForge | null>(null);
   // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A6) - « Revenir au réel » : mémorise les simulations d'avant effacement pour le bouton « Annuler » (10 s). / EN: remembers the pre-clear simulations for "Undo".
   const [retourReel, setRetourReel] = useState<{ avant: Simulations; vide: Simulations } | null>(null);
   function ouvrirOptimiseur() {
+    // FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-9b1, décision d'Ory du 24/12, Clarify Q5) - les DEUX boutons de Mon Build (« Optimiseur » et « Optimiser le build ») ouvrent la vue `optimiseur` : plus de demande transmise à la Forge. / EN: ⚠️ CHANGED - both My Build buttons open the `optimiseur` view.
     setCibleForge(null);
-    setDemandeOptimiseur(true);
-    navigate(cheminDeVue("forge"));   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("forge") → navigation. / EN: setVue → navigate.
+    navigate(cheminDeVue("optimiseur"));
   }
   function ouvrirForge(piece: GearPiece) {
     setCibleForge({ piece: pieceReelle(piece), origine: "analyseur", demande: Date.now() });
@@ -808,7 +831,7 @@ export default function DashboardPage() {
       {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : `vue` est dérivée du chemin (plus d'état local) — plus besoin de normaliser les valeurs legacy ici (vueDeChemin ne renvoie jamais « carriere »/« accomplissements »). / EN: `vue` is derived from the path — no more legacy normalization needed here. */}
       <SelecteurVues vue={vue} onChanger={changerVue} />
 
-      {vue === "forge" && <PageForge db={db} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} prismatiqueDuBuild={monBuild.subclass.element === "prismatique"} classeDuBuild={monBuild.subclass.classe} demandeOptimiseur={demandeOptimiseur} onDemandeOptimiseurTraitee={() => setDemandeOptimiseur(false)} demandeVoirSimulations={demandeVoirSimulations ?? undefined} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}
+      {vue === "forge" && <PageForge db={db} dbEn={dbEn} membership={memberships[0] ?? null} cible={cibleForge} onRetour={retourDepuisForge} onAjouterAuBuild={ajouterObjetAuBuild} idsDansBuild={idsDansBuild} onLireLore={ouvrirLoreDepuisObjet} memoire={memoireForge} onMemoire={setMemoireForge} demandeVoirSimulations={demandeVoirSimulations ?? undefined} demandeRecherche={demandeRechercheForge} onDemandeRechercheTraitee={() => setDemandeRechercheForge(null)} />}   {/* ⚠️ v0.4.3 : la Collection lit les collections du compte */}   {/* ⚠️ RETIRÉ (28/12/2026, C2-9b1) : `prismatiqueDuBuild`/`classeDuBuild` (servaient uniquement à l'optimiseur de la Forge) et `demandeOptimiseur`/`onDemandeOptimiseurTraitee`. / EN: removed. */}   {/* ⚠️ AJOUT (27/12/2026, C2-6c2) : lien du bloc compact. */}
       {vue === "bibliotheque" && <Bibliotheque db={db} pageCible={cibleLegendarium?.pageId} provenance={cibleLegendarium?.provenance} onRetourObjet={cibleLegendarium ? retourDepuisLegendarium : undefined} />}   {/* ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : lien profond fiche Détails → page de Lore + retour vers l'objet */}
 
       {/* FR : ⚠️ AJOUT (06/10/2026, v0.3.5) - vue « Load-outs » : le MÊME panneau que le tiroir, en pleine page (mode « page »). Le tiroir, lui, est masqué avec la vue Build Analyzer (qui reste montée) : les deux se tiennent
@@ -855,13 +878,13 @@ export default function DashboardPage() {
       {/* FR : ⚠️ AJOUT (22/10/2026, TODO §25) - vue « Accomplissements » : PAGE dédiée aux Triomphes du compte, ouverte par le bouton « Accomplissements » du bloc Connexion. ⚠️ CHANGÉ (22/10/2026, retour utilisateur) : la page n'affiche PAS la vitrine « Solo sans mourir » (elle reste dans le tiroir latéral du Build Analyzer). ⚠️ CHANGÉ (23/10/2026, TODO n°23) : la page reçoit le PROFIL DES TRIOMPHES (`profilTriomphes`, composant 900 → records du compte) et le MANIFEST (`db`) pour les noms/descriptions FR des triomphes et des sceaux. / EN: the Accomplishments page (no Solo Flawless showcase here). CHANGED - the page gets the TRIUMPHS PROFILE (`profilTriomphes`, component 900) and the Manifest (`db`) for the FR names/descriptions. */}
       {/* FR : (la page Accomplissements est rendue par PageCompte ci-dessus, rubrique « accomplissements ».) */}
 
-      {/* FR : ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) - vue « optimiseur » : PAGE DÉDIÉE de
-      l'optimiseur de build v2, ouverte par le bouton « ⚙️ Optimiser » de « Mon Build » (pas un onglet
-      du sélecteur : pas de doublon). HORS SCORING : la page ne lit pas le score et ne modifie pas le
-      build courant ; sa seule écriture est « Enregistrer comme build simulé » (flux Load-outs).
-      EN: the "optimizer" view: DEDICATED page of the build optimizer v2, opened by "Mon Build"'s
-      "⚙️ Optimize" button (not a selector tab: no duplicate). OUTSIDE scoring: the page neither
-      reads the score nor modifies the current build; its only write is "Save as simulated build". */}
+      {/* FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-9b1) - vue « optimiseur » : l'OPTIMISEUR FUSIONNÉ
+      (page dédiée, deux modes), ouvert par les DEUX boutons de « Mon Build » (« Optimiseur » sous les stats
+      et « ⚙️ Optimiser le build », pas un onglet du sélecteur : pas de doublon). HORS SCORING : la page ne lit
+      pas le score ; « Ajouter ces pièces à Mon Build » modifie Mon Build, comme le faisait déjà l'optimiseur
+      de la Forge ; la seule autre écriture est « Enregistrer comme build simulé » (flux Load-outs).
+      EN: the MERGED optimizer view, opened by BOTH "My Build" buttons. OUTSIDE scoring; "Add these pieces to
+      My Build" does modify My Build, as the Forge optimizer already did. */}
       {vue === "optimiseur" && (
         <PageOptimiseur
           build={monBuild}
@@ -869,6 +892,9 @@ export default function DashboardPage() {
           db={db}
           auteur={connecte ? (nomBungie ?? resume?.compte ?? null) : null}
           onRetour={() => navigate(cheminDeVue("analyseur"))}   // ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue("analyseur") → navigation. / EN: setVue → navigate.
+          // FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-9b1) - mêmes expressions que pour PageForge (qui ne les a plus). / EN: same expressions as PageForge used to get.
+          prismatiqueDuBuild={monBuild.subclass.element === "prismatique"}
+          onAjouterAuBuild={ajouterObjetAuBuild}
         />
       )}
 
@@ -893,19 +919,18 @@ export default function DashboardPage() {
       2nd column (20rem). Narrower: no grid, the panel renders its bottom-fixed bar (B8.2). */}
       <div style={auDessusDuSeuil ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr) 20rem", gap: "1.5rem", alignItems: "start", marginRight: margePoigneeLoadouts } : undefined}>
       <div>
-      <RechercheManifest onManifestCharge={setDb} onAjouterObjet={ajouterObjetAuBuild} onAllerA={(hash, nom) => setCibleInventaire({ hash, nom, demande: Date.now() })} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} demandeAnnulation={demandeAnnulation} onEtapesPassees={setEtapesPassees} />   {/* ⚠️ CHANGÉ (15/12/2026, lot B, B4.2) : annulation + étapes passées pour la barre « Prêt ». / EN: cancel + past steps for the Ready bar. */}   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
+      {/* FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-13) - « Tout replier » / « Tout déplier » : BoutonEquerre compact, aligné à droite, AU-DESSUS du premier bloc de la vue (« Trouver un objet »). Libellé « Tout replier » si AU MOINS UN des onze blocs de la vue est ouvert, sinon « Tout déplier » ; le clic agit sur ces onze ids SEULEMENT (les blocs des autres vues, ex. « connexion-compte », ne sont pas touchés). / EN: ⚠️ ADDED - "Fold all" / "Unfold all": compact BoutonEquerre, right-aligned, ABOVE the view's first block; acts on these eleven ids only. */}
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "0.4rem" }}>
+        <BoutonEquerre type="button" taille="compacte" data-tout-replier="" onClick={() => auMoinsUnBlocOuvert ? etatBlocs.replierTout(BLOCS_VUE_ANALYSEUR) : etatBlocs.deplierTout(BLOCS_VUE_ANALYSEUR)}>
+          {auMoinsUnBlocOuvert ? "Tout replier" : "Tout déplier"}
+        </BoutonEquerre>
+      </div>
+      {/* ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c2) : le bloc « Recherche dans le Manifest » devient le bloc « Trouver un objet » (chargement inchangé + ExplorateurCompact) ; `onAllerA`/`cibleInventaire` retirés avec « Aller à » ; `membership`, `onOuvrirForge`, `onLireLore` et `onVoirDansForge` passent au bloc compact (fenêtre Détails, lien Forge). / EN: ⚠️ CHANGED - the block becomes "Trouver un objet"; new props forwarded. */}
+      <RechercheManifest onManifestCharge={setDb} onBaseAnglaisChargee={setDbEn} onAjouterObjet={ajouterObjetAuBuild} onOuvrirForge={ouvrirForge} onLireLore={ouvrirLoreDepuisObjet} membership={memberships[0] ?? null} onVoirDansForge={(d) => { setDemandeRechercheForge(d); navigate(cheminDeVue("forge")); window.scrollTo({ top: 0 }); }} onEtatChargement={setEtatManifest} demandeChargement={demandeManifest} demandeAnnulation={demandeAnnulation} onEtapesPassees={setEtapesPassees} />   {/* ⚠️ CHANGÉ (15/12/2026, lot B, B4.2) : annulation + étapes passées pour la barre « Prêt ». / EN: cancel + past steps for the Ready bar. */}   {/* ⚠️ AJOUT (12/12/2026, A3.3) : état + demande de chargement du Manifest */}
 
       {/* ⚠️ CHANGÉ (15/12/2026, lot B, B3.3) : `onObjetsCharges` retiré — setObjetsPossedes est alimenté par partage.objets via RelaisInventaire. / EN: `onObjetsCharges` removed — setObjetsPossedes is fed from partage.objets via RelaisInventaire. */}
       <RelaisInventaire onObjets={setObjetsPossedes} />
-      <SelecteurInventaire
-        membership={memberships[0] ?? null}
-        db={db}
-        onAjouterObjet={ajouterObjetAuBuild}
-        cible={cibleInventaire}
-        onEffacerCible={() => setCibleInventaire(null)}
-        onOuvrirForge={ouvrirForge}   // ⚠️ AJOUT (14/10/2026, v0.4.9) : bouton « Forge » de la fenêtre Détails (Mon Inventaire et Coffre)
-        onLireLore={ouvrirLoreDepuisObjet}   // ⚠️ AJOUT (21/10/2026, Legendarium étape 5) : bouton « Lire le Lore » de la popup Détails du Build Analyzer
-      />
+      {/* ⚠️ RETIRÉ (27/12/2026, C2-6c2, spec §2.7) : le bloc « Mon Inventaire » (`SelecteurInventaire`) disparaît du Build Analyzer — remplacé par le bloc compact « Trouver un objet » (Où = Inventaire). Le FICHIER SelecteurInventaire.tsx reste (contenuResumePiece + pages d'essai). / EN: ⚠️ REMOVED - the "My Inventory" block is replaced by the compact block. */}
 
       {/* FR : ⚠️ AJOUT (01/10/2026) - contrôle de l'anti-champion des armes exotiques (dev). / EN: exotic anti-champion check (dev). */}
       {modeDiagnostic && DIAGNOSTICS_ACTIFS.controleAntiChampionExotiques && db && <ControleAntiChampionExotiques db={db} />}
@@ -961,8 +986,8 @@ export default function DashboardPage() {
         <ResumeBuild
           build={buildEffectif}
           onOuvrirForge={ouvrirForge}
-          onOuvrirOptimiseur={ouvrirOptimiseur}   // ⚠️ bouton « Optimiseur » sous les stats (main) : ouvre la Forge sur l'optimiseur d'armures
-          onOuvrirOptimiseurBuild={() => navigate(cheminDeVue("optimiseur"))}   // ⚠️ 23/10/2026 (draft-optimiseur) : bouton « ⚙️ Optimiser le build » → page dédiée optimiseur de build v2 (vue « optimiseur ») ; ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue → navigation (/optimiseur).
+          onOuvrirOptimiseur={ouvrirOptimiseur}   // ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-9b1, Clarify Q5) : bouton « Optimiseur » sous les stats → vue « optimiseur » (optimiseur fusionné), comme « Optimiser le build »
+          onOuvrirOptimiseurBuild={() => navigate(cheminDeVue("optimiseur"))}   // ⚠️ 23/10/2026 (draft-optimiseur) : bouton « ⚙️ Optimiser le build » → vue « optimiseur » ; ⚠️ CHANGÉ (15/12/2026, lot B, B6.1) : setVue → navigation (/optimiseur).
           onLireLore={ouvrirLoreDepuisObjet}   // ⚠️ AJOUT (30/10/2026) : « Lire le Lore » aussi dans la fenêtre Détails de Mon Build
           membership={memberships[0] ?? null}
           personnages={personnages}
@@ -1047,17 +1072,13 @@ export default function DashboardPage() {
       mixed in with the buttons above the score, without explaining the
       weighting it applies. Now grouped in a dedicated block, BEFORE the
       pillars since it's the setting that determines all of them. */}
-      {/* FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1) - ancre du clic « Contexte » du panneau
-      Résultat (défilement jusqu'ici). / EN: ⚠️ ADDED - anchor for the Result panel's "Context"
-      click (scrolls here). */}
-      <div data-bloc-contexte="" style={{ scrollMarginTop: "0.5rem" }}>
+      {/* FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-13) - l'ancre `data-bloc-contexte` est maintenant DANS BlocContexte (le bloc est un BlocRepliable) ; le wrapper sans style disparaît ici. / EN: the `data-bloc-contexte` anchor is now INSIDE BlocContexte (the block is a BlocRepliable); the unstyled wrapper is gone. */}
       <BlocContexte
         contexte={monBuild.contexte ?? "neutre"}
         onChanger={(contexte) => setMonBuild((b) => ({ ...b, contexte }))}
         ponderations={ponderations}
         onPonderations={setPonderations}
       />
-      </div>
 
       {resultat.piliers.map((p) => (
         <PilierCarte

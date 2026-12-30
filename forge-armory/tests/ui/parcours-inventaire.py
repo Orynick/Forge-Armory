@@ -1,4 +1,4 @@
-# FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B3.5) - PARCOURS « inventaire partagé » : avec le fournisseur (DashboardPage complet, `?parcours=connexion`), ouvrir Build Analyzer, Forge › Armes, Forge › Armures, Forge › Optimiseur et Forge › Souhaits ne fait qu'UN SEUL appel de lecture d'inventaire (`window.__lecturesInventaire`, compteur ajouté au faux Bungie en B3.5). Un équipement RÉUSSI déclenche exactement UNE relecture ; un équipement ANNULÉ n'en déclenche aucune (et 0 écriture). Aucun appel réseau réel. Depuis la racine : python3 tests/ui/parcours-inventaire.py   (le test construit lui-même la page)
+# FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B3.5) - PARCOURS « inventaire partagé » : avec le fournisseur (DashboardPage complet, `?parcours=connexion`), ouvrir Build Analyzer, Forge › Armes, Forge › Armures, la vue Optimiseur (bouton « Optimiseur » de Mon Build, ⚠️ CHANGÉ 28/12/2026 C2-9b1 : l'optimiseur n'est plus dans la Forge) et Forge › Souhaits ne fait qu'UN SEUL appel de lecture d'inventaire (`window.__lecturesInventaire`, compteur ajouté au faux Bungie en B3.5). Un équipement RÉUSSI déclenche exactement UNE relecture ; un équipement ANNULÉ n'en déclenche aucune (et 0 écriture). Aucun appel réseau réel. Depuis la racine : python3 tests/ui/parcours-inventaire.py   (le test construit lui-même la page)
 # EN: "shared inventory" parcours: with the provider, opening Build Analyzer, Forge › Weapons, Forge › Armor, Forge › Optimizer and Forge › Wishlist makes only ONE inventory read; a successful equip triggers exactly ONE re-read; a cancelled equip triggers none.
 import glob, os, subprocess, sys, traceback
 from playwright.sync_api import sync_playwright
@@ -26,10 +26,15 @@ try:
         q.click('[data-sous-menu="inventaire"]'); q.wait_for_timeout(200)
         q.click('[data-objet-logo="armes"]'); q.wait_for_timeout(400)
         q.click('[data-objet-logo="armures"]'); q.wait_for_timeout(400)
-        q.click('[data-objet-logo="optimiseur"]'); q.wait_for_timeout(400)
+        # ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-9b1) : l'optimiseur a quitté la Forge — on l'ouvre par le bouton « Optimiseur » de Mon Build (vue `optimiseur`), qui lit le MÊME inventaire partagé.
+        q.click('[data-vue="analyseur"]'); q.wait_for_timeout(400)
+        q.click('[data-ouvrir-optimiseur]'); q.wait_for_timeout(600)
+        # ⚠️ CHANGÉ (28/12/2026, C2-9b1) : sans classe choisie dans Mon Build, le groupe de mode n'apparaît pas (message « Choisissez d'abord une classe… ») — le choix du mode est testé dans page-optimiseur.py. / EN: without a chosen class the mode group is hidden; covered in page-optimiseur.py.
+        ok("VUE OPTIMISEUR (bouton « Optimiseur » de Mon Build, ⚠️ C2-9b1) : la page optimiseur fusionnée s'ouvre (data-page-optimiseur, inventaire partagé déjà prêt, message de classe), TOUJOURS une seule lecture", q.locator("[data-page-optimiseur]").count() == 1 and "Choisissez d'abord une classe" in q.locator("[data-page-optimiseur]").inner_text() and lectures(q) == 1, lectures(q))
+        q.click('[data-vue="forge"]'); q.wait_for_timeout(300)
         q.click('[data-sous-menu="souhaits"]'); q.wait_for_timeout(400)
         q.click('[data-vue="analyseur"]'); q.wait_for_timeout(400)
-        ok("Build Analyzer + Forge (Armes, Armures, Optimiseur) + Souhaits ouverts : UNE SEULE lecture d'inventaire au total", lectures(q) == 1, lectures(q))
+        ok("Build Analyzer + Forge (Armes, Armures, Souhaits) + vue Optimiseur ouverts : UNE SEULE lecture d'inventaire au total", lectures(q) == 1, lectures(q))
         # ---------- équipement ANNULÉ : aucune relecture, 0 écriture ----------
         # ⚠️ CHANGÉ (15/12/2026, lot B, B3.5) : dans la page connexion, la carte « Mon Build » n'a pas de bouton Équiper : le contrôle passe par Forge › Armes (InventaireArmes, qui branche onAppliqueEnJeu → marquerPerime) → carte w1 → Détails → perk 6903 simulée → « Appliquer en jeu ».
         q.click('[data-vue="forge"]'); q.wait_for_timeout(300)

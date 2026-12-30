@@ -230,3 +230,60 @@ export function manifestArmesDeTest(): Defs {
     },
   };
 }
+
+// FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-0) - objets nouveaux pour les recherches de référence R1 à R19, sans modifier les objets existants. / EN: ⚠️ ADDED (2026-12-24, ergonomics lot C2, C2-0) - new objects for reference searches R1 to R19, without changing existing objects.
+export function ajouterArmesReference(defs: Defs): Defs {
+  const objets = defs[T_OBJET] as Record<number, unknown>;
+  objets[6501] = plug("Frénésie", "Effet de frénésie de référence.");
+  objets[6502] = plug("Main de maître", "Effet de main de maître de référence.");
+  objets[6503] = plug("Dévoration", "Effet de dévoration de référence.");
+  const distinctes = [
+    { reusablePlugItems: [{ plugItemHash: 6501 }] },
+    { reusablePlugItems: [{ plugItemHash: 6502 }] },
+  ];
+  const memeColonne = [
+    { reusablePlugItems: [{ plugItemHash: 6501 }, { plugItemHash: 6502 }] },
+    { reusablePlugItems: [{ plugItemHash: 6503 }] },
+  ];
+  const reference = (hash: number, nom: string, description: string, o: { type: string; degats: number; bucket: number; tier: number; collectible?: number }, colonnes: unknown[]) => {
+    objets[hash] = arme(nom, { ...o, sockets: [{ singleInitialItemHash: 6001 }, ...structuredClone(colonnes)], categories: [{ socketCategoryHash: 7001, socketIndexes: [0] }, { socketCategoryHash: 7002, socketIndexes: [1, 2] }], extra: { displayProperties: { name: nom, icon: "/icons/reference.png", description } } });
+  };
+  reference(5101, "Fusil à pompe solaire référence", "Dévoration solaire de référence.", { type: "Fusil à pompe", degats: 3, bucket: BUCKET.energie, tier: HASH_LEGENDAIRE, collectible: 9201 }, distinctes);
+  reference(5102, "Fusil jumeau de référence", "Dévoration cinétique de référence.", { type: "Fusil à pompe", degats: 1, bucket: BUCKET.cinetique, tier: HASH_LEGENDAIRE, collectible: 9202 }, distinctes);
+  reference(5103, "Fusil jumeau de référence", "Description sans le terme cherche.", { type: "Fusil à pompe", degats: 1, bucket: BUCKET.cinetique, tier: HASH_LEGENDAIRE, collectible: 9203 }, memeColonne);
+  reference(5104, "Fusil à pompe exotique référence", "Dévoration abyssale de référence.", { type: "Fusil à pompe", degats: 4, bucket: BUCKET.lourde, tier: HASH_EXOTIQUE, collectible: 9204 }, distinctes);
+  reference(5105, "Arc hors collection référence", "Dévoration hors collection de référence.", { type: "Arc", degats: 1, bucket: BUCKET.cinetique, tier: HASH_LEGENDAIRE }, distinctes);
+  reference(5106, "Fusil de trials référence", "Dévoration de trials de référence.", { type: "Fusil à impulsion", degats: 3, bucket: BUCKET.energie, tier: HASH_LEGENDAIRE, collectible: 9205 }, distinctes);
+  defs["DestinyCollectibleDefinition"] = {
+    ...(defs["DestinyCollectibleDefinition"] ?? {}),
+    9201: { displayProperties: { name: "Collectible référence raid A" }, sourceHash: 160129377 },
+    9202: { displayProperties: { name: "Collectible référence raid B" }, sourceHash: 160129377 },
+    9203: { displayProperties: { name: "Collectible référence trials A" }, sourceHash: 139599745 },
+    9204: { displayProperties: { name: "Collectible référence gambit" }, sourceHash: 186854335 },
+    9205: { displayProperties: { name: "Collectible référence trials B" }, sourceHash: 139599745 },
+  };
+  return defs;
+}
+
+// FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-0) - variante anglaise de la base de référence, avec exactement les mêmes hashs ; les traductions nouvelles portent « devour » pour R18. / EN: ⚠️ ADDED (2026-12-24, ergonomics lot C2, C2-0) - English variant of the reference base with exactly the same hashes; new translations carry “devour” for R18.
+export function manifestArmesReferenceAnglais(): Defs {
+  const defs = structuredClone(ajouterArmesReference(manifestArmesDeTest()));
+  const objets = defs[T_OBJET] as Record<number, { displayProperties?: { name?: string; description?: string; icon?: string } }>;
+  const traductions: Record<number, { nom: string; description: string }> = {
+    5101: { nom: "Reference solar shotgun", description: "Devour solar reference." },
+    5102: { nom: "Reference twin gun", description: "Devour kinetic reference." },
+    5103: { nom: "Reference twin gun", description: "Description without the searched term." },
+    5104: { nom: "Reference exotic shotgun", description: "Devour abyssal reference." },
+    5105: { nom: "Reference out-of-collections bow", description: "Devour out-of-collections reference." },
+    5106: { nom: "Reference trials gun", description: "Devour trials reference." },
+  };
+  for (const [hash, texte] of Object.entries(traductions)) {
+    const objet = objets[Number(hash)];
+    objet.displayProperties = { ...objet.displayProperties, name: texte.nom, description: texte.description };
+  }
+  for (const [hash, nom] of [[6501, "Rampage"], [6502, "Master of Arms"], [6503, "Devour"]] as Array<[number, string]>) {
+    const objet = objets[hash];
+    objet.displayProperties = { ...objet.displayProperties, name: nom };
+  }
+  return defs;
+}

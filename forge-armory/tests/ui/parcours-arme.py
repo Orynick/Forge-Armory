@@ -20,9 +20,11 @@ try:
         q.wait_for_selector("[data-arme-possedee]", timeout=8000)   # ⚠️ CHANGÉ (12/12/2026, revue #76) : PAS de repli sur « Charger mon inventaire » — le contrôle A4 doit échouer si le chargement n'est pas automatique
         ok("INVENTAIRE : les armes possédées sont listées", q.locator("[data-arme-possedee]").count() >= 2, q.locator("[data-arme-possedee]").count())
         # ---------- filtre par perk : ne reste que « Fusil à paliers » ----------
-        q.locator('input[data-input-perks]:visible').fill("Canon X")   # ⚠️ A12 : deux panneaux (armes/armures) portent cet input ; on prend le visible ; « Canon X » = perk 6901 de w1 dans le faux Manifest
-        q.wait_for_selector("button[data-suggestion-perk]", timeout=6000)
-        q.locator('button[data-suggestion-perk]:not(:has-text("amélioré"))', has_text="Canon X").first.click()
+        # ⚠️ CHANGÉ (24/12/2026, C2-4a) : le champ perks dédié disparaît ; on pose l'étiquette `perk:` dans la zone de recherche unique, via sa suggestion (« Canon X » = perk 6901 de w1 dans le faux Manifest).
+        pan = q.get_by_role("tabpanel", name="Inventaire")
+        pan.get_by_label("Rechercher une arme", exact=True).fill("perk:Canon")
+        q.wait_for_selector('[data-suggestion]', timeout=8000)
+        q.get_by_role("option", name="Canon X", exact=True).click()
         q.wait_for_timeout(400)
         restantes = q.locator("[data-arme-possedee]")
         ok("FILTRE PERK : une seule arme reste et c'est « Fusil à paliers »", restantes.count() == 1 and "Fusil à paliers" in restantes.first.inner_text(), restantes.all_inner_texts())

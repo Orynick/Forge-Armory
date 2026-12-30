@@ -1,18 +1,44 @@
 import "../../src/styles/charte.css";   // ⚠️ AJOUT (16/12/2026, lot B, B11-forge) : charte chargée (équerres + var(--fa-texte-2) dans les tests et captures). / EN: charter loaded.
+import type { Database } from "sql.js";   // ⚠️ AJOUT (26/12/2026, C2-6b, relecture PR #154) : type de la base anglaise « en retard » (`?anglaisEnRetard`). / EN: type of the "late" English base.
 // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - page de test du VRAI composant `PageForge` (vue Collection des armes) avec un faux Manifest d'armes (`tests/logique/fixtures/fauxManifest.ts`) et une fausse API Bungie pour les collections. Variantes par l'adresse : `?modPrecoce` (une arme dont les mods précèdent des colonnes de perks), `?collections=erreur` (Bungie refuse), `?sansCompte` (non connecté), `?sansManifest` (Manifest non chargé), `?beaucoup` (130 armes en plus, pour la pagination).
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSimulations } from "../../src/lib/forge/storeSimulations";
 import { appliquerSimulations, nbArmesSimulees } from "../../src/lib/forge/appliquerSimulation";
 import { demoBuild } from "../../src/data/demoBuild";
 import PageForge from "../../src/components/PageForge";
 import InfobulleGlobale from "../../src/components/InfobulleGlobale";
-import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeRevisionAPaliers, ajouterArmeFaconnee, ajouterCatalogueArmures, ajouterSaisons, T_OBJET, T_PLUGSET } from "../logique/fixtures/fauxManifest";
+import { InventairePartageContext, type InventairePartage } from "../../src/lib/inventairePartage";
+import type { GearPiece } from "../../src/types/build";
+import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeRevisionAPaliers, ajouterArmeAmelioree, ajouterArmeFaconnee, ajouterCatalogueArmures, ajouterSaisons, ajouterArmesReference, T_OBJET, T_PLUGSET } from "../logique/fixtures/fauxManifest";
+import { CLE_STOCKAGE, type Souhait } from "../../src/lib/souhaits/stockage";
+import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (26/12/2026, C2-5b) : comme App.tsx, pour que la confirmation « Retirer » d'un souhait soit testable. / EN: ⚠️ ADDED - as in App.tsx, so the wish-removal confirmation is testable.
+import { useExplorationCollectionArmes } from "../../src/lib/forge/useExplorationCollectionArmes";   // ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c1) : sonde `?inactif`. / EN: ⚠️ ADDED - `?inactif` probe.
+import { REGLAGES_ARMES_PAR_DEFAUT } from "../../src/lib/forge/explorateurArmes";   // ⚠️ AJOUT (28/12/2026, BUG-PERKS-FACONNEES-INVENTAIRE, C2-4 ter) : `?demande=<texte>` passe une demande « Voir dans la Forge » à PageForge. / EN: `?demande=` passes a "See in Forge" request to PageForge.
+import type { DemandeRechercheForge } from "../../src/components/ExplorateurCompact";   // ⚠️ AJOUT (28/12/2026, C2-4 ter) : forme exacte de la demande. / EN: exact shape of the request.
 
 const params = new URLSearchParams(location.search);
 const defs = manifestArmesDeTest();
 if (params.has("pool")) ajouterArmeFaconnee(defs);   // ⚠️ v0.4.11 : arme façonnée d'essai à liste directe d'un perk ET pool derrière (comme la Mesure corrective)
+// FR : ⚠️ AJOUT (26/12/2026, C2-6b) - `?reference` : les SIX ARMES de référence (5101–5106, perks 6501 « Frénésie », 6502 « Main de maître », 6503 « Dévoration » ; 5103 = memeColonne), pour tester la recherche bilingue des perks. Scoping à `?reference` : les autres pages ne changent pas. / EN: ⚠️ ADDED - `?reference`: the six reference weapons (perks 6501/6502/6503), for bilingual perk search tests.
+if (params.has("reference")) ajouterArmesReference(defs);
 if (params.has("paliers") || params.has("inventaire")) ajouterArmeRevisionAPaliers(defs);
+// FR : ⚠️ AJOUT (26/12/2026, C2-5b) - `?souhaits` : QUATRE SOUHAITS d'essai en localStorage (cinétique 5003 « Arc d'essai », énergie 5001 « Fusil d'essai » + 5010 « Fusil à paliers », lourde 5002 « Lance-roquettes d'essai »), pour la série forge-souhaits.py. Scoping à `?souhaits` : les autres pages et les instantanés ne changent pas. / EN: ⚠️ ADDED - `?souhaits`: four test wishes in localStorage, scoped to this page only.
+if (params.has("souhaits")) {
+  ajouterArmeRevisionAPaliers(defs);   // FR : arme 5010 « Fusil à paliers » (perks 6901 « Canon X »…). / EN: weapon 5010 « Fusil à paliers ».
+  ajouterArmeFaconnee(defs);   // ⚠️ AJOUT (26/12/2026, C2-5b relecture PR #152) : arme 5020 « Mesure corrective d'essai » (perk 7211 « Rainurage polygonal » qu'aucun souhait d'essai ne porte) : sert au contrôle « l'index est complété quand la liste grandit ». / EN: weapon 5020, for the "index completed when the list grows" control.
+  const souhaits: Souhait[] = [
+    { id: "s1", hashArme: 5003, nomArme: "Arc d'essai", categorie: "cinetique", perksVisées: { 1: 6101 }, ajouteLe: "2026-12-26T00:00:00.000Z" },
+    { id: "s2", hashArme: 5001, nomArme: "Fusil d'essai", categorie: "energie", perksVisées: { 2: 6201, 3: 6301 }, ajouteLe: "2026-12-26T00:00:01.000Z" },
+    { id: "s3", hashArme: 5002, nomArme: "Lance-roquettes d'essai", categorie: "lourde", perksVisées: { 1: 6801 }, ajouteLe: "2026-12-26T00:00:02.000Z" },
+    { id: "s4", hashArme: 5010, nomArme: "Fusil à paliers", categorie: "energie", perksVisées: { 1: 6901 }, ajouteLe: "2026-12-26T00:00:03.000Z" },
+  ];
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - avec `?reference` : 5e souhait s6 sur l'arme de référence 5103 (sa perk 6503 « Dévoration » = « Devour » en anglais), pour le contrôle « mot libre anglais d'une perk possible ». / EN: ⚠️ ADDED - with `?reference`: a 5th wish s6 on reference weapon 5103 (perk 6503 = "Devour" in English).
+  if (params.has("reference")) souhaits.push({ id: "s6", hashArme: 5103, nomArme: "Fusil jumeau de référence", categorie: "cinetique", perksVisées: { 2: 6503 }, ajouteLe: "2026-12-26T00:00:04.000Z" });
+  localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ version: 1, souhaits }));
+}
+// FR : ⚠️ AJOUT (25/12/2026, C2-4 bis, BUG-INDEX-PERKS-PARTAGE) - `?inventaire` ajoute l'arme 5009 « Fusil à traits améliorés » (collectible 9009, perk « Trait 1a » qu'AUCUNE arme possédée ne porte) : elle sert au test du symptôme (la Collection doit la trouver même si l'Inventaire a construit l'index en premier). Scoping à `?inventaire` : les autres pages et les instantanés ne changent pas. / EN: ⚠️ ADDED - `?inventaire` also adds weapon 5009 for the bug symptom test.
+if (params.has("inventaire")) ajouterArmeAmelioree(defs);
 (defs as Record<string, Record<number, unknown>>)[T_OBJET][7777] = { displayProperties: { name: "Arme façonnée" }, itemTypeDisplayName: "Intrinsèque" };   // ⚠️ v0.4.10 : perk « Arme façonnée » d'un AUTRE hash (repli par le nom)   // ⚠️ v0.4.6 : `?inventaire` a besoin de l'arme 5010 (ses armes possédées y renvoient)   // ⚠️ AJOUT (13/10/2026, v0.4.4) : arme à perks améliorés (structure réelle)
 if (params.has("modPrecoce")) ajouterArmeModPrecoce(defs);   // arme dont les mods sont AVANT des colonnes de perks
 if (params.has("beaucoup")) {
@@ -38,6 +64,19 @@ if (params.has("armures")) {
   o[7424] = plugAjust("Ajustement équilibré", []);
 }
 const { db } = creerFausseDb(defs);
+// FR : ⚠️ AJOUT (25/12/2026, C2-4b) - `?anglais` : fausse base ANGLAISE (mêmes hashs, noms traduits) passée à PageForge, pour tester la recherche en anglais (différence (c)). ⚠️ CHANGÉ (26/12/2026, C2-6b, relecture PR #154) : `?anglaisEnRetard` construit la MÊME base mais ne la fournit qu'au moment où le test appelle `window.__chargerAnglais()` (après la construction de l'index FR). / EN: ⚠️ ADDED - `?anglais`: fake ENGLISH base (same hashes, translated names) passed to PageForge. ⚠️ CHANGED - `?anglaisEnRetard` builds the SAME base but only provides it when the test calls `window.__chargerAnglais()`.
+const dbEnBase = (params.has("anglais") || params.has("anglaisEnRetard")) ? creerFausseDb((() => {
+  const defsEn = structuredClone(defs);
+  const objets = defsEn[T_OBJET] as Record<number, { displayProperties?: { name?: string } }>;
+  if (objets[5001]) objets[5001].displayProperties = { ...objets[5001].displayProperties, name: "Test rifle" };
+  if (objets[5002]) objets[5002].displayProperties = { ...objets[5002].displayProperties, name: "Test rocket launcher" };
+  if (objets[5003]) objets[5003].displayProperties = { ...objets[5003].displayProperties, name: "Test bow" };
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - avec `?reference` : les NOMS ANGLAIS des perks de référence (6501 « Rampage », 6502 « Master of Arms », 6503 « Devour »), mêmes hashs. / EN: ⚠️ ADDED - with `?reference`: ENGLISH names of the reference perks, same hashes.
+  if (params.has("reference")) for (const [h, nom] of [[6501, "Rampage"], [6502, "Master of Arms"], [6503, "Devour"]] as Array<[number, string]>) {
+    if (objets[h]) objets[h].displayProperties = { ...objets[h].displayProperties, name: nom };
+  }
+  return defsEn;
+})()).db : null;
 (window as unknown as { __reseau: { url: string; methode: string }[] }).__reseau = [];   // ⚠️ v0.4.6 : journal des appels réseau (la Forge ne doit jamais écrire chez Bungie)
 (window as unknown as { fetch: unknown }).fetch = async (url: string, init?: { method?: string }) => {
   (window as unknown as { __reseau: { url: string; methode: string }[] }).__reseau.push({ url: String(url), methode: init?.method ?? "GET" });
@@ -55,6 +94,10 @@ if (params.has("inventaire")) {
       plugsDisponiblesParColonne: { 1: [6901], 2: [6912, 6913], 3: [6921], 4: [6931, 6933] } },
     { ...base, itemHash: 5001, itemInstanceId: "w2", nom: "Fusil d'essai", slot: "energie", typeArme: "Fusil à impulsion", origine: "coffre", perkHashes: [] },
     { ...base, itemHash: 5002, itemInstanceId: "w3", nom: "Lance-roquettes d'essai", slot: "lourde", typeArme: "Lance-roquettes", origine: "chasseur", isExotic: true, equipe: false, perkHashes: [], plugsDisponiblesParColonne: {} },   // ⚠️ v0.4.7 : `{}` = lu, aucune alternative sur cet exemplaire (w2 n'a PAS le champ : non lu)
+    // FR : ⚠️ AJOUT (26/12/2026, C2-6b) - avec `?reference` : w9, exemplaire possédé de l'arme de référence 5101 dont la perk TIRÉE est 6501 (« Frénésie » / « Rampage » en anglais), pour le contrôle « perk:rampage » en mode « tirées ». / EN: ⚠️ ADDED - with `?reference`: w9, an owned 5101 whose drawn perk is 6501, for the "perk:rampage" control in "drawn" mode.
+    ...(params.has("reference") ? [
+      { ...base, itemHash: 5101, itemInstanceId: "w9", nom: "Fusil à pompe solaire référence", slot: "energie", typeArme: "Fusil à pompe", origine: "coffre", perkHashes: [6501], perksParColonne: [{ socketIndex: 1, hash: 6501 }] },
+    ] : []),
     // FR : ⚠️ AJOUT (14/10/2026, v0.4.10) - avec `?faconnees` : deux armes FAÇONNÉES (« forgées ») : w4 reconnue par le HASH connu du perk « Arme façonnée » (4029346515), w5 par son NOM (autre hash, défini dans le faux Manifest). / EN: ⚠️ ADDED - two crafted weapons: by known hash and by name.
     ...(params.has("faconnees") ? [
       { ...base, itemHash: 5001, itemInstanceId: "w4", nom: "Mitrailleuse façonnée d'essai", slot: "energie", typeArme: "Mitrailleuse", origine: "titan", perkHashes: [4029346515], plugsDisponiblesParColonne: {} },
@@ -97,21 +140,71 @@ function Espion() {
   const armure0 = (b as unknown as { armure?: { perkHashes: number[]; stats: Record<string, number> }[] }).armure?.[0];
   return <p data-espion="" data-simulees={nbArmesSimulees(b)} data-hashes={b.armes[0].perkHashes.join(",")} data-armure-hashes={armure0 ? armure0.perkHashes.join(",") : ""} data-armure-stats={armure0 ? JSON.stringify(armure0.stats) : ""} style={{ fontSize: "0.7rem" }}>espion : {nbArmesSimulees(b)} arme(s) simulée(s)</p>;
 }
+type MemoireTest = { ou: "collection" | "inventaire" | "souhaits"; quoi: "armes" | "armures" };
+
+// FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c1) - `?inactif` : sonde montant `useExplorationCollectionArmes` avec `actif: false` : AUCUN chargement (catalogue, collections du compte, index) ne doit être lancé (0 appel réseau), et le hook rend null partout. / EN: ⚠️ ADDED - `?inactif`: probe mounting `useExplorationCollectionArmes` with `actif: false`: NO load (catalog, account collections, index) may start (0 network calls), and the hook returns null everywhere.
+function SondeHookInactif() {
+  const r = useExplorationCollectionArmes({ db, dbEn: dbEnBase, membership, actif: false });
+  const toutNull = r.armes === null && r.lues === 0 && r.obtenus === null && r.explorables === null && r.contexte === null && r.indexRecherche === null && !r.indexEnCours ? "1" : "0";
+  (window as unknown as { __hookInactif?: unknown }).__hookInactif = r;
+  return <p data-sonde-inactif="" data-tout-null={toutNull}>sonde hook inactif</p>;
+}
+
 function Hote() {
   const inventaire = params.has("inventaire");
+  // FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - la mémoire et le provider ne sont activés que par `?memoireForge`, pour ne pas changer les anciens scénarios `?inventaire`. / EN: ⚠️ CHANGED - memory and provider are enabled only by `?memoireForge`, leaving legacy `?inventaire` scenarios unchanged.
+  const memoireActive = params.has("memoireForge");
+  // FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-3, relecture) - `?inventaireDiffere` laisse la lecture en cours au montage puis la termine après 1 s. / EN: ⚠️ ADDED - `?inventaireDiffere` keeps the read pending at mount, then completes it after 1 s.
+  const inventaireDiffere = params.has("inventaireDiffere");
+  const [inventairePret, setInventairePret] = useState(!inventaireDiffere);
+  useEffect(() => {
+    if (!inventaireDiffere) return;
+    const minuteur = window.setTimeout(() => setInventairePret(true), 1000);
+    return () => window.clearTimeout(minuteur);
+  }, [inventaireDiffere]);
   const [ids, setIds] = useState<Set<string>>(new Set());
   const [cible, setCible] = useState<{ piece: never; origine: "analyseur"; demande: number } | null>(params.has("cible") ? { piece: (((window as unknown as { __piecesForge?: { itemInstanceId?: string }[] }).__piecesForge ?? []).find((x) => x.itemInstanceId === params.get("cible")) ?? w1) as never, origine: "analyseur", demande: 1 } : null);
-  const [demande, setDemande] = useState(params.has("demandeOptimiseur"));   // ⚠️ AJOUT (29/10/2026) : simule la demande de la page principale (bouton « Optimiseur » de Mon Build)
+  // FR : ⚠️ RETIRÉ (28/12/2026, ergonomie lot C2, C2-9b1) - l'état `demande` (`?demandeOptimiseur`) : la Forge ne reçoit plus de demande d'optimiseur (l'optimiseur est la vue `optimiseur`). / EN: ⚠️ REMOVED - no more optimizer request for the Forge.
+  const [demandeSimulations, setDemandeSimulations] = useState<{ objet: "armes" | "armures"; demande: number } | undefined>(undefined);
+  const [memoire, setMemoire] = useState<MemoireTest | null>(null);
+  const [vue, setVue] = useState<"forge" | "autre">("forge");
+  // FR : ⚠️ AJOUT (28/12/2026, BUG-PERKS-FACONNEES-INVENTAIRE, C2-4 ter) - `?demande=<texte>` : demande « Voir dans la Forge » arrivée toute faite (lien du bloc compact), SANS aucune saisie : PageForge reçoit `demandeRecherche` avec les réglages par défaut. / EN: `?demande=<text>`: an arriving "See in Forge" request, with NO typing.
+  const demandeRecherche: DemandeRechercheForge | null = params.has("demande") ? { ou: "inventaire", quoi: "armes", texte: params.get("demande") ?? "", reglages: REGLAGES_ARMES_PAR_DEFAUT, demande: 1 } : null;
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6b, relecture PR #154) - `?anglaisEnRetard` : la fausse base anglaise n'est fournie à PageForge qu'au moment où le test appelle `window.__chargerAnglais()` — simulant le chargement en arrière-plan qui arrive APRÈS la construction de l'index FR. / EN: ⚠️ ADDED - `?anglaisEnRetard`: the fake English base is given to PageForge only when the test calls `window.__chargerAnglais()` — simulating the background load arriving AFTER the FR index was built.
+  const [dbEn, setDbEn] = useState<Database | null>(params.has("anglaisEnRetard") ? null : dbEnBase);
+  useEffect(() => {
+    if (!params.has("anglaisEnRetard") || !dbEnBase) return;
+    (window as unknown as { __chargerAnglais?: () => void }).__chargerAnglais = () => setDbEn(dbEnBase);
+  }, []);
   const w = window as unknown as { __ajoutsBuild: string[]; __retours: number; __demandeTraitee?: number };
   w.__ajoutsBuild = w.__ajoutsBuild ?? []; w.__retours = w.__retours ?? 0;
-  return (
-    <div className="app-shell">
-      <PageForge db={params.has("sansManifest") ? null : db} membership={membership}
+  const partage: InventairePartage = {
+    etat: inventairePret ? "pret" : "en-cours",
+    objets: inventairePret ? ((window as unknown as { __piecesForge?: GearPiece[] }).__piecesForge ?? []) : null,
+    chargeA: inventairePret ? new Date(0) : null,
+    erreur: null,
+    charger: async () => {},
+    marquerPerime: () => {},
+  };
+  const contenu = (
+    <div className="app-shell" data-memoire-forge={memoire ? `${memoire.ou}/${memoire.quoi}` : ""} data-inventaire-etat={partage.etat}>
+      <div data-controles-navigation="">
+        <button type="button" data-vue-forge="" onClick={() => setVue("forge")}>Ouvrir la Forge</button>
+        <button type="button" data-vue-autre="" onClick={() => setVue("autre")}>Quitter la Forge</button>
+        {inventaire && <button type="button" data-demander-simulations="" onClick={() => setDemandeSimulations({ objet: params.get("simulations") === "armures" ? "armures" : "armes", demande: Date.now() })}>Voir les simulations</button>}
+      </div>
+      {/* FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c1) - `?inactif` : la sonde remplace PageForge (contrôle « actif: false » : aucun chargement, hook null). / EN: ⚠️ CHANGED - `?inactif`: the probe replaces PageForge (the "actif: false" control: no load, hook null). */}
+      {vue === "forge" && (params.has("inactif") ? <SondeHookInactif /> : <PageForge db={params.has("sansManifest") ? null : db} dbEn={dbEn} membership={membership}
+        memoire={memoireActive ? memoire : null} onMemoire={memoireActive ? setMemoire : undefined}
         onLireLore={params.has("lore") ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined}
-        {...(inventaire ? { cible, onRetour: () => { w.__retours++; setCible(null); }, onAjouterAuBuild: (p: { itemInstanceId?: string }) => { w.__ajoutsBuild.push(p.itemInstanceId ?? "?"); setIds((x) => new Set([...x, p.itemInstanceId ?? "?"])); }, idsDansBuild: ids, demandeOptimiseur: demande, onDemandeOptimiseurTraitee: () => { w.__demandeTraitee = (w.__demandeTraitee ?? 0) + 1; setDemande(false); } } : {})} />
+        demandeVoirSimulations={demandeSimulations}
+        demandeRecherche={demandeRecherche}   // ⚠️ AJOUT (28/12/2026, C2-4 ter) : `?demande=<texte>`. / EN: `?demande=<text>`.
+        {...(inventaire ? { cible, onRetour: () => { w.__retours++; setCible(null); }, onAjouterAuBuild: (p: { itemInstanceId?: string }) => { w.__ajoutsBuild.push(p.itemInstanceId ?? "?"); setIds((x) => new Set([...x, p.itemInstanceId ?? "?"])); }, idsDansBuild: ids } : {})} />)}   {/* ⚠️ RETIRÉ (28/12/2026, C2-9b1) : demandeOptimiseur / onDemandeOptimiseurTraitee. / EN: removed. */}
+      {vue === "autre" && <p data-vue-autre-contenu="">Autre vue de test</p>}
       {inventaire && <Espion />}
     </div>
   );
+  return inventaire && memoireActive ? <InventairePartageContext.Provider value={partage}>{contenu}</InventairePartageContext.Provider> : contenu;
 }
-createRoot(document.getElementById("racine")!).render(<><Hote /><InfobulleGlobale /></>);
+createRoot(document.getElementById("racine")!).render(<ConfirmationProvider><Hote /><InfobulleGlobale /></ConfirmationProvider>);
 (window as unknown as { __pret: boolean }).__pret = true;

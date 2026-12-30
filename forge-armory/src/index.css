@@ -48,7 +48,8 @@ body {
   gap: 0.25rem 0.5rem;
 }
 
-.pilier-carte ul {
+/* FR : ⚠️ CORRIGÉ (29/12/2026, BUG-POLICE-BLOCS-SCORE, C2-13 bis) - la règle est étendue à `.pilier-contenu` (contenu des blocs du score repliables, qui n'ont plus la classe `pilier-carte` depuis C2-13) : mêmes valeurs, inchangées pour `.pilier-carte`. / EN: FIXED - rule extended to `.pilier-contenu` (score blocks' content, no longer `pilier-carte` since C2-13): same values, unchanged for `.pilier-carte`. */
+.pilier-carte ul, .pilier-contenu ul {
   margin: 0.5rem 0 0;
   padding-left: 1.1rem;
   font-size: 0.85rem;
@@ -58,7 +59,8 @@ body {
 /* FR : sous-liste des verbes, en retrait sous leur titre. Puce en tiret
 plutôt qu'un point, pour distinguer les deux niveaux (demande utilisateur,
 capture d'écran à l'appui). */
-.pilier-carte ul ul {
+/* FR : ⚠️ CORRIGÉ (29/12/2026, BUG-POLICE-BLOCS-SCORE, C2-13 bis) - idem, extension à `.pilier-contenu` sans changer `.pilier-carte`. / EN: FIXED - same, extended to `.pilier-contenu` without changing `.pilier-carte`. */
+.pilier-carte ul ul, .pilier-contenu ul ul {
   margin: 0.15rem 0 0;
   padding-left: 1.3rem;
   list-style-type: "– ";
@@ -243,6 +245,14 @@ summary > span {
 .bouton-vue[data-actif="true"] .bouton-vue__actif { opacity: 1; }
 .bouton-vue[data-actif="true"] .bouton-vue__repos { opacity: 0; }
 .bouton-vue:not([data-actif="true"]):hover { filter: brightness(1.25); }
+/* FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-3) - un bouton de sous-menu désactivé reste lisible et focusable, sans lueur au survol. / EN: ⚠️ CHANGED - a disabled submenu button stays readable and focusable, with no hover glow. */
+.bouton-vue.bouton-vue--desactive,
+.bouton-vue.bouton-vue--desactive:hover,
+.bouton-vue.bouton-vue--desactive:active {
+  opacity: 0.45;
+  cursor: default;
+  filter: none;
+}
 .bouton-vue:focus-visible { outline: 2px solid #52e7ff; outline-offset: 3px; }
 
 /* ⚠️ AJOUT (07/10/2026, v0.3.6) - boutons de CONTEXTE DU BUILD (visuels fournis) : mêmes règles que le sélecteur, seul le rapport largeur/hauteur change (cadre 3781 × 1024, un peu plus court que celui du sélecteur 4316 × 1024). */
@@ -414,6 +424,7 @@ summary > span {
   }
 }
 /* ⚠️ CHANGÉ (21/12/2026, lot C1, C1-6, décision d'Ory) : équerres = trait (1 px, couleur du trait), angles sans chevauchement. / EN: brackets match the horizontal rule (1px, rule color), corners without overlap. */
+/* FR : ⚠️ CORRIGÉ (24/12/2026, BUG-MOLETTE-BULLE) - la bulle reste dans l'écran avec 8 px de marge et défile elle-même ; pendant une fenêtre, son défilement n'est pas transmis en chaîne à la page. / EN: ⚠️ FIXED - the tooltip stays within the viewport with 8 px margins and scrolls itself; inside a window, its scroll is not chained to the page. */
 .fa-encart.fa-infobulle {
   --fa-bras: 18px;
   --fa-trait: 1px;
@@ -421,6 +432,9 @@ summary > span {
   z-index: 1200;
   box-sizing: border-box;
   width: min(360px, 100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.75rem 0.875rem 0.875rem;
   font-size: 0.8rem;
   color: var(--fa-texte);

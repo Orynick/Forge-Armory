@@ -25,15 +25,19 @@ const fauxInventaire = path.join(racine, "tests/ui/faux/inventaire.ts");
 const substitutions = { name: "substitutions-de-test", setup(b) {
   b.onResolve({ filter: /^(sql\.js(\/.*)?|fflate|idb)$/ }, (a) => ({ path: a.path, namespace: "factice" }));
   b.onLoad({ filter: /.*/, namespace: "factice" }, () => ({ loader: "js", contents: "const indisponible = () => { throw new Error('module indisponible dans les tests'); }; export default indisponible; export const unzipSync = indisponible, openDB = indisponible;" }));
-  b.onResolve({ filter: /lib\/bungie\/inventaire$/ }, () => ({ path: fauxInventaire }));
+  b.onResolve({ filter: /(^|\/)bungie\/inventaire$/ }, (a) => {   // ⚠️ CHANGÉ (27/12/2026, C2-6c1) : le filtre était `/lib\/bungie\/inventaire$/` ; les hooks de `src/lib/forge/` importent `../bungie/inventaire` (sans `lib/`) et doivent eux aussi recevoir le faux inventaire. SAUF `inventairePartage.tsx` (import `./bungie/inventaire`) : le VRAI fournisseur partagé garde le VRAI module, comme avant (son compteur de lectures `__lecturesInventaire` passe par le faux fetch). / EN: ⚠️ CHANGED - widened so the hooks get the fake too, EXCEPT the shared provider, which keeps the real module (its read counter goes through the fake fetch).
+    if (a.importer.endsWith(path.join("lib", "inventairePartage.tsx"))) return undefined;
+    return { path: fauxInventaire };
+  });
   // FR : ⚠️ AJOUT (12/12/2026, rapatriement #57) - import `?raw` (CHANGELOG.md embarqué par FenetreChangelog) : servi comme texte. / EN: `?raw` imports served as text.
   b.onResolve({ filter: /\?raw$/ }, (a) => ({ path: path.resolve(a.resolveDir, a.path.slice(0, -4)), namespace: "raw" }));
   b.onLoad({ filter: /.*/, namespace: "raw" }, (a) => ({ loader: "text", contents: fs.readFileSync(a.path, "utf8") }));
   // FR : ⚠️ AJOUT (12/10/2026, v0.4.2) - faux module d'authentification (jeton fixe, session expirée simulable) : remplace `lib/bungie/oauth`, quel que soit le chemin relatif par lequel il est importé. EN: fake auth module.
   b.onResolve({ filter: /(^|\/)oauth$/ }, (a) => (path.resolve(a.resolveDir, a.path).endsWith(path.join("lib", "bungie", "oauth")) ? { path: path.join(racine, "tests/ui/faux/oauth.ts") } : undefined));
   // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - doubles de `download`, `search` et `perkSource` (réseau, disque, indexation) : ils RÉUTILISENT le vrai module et ne changent que ces points, et seulement si la page définit un scénario `window.__manifest`. Le double importe le vrai module par son chemin complet (avec `.ts`) : pas de boucle. EN: test doubles that re-export the real modules.
-  const doubles = [["manifest/download", "tests/ui/faux/download.ts"], ["manifest/search", "tests/ui/faux/search.ts"], ["manifest/perkSource", "tests/ui/faux/perkSource.ts"]];
-  b.onResolve({ filter: /(^|\/)(download|search|perkSource)$/ }, (a) => {
+  // FR : ⚠️ AJOUT (27/12/2026, C2-6c2, correction de relecture PR #156) : doubles de `catalogueArmes` et `catalogueArmures` (retard de la construction du catalogue, `catalogueLent`). / EN: catalog modules doubles (delayed catalog build).
+  const doubles = [["manifest/download", "tests/ui/faux/download.ts"], ["manifest/search", "tests/ui/faux/search.ts"], ["manifest/perkSource", "tests/ui/faux/perkSource.ts"], ["manifest/catalogueArmes", "tests/ui/faux/catalogueArmes.ts"], ["manifest/catalogueArmures", "tests/ui/faux/catalogueArmures.ts"]];
+  b.onResolve({ filter: /(^|\/)(download|search|perkSource|catalogueArmes|catalogueArmures)$/ }, (a) => {
     if (a.importer.includes(`${path.sep}faux${path.sep}`)) return undefined;
     const cible = path.resolve(a.resolveDir, a.path);
     const trouve = doubles.find(([fin]) => cible.endsWith(path.join("lib", ...fin.split("/"))));

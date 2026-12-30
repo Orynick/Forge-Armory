@@ -5,7 +5,7 @@ import type { GearPiece } from "../types/build";
 import type { DestinyItemDefinition, DestinyStatDefinition, DestinyStatGroupDefinition, DestinyStatDisplayDefinition } from "../types/manifest";
 import { obtenirDefinition } from "../lib/manifest/download";
 import { normaliser } from "../lib/manifest/search";
-import { comparerStatsArme } from "../lib/forge/statsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 2) : calcul réel → simulé
+import { comparerStatsArme, calculerStatsArme } from "../lib/forge/statsArme";   // ⚠️ AJOUT (30/11/2026, draft-stats-arme, lot 2) : calcul réel → simulé ; ⚠️ AJOUT (29/12/2026, ergonomie lot C2, C2-14) : `calculerStatsArme` pour les stats du MODÈLE d'une arme sans exemplaire (aucune fonction de calcul nouvelle, réutilisation sans modification). / EN: + calculerStatsArme for the model stats of an instance-less weapon (no new calc function, reused unmodified).
 import type { SimulationArme } from "../lib/forge/simulation";
 
 /** FR : une statistique d'arme prête à l'affichage. / EN: a weapon stat ready for display. */
@@ -120,8 +120,13 @@ interface Props {
 export default function StatsArme({ db, piece, simulation }: Props) {
   // FR : ⚠️ LOT 2 - quand une simulation est active, on calcule les stats du roll réel et du roll simulé (logique pure `lib/forge/statsArme.ts`) et on compare le calcul du roll réel aux vraies stats du jeu (repère « ≈ » si écart). Sans donnée du jeu mais simulation active : on s'appuie sur le calcul.
   const simActive = !!simulation && Object.keys(simulation).length > 0;
+  // FR : ⚠️ AJOUT (29/12/2026, ergonomie lot C2, C2-14) - une arme SANS exemplaire (`!piece.itemInstanceId` : objet de la Collection, `pieceDepuisDefinition`) n'a pas de `statsJeuArme` : sans simulation, ses valeurs de base viennent du MODÈLE, `calculerStatsArme(db, itemHash, [])` (perks/mods/maîtresse absents), passées par `listerStatsArme` comme les vraies stats. Avec simulation : le comportement actuel (comparerStatsArme) ne change pas. / EN: ⚠️ ADDED - an instance-less weapon: without simulation, base values come from the MODEL via calculerStatsArme(db, itemHash, []), through listerStatsArme like real stats. With simulation: unchanged.
+  const sansExemplaire = !piece.itemInstanceId;
   const comp = db ? comparerStatsArme(db, piece, simActive ? simulation : undefined) : null;
-  const valeursBase = piece.statsJeuArme ?? (simActive && comp ? comp.calculeReel : undefined);
+  let valeursBase = piece.statsJeuArme ?? (simActive && comp ? comp.calculeReel : undefined);
+  if (sansExemplaire && !piece.statsJeuArme && !simActive && db) {
+    valeursBase = calculerStatsArme(db, piece.itemHash, []).affichees;
+  }
   let stats = listerStatsArme(db, piece.itemHash, valeursBase);
   if (comp) {
     // FR : une stat calculée mais absente des valeurs de base (ex. apportée par un perk simulé) a aussi sa ligne.
@@ -132,6 +137,7 @@ export default function StatsArme({ db, piece, simulation }: Props) {
       if (extra.length > 0) { stats = [...stats, extra[0]]; vus.add(h); }
     }
   }
+  // FR : ⚠️ CHANGÉ (29/12/2026, ergonomie lot C2, C2-14) - arme sans exemplaire : le texte d'indisponibilité parle du MODÈLE (« …pour ce modèle. »), pas de l'exemplaire. Arme possédée : inchangé (« …pour cet exemplaire. »). / EN: ⚠️ CHANGED - instance-less weapon: the unavailable text says "for this model"; owned weapon unchanged.
   const indisponibles = !valeursBase || stats.length === 0;
   // FR : valeurs affichées par stat (lot 2 : réel → simulé), calculées UNE fois : elles servent au filtre des zéros ET au rendu.
   const valeurs = new Map<number, { reel: number | undefined; delta: number; simule: number | undefined; approximatif: boolean }>();
@@ -182,9 +188,14 @@ export default function StatsArme({ db, piece, simulation }: Props) {
   // EN: CHANGED - the block is a native collapsible <details>/<summary>, COLLAPSED by default.
   return (
     <details data-bloc-stats-arme="" {...(indisponibles ? { "data-indisponibles": "1" as const } : {})} style={{ border: "1px solid #2a2e38", borderRadius: 6, padding: "0.4rem 0.6rem", marginBottom: "0.6rem" }}>
-      <summary data-titre-stats-arme="" style={{ cursor: "pointer", fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.25rem" , minHeight: "1.5rem", display: "flex", alignItems: "center"}}>Statistiques</summary>
+      {/* FR : ⚠️ CHANGÉ (29/12/2026, ergonomie lot C2, C2-14) - arme sans exemplaire : le titre devient « Statistiques du modèle » ; une arme possédée garde « Statistiques ». / EN: ⚠️ CHANGED - instance-less weapon: the title becomes "Statistiques du modèle"; an owned weapon keeps "Statistiques". */}
+      <summary data-titre-stats-arme="" style={{ cursor: "pointer", fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.25rem" , minHeight: "1.5rem", display: "flex", alignItems: "center" }}>{sansExemplaire ? "Statistiques du modèle" : "Statistiques"}</summary>
+      {/* FR : ⚠️ AJOUT (29/12/2026, ergonomie lot C2, C2-14) - sous le titre, pour une arme sans exemplaire (avec ou sans simulation) : la phrase `data-stats-modele`. / EN: ⚠️ ADDED - under the title, for an instance-less weapon: the `data-stats-modele` sentence. */}
+      {sansExemplaire && !indisponibles && (
+        <p data-stats-modele="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.35rem" }}>Sans perks ni mods : celles de votre exemplaire peuvent différer.</p>
+      )}
       {indisponibles ? (
-        <p data-stats-arme-indisponibles="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>Statistiques non disponibles pour cet exemplaire.</p>
+        <p data-stats-arme-indisponibles="" style={{ fontSize: "0.75rem", color: "#9a968a", margin: 0 }}>{sansExemplaire ? "Statistiques non disponibles pour ce modèle." : "Statistiques non disponibles pour cet exemplaire."}</p>
       ) : (
         <>
           {gauche.length === 0 && droite.length === 0 ? (

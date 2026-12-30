@@ -1,5 +1,6 @@
 # FR : ⚠️ AJOUT (13/10/2026, v0.4.6) - TEST D'INTERFACE de la vue INVENTAIRE de la Forge (armes possédées, roll réel, simulation locale des perks et du mod, persistance) avec le VRAI composant `PageForge`, un faux Manifest et de fausses armes possédées (`?inventaire`). Depuis la racine du projet : python3 tests/ui/forge-inventaire.py   (construit la page lui-même)
 import glob, json, os, re, subprocess, sys
+from urllib.parse import quote   # ⚠️ AJOUT (28/12/2026, C2-4 ter) : encodage du paramètre `?demande=`. / EN: URL-encoding of `?demande=`.
 from playwright.sync_api import sync_playwright
 racine = os.getcwd()
 if subprocess.run(["node", "tests/ui/build.mjs", "forge"], capture_output=True).returncode != 0: print("❌ construction de la page impossible"); sys.exit(1)
@@ -8,6 +9,11 @@ URL = "file://" + racine + "/tests/ui/_sortie/forge.html"
 res = []
 def ok(nom, cond, detail=""):
     res.append(bool(cond)); print(("✅" if cond else "❌"), nom, ("— " + str(detail)[:420]) if (detail and not cond) else "")
+def ouvrir_plus(pan):
+    # FR : ⚠️ AJOUT (24/12/2026, C2-4a) - ouvre « Plus de filtres » seulement s'il est fermé (cliquer une puce ne referme pas le panneau). / EN: ⚠️ ADDED - opens "More filters" only when closed (clicking a chip does not close the panel).
+    if pan.locator(".fa-plus-de-filtres__panneau").count() == 0:
+        pan.get_by_role("button", name="Plus de filtres").click()
+    pan.locator(".fa-plus-de-filtres__panneau").first.wait_for(state="visible", timeout=5000)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
     ctx = b.new_context(viewport={"width": 1280, "height": 900}); erreurs = []
@@ -36,11 +42,15 @@ with sync_playwright() as p:
     charger(pg)
     ok("la liste montre les 3 ARMES possédées (le Fusil à paliers sur le Titan, le Fusil d'essai au Coffre, le Lance-roquettes chez le Chasseur) et ÉCARTE l'armure", pg.locator("[data-arme-possedee]").count() == 3 and carte(pg, "c1").count() == 0, pg.locator("[data-arme-possedee]").evaluate_all("e=>e.map(x=>x.dataset.armePossedee)"))
     ok("chaque carte dit où est l'arme (Titan · équipée, Coffre, Chasseur) et montre les quatre icônes de la Collection (type, élément, munitions)", "Titan · équipée" in carte(pg, "w1").inner_text() and "Coffre" in carte(pg, "w2").inner_text() and "Chasseur" in carte(pg, "w3").inner_text() and pg.evaluate("[...document.querySelectorAll('[data-arme-possedee=\"w1\"] [data-icones-arme] > [data-icone]')].map(x=>x.dataset.icone).slice(0,3).join()") == "type,element,munition")
-    pg.get_by_label("Où se trouve l'arme").select_option("coffre"); pg.wait_for_timeout(100)
-    ok("le filtre « où se trouve l'arme » (Coffre) ne garde que l'arme du Coffre ; la recherche par nom fonctionne aussi", pg.locator("[data-arme-possedee]").count() == 1 and carte(pg, "w2").count() == 1)
-    pg.get_by_label("Où se trouve l'arme").select_option("tous"); pg.get_by_label("Rechercher une arme possédée").fill("paliers"); pg.wait_for_timeout(100)
+    # ⚠️ CHANGÉ (24/12/2026, C2-4a) : pilotage par l'explorateur — « Plus de filtres › Où se trouve l'objet » et champ à étiquettes.
+    pan = pg.get_by_role("tabpanel", name="Inventaire")
+    ouvrir_plus(pan); pan.locator('[data-ligne-filtre="lieu"] [data-option="coffre"]').click(); pg.wait_for_timeout(100)
+    ok("le filtre « Où se trouve l'objet » (Coffre) ne garde que l'arme du Coffre ; la recherche par nom fonctionne aussi", pg.locator("[data-arme-possedee]").count() == 1 and carte(pg, "w2").count() == 1)
+    ouvrir_plus(pan); pan.locator('[data-ligne-filtre="lieu"] [data-option="tous"]').click()
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(80)   # ⚠️ C2-4a : referme « Plus de filtres » (le panneau ouvert intercepte les clics)
+    pan.get_by_label("Rechercher une arme").fill("paliers"); pg.wait_for_timeout(100)
     ok("recherche « paliers » : une seule arme", pg.locator("[data-arme-possedee]").count() == 1 and carte(pg, "w1").count() == 1)
-    pg.get_by_label("Rechercher une arme possédée").fill("")
+    pan.get_by_label("Rechercher une arme").fill("")
     # ---------- 3. le roll réel ----------
     carte(pg, "w1").click(); pg.wait_for_selector("[role=dialog]"); pg.wait_for_timeout(200)
     ok("fenêtre de l'arme : le ROLL RÉEL est marqué ✓ (Canon X, Chargeur X dont la version AMÉLIORÉE est celle de l'arme, Trait P, Crosse de contrepoids) et lui seul ; aucune simulation au départ", [etat(pg, h)["reel"] for h in (6901, 6911, 6921, 6931)] == ["1", "1", "1", "1"] and etat(pg, 6903)["reel"] == "" and etat(pg, 6923)["reel"] == "" and pg.locator("[role=dialog] [data-nb-simulees]").get_attribute("data-nb-simulees") == "0", [etat(pg, h) for h in (6901, 6911, 6921, 6931, 6903)])
@@ -167,10 +177,13 @@ with sync_playwright() as p:
     ok("l'icône est posée EN BAS À GAUCHE de la vignette de l'arme, à l'intérieur, comme dans le jeu (et non à côté du nom)", pos["dedans"] and pos["dx"] <= 4 and pos["dy"] <= 4 and pos["bw"] < pos["iw"] / 2, pos)
     couleur = pf.evaluate("getComputedStyle(document.querySelector('[data-arme-possedee=\"w4\"] [data-badge-faconnee] svg path')).fill")
     ok("sa teinte est le saumon corail mesuré sur la capture du jeu (#e49f87)", couleur == "rgb(228, 159, 135)", couleur)
-    pf.get_by_label("Seulement les armes façonnées").check(); pf.wait_for_timeout(120)
-    ok("le filtre « Seulement les armes façonnées » ne garde que w4 et w5", pf.evaluate("[...document.querySelectorAll('[data-arme-possedee]')].map(e => e.dataset.armePossedee).sort().join()") == "w4,w5")
-    pf.get_by_label("Seulement les armes façonnées").uncheck(); pf.wait_for_timeout(120)
-    ok("décoché, les cinq armes sont de nouveau là (l'armure reste écartée)", pf.locator("[data-arme-possedee]").count() == 5)
+    # ⚠️ CHANGÉ (24/12/2026, C2-4a) : la grande case grise est remplacée par « Plus de filtres › Façonnée ».
+    panf = pf.get_by_role("tabpanel", name="Inventaire")
+    ouvrir_plus(panf); panf.locator('[data-ligne-filtre="faconnee"] [data-option="faconnees"]').click(); pf.wait_for_timeout(120)
+    ok("« Plus de filtres › Façonnée : Façonnées » ne garde que w4 et w5", pf.evaluate("[...document.querySelectorAll('[data-arme-possedee]')].map(e => e.dataset.armePossedee).sort().join()") == "w4,w5")
+    ouvrir_plus(panf); panf.locator('[data-ligne-filtre="faconnee"] [data-option="toutes"]').click(); pf.wait_for_timeout(120)
+    pf.keyboard.press("Escape"); pf.wait_for_timeout(80)   # ⚠️ C2-4a : referme « Plus de filtres » (le panneau ouvert intercepte les clics)
+    ok("« Toutes », les cinq armes sont de nouveau là (l'armure reste écartée)", pf.locator("[data-arme-possedee]").count() == 5)
     pf.locator('[data-arme-possedee="w4"]').click(); pf.wait_for_selector("[role=dialog]"); pf.wait_for_timeout(200)
     titre = pf.evaluate("""(() => { const d = document.querySelector('[role=dialog]'); const i = d.querySelector('[data-icone-titre-faconnee]'); const n = i && i.parentElement.querySelector('strong'); if (!i || !n) return null; const a = i.getBoundingClientRect(), b = n.getBoundingClientRect(); return { aGauche: a.right <= b.left + 1, ecartY: Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)), nom: i.getAttribute('aria-label'), titre: i.getAttribute('title'), fill: getComputedStyle(i.querySelector('svg path')).fill, nb: d.querySelectorAll('[data-icone-titre-faconnee]').length }; })()""")
     ok("FENÊTRE d'une arme façonnée (demande de l'utilisateur) : l'icône du jeu est À GAUCHE DU NOM (sur la même ligne), de la teinte du jeu, avec son nom accessible et son infobulle ; elle n'y est qu'UNE fois ; et l'ENCADRÉ explicatif (« la légende ») a DISPARU", titre is not None and titre["aGauche"] and titre["ecartY"] <= 4 and titre["nom"] == "Arme façonnée" and "forge en jeu" in titre["titre"] and titre["fill"] == "rgb(228, 159, 135)" and titre["nb"] == 1 and pf.locator("[role=dialog] [data-note-faconnee]").count() == 0 and "forge en jeu" not in pf.locator("[role=dialog]").inner_text().split("simulation locale")[0], titre)
@@ -191,8 +204,10 @@ with sync_playwright() as p:
     geo = pe.evaluate("""(() => { const c = document.querySelector('[data-arme-possedee="w6"]'); const img = c.querySelector('img').getBoundingClientRect(); const b = c.querySelector('[data-badge-faconnee]'); const r = b.getBoundingClientRect(); return { present: !!b, nom: b.getAttribute('aria-label'), dx: r.left - img.left, dy: img.bottom - r.bottom, dedans: r.left >= img.left - 0.5 && r.bottom <= img.bottom + 0.5, bordure: getComputedStyle(c).borderTopColor, fill: getComputedStyle(b.querySelector('svg path')).fill }; })()""")
     ok("sur la carte de l'exotique façonnée : la MÊME icône, au MÊME endroit (en bas à gauche, à l'intérieur de la vignette), de la MÊME teinte, avec le MÊME nom accessible ; la carte garde son contour doré d'exotique", geo["present"] and geo["nom"] == "Arme façonnée" and geo["dedans"] and geo["dx"] <= 4 and geo["dy"] <= 4 and geo["fill"] == "rgb(228, 159, 135)" and geo["bordure"] == "rgb(206, 174, 51)", geo)
     ok("l'exotique NON façonnée (w3) n'a pas l'icône (une seule exotique sur deux la porte)", pe.locator('[data-arme-possedee="w3"] [data-badge-faconnee]').count() == 0 and pe.locator('[data-arme-possedee="w6"] [data-badge-faconnee]').count() == 1)
-    pe.get_by_label("Seulement les armes façonnées").check(); pe.wait_for_timeout(120)
-    ok("le filtre « Seulement les armes façonnées » inclut l'exotique façonnée (w4, w5 et w6)", pe.evaluate("[...document.querySelectorAll('[data-arme-possedee]')].map(e => e.dataset.armePossedee).sort().join()") == "w4,w5,w6")
+    pane = pe.get_by_role("tabpanel", name="Inventaire")
+    ouvrir_plus(pane); pane.locator('[data-ligne-filtre="faconnee"] [data-option="faconnees"]').click(); pe.wait_for_timeout(120)
+    pe.keyboard.press("Escape"); pe.wait_for_timeout(80)   # ⚠️ C2-4a : referme « Plus de filtres » (le panneau ouvert intercepte les clics)
+    ok("« Plus de filtres › Façonnée : Façonnées » inclut l'exotique façonnée (w4, w5 et w6)", pe.evaluate("[...document.querySelectorAll('[data-arme-possedee]')].map(e => e.dataset.armePossedee).sort().join()") == "w4,w5,w6")
     pe.locator('[data-arme-possedee="w6"]').click(); pe.wait_for_selector("[role=dialog]"); pe.wait_for_timeout(200)
     ok("la fenêtre de l'exotique façonnée a, comme une légendaire, l'icône à gauche du nom et pas d'encadré explicatif", pe.locator("[role=dialog] [data-icone-titre-faconnee]").count() == 1 and pe.locator("[role=dialog] [data-note-faconnee]").count() == 0)
     pe.close()
@@ -215,9 +230,222 @@ with sync_playwright() as p:
     ok("l'icône des armes façonnées est À GAUCHE du nom aussi pour cette arme, et la fenêtre garde la légende des quatre niveaux (seul l'encadré explicatif a été retiré)", pp.locator("[role=dialog] [data-icone-titre-faconnee]").count() == 1 and pp.locator("[role=dialog] [data-legende-niveaux]").count() == 1 and pp.locator("[role=dialog] [data-note-faconnee]").count() == 0)
     pp.close()
     # ---------- 9. effacer tout, filtre « simulées », console ----------
-    ok("le bouton « ✕ Effacer toutes les simulations (1) » apparaît quand une arme est simulée (ici le Fusil d'essai), et le filtre « Seulement les armes simulées » ne garde qu'elle", pg.locator("[data-effacer-simulations]").inner_text().endswith("(1)") and (pg.get_by_label("Seulement les armes simulées").check() or True) and pg.locator("[data-arme-possedee]").count() == 1 and carte(pg, "w2").count() == 1)
-    pg.get_by_label("Seulement les armes simulées").uncheck()
+    # ⚠️ CHANGÉ (24/12/2026, C2-4a) : le filtre « simulées » passe par « Plus de filtres › Simulation » ; le bouton d'effacement est dans la barre de résultat.
+    pan9 = pg.get_by_role("tabpanel", name="Inventaire")
+    ouvrir_plus(pan9); pan9.locator('[data-ligne-filtre="simulation"] [data-option="simulees"]').click(); pg.wait_for_timeout(120)
+    ok("le bouton « ✕ Effacer toutes les simulations (1) » est dans la barre de résultat quand une arme est simulée (ici le Fusil d'essai), et « Simulation : Seulement les simulées » ne garde qu'elle", pg.locator("[data-effacer-simulations]").inner_text().endswith("(1)") and pg.locator("[data-arme-possedee]").count() == 1 and carte(pg, "w2").count() == 1, [pg.locator("[data-effacer-simulations]").all_inner_texts(), pg.locator("[data-arme-possedee]").count()])
+    ouvrir_plus(pan9); pan9.locator('[data-ligne-filtre="simulation"] [data-option="toutes"]').click(); pg.wait_for_timeout(100)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(80)   # ⚠️ C2-4a : referme « Plus de filtres » (le panneau ouvert intercepte les clics)
     pg.locator("[data-effacer-simulations]").click(); pg.wait_for_timeout(100)
     ok("« Effacer toutes les simulations » les efface toutes (badge disparu, stockage vide) ; aucune erreur dans la console du navigateur pendant tout le scénario", carte(pg, "w2").get_attribute("data-simulee") == "" and json.loads(stock(pg))["armes"] == {} and len(erreurs) == 0, erreurs[:3])
+    # ---------- 10. l'explorateur des armes (C2-4a) : les contrôles nouveaux ----------
+    px = ctx.new_page(); px.on("pageerror", lambda e: erreurs.append(str(e)))
+    px.goto(URL + "?inventaire=1&faconnees=1"); px.wait_for_function("window.__pret===true"); px.wait_for_timeout(300)
+    px.get_by_role("tab", name="Inventaire").click(); px.wait_for_selector("[data-arme-possedee]", timeout=8000); px.wait_for_timeout(250)
+    pan = px.get_by_role("tabpanel", name="Inventaire")
+    champ = pan.get_by_label("Rechercher une arme")
+    etiquettes = lambda: pan.locator("[data-etiquette]")
+    nb = lambda: px.locator("[data-arme-possedee]").count()
+    def reset():   # ⚠️ C2-4a : « ✕ Tout effacer » entre chaque contrôle (un fill ne vide que la saisie, pas les étiquettes)
+        px.keyboard.press("Escape"); px.wait_for_timeout(60)
+        pan.locator("[data-tout-effacer]").first.click(); px.wait_for_timeout(120)
+    ok("10.1 une seule zone de recherche ; aucun <select> ni case à cocher dans Inventaire › Armes (la grande case « façonnées » a disparu)", pan.locator("[data-champ-recherche]").count() == 1 and pan.locator("select").count() == 0 and pan.locator('input[type="checkbox"]').count() == 0, [pan.locator("[data-champ-recherche]").count(), pan.locator("select").count(), pan.locator('input[type="checkbox"]').count()])
+
+    champ.fill("perk:Frénésie "); px.wait_for_timeout(120)   # espace finale : l'étiquette se pose
+    ok("10.2 « perk:Frénésie » posé en étiquette", etiquettes().count() == 1 and "perk : Frénésie" in etiquettes().first.inner_text(), etiquettes().all_inner_texts())
+    pan.locator('[data-etiquette] button').click(); px.wait_for_timeout(120)
+    ok("10.2 …puis retiré par « × » (champ vide, plus d'étiquette)", etiquettes().count() == 0 and champ.input_value() == "", [etiquettes().count(), champ.input_value()])
+
+    champ.fill("élément:Solaire"); px.wait_for_timeout(120)
+    px.keyboard.press("Escape"); px.wait_for_timeout(80)   # referme les suggestions (le dropdown recouvre la rangée de filtres)
+    menu_el = pan.locator('[data-menu-choix="armes-element"] > button')
+    ok("10.3 « élément: Solaire » tapé allume le menu Élément (« Élément : Solaire », actif)", "Solaire" in menu_el.inner_text() and "fa-eq--actif" in (menu_el.get_attribute("class") or ""), [menu_el.inner_text(), menu_el.get_attribute("class")])
+    menu_el.click(); pan.locator('[data-menu-choix="armes-element"] [data-option="Cryo-électrique"]').click(); px.wait_for_timeout(120)
+    ok("10.3 choisir « Arc » dans le menu ajoute l'étiquette « élément : Cryo-électrique »", etiquettes().count() == 2 and any("Cryo-électrique" in t for t in etiquettes().all_inner_texts()), etiquettes().all_inner_texts())
+    reset()
+
+    champ.fill("élément:Solaire "); px.wait_for_timeout(100); n_sol = nb()
+    reset()
+    champ.fill("élément:Abyssal "); px.wait_for_timeout(100); n_aby = nb()
+    reset()
+    champ.fill("élément:Solaire élément:Abyssal "); px.wait_for_timeout(100)
+    ok("10.4 deux éléments donnent les armes de l'un OU de l'autre (4 solaire + 1 abyssal = 5)", n_sol == 4 and n_aby == 1 and nb() == n_sol + n_aby, [n_sol, n_aby, nb()])
+    reset()
+
+    champ.fill("fusil"); px.wait_for_timeout(80); px.keyboard.press("Escape"); px.wait_for_timeout(60)
+    pan.locator('[data-menu-choix="armes-element"] > button').click(); pan.locator('[data-menu-choix="armes-element"] [data-option="Solaire"]').click(); px.wait_for_timeout(80)
+    px.keyboard.press("Escape"); px.wait_for_timeout(60)   # referme le menu (choix multiple : il reste ouvert)
+    ouvrir_plus(pan); pan.locator('[data-ligne-filtre="faconnee"] [data-option="faconnees"]').click(); px.wait_for_timeout(120)
+    avant = nb()
+    px.keyboard.press("Escape"); px.wait_for_timeout(80)   # referme « Plus de filtres » (le panneau ouvert intercepte les clics)
+    pan.locator("[data-tout-effacer]").first.click(); px.wait_for_timeout(150)
+    ok("10.5 « ✕ Tout effacer » vide la recherche et les filtres, sans changer Où ni Quoi", champ.input_value() == "" and etiquettes().count() == 0 and nb() == 5 and 0 < avant < 5 and "fa-eq--actif" not in (pan.locator('[data-menu-choix="armes-element"] > button').get_attribute("class") or "") and "(" not in pan.get_by_role("button", name="Plus de filtres").inner_text() and px.get_by_role("tab", name="Inventaire").get_attribute("aria-selected") == "true" and px.get_by_role("tab", name="Armes").get_attribute("aria-selected") == "true", [champ.input_value(), etiquettes().count(), nb(), avant])
+
+    ouvrir_plus(pan); pan.locator('[data-ligne-filtre="faconnee"] [data-option="faconnees"]').click()
+    pan.locator('[data-ligne-filtre="lieu"] [data-option="coffre"]').click(); px.wait_for_timeout(120)
+    ok("10.6 « Plus de filtres (N) » compte les lignes actives", "(2)" in pan.get_by_role("button", name="Plus de filtres").inner_text(), pan.get_by_role("button", name="Plus de filtres").inner_text())
+    reset()
+
+    ouvrir_plus(pan); pan.locator('[data-ligne-filtre="doublons"] [data-option="doublons"]').click(); px.wait_for_timeout(120)
+    ok("10.7 « Seulement les doublons » ne garde que les armes en au moins deux exemplaires (w2, w4, w5 : hash 5001 ×3)", sorted(px.evaluate("[...document.querySelectorAll('[data-arme-possedee]')].map(e => e.dataset.armePossedee)")) == ["w2", "w4", "w5"], px.evaluate("[...document.querySelectorAll('[data-arme-possedee]')].map(e => e.dataset.armePossedee)"))
+    reset()
+
+    champ.fill("perk:Frénésie perk:Recharge perk:Demolition perk:Orbe perk:Y "); px.wait_for_timeout(120)
+    ok("10.8 une 5ᵉ étiquette perk: n'est pas ajoutée : « 4 perks au plus. » s'affiche, 4 étiquettes restent", etiquettes().count() == 4 and "4 perks au plus." in pan.locator('[role="status"]').all_inner_texts(), [etiquettes().count(), pan.locator('[role="status"]').all_inner_texts()])
+    reset()
+
+    champ.fill('perk:"Canon X"'); px.wait_for_timeout(150)
+    ok("10.9 la ligne data-perks-trouves apparaît avec perk: (w1 porte « Canon X » en cyan)", px.locator("[data-perks-trouves]").count() >= 1 and "Canon X" in px.locator('[data-arme-possedee="w1"] [data-perks-trouves]').inner_text(), [px.locator("[data-perks-trouves]").count(), px.locator('[data-arme-possedee="w1"] [data-perks-trouves]').inner_text()])
+    reset()
+    ok("10.9 …et disparaît sans étiquette perk:", px.locator("[data-perks-trouves]").count() == 0 and etiquettes().count() == 0)
+
+    barre = pan.locator("[data-barre-resultat]")
+    ok("10.10 la barre « N armes · sur T dans l'inventaire » est juste au pluriel", barre.inner_text().strip() == "5 armes sur 5 dans l'inventaire" and barre.get_attribute("data-nb-armes-possedees") == "5", barre.inner_text())
+    champ.fill("paliers"); px.wait_for_timeout(120)
+    ok("10.10 …« 1 arme sur 5 dans l'inventaire » au singulier", barre.inner_text().strip() == "1 arme sur 5 dans l'inventaire" and barre.get_attribute("data-nb-armes-possedees") == "1", barre.inner_text())
+    reset()
+    champ.fill("zzz-rien"); px.wait_for_timeout(120)
+    ok("10.10 …« Aucune arme sur 5 dans l'inventaire » + « Aucun objet ne correspond. » + second « ✕ Tout effacer » à 0", barre.inner_text().strip() == "Aucune arme sur 5 dans l'inventaire" and "Aucun objet ne correspond." in pan.inner_text() and pan.locator("[data-tout-effacer-aucun-resultat]").count() == 1, barre.inner_text())
+    pan.locator("[data-tout-effacer-aucun-resultat]").click(); px.wait_for_timeout(120)
+    ok("10.10 …le second « ✕ Tout effacer » remet la liste complète", nb() == 5 and champ.input_value() == "", [nb(), champ.input_value()])
+
+    px.locator("[data-demander-simulations]").click(); px.wait_for_timeout(200)
+    ok("10.11 la demande « Voir les simulations » active « Simulation : Seulement les simulées » (ici aucune : 0 résultat)", "(1)" in pan.get_by_role("button", name="Plus de filtres").inner_text() and nb() == 0 and barre.inner_text().strip() == "Aucune arme sur 5 dans l'inventaire", [pan.get_by_role("button", name="Plus de filtres").inner_text(), nb(), barre.inner_text()])
+    reset()
+
+    # ⚠️ AJOUT (24/12/2026, C2-4a, relecture Claude PR #147) - le panneau « Plus de filtres » s'ouvre SOUS la rangée, pleine largeur, sans la casser.
+    rangee = pan.locator("[data-rangée-filtres]")
+    bouton_type = pan.locator('[data-menu-choix="armes-type"] > button')
+    bouton_effacer = pan.locator("[data-tout-effacer]").first
+    bouton_effacer.wait_for(state="visible", timeout=5000); bouton_type.wait_for(state="visible", timeout=5000)
+    top_avant = bouton_effacer.bounding_box()["y"]; bb_type = bouton_type.bounding_box(); top_type = bb_type["y"]
+    ouvrir_plus(pan); px.wait_for_timeout(200)
+    panneau = pan.locator(".fa-plus-de-filtres__panneau").first
+    bb_panneau = panneau.bounding_box(); bb_rangee = rangee.bounding_box(); bb_barre = pan.locator("[data-barre-resultat]").bounding_box()
+    top_apres = bouton_effacer.bounding_box()["y"]
+    # ⚠️ CHANGÉ (24/12/2026, relecture PR #147 v3) : le panneau est DANS le flux (rangée = bouton + panneau) : « sous la rangée » se mesure au bas du bouton « Type d'arme », et la barre de résultat doit être POUSSÉE (top >= bas du panneau), pas recouverte.
+    ok("10.13 « Plus de filtres » ouvert : « ✕ Tout effacer » ne bouge pas (même top que « Type d'arme », ± 2 px, avant/après), le panneau est sous les boutons, pleine largeur, et la barre de résultat est poussée sous le panneau", abs(top_avant - top_type) <= 2 and abs(top_apres - top_type) <= 2 and bb_panneau["y"] > bb_type["y"] + bb_type["height"] - 1 and bb_panneau["width"] >= bb_rangee["width"] - 2 and bb_barre["y"] >= bb_panneau["y"] + bb_panneau["height"] - 1, [top_avant, top_type, top_apres, bb_panneau, bb_rangee, bb_barre])
+    # les lignes du panneau : libellé à gauche (colonne fixe), puces à droite
+    ligne_lieu = pan.locator('[data-ligne-filtre="lieu"]')
+    geom_lieu = ligne_lieu.evaluate("l => { const lib = l.querySelector('.fa-plus-de-filtres__libelle').getBoundingClientRect(); const opts = l.querySelector('.fa-menu-choix__options').getBoundingClientRect(); const puce = l.querySelector('.fa-menu-choix__options [data-option]').getBoundingClientRect(); return { gauche: opts.left >= lib.right - 1, centreLib: lib.top + lib.height / 2, centrePuce: puce.top + puce.height / 2 }; }")
+    ok("10.13 …les lignes du panneau ont leur libellé À GAUCHE des puces, aligné en baseline sur la première puce (écart de centres ≤ 4 px), y compris « Où se trouve l'objet »", geom_lieu["gauche"] and abs(geom_lieu["centreLib"] - geom_lieu["centrePuce"]) <= 4, geom_lieu)
+    reset()
+
+    # ⚠️ AJOUT (24/12/2026, C2-4a, relecture Claude PR #147) - nom affiché avec majuscule/accent même tapé en minuscules.
+    champ.fill('perk:"canon x" '); px.wait_for_timeout(150)   # guillemets : « canon x » contient une espace
+    ligne_w1 = px.locator('[data-arme-possedee="w1"] [data-perks-trouves]').inner_text().strip()
+    ok("10.14 « perk:canon x » tapé en minuscules : la ligne data-perks-trouves affiche « Canon X » (nom de l'exemplaire, jamais la clé)", ligne_w1 == "Canon X", ligne_w1)
+    reset()
+    px.close()
+
+    ctx380 = b.new_context(viewport={"width": 380, "height": 800})
+    q380 = ctx380.new_page(); q380.on("pageerror", lambda e: erreurs.append(str(e)))
+    q380.goto(URL + "?inventaire=1&faconnees=1"); q380.wait_for_function("window.__pret===true"); q380.wait_for_timeout(300)
+    q380.get_by_role("tab", name="Inventaire").click(); q380.wait_for_selector("[data-arme-possedee]", timeout=8000); q380.wait_for_timeout(250)
+    pan380 = q380.get_by_role("tabpanel", name="Inventaire")
+    rangee = pan380.locator("[data-rangée-filtres]")
+    y1 = pan380.locator('[data-menu-choix="armes-type"] > button').bounding_box()["y"]
+    y2 = pan380.locator("[data-tout-effacer]").bounding_box()["y"]
+    ok("10.12 à 380 px : rien ne déborde (scrollWidth <= innerWidth) et la rangée de filtres passe à la ligne", q380.evaluate("document.documentElement.scrollWidth <= window.innerWidth") and rangee.bounding_box()["width"] <= 380 and y2 > y1, [q380.evaluate("document.documentElement.scrollWidth"), 380, rangee.bounding_box(), y1, y2])
+    pan380.get_by_role("button", name="Plus de filtres").click(); q380.wait_for_timeout(200)
+    lignes380 = pan380.evaluate("[...document.querySelectorAll('.fa-plus-de-filtres__ligne')].map(l => { const lib = l.querySelector('.fa-plus-de-filtres__libelle').getBoundingClientRect(); const opts = l.querySelector('.fa-menu-choix__options').getBoundingClientRect(); return { dessus: opts.top >= lib.bottom - 1, libW: lib.width, optsW: opts.width }; })")
+    ok("10.12 …à 380 px, panneau ouvert : le libellé est AU-DESSUS des puces pour TOUTES les lignes, de la même façon, sans débordement", len(lignes380) == 6 and all(l["dessus"] for l in lignes380) and all(l["libW"] <= 380 and l["optsW"] <= 380 for l in lignes380), lignes380)
+    # ⚠️ AJOUT (24/12/2026, relecture PR #147 v3) : à 380 px aussi, le panneau pousse la barre de résultat (pas de recouvrement).
+    # ⚠️ CHANGÉ (25/12/2026, C2-4b) : scopé au panneau Inventaire — la Collection a aussi un explorateur (caché) avec sa propre barre.
+    geo380 = pan380.evaluate("pan => { const barre = pan.querySelector('[data-barre-resultat]'); barre.scrollIntoView({ block: 'center' }); const p = pan.querySelector('.fa-plus-de-filtres__panneau').getBoundingClientRect(); const b = barre.getBoundingClientRect(); const el = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { poussee: b.top >= p.bottom - 1, elementAuCentre: el ? (barre.contains(el) ? 'barre' : (el.className || el.tagName)) : null }; }")
+    ok("10.12 …à 380 px, panneau ouvert : la barre de résultat est sous le panneau et reçoit le clic (elementFromPoint = la barre, pas une puce)", geo380["poussee"] and geo380["elementAuCentre"] == "barre", geo380)
+    q380.close(); ctx380.close()
+
+    # ---------- 11. BUG-INDEX-PERKS-PARTAGE (25/12/2026, C2-4 bis) : le symptôme, sur une page neuve ----------
+    # ⚠️ ROUGE sans le correctif : l'Inventaire construit l'index en premier (armes possédées seules), la Collection hérite du cache incomplet.
+    px2 = ctx.new_page()
+    px2.goto(URL + "?inventaire=1&faconnees=1"); px2.wait_for_function("window.__pret===true"); px2.wait_for_timeout(300)
+    px2.get_by_role("tab", name="Inventaire").click(); px2.wait_for_selector("[data-arme-possedee]", timeout=8000); px2.wait_for_timeout(250)
+    panI = px2.get_by_role("tabpanel", name="Inventaire")
+    champI = panI.get_by_label("Rechercher une arme", exact=True)
+    champI.type('perk:canon x ', delay=40); px2.wait_for_timeout(600)   # ⚠️ saisie progressive : « ca » déclenche la construction de l'index côté Inventaire (armes possédées seules)
+    px2.get_by_role("tab", name="Collection").click(); px2.wait_for_selector("[data-arme]", timeout=8000); px2.wait_for_timeout(250)
+    col = px2.get_by_role("tabpanel", name="Collection")
+    champC = col.get_by_label("Rechercher une arme", exact=True)
+    champC.type('perk:"trait 1a" ', delay=40); px2.wait_for_timeout(800)   # étiquette perk: dans le champ commun
+    ok("11.1 BUG-INDEX-PERKS-PARTAGE : après l'index de l'Inventaire, la Collection trouve « Fusil à traits améliorés » (5009, absente de l'inventaire) par sa perk « Trait 1a »", col.locator('[data-arme="5009"]').count() == 1, [e.get_attribute("data-arme") for e in col.locator("[data-arme]").all()])
+    px2.close()
+
+    # ---------- 12. ⚠️ AJOUT (28/12/2026, BUG-PERKS-FACONNEES-INVENTAIRE, C2-4 ter) : les armes FAÇONNÉES ne sont plus oubliées d'une recherche par perk ----------
+    # ROUGE sans le correctif : l'index des perks possibles ne démarrait que via les suggestions de `perk:` (ExplorateurForge), jamais pour un mot libre rempli d'un coup ni pour une étiquette arrivée toute faite (lien « Voir dans la Forge »).
+    # Arme utilisée : « Mesure corrective d'essai » (w8, hash 5020, façonnée) : son canon TIRÉ est 7212 « Frein tête-de-flèche ». Perk choisie : « Rainurage polygonal » (7211) — possible (liste directe du canon) et NON tirée, donc présente dans l'index. « Canon lisse » (7213) n'est que dans le POOL (jeu 8211) : l'index (`indexPerksArmes.ts`, intouché) ne retient que la première source non vide de chaque prise, le pool n'en fait pas partie.
+    def ouvrir_faconnees(suite=""):
+        q = ctx.new_page(); q.on("pageerror", lambda e: erreurs.append(str(e)))
+        q.goto(URL + "?inventaire=1&faconnees=1&pool=1" + suite); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
+        q.get_by_role("tab", name="Inventaire").click(); q.wait_for_selector("[data-arme-possedee]", timeout=8000); q.wait_for_timeout(250)
+        return q, q.get_by_role("tabpanel", name="Inventaire")
+    def reset12(q, pan):
+        q.keyboard.press("Escape"); q.wait_for_timeout(60)
+        pan.locator("[data-tout-effacer]").first.click(); q.wait_for_timeout(120)
+    def attendre_index(q):   # au plus 3 s que l'index soit construit (la ligne de progression disparaît)
+        q.wait_for_timeout(300)
+        q.wait_for_selector("[data-progression-index-perks]", state="detached", timeout=3000)
+        q.wait_for_timeout(250)
+
+    q, pan = ouvrir_faconnees()
+    champ = pan.get_by_label("Rechercher une arme")
+    reset12(q, pan)
+    champ.fill("rainurage polygonal"); attendre_index(q)   # mot libre rempli d'un coup, SANS passer par les suggestions
+    ok("12.1 C2-4 ter : mot libre « rainurage polygonal » rempli d'un coup (fill, sans suggestion) → la carte w8 (façonnée, perk possible non tirée) est dans les résultats", q.locator('[data-arme-possedee="w8"]').count() == 1, [e.get_attribute("data-arme-possedee") for e in q.locator("[data-arme-possedee]").all()])
+    reset12(q, pan)
+    champ.fill('perk:"Rainurage polygonal" '); attendre_index(q)   # étiquette perk: remplie d'un coup (espace finale la pose)
+    ok("12.2 C2-4 ter : étiquette `perk:\"Rainurage polygonal\"` remplie d'un coup → w8 est dans les résultats", q.locator('[data-arme-possedee="w8"]').count() == 1, [e.get_attribute("data-arme-possedee") for e in q.locator("[data-arme-possedee]").all()])
+    # 12.4 non-régression : le mode « Perks » est resté « Tirées sur l'exemplaire » ; seules les façonnées figurent (w8 porte la perk en possible)
+    ouvrir_plus(pan); q.wait_for_timeout(150)
+    sel_perks = pan.locator('[data-ligne-filtre="perks"] [data-option="tirees"]').get_attribute("aria-selected")
+    ok("12.4 C2-4 ter : le réglage « Perks » est resté sur « Tirées sur l'exemplaire » (aria-selected) ; dans les résultats de 12.2, seules des armes FAÇONNÉES figurent (w8 a « Rainurage polygonal » en possible, aucune non façonnée ne l'a tiré)", sel_perks == "true" and all(e.get_attribute("data-faconnee") == "1" for e in q.locator('[data-arme-possedee]').all()), [sel_perks, [e.get_attribute("data-arme-possedee") for e in q.locator("[data-arme-possedee]").all()]])
+    q.close()
+
+    # 12.3 : étiquette arrivée toute faite (lien « Voir dans la Forge »), sans aucune frappe — attendre l'étiquette posée, pas une carte (sans le correctif il n'y a AUCUN résultat)
+    q3 = ctx.new_page(); q3.on("pageerror", lambda e: erreurs.append(str(e)))
+    q3.goto(URL + "?inventaire=1&faconnees=1&pool=1&demande=" + quote('perk:"Rainurage polygonal" ')); q3.wait_for_function("window.__pret===true"); q3.wait_for_timeout(400)
+    pan3 = q3.get_by_role("tabpanel", name="Inventaire")
+    pan3.locator("[data-etiquette]").first.wait_for(state="visible", timeout=8000); q3.wait_for_timeout(250)
+    attendre_index(q3)
+    ok("12.3 C2-4 ter : étiquette `perk:\"Rainurage polygonal\"` arrivée par une DEMANDE « Voir dans la Forge » (?demande=, sans aucune saisie : étiquette posée d'emblée) → w8 est dans les résultats", any("Rainurage polygonal" in t for t in pan3.locator("[data-etiquette]").all_inner_texts()) and q3.locator('[data-arme-possedee="w8"]').count() == 1, [pan3.locator("[data-etiquette]").all_inner_texts(), [e.get_attribute("data-arme-possedee") for e in q3.locator("[data-arme-possedee]").all()]])
+    q3.close()
+
+    # ---------- 13. ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-11) : étiquette ACCENTUÉE après une suggestion ; message pendant la frappe d'un critère ----------
+    def ouvrir_ref():
+        q = ctx.new_page(); q.on("pageerror", lambda e: erreurs.append(str(e)))
+        q.goto(URL + "?inventaire=1&reference=1"); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
+        q.get_by_role("tab", name="Inventaire").click(); q.wait_for_selector("[data-arme-possedee]", timeout=8000); q.wait_for_timeout(250)
+        return q, q.get_by_role("tabpanel", name="Inventaire")
+    def attendre_index2(q):
+        q.wait_for_timeout(300)
+        q.wait_for_selector("[data-progression-index-perks]", state="detached", timeout=5000)
+        q.wait_for_timeout(250)
+
+    # 11.4 : « perk:Fr » tapé, SANS choisir de suggestion
+    q, pan = ouvrir_ref()
+    champ = pan.get_by_label("Rechercher une arme")
+    champ.type("perk:Fr", delay=50); attendre_index2(q)
+    ok("11.4 C2-11 : « perk:Fr » en cours de frappe (0 résultat, suggestions présentes) → [data-critere-en-cours] avec le texte EXACT « Terminez le critère : choisissez une suggestion, ou tapez une espace. », et « Aucun objet ne correspond. » ABSENT",
+       pan.locator("[data-critere-en-cours]").count() == 1 and pan.locator("[data-critere-en-cours]").inner_text() == "Terminez le critère : choisissez une suggestion, ou tapez une espace." and "Aucun objet ne correspond." not in pan.inner_text(),
+       pan.locator("[data-critere-en-cours]").inner_text() if pan.locator("[data-critere-en-cours]").count() else pan.inner_text()[-250:])
+    champ.fill("perk:zzz"); q.wait_for_timeout(300)
+    ok("11.4 …puis « perk:zzz » (aucune suggestion) : « Aucun objet ne correspond. » reste et [data-critere-en-cours] est ABSENT",
+       "Aucun objet ne correspond." in pan.inner_text() and pan.locator("[data-critere-en-cours]").count() == 0, pan.inner_text()[-250:])
+    q.close()
+    # 11.1 : on choisit la suggestion « Frénésie » au clic
+    q, pan = ouvrir_ref()
+    champ = pan.get_by_label("Rechercher une arme")
+    champ.type("perk:Fr", delay=50); attendre_index2(q)
+    sugg = pan.locator("[data-suggestion]", has_text="Frénésie").first
+    sugg.wait_for(state="visible", timeout=5000); sugg.click(); q.wait_for_timeout(250)
+    n_sugg = q.locator("[data-arme-possedee]").count()
+    ok("11.1 C2-11 : suggestion « Frénésie » choisie au clic → l'étiquette affiche le NOM ACCENTUÉ « perk : Frénésie » (avant : « perk : frenesie »)",
+       pan.locator("[data-etiquette]").count() == 1 and "perk : Frénésie" in pan.locator("[data-etiquette]").first.inner_text(), pan.locator("[data-etiquette]").all_inner_texts())
+    pan.locator("[data-tout-effacer]").first.click(); q.wait_for_timeout(150)
+    champ.fill("perk:Frénésie "); q.wait_for_timeout(250)
+    n_manuel = q.locator("[data-arme-possedee]").count()
+    ok("11.1 …et le nombre de résultats est IDENTIQUE à l'étiquette tapée à la main en entier (perk:Frénésie) — le filtrage ne change pas",
+       n_sugg == n_manuel and n_sugg > 0, [n_sugg, n_manuel])
+    q.close()
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

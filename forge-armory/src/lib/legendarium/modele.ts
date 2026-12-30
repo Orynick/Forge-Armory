@@ -1,14 +1,15 @@
 // FR : ⚠️ AJOUT (20/10/2026, chantier Legendarium, branche draft-legendarium) - MODÈLE du Legendarium : lecture des tables `DestinyLoreDefinition` et `DestinyItemDefinition` (champ `lore`) dans le cache manifeste EXISTANT (`lib/manifest/download.ts`) — AUCUN second mécanisme de téléchargement. Fonctions PURES ou à effets de lecture uniquement : rien n'écrit, rien ne persiste. / EN: Legendarium model: reads the `DestinyLoreDefinition` and `DestinyItemDefinition` (field `lore`) tables from the EXISTING manifest cache (`lib/manifest/download.ts`) — NO second download mechanism. Pure or read-only functions: nothing writes, nothing persists.
 import type { Database } from "sql.js";
 import { obtenirDefinition, lireTable, idSqliteVersHash } from "../manifest/download";
-import { normaliserRecherche } from "../manifest/search";
+// ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-7) : la recherche du Legendarium passe sur le moteur commun — `analyserRequete(motCle, ["rubrique"])` + `correspondTexte(…, "tous")` (règle « tous les mots », spec §2.1/§2.8) + critère `rubrique:`. `parserRecherche`/`requeteVide`/`correspondRecherche` restent importés (réexportés ci-dessous pour sceaux.ts, surlignage.ts et les tests) : `correspondRecherche` N'EST PAS modifiée (Accomplissements l'utilise encore jusqu'à C2-8). / EN: Legendarium search moves to the shared engine; `correspondRecherche` unchanged for Accomplishments until C2-8.
+import { requeteVide, analyserRequete, correspondTexte, type CleCritere } from "../recherche/requete";   // ⚠️ CHANGÉ (27/12/2026, C2-7) : `parserRecherche`/`correspondRecherche` ne sont plus lus ici (réexportés plus bas pour sceaux.ts/surlignage.ts/tests) — `rechercherPages` utilise `analyserRequete` + `correspondTexte`. / EN: parserRecherche/correspondRecherche no longer read here (re-exported below); rechercherPages uses analyserRequete + correspondTexte.
 import { BUCKET_HASH_VERS_SLOT, CLASS_TYPE_VERS_CLASSE } from "../../data/constantesManifest";
 import { CATEGORIE_FACTICE } from "../manifest/search";
 import type { DestinyCollectibleDefinition, DestinyItemDefinition, DestinyLoreDefinition, DestinyPresentationNodeDefinition, DestinyRecordDefinition } from "../../types/manifest";
 import type { SlotArmure } from "../../types/build";
 import type { ClasseArmure } from "../manifest/catalogueArmures";
 import { saisonDeLObjet, saisonParNumero } from "../../data/saisons";
-import { urlIcone } from "../manifest/search";
+import { urlIcone, normaliserRecherche } from "../manifest/search";   // ⚠️ CHANGÉ (27/12/2026, C2-7) : `normaliserRecherche` aussi importé (comparaison des rubriques, toujours insensible à la casse). / EN: normaliserRecherche too (rubrique comparison, always case-insensitive).
 import type { CategorieLore, GroupeClassePages, LivreLore, ObjetPorteur, PageLore, SectionLegendarium } from "./types";
 
 const TABLE_OBJETS = "DestinyInventoryItemDefinition";
@@ -766,124 +767,58 @@ export interface ResultatRechercheLore {
   categorie?: string;
 }
 
-/** FR : ⚠️ AJOUT (22/10/2026, suite 15, demande utilisateur) - une REQUÊTE DE RECHERCHE PARSÉE : supporte les guillemets (expression exacte), le `+` (terme obligatoire) et le `-` (terme exclu). / EN: ADDED - a PARSED SEARCH QUERY: supports quotes (exact phrase), `+` (required term) and `-` (excluded term). */
-export interface RequeteRecherche {
-  /** FR : termes libres (sans opérateur) : la page correspond si ELLE CONTIENT AU MOINS UN de ces termes (OU). / EN: free terms (no operator): the page matches if it contains AT LEAST ONE of them (OR). */
-  termes: string[];
-  /** FR : expressions exactes entre guillemets (`"..."` ou `« ... »`) : la page doit contenir CHAQUE expression, telle quelle (sous-chaîne). / EN: exact phrases in quotes (`"..."` or `« ... »`): the page must contain EACH phrase, as-is (substring). */
-  exactes: string[];
-  /** FR : termes obligatoires (préfixés `+`) : la page doit contenir CHACUN (ET). / EN: required terms (prefixed `+`): the page must contain EACH (AND). */
-  obligatoires: string[];
-  /** FR : termes exclus (préfixés `-`) : la page NE DOIT PAS contenir (rejetée si présent). / EN: excluded terms (prefixed `-`): the page must NOT contain them (rejected if present). */
-  exclus: string[];
-}
-
-/** FR : ⚠️ AJOUT (22/10/2026, suite 15) - PARSE la requête de recherche : découpe en termes libres / expressions exactes (`"..."`, `« ... »`) / obligatoires (`+mot`) / exclus (`-mot`). Un `+` ou `-` collé à un guillemet (`+"phrase"`, `-"phrase"`) s'applique à l'expression exacte. Les guillemets non fermés sont tolérés (considérés jusqu'à la fin). / EN: ADDED - PARSES the search query: splits into free terms / exact phrases (`"..."`, `« ... »`) / required (`+term`) / excluded (`-term`). A `+` or `-` glued to a quote (`+"phrase"`, `-"phrase"`) applies to the exact phrase. Unclosed quotes are tolerated (considered up to the end). */
-export function parserRecherche(requete: string): RequeteRecherche {
-  const termes: string[] = [];
-  const exactes: string[] = [];
-  const obligatoires: string[] = [];
-  const exclus: string[] = [];
-  // Découpe en respectant les guillemets : un segment entre guillemets est une expression exacte
-  const segments: { texte: string; exact: boolean; prefixe: string }[] = [];
-  let courant = "";
-  let dansGuillemets = false;
-  let guillemet = "";
-  const vider = () => {
-    const t = courant.trim();
-    if (t) segments.push({ texte: t, exact: dansGuillemets, prefixe: prefixeEnAttente });
-    courant = "";
-    prefixeEnAttente = "";
-  };
-  const GUILLEMET_DOUBLE = String.fromCharCode(34); // " — échappé pour éviter de casser la chaîne englobante
-  let prefixeEnAttente = ""; // préfixe + ou - rencontré juste avant un guillemet ouvrant
-  for (const car of requete) {
-    if (!dansGuillemets && (car === GUILLEMET_DOUBLE || car === "«")) {
-      // Un préfixe + ou - collé juste avant le guillemet s'applique à l'expression exacte
-      const t = courant.trim();
-      if (t === "+" || t === "-") { prefixeEnAttente = t; courant = ""; }
-      else if (t) vider();
-      dansGuillemets = true;
-      guillemet = car === GUILLEMET_DOUBLE ? GUILLEMET_DOUBLE : "»";
-      continue;
-    }
-    if (dansGuillemets && car === guillemet) {
-      vider();
-      dansGuillemets = false;
-      guillemet = "";
-      continue;
-    }
-    if (!dansGuillemets && car === " ") {
-      vider();
-      continue;
-    }
-    courant += car;
-  }
-  vider(); // dernier segment (guillemet non fermé toléré : considéré comme exact)
-  for (const s of segments) {
-    // Préfixe + ou - (collé au terme, ou capturé juste avant un guillemet ouvrant)
-    let texte = s.texte;
-    let prefixe = s.prefixe;
-    if (!prefixe && texte.length > 1 && (texte[0] === "+" || texte[0] === "-")) {
-      prefixe = texte[0];
-      texte = texte.slice(1);
-    }
-    if (!texte) continue;
-    if (prefixe === "+") (s.exact ? exactes : obligatoires).push(texte);
-    else if (prefixe === "-") exclus.push(texte); // `-"phrase"` exclut la phrase (sous-chaîne)
-    else if (s.exact) exactes.push(texte);
-    else termes.push(texte);
-  }
-  return { termes, exactes, obligatoires, exclus };
-}
-
-/** FR : ⚠️ AJOUT (22/10/2026, suite 15) - la requête est-elle VIDE (aucun terme de recherche) ? ⚠️ CHANGÉ (23/10/2026, TODO n°23, page Accomplissements) : EXPORTÉE pour être réutilisée par la recherche des triomphes (même règle : requête vide = tout afficher). / EN: ADDED - is the query EMPTY (no search term)? CHANGED - EXPORTED for reuse by the triumphs search (same rule: empty query = show everything). */
-export function requeteVide(r: RequeteRecherche): boolean {
-  return r.termes.length === 0 && r.exactes.length === 0 && r.obligatoires.length === 0 && r.exclus.length === 0;
-}
-
-/** FR : ⚠️ AJOUT (22/10/2026, suite 15) - une page correspond-elle à la requête parsée ? Règles : (1) chaque terme EXCLU (`-`) rejette la page si présent ; (2) chaque terme OBLIGATOIRE (`+`) et chaque EXPRESSION EXACTE (guillemets) doit être présent ; (3) si des termes libres existent, AU MOINS UN doit être présent (OU) — sauf si des obligatoires/exactes existent déjà (auquel cas les libres sont ignorés, comme Google). Si la requête n'a QUE des exclus, une page sans les exclus correspond. `respecterCasse` : quand VRAI, la comparaison respecte la casse (accents toujours normalisés) ; quand FAUX (défaut), tout est en minuscules. / EN: ADDED - does a page match the parsed query? Rules: (1) each EXCLUDED term (`-`) rejects the page if present; (2) each REQUIRED term (`+`) and each EXACT PHRASE (quotes) must be present; (3) if free terms exist, AT LEAST ONE must be present (OR) — unless required/exact terms already exist (then free terms are ignored, like Google). If the query has ONLY exclusions, a page without them matches. `respecterCasse`: when TRUE, comparison is case-sensitive (accents still normalized); when FALSE (default), everything is lowercased. */
-export function correspondRecherche(haystackBrut: string, requete: RequeteRecherche, respecterCasse: boolean): boolean {
-  // ⚠️ AJOUT (22/10/2026, suite 15) : `respecterCasse` VRAIMENT appliqué — les accents sont TOUJOURS normalisés (NFD), mais la CASSE est conservée quand demandé (sinon tout en minuscules, comportement historique).
-  // FR : ⚠️ CHANGÉ (23/10/2026, audit) - mode insensible à la casse : `normaliser` remplacé par `normaliserRecherche` (même NFD + minuscules, PLUS tolérance aux variantes typographiques françaises). Comportement strictement plus tolérant, cohérent avec la recherche du Manifest. Le mode `respecterCasse` (NFD seul, casse conservée) est inchangé.
-  // EN: ⚠️ CHANGED - case-insensitive mode: `normaliser` replaced by `normaliserRecherche` (same NFD + lowercase, PLUS French typographic variants). Strictly more tolerant, consistent with the Manifest search. The `respecterCasse` mode (NFD only, case preserved) is unchanged.
-  const prep = (t: string) => (respecterCasse ? t.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : normaliserRecherche(t));
-  const haystack = prep(haystackBrut);
-  // Exclusions d'abord : présent = rejet
-  for (const e of requete.exclus) {
-    if (haystack.includes(prep(e))) return false;
-  }
-  // Obligatoires + exactes : tous doivent être présents
-  for (const o of requete.obligatoires) {
-    if (!haystack.includes(prep(o))) return false;
-  }
-  for (const e of requete.exactes) {
-    if (!haystack.includes(prep(e))) return false;
-  }
-  // Termes libres : OU (au moins un), seulement s'il n'y a ni obligatoires ni exactes
-  if (requete.termes.length > 0 && requete.obligatoires.length === 0 && requete.exactes.length === 0) {
-    if (!requete.termes.some((t) => haystack.includes(prep(t)))) return false;
-  }
-  return true;
-}
+// FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-1) - la requête de recherche a déménagé dans le module commun `lib/recherche/requete.ts` ; réexportée ici pour que les imports existants (sceaux.ts, surlignage.ts, tests) ne changent pas.
+// EN: ⚠️ CHANGED - the search query moved to the shared module; re-exported here so existing imports stay unchanged.
+export { parserRecherche, requeteVide, correspondRecherche, type RequeteRecherche } from "../recherche/requete";
 
 /** FR : ⚠️ CHANGÉ (22/10/2026, suite 15, demande utilisateur) - RECHERCHE AVANCÉE : la requête supporte les guillemets (`"phrase exacte"` / `« phrase »`), le `+` (terme obligatoire) et le `-` (terme exclu). Le deuxième paramètre `options.respecterCasse` active la sensibilité à la casse (défaut FAUX = insensible, comportement historique). Sans opérateur, les termes libres gardent le comportement OU (au moins un). La correspondance se fait sur le TITRE, le SOUS-TITRE et le TEXTE de chaque page, PLUS le titre du livre / la catégorie / les noms de sous-groupes (classes, ensembles) : si le LIVRE correspond, TOUTES ses pages sont remontées (la recherche cible un livre, pas une page isolée). / EN: CHANGED - ADVANCED SEARCH: the query supports quotes (`"exact phrase"` / `« phrase »`), `+` (required term) and `-` (excluded term). The second parameter `options.respecterCasse` enables case-sensitivity (default FALSE = case-insensitive, historical behavior). Without operators, free terms keep the OR behavior (at least one). Matching runs on each page's TITLE, SUBTITLE and TEXT, PLUS the book's title / category / sub-group names (classes, sets): if the BOOK matches, ALL its pages are returned (the search targets a book, not a lone page). */
+/** FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-7, spec §2.8 précisions du 27/12) - clés de critères permises dans le champ du Legendarium : uniquement `rubrique`. / EN: ADDED - criterion keys allowed in the Legendarium field: `rubrique` only. */
+export const CLES_LEGENDARIUM: readonly CleCritere[] = ["rubrique"];
+
+/** FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-7, spec §2.8) - toutes les rubriques du Legendarium, sans doublon, dans l'ordre de la colonne de gauche : sections dans l'ordre de `SECTIONS`, puis pour chaque livre (dans l'ordre) sa catégorie (si elle existe) puis son titre. Sert aux suggestions du champ `rubrique:`. / EN: ADDED - all Legendarium rubriques, deduplicated, in left-column order: sections in `SECTIONS` order, then per book (in order) its category (if any) then its title. Drives the `rubrique:` suggestions. */
+export function rubriquesLegendarium(livresParSection: Partial<Record<SectionLegendarium, LivreLore[]>>): string[] {
+  const vus = new Set<string>();
+  const out: string[] = [];
+  for (const section of SECTIONS) {
+    if (!vus.has(section.libelle)) { vus.add(section.libelle); out.push(section.libelle); }
+    for (const livre of livresParSection[section.id] ?? []) {
+      if (livre.categorie && !vus.has(livre.categorie)) { vus.add(livre.categorie); out.push(livre.categorie); }
+      if (!vus.has(livre.titre)) { vus.add(livre.titre); out.push(livre.titre); }
+    }
+  }
+  return out;
+}
+
+// FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-7, décision d'Ory, relecture PR #157) - la recherche du Legendarium passe sur le moteur commun : `analyserRequete(motCle, ["rubrique"])` + `correspondTexte(…, "tous")` (règle « TOUS les mots ») + critère `rubrique:`. Chaque page est comparée à UN SEUL texte (page + catégorie/titre du livre + propre sous-groupe), plus de correspondance au niveau du livre. Requête vide (aucun mot, +, -, "…" ET aucun critère) → [] ; une requête faite seulement de `rubrique:` n'est PAS vide (elle liste les pages de la rubrique, moins les exclusions). / EN: CHANGED - Legendarium search moves to the shared engine: "all words" rule + `rubrique:` criterion. Each page is matched against ONE text (page + book category/title + own sub-group), no more book-level match. Empty query (no word/+/- /"…" AND no criterion) → []; a `rubrique:`-only query is NOT empty (lists the rubrique's pages minus exclusions).
 export function rechercherPages(livresParSection: Partial<Record<SectionLegendarium, LivreLore[]>>, motCle: string, options?: { respecterCasse?: boolean }): ResultatRechercheLore[] {
-  const requete = parserRecherche(motCle.trim());
-  if (requeteVide(requete)) return [];
+  const requete = analyserRequete(motCle.trim(), CLES_LEGENDARIUM);
+  if (requeteVide(requete) && requete.criteres.length === 0) return [];
   const respecterCasse = options?.respecterCasse === true;
+  // FR : critère `rubrique:` — valeur ENTIÈRE comparée aux rubriques du livre (section, catégorie, titre), après `normaliserRecherche`, TOUJOURS insensible à la casse (même avec « Aa »). Plusieurs `rubrique:` non exclues = au moins une (OU) ; `-rubrique:X` écarte le livre ; valeur inconnue = aucune page. / EN: `rubrique:` criterion — whole value compared to the book's rubriques (section, category, title), after `normaliserRecherche`, ALWAYS case-insensitive (even with "Aa"). Several non-excluded `rubrique:` = at least one (OR); `-rubrique:X` excludes the book; unknown value = no page.
+  const rubriquesIncluses = requete.criteres.filter((c) => c.cle === "rubrique" && !c.exclu).map((c) => normaliserRecherche(c.valeur));
+  const rubriquesExclues = requete.criteres.filter((c) => c.cle === "rubrique" && c.exclu).map((c) => normaliserRecherche(c.valeur));
   const resultats: ResultatRechercheLore[] = [];
   for (const section of SECTIONS) {
     const livres = livresParSection[section.id] ?? [];
     for (const livre of livres) {
-      // ⚠️ AJOUT (21/10/2026, suite 10) : la catégorie du livre est cherchée aussi (ex: « lumière » retrouve « La Lumière »)
-      // ⚠️ AJOUT (22/10/2026, suite 14) : les noms des SOUS-GROUPES repliables (classes, ensembles) sont cherchés aussi.
-      const sousGroupes = (livre.groupesPages ?? []).flatMap((g) => [g.classe ? libelleClasse(g.classe) : "", ...(g.ensembles ?? []).map((e) => e.titre)]);
-      const haystackLivre = `${livre.titre} ${livre.categorie ?? ""} ${sousGroupes.join(" ")}`;
-      const livreMatch = correspondRecherche(haystackLivre, requete, respecterCasse);
+      // ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-7, décision d'Ory, relecture PR #157) : chaque page est comparée à UN SEUL texte — titre, sous-titre et texte de la page + catégorie et titre de SON livre + SEULEMENT SON PROPRE sous-groupe (libellé de SA classe + titre de SON ensemble). Plus de correspondance au niveau du livre entier (les noms des autres ensembles/classes du livre ne comptent plus). Le nom de la section n'entre PAS dans ce texte (`rubrique:` sert à ça). / EN: CHANGED - each page is matched against ONE text: its title/subtitle/body + its book's category and title + ONLY ITS OWN sub-group (its class label + its set title). No more book-level match; the section name is NOT in this text (`rubrique:` serves that).
+      const sousGroupeParPage = new Map<string, string>();
+      for (const g of livre.groupesPages ?? []) {
+        const classe = g.classe ? libelleClasse(g.classe) : "";
+        for (const e of g.ensembles ?? []) {
+          const propre = [classe, e.titre].filter(Boolean).join(" ");
+          for (const p of e.pages) if (!sousGroupeParPage.has(p.id)) sousGroupeParPage.set(p.id, propre);
+        }
+        for (const p of g.pages ?? []) if (!sousGroupeParPage.has(p.id)) sousGroupeParPage.set(p.id, classe);
+      }
+      // ⚠️ AJOUT (27/12/2026, C2-7) : filtre `rubrique:` au niveau du livre (les rubriques d'une page = section + catégorie du livre + titre du livre)
+      const rubriquesLivre = [section.libelle, livre.categorie ?? "", livre.titre].filter(Boolean).map(normaliserRecherche);
+      if (rubriquesExclues.some((r) => rubriquesLivre.includes(r))) continue;
+      if (rubriquesIncluses.length > 0 && !rubriquesIncluses.some((r) => rubriquesLivre.includes(r))) continue;
       for (const page of livre.pages) {
-        const haystack = `${page.titre} ${page.sousTitre ?? ""} ${page.texte}`;
-        if (correspondRecherche(haystack, requete, respecterCasse) || livreMatch) {
+        // ⚠️ CHANGÉ (27/12/2026, C2-7, décision d'Ory) : un seul texte par page (plus de livreMatch) ; règle « tous les mots » (`correspondTexte(…, "tous")`)
+        const haystack = `${page.titre} ${page.sousTitre ?? ""} ${page.texte} ${livre.categorie ?? ""} ${livre.titre} ${sousGroupeParPage.get(page.id) ?? ""}`;
+        if (correspondTexte(haystack, requete, respecterCasse, "tous")) {
           resultats.push({ section: section.id, livre, page, categorie: livre.categorie });
         }
       }

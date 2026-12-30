@@ -5,7 +5,7 @@ import type { Database } from "sql.js";
 import { obtenirDefinition, idSqliteVersHash } from "./download";
 import { normaliser, urlIcone } from "./search";
 import { BUCKET_HASH_VERS_SLOT, CLASS_TYPE_VERS_CLASSE, TIER_TYPE_HASH_EXOTIQUE } from "../../data/constantesManifest";
-import { obtenirBonusSet } from "./doctrine";
+import { obtenirBonusSet, obtenirCategorieSocketsParIndex } from "./doctrine";
 import type { SlotArmure } from "../../types/build";
 import type { EtatObtention, OptionsConstruction } from "./catalogueArmes";
 
@@ -119,6 +119,29 @@ export const FILTRES_ARMURES_PAR_DEFAUT: FiltresArmures = { texte: "", classe: "
 /** FR : les valeurs possibles d'un menu (raretés, ensembles), triées. / EN: the possible values of a menu, sorted. */
 export function valeursDistinctesArmures(armures: readonly ArmureCatalogue[], champ: "rarete" | "ensemble"): string[] {
   return [...new Set(armures.map((a) => a[champ]).filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
+// FR : ⚠️ AJOUT (26/12/2026, C2-5a, décision 2) - texte des effets tel que la fenêtre Détails l'affiche : description du PERK EXOTIQUE (socket catégorisé « perk_exotique », lu via `obtenirCategorieSocketsParIndex` + `obtenirDefinition`, comme la détection anti-champion des armures) + descriptions du BONUS D'ENSEMBLE (`obtenirBonusSet`). Réutilise les fonctions existantes ; aucune nouvelle lecture du Manifest. / EN: ⚠️ ADDED - effect text as the Details window shows it: EXOTIC PERK description (socket categorized "perk_exotique") + SET BONUS descriptions (`obtenirBonusSet`). Reuses existing functions; no new Manifest reading.
+export function texteEffetsArmure(db: Database, hash: number): string {
+  const parties: string[] = [];
+  try {
+    const categories = obtenirCategorieSocketsParIndex(db, hash);
+    const def = obtenirDefinition<{ sockets?: { socketEntries?: { singleInitialItemHash?: number }[] } }>(db, TABLE_OBJETS, hash);
+    if (categories && def?.sockets?.socketEntries) {
+      for (const [index, categorie] of categories.entries()) {
+        if (categorie !== "perk_exotique") continue;
+        const hashPerk = def.sockets.socketEntries[index]?.singleInitialItemHash;
+        if (!hashPerk) continue;
+        const dp = obtenirDefinition<{ displayProperties?: { name?: string; description?: string } }>(db, TABLE_OBJETS, hashPerk)?.displayProperties;
+        if (dp) parties.push(`${dp.name ?? ""} ${dp.description ?? ""}`);
+      }
+    }
+  } catch { /* perk exotique illisible : ignoré */ }
+  try {
+    const bonus = obtenirBonusSet(db, hash);
+    if (bonus) for (const p of bonus.perks) parties.push(`${p.nom} ${p.description}`);
+  } catch { /* bonus d'ensemble illisible : ignoré */ }
+  return parties.join(" ");
 }
 
 /** FR : applique les filtres ; la recherche cherche chaque mot dans le nom ET dans le nom de l'ensemble. / EN: applies the filters; search matches each word in the name AND the set name. */
