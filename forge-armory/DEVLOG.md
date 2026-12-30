@@ -1,5 +1,15 @@
 # DEVLOG — Forge Armory
 
+## 30/12/2026 — CHANTIER : ergonomie lot C3, C3-1 — contenu et recherche de l'aide
+
+**Livré** : `src/data/aide.ts` contient les 6 rubriques, les 18 entrées du lexique, les 34 fiches FA, les 11 synonymes, les 5 mesures de piliers et les deux phrases du score, avec les textes des tableaux de la spec comparés automatiquement au caractère près. `src/lib/aide/rechercheAide.ts` ajoute la normalisation et la recherche pure, sans dépendance nouvelle : code FA prioritaire, synonyme, puis lexique, fiches et score, tous les mots requis par inclusion simple, sans doublon et avec 20 résultats au maximum. Aucun écran, composant React ou fichier existant de `src/` n'est modifié.
+
+**Titres des résultats** (précisions du prompt C3-1 §1.2) : un résultat `lexique` porte le terme comme `titre` et « Lexique » comme `origine` ; un résultat `fiche` porte le message du catalogue avec `{N}`, `{M}`, `{compte}` et `{raison}` remplacés par « … » comme `titre`, et « Que faire si… » comme `origine` ; un résultat `score` porte « Comprendre le score » comme `titre` et `origine`. Le texte indexé pour ce dernier résultat réunit `TEXTE_EXPLICATION_SCORE`, `PHRASE_SCORE`, `PHRASE_PONDERATION`, les 5 `LIBELLES_PILIER` et les 5 `MESURES_PILIERS`. Pour un synonyme, `tape` reprend la requête telle que tapée sans espaces autour et `terme` le terme de l'entrée visée.
+
+**Vérifications** : `npx tsc -b` **0 erreur** ; `npm run test:logique` **104/104 suites, 2401/2401 contrôles**, dont `aide.test.ts` **19/19** et `recherche-aide.test.ts` **16/16** ; `npm run build` **OK**. Aucune capture d'écran : ce sous-lot ne change rien à l'écran.
+
+---
+
 ## 30/12/2026 — CHANTIER : ergonomie lot C3 — maquettes validées, spec validée (C3-0)
 
 **Demande d'Ory** (30/12/2026, « Et go pour C3 », puis « Enchaine sur C3 ») : démarrer le lot C3 (présentation au lancement et menu d'aide), par les maquettes puis la spec détaillée.
