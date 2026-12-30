@@ -2,8 +2,6 @@
 // EN: ADDED - six-screen launch presentation, with existing visuals, keyboard and persistence choice.
 // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-4, relecture) - visuels compacts non coupés et focus initial sur l'action suivante.
 // EN: CHANGED - compact unclipped visuals and initial focus on the next action.
-// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie, C3 corrections chasse) - #2 : Commencer utilise fa-eq--actif au lieu d'aria-pressed, avec le même rendu.
-// EN: CHANGED - bug-hunt #2: Start uses fa-eq--actif instead of aria-pressed, with identical rendering.
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import Modale from "./Modale";
 import BoutonEquerre from "./charte/BoutonEquerre";
@@ -99,7 +97,7 @@ export default function PresentationLancement({ ecranDepart = 1, nePlusAfficherI
           {ecran > 1 && <BoutonEquerre type="button" onClick={() => setEcran((actuel) => actuel - 1)}>Précédent</BoutonEquerre>}
           {ecran < 6
             ? <BoutonEquerre type="button" data-suivant-presentation="" data-focus-initial="" onClick={() => setEcran((actuel) => actuel + 1)}>Suivant</BoutonEquerre>
-            : <BoutonEquerre type="button" data-commencer-presentation="" data-focus-initial="" className="fa-eq--actif" onClick={fermer}>Commencer</BoutonEquerre>}
+            : <BoutonEquerre type="button" data-commencer-presentation="" data-focus-initial="" aria-pressed="true" onClick={fermer}>Commencer</BoutonEquerre>}
         </div>
       </div>
     </div>

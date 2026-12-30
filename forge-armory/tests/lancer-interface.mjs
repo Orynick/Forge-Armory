@@ -30,6 +30,7 @@ for (const f of fichiers) {
     continue;
   }
   const r = lancer("python3", [`tests/ui/${f}`]); const [ok, total] = resume(r.stdout + r.stderr);
+  if (process.env.CI) console.log((r.stdout + "\n" + r.stderr).split("\n").filter((l) => l.includes("%%CAPTURE")).join("\n"));
   resultats.push({ nom: `interface · ${nom}`, ok, total, passe: r.status === 0 && ok === total });
   if (!(r.status === 0 && ok === total)) {
     // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0.4 bis) - détail de l'échec : lignes « ❌ » du script, sinon les 15 dernières lignes de sa sortie. EN: failure detail for the PR inventory.
