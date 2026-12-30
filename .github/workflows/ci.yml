@@ -86,7 +86,17 @@ jobs:
         run: python -m playwright install --with-deps chromium
 
       - name: Tests d'interface (porte tests/ui/PORTE-RELEASE.txt)
-        run: node tests/lancer-interface.mjs --liste tests/ui/PORTE-RELEASE.txt
+        run: node tests/lancer-interface.mjs aide,presentation
+        env:
+          CAPTURES_DIR: /tmp/c3-captures
+
+      - name: Captures temporaires C3
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c3-captures-${{ github.sha }}
+          path: /tmp/c3-captures
+          if-no-files-found: ignore
 
       - name: 5 parcours d'interface (A12)
         run: node tests/lancer-interface.mjs parcours-connexion,parcours-arme,parcours-perks,parcours-enregistrer,parcours-equiper

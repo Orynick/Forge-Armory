@@ -2,7 +2,7 @@
 # EN: ADDED - UI test of the help window and "? Help" button on the real DashboardPage, signed in and out, without real network calls.
 # FR : ⚠️ CHANGÉ (30/12/2026, ergonomie, C3 corrections chasse) - contrôles #1 (Changelog au-dessus des Détails) et #3 (longue requête sans espace).
 # EN: CHANGED - bug-hunt #1 (Changelog above Details) and #3 (long query without spaces) controls.
-import base64, glob, os, subprocess, sys
+import glob, os, subprocess, sys
 from playwright.sync_api import sync_playwright
 
 racine = os.getcwd()
@@ -36,14 +36,6 @@ def capture(page, nom):
 def capture_element(localisateur, nom):
     if CAPTURES_DIR:
         localisateur.screenshot(path=os.path.join(CAPTURES_DIR, nom + ".png"), animations="disabled")
-def capture_ci(page, nom):
-    capture(page, nom)
-    if os.environ.get("CI"):
-        encode = base64.b64encode(page.screenshot(animations="disabled")).decode("ascii")
-        morceaux = [encode[i:i + 2000] for i in range(0, len(encode), 2000)]
-        for index, morceau in enumerate(morceaux):
-            print(f"%%CAPTURE {nom} {index} {morceau}%%")
-        print(f"%%CAPTURE_FIN {nom} {len(morceaux)}%%")
 def servir_faux_bungie(page):
     page.route("**/www.bungie.net/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG_BUNGIE))
 def geometrie_bouton(page):
@@ -131,7 +123,7 @@ with sync_playwright() as p:
           return { present: !!document.querySelector('[data-aucun-resultat-aide]'), scrollWidth: dialogue.scrollWidth, clientWidth: dialogue.clientWidth, sansDefilement: dialogue.scrollWidth <= dialogue.clientWidth };
         }""")
         if largeur == 380:
-            capture_ci(page, "c3-corrections-requete-longue-380")
+            capture(page, "c3-corrections-requete-longue-380")
     ok("C3 corrections · #3 : 200 « x » sans espace affichent le message sans déborder du dialogue à 380 et 1 150 px", all(g["present"] and g["sansDefilement"] for g in geometries_longueur.values()), geometries_longueur)
     page.get_by_role("button", name="← Revenir aux rubriques", exact=True).click(); page.wait_for_timeout(150)
 
@@ -328,7 +320,7 @@ with sync_playwright() as p:
     message_details.locator("[data-en-savoir-plus]").click(); details_page.locator("[data-fenetre-aide]").wait_for(); details_page.wait_for_timeout(200)
     details_page.locator('[data-rubrique="nouveautes"]').click(); details_page.locator("[data-voir-changelog]").click()
     details_page.locator("[data-changelog]").wait_for(); details_page.wait_for_timeout(250)
-    capture_ci(details_page, "c3-corrections-changelog-details-1150")
+    capture(details_page, "c3-corrections-changelog-details-1150")
     empilement_changelog = details_page.evaluate("""() => {
       const boite = document.querySelector('[data-changelog]');
       if (!boite) return { visible: false, auCentre: false, focus: false };
