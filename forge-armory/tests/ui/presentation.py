@@ -1,5 +1,7 @@
 # FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-4) - TEST D'INTERFACE de la présentation au lancement, des nouveautés, de l'aide et du responsive.
 # EN: ADDED - UI test of launch presentation, what's new, help links and responsive layout.
+# FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-4, relecture) - contrôle des rectangles des visuels et du focus initial.
+# EN: CHANGED - check visual element rectangles and initial focus.
 # Toutes les URL contiennent `presentation=` : le banc de test ne neutralise donc pas cette série. Le faux CHANGELOG est injecté par `changelog=1` dans entree-presentation.tsx.
 # EN: every URL contains `presentation=`, so the harness does not neutralize this series. The fake CHANGELOG is injected with `changelog=1` in entree-presentation.tsx.
 import glob, os, subprocess, sys, traceback
@@ -34,6 +36,20 @@ def geometrie(page, pied):
       const dialogue = document.querySelector('[role="dialog"]'), pied = document.querySelector(selecteur);
       return { dialogue: !!dialogue && dialogue.scrollWidth <= dialogue.clientWidth + 1, pied: !!pied && pied.scrollWidth <= pied.clientWidth + 1, largeurDialogue: dialogue?.clientWidth, largeurContenu: dialogue?.scrollWidth };
     }""", pied)
+def geometrie_visuels(page, une_ligne=False):
+    return page.evaluate("""(uneLigne) => {
+      const zone = document.querySelector('[data-visuel-presentation]');
+      if (!zone) return { presente: false, contenus: false, uneLigne: false, elements: 0 };
+      const z = zone.getBoundingClientRect();
+      const elements = [...zone.children].map((element) => {
+        const r = element.getBoundingClientRect();
+        return { gauche: r.left, droite: r.right, haut: r.top, bas: r.bottom, centreY: r.top + r.height / 2 };
+      });
+      const contenus = elements.length > 0 && elements.every((r) => r.gauche >= z.left - 1 && r.droite <= z.right + 1 && r.haut >= z.top - 1 && r.bas <= z.bottom + 1);
+      const centreZone = z.top + z.height / 2;
+      const memeLigne = !uneLigne || elements.every((r) => Math.abs(r.centreY - centreZone) <= 1);
+      return { presente: true, contenus, uneLigne: memeLigne, elements: elements.length, zone: { gauche: z.left, droite: z.right, haut: z.top, bas: z.bottom }, elementsRects: elements };
+    }""", une_ligne)
 
 TITRES = [
     "Connectez votre compte Bungie",
@@ -66,9 +82,15 @@ try:
         passer1 = page.locator("[data-passer-presentation]").count()
         ok("1. Stockage vide → présentation écran 1, bon titre, Précédent absent, case cochée et bouton Passer", titre1 == TITRES[0] and precedent1 == 0 and case1 and passer1 == 1, {"titre": titre1, "precedent": precedent1, "case": case1, "passer": passer1})
         capture(page, "presentation-ecran-1-1150")
+        focus1 = page.evaluate("() => document.activeElement === document.querySelector('[data-suivant-presentation]')")
+        page.locator("[data-suivant-presentation]").focus()
+        page.keyboard.press("ArrowRight"); attendre_presentation(page, 2)
+        page.keyboard.press("ArrowLeft"); attendre_presentation(page, 1)
+        ok("2 bis. Ouverture : focus sur Suivant ; les flèches gauche/droite changent d'écran depuis ce bouton", focus1, {"focusSuivant": focus1})
 
         # 2. Six écrans, visuels chargés, Suivant ×5 et clavier (y compris exclusion de la case).
         ecrans_ok = []
+        geometries_1150 = {}
         for numero in range(1, 7):
             if numero > 1:
                 page.locator("[data-suivant-presentation]").click()
@@ -77,6 +99,8 @@ try:
             titre = page.locator("[data-presentation] h3").inner_text()
             visuels = page.locator("[data-visuel-presentation] img").evaluate_all("imgs => imgs.every(i => i.complete && i.naturalWidth > 0)")
             ecrans_ok.append(titre == TITRES[numero - 1] and visuels)
+            if numero in (2, 3, 4):
+                geometries_1150[numero] = geometrie_visuels(page, une_ligne=True)
             capture(page, f"presentation-ecran-{numero}-1150")
         commencer = page.locator("[data-commencer-presentation]").inner_text()
         page.keyboard.press("ArrowLeft"); attendre_presentation(page, 5)
@@ -84,6 +108,8 @@ try:
         page.locator("[data-ne-plus-afficher]").focus(); page.keyboard.press("ArrowLeft"); page.wait_for_timeout(150)
         ecran_apres_case = page.locator("[data-presentation]").get_attribute("data-ecran")
         ok("2. Suivant ×5 → écran 6/Commencer, six titres et visuels chargés ; flèches changent d'écran sauf sur la case", all(ecrans_ok) and commencer == "Commencer" and ecran_apres_case == "6", {"ecrans": ecrans_ok, "commencer": commencer, "ecranCase": ecran_apres_case})
+        geometries_1150_ok = all(g["presente"] and g["contenus"] and g["uneLigne"] for g in geometries_1150.values()) and set(geometries_1150) == {2, 3, 4}
+        ok("2 ter. Écrans 2/3/4 à 1 150 px : tous les éléments du visuel sont contenus et sur une seule ligne (tolérance 1 px)", geometries_1150_ok, geometries_1150)
 
         # 3. Commencer enregistre l'état et le rechargement n'ouvre rien.
         page.locator("[data-commencer-presentation]").click()
@@ -117,6 +143,8 @@ try:
         page.wait_for_selector("[data-nouveautes]")
         titre6 = page.get_by_role("dialog", name="Les nouveautés de la 0.13.0", exact=True).count()
         texte6 = page.locator("[data-nouveautes]").inner_text()
+        focus6 = page.evaluate("() => document.activeElement === document.querySelector('[data-c-est-note]')")
+        ok("6 bis. Ouverture des nouveautés : le focus est sur le bouton C'est noté, pas sur le cadre", focus6, {"focusCEstNote": focus6})
         capture(page, "nouveautes-1150")
         page.locator("[data-c-est-note]").click(); page.wait_for_selector("[data-nouveautes]", state="detached")
         etat6 = stockage(page)
@@ -173,15 +201,24 @@ try:
         page = ouvrir("", 380, 1000); attendre_presentation(page, 1)
         capture(page, "presentation-ecran-1-380")
         geo1 = geometrie(page, "[data-pied-presentation]")
-        for _ in range(5):
-            page.locator("[data-suivant-presentation]").click(); page.wait_for_timeout(80)
-        attendre_presentation(page, 6); capture(page, "presentation-ecran-6-380")
+        geometries_380 = {}
+        for numero in range(2, 7):
+            page.locator("[data-suivant-presentation]").click()
+            attendre_presentation(page, numero)
+            page.wait_for_function("() => [...document.querySelectorAll('[data-visuel-presentation] img')].every(i => i.complete && i.naturalWidth > 0)")
+            if numero in (2, 3, 4):
+                geometries_380[numero] = geometrie_visuels(page)
+            if numero == 3:
+                capture(page, "presentation-ecran-3-380")
+        capture(page, "presentation-ecran-6-380")
         geo6 = geometrie(page, "[data-pied-presentation]")
         page.context.close()
         page = ouvrir("&ancienne=1&changelog=1", 380, 1000); page.wait_for_selector("[data-nouveautes]")
         capture(page, "nouveautes-380")
         geoN = geometrie(page, "[data-pied-nouveautes]")
         ok("12. À 380 px : présentation écrans 1/6 et nouveautés sans défilement horizontal, pieds inclus", all(g["dialogue"] and g["pied"] for g in [geo1, geo6, geoN]), {"ecran1": geo1, "ecran6": geo6, "nouveautes": geoN})
+        geometries_380_ok = all(g["presente"] and g["contenus"] for g in geometries_380.values()) and set(geometries_380) == {2, 3, 4}
+        ok("12 bis. Écrans 2/3/4 à 380 px : tous les éléments du visuel restent entièrement contenus (tolérance 1 px)", geometries_380_ok, geometries_380)
         page.context.close()
 
         ok("13. Aucune erreur JavaScript ou console dans tous les scénarios", len(erreurs) == 0, erreurs[:8])

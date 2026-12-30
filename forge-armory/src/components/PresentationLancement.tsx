@@ -1,5 +1,7 @@
 // FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-4) - présentation en six écrans, avec visuels existants, clavier et choix de persistence.
 // EN: ADDED - six-screen launch presentation, with existing visuals, keyboard and persistence choice.
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-4, relecture) - visuels compacts non coupés et focus initial sur l'action suivante.
+// EN: CHANGED - compact unclipped visuals and initial focus on the next action.
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import Modale from "./Modale";
 import BoutonEquerre from "./charte/BoutonEquerre";
@@ -34,6 +36,7 @@ const ECRANS = [
 ] as const;
 
 const STYLE_IMAGE: CSSProperties = { display: "block", maxWidth: "100%", maxHeight: "140px", width: "auto", height: "auto", objectFit: "contain" };
+const STYLE_IMAGE_COMPACT: CSSProperties = { ...STYLE_IMAGE, maxHeight: "52px" };
 const STYLE_FLECHE: CSSProperties = { color: "#8ff3ff", fontSize: "1.5rem", flex: "0 0 auto" };
 function Fleche(): ReactNode {
   return <span aria-hidden="true" style={STYLE_FLECHE}>→</span>;
@@ -45,8 +48,8 @@ function Boite({ children }: { children: ReactNode }): ReactNode {
 function VisuelEcran({ numero }: { numero: number }): ReactNode {
   if (numero === 1) return <img src={urlVisuel("actions.connexion-bungie")} alt="Connexion Bungie.net" style={STYLE_IMAGE} />;
   if (numero === 2) return <><PastilleEtat etat="en-cours">En cours</PastilleEtat><Fleche /><PastilleEtat etat="pret">Prêt</PastilleEtat></>;
-  if (numero === 3) return <><img src={urlVisuel("selecteur.build-analyzer.repos")} alt="Build Analyzer" style={STYLE_IMAGE} /><Fleche /><Boite>Mon Build</Boite><Fleche /><Boite>93/100</Boite></>;
-  if (numero === 4) return <><img src={urlVisuel("selecteur.forge.repos")} alt="Forge" style={STYLE_IMAGE} /><Fleche /><PastilleEtat etat="simule">Simulé</PastilleEtat></>;
+  if (numero === 3) return <><img src={urlVisuel("selecteur.build-analyzer.repos")} alt="Build Analyzer" style={STYLE_IMAGE_COMPACT} /><Fleche /><Boite>Mon Build</Boite><Fleche /><Boite>93/100</Boite></>;
+  if (numero === 4) return <><img src={urlVisuel("selecteur.forge.repos")} alt="Forge" style={STYLE_IMAGE_COMPACT} /><Fleche /><PastilleEtat etat="simule">Simulé</PastilleEtat></>;
   if (numero === 5) return <img src={urlVisuel("selecteur.loadouts.repos")} alt="Load-outs" style={STYLE_IMAGE} />;
   return <img src={urlVisuel("selecteur.legendarium.repos")} alt="Legendarium" style={STYLE_IMAGE} />;
 }
@@ -93,8 +96,8 @@ export default function PresentationLancement({ ecranDepart = 1, nePlusAfficherI
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginLeft: "auto" }}>
           {ecran > 1 && <BoutonEquerre type="button" onClick={() => setEcran((actuel) => actuel - 1)}>Précédent</BoutonEquerre>}
           {ecran < 6
-            ? <BoutonEquerre type="button" data-suivant-presentation="" onClick={() => setEcran((actuel) => actuel + 1)}>Suivant</BoutonEquerre>
-            : <BoutonEquerre type="button" data-commencer-presentation="" aria-pressed="true" onClick={fermer}>Commencer</BoutonEquerre>}
+            ? <BoutonEquerre type="button" data-suivant-presentation="" data-focus-initial="" onClick={() => setEcran((actuel) => actuel + 1)}>Suivant</BoutonEquerre>
+            : <BoutonEquerre type="button" data-commencer-presentation="" data-focus-initial="" aria-pressed="true" onClick={fermer}>Commencer</BoutonEquerre>}
         </div>
       </div>
     </div>
@@ -109,7 +112,7 @@ export default function PresentationLancement({ ecranDepart = 1, nePlusAfficherI
       pied={pied}
     >
       <div data-presentation="" data-ecran={ecran}>
-        <div data-visuel-presentation="" style={{ height: "170px", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: "1rem", padding: "1rem", overflow: "hidden", background: "#0d1118", border: "1px solid #1d2230", borderRadius: "6px" }}>
+        <div data-visuel-presentation="" style={{ minHeight: "170px", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: "1rem", padding: "1rem", background: "#0d1118", border: "1px solid #1d2230", borderRadius: "6px" }}>
           <VisuelEcran numero={ecran} />
         </div>
         <h3 style={{ margin: "1rem 0 0.5rem", fontSize: "24px", lineHeight: 1.25, color: "var(--fa-texte)" }}>{courant.titre}</h3>

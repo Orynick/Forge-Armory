@@ -1,5 +1,7 @@
 // FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-4) - fenêtre « Les nouveautés » et rendu partagé d'une section du CHANGELOG.
 // EN: ADDED - "What's new" window and shared rendering of a CHANGELOG section.
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-4, relecture) - focus initial sur « C'est noté ».
+// EN: CHANGED - initial focus on "Got it".
 import type { ReactNode } from "react";
 import Modale from "./Modale";
 import BoutonEquerre from "./charte/BoutonEquerre";
@@ -35,7 +37,7 @@ export default function FenetreNouveautes({ version, section, onFermer, onVoirPr
   const pied = (
     <div data-pied-nouveautes="" style={{ display: "flex", justifyContent: "flex-end", flexWrap: "wrap", gap: "0.75rem" }}>
       <BoutonEquerre type="button" data-voir-presentation="" onClick={onVoirPresentation}>Voir toute la présentation</BoutonEquerre>
-      <BoutonEquerre type="button" data-c-est-note="" aria-pressed="true" onClick={onFermer}>C'est noté</BoutonEquerre>
+      <BoutonEquerre type="button" data-c-est-note="" data-focus-initial="" aria-pressed="true" onClick={onFermer}>C'est noté</BoutonEquerre>
     </div>
   );
   return (
