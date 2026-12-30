@@ -29,7 +29,11 @@ ok("titre seul en fin de ligne accepté", sectionChangelog("## v0.13.0", "0.13.0
 ok("section vide ou uniquement blanche → null", sectionChangelog("## v0.13.0\n\n  \n## v0.12.0\n\n- Ancienne.", "0.13.0") === null);
 ok("section absente → null", sectionChangelog("## v0.12.0\n\n- Ancienne.", "0.13.0") === null);
 ok("CRLF pris en charge", sectionChangelog("## v0.13.0 — 31/12/2026\r\n\r\n- Nouveauté.\r\n", "0.13.0") === "- Nouveauté.");
-ok("le vrai CHANGELOG actuel, sans section 0.13.0 → null", sectionChangelog(readFileSync("CHANGELOG.md", "utf-8"), "0.13.0") === null);
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-5) - le vrai CHANGELOG a maintenant sa section : on vérifie qu'elle existe pour la version de package.json (sans « -provisoire ») et qu'elle n'est pas vide ; le cas « absente → null » reste couvert par les contrôles ci-dessus.
+// EN: CHANGED - the real CHANGELOG now has its section: check it exists for package.json's version (without "-provisoire") and is not empty; "missing → null" stays covered above.
+const versionPaquet = (JSON.parse(readFileSync("package.json", "utf-8")) as { version: string }).version.split("-")[0];
+const sectionReelle = sectionChangelog(readFileSync("CHANGELOG.md", "utf-8"), versionPaquet);
+ok(`le vrai CHANGELOG a une section non vide pour ${versionPaquet}, avec au moins une puce`, sectionReelle !== null && /^- /m.test(sectionReelle), sectionReelle);
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);
