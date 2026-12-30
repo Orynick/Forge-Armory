@@ -61,15 +61,27 @@ export function chercherDansAide(requete: string): { resultats: ResultatAide[]; 
     }
   }
 
-  const cleSynonyme = Object.prototype.hasOwnProperty.call(SYNONYMES, requeteNormalisee)
-    ? requeteNormalisee
-    : mots.find((mot) => Object.prototype.hasOwnProperty.call(SYNONYMES, mot));
+  // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-2) - synonyme.tape garde le mot déclencheur dans sa forme d'origine ; une clé de plusieurs mots garde la requête entière rognée.
+  // EN: CHANGED - synonyme.tape keeps the triggering word in its original form; a multi-word key keeps the whole trimmed query.
+  const motsOriginaux = requete.trim().split(/\s+/).filter(Boolean);
+  let cleSynonyme: string | undefined;
+  let tapeSynonyme: string | undefined;
+  if (Object.prototype.hasOwnProperty.call(SYNONYMES, requeteNormalisee)) {
+    cleSynonyme = requeteNormalisee;
+    tapeSynonyme = requete.trim();
+  } else {
+    const indexMot = mots.findIndex((mot) => Object.prototype.hasOwnProperty.call(SYNONYMES, mot));
+    if (indexMot >= 0) {
+      cleSynonyme = mots[indexMot];
+      tapeSynonyme = motsOriginaux[indexMot];
+    }
+  }
   if (cleSynonyme) {
     const entree = LEXIQUE.find((candidate) => candidate.id === SYNONYMES[cleSynonyme]);
     if (entree) {
       resultats.push({ type: "lexique", id: entree.id, titre: entree.terme, origine: "Lexique" });
       lexiqueVus.add(entree.id);
-      synonyme = { tape: requete.trim(), terme: entree.terme };
+      synonyme = { tape: tapeSynonyme ?? requete.trim(), terme: entree.terme };
     }
   }
 

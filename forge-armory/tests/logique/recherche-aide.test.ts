@@ -1,5 +1,7 @@
 // FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-1) - contrôles de normalisation, priorité, ordre et limites de la recherche de l'aide.
 // EN: ADDED - checks for help-search normalization, priorities, ordering and limits.
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-2) - synonyme.tape doit préserver le mot déclencheur d'origine, pas toute la requête.
+// EN: CHANGED - synonyme.tape must preserve the original triggering word, not the whole query.
 import { FICHES_FA, LEXIQUE, MESURES_PILIERS, PHRASE_PONDERATION, PHRASE_SCORE } from "../../src/data/aide";
 import { LIBELLES_PILIER } from "../../src/data/piliers";
 import { TEXTE_EXPLICATION_SCORE } from "../../src/components/PanneauResultat";
@@ -45,7 +47,13 @@ const surtension = chercherDansAide("surtension");
 ok("surtension place Surcharge d'arme en premier", surtension.resultats[0]?.type === "lexique" && surtension.resultats[0].id === "surcharge-arme" && surtension.resultats[0].titre === "Surcharge d'arme", surtension);
 
 const synonymeDansPhrase = chercherDansAide("  je cherche craft  ");
-ok("un mot de la requête peut être un synonyme et tape est rogné", synonymeDansPhrase.resultats[0]?.type === "lexique" && synonymeDansPhrase.resultats[0].id === "faconnee" && synonymeDansPhrase.synonyme?.tape === "je cherche craft" && synonymeDansPhrase.synonyme.terme === "Façonnée", synonymeDansPhrase);
+ok("un mot de la requête peut être un synonyme et tape est rogné", synonymeDansPhrase.resultats[0]?.type === "lexique" && synonymeDansPhrase.resultats[0].id === "faconnee" && synonymeDansPhrase.synonyme?.tape === "craft" && synonymeDansPhrase.synonyme.terme === "Façonnée", synonymeDansPhrase);
+
+const fabriqueeMajuscule = chercherDansAide("Fabriquée");
+ok("Fabriquée conserve la forme d'origine du mot déclencheur", fabriqueeMajuscule.synonyme?.tape === "Fabriquée" && fabriqueeMajuscule.synonyme.terme === "Façonnée", fabriqueeMajuscule.synonyme);
+
+const synonymeMultiMots = chercherDansAide("  Orbe de pouvoir  ");
+ok("une clé de plusieurs mots conserve la requête entière rognée", synonymeMultiMots.synonyme?.tape === "Orbe de pouvoir" && synonymeMultiMots.synonyme.terme === "Orbe de puissance", synonymeMultiMots.synonyme);
 
 const deuxMots = "build artefact";
 const motsDeuxMots = normaliserAide(deuxMots).split(" ");

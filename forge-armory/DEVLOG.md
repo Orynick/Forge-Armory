@@ -1,5 +1,19 @@
 # DEVLOG — Forge Armory
 
+## 30/12/2026 — CHANTIER : ergonomie lot C3, C3-2 — fenêtre d'aide et bouton « ? Aide »
+
+**Livré** : `AideContexte.tsx` pose le provider unique dans `App.tsx`, à l'intérieur de `ConfirmationProvider`, avec ouverture par rubrique, terme de lexique ou fiche FA et repli sans effet hors provider. `useDialogueClavier` gère déjà le focus initial et son retour : aucune gestion dupliquée. `FenetreAide.tsx` ajoute la Modale de 900 px, le champ de recherche avec surlignage sans accents, les six rubriques, les 18 termes triés, les 34 fiches groupées, les crédits et le tableau des poids calculé depuis `POIDS_PILIERS`. Les deux colonnes passent l'une sous l'autre sous 700 px. `DashboardPage.tsx` ajoute « ? Aide » sous `BadgeVersionJeu` sur les cinq vues et fait passer les Crédits du pied de page par `Modale` avec le nouveau `ContenuCredits.tsx` partagé (deux paragraphes repris mot pour mot + Clarity).
+
+**Correction C3-1** : `synonyme.tape` ne reprend plus toute la requête, mais le mot qui a déclenché le synonyme dans sa forme d'origine (`je cherche craft` → `craft`, `Fabriquée` → `Fabriquée`) ; une clé de plusieurs mots trouvée sur la requête entière conserve cette requête rognée (`Orbe de pouvoir`). Les contrôles correspondants sont mis à jour et complétés sans en affaiblir aucun autre.
+
+**Renvois explicites à C3-4** : la rubrique « Revoir la présentation » contient seulement sa phrase, sans bouton pour le moment ; « Nouveautés de la version » affiche la phrase provisoire convenue, sans lecture du `CHANGELOG.md`. Ni présentation, ni clé de stockage, ni modification de `Modale.tsx` dans ce sous-lot.
+
+**Tests adaptés** : dans `charte.test.tsx`, l'ancienne assertion « le bouton « Fermer » de la fenêtre Crédits est un BoutonEquerre » devient « la fenêtre Crédits passe par Modale (dont le bouton Fermer est le BoutonAction de la charte) », avec le même contrôle du bouton de charte et le découpage `data-ouvrir-credits` inchangé. Dans `recherche-aide.test.ts`, le contrôle de « je cherche craft » attend désormais `tape === "craft"` ; deux contrôles ajoutés couvrent « Fabriquée » et la clé multi-mots. `changelog.test.ts` est inchangé et reste vert (**18/18**). Nouvelle série `tests/ui/aide.py` + `entree-aide.tsx` sur le vrai `DashboardPage`, ajoutée à `PORTE-RELEASE.txt`.
+
+**Vérifications** : `npx tsc -b` **0 erreur** ; `npm run test:logique` **104/104 suites, 2403/2403 contrôles** ; `npm run build` **OK** ; `node tests/lancer-interface.mjs aide` **28/28 contrôles** ; les 5 parcours **5/5 séries, 43/43 contrôles**. Porte UI complète jouée en quatre groupes à cause de la limite de 10 minutes du sandbox : **56/58 séries, 1702/1705 contrôles**. Les **1674 contrôles qui passaient sur la base** restent verts, auxquels s'ajoutent les **28 nouveaux**. Les 3 échecs restants (`identite-visuels` **13/14**, `titre-svg` **8/10**) sont reproduits à l'identique sur `f2342fe` sans les changements C3-2 : ils sont préexistants et liés à l'environnement local de rendu/génération, non à cette PR.
+
+---
+
 ## 30/12/2026 — CHANTIER : ergonomie lot C3, C3-1 — contenu et recherche de l'aide
 
 **Livré** : `src/data/aide.ts` contient les 6 rubriques, les 18 entrées du lexique, les 34 fiches FA, les 11 synonymes, les 5 mesures de piliers et les deux phrases du score, avec les textes des tableaux de la spec comparés automatiquement au caractère près. `src/lib/aide/rechercheAide.ts` ajoute la normalisation et la recherche pure, sans dépendance nouvelle : code FA prioritaire, synonyme, puis lexique, fiches et score, tous les mots requis par inclusion simple, sans doublon et avec 20 résultats au maximum. Aucun écran, composant React ou fichier existant de `src/` n'est modifié.
