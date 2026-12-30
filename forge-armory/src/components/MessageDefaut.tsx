@@ -8,7 +8,9 @@
 import { useEffect, useRef, useState } from "react";
 import PastilleEtat from "./charte/PastilleEtat";
 import BoutonEquerre from "./charte/BoutonEquerre";
+import { useAide } from "./AideContexte";
 import { entreeDeCode, messageDeCode, type CodeDefaut } from "../lib/codesDefaut";
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - « En savoir plus » ouvre la fiche FA- dans l'aide contextuelle. / EN: "Learn more" opens the FA- entry in contextual help.
 
 export default function MessageDefaut({ code, detail, valeurs, actions }: {
   code: CodeDefaut;
@@ -16,6 +18,8 @@ export default function MessageDefaut({ code, detail, valeurs, actions }: {
   valeurs?: Record<string, string>;
   actions?: Partial<Record<string, () => void>>;
 }) {
+  // FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-3) - hors fournisseur, l'ouverture reste sans effet comme pour les autres composants isolés. / EN: outside the provider, opening remains a no-op like for other isolated components.
+  const { ouvrir } = useAide();
   const entree = entreeDeCode(code);
   const etatPastille = entree.gravite === "bloquant" ? "erreur" : entree.gravite === "attention" ? "perime" : "en-cours";
   const mot = entree.gravite === "bloquant" ? "Bloquant" : entree.gravite === "attention" ? "Attention" : "Info";
@@ -33,11 +37,18 @@ export default function MessageDefaut({ code, detail, valeurs, actions }: {
       {entree.rienNaBouge && (
         <p style={{ margin: "0.4rem 0 0", color: "var(--fa-texte-2)", fontSize: "0.85rem" }}>{entree.rienNaBouge}</p>
       )}
-      {onAction && entree.action && (
-        <div style={{ marginTop: "0.6rem" }}>
-          <BoutonEquerre onClick={onAction}>{entree.action}</BoutonEquerre>
-        </div>
-      )}
+      {/* FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - le lien suit l'action sur la même ligne, ou occupe seul cette ligne sans action ; rien d'autre dans le message ne change. / EN: the link follows the action on the same line, or sits alone on that line when there is no action; nothing else in the message changes. */}
+      <div style={{ marginTop: "0.6rem", display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+        {onAction && entree.action && <BoutonEquerre onClick={onAction}>{entree.action}</BoutonEquerre>}
+        <button
+          type="button"
+          data-en-savoir-plus=""
+          onClick={() => ouvrir({ fiche: code })}
+          style={{ minHeight: "22px", padding: 0, border: 0, background: "transparent", color: "#93b4f9", textDecoration: "underline", font: "inherit", cursor: "pointer" }}
+        >
+          En savoir plus
+        </button>
+      </div>
       <details style={{ marginTop: "0.6rem" }} data-detail-technique="">
         <summary>Détail technique</summary>
         <p style={{ margin: "0.4rem 0 0", fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>{code}</p>

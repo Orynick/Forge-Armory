@@ -11,21 +11,18 @@
 // the "Global score" block moved from DashboardPage (B8.3, same components/texts/data-… attrs),
 // followed by the "Score" / "Build effects" switch (persisted, key forge-armory.panneau-resultat.v1).
 import { ReactNode, useEffect, useRef, useState } from "react";
+import { TEXTE_EXPLICATION_SCORE } from "./PanneauResultat.texte";
+export { TEXTE_EXPLICATION_SCORE } from "./PanneauResultat.texte";
 import type { BuildScoreResult, PillarScore } from "../types/build";
 import { LIBELLES_PILIER } from "../data/piliers";
 import BoutonEquerre from "./charte/BoutonEquerre";
 import Modale from "./Modale";
 import { DetailPilier } from "./PilierCarte";
+import { useAide } from "./AideContexte";
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - la bulle ⓘ propose l'accès direct à la rubrique « Comprendre le score ». / EN: the ⓘ bubble now links directly to the "Comprendre le score" help section.
 
-/** FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98, décision d'Ory du 16/12/2026) - texte de
- * l'ancienne note « Ce score évalue… », repris MOT POUR MOT (gras compris), sauf « d'après les
- * données du Manifest » → « d'après les données du jeu » (plus de « Manifest » visible). Constante
- * exportée : réutilisée plus tard par le menu d'aide et la présentation (lot C).
- * EN: ⚠️ ADDED - text of the old "This score evaluates…" note, word for word (bold included), except
- * "from the Manifest data" → "from the game data". Exported constant: reused later by the help menu
- * and the presentation (lot C). */
-export const TEXTE_EXPLICATION_SCORE =
-  "ℹ️ Ce score évalue la cohérence théorique du build d'après les données du jeu. Il ne remplace pas l'expérimentation en jeu : un build noté 95 peut être désagréable à jouer, un build noté 60 peut être excellent entre vos mains. À prendre comme un second regard, pas comme un verdict.";
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - `TEXTE_EXPLICATION_SCORE` est réexporté ici à l'identique depuis `PanneauResultat.texte.ts` pour éviter son accès avant initialisation dans le cycle d'aide.
+// EN: `TEXTE_EXPLICATION_SCORE` is re-exported here unchanged from `PanneauResultat.texte.ts` to avoid access before initialization in the help cycle.
 
 /** FR : ⚠️ AJOUT (16/12/2026, lot B, B8.1, revue #98, décision d'Ory du 16/12/2026) - bouton « ⓘ »
  * à droite du score, PARTOUT où le score est affiché (haut du panneau dans les deux vues, barre du
@@ -34,6 +31,8 @@ export const TEXTE_EXPLICATION_SCORE =
  * EN: ⚠️ ADDED - "ⓘ" button to the right of the score, everywhere the score is shown: opens the app
  * window "What this score measures". */
 export function BoutonInfoScore() {
+  // FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-3) - réutilise le fournisseur d'aide de l'appli, sans effet dans les entrées de test isolées. / EN: reuses the app's help provider, with no effect in isolated test entries.
+  const { ouvrir } = useAide();
   const [ouvert, setOuvert] = useState(false);
   const [survol, setSurvol] = useState(false);
   const [focus, setFocus] = useState(false);
@@ -62,6 +61,17 @@ export function BoutonInfoScore() {
             {t1}
             <strong>cohérence théorique</strong>
             {t2}
+          </p>
+          {/* FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-3) - ferme cette fenêtre puis ouvre l'aide sur « Comprendre le score », pour ne laisser qu'un seul dialogue. / EN: closes this window then opens help on "Comprendre le score", leaving only one dialog. */}
+          <p style={{ fontSize: "var(--fa-t-normal)", margin: "0.6rem 0 0" }}>
+            <button
+              type="button"
+              data-en-savoir-plus-score=""
+              onClick={() => { setOuvert(false); ouvrir({ rubrique: "score" }); }}
+              style={{ minHeight: "22px", padding: 0, border: 0, background: "transparent", color: "#93b4f9", textDecoration: "underline", font: "inherit", cursor: "pointer" }}
+            >
+              En savoir plus : Comprendre le score
+            </button>
           </p>
         </Modale>
       )}

@@ -307,7 +307,9 @@ export default function SelecteurArtefact({ artifact, elementBuild, onChanger, d
   }
 
   return (
-    <BlocRepliable id="artefact" {...useBlocRepliable("artefact")}>
+    // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - le « ? » du bloc ouvre le lexique « Artefact ».
+    // EN: the block's "?" opens the "Artefact" glossary entry, with no other block change.
+    <BlocRepliable id="artefact" {...useBlocRepliable("artefact")} aide={{ lexique: "artefact" }}>
       {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - le <details>/cadre pilier-carte est remplacé par le composant BlocRepliable du pack v14 (encart à équerres, 4 états, un seul bloc actif ; design : ENCARTS-BLOCS.md fait foi) ; ouvert par défaut comme avant ; le TITRE est rendu PAR le composant — les boutons de diagnostic DEV et le compteur de perks passent DU sommaire au corps, EN PREMIÈRE LIGNE (contenu inchangé).
       EN: the old <details> card is replaced by the v14 pack BlocRepliable; dev diagnostic buttons and perk counter move from the summary row to the top of the body. */}
       <div data-actions-bloc="" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", margin: "0 0 0.6rem" }}>

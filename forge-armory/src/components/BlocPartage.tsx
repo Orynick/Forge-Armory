@@ -71,7 +71,9 @@ export default function BlocPartage({ build, db, auteur = null, onVoirLoadouts, 
   }
 
   return (
-    <BlocRepliable id="sauvegarde" {...useBlocRepliable("sauvegarde")}>
+    // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - le « ? » du bloc ouvre le lexique « Load-out ».
+    // EN: the block's "?" opens the "Load-out" glossary entry, with no other block change.
+    <BlocRepliable id="sauvegarde" {...useBlocRepliable("sauvegarde")} aide={{ lexique: "load-out" }}>
       {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - le <details>/cadre pilier-carte est remplacé par le composant BlocRepliable du pack v14 : encart à équerres, 4 états, un seul bloc actif à la fois (spec SPEC-ENCARTS-EQUERRES-2026-11-22 ; design : ENCARTS-BLOCS.md fait foi). Le titre est rendu PAR le composant ; le contenu ci-dessous est inchangé.
       EN: the old <details> card is replaced by the v14 pack BlocRepliable (bracket encart); content unchanged. */}
       <p style={{ fontSize: "0.75rem", color: "var(--fa-texte-2)", margin: "0 0 0.6rem" }}>

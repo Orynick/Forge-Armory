@@ -416,7 +416,9 @@ export default function RechercheManifest({ onManifestCharge, onBaseAnglaisCharg
   return (
     // FR : ⚠️ CHANGÉ (07/10/2026, v0.3.17) - le bloc « Recherche dans le Manifest » n'est PAS repliable (retour de l'utilisateur sur la 0.3.16) : retour à un bloc fixe (<div> + <h3>) avec la version SANS losange + / − du titre. L'essai de la 0.3.16 (bloc repliable) est abandonné.
     // EN: ⚠️ CHANGED - this block is NOT collapsible (user feedback): back to a fixed block with the no-diamond title.
-    <BlocRepliable id="trouver-objet" {...useBlocRepliable("trouver-objet")}>   {/* ⚠️ CHANGÉ (27/12/2026, C2-6c2) : le bloc « Recherche dans le Manifest » devient « Trouver un objet » (id "trouver-objet" ; l'id "manifest" reste dans BLOCS_REPLIABLES, Article X). */}
+    // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - le « ? » du bloc ouvre le lexique « Étiquettes de recherche ».
+    // EN: the block's "?" opens the "Étiquettes de recherche" glossary entry, with no other block change.
+    <BlocRepliable id="trouver-objet" {...useBlocRepliable("trouver-objet")} aide={{ lexique: "etiquettes-recherche" }}>   {/* ⚠️ CHANGÉ (27/12/2026, C2-6c2) : le bloc « Recherche dans le Manifest » devient « Trouver un objet » (id "trouver-objet" ; l'id "manifest" reste dans BLOCS_REPLIABLES, Article X). */}
       {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - le bloc FIXE pilier-carte devient un BlocRepliable du pack v14 (encart à équerres, titre rendu PAR le composant — les SVG repliables du Manifest existent dans le pack ; l’historique « non repliable » de la v0.3.17 est supersédé par la décision utilisateur du 22/11 : TOUS les blocs). Ouvert par défaut, comme avant. Les boutons de diagnostic DEV et le statut de chargement passent DU titre au corps, EN PREMIÈRE LIGNE.
       EN: the fixed card becomes a v14 pack BlocRepliable (open by default as before); dev buttons and loading status move to the top of the body. */}
       <div data-actions-bloc="" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", margin: "0 0 0.6rem" }}>
