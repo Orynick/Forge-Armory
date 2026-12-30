@@ -1,5 +1,7 @@
 # Forge Armory — Notice d'utilisation
 
+> Dans l'appli, ce mode d'emploi est remplacé par l'aide : bouton « ? Aide » en haut à droite. Ce fichier reste pour les développeurs (fabriquer l'appli, créer son application Bungie).
+
 **Destiny 2 Build Analyzer**, par Orynick/Orygamer. Ce document explique comment installer, configurer et utiliser l'application. Pour un aperçu rapide, voir le `README.md`.
 
 **Sommaire** : Démarrage · Créer votre application Bungie · Fabriquer le logiciel installable · Fonctionnalités · Comprendre le score · Télécharger les Manifests · Loadouts · Le Legendarium (lire le Lore) · La page Carrière (vos statistiques) · La page Accomplissements (vos Triomphes) · Le Courrier (postmaster) · Crédits et données externes.

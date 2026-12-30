@@ -32,7 +32,8 @@ const CHEMIN_CHANGELOG = "CHANGELOG.md";
   ok("morceaux vides retirés", segmentsGras("**a**").length === 1);
 }
 
-// câblage : le CHANGELOG embarqué garde son rôle (décision du 02/12) et se rend
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-4) - câblage : rôle redéfini le 30/12/2026 (spec C3, Q8) ; assertions inchangées.
+// EN: wiring: role redefined on 30/12/2026 (C3 spec, Q8); assertions unchanged.
 {
   const fichier = readFileSync(CHEMIN_CHANGELOG, "utf-8");
   ok("CHANGELOG.md : titre « # Changelog »", fichier.startsWith("# Changelog"));
