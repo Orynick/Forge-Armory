@@ -57,6 +57,14 @@ if (params.has("sansCompte")) {
 const defs = manifestArmesDeTest();
 ajouterArmeRevisionAPaliers(defs);   // ⚠️ arme 5010 « Fusil à paliers » : présente dans le brouillon semé ci-dessous. / EN: weapon 5010, present in the seeded draft.
 if (params.has("reference")) ajouterArmesReference(defs);
+// FR : ⚠️ AJOUT (29/12/2026, ergonomie lot C2, C2-14) - l'arme 5103 reçoit des `investmentStats` de base + un groupe de stats, pour que « Statistiques du modèle » (calculerStatsArme sans plugs) produise des lignes dans les tests. / EN: weapon 5103 gets base investmentStats + a stat group, so "model stats" produce lines in tests.
+if (params.has("reference")) {
+  const objets = defs[T_OBJET] as Record<number, Record<string, unknown>>;
+  defs["DestinyStatDefinition"] = { ...(defs["DestinyStatDefinition"] as Record<number, unknown> ?? {}), 9001: { displayProperties: { name: "Impact" } }, 9002: { displayProperties: { name: "Portée" } }, 9003: { displayProperties: { name: "Cadence de tir" } } };
+  defs["DestinyStatGroupDefinition"] = { ...(defs["DestinyStatGroupDefinition"] as Record<number, unknown> ?? {}), 9100: { maximumValue: 100, scaledStats: [ { statHash: 9001, maximumValue: 100 }, { statHash: 9002, maximumValue: 100 }, { statHash: 9003, displayAsNumeric: true, maximumValue: 100 } ] } };
+  objets[5103].investmentStats = [ { statTypeHash: 9001, value: 55 }, { statTypeHash: 9002, value: 40 }, { statTypeHash: 9003, value: 30 } ];
+  objets[5103].stats = { statGroupHash: 9100 };
+}
 if (params.has("armures")) ajouterCatalogueArmures(defs);
 const { db } = creerFausseDb(defs);
 

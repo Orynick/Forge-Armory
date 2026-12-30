@@ -39,14 +39,16 @@ with sync_playwright() as p:
     def bouton_initial(pg): return pg.get_by_role("button", name=re.compile("Charger les données du jeu \\(|Vérification des données"))
     def bouton_ajout(pg): return pg.get_by_role("button", name="Ajouter l'anglais à la recherche (environ 100 Mo)", exact=True)
     def attendre_appels(pg, n, timeout=2500): return attendre(pg, f"window.__manifest.appels.length >= {n}", timeout)
-    def attendre_bilingue(pg, timeout=3500): return attendre(pg, "document.body.innerText.includes('Recherche bilingue active — tapez en français ou en anglais, l\\'affichage reste en français.')", timeout)
+    # ⚠️ CHANGÉ (29/12/2026, ergonomie lot C2, C2-14) : « Recherche bilingue active… » n'est plus affiché quand EN est prêt → l'attente « bilingue » devient : titre du statut VIDE (plus de « FR + EN chargés ») et les deux appels faits. / EN: CHANGED - the "bilingual" wait becomes: empty status title + both calls done.
+    def attendre_bilingue(pg, timeout=3500): return attendre(pg, "window.__manifest.appels.length >= 2 && (document.querySelector('[data-actions-bloc] > span:last-child')?.textContent ?? '') === ''", timeout)
     def boutons_manuels(pg): return pg.get_by_role("button", name=re.compile("Charger les données du jeu \\(|Ajouter l'anglais à la recherche"))
 
     # A — cas normal C1-7 : les deux langues en cache sont prêtes sans recherche.
     pg = ouvrir({"etat": {"fr": "a-jour", "en": "a-jour"}, "rechercheBilingue": True})
     attendre_appels(pg, 2); attendre_bilingue(pg); pg.wait_for_timeout(150)
-    ok("C1-7 A1 — FR+EN à jour : les deux langues sont ouvertes au démarrage, sans recherche préalable", appels(pg) == ["fr", "en"] and "FR + EN" in titre(pg) and champ(pg).input_value() == "", [appels(pg), titre(pg)])
-    ok("C1-7 A2 — la ligne bilingue exacte est visible sans recherche et sans ligne de préparation résiduelle", "Recherche bilingue active — tapez en français ou en anglais, l'affichage reste en français." in corps(pg) and "Préparation de l'anglais…" not in corps(pg), corps(pg)[-700:])
+    # ⚠️ CHANGÉ (29/12/2026, ergonomie lot C2, C2-14) : quand les deux langues sont prêtes, le statut est VIDE (plus de « ✅ FR + EN chargés ») et la ligne bilingue n'est plus affichée — contrôles A1/A2 réécrits. / EN: rewritten: empty status + no bilingual line when both ready.
+    ok("C1-7 A1 — ⚠️ réécrit C2-14 : FR+EN à jour : les deux langues sont ouvertes au démarrage, sans recherche préalable, et le statut est VIDE (plus de « FR + EN chargés »)", appels(pg) == ["fr", "en"] and titre(pg) == "" and champ(pg).input_value() == "", [appels(pg), titre(pg)])
+    ok("C1-7 A2 — ⚠️ réécrit C2-14 (contrôle 14.1, bilingue prêt) : « ✅ FR + EN chargés » et « Recherche bilingue active… » sont ABSENTS du bloc, sans ligne de préparation résiduelle", "FR + EN" not in corps(pg) and "Recherche bilingue active" not in corps(pg) and "Préparation de l'anglais…" not in corps(pg), corps(pg)[-700:])
     ok("C1-7 A3 — les durées ouverture/indexation EN sont relevées au démarrage", "ouverture (EN)" in durees(pg) and "indexation (EN)" in durees(pg), durees(pg))
     champ(pg).fill("devour"); pg.wait_for_timeout(700)
     ok("C1-7 A4 — ⚠️ C2-6c2 : après le démarrage bilingue, un mot anglais trouve son arme dans le bloc compact « Trouver un objet » (perk 6503 « Devour » de l'arme 5103)", pg.locator("[data-compact-ligne]").count() >= 1 and "Fusil jumeau de référence" in corps(pg), corps(pg)[-700:])
@@ -59,13 +61,14 @@ with sync_playwright() as p:
     texte_maj = pg.locator("[data-maj-auto-manifest]").text_content() if pg.locator("[data-maj-auto-manifest]").count() else ""
     annonce_statut = pg.locator('[data-maj-auto-manifest] [data-code-defaut="FA-MAN-05"][role="status"]').count() == 1
     attendre_appels(pg, 2); attendre_bilingue(pg); pg.wait_for_timeout(150)
-    ok("C1-7 B1 — FR+EN périmés : annonce FA-MAN-05 exacte et chargement concernent le français ET l'anglais", "Bungie a publié une mise à jour des données : téléchargement en cours." in texte_maj and "Manifest" not in texte_maj and "français et anglais" in texte_maj and annonce_statut and appels(pg) == ["fr", "en"] and "FR + EN" in titre(pg), [texte_maj, annonce_statut, appels(pg), titre(pg)]); pg.close()
+    ok("C1-7 B1 — FR+EN périmés : annonce FA-MAN-05 exacte et chargement concernent le français ET l'anglais", "Bungie a publié une mise à jour des données : téléchargement en cours." in texte_maj and "Manifest" not in texte_maj and "français et anglais" in texte_maj and annonce_statut and appels(pg) == ["fr", "en"] and titre(pg) == "", [texte_maj, annonce_statut, appels(pg), titre(pg)]); pg.close()  # ⚠️ réécrit C2-14 : statut vide quand FR+EN prêts
 
     # C — clarification Ory du 22/12 : FR à jour + EN absent ouvre FR depuis le cache, puis télécharge EN.
     pg = ouvrir({"etat": {"fr": "a-jour", "en": "absent"}, "rechercheBilingue": True})
     attendre_appels(pg, 2); attendre_bilingue(pg); pg.wait_for_timeout(150)
     ok("C1-7 C1 — FR à jour + EN absent : les appels sont FR puis EN, dans cet ordre", appels(pg) == ["fr", "en"], appels(pg))
-    ok("C1-7 C2 — FR est ouvert et notifié, puis le titre final est FR + EN chargés", pg.evaluate("window.__charges") == 1 and "ouverture (FR)" in durees(pg) and "FR + EN" in titre(pg), [pg.evaluate("window.__charges"), durees(pg), titre(pg)])
+    # ⚠️ réécrit C2-14 : le titre final n'est plus « FR + EN chargés » mais VIDE.
+    ok("C1-7 C2 — ⚠️ réécrit C2-14 : FR est ouvert et notifié, puis le statut final est VIDE (plus de « FR + EN chargés ») quand EN est prêt", pg.evaluate("window.__charges") == 1 and "ouverture (FR)" in durees(pg) and titre(pg) == "", [pg.evaluate("window.__charges"), durees(pg), titre(pg)])
     ok("C1-7 C3 — EN est ouvert et indexé après le bloc FR", "ouverture (EN)" in durees(pg) and "indexation (EN)" in durees(pg), durees(pg))
     ok("C1-7 C4 — après le succès, aucun bouton manuel ni bandeau de mise à jour", boutons_manuels(pg).count() == 0 and pg.locator("[data-maj-auto-manifest]").count() == 0, [boutons_manuels(pg).all_inner_texts(), pg.locator("[data-maj-auto-manifest]").count()]); pg.close()
 
@@ -85,7 +88,7 @@ with sync_playwright() as p:
     ok("C1-7 D1 — FR périmé + EN absent : seul FR est chargé automatiquement, notifié, et le bouton d'ajout exact est visible", appels(pg) == ["fr"] and "FR chargé" in titre(pg) and pg.evaluate("window.__charges") == 1 and bouton_ajout(pg).count() == 1 and bouton_ajout(pg).is_enabled(), [appels(pg), titre(pg), pg.evaluate("window.__charges"), boutons_manuels(pg).all_inner_texts()])
     if bouton_ajout(pg).count() == 1:
         bouton_ajout(pg).click(); attendre_appels(pg, 2); attendre_bilingue(pg); pg.wait_for_timeout(200)
-        ok("C1-7 D2 — le bouton manuel ajoute EN seul, sans réouverture FR, puis masque le bouton", appels(pg) == ["fr", "en"] and appels(pg).count("fr") == 1 and "FR + EN" in titre(pg) and boutons_manuels(pg).count() == 0, [appels(pg), titre(pg)])
+        ok("C1-7 D2 — ⚠️ réécrit C2-14 : le bouton manuel ajoute EN seul, sans réouverture FR, puis masque le bouton ; statut final VIDE", appels(pg) == ["fr", "en"] and appels(pg).count("fr") == 1 and titre(pg) == "" and boutons_manuels(pg).count() == 0, [appels(pg), titre(pg)])  # ⚠️ réécrit C2-14 : statut vide quand FR+EN prêts (plus de « FR + EN chargés ») ; bouton masqué : inchangé
         champ(pg).fill("devour"); pg.wait_for_timeout(600)
         ok("C1-7 D3 — ⚠️ C2-6c2 : la recherche anglaise fonctionne dans le bloc compact après l'ajout manuel", "Fusil jumeau de référence" in corps(pg), corps(pg)[-600:])
     else:
@@ -106,7 +109,7 @@ with sync_playwright() as p:
     ok("C1-7 E1 — premier lancement FR absent : aucun téléchargement ni annonce, titre « non chargé » et bouton initial actif", appels(pg) == [] and "non chargé" in titre(pg) and pg.locator("[data-maj-auto-manifest]").count() == 0 and bouton_initial(pg).count() == 1 and bouton_initial(pg).is_enabled(), [appels(pg), titre(pg), boutons_manuels(pg).all_inner_texts()])
     if bouton_initial(pg).count() == 1:
         bouton_initial(pg).click(); attendre_appels(pg, 2); attendre_bilingue(pg); pg.wait_for_timeout(150)
-        ok("C1-7 E2 — le premier chargement manuel PC conserve FR+EN, sans annonce, et la ligne bilingue", appels(pg) == ["fr", "en"] and "FR + EN" in titre(pg) and pg.locator("[data-maj-auto-manifest]").count() == 0, [appels(pg), titre(pg)])
+        ok("C1-7 E2 — ⚠️ réécrit C2-14 : le premier chargement manuel PC conserve FR+EN, sans annonce ni ligne bilingue (statut vide)", appels(pg) == ["fr", "en"] and titre(pg) == "" and pg.locator("[data-maj-auto-manifest]").count() == 0, [appels(pg), titre(pg)])  # ⚠️ réécrit C2-14 : statut vide quand FR+EN prêts
     else:
         ok("C1-7 E2 — le bouton initial devrait être present", False, "bouton absent")
     pg.close()
@@ -115,13 +118,16 @@ with sync_playwright() as p:
     pg = ouvrir({"etat": {"fr": "a-jour", "en": "a-jour"}, "rechercheBilingue": True, "echecEn": True, "delai": 400})
     attendre_appels(pg, 2, 3500); pg.wait_for_timeout(700)
     ok("C1-7 F1 — échec EN au démarrage : FR reste chargé, EN a bien été tenté et le bouton de reprise est visible", appels(pg) == ["fr", "en"] and "FR chargé" in titre(pg) and bouton_ajout(pg).count() == 1, [appels(pg), titre(pg), boutons_manuels(pg).all_inner_texts()])
+    # ⚠️ AJOUT (29/12/2026, ergonomie lot C2, C2-14) — contrôle 14.1, cas FR SEUL : « ✅ FR chargé » et « Données du jeu en anglais non chargées… » sont TOUJOURS là (seul le cas FR+EN masque les deux textes).
+    ok("14.1 C2-14 — FR seul : « ✅ FR chargé » dans le statut et « Données du jeu en anglais non chargées… » toujours présents (seul FR+EN les masque)", "✅ FR chargé" in titre(pg) and "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg), [titre(pg), corps(pg)[-400:]])
     ok("C1-7 F2 — après l'échec initial : ligne FR seule et aucun code FA-", "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant." in corps(pg) and pg.locator("[data-code-defaut]").count() == 0, corps(pg)[-700:])
     pg.evaluate("window.__manifest.echecEn = false; window.__manifest.delai = 800")
     if champ(pg).count() == 1:
         champ(pg).fill("dévoration"); pg.wait_for_timeout(450)
         ok("C1-7 F3 — première recherche après échec : résultats FR dans le bloc compact et texte exact « Préparation de l'anglais… »", "Fusil jumeau de référence" in corps(pg) and "Préparation de l'anglais… la recherche en anglais s'ajoutera dans quelques secondes." in corps(pg), corps(pg)[-800:])
         attendre_bilingue(pg, 5000); pg.wait_for_timeout(200)
-        ok("C1-7 F4 — le filet réessaie EN une seconde fois puis active la recherche bilingue", appels(pg) == ["fr", "en", "en"] and "Recherche bilingue active" in corps(pg) and boutons_manuels(pg).count() == 0, [appels(pg), corps(pg)[-600:]])
+        # ⚠️ réécrit C2-14 : après la reprise, EN est prêt → plus de ligne « Recherche bilingue active », statut vide.
+        ok("C1-7 F4 — ⚠️ réécrit C2-14 : le filet réessaie EN une seconde fois ; une fois EN prêt, la ligne bilingue a DISPARU et le statut est vide", appels(pg) == ["fr", "en", "en"] and "Recherche bilingue active" not in corps(pg) and titre(pg) == "" and boutons_manuels(pg).count() == 0, [appels(pg), corps(pg)[-600:]])
         champ(pg).fill("devour"); pg.wait_for_timeout(600)
         ok("C1-7 F5 — après reprise, le mot anglais trouve son arme dans le bloc compact sans code FA-", "Fusil jumeau de référence" in corps(pg) and pg.locator("[data-code-defaut]").count() == 0, corps(pg)[-700:])
     else:
@@ -168,7 +174,7 @@ with sync_playwright() as p:
     pg.evaluate("window.__manifest.echec = false")
     if bouton_initial(pg).count() == 1:
         bouton_initial(pg).click(); attendre_appels(pg, 3); attendre_bilingue(pg); pg.wait_for_timeout(150)
-        ok("C1-7 J2 — reprise manuelle après échec FR : FR+EN chargés et erreur 503 effacée", appels(pg) == ["fr", "fr", "en"] and "FR + EN" in titre(pg) and "503" not in corps(pg), [appels(pg), titre(pg), corps(pg)[-500:]])
+        ok("C1-7 J2 — ⚠️ réécrit C2-14 : reprise manuelle après échec FR : FR+EN prêts (statut vide) et erreur 503 effacée", appels(pg) == ["fr", "fr", "en"] and titre(pg) == "" and "503" not in corps(pg), [appels(pg), titre(pg), corps(pg)[-500:]])  # ⚠️ réécrit C2-14 : statut vide quand FR+EN prêts
     else:
         ok("C1-7 J2 — bouton de reprise après échec FR disponible", False, "bouton absent")
     pg.close()

@@ -421,6 +421,38 @@ with sync_playwright() as p:
        all(e is not None and (e["espace"] >= 6 or e["auDessus"]) for e in m1150 + m380), [m1150, m380])
     q.context.close()
 
+    # ---------- 17. ⚠️ AJOUT (29/12/2026, ergonomie lot C2, C2-14) : une seule ligne — « Équipement actuel : manque N points » et en-têtes des cartes ----------
+    q = ouvrir("?exotiques")
+    fixer(q, {"arme": 200})   # un objectif posé
+    q.wait_for_timeout(300)
+    def mesure_une_ligne(largeur):
+        q.set_viewport_size({"width": largeur, "height": 1500}); q.wait_for_timeout(300)
+        return q.evaluate("""() => {
+            const ligne = (el) => { const cs = getComputedStyle(el); return parseFloat(cs.lineHeight) || 16; };
+            const manque = document.querySelector('[data-manque-actuel]');
+            const resManque = manque ? { h: Math.round(manque.getBoundingClientRect().height), lh: ligne(manque), present: true } : { present: false };
+            const cartes = [...document.querySelectorAll('[data-objectif]')].map(c => {
+                const actuel = c.querySelector('[data-actuel]');
+                const nom = c.querySelector('div[style*="nowrap"] > span');   // le nom (1er span de l'en-tête nowrap)
+                const header = actuel ? actuel.parentElement : null;
+                const debord = c.scrollWidth - c.clientWidth;
+                if (!actuel || !nom || !header) return { k: c.getAttribute('data-objectif'), complet: false, debord };
+                const ra = actuel.getBoundingClientRect(), rn = nom.getBoundingClientRect(), rh = header.getBoundingClientRect();
+                return { k: c.getAttribute('data-objectif'), complet: true, alignTop: Math.abs(ra.top - rn.top), hHeader: Math.round(rh.height), lh: ligne(header), debord };
+            });
+            return { resManque, cartes };
+        }""")
+    m14 = {}
+    for L in (1150, 1000, 380):
+        m14[L] = mesure_une_ligne(L)
+        rm = m14[L]["resManque"]
+        ok(f"14.2 C2-14 à {L} px : « Équipement actuel : manque N points » tient sur UNE ligne (hauteur = line-height à ± 2 px)",
+           rm["present"] and abs(rm["h"] - rm["lh"]) <= 2, rm)
+        cs = m14[L]["cartes"]
+        ok(f"14.2 …à {L} px : les 6 en-têtes de cartes tiennent sur une ligne (haut du nom aligné avec « actuel N » à ± 2 px, hauteur = une ligne à ± 2 px) et aucun débordement (scrollWidth <= clientWidth)",
+           len(cs) == 6 and all(c["complet"] and c["alignTop"] <= 2 and abs(c["hHeader"] - c["lh"]) <= 2 and c["debord"] <= 0 for c in cs), cs)
+    q.context.close()
+
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

@@ -116,6 +116,10 @@ with sync_playwright() as p:
     q.locator("[data-compact-ligne] button").first.click(); q.wait_for_timeout(500)
     fenetre = q.locator("[data-fenetre-details]")
     ok("clic sur une ligne de Collection → fenêtre Détails ouverte, SANS « Transférer vers » (pas d'exemplaire)", fenetre.count() == 1 and "Transférer vers" not in fenetre.inner_text(), fenetre.inner_text()[:200] if fenetre.count() else "")
+    # ⚠️ AJOUT (29/12/2026, ergonomie lot C2, C2-14) — 14.3 : arme de Collection (sans exemplaire) → « Statistiques du modèle » + data-stats-modele, lignes de stats sans NaN, « …pour cet exemplaire. » absent. / EN: ADDED - Collection weapon: "model stats".
+    t143 = q.evaluate("""() => { const d = document.querySelector('[data-fenetre-details]'); const t = d.querySelector('[data-titre-stats-arme]'); const m = d.querySelector('[data-stats-modele]'); const bloc = d.querySelector('[data-bloc-stats-arme]'); if (bloc) bloc.open = true; return { titre: t ? t.textContent.trim() : null, modele: !!m, nbLignes: d.querySelectorAll('[data-stat-arme]').length, naN: (bloc?.innerText ?? '').includes('NaN'), exemplaireAbsent: d.innerText.includes('Statistiques non disponibles pour cet exemplaire.') }; }""")
+    ok("14.3 C2-14 — Détails d'une arme de COLLECTION : titre « Statistiques du modèle », phrase data-stats-modele présente, ≥ 1 ligne de stat sans « NaN », « …pour cet exemplaire. » ABSENT",
+       t143["titre"] == "Statistiques du modèle" and t143["modele"] and t143["nbLignes"] >= 1 and not t143["naN"] and not t143["exemplaireAbsent"], t143)
     q.keyboard.press("Escape"); q.wait_for_timeout(300)
     if fenetre.count(): q.locator("[data-fenetre-details]").evaluate("e=>e.style.display='none'")
     q.close()
@@ -132,6 +136,11 @@ with sync_playwright() as p:
     q.locator("[data-compact-ligne] button").first.click(); q.wait_for_timeout(500)
     fenetre = q.locator("[data-fenetre-details]")
     ok("clic sur une ligne d'Inventaire → fenêtre Détails AVEC « Transférer vers » (exemplaire)", fenetre.count() == 1 and "Transférer vers" in fenetre.inner_text(), fenetre.inner_text()[:200] if fenetre.count() else "")
+    # ⚠️ AJOUT (29/12/2026, ergonomie lot C2, C2-14) — 14.4 : arme possédée → « Statistiques » inchangé, pas de data-stats-modele, vraies valeurs sans NaN. / EN: owned weapon unchanged.
+    t144 = q.evaluate("""() => { const d = document.querySelector('[data-fenetre-details]'); const t = d.querySelector('[data-titre-stats-arme]'); const bloc = d.querySelector('[data-bloc-stats-arme]'); if (bloc) bloc.open = true; return { titre: t ? t.textContent.trim() : null, modele: !!d.querySelector('[data-stats-modele]'), nbLignes: d.querySelectorAll('[data-stat-arme]').length, naN: (bloc?.innerText ?? '').includes('NaN'), indisponibles: (d.querySelector('[data-stats-arme-indisponibles]')?.textContent ?? '').trim() }; }""")
+    # ⚠️ le faux inventaire n'a PAS de composant 304 sur les armes possédées : avant comme après C2-14, le bloc dit « Statistiques non disponibles pour cet exemplaire. » — c'est CETTE valeur qui ne change pas. / EN: the fake inventory has no component 304 on weapons: before and after C2-14, the block says "…for this instance." — that's the unchanged value.
+    ok("14.4 C2-14 — Détails d'une arme POSSÉDÉE (faux inventaire, sans composant 304) : titre « Statistiques » inchangé, PAS de data-stats-modele, et le message « Statistiques non disponibles pour cet exemplaire. » inchangé (non-régression)",
+       t144["titre"] == "Statistiques" and not t144["modele"] and not t144["naN"] and t144["indisponibles"] == "Statistiques non disponibles pour cet exemplaire.", t144)
     q.close()
 
     # Armures (Collection)
