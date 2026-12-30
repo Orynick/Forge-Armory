@@ -1,5 +1,3 @@
 # Changelog
 
-> **Rôle (décision du 02/12/2026)** : ce fichier rendra compte des **modifications apportées par les patchs et mises à jour, après l'ouverture officielle de l'application**. Il sera **lisible depuis le site et depuis l'application** (bouton « Changelog » en bas de page — à câbler, TODO §33).
->
-> **Avant l'ouverture officielle** : l'historique vit dans [DEVLOG.md](DEVLOG.md).
+> Ce qui change à chaque version de Forge Armory, de la plus récente à la plus ancienne. Le même texte s'affiche au premier lancement après une mise à jour (« Les nouveautés ») et sur la page des versions du projet.

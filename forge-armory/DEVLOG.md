@@ -1,5 +1,23 @@
 # DEVLOG — Forge Armory
 
+## 30/12/2026 — CHANTIER : ergonomie lot C3 — maquettes validées, spec validée (C3-0)
+
+**Demande d'Ory** (30/12/2026, « Et go pour C3 », puis « Enchaine sur C3 ») : démarrer le lot C3 (présentation au lancement et menu d'aide), par les maquettes puis la spec détaillée.
+
+**Maquettes** (canevas « Forge Armory — audit ergonomique », page « Lot C3 — maquettes ») : C3-1 « Menu d'aide », C3-2 « Présentation au lancement », et deux planches de questions. **Réponses d'Ory : « A » aux 7 questions** (30/12/2026) — bouton dans l'en-tête à droite sous la version du jeu ; fenêtre au centre ; « Crédits » et « Changelog » gardés en bas de page et aussi dans l'aide ; libellé « ? Aide » à équerres ; visuels de l'appli (pas de captures) ; présentation au tout premier lancement, avant la connexion ; fenêtre « Les nouveautés » une fois par version.
+
+**Analyze** : les PR #58 (menu Aide) et #59 (tutoriel d'accueil) datent de la 0.8.0 (6/12/2026) et partent d'une base trop ancienne (la #58 supprimerait 91 lignes de `equiper.ts`) : **leur code n'est pas repris**, leur contenu sert de matière première. `draft-ergonomie` remise sur `main` (`15da0f2`, avance rapide, accord d'Ory « Pour le moment, avec C2 terminé sur draft-ergonomie, on peut mettre à jours main et les autres branches ? »).
+
+**Spec** : `documentation/specs/SPEC-ERGONOMIE-LOT-C3-2026-12-30.md`, **brouillon** (Analyze, Converge — 10 écarts —, Tasks). Sous-lots C3-0 (préparation, Claude), C3-1 contenu et recherche de l'aide, C3-2 fenêtre et bouton, C3-3 l'aide au bon endroit, C3-4 présentation et nouveautés (Vibe), C3-5 livraison (Claude). Une seule clé de stockage nouvelle : `forge-armory.presentation.v1` (Article X). Questions de Clarify posées le même jour : Q8 à Q11 (réponses ci-dessous).
+
+**Clarify de la spec** (réponses d'Ory du 30/12/2026, « Q8 : A, Q9 : A, Q10 : A, Q11 : A ») : Q8 — le `CHANGELOG.md` reçoit une section par version dès la 0.13.0 et devient la source unique des notes de release, de la fenêtre « Les nouveautés », de la rubrique « Nouveautés de la version » et du bouton « Changelog » (**remplace la décision du 02/12/2026** qui le réservait à l'après-ouverture ; son en-tête est réécrit pour le joueur dans ce commit, le détail technique reste au DEVLOG) ; Q9 — les joueurs déjà installés voient « Les nouveautés », qui proposent la présentation ; Q10 — Ory relit le lexique (annexe A) : corrections du 30/12/2026 (« 1. La description est validée 2. Les bonus de stats sont au-dessus de 100 pts 3. Oui 4. Ainsi qu'un nombre qui varie en fonction du palier de l'arme (T1 à T5) 5. ça me va. Le reste des effets dépend des mods insérés dans les armures. ») : « Surcharge d'arme » et « Archétype » validés, « Palier » remplacé par « Statistiques d'armure » (0 à 200, bonus au-delà de 100), « Perk amélioré » et « Orbe de puissance » complétés ; Q11 — « ? » sur 6 blocs (Trouver un objet, Doctrine, Mon Build, Artefact, Sauvegarde, Contexte), « ? Aide » s'ouvre sur « Comprendre le score ». Q11 bis tranché par Claude : prop `boutonFermer` de `Modale`. Spec passée en **clarifiée**, Checklist §8 passée, plus aucun `[À CLARIFIER]`, puis **validée par Ory** le 30/12/2026 (« go »). Codage autorisé, à partir de C3-1.
+
+**Version** : `0.13.0-provisoire` (`package.json`, `package-lock.json`), version mineure : l'appli gagne deux écrans (aide, présentation) et un bouton dans l'en-tête (décision d'Ory du 19/12/2026, trois versions pour le lot C).
+
+**Branches** (30/12/2026, choix « 1 » d'Ory) : les branches déjà fusionnées et les anciennes branches de captures « vibe/ » sont à supprimer ; 44 l'étaient déjà, les 13 restantes (`draft-ergo-c2-5b` à `c2-14`, `draft-bug-fenetre-vue-cachee`) sont supprimées par Ory depuis GitHub, l'environnement de Claude refusant toute suppression de branche. Les 10 brouillons non fusionnés sont gardés tels quels.
+
+---
+
 ## 30/12/2026 — LIVRAISON 0.12.0 (tag `v0.12.0`) : PR finale fusionnée, `.exe` publié ; site public en attente (crédits Netlify épuisés)
 
 **PR finale #169** (`draft-ergonomie` → `main`) ouverte par Claude avec l'accord d'Ory (« Go », 30/12/2026), fusionnée par Ory : commit de fusion `c6c7548`. Vérifié après fusion : l'arbre de `main` est **identique** à celui de `draft-ergonomie` (`4f83507`, celui de la recette) ; CI de la PR verte (logique **102/102 suites, 2 366/2 366 contrôles** ; porte UI **57/57 séries, 1 674 contrôles** ; parcours **5/5 séries, 43 contrôles**) ; CI de `main` verte.
