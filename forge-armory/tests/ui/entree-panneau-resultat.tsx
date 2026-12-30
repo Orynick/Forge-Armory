@@ -12,7 +12,9 @@ import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import "../../src/styles/charte.css";   // ⚠️ AJOUT (16/12/2026, lot B, B8.4) : la page charge la charte (build.mjs l'embarque alors dans le HTML). / EN: the page loads the charter (inlined by build.mjs).
 import DashboardPage from "../../src/pages/DashboardPage";
-import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
+import { BlocRepliable, BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - `?sans-aide=1` ajoute un bloc témoin SANS aide pour conserver le contrôle DOM 13.8 après le câblage de doctrine.
+// EN: `?sans-aide=1` adds a block WITHOUT help so DOM control 13.8 keeps its original strength after doctrine is wired.
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";
 import { installerFauxBungie } from "./faux/bungie";
 import { mettreAJourSimulations } from "../../src/lib/forge/storeSimulations";
@@ -122,6 +124,11 @@ createRoot(document.getElementById("racine")!).render(
   <MemoryRouter>
     <ConfirmationProvider>
       <BlocsRepliablesProvider>
+        {params.has("sans-aide") && (
+          <BlocRepliable id="connexion" ouvert={true} onBasculer={() => {}}>
+            <span>Bloc témoin sans aide</span>
+          </BlocRepliable>
+        )}
         {params.has("shell") ? <div className="app-shell"><DashboardPage /></div> : <DashboardPage />}
       </BlocsRepliablesProvider>
     </ConfirmationProvider>

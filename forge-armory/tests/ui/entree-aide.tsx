@@ -6,7 +6,10 @@ import "../../src/styles/charte.css";
 import DashboardPage from "../../src/pages/DashboardPage";
 import { AideProvider, useAide, type CibleAide } from "../../src/components/AideContexte";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
+import MessageDefaut from "../../src/components/MessageDefaut";
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - `?messages=1` rend deux vrais MessageDefaut (avec et sans action) pour tester leurs liens d'aide.
+// EN: `?messages=1` renders two real MessageDefaut components (with and without action) to test their help links.
 import { LEXIQUE } from "../../src/data/aide";
 import { ORDRE_PILIERS } from "../../src/data/piliers";
 import { chercherDansAide } from "../../src/lib/aide/rechercheAide";
@@ -44,10 +47,20 @@ function SondeAide() {
   return null;
 }
 
+function MessagesTest() {
+  return (
+    <main data-messages-test="" style={{ maxWidth: "900px", margin: "1rem auto", display: "grid", gap: "1rem" }}>
+      <MessageDefaut code="FA-CNX-01" detail="SessionExpiree de test C3-3" actions={{ "Se reconnecter": () => {} }} />
+      <MessageDefaut code="FA-MAN-05" detail="Message info de test C3-3" />
+    </main>
+  );
+}
+
 createRoot(document.getElementById("racine")!).render(
   <MemoryRouter>
     <ConfirmationProvider>
       <AideProvider>
+        {params.has("messages") && <MessagesTest />}
         <SondeAide />
         <BlocsRepliablesProvider>
           <DashboardPage />

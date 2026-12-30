@@ -37,6 +37,18 @@
 .bloc__entete { display: flex; align-items: center; gap: calc(160 * var(--u)); }
 /* FR : ⚠️ CORRIGÉ (28/12/2026, relecture PR #166, C2-13) - le bouton titre ne s'étire PAS sur la ligne (`flex: 0 1 auto`) : il garde la taille qu'il a sans `aDroite` (titre aligné à gauche comme les autres blocs) et ne rétrécit que si la place manque (380 px) ; `aDroite` est poussé à droite par `margin-left: auto`. Avant : `flex: 1 1 auto` étirait le bouton, et comme il centre son image, le titre apparaissait décalé ~185 px vers la droite. / EN: FIXED - the title button does NOT stretch (`flex: 0 1 auto`): it keeps its no-`aDroite` size (title left-aligned like other blocks) and only shrinks when space is tight; `aDroite` is pushed right with `margin-left: auto`. */
 .bloc__entete--avec-droite .bloc__titre { flex: 0 1 auto; min-width: 0; }
+/* FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-3) - avec seulement `aide`, le titre garde sa place et le « ? » est à 8 px ; le bouton rond reste hors du bouton titre, visible replié comme déplié. / EN: with only `aide`, the title keeps its place and "?" sits 8 px away; the round button stays outside the title button, visible folded and unfolded. */
+.bloc__entete--avec-aide { gap: 8px; }
+.bloc__entete--avec-aide .bloc__titre { flex: 0 1 auto; min-width: 0; }
+.bloc__aide {
+  box-sizing: border-box; flex: 0 0 22px; position: relative; z-index: 3;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; padding: 0; border: 1px solid #8a939c; border-radius: 50%;
+  background: #0b0f14; color: #cfd6de; font-family: inherit; font-size: 12px; font-weight: 600;
+  line-height: 1; cursor: pointer;
+}
+.bloc__aide:hover, .bloc__aide:focus-visible { border-color: #8ff3ff; color: #8ff3ff; }
+.bloc__aide:focus-visible { outline: 2px solid #8ff3ff; outline-offset: 2px; }
 .bloc__a-droite {
   flex: 0 0 auto; margin-left: auto; position: relative; z-index: 3;
   display: inline-flex; align-items: center; gap: 0.4rem;

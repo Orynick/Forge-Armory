@@ -3,7 +3,9 @@
 // EN: app-side wiring of the user's v14 pack component (design untouched): app catalogue, fluid title height (option B), forwarded ref, page-level context enforcing ONE active block at a time.
 import { createContext, forwardRef, useCallback, useContext, useState, type CSSProperties, type ReactNode } from "react";
 import { urlVisuel } from "../lib/visuelsForge";
+import { useAide, type CibleAide } from "./AideContexte";
 import "./BlocRepliable.css";
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - branche le bouton « ? » du bloc au contexte d'aide existant. / EN: wires the block's "?" button to the existing help context.
 
 /** FR : les 7 blocs du pack (voir manifest.json, famille « blocs-repliables »). / EN: the pack's 7 block ids. */
 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : + "connexion-compte" (nouvel id, l'ancien "connexion" RESTE dans la liste — ni renommé ni réutilisé, Article X). / EN: + "connexion-compte" (new id; the old "connexion" STAYS in the list — not renamed, not reused, Article X).
@@ -45,14 +47,18 @@ type Props = {
   hauteurTitre?: number;
   /** FR : ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-13) - contenu rendu À DROITE du titre, sur la même ligne et HORS du bouton (ex. la note « 100/100 » d'un pilier) ; visible replié comme déplié. Sans `aDroite`, le rendu est IDENTIQUE à avant. / EN: content rendered to the RIGHT of the title, on the same line and OUTSIDE the button; visible folded or not. Without it, rendering is identical. */
   aDroite?: ReactNode;
+  /** FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-3) - cible ouverte par le bouton « ? », hors du bouton titre ; absent, le rendu reste strictement identique. / EN: target opened by the "?" button, outside the title button; when absent, rendering stays strictly identical. */
+  aide?: CibleAide;
   children: ReactNode;
 };
 
 /** FR : ⚠️f AJOUT (intégration) - version avec `ref` du composant du pack (l'onglet Inventaire défile vers son bloc via une ref d'ancre). / EN: ref-forwarding wrapper of the pack's component. */
 export const BlocRepliable = forwardRef<HTMLElement, Props>(function BlocRepliable(
-  { id, ouvert, actif = false, onBasculer, onActiver, hauteurTitre, aDroite, children },
+  { id, ouvert, actif = false, onBasculer, onActiver, hauteurTitre, aDroite, aide, children },
   ref
 ) {
+  // FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-3) - `useAide` est sans effet hors de son fournisseur (tests isolés). / EN: `useAide` is a no-op outside its provider (isolated tests).
+  const { ouvrir } = useAide();
   const titre = urlVisuel(`blocs-repliables.${id}.${ouvert ? "deplie" : "replie"}`);
   if (!titre) return null;
   const corpsId = `bloc-corps-${id}`;
@@ -75,8 +81,16 @@ export const BlocRepliable = forwardRef<HTMLElement, Props>(function BlocRepliab
         ))}
       </div>
 
-      {/* FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-13) - ligne d'en-tête : le bouton titre + `aDroite` à droite. SANS `aDroite`, aucun élément ni classe en plus (rendu identique, contrôle 13.8). / EN: header row: title button + `aDroite` on the right. WITHOUT `aDroite`, no extra element or class (identical rendering). */}
-      {aDroite !== undefined ? (
+      {/* FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - avec `aide`, le « ? » suit le titre et précède `aDroite` ; sans `aide`, les deux branches historiques sont conservées à l'identique. / EN: with `aide`, "?" follows the title and precedes `aDroite`; without `aide`, both historical branches remain identical. */}
+      {aide !== undefined ? (
+        <div className={aDroite !== undefined ? "bloc__entete bloc__entete--avec-droite" : "bloc__entete bloc__entete--avec-aide"}>
+          <button type="button" className="bloc__titre" aria-expanded={ouvert} aria-controls={corpsId} onClick={onBasculer} style={{ minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+            <img src={titre} alt={LIBELLES_BLOCS[id]} draggable={false} />
+          </button>
+          <button type="button" className="bloc__aide" aria-label={`Aide : ${LIBELLES_BLOCS[id]}`} data-aide-bloc={id} onClick={() => ouvrir(aide)}>?</button>
+          {aDroite !== undefined && <span className="bloc__a-droite" data-a-droite="">{aDroite}</span>}
+        </div>
+      ) : aDroite !== undefined ? (
         <div className="bloc__entete bloc__entete--avec-droite">
           <button type="button" className="bloc__titre" aria-expanded={ouvert} aria-controls={corpsId} onClick={onBasculer} style={{ minHeight: "1.5rem", minWidth: "1.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>  {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3 revue) : cible 24 px. */}
             <img src={titre} alt={LIBELLES_BLOCS[id]} draggable={false} />

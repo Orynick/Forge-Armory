@@ -596,7 +596,9 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
   }
 
   return (
-    <BlocRepliable id="mon-build" {...useBlocRepliable("mon-build")}>
+    // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - le « ? » du bloc ouvre le lexique « Simulé ».
+    // EN: the block's "?" opens the "Simule" glossary entry, with no other block change.
+    <BlocRepliable id="mon-build" {...useBlocRepliable("mon-build")} aide={{ lexique: "simule" }}>
       {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - le <details>/cadre pilier-carte est remplacé par le composant BlocRepliable du pack v14 (encart à équerres, 4 états, un seul bloc actif ; design : ENCARTS-BLOCS.md fait foi) ; ouvert par défaut comme avant ; le contenu est inchangé, le titre est rendu PAR le composant.
       EN: old <details> card replaced by the v14 pack BlocRepliable; open by default as before; content unchanged. */}
       {/* FR : ⚠️ AJOUT (07/10/2026, v0.3.17) - les quatre boutons de CONTEXTE, en partie haute du bloc, sous le titre (demande de l'utilisateur) ; même composant et même échelle que dans l'ancienne ligne. Repliés avec le bloc. / EN: ⚠️ ADDED - the four context buttons, at the top of the block. */}
