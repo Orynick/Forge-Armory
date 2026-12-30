@@ -24,6 +24,12 @@ with sync_playwright() as p:
         q.get_by_role("tab", name="Armures").click(); q.wait_for_timeout(200)
         q.wait_for_selector("[data-armure-possedee]", timeout=8000); q.wait_for_timeout(250)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
         return q
+    # ⚠️ CHANGÉ (26/12/2026, C2-5a) : le filtre « Classe » est un menu MenuChoix de l'explorateur (champ « armures »).
+    def menu_classe(q, option):
+        ex = q.get_by_role("tabpanel", name="Inventaire").locator('[data-explorateur-forge]:has([data-champ-recherche="armures"])')
+        if ex.locator('[data-menu-choix="armures-classe"]').get_attribute("data-menu-ouvert") != "true":
+            ex.locator('[data-menu-choix="armures-classe"] > button').click(); q.wait_for_timeout(80)
+        ex.locator(f'[data-menu-choix="armures-classe"] [data-option="{option}"]').click(); q.wait_for_timeout(120)
     q = ouvrir("?inventaire=1&armures=1", dev=False)
     ok("HORS MODE DÉVELOPPEMENT (logiciel installé) : ni le bouton « statistiques de base », ni son bloc, ni son texte", q.locator("[data-diagnostic-stats-base]").count() == 0 and q.locator("[data-diagnostic-stats-base-texte]").count() == 0 and q.get_by_role("button", name="statistiques de base").count() == 0)
     q.close()
@@ -36,7 +42,7 @@ with sync_playwright() as p:
     ok("CONTENU : les armures d'essai (un casque, un plastron exotique, une marque de classe…) sont comptées ; le décompte « Armures lues : N dont 1 marque(s) de classe » est cohérent avec le nombre de cartes affichées ; la section « Pièces HORS modèle » existe", re.search(r"^Armures lues : (\d+) dont 1 marque\(s\) de classe \| hors marques : (\d+) \| conformes au modèle : (\d+) \| HORS modèle : (\d+)$", texte, re.M) is not None and "--- Pièces HORS modèle" in texte, lignes[2:3])
     n_lu = int(re.search(r"^Armures lues : (\d+)", texte, re.M).group(1)) if re.search(r"^Armures lues : (\d+)", texte, re.M) else -1
     ok("PORTÉE GLOBALE : le nombre d'armures lues est celui de TOUTES les armures chargées, pas celui des cartes affichées (le filtre « Chasseur » n'en garde qu'une : le diagnostic en lit toujours autant)", n_lu >= 3, n_lu)
-    q.get_by_label("Classe de l'armure").select_option("chasseur"); q.wait_for_timeout(200)   # la seule armure de Chasseur est la marque de classe : la liste filtrée n'a qu'UNE carte
+    menu_classe(q, "chasseur")   # la seule armure de Chasseur est la marque de classe : la liste filtrée n'a qu'UNE carte
     nb_cartes_filtrees = q.locator("[data-armure-possedee]").count()
     q.locator("[data-diagnostic-stats-base] button").click(); q.wait_for_timeout(250)
     n_filtre = int(re.search(r"^Armures lues : (\d+)", q.locator("[data-diagnostic-stats-base-texte]").input_value(), re.M).group(1))

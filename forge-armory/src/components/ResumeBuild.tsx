@@ -19,6 +19,8 @@ import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJO
 import PastilleContexte, { ECHELLE_CONTEXTE_RANGEE } from "./PastilleContexte";
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : « Équiper le build en jeu » en bouton charte (réutilise `actions.appliquer-en-jeu`, comme la fenêtre Détails)
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : « Équiper » doré à équerres. / EN: gold corner button.
+// FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-2) - le choix du personnage natif devient un MenuChoix, sans changer la cible d'équipement. / EN: ⚠️ CHANGED - the native character choice becomes a MenuChoix, without changing the equip target.
+import MenuChoix from "./charte/MenuChoix";
 // ⚠️ CHANGÉ (15/12/2026, lot B, B1.1, revue #91) : commentaire « Équiper le build en jeu » remis sur l'import BoutonAction (sa ligne d'origine). / EN: comment restored to its original line.
 import { useConfirmation } from "./charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1.1) : remplace window.confirm.
 import { useInventairePartage } from "../lib/inventairePartage";   // ⚠️ AJOUT (15/12/2026, lot B, B3.4) : relecture partagée après un équipement réussi. / EN: shared re-read after a successful equip.
@@ -633,16 +635,15 @@ export default function ResumeBuild({ build, membership, personnages, db = null,
       </p>
 
       {personnages.length > 0 && (
-        <label style={{ fontSize: "0.85rem", display: "block", marginBottom: "0.5rem" }}>
-          Équiper sur :{" "}
-          <select style={{ minHeight: "1.5rem" }} value={personnageCible} onChange={(e) => setPersonnageCible(e.target.value)}>
-            {personnages.map((p) => (
-              <option key={p.characterId} value={p.characterId}>
-                {p.classe} (lumière {p.lumiere})
-              </option>
-            ))}
-          </select>
-        </label>
+        <div style={{ fontSize: "0.85rem", marginBottom: "0.5rem" }}>
+          <MenuChoix
+            id="equiper-sur"
+            libelle="Équiper sur"
+            options={personnages.map((p) => ({ valeur: p.characterId, libelle: `${p.classe} (lumière ${p.lumiere})` }))}
+            valeurs={[personnageCible]}
+            onChanger={(valeurs) => setPersonnageCible(valeurs[0] ?? "")}
+          />
+        </div>
       )}
 
       {avertissementExotiques && (

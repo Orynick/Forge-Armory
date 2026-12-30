@@ -27,6 +27,9 @@ ok("CODE : PAS DE DOUBLON — le sélecteur a CINQ onglets (… Legendarium, Com
    'valeur: "carriere"' not in sel and 'valeur: "accomplissements"' not in sel and len(re.findall(r'\{ valeur: "', sel)) == 5 and 'valeur: "compte"' in sel)
 ok("CODE : la page n'affiche PAS la vitrine « Solo sans mourir » (elle reste UNIQUEMENT dans le tiroir `PanneauTriomphes`)",
    "VitrineSoloFlawless" not in code_page and "VitrineSoloFlawless" in lire("src/components/PanneauTriomphes.tsx"), code_page[:200])
+# ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-8) : le champ devient le ChampRecherche commun.
+ok("CODE : ⚠️ C2-8 — le champ de recherche est le `ChampRecherche` commun (`id=\"accomplissements\"`, `clesPermises={[]}`, placeholder « Rechercher un triomphe… », aria-label « Rechercher un triomphe », aide exacte « + »/« - »/« \"phrase exacte\" »), dans un conteneur `flex: \"1 1 16rem\", minWidth: \"12rem\"`",
+   'from "./charte/ChampRecherche"' in code_page and 'id="accomplissements"' in code_page and "clesPermises={[]}" in code_page and 'placeholder="Rechercher un triomphe…"' in code_page and 'ariaLabel="Rechercher un triomphe"' in code_page and '« + » obligatoire, « - » exclu, « "phrase exacte" »' in code_page and 'flex: "1 1 16rem", minWidth: "12rem"' in code_page, code_page[:300])
 
 def ouvrir(pg, params=""):
     pg.goto(SORTIE + "vue-accomplissements.html" + params); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(600)
@@ -43,7 +46,8 @@ GEO = """() => { const R = (e) => { const b = e.getBoundingClientRect(); return 
            compteur: (document.querySelector('[data-compteur-global]') || {}).textContent ?? null,
            grille: (() => { const el = document.querySelector('[data-grille-sceaux]'); if (!el) return null; const cs = getComputedStyle(el); return { display: cs.display, cols: cs.gridTemplateColumns, colsInline: el.style.gridTemplateColumns }; })(),
            sceaux: [...document.querySelectorAll('[data-sceau]')].map((s) => ({ hash: s.getAttribute('data-sceau'), carteBox: R(s), nom: (s.querySelector('[data-sceau-nom]') || { textContent: '' }).textContent.trim(), titre: s.querySelector('[data-sceau-titre]').textContent.trim(), ouvert: s.querySelector('[data-sceau-titre]').getAttribute('aria-expanded') === 'true', nbTriomphes: s.querySelectorAll('[data-triomphe]').length, top: R(s).t, titreBox: R(s.querySelector('[data-sceau-titre]')), barre: s.querySelector('[data-barre-progression]') ? R(s.querySelector('[data-barre-progression]')) : null, zone: s.querySelector('[data-zone-progression]') ? R(s.querySelector('[data-zone-progression]')) : null, pct: (s.querySelector('[data-pourcentage-texte]') || { textContent: '' }).textContent.trim() })),
-           recherche: (document.querySelector('input[aria-label="Rechercher un triomphe"]') || {}).value ?? null }; }"""
+           recherche: (document.querySelector('input[aria-label="Rechercher un triomphe"]') || {}).value ?? null,
+           rechercheChamp: (document.querySelector('[data-champ-recherche="accomplissements"]') || { innerText: null }).innerText ?? null }; }"""
 
 with sync_playwright() as p:
     nav = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
@@ -88,13 +92,23 @@ with sync_playwright() as p:
     ok("REPLIER : un second clic referme le sceau (aucun triomphe rendu)", pg.evaluate("() => [...document.querySelectorAll('[data-sceau]')].every((s) => s.querySelectorAll('[data-triomphe]').length === 0)"))
 
     # ---------- 5. recherche avancée ----------
-    champ = pg.locator('input[aria-label="Rechercher un triomphe"]')   # ⚠️ CHANGÉ (12/12/2026, A0bis) : input type=search → rôle searchbox, pas textbox
+    # ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-8) : le champ est un `ChampRecherche` commun (étiquettes). `champ.fill("")` ne retire PAS les étiquettes (elles font partie du texte) : `vider_champ()` clique d'abord sur chaque « × », PUIS vide la saisie. Chaque recherche repart ainsi d'un champ vide, comme avant.
+    champ = pg.locator('input[aria-label="Rechercher un triomphe"]')
+    def vider_champ():
+        while True:
+            boutons = pg.locator('[data-champ-recherche="accomplissements"] [data-etiquette] button')
+            if boutons.count() == 0: break
+            boutons.first.click(); pg.wait_for_timeout(120)
+        champ.fill(""); pg.wait_for_timeout(150)
+    vider_champ()
     champ.fill('"solo sans mourir"'); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
     ok("RECHERCHE (phrase exacte, insensible à la casse) : `\"solo sans mourir\"` → 1 seul sceau (« Prophétie »), 1 triomphe (6004 ; la description de 6001 dit « en solo, sans mourir » — virgule absente)",
       len(g["sceaux"]) == 1 and "Prophétie" in g["sceaux"][0]["titre"] and "1 sceau(x)" in g["texte"], (g["sceaux"], g["texte"][:150]))
+    vider_champ()
     champ.fill('+"sans mourir" -gambit "Chute de la Maison"'); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
     ok("RECHERCHE AVANCÉE COMPLÈTE : `+\"sans mourir\" -gambit \"Chute de la Maison\"` → 1 seul sceau (« Trône brisé », les deux phrases requises dans 6001) avec 1 triomphe ; le compteur « 1 sceau(x) » s'affiche",
       len(g["sceaux"]) == 1 and "Trône brisé" in g["sceaux"][0]["titre"] and "1 sceau(x)" in g["texte"], (g["sceaux"], g["texte"][:150]))
+    vider_champ()
     champ.fill("TRÔNE"); pg.wait_for_timeout(200)
     pg.get_by_role("checkbox").check(); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
     ok("CASSE : « TRÔNE » + case « Aa » cochée → AUCUN sceau (les noms ont « Trône » avec T majuscule et « ô » minuscule) ; décochée → le sceau revient",
@@ -102,13 +116,50 @@ with sync_playwright() as p:
     pg.get_by_role("checkbox").uncheck(); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
     ok("CASSE DÉCOCHÉE : « TRÔNE » retrouve le sceau « Trône brisé » (insensible à la casse par défaut)",
       len(g["sceaux"]) == 1 and "Trône brisé" in g["sceaux"][0]["titre"], g["sceaux"])
-    champ.fill(""); pg.wait_for_timeout(200)
+    vider_champ()
+
+    # ---------- 5b. ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-8) : champ à étiquettes (ChampRecherche), règle « tous les mots » ----------
+    etiquettes = pg.locator('[data-champ-recherche="accomplissements"] [data-etiquette]')
+    champ.fill("vétéran"); pg.wait_for_timeout(200); g = pg.evaluate(GEO); nbVeteran = len(g["sceaux"])
+    vider_champ()
+    champ.fill("+vétéran "); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
+    ok("C2-8 : `+vétéran ` ( AVEC l'espace) → une étiquette « +vétéran » posée (`data-etiquette`), la saisie est vidée, et les MÊMES sceaux qu'avec « vétéran » seul (1 : « Prophétie »)",
+      etiquettes.count() == 1 and etiquettes.locator(".fa-champ-recherche__libelle").inner_text() == "+vétéran" and champ.input_value() == "" and len(g["sceaux"]) == nbVeteran == 1 and "Prophétie" in g["sceaux"][0]["titre"],
+      {"etiquettes": etiquettes.count(), "saisie": champ.input_value(), "sceaux": [s["nom"] for s in g["sceaux"]], "attendu": nbVeteran})
+    pg.locator('[data-champ-recherche="accomplissements"] [data-etiquette] button').click(); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
+    ok("C2-8 : le « × » de l'étiquette la retire → TOUS les sceaux reviennent (2, plus aucun filtre)",
+      etiquettes.count() == 0 and len(g["sceaux"]) == 2 and champ.input_value() == "", [s["nom"] for s in g["sceaux"]])
+    vider_champ()
+    champ.fill("solo vétéran"); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
+    ok("C2-8 : deux mots JAMAIS dans le même texte unique (« solo vétéran » : « solo » dans 6004, « vétéran » dans 6005) → « Aucun sceau ne correspond » (texte exact, au caractère près)",
+      len(g["sceaux"]) == 0 and "Aucun sceau ne correspond" in g["texte"], g["texte"][:150])
+    vider_champ()
+    aide = pg.locator('[data-champ-recherche="accomplissements"] .fa-champ-recherche__aide')
+    ok("C2-8 : la ligne d'aide affiche le texte EXACT : « + » obligatoire, « - » exclu, « \"phrase exacte\" »",
+      aide.count() == 1 and aide.inner_text() == '« + » obligatoire, « - » exclu, « "phrase exacte" »', aide.inner_text() if aide.count() else "absente")
+    champ.fill("+vétéran "); pg.wait_for_timeout(200)
+    pg.locator('[data-menu-choix="tri-sceaux"] > button').click(); pg.locator('[data-menu-choix="tri-sceaux"] [data-option="nom"]').click(); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
+    ok("C2-8 : le TRI et le compteur « 1 sceau(x) » marchent toujours avec une étiquette posée (« Prophétie » seule, tri par nom)",
+      len(g["sceaux"]) == 1 and g["sceaux"][0]["nom"] == "Prophétie" and "1 sceau(x)" in g["texte"] and etiquettes.count() == 1, (g["texte"][:150], [s["nom"] for s in g["sceaux"]]))
+    pg.locator('[data-menu-choix="tri-sceaux"] > button').click(); pg.locator('[data-menu-choix="tri-sceaux"] [data-option="progression"]').click(); pg.wait_for_timeout(200)
+    champ.press("Backspace"); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
+    ok("C2-8 : Retour arrière sur une saisie vide retire la dernière étiquette → tous les sceaux reviennent (2)",
+      etiquettes.count() == 0 and len(g["sceaux"]) == 2, [s["nom"] for s in g["sceaux"]])
+    vider_champ()
+    pg.set_viewport_size({"width": 380, "height": 900}); pg.wait_for_timeout(300)
+    champ.fill("+solo +vétéran "); pg.wait_for_timeout(250)
+    debord = pg.evaluate("() => { const c = document.querySelector('[data-champ-recherche=\"accomplissements\"]'); return { etiquettes: document.querySelectorAll('[data-champ-recherche=\"accomplissements\"] [data-etiquette]').length, scrollWidth: c.scrollWidth, innerWidth: window.innerWidth }; }")
+    ok("C2-8 : à 380 px, le champ avec DEUX étiquettes ne déborde pas (scrollWidth <= innerWidth)",
+      debord["etiquettes"] == 2 and debord["scrollWidth"] <= debord["innerWidth"], debord)
+    pg.set_viewport_size({"width": 1000, "height": 900}); pg.wait_for_timeout(300)
+    vider_champ()
 
     # ---------- 6. tri ----------
-    pg.get_by_role("combobox").select_option("nom"); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
+    # FR : ⚠️ CHANGÉ (24/12/2026, ergonomie lot C2, C2-2) - le tri se pilote par les puces du MenuChoix, sans changer les vérifications. / EN: ⚠️ CHANGED - sorting is driven through MenuChoix chips, with unchanged checks.
+    pg.locator('[data-menu-choix="tri-sceaux"] > button').click(); pg.locator('[data-menu-choix="tri-sceaux"] [data-option="nom"]').click(); pg.wait_for_timeout(200); g = pg.evaluate(GEO)
     ok("TRI PAR NOM : « Prophétie » avant « Trône brisé » (alphabétique FR)",
       [s["nom"] for s in g["sceaux"]] == ["Prophétie", "Trône brisé"], [s["nom"] for s in g["sceaux"]])
-    pg.get_by_role("combobox").select_option("progression"); pg.wait_for_timeout(200)
+    pg.locator('[data-menu-choix="tri-sceaux"] > button').click(); pg.locator('[data-menu-choix="tri-sceaux"] [data-option="progression"]').click(); pg.wait_for_timeout(200)
 
     # ---------- 7. replis ----------
     ouvrir(pg, "?sans-profil=1"); pg.get_by_role("tab", name="Compte").click(); pg.wait_for_timeout(300); g = pg.evaluate(GEO)

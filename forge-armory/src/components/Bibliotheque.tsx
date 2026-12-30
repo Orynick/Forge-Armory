@@ -6,7 +6,10 @@
 import { Database } from "sql.js";
 import { useEffect, useMemo, useState } from "react";
 import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3.4)
-import { SECTIONS, categoriesDeLegendes, livresDeSection, ordrePages, rechercherPages, trouverPage } from "../lib/legendarium/modele";
+// ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-7, spec §2.8) : le champ du Legendarium devient le `ChampRecherche` commun (étiquettes, suggestions `rubrique:`) ; le surlignage reçoit le texte SANS les critères `rubrique:` (nouvelle prop `motCleSurlignage` de ZoneLecture). / EN: CHANGED - the Legendarium field becomes the shared `ChampRecherche` (tags, `rubrique:` suggestions); highlighting gets the text WITHOUT `rubrique:` criteria (new `motCleSurlignage` prop of ZoneLecture).
+import { SECTIONS, categoriesDeLegendes, livresDeSection, ordrePages, rechercherPages, trouverPage, rubriquesLegendarium, CLES_LEGENDARIUM } from "../lib/legendarium/modele";
+import ChampRecherche from "./charte/ChampRecherche";   // ⚠️ AJOUT (27/12/2026, C2-7) : champ à étiquettes commun. / EN: shared tag-based search field.
+import { analyserRequete, etiquettesDe, retirerEtiquette, type CleCritere } from "../lib/recherche/requete";   // ⚠️ AJOUT (27/12/2026, C2-7) : calcul du texte de surlignage (sans les critères). / EN: highlight text (criteria stripped).
 import { segmentsSurlignes } from "../lib/legendarium/surlignage";   // ⚠️ AJOUT (16/12/2026, lot B, B10) : surlignage des termes positifs dans la page lue. / EN: highlighting of positive terms in the read page.
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (16/12/2026, lot B, B10) : barre « Résultat i / N » en boutons charte (Précédent/Suivant avec raisonDesactive). / EN: charter buttons for the "Result i / N" bar.
 import type { DiagnosticLore } from "../lib/legendarium/modele";   // ⚠️ AJOUT (21/10/2026, suite 8) : type du diagnostic dev des Lores (bouton « Lire le Lore » absent)
@@ -14,7 +17,7 @@ import type { ResultatRechercheLore } from "../lib/legendarium/modele";
 import { PALETTE, ereDeSection } from "../lib/legendarium/palette";
 import type { DiagnosticGrimoire } from "../lib/legendarium/grimoire"; // ⚠️ type uniquement : le module (et son JSON de 930 Ko) est importé dynamiquement plus bas
 import type { CategorieLore, GroupeClassePages, LivreLore, PageLore, ProvenanceObjet, SectionLegendarium } from "../lib/legendarium/types";
-import { urlIcone } from "../lib/manifest/search";   // ⚠️ AJOUT (21/10/2026, suite 10) : URL complète des couvertures de livres (chemin relatif Bungie → https://www.bungie.net…)
+import { urlIcone, normaliserRecherche } from "../lib/manifest/search";   // ⚠️ CHANGÉ (27/12/2026, C2-7) : `normaliserRecherche` aussi importé (suggestions de `rubrique:`). / EN: normaliserRecherche too (`rubrique:` suggestions). ⚠️ AJOUT (21/10/2026, suite 10) : URL complète des couvertures de livres (chemin relatif Bungie → https://www.bungie.net…)
 import IconeClasse, { LIBELLES as LIBELLES_CLASSE } from "./icones/IconeClasse";   // ⚠️ AJOUT (22/10/2026, suite 13) : icône locale de classe (repli si le Manifest n'en porte pas)
 import { rendreExportLore, telechargerExport } from "../lib/legendarium/exportImage";   // ⚠️ AJOUT (22/10/2026, bonus Legendarium) : export infographique (JPEG/PNG) de la page de Lore
 
@@ -30,19 +33,35 @@ interface Props {
 
 /** FR : bandeau supérieur (spécification §4 zone 1) : titre, recherche par mots-clés (toujours accessible), indicateur de cache. / EN: top banner (spec §4 zone 1): title, keyword search (always available), cache indicator. */
 // FR : ⚠️ CHANGÉ (22/10/2026, suite 15) - la recherche accepte les guillemets (phrase exacte), + (terme obligatoire), - (terme exclu) ; la case « Aa » active le RESPECT DE LA CASSE (désactivé par défaut = comportement historique insensible à la casse). / EN: CHANGED - search supports quotes (exact phrase), + (required term), - (excluded term); the "Aa" checkbox enables CASE SENSITIVITY (off by default = historical case-insensitive behavior).
-export function BandeauLegendarium({ motCle, onChangerMotCle, dbPresent, nbResultats, respecterCasse, onChangerRespecterCasse }: { motCle: string; onChangerMotCle: (m: string) => void; dbPresent: boolean; nbResultats: number; respecterCasse: boolean; onChangerRespecterCasse: (v: boolean) => void }) {
+export function BandeauLegendarium({ motCle, onChangerMotCle, dbPresent, nbResultats, respecterCasse, onChangerRespecterCasse, rubriques }: { motCle: string; onChangerMotCle: (m: string) => void; dbPresent: boolean; nbResultats: number; respecterCasse: boolean; onChangerRespecterCasse: (v: boolean) => void; /** FR : ⚠️ AJOUT (27/12/2026, C2-7) - rubriques du Legendarium, pour les suggestions de `rubrique:` (prop optionnelle : les rendus de test existants ne la passent pas). / EN: ADDED - the Legendarium rubriques, for `rubrique:` suggestions (optional prop). */ rubriques?: string[] }) {
+  // FR : ⚠️ AJOUT (27/12/2026, C2-7) - suggestions de `rubrique:` : les rubriques dont le nom normalisé COMMENCE PAR ce qui est tapé (normalisé), 8 au plus, sans doublon (la liste est déjà dédoublonnée) ; `[]` pour toute autre clé. / EN: ADDED - `rubrique:` suggestions: rubriques whose normalized name STARTS WITH the normalized input, at most 8, deduplicated; `[]` for any other key.
+  const suggestionsRubriques = (cle: CleCritere, debut: string): { valeur: string; libelle: string }[] => {
+    if (cle !== "rubrique" || !rubriques) return [];
+    const d = normaliserRecherche(debut);
+    const out: { valeur: string; libelle: string }[] = [];
+    for (const r of rubriques) {
+      if (out.length >= 8) break;
+      if (normaliserRecherche(r).startsWith(d)) out.push({ valeur: r, libelle: r });
+    }
+    return out;
+  };
   return (
     <header data-bandeau-legendarium="">
       <h3><span>Legendarium</span></h3>
       <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
-        <input
-          type="search"
-          aria-label="Rechercher dans le Lore"
-          placeholder="Rechercher un mot-clé…"
-          value={motCle}
-          onChange={(e) => onChangerMotCle(e.target.value)}
-          style={{ flex: "1 1 16rem", minWidth: "12rem", padding: "0.3rem 0.5rem", fontSize: "0.9rem", background: "#1a1a1a", color: "#e8e4d8", border: "1px solid #4a463c", borderRadius: "4px" }}
-        />
+        {/* ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-7, spec §2.8) : le champ devient le `ChampRecherche` commun (étiquettes « × », suggestions), comme la Forge ; seule clé permise : `rubrique`. `aria-label` et `placeholder` gardés au caractère près (les tests les visent). / EN: CHANGED - the field becomes the shared `ChampRecherche` (tags « × », suggestions), like the Forge; only `rubrique` allowed. aria-label and placeholder kept verbatim. */}
+        <div style={{ flex: "1 1 16rem", minWidth: "12rem" }}>
+          <ChampRecherche
+            id="legendarium"
+            texte={motCle}
+            onChanger={onChangerMotCle}
+            clesPermises={CLES_LEGENDARIUM}
+            placeholder="Rechercher un mot-clé…"
+            aide={'« + » obligatoire, « - » exclu, « "phrase exacte" », « rubrique: »'}
+            ariaLabel="Rechercher dans le Lore"
+            suggestions={suggestionsRubriques}
+          />
+        </div>
         {/* ⚠️ AJOUT (22/10/2026, suite 15) : case « Aa » = respecter la casse (recherche avancée : guillemets, +, -). EN MEMOIRE uniquement. */}
         <label title="Respecter la casse (Aa) — sinon la recherche ignore majuscules/minuscules" style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.8rem", color: "#9a968a", cursor: "pointer", userSelect: "none", whiteSpace: "nowrap" , minHeight: "1.5rem"}}>
           <input type="checkbox" data-respecter-casse="" checked={respecterCasse} onChange={(e) => onChangerRespecterCasse(e.target.checked)} />
@@ -439,7 +458,7 @@ export function ColonneSections({ section, livres, categories, pageId, grimoireE
 }
 
 /** FR : zone de lecture centrale (spécification §4 zone 3) : œilleton du livre, titre de la page, sous-titre, libellé chronologique, texte, parcours inverse (objets porteurs), navigation précédent/suivant, bouton de retour vers l'objet (si provenance). Palette verrouillée appliquée ici. / EN: central reading zone (spec §4 zone 3): book eyebrow, page title, subtitle, chronological label, text, reverse path (carrier items), previous/next navigation, back-to-item button (if origin). The locked palette is applied here. */
-export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, onOuvrirPage, provenance, onRetourObjet, indexPage, totalPages, avecExport = false, motCle, respecterCasse, contexteResultat }: {
+export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, onOuvrirPage, provenance, onRetourObjet, indexPage, totalPages, avecExport = false, motCle, motCleSurlignage, respecterCasse, contexteResultat }: {
   section: SectionLegendarium;
   livre: LivreLore;
   page: PageLore;
@@ -458,6 +477,8 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
    * dans le titre et le texte, SANS jamais modifier le texte affiché. / EN: current search keyword +
    * "Aa": when the page is read FROM a result, positive terms are highlighted, displayed text never altered. */
   motCle?: string;
+  /** FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-7) - texte de surlignage : le mot-clé SANS les critères `rubrique:` (sinon `rubrique: Gardiens` surlignerait « Gardiens » dans la page). Par défaut = `motCle`. La barre « Résultat i / N » garde, elle, le texte complet tapé. / EN: ADDED - highlight text: the keyword WITHOUT `rubrique:` criteria (else `rubrique: Gardiens` would highlight « Gardiens » in the page). Defaults to `motCle`. The « Result i / N » bar keeps the full typed text. */
+  motCleSurlignage?: string;
   respecterCasse?: boolean;
   /** FR : ⚠️ AJOUT (16/12/2026, lot B, B10) - présent quand la page est lue DEPUIS un résultat :
    * la barre « Résultat {i} / {N} pour « {motCle} » » s'affiche au-dessus de la zone de lecture.
@@ -476,10 +497,12 @@ export function ZoneLecture({ section, livre, page, idPrecedente, idSuivante, on
   // (fonction pure `segmentsSurlignes` : correspondance caractère par caractère, le texte d'origine
   // n'est JAMAIS modifié). / EN: text rendering with positive-term highlighting (pure function,
   // original text never altered).
-  const motCleActif = (motCle ?? "").trim() !== "";
+  // FR : ⚠️ CHANGÉ (27/12/2026, C2-7) : le surlignage porte sur `motCleSurlignage` (texte sans les critères `rubrique:`) ; la barre « Résultat i / N » garde `motCle` (texte complet). / EN: CHANGED - highlighting uses `motCleSurlignage` (text without `rubrique:` criteria); the « Result i / N » bar keeps `motCle` (full text).
+  const motCleSur = motCleSurlignage ?? motCle;
+  const motCleActif = (motCleSur ?? "").trim() !== "";
   const rendreTexte = (texte: string) => {
     if (!motCleActif) return texte;
-    return segmentsSurlignes(texte, motCle ?? "", Boolean(respecterCasse)).map((s, i) =>
+    return segmentsSurlignes(texte, motCleSur ?? "", Boolean(respecterCasse)).map((s, i) =>
       s.surligne ? <mark key={i} className="fa-surlignage">{s.texte}</mark> : <span key={i}>{s.texte}</span>
     );
   };
@@ -671,6 +694,15 @@ export default function Bibliotheque({ db, pageCible, provenance, onRetourObjet 
   const categoriesLegendes = useMemo(() => (db ? categoriesDeLegendes(db) : []), [db]);
   const livresParSection = useMemo(() => ({ grimoire: livresGrimoire ?? [], ...livresD2 }), [livresGrimoire, livresD2]);
   const livresSection = useMemo(() => (livresParSection[section] ?? []).filter((l) => l.pages.length > 0), [livresParSection, section]);
+  // FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-7) - rubriques du Legendarium (suggestions de `rubrique:` dans le champ), dans l'ordre de la colonne de gauche. / EN: ADDED - the Legendarium rubriques (for `rubrique:` suggestions), in left-column order.
+  const rubriques = useMemo(() => rubriquesLegendarium(livresParSection), [livresParSection]);
+  // FR : ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-7) - texte de SURLIGNAGE : le mot-clé sans les critères `rubrique:` (retirés du dernier au premier pour garder les id d'étiquettes valides), calculé avec les mêmes fonctions pures que le champ. La barre « Résultat i / N » garde le texte complet. / EN: ADDED - HIGHLIGHT text: the keyword without `rubrique:` criteria (removed last-to-first to keep tag ids valid), computed with the same pure functions as the field. The « Result i / N » bar keeps the full text.
+  const motCleSurlignage = useMemo(() => {
+    let t = motCle;
+    const ets = etiquettesDe(analyserRequete(t, CLES_LEGENDARIUM)).filter((e) => e.genre === "critere");
+    for (let i = ets.length - 1; i >= 0; i--) t = retirerEtiquette(t, ets[i].id, CLES_LEGENDARIUM);
+    return t;
+  }, [motCle]);
 
   // FR : lien profond (étape 5) : `pageCible` résolu dès que les livres sont prêts.
   useEffect(() => {
@@ -745,7 +777,7 @@ export default function Bibliotheque({ db, pageCible, provenance, onRetourObjet 
 
   return (
     <div className="pilier-carte" data-vue-legendarium="">
-      <BandeauLegendarium motCle={motCle} onChangerMotCle={setMotCle} dbPresent={Boolean(db)} nbResultats={resultats.length} respecterCasse={respecterCasse} onChangerRespecterCasse={setRespecterCasse} />
+      <BandeauLegendarium motCle={motCle} onChangerMotCle={setMotCle} dbPresent={Boolean(db)} nbResultats={resultats.length} respecterCasse={respecterCasse} onChangerRespecterCasse={setRespecterCasse} rubriques={rubriques} />
       <div style={{ display: "flex", gap: "0.8rem", flexWrap: "wrap", alignItems: "flex-start" }}>
         <ColonneSections section={section} livres={livresSection} categories={categoriesLegendes} pageId={pageId} grimoireEnChargement={livresGrimoire === null} onChangerSection={changerSection} onOuvrirLivre={ouvrirLivre} onOuvrirPage={ouvrirPage} />
         <div style={{ flex: "1 1 30rem", minWidth: "min(100%, 22rem)" }}>
@@ -766,6 +798,7 @@ export default function Bibliotheque({ db, pageCible, provenance, onRetourObjet 
               avecExport={true}
               // ⚠️ AJOUT (16/12/2026, lot B, B10) : surlignage + barre « Résultat i / N » quand la page est lue depuis un résultat. / EN: highlighting + "Result i / N" bar when read from a result.
               motCle={motCle}
+              motCleSurlignage={motCleSurlignage}
               respecterCasse={respecterCasse}
               contexteResultat={depuisResultat && indexResultat !== null ? {
                 index: indexResultat,

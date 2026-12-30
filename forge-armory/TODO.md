@@ -13,13 +13,21 @@ passages retirés ou condensés lors du nettoyage du 06/10/2026 dans
 `documentation/todo/ARCHIVE-TODO-2026-10-06.md`. Conception du scoring :
 section « Le scoring » de `NOTES-CONCEPTION.md`. Tests en cours :
 `A-TESTER-<version>.pdf` (le numéro de version de l'appli est dans le nom ;
-version courante : 0.11.1 ; recette du site close le 24/12/2026, cases `.exe` en attente).
+version courante : 0.12.0, site validé le 29/12/2026, reste le `.exe` ; les cases `.exe` des versions 0.9.0 à 0.11.1 restantes y sont regroupées).
 
 ---
 
 ## 🧽 Nettoyage (audit du 16/10/2026) — reste
 
+- 🟡 **Chantier « Nettoyage » (décision d'Ory du 29/12/2026) : après la livraison de la 0.12.0, juste AVANT le chantier « performance »**, pour mesurer la vitesse sur un code propre. Il commence par l'**audit complet** (ergonomie et code) décidé le même jour. Contenu déjà connu :
+  - fichiers que plus rien n'importe (relevé de Claude du 29/12, contrôle avant livraison, depuis `src/main.tsx`) : `components/ListeResultatsMasques.tsx` (mort depuis C2, ancienne recherche du Manifest), `PastilleConnexion.tsx` + `BlocConnexion.css`, `PanneauTriomphes.tsx` + `VitrineSoloFlawless.tsx` (« Solo sans mourir » retiré en lot A, remis à plus tard : garder ou supprimer, à décider par Ory), `lib/dim/apiKey.ts` + `lib/dim/export.ts` ;
+  - `SelecteurInventaire.tsx` (ligne ci-dessous) ;
+  - doublons et code mort à chercher avec un outil (exports jamais importés, variables inutilisées : `tsc --noUnusedLocals`) ;
+  - les découpages à l'étude (ligne ci-dessous) ;
+  - les deux alertes du build : un morceau de plus de 500 ko (`index` 2,26 Mo, `grimoire` 0,99 Mo) et `legendarium/modele.ts` importé à la fois en dynamique et en statique (le découpage ne se fait pas) — à traiter avec le chantier « performance ».
+
 - 🔵 **Découpages à l'étude** (doctrine.ts 3 052 lignes, SelecteurInventaire.tsx, ResumeBuild.tsx, search.ts, pillars.ts, PanneauLoadouts.tsx, verbes.ts ; données SVG : IconeLoadout.tsx, IconeTypeArme.tsx) — pas du code à réécrire.
+- 🔵 **Nettoyage (27/12/2026, lot C2, C2-6c2)** : déplacer `contenuResumePiece` hors de `SelecteurInventaire.tsx` (le bloc compact « Trouver un objet » a remplacé « Mon Inventaire » dans le Build Analyzer ; `ResumeBuild` importe encore `contenuResumePiece` depuis ce fichier), puis supprimer ce fichier et ses pages d'essai devenues inutiles.
 
 ## 🧭 Prochaines étapes — mises à jour le 12/10/2026
 
@@ -86,7 +94,7 @@ doctrine, scoring des 5 piliers, partage et exports).
 
 ## 🟡 Important
 
-### 0. Chantier ergonomie — lot C (C1 livré en 0.11.0 ; C2, C3 à venir)
+### 0. Chantier ergonomie — lot C (C1 livré en 0.11.0 ; C2 livré en 0.12.0 le 30/12/2026 ; C3 à venir)
 
 Lot A livré en 0.9.0 (15/12/2026), lot B livré en 0.10.0 (19/12/2026), lot C1 livré
 en 0.11.0 (22/12/2026), détail au DEVLOG. Le lot C est sur le canevas « Forge Armory — audit ergonomique » (planche 6,
@@ -100,46 +108,33 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      (BUG-FENETRE-VUE-CACHEE, PR #140). **Recette du site validée le 24/12/2026**
      (DEVLOG, entrée « RECETTE 0.11.0 et 0.11.1 »). **Reste** : les cases `.exe`
      (voir plus bas).
-   - **C2 → 0.12.0** : explorateur unique, navigation de la Forge, optimiseur fusionné,
-     menus déroulants à la charte — maquettes à valider avant la spec détaillée.
+   - **C2 → 0.12.0** — **livré le 30/12/2026** (tag `v0.12.0`, PR finale #169 ; spec
+     `SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`, PR #142 à #168 ; recette : site 41/42, `.exe` 13/13 ;
+     détail au DEVLOG). **Reste** : republier le site public après la remise à zéro des crédits
+     Netlify (« Netlify — republier le site », accord d'Ory), puis vérifier « v0.12.0 » en pied de page.
    - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58
      et #59, gardées en brouillon) — maquettes avant la spec détaillée.
    - **Après le lot C** (décision d'Ory du 19/12/2026, fiche de bug) : données du jeu
-     allégées (décision sur la mesure faite pendant C1), puis chantier « performance »
+     allégées (décision sur la mesure faite pendant C1), puis chantier « Nettoyage » (décision d'Ory du 29/12/2026, section 🧽), puis chantier « performance »
      (données du jeu en arrière-plan), avant ou avec le chantier smartphone. Pistes
      mesurées par Claude le 22/12 (fiche `BUG-BLOCAGE-CHARGEMENT-2026-12-19.md` §1.8,
      §1.9) : 12 à 14 s de page figée au démarrage, **communs à 0.10.0 et 0.11.0** —
      3 à 5 lectures IndexedDB de 0,8 à 2,2 s chacune (contenu exact à identifier) ;
-     **Mon Inventaire monté au démarrage même replié** (la page compte ≈ 31 500 éléments, dont l'essentiel dans Mon Inventaire) ; second bloc
+     **Mon Inventaire monté au démarrage même replié** (la page comptait ≈ 31 500 éléments, dont l'essentiel dans Mon Inventaire ; le bloc est **retiré en 0.12.0**, remplacé par « Trouver un objet » qui n'affiche rien tant que la recherche est vide : mesure à refaire) ; second bloc
      de rendu (0,5 à 2,3 s) vu dans 2 essais sur 3 sur la préversion, à diagnostiquer.
-   **Ajouts de la recette du lot B (18–19/12/2026)** restant pour C2 (FA-RES-01, blocage
-   au chargement et poignée LOAD-OUTS traités en C1) :
-   - **Navigation de la Forge** (décision d'Ory du 18/12) : Collection (1 860 armes du
-     jeu) et Inventaire (armes possédées) pourraient devenir une seule liste avec un
-     filtre « Possédées » ; revoir la vue d'ouverture (aujourd'hui Collection alors
-     que l'inventaire est déjà chargé) et l'effet d'« Inventaire » depuis Souhaits ou
-     Optimisation (il ramène aux Armes).
-   - **Grande case grise « Seulement les armes façonnées »** et **menus déroulants
-     des filtres** à passer dans la charte.
-   - **Titre dessiné « Recherche dans le Manifest »** à remplacer (« données du jeu »).
-   **Vu pendant la recette du lot C1 (22/12/2026)** :
-   - 🔵 **Molette au-dessus d'une bulle de perk** ouverte dans une fenêtre Détails : elle
-     fait défiler la page derrière la fenêtre, pas la fenêtre (probablement antérieur au
-     lot C1 ; bulle rendue dans `document.body`). À traiter en C2 ou avec l'Article XIV.
 - 🟡 **Chantier smartphone** (à part, décision d'Ory du 17–18/12/2026) : sous Firefox
   Android, la barre du score en bas de l'écran disparaît sous la barre d'adresse quand
   on remonte la page (garder le score en bas, « Détails » qui déplie) ; Optimiseur
   d'armures et Legendarium à 380 px de large (rien ne doit déborder ni se couper).
-- 🔵 **Cases `.exe` restantes** (gardées par Ory le 24/12/2026) : 0.11.1 (1 case),
-  0.11.0 (2), 0.10.0 (4) et 0.9.0 (3), regroupées dans `A-TESTER-0.11.1.pdf` ; elles
-  se font toutes sur le `.exe` 0.11.1 (release GitHub `v0.11.1`).
-- 🔵 **Fermer la préversion Netlify** (GUIDE-MISE-EN-LIGNE §3.5, étapes 1 et 3) — sauf si
-  Ory la garde pour la recette de C2 (son choix du 19/12 pour le lot C ; le bloc
-  `[context.draft-ergonomie]` de `netlify.toml` est retiré à la livraison 0.11.0 et
-  sera remis par la préparation de C2 si besoin) :
-  retirer `draft-ergonomie` des branch deploys et les valeurs « Branch » des
-  variables (accord d'Ory requis) ; garder ou supprimer l'application Bungie de
-  préversion.
+  La case « optimiseur à 380 px » de la recette 0.12.0 y est renvoyée (décision d'Ory du 29/12/2026 :
+  « On s'occupera du téléphone dans le chantier dédié »).
+  À regarder aussi : sur la capture de la PR #168 à 1 000 px de large, la 6ᵉ carte de l'optimiseur (« Arme »)
+  dépasse le bord droit de la page de test (déjà le cas avant C2-14) ; vérifier dans la fenêtre du `.exe`.
+- 🔵 **Fermer la préversion Netlify** après la recette du lot C3 (décision d'Ory du 30/12/2026 :
+  « On garde la préversion pour C3 » ; le bloc `[context.draft-ergonomie]` de `netlify.toml` part donc
+  dans `main` avec la 0.12.0). Étapes (GUIDE-MISE-EN-LIGNE §3.5, accord d'Ory requis pour chacune) :
+  retirer le bloc de `netlify.toml`, puis, dans l'interface Netlify, retirer `draft-ergonomie` des branch
+  deploys et les valeurs « Branch » des variables ; garder ou supprimer l'application Bungie de préversion.
 
 ### 0 bis. Après le chantier ergonomie — priorité haute (décisions d'Ory du 17/12/2026)
 

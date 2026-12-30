@@ -9,6 +9,9 @@ import { hashVersIdSqlite } from "../../src/lib/manifest/download";
 import { installerFauxBungie } from "./faux/bungie";
 import { creerCasqueChatoyant } from "../logique/fixtures/casqueChatoyant";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeFaconnee, ajouterSaisons, T_OBJET } from "../logique/fixtures/fauxManifest";
+import { InventairePartageProvider } from "../../src/lib/inventairePartage";   // ⚠️ AJOUT (26/12/2026, C2-6a) : `?partage` monte le VRAI fournisseur (relecture `marquerPerime` testable via __lecturesInventaire). / EN: `?partage` mounts the REAL provider.
+import FenetreDetailsPiece from "../../src/components/FenetreDetailsPiece";   // ⚠️ AJOUT (26/12/2026, C2-6a) : `?modele` ouvre la fenêtre sur un MODÈLE (sans itemInstanceId), comme un objet de Collection. / EN: `?modele` opens the window on a MODEL (no itemInstanceId), like a Collection item.
+import type { GearPiece } from "../../src/types/build";
 
 // Bungie : defaultDamageType Kinetic=1, Thermal(Solaire)=3 ; itemType Armor=2, Weapon=3
 // ⚠️ v0.4.3 : fausse base COMMUNE (`fixtures/fauxManifest.ts`) ; l'arme 111 reçoit les colonnes (armature, canons, chargeurs, traits, souvenir, mods connus, compte-frags) de l'arme d'essai 5001 pour vérifier la popup « Détails » (non-régression du tri des colonnes).
@@ -37,9 +40,11 @@ if (casqueChat && /plugliste/.test(location.search)) {
 if (casqueChat) (window as unknown as { __piecesForge: unknown[] }).__piecesForge = [{ ...casqueChat.c1, origine: /porte/.test(location.search) ? "chasseur" : "coffre", classeRequise: "chasseur", equipe: /porte/.test(location.search) }];
 const fausseDb = (casqueChat ? (/plugliste/.test(location.search) ? creerFausseDb(casqueChat.defs).db : casqueChat.db) : creerFausseDb(defsBase, { ralentirBalayage: /lent/.test(location.search) ? 15 : 0 }).db) as never;   // ⚠️ v0.4.11 (soir) : `?lent` : balayage des saisons ralenti (15 ms par objet de référence)
 
+const MEMBERSHIP_TEST = { membershipId: "1", membershipType: 3, displayName: "Test#1234" } as const;
 function Hote() {
   const [cible, setCible] = useState<CibleInventaire | null>(null);
   const aller = (hash: number, nom: string) => () => setCible({ hash, nom, demande: Date.now() });
+  // FR : ⚠️ AJOUT (26/12/2026, C2-6a) - `?sansCompte` : non connecté (pas de membership). / EN: `?sansCompte`: signed out.
   return (
     <div className="app-shell">
       <div style={{ position: "fixed", top: 0, right: 0, zIndex: 50, background: "#222", padding: 4 }}>
@@ -48,11 +53,20 @@ function Hote() {
         <button data-test="aller-inconnu" onClick={aller(999, "Objet inconnu")}>Aller à inconnu</button>
       </div>
       <div style={{ height: 1800 }}>espace au-dessus de Mon Inventaire (oblige la page à défiler)</div>
-      <SelecteurInventaire membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} db={fausseDb} onAjouterObjet={(p: { itemInstanceId?: string }) => ((window as unknown as { __ajouts: string[] }).__ajouts ??= []).push(p.itemInstanceId ?? "?")} cible={cible} onEffacerCible={() => setCible(null)} onOuvrirForge={(p) => ((window as unknown as { __forge: string[] }).__forge ??= []).push(p.itemInstanceId ?? "?")} /* ⚠️ CHANGÉ (12/12/2026, A0bis) : onAjouterObjet câblé sur window.__ajouts (fenetre-details.py) */ onLireLore={/lore/.test(location.search) ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined} />   {/* ⚠️ AJOUT (12/12/2026, A0bis) : param ?lore */}   {/* ⚠️ v0.4.9 : espion du bouton « Forge » de la fenêtre Détails */}
+      <SelecteurInventaire membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} db={fausseDb} onAjouterObjet={(p: { itemInstanceId?: string }) => ((window as unknown as { __ajouts: string[] }).__ajouts ??= []).push(p.itemInstanceId ?? "?")} cible={cible} onEffacerCible={() => setCible(null)} onOuvrirForge={(p) => ((window as unknown as { __forge: string[] }).__forge ??= []).push(p.itemInstanceId ?? "?")} /* ⚠️ CHANGÉ (12/12/2026, A0bis) : onAjouterObjet câblé sur window.__ajouts (fenetre-details.py) */ onLireLore={/lore/.test(location.search) ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined} />   {/* ⚠️ AJOUT (12/12/2026, A0bis) : param ?lore */}   {/* ⚠️ v0.4.9 : espion du bouton « Forge » de la fenêtre Détails */}
       <div style={{ height: 1500 }}>contenu sous Mon Inventaire (comme Mon Build, l'artefact... dans la vraie page : permet à la page de défiler jusqu'à amener le bloc en haut)</div>
     </div>
   );
 }
 installerFauxBungie();   // ⚠️ v0.4.2 : fausse API Bungie à état (profil et transferts)
-createRoot(document.getElementById("racine")!).render(<BlocsRepliablesProvider><Hote /><InfobulleGlobale /></BlocsRepliablesProvider>);
+// FR : ⚠️ AJOUT (26/12/2026, C2-6a) - `?modele` : la fenêtre Détails ouverte sur un MODÈLE (hash 111, SANS itemInstanceId ni origine), comme un objet de la Collection. / EN: `?modele`: the Details window open on a MODEL (hash 111, NO itemInstanceId/origin), like a Collection item.
+const pieceModele: GearPiece = { itemHash: 111, nom: "Arme A (modèle Collection)", slot: "energie", stats: {}, perkHashes: [], isExotic: false, rarete: "Légendaire" } as GearPiece;
+// FR : ⚠️ AJOUT (26/12/2026, C2-6a relecture PR #153) - `?fenetre=a2` : fenêtre Détails montée DIRECTEMENT sur l'exemplaire possédé a2 (au Coffre) — elle ne se démonte pas à la relecture de l'inventaire partagé, comme dans l'appli réelle (fenêtre de la Forge). / EN: `?fenetre=a2`: Details window mounted DIRECTLY on the owned piece a2 (in the vault) — it does NOT unmount on the shared-inventory re-read, as in the real app.
+const PIECES_FENETRE: Record<string, GearPiece> = {
+  a2: { itemInstanceId: "a2", itemHash: 111, nom: "Arme A", slot: "energie", typeArme: "Fusil à impulsion", origine: "coffre", equipe: false, stats: {}, perkHashes: [], isExotic: false, rarete: "Légendaire" } as GearPiece,
+};
+const mFenetre = /fenetre=([a-z0-9]+)/i.exec(location.search);
+const contenu = <BlocsRepliablesProvider><Hote /><InfobulleGlobale />{/modele/.test(location.search) && <FenetreDetailsPiece db={fausseDb} piece={pieceModele} membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} onFermer={() => {}} />}{mFenetre && PIECES_FENETRE[mFenetre[1].toLowerCase()] && <FenetreDetailsPiece db={fausseDb} piece={PIECES_FENETRE[mFenetre[1].toLowerCase()]} membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} onFermer={() => {}} />}</BlocsRepliablesProvider>;
+// FR : ⚠️ AJOUT (26/12/2026, C2-6a) - `?partage` : le VRAI fournisseur d'inventaire partagé (la relecture après écriture est alors réelle et comptée par la fausse API). / EN: `?partage`: the REAL shared-inventory provider (the post-write re-read is real and counted by the fake API).
+createRoot(document.getElementById("racine")!).render(/partage/.test(location.search) ? <InventairePartageProvider membership={MEMBERSHIP_TEST} db={fausseDb}>{contenu}</InventairePartageProvider> : contenu);
 (window as unknown as { __pret: boolean }).__pret = true;

@@ -3,7 +3,7 @@
 import glob, json, os, re, subprocess, sys
 from playwright.sync_api import sync_playwright
 racine = os.getcwd()
-for page in (["optimiseur"], ["forge"], ["resumebuild"]):   # ⚠️ 29/10/2026 : « resumebuild » aussi (le bouton de Mon Build) : sinon le test lisait une page construite plus tôt
+for page in (["optimiseur"], ["resumebuild"]):   # ⚠️ 29/10/2026 : « resumebuild » aussi (le bouton de Mon Build) ; ⚠️ RETIRÉ (28/12/2026, C2-9b1) : « forge » — l'optimiseur n'est plus dans la Forge (voir forge.py et page-optimiseur.py)
     if subprocess.run(["node", "tests/ui/build.mjs", *page], capture_output=True).returncode != 0: print("❌ construction impossible :", page); sys.exit(1)
 chrome = os.environ.get("CHROME_PATH") or next(iter(sorted(glob.glob(os.path.expanduser("~/.cache/puppeteer/chrome/*/chrome-linux64/chrome")))), None)
 res = []
@@ -34,13 +34,15 @@ with sync_playwright() as p:
     q = ouvrir()
     # ---------- B11-forge (charte) : cartes classe / exotique en équerres compactes ----------
     def bilan_cartes(q):
-        return q.evaluate("""() => ['[data-classe]', '[data-exotique]'].map(sel => [...document.querySelectorAll(sel)].map(b => ({ sel: b.getAttribute('aria-pressed'), cls: b.className, radius: getComputedStyle(b).borderRadius })))""")
+        # ⚠️ CHANGÉ (28/12/2026, C2-9b1) : [data-exotique] compte seulement les BOUTONS cartes (le 4ᵉ choix « Un précis… » est un MenuChoix enveloppé dans un span data-exotique). / EN: only the card BUTTONS; "A specific…" is a MenuChoix wrapped in a span.
+        return q.evaluate("""() => ['[data-classe]', 'button[data-exotique]'].map(sel => [...document.querySelectorAll(sel)].map(b => ({ sel: b.getAttribute('aria-pressed'), cls: b.className, radius: getComputedStyle(b).borderRadius })))""")
     bc = bilan_cartes(q)
-    ok("B11-forge : cartes [data-classe] et [data-exotique] ont toutes les classes fa-encart fa-carte fa-carte--compacte ; exactement UNE selectionnee par groupe, c'est celle à aria-pressed=\"true\" ; border-radius calculé = 0",
+    ok("B11-forge : cartes [data-classe] et [data-exotique] (boutons) ont toutes les classes fa-encart fa-carte fa-carte--compacte ; exactement UNE selectionnee par groupe, c'est celle à aria-pressed=\"true\" ; border-radius calculé = 0",
        all("fa-encart" in c["cls"] and "fa-carte" in c["cls"] and "fa-carte--compacte" in c["cls"] for g in bc for c in g)
        and all(sum(1 for c in g if "selectionnee" in c["cls"]) == 1 and [c for c in g if "selectionnee" in c["cls"]][0]["sel"] == "true" for g in bc)
        and all(c["radius"] == "0px" for g in bc for c in g), bc)
-    ok("ÉTAT INITIAL : le bouton de la classe Titan est choisi (une seule classe présente) ; « Doctrine prismatique » décochée ; exotique « Au choix de l'outil » ; énergie libre 0 ; les six objectifs sont « — »", q.locator("[data-classe=titan]").get_attribute("aria-pressed") == "true" and q.locator("[data-classe]").count() == 1 and not q.locator("[data-prismatique]").is_checked() and q.locator("[data-exotique=choix]").get_attribute("aria-pressed") == "true" and texte(q, "[data-energie-libre]") == "0" and all(q.input_value(f"[data-cible={k}]") == "" for k in STATS))
+    ok("C2-9b1 : exotique à QUATRE choix (data-exotique = choix, monBuild, precis, aucune) ; « Un précis… » est un MenuChoix (id exotique-precis) ; « Supposer masterwork » est un MenuChoix (id masterwork-optimiseur) ; le libellé de la doctrine est « Doctrine prismatique »", sorted(q.evaluate("[...document.querySelectorAll('[data-exotique]')].map(e => e.getAttribute('data-exotique'))")) == ["aucune", "choix", "monBuild", "precis"] and q.locator('[data-menu-choix="exotique-precis"]').count() == 1 and q.locator('[data-menu-choix="masterwork-optimiseur"]').count() == 1 and "Doctrine prismatique" in texte(q, "[data-reglages]") and "équipée" not in texte(q, "[data-reglages]"))
+    ok("ÉTAT INITIAL : le bouton de la classe Titan est choisi (une seule classe présente) ; « Doctrine prismatique » décochée ; exotique « Au choix de l'outil » ; ⚠️ C2-9b1 : AUCUN contrôle « Énergie libre » ; les six objectifs sont « — »", q.locator("[data-classe=titan]").get_attribute("aria-pressed") == "true" and q.locator("[data-classe]").count() == 1 and not q.locator("[data-prismatique]").is_checked() and q.locator("[data-exotique=choix]").get_attribute("aria-pressed") == "true" and q.locator("[data-energie-libre],[data-energie-plus],[data-energie-moins]").count() == 0 and all(q.input_value(f"[data-cible={k}]") == "" for k in STATS))
     ok("LES TOTAUX ACTUELS (les cinq pièces « A » portées) sont lus sur l'équipement : Santé 0, Mêlée 25, Grenade 25, Super 125, Classe 200, Arme 125", all(texte(q, f"[data-actuel={k}]") == f"actuel {v}" for k, v in zip(STATS, [0, 25, 25, 125, 200, 125])), [texte(q, f"[data-actuel={k}]") for k in STATS])
     ok("SANS OBJECTIF : « Calculer » est désactivé et une aide le dit ; aucun résultat n'est affiché", q.locator("[data-calculer]").is_disabled() and q.locator("[data-aide-cibles]").count() == 1 and q.locator("[data-resultat]").count() == 0)
 
@@ -60,7 +62,7 @@ with sync_playwright() as p:
     ok("CALCUL : le bilan dit la classe, la doctrine et le nombre de pièces étudiées (10) ; trois onglets « Solution 1 / 2 / 3 » ; la première est celle qui manque le moins", "Titan" in texte(q, "[data-bilan]") and "10 pièces étudiées" in texte(q, "[data-bilan]") and q.locator("[data-onglet]").count() == 3 and "Manque 60" in texte(q, "[data-onglet='0']") and q.locator("[data-onglet='0']").get_attribute("aria-selected") == "true", [texte(q, "[data-bilan]"), [texte(q, f"[data-onglet='{i}']") for i in range(3)]])
     ok("OBJECTIFS NON ATTEINTS : un message clair (« Aucune combinaison de vos armures n'atteint tous vos objectifs… manque 60 points ») ; Armes « 155 manque 45 », Super « 125 manque 15 », Classe « 170 atteinte », les statistiques non ciblées « non ciblée »", "n'atteint tous vos objectifs" in texte(q, "[data-objectifs-non-atteints]") and "manque 60 point" in texte(q, "[data-objectifs-non-atteints]") and "155 manque 45" in texte(q, "[data-etat=arme]") and "125 manque 15" in texte(q, "[data-etat=super]") and "170 atteinte" in texte(q, "[data-etat=classe]") and "non ciblée" in texte(q, "[data-etat=sante]"), [texte(q, f"[data-etat={k}]") for k in STATS])
     lignes = q.locator("[data-piece-ligne]")
-    ok("LE TABLEAU : cinq lignes dans l'ordre Casque, Gants, Torse, Jambes, Objet de classe ; chaque ligne dit le nom, d'où vient la pièce (« portée »), l'archétype et la tertiaire, les six statistiques, le mod de statistique et l'ajustement avec le ⇅ vert sur une légendaire", [lignes.nth(i).get_attribute("data-piece-ligne") for i in range(lignes.count())] == ["casque", "gants", "torse", "jambes", "marque"] and all("portée" in lignes.nth(i).inner_text() for i in range(5)) and "Spécialiste · tertiaire Super" in lignes.nth(0).inner_text() and re.search(r"Santé \d+ · Mêlée \d+ · Grenade \d+ · Super \d+ · Classe \d+ · Arme \d+", lignes.nth(0).inner_text()) is not None and "⇅" in lignes.nth(0).inner_text(), lignes.nth(0).inner_text())
+    ok("LE TABLEAU : cinq lignes dans l'ordre Casque, Gants, Torse, Jambes, Objet de classe ; chaque ligne dit le nom, d'où vient la pièce (« ★ équipée » — ⚠️ CHANGÉ 28/12/2026, C2-9b1), l'archétype et la tertiaire, les six statistiques, le mod de statistique et l'ajustement avec le ⇅ vert sur une légendaire", [lignes.nth(i).get_attribute("data-piece-ligne") for i in range(lignes.count())] == ["casque", "gants", "torse", "jambes", "marque"] and all("★ équipée" in lignes.nth(i).inner_text() for i in range(5)) and "Spécialiste · tertiaire Super" in lignes.nth(0).inner_text() and re.search(r"Santé \d+ · Mêlée \d+ · Grenade \d+ · Super \d+ · Classe \d+ · Arme \d+", lignes.nth(0).inner_text()) is not None and "⇅" in lignes.nth(0).inner_text(), lignes.nth(0).inner_text())
     modifies = [i for i in range(5) if lignes.nth(i).locator("[data-mod-avant]").count() > 0]
     ok("CE QUI CHANGE : trois pièces changent de mod (Torse, Jambes, Objet de classe : « Mod de classe » → « Mods d'arme ») : le nouveau mod est en BLEU et « avant : Mod de classe » est écrit ; les deux autres lignes n'ont rien en bleu ; l'onglet dit « 3 modifications »", modifies == [2, 3, 4] and all(lignes.nth(i).locator("[data-mod]").evaluate("e => getComputedStyle(e).color") == "rgb(122, 162, 247)" and "Mods d'arme" in texte(lignes.nth(i), "[data-mod]") and "avant : Mod de classe" in texte(lignes.nth(i), "[data-mod-avant]") for i in modifies) and lignes.nth(0).locator("[data-mod]").evaluate("e => getComputedStyle(e).color") != "rgb(122, 162, 247)" and "3 modifications" in texte(q, "[data-onglet='0']"), [texte(lignes.nth(i), "[data-mod]") for i in range(5)])
     # cohérence : les totaux affichés sont la somme des statistiques des cinq pièces affichées
@@ -106,9 +108,43 @@ with sync_playwright() as p:
     ok("MÉMORISATION : après un rechargement de la page, les objectifs (Armes 200, Super 140, Classe 170) sont revenus ; le résultat, lui, n'est pas conservé", q2.input_value("[data-cible=arme]") == "200" and q2.input_value("[data-cible=super]") == "140" and q2.input_value("[data-cible=classe]") == "170" and q2.locator("[data-resultat]").count() == 0)
     q2.close()
 
+    # ---------- 7 bis. ⚠️ RELECTURE PR #160 (28/12/2026, C2-9b1) : `prefs.exotique` persiste « choix »/« aucune » ; « Celle de Mon Build »/« Un précis… » restent en mémoire seulement ----------
+    CLE_PREFS = "forge-armory.optimiseur.v1"
+    prefs_exo = lambda q: json.loads(q.evaluate(f"localStorage.getItem('{CLE_PREFS}')") or "{}").get("exotique")
+    ctxe = b.new_context(viewport={"width": 1160, "height": 1500})
+    qe = ouvrir("?exotiques&exotiqueBuild", ctx=ctxe)
+    qe.click("[data-exotique=aucune]"); qe.wait_for_timeout(200)
+    ok("RELECTURE #160 — exotique « Aucune » : prefs.exotique === \"aucune\" dans forge-armory.optimiseur.v1, bouton sélectionné", prefs_exo(qe) == "aucune" and qe.locator("[data-exotique=aucune]").get_attribute("aria-pressed") == "true", prefs_exo(qe))
+    qe2 = ouvrir("?exotiques&exotiqueBuild", ctx=ctxe)
+    ok("…au rechargement, « Aucune » est sélectionné (valeur relue du stockage)", qe2.locator("[data-exotique=aucune]").get_attribute("aria-pressed") == "true" and prefs_exo(qe2) == "aucune", qe2.locator("[data-exotique=aucune]").get_attribute("aria-pressed"))
+    qe2.click("[data-exotique=choix]"); qe2.wait_for_timeout(200)
+    ok("RELECTURE #160 — retour à « Au choix de l'outil » : prefs.exotique === \"choix\" (bug corrigé : le bouton écrivait seulement l'état local, le stockage gardait \"aucune\")", prefs_exo(qe2) == "choix" and qe2.locator("[data-exotique=choix]").get_attribute("aria-pressed") == "true", prefs_exo(qe2))
+    qe3 = ouvrir("?exotiques&exotiqueBuild", ctx=ctxe)
+    ok("…au rechargement, « Au choix de l'outil » est sélectionné", qe3.locator("[data-exotique=choix]").get_attribute("aria-pressed") == "true")
+    qe3.locator('[data-menu-choix="exotique-precis"] > button').click(); qe3.wait_for_timeout(150)
+    qe3.locator('[data-menu-choix="exotique-precis"] [data-option="torseX"]').click(); qe3.wait_for_timeout(150)
+    qe3.click("[data-exotique=monBuild]"); qe3.wait_for_timeout(200)
+    ok("« Un précis… » puis « Celle de Mon Build » : prefs.exotique INCHANGÉ (\"choix\") — ces deux choix vivent en mémoire seulement (format de stockage inchangé)", prefs_exo(qe3) == "choix" and qe3.locator("[data-exotique=monBuild]").get_attribute("aria-pressed") == "true", [prefs_exo(qe3), qe3.locator("[data-exotique=monBuild]").get_attribute("aria-pressed")])
+    ctxe.close()
+
     # ---------- 8. exotique et doctrine prismatique ----------
     EXO = {"arme": 330}
-    q = ouvrir("?exotiques"); fixer(q, EXO); calculer(q)
+    q = ouvrir("?exotiques"); fixer(q, EXO)
+    ok("C2-9b1 : sans exotique dans Mon Build (entrée sans ?exotiqueBuild), « Celle de Mon Build » est grisée (aria-disabled) avec sa raison au survol « Mon Build ne porte pas d'armure exotique. »", q.locator("[data-exotique=monBuild]").get_attribute("aria-disabled") == "true" and q.locator("[data-exotique=monBuild]").get_attribute("title") == "Mon Build ne porte pas d'armure exotique.")
+    q.locator('[data-menu-choix="exotique-precis"] > button').click(); q.wait_for_timeout(150)
+    ok("C2-9b1 : « Un précis… » liste les exotiques de la classe, une ligne par pièce : « {nom} · {emplacement} »", q.locator('[data-menu-choix="exotique-precis"] [data-option]').all_inner_texts() == ["Torse exotique d'essai · Torse", "Objet de classe exotique d'essai · Objet de classe"], q.locator('[data-menu-choix="exotique-precis"] [data-option]').all_inner_texts())
+    q.locator('[data-menu-choix="exotique-precis"] [data-option="torseX"]').click(); q.wait_for_timeout(150)
+    ok("C2-9b1 : choisir une ligne du menu sélectionne « Un précis… » (aria-pressed sur le choix precis)", q.locator("[data-exotique=precis]").get_attribute("aria-pressed") == "true")
+    calculer(q)
+    exo_noms_precis = lambda: [texte(q.locator("[data-piece-ligne]").nth(i), "[data-nom-piece]") for i in range(q.locator("[data-piece-ligne]").count())]
+    ok("C2-9b1 : « Un précis… » (torseX) : le calcul garde la pièce choisie dans la solution", "Torse exotique d'essai" in exo_noms_precis(), exo_noms_precis())
+    # ⚠️ exotique introuvable : « Un précis… » sur l'objet de classe exotique SANS doctrine prismatique → message data-exotique-introuvable
+    q.locator('[data-menu-choix="exotique-precis"] > button').click(); q.wait_for_timeout(150)
+    q.locator('[data-menu-choix="exotique-precis"] [data-option="marqueX"]').click(); q.wait_for_timeout(150)
+    calculer(q)
+    ok("C2-9b1 : exotique introuvable (« Un précis… » sur un objet de classe exotique sans doctrine prismatique) : le message exact « Cette armure exotique n'est pas utilisable pour cette classe et cette doctrine. » et aucune solution", q.locator("[data-exotique-introuvable]").count() == 1 and "Cette armure exotique n'est pas utilisable pour cette classe et cette doctrine." in texte(q, "[data-exotique-introuvable]") and q.locator("[data-onglet]").count() == 0, texte(q, "[data-exotique-introuvable]"))
+    q.click("[data-exotique=choix]"); q.wait_for_timeout(150)
+    calculer(q)
     exo_noms = lambda: [texte(q.locator("[data-piece-ligne]").nth(i), "[data-nom-piece]") for i in range(q.locator("[data-piece-ligne]").count())]
     q.click("[data-voir-ecartees]"); q.wait_for_timeout(150)
     ok("SANS DOCTRINE PRISMATIQUE : l'objet de classe exotique n'est dans AUCUNE solution (les trois onglets) et « Voir pourquoi » l'explique (« exige une doctrine prismatique équipée ») ; le torse exotique, lui, est permis", all((q.click(f"[data-onglet='{i}']"), q.wait_for_timeout(120), "Objet de classe exotique d'essai" not in exo_noms())[2] for i in range(q.locator("[data-onglet]").count())) and "Objet de classe exotique d'essai" in texte(q, "[data-ecartees]") and "doctrine prismatique" in texte(q, "[data-ecartees]"), texte(q, "[data-ecartees]"))
@@ -132,6 +168,12 @@ with sync_playwright() as p:
     qb = ouvrir("?exotiques&prismatiqueBuild")
     ok("LA DOCTRINE DU BUILD DE L'UTILISATEUR EST LA VALEUR DE DÉPART : build en prismatique : la case est cochée d'emblée (tant que l'utilisateur n'a rien choisi)", qb.is_checked("[data-prismatique]"))
     qb.context.close()
+    qm = ouvrir("?exotiques&exotiqueBuild"); fixer(qm, EXO)
+    ok("C2-9b1 : AVEC un exotique dans Mon Build (?exotiqueBuild), « Celle de Mon Build » est active", qm.locator("[data-exotique=monBuild]").get_attribute("aria-disabled") is None)
+    qm.click("[data-exotique=monBuild]"); qm.wait_for_timeout(150); calculer(qm)
+    noms_mb = [texte(qm.locator("[data-piece-ligne]").nth(i), "[data-nom-piece]") for i in range(qm.locator("[data-piece-ligne]").count())]
+    ok("C2-9b1 : « Celle de Mon Build » : le calcul garde l'exotique du build (Torse exotique d'essai) dans chaque solution", all("Torse exotique d'essai" in (qm.click(f"[data-onglet='{i}']") or qm.wait_for_timeout(120) or " ".join([texte(qm.locator('[data-piece-ligne]').nth(j), '[data-nom-piece]') for j in range(qm.locator('[data-piece-ligne]').count())])) for i in range(qm.locator("[data-onglet]").count())), noms_mb)
+    qm.context.close()
 
     # ---------- 9. pièces écartées ----------
     q = ouvrir("?ecartee"); fixer(q, CIBLES); calculer(q)
@@ -149,13 +191,22 @@ with sync_playwright() as p:
     ok("UNE CLASSE QUI N'A QU'UN CASQUE : l'écran DIT que les emplacements Gants, Torse, Jambes, Objet de classe n'ont aucune armure et la solution ne contient que le casque", all(m in texte(q, "[data-slots-manquants]") for m in ["Gants", "Torse", "Jambes", "Objet de classe"]) and q.locator("[data-piece-ligne]").count() == 1, texte(q, "[data-slots-manquants]"))
     q.context.close()
 
-    # ---------- 11. l'énergie libre ----------
-    q = ouvrir(); fixer(q, CIBLES)
-    for _ in range(4): q.click("[data-energie-plus]")
+    # ---------- 11. ⚠️ C2-9b1 : « Énergie libre » RETIRÉE (contrôle d'absence, nommé dans la PR) ----------
+    q = ouvrir(); fixer(q, CIBLES); calculer(q)
+    ok("⚠️ C2-9b1 - ÉNERGIE LIBRE RETIRÉE : aucun attribut data-energie-* dans tout l'écran ; le pied du tableau dit « Énergie : chaque pièce tient dans sa capacité. Les autres mods (Source de Super, Siphon…) ne sont pas touchés. »", q.evaluate("[...document.querySelectorAll('*')].filter(e => [...e.attributes].some(a => a.name.startsWith('data-energie-'))).length") == 0 and "Énergie : chaque pièce tient dans sa capacité. Les autres mods (Source de Super, Siphon…) ne sont pas touchés." in texte(q, "[data-pieces-solution]"), texte(q, "[data-pieces-solution]")[-200:])
+    q.context.close()
+
+    # ---------- 11 bis. ⚠️ RELECTURE PR #160 : contrôle du message data-aucune-solution (texte exact, au caractère près) — cas : toutes les pièces exotiques + exotique « Aucune » → aucun candidat → aucune solution ----------
+    q = ouvrir("?queExotiques"); fixer(q, CIBLES)
+    q.click("[data-exotique=aucune]"); q.wait_for_timeout(200)
     calculer(q)
-    ok("ÉNERGIE LIBRE 4 : seules les combinaisons qui laissent 4 d'énergie libre restent (mod de statistique vide) ; chaque ligne affiche « Emplacement de mod vide » et le pied du tableau dit « garde 4 d'énergie libre »", texte(q, "[data-energie-libre]") == "4" and all("Emplacement de mod vide" in texte(q.locator("[data-piece-ligne]").nth(i), "[data-mod]") for i in range(5)) and "garde 4 d'énergie libre" in texte(q, "[data-pieces-solution]"), [texte(q.locator("[data-piece-ligne]").nth(i), "[data-mod]") for i in range(5)])
-    q.click("[data-energie-plus]"); calculer(q)
-    ok("ÉNERGIE LIBRE 5 (impossible : aucune combinaison ne laisse autant) : le message « Aucune combinaison possible avec ces réglages » conseille de réduire l'énergie ; aucun onglet", q.locator("[data-aucune-solution]").count() == 1 and q.locator("[data-onglet]").count() == 0)
+    ok("AUCUNE SOLUTION (?queExotiques + « Aucune » : plus aucun candidat) : le message EXACT « Aucune combinaison possible avec ces réglages (essayez d'autoriser une armure exotique ou de vérifier la doctrine prismatique). » et AUCUN onglet", texte(q, "[data-aucune-solution]") == "Aucune combinaison possible avec ces réglages (essayez d'autoriser une armure exotique ou de vérifier la doctrine prismatique)." and q.locator("[data-onglet]").count() == 0 and q.locator("[data-exotique-introuvable]").count() == 0, [texte(q, "[data-aucune-solution]"), q.locator("[data-onglet]").count()])
+    q.context.close()
+    # contraste : inventaire normal + « Aucune » → des solutions existent (le message n'apparaît que quand aucun candidat ne reste)
+    q = ouvrir(); fixer(q, CIBLES)
+    q.click("[data-exotique=aucune]"); q.wait_for_timeout(200)
+    calculer(q)
+    ok("…contraste : inventaire normal + « Aucune » → des solutions existent, AUCUN message data-aucune-solution", q.locator("[data-aucune-solution]").count() == 0 and q.locator("[data-onglet]").count() > 0, [q.locator("[data-aucune-solution]").count(), q.locator("[data-onglet]").count()])
     q.context.close()
 
     # ---------- 13. la liste « à chasser » et le plan « à faire en jeu » ----------
@@ -193,45 +244,10 @@ with sync_playwright() as p:
     ok("RIEN À FAIRE : une solution faite de pièces déjà portées, sans changement de mod : le plan dit « Rien à faire » (au lieu de rester vide) et n'a pas de bouton « Copier la liste »", q.locator("[data-plan-vide]").count() == 1 and "Rien à faire" in texte(q, "[data-plan-vide]") and q.locator("[data-copier-plan]").count() == 0)
     ctxp.close()
 
-    # ---------- 12. l'intégration à la Forge : le bouton « Optimiseur » de la barre ----------
-    ctx = b.new_context(viewport={"width": 1280, "height": 1500}); ctx.route("**/www.bungie.net/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
-    f = ctx.new_page(); f.on("pageerror", lambda e: erreurs.append(str(e)))
-    f.goto("file://" + racine + "/tests/ui/_sortie/forge.html?inventaire=1&armures=1"); f.wait_for_function("window.__pret===true"); f.wait_for_timeout(300)
-    boutons = f.locator("[data-objet-logo]")
-    ordre = [boutons.nth(i).get_attribute("data-objet-logo") for i in range(boutons.count())]
-    xs = [boutons.nth(i).bounding_box()["x"] for i in range(boutons.count())]
-    ok("FORGE, LA BARRE : trois boutons dans l'ordre Armes, Armures, OPTIMISEUR (le nouveau à DROITE des deux autres, sur la même ligne) ; ⚠️ 30/10/2026 : ce sont les BOUTONS STYLISÉS de la charte (images de repos et de sélection), le nom accessible du dernier contient « optimiseur »", ordre == ["armes", "armures", "optimiseur"] and xs[0] < xs[1] < xs[2] and abs(boutons.nth(0).bounding_box()["y"] - boutons.nth(2).bounding_box()["y"]) < 2 and "ptimiseur" in (boutons.nth(2).get_attribute("aria-label") or "") and "bouton-optimisation.svg" in (boutons.nth(2).locator("img").nth(0).get_attribute("src") or "") and "bouton-optimisation-selectionne.svg" in (boutons.nth(2).locator("img").nth(1).get_attribute("src") or ""), [ordre, xs, boutons.nth(2).locator("img").nth(0).get_attribute("src")])
-    ids = ["collection", "inventaire", "armes", "armures", "optimisation", "souhaits"]
-    # ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A0bis) : SIX boutons depuis 74e42c5 (01/12/2026) ; hauteur commune calculée (plafond 2,2rem) depuis 68118df (02/12/2026) — plus 40 px fixe.
-    cinq = [f.locator("[data-sous-menu=collection]"), f.locator("[data-sous-menu=inventaire]")] + [boutons.nth(i) for i in range(3)] + [f.locator("[data-sous-menu=souhaits]")]  # ordre = ids (collection, inventaire, armes, armures, optimisation, souhaits)
-    boites = [c.bounding_box() for c in cinq]
-    ok("COHÉRENCE DE LA BARRE (retour de l'utilisateur : « Armes et Armures, c'est pas cohérent ») : les SIX boutons (Collection, Inventaire, Armes, Armures, Optimisation, Souhaits) sont le MÊME composant stylisé (`bouton-vue`), ont la MÊME hauteur (hauteur commune calculée, plafond 2,2rem), le même cadre (largeur identique à 1 px), tiennent sur UNE ligne, et chacun porte ses DEUX images (repos et sélectionné) de la charte", all("bouton-vue" in (c.get_attribute("class") or "") for c in cinq) and len({round(x["height"]) for x in boites}) == 1 and 0 < round(boites[0]["height"]) <= 36 and len({round(x["y"]) for x in boites}) == 1 and max(x["width"] for x in boites) - min(x["width"] for x in boites) <= 1 and all(cinq[i].locator("img").count() == 2 and f"selecteur/bouton-{ids[i]}.svg" in (cinq[i].locator("img").nth(0).get_attribute("src") or "") and f"selecteur/bouton-{ids[i]}-selectionne.svg" in (cinq[i].locator("img").nth(1).get_attribute("src") or "") for i in range(6)), boites)
-    ok("FORGE : aucun petit onglet interne « Mes armures / Optimiseur » (retirés : la barre est le SEUL sélecteur) ; l'optimiseur n'est pas monté tant qu'on ne le demande pas", f.locator("[data-sous-vue-armures]").count() == 0 and f.locator("[data-optimiseur]").count() == 0)
-    f.click("[data-objet-logo=optimiseur]"); f.wait_for_timeout(300)
-    ok("FORGE : un clic sur « Optimiseur » le sélectionne (aria-selected) et, l'inventaire n'étant pas encore chargé, propose de le CHARGER (« Chargez d'abord votre inventaire ») ; les boutons Armes et Armures ne sont plus sélectionnés", f.locator("[data-objet-logo=optimiseur]").get_attribute("aria-selected") == "true" and f.locator("[data-objet-logo=armes]").get_attribute("aria-selected") == "false" and f.locator("[data-objet-logo=armures]").get_attribute("aria-selected") == "false" and f.locator("[data-optimiseur-charger]").is_visible() and "Chargez d'abord votre inventaire" in f.locator("[data-optimiseur-charger]").inner_text())
-    f.locator("[data-optimiseur-charger] button").click(); f.wait_for_selector("[data-optimiseur]", timeout=20000); f.wait_for_timeout(250)
-    ok("FORGE : après « Charger mon inventaire » dans l'optimiseur, l'écran s'affiche (réglages, six objectifs) ; la liste des armures est masquée", f.locator("[data-optimiseur]").is_visible() and f.locator("[data-objectif]").count() == 6 and not f.locator("[data-vue-armures]").is_visible() and f.locator("[data-optimiseur-charger]").count() == 0)
-    f.click("[data-objet-logo=armures]"); f.wait_for_timeout(300)
-    ok("FORGE : « Armures » ramène la LISTE des armures (restée MONTÉE, cachée : plus besoin de recharger) et démonte l’optimiseur ; « Optimiseur » le réaffiche tel qu'il était (mêmes réglages, six objectifs)", f.locator("[data-vue-armures]").is_visible() and f.locator("[data-armure-possedee]").count() > 0 and f.locator("[data-optimiseur]").count() == 0 and (f.click("[data-objet-logo=optimiseur]"), f.wait_for_timeout(250), f.locator("[data-optimiseur]").is_visible() and f.locator("[data-objectif]").count() == 6)[2], {"vueArmures": f.locator("[data-vue-armures]").is_visible(), "cartes": f.locator("[data-armure-possedee]").count(), "optCount": f.locator("[data-optimiseur]").count()})  # ⚠️ CHANGÉ (12/12/2026, A0bis) : depuis de6a6a4 (30/10/2026) c'est la LISTE qui reste montée (hidden), l'écran optimiseur est monté à la demande (count==0 hors vue) ; les réglages persistent (localStorage)
-    f.click("[data-objet-logo=armes]"); f.wait_for_timeout(250)
-    ok("FORGE : « Armes » masque aussi l'optimiseur et la liste des armures (rien ne reste affiché par-dessus la liste des armes)", not f.locator("[data-optimiseur]").is_visible() and not f.locator("[data-vue-armures]").is_visible())
-    f.get_by_role("tab", name="Collection").click(); f.wait_for_timeout(250)
-    f.click("[data-objet-logo=optimiseur]"); f.wait_for_timeout(300)
-    ok("FORGE : depuis la COLLECTION, un clic sur « Optimiseur » bascule sur l'inventaire et affiche l'optimiseur (il n'existe que sur l'inventaire)", f.locator("[data-optimiseur]").is_visible() and f.locator("[data-objet-logo=optimiseur]").get_attribute("aria-selected") == "true")
-    ctx.close()
-
-    # ---------- 13 bis. la demande venue de Mon Build : la Forge s'ouvre DIRECTEMENT sur l'optimiseur ----------
-    ctxd = b.new_context(viewport={"width": 1280, "height": 1500}); ctxd.route("**/www.bungie.net/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
-    d = ctxd.new_page(); d.on("pageerror", lambda e: erreurs.append(str(e)))
-    d.goto("file://" + racine + "/tests/ui/_sortie/forge.html?inventaire=1&armures=1&demandeOptimiseur"); d.wait_for_function("window.__pret===true"); d.wait_for_timeout(400)
-    ok("DEMANDE VENUE DE MON BUILD : la Forge s'ouvre DIRECTEMENT sur l'optimiseur (bouton « Optimiseur » sélectionné, invitation à charger l'inventaire visible) sans qu'on clique rien ; la page principale est prévenue que la demande est traitée (UNE fois)", d.locator("[data-objet-logo=optimiseur]").get_attribute("aria-selected") == "true" and d.locator("[data-optimiseur-charger]").is_visible() and d.evaluate("window.__demandeTraitee") == 1)
-    d.click("[data-objet-logo=armes]"); d.wait_for_timeout(250); d.click("[data-objet-logo=armures]"); d.wait_for_timeout(250)
-    ok("…ET ELLE NE SE REJOUE PAS : après être allé sur Armes puis Armures, la Forge reste sur Armures (l'optimiseur ne se rouvre pas tout seul) ; la demande n'a été traitée qu'une fois", d.locator("[data-objet-logo=armures]").get_attribute("aria-selected") == "true" and d.locator("[data-objet-logo=optimiseur]").get_attribute("aria-selected") == "false" and d.evaluate("window.__demandeTraitee") == 1)
-    ctxd.close()
-    ctxn = b.new_context(viewport={"width": 1280, "height": 1500}); n = ctxn.new_page()
-    n.goto("file://" + racine + "/tests/ui/_sortie/forge.html?inventaire=1&armures=1"); n.wait_for_function("window.__pret===true"); n.wait_for_timeout(300)
-    ok("SANS DEMANDE : la Forge s'ouvre comme avant (aucun bouton sélectionné d'office sur l'optimiseur, demande jamais traitée)", n.locator("[data-objet-logo=optimiseur]").get_attribute("aria-selected") == "false" and n.evaluate("window.__demandeTraitee") is None)
-    ctxn.close()
+    # ---------- 12. ⚠️ C2-9b1 : l'optimiseur a QUITTÉ la Forge — contrôle d'absence (les contrôles équivalents vivent dans forge.py et page-optimiseur.py) ----------
+    q = ouvrir()
+    ok("C2-9b1 : l'écran des valeurs n'a PAS de titre propre « Optimiseur de statistiques d'armure » (la page porte « ⚙️ Optimiseur d'armures ») et n'affiche AUCUN data-optimisation-forge / data-optimiseur-charger (plus dans la Forge)", "Optimiseur de statistiques" not in q.locator("[data-optimiseur]").inner_text() and q.locator("[data-optimisation-forge],[data-optimiseur-charger]").count() == 0)
+    q.context.close()
 
     # ---------- 14. le bouton « Optimiseur » de Mon Build ----------
     ctxm = b.new_context(viewport={"width": 1100, "height": 2000}); ctxm.route("**/www.bungie.net/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
@@ -241,7 +257,201 @@ with sync_playwright() as p:
     bc, bb = cadre.bounding_box(), bouton_opt.bounding_box()
     ok("MON BUILD : le bouton « Optimiseur » existe UNE fois, JUSTE SOUS le cadre « Statistiques du build » (sous le bord bas du cadre, à moins de 20 px) et ALIGNÉ avec lui : même bord gauche, même largeur (à 1 px près)", bouton_opt.count() == 1 and cadre.count() == 1 and 0 <= bb["y"] - (bc["y"] + bc["height"]) < 20 and abs(bb["x"] - bc["x"]) <= 1 and abs(bb["width"] - bc["width"]) <= 1, [bc, bb])
     ok("MON BUILD : le bouton porte l'icône « optimisation » et le mot « Optimiseur » ; un clic appelle la demande d'ouverture de l'optimiseur (une fois par clic)", "Optimiseur" in bouton_opt.inner_text() and "optimisation" in (bouton_opt.locator("img").get_attribute("src") or "") and (bouton_opt.click(), m.wait_for_timeout(150), m.evaluate("window.__optimiseur"))[2] == 1 and (bouton_opt.click(), m.wait_for_timeout(100), m.evaluate("window.__optimiseur"))[2] == 2)
+    # ⚠️ AJOUT (28/12/2026, C2-9b1, Clarify Q5) : le SECOND bouton « Optimiser le build » existe aussi et déclenche lui-même l'ouverture (dans l'appli : les deux mènent à la vue « optimiseur » — voir cablage-forge.test.ts).
+    bouton_opt_build = m.locator("[data-bouton-optimiseur-build]")
+    ok("C2-9b1 - MON BUILD : le bouton « ⚙️ Optimiser le build » existe UNE fois et un clic appelle aussi l'ouverture de l'optimiseur fusionné", bouton_opt_build.count() == 1 and "Optimiser le build" in bouton_opt_build.inner_text() and (bouton_opt_build.click(), m.wait_for_timeout(150), m.evaluate("window.__optimiseurBuild"))[2] == 1)
     ctxm.close()
+
+    # ---------- 15. ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-9b2) : mode « Atteindre des minimums » (?minimums) ----------
+    CLE_PREFS = "forge-armory.optimiseur.v1"
+    # ⚠️ `?exotiques` : le moteur « minimums » (« tous » = un groupe PAR exotique, inchangé) rend des solutions quand des exotiques sont chargés — avec zéro exotique, « Au choix de l'outil » ne rend aucun groupe (comportement du moteur, spec §2.9).
+    q = ouvrir("?minimums&exotiques")
+    ok("C2-9b2 MINIMUMS : intro du mode « Cherche, parmi vos armures chargées, les pièces qui atteignent vos minimums, puis les meilleures selon votre ordre de priorité. Rien n'est modifié en jeu. » ; les cartes disent « minimum » (pas « objectif »), champ `data-minimum` ×6 et AUCUN `data-cible`",
+       "atteignent vos minimums, puis les meilleures selon votre ordre de priorité" in texte(q, "[data-optimiseur]") and "Rien n'est modifié en jeu." in texte(q, "[data-optimiseur]") and "minimum" in texte(q, "[data-objectifs]") and "objectif" not in texte(q, "[data-objectifs]") and q.locator("[data-minimum]").count() == 6 and q.locator("[data-cible]").count() == 0, texte(q, "[data-objectifs]")[:200])
+    ok("C2-9b2 MINIMUMS : « + » sur « — » part de l'actuel arrondi aux 5 (Armes : 125) ; SAISIE bornée à 200 (250 → 200) et 0/vide retire le minimum (« — »)",
+       (q.click("[data-plus=arme]"), q.input_value("[data-minimum=arme]"))[1] == "125" and (q.fill("[data-minimum=arme]", "250"), q.input_value("[data-minimum=arme]"))[1] == "200" and (q.fill("[data-minimum=arme]", "0"), q.input_value("[data-minimum=arme]"))[1] == "", [q.input_value("[data-minimum=arme]")])
+    ok("C2-9b2 MINIMUMS : sans aucun minimum, aide « Fixez au moins un minimum (bouton « + » d'une statistique). » et « Calculer » grisé",
+       texte(q, "[data-aide-cibles]") == "Fixez au moins un minimum (bouton « + » d'une statistique)." and q.locator("[data-calculer]").is_disabled(), texte(q, "[data-aide-cibles]"))
+    # pastilles de priorité
+    q.click("[data-plus=sante]"); q.click("[data-plus=grenade]"); q.click("[data-plus=arme]"); q.wait_for_timeout(150)
+    ordre_txt = lambda: texte(q, "[data-ordre-priorite]")
+    ok("C2-9b2 PASTILLES : trois minimums (Santé, Grenade, Arme) → pastilles 1, 2, 3 dans cet ordre, et la ligne EXACTE « Ordre de priorité : 1 Santé · 2 Grenade · 3 Arme — glissez une pastille ou utilisez ← → pour le changer. »",
+       [texte(q, f"[data-pastille-priorite={k}]") for k in ["sante", "grenade", "arme"]] == ["1", "2", "3"] and ordre_txt() == "Ordre de priorité : 1 Santé · 2 Grenade · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", [texte(q, f"[data-pastille-priorite={k}]") for k in ["sante", "grenade", "arme"]], )
+    pa = q.locator("[data-pastille-priorite=arme]")
+    ok("C2-9b2 PASTILLES : aria-label « Priorité 3 : Arme. Utilisez ← et → pour changer l'ordre. » ; draggable", pa.get_attribute("aria-label") == "Priorité 3 : Arme. Utilisez ← et → pour changer l'ordre." and pa.get_attribute("draggable") == "true")
+    # ⚠️ AJOUT (28/12/2026, relecture PR #161, C2-9b2) : la pastille est au CYAN de la sélection (#8ff3ff = rgb(143, 243, 255)), jamais au doré #e8c547 = rgb(232, 197, 71) réservé au « simulé » ; focus clavier = contour cyan 2 px (charte.css).
+    coul = pa.evaluate("e => { const s = getComputedStyle(e); return [s.color, s.borderTopColor] }")
+    q.keyboard.press("Tab")   # interaction clavier : un focus programmatique suivant passera :focus-visible
+    pa.focus(); q.wait_for_timeout(120)
+    focus_coul = q.evaluate("(() => { const e = document.activeElement; const s = getComputedStyle(e); return [e.getAttribute('data-pastille-priorite'), e.matches(':focus-visible'), s.outlineColor, s.outlineWidth, s.outlineStyle] })()")
+    ok("C2-9b2 PASTILLES (relecture #161) : couleur calculée CYAN de la sélection rgb(143, 243, 255) (texte ET bordure) — PAS le doré du « simulé » rgb(232, 197, 71) ; au focus clavier (:focus-visible), contour 2 px cyan", coul == ["rgb(143, 243, 255)", "rgb(143, 243, 255)"] and focus_coul[0] == "arme" and focus_coul[1] == True and focus_coul[2] == "rgb(143, 243, 255)" and focus_coul[3] == "2px" and focus_coul[4] == "solid", [coul, focus_coul])
+    pa.focus(); q.keyboard.press("ArrowLeft"); q.wait_for_timeout(150)
+    focus_sur = q.evaluate("document.activeElement && document.activeElement.getAttribute('data-pastille-priorite')")
+    ok("C2-9b2 CLAVIER : focus sur la pastille Arme + ← → « 1 Santé · 2 Arme · 3 Grenade », et le focus RESTE sur la pastille Arme", ordre_txt() == "Ordre de priorité : 1 Santé · 2 Arme · 3 Grenade — glissez une pastille ou utilisez ← → pour le changer." and focus_sur == "arme", [ordre_txt(), focus_sur])
+    q.keyboard.press("ArrowRight"); q.wait_for_timeout(150)
+    ok("C2-9b2 CLAVIER : → remet Arme en 3ᵉ (« 1 Santé · 2 Grenade · 3 Arme »)", ordre_txt() == "Ordre de priorité : 1 Santé · 2 Grenade · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", ordre_txt())
+    q.locator("[data-pastille-priorite=sante]").focus(); q.keyboard.press("ArrowLeft"); q.wait_for_timeout(150)
+    ok("C2-9b2 CLAVIER : ← sur la pastille 1 ne change rien (bornée)", ordre_txt() == "Ordre de priorité : 1 Santé · 2 Grenade · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", ordre_txt())
+    # glisser-déposer natif (Playwright drag_to) : Grenade déposée sur Santé
+    q.locator("[data-pastille-priorite=grenade]").drag_to(q.locator("[data-pastille-priorite=sante]")); q.wait_for_timeout(200)
+    ok("C2-9b2 GLISSER-DÉPOSER (Playwright `drag_to`, événements natifs) : la pastille Grenade déposée sur Santé → « 1 Grenade · 2 Santé · 3 Arme »", ordre_txt() == "Ordre de priorité : 1 Grenade · 2 Santé · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", ordre_txt())
+    # retirer le minimum de Grenade : sa pastille disparaît, les rangs se resserrent
+    for _ in range(5): q.click("[data-moins=grenade]")
+    q.wait_for_timeout(150)
+    ok("C2-9b2 RETRAIT : enlever le minimum de Grenade (5 clics « − » depuis 25) fait disparaître sa pastille et resserre les rangs → « 1 Santé · 2 Arme »", q.locator("[data-pastille-priorite=grenade]").count() == 0 and ordre_txt() == "Ordre de priorité : 1 Santé · 2 Arme — glissez une pastille ou utilisez ← → pour le changer.", ordre_txt())
+    # calcul en mode minimums (exotiques chargés : « Solution {i} · {nom de l'exotique} ») — minimums ATTEIGNABLES (le moteur « minimums » ne rend que les ensembles qui satisfont tous les minimums)
+    q.fill("[data-minimum=arme]", "200"); q.fill("[data-minimum=sante]", "40"); q.wait_for_timeout(100)
+    calculer(q)
+    onglets = q.locator("[data-onglet]")
+    ok("C2-9b2 CALCUL : onglets « Solution {i} · {nom de l'exotique} » (ici « Solution 1 · Torse exotique d'essai »), pastille « objectifs atteints » ; NI compte de « modifications » NI marque « simulée » dans les onglets",
+       onglets.count() >= 1 and "Solution 1 · Torse exotique d'essai" in onglets.nth(0).inner_text() and "objectifs atteints" in onglets.nth(0).inner_text() and "modification" not in onglets.nth(0).inner_text() and q.locator("[data-onglet-simulee]").count() == 0, [onglets.nth(i).inner_text() for i in range(onglets.count())])
+    lignes = q.locator("[data-piece-ligne]")
+    ok("C2-9b2 TABLEAU : titre « Les 5 pièces » ; colonne « Masterwork supposé » (5 lignes `data-masterwork-suppose`) ; AUCUNE colonne « Mod de statistique » (`data-mod`) ni « Ajustement » (`data-ajustement`) ; pied EXACT « Ce mode choisit des pièces sans régler leurs mods. » ; AUCUN « Simuler cette solution » ; AUCUN `data-a-chasser`/`data-chasse`",
+       "Les 5 pièces" in texte(q, "[data-pieces-solution]") and "Masterwork supposé" in texte(q, "[data-pieces-solution]") and lignes.count() == 5 and q.locator("[data-masterwork-suppose]").count() == 5 and q.locator("[data-mod]").count() == 0 and q.locator("[data-ajustement]").count() == 0 and texte(q, "[data-sans-mods]") == "Ce mode choisit des pièces sans régler leurs mods." and q.locator("[data-simuler],[data-annuler]").count() == 0 and q.locator("[data-a-chasser],[data-chasse]").count() == 0, texte(q, "[data-pieces-solution]")[:300])
+    # plan en mode minimums : aucune étape « mod »
+    q.click("[data-voir-plan]"); q.wait_for_timeout(200)
+    etapes = q.locator("[data-plan-etape]")
+    ok("C2-9b2 PLAN : uniquement des étapes « transfert » ou « équipement » (`data-plan-etape`), AUCUNE étape « mod »", etapes.count() > 0 and all(etapes.nth(i).get_attribute("data-plan-etape") in ("transfert", "equipement") for i in range(etapes.count())), [etapes.nth(i).get_attribute("data-plan-etape") for i in range(etapes.count())])
+    # les minimums ne sont PAS écrits dans le stockage
+    prefs = json.loads(q.evaluate(f"localStorage.getItem('{CLE_PREFS}')") or "{}")
+    ok("C2-9b2 STOCKAGE : les minimums et l'ordre de priorité ne sont PAS écrits dans `forge-armory.optimiseur.v1` (format inchangé : aucune clé « minimums » ni « ordre », `cibles` vide en mode minimums)", "minimums" not in prefs and "ordre" not in prefs and not prefs.get("cibles"), prefs)
+    q.context.close()
+    # masterwork « Tout » en mode minimums, avec une pièce masterworkée (?masterworked) : oui/non
+    q = ouvrir("?minimums&exotiques&masterworked")
+    q.locator('[data-menu-choix="masterwork-optimiseur"] > button').click(); q.wait_for_timeout(150)
+    q.locator('[data-menu-choix="masterwork-optimiseur"] [data-option="tout"]').click(); q.wait_for_timeout(150)
+    ok("C2-9b2 MASTERWORK : « Supposer masterwork : Tout » → le rappel `data-rappel-masterwork` apparaît sous les réglages", q.locator("[data-rappel-masterwork]").count() == 1 and "RÉELLEMENT" in texte(q, "[data-rappel-masterwork]"), texte(q, "[data-rappel-masterwork]"))
+    q.fill("[data-minimum=arme]", "200"); q.wait_for_timeout(100); calculer(q)
+    supposes = {texte(q.locator("[data-piece-ligne]").nth(i), "[data-nom-piece]"): q.locator("[data-piece-ligne]").nth(i).locator("[data-masterwork-suppose]").get_attribute("data-masterwork-suppose") for i in range(q.locator("[data-piece-ligne]").count())}
+    ok("C2-9b2 MASTERWORK « Tout » : au moins une ligne « Masterwork supposé : oui » (pièce non masterworkée) et la pièce masterworkée (Pièce gantsB, ajoutée à l'entrée) dit « non »",
+       any(v == "oui" for v in supposes.values()) and supposes.get("Pièce gantsB") == "non", supposes)
+    q.context.close()
+    # changer de mode efface le résultat mais garde objectifs et minimums (?modes : boutons data-mode-optimiseur, composant non démonté)
+    q = ouvrir("?modes")
+    q.fill("[data-cible=arme]", "200"); q.wait_for_timeout(100); calculer(q)
+    q.click("[data-mode-optimiseur=minimums]"); q.wait_for_timeout(200)
+    res_apres_switch = q.locator("[data-resultat]").count()
+    q.fill("[data-minimum=sante]", "50"); q.wait_for_timeout(100)
+    q.click("[data-mode-optimiseur=valeurs]"); q.wait_for_timeout(150)
+    cible_retour = q.input_value("[data-cible=arme]")
+    q.click("[data-mode-optimiseur=minimums]"); q.wait_for_timeout(150)
+    min_retour = q.input_value("[data-minimum=sante]")
+    ok("C2-9b2 CHANGEMENT DE MODE : passer en « minimums » efface le résultat affiché ; l'objectif Armes 200 est retrouvé en revenant en « valeurs », et le minimum Santé 50 en revenant en « minimums » (réglages gardés, composant non démonté)",
+       res_apres_switch == 0 and cible_retour == "200" and min_retour == "50" and q.locator("[data-resultat]").count() == 0, [res_apres_switch, cible_retour, min_retour])
+    q.context.close()
+
+    # ---------- 16. ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-12) : bug pastilles (dépôt sur la CARTE), tri des solutions en mode minimums, boutons −/+ 28 px ----------
+    # 12.1 + 12.2 + 12.3 : glisser-déposer sur la carte
+    q = ouvrir("?minimums&exotiques")
+    for k in ["sante", "grenade", "arme"]: q.click(f"[data-plus={k}]")
+    q.wait_for_timeout(200)
+    ordre_txt = lambda: texte(q, "[data-ordre-priorite]")
+    src = q.locator("[data-pastille-priorite=grenade]").bounding_box()
+    dst = q.locator("[data-objectif=sante]").bounding_box()
+    # 12.2 : pendant le survol de la carte (souris réelle maintenue), la carte a data-cible-depot et un contour cyan
+    q.mouse.move(src["x"] + src["width"] / 2, src["y"] + src["height"] / 2)
+    q.mouse.down()
+    q.mouse.move(dst["x"] + dst["width"] - 8, dst["y"] + dst["height"] - 8, steps=15)   # coin bas-droit de la carte, HORS de la pastille
+    q.wait_for_timeout(300)
+    depot_survol = q.locator("[data-objectif=sante][data-cible-depot]").count()
+    bord_survol = q.locator("[data-objectif=sante]").evaluate("e => getComputedStyle(e).borderTopColor")
+    q.mouse.up(); q.wait_for_timeout(300)
+    ok("12.2 C2-12 : pendant le survol d'une carte qui peut recevoir la pastille, [data-cible-depot] est présent sur la carte et sa bordure calculée est cyan rgb(143, 243, 255) ; après le dépôt, l'attribut disparaît",
+       depot_survol == 1 and bord_survol == "rgb(143, 243, 255)" and q.locator("[data-cible-depot]").count() == 0, [depot_survol, bord_survol, q.locator("[data-cible-depot]").count()])
+    ok("12.1 C2-12 (BUG-PASTILLES-GLISSER) : pastille Grenade lâchée SUR LA CARTE Santé (coin bas-droit, hors de la pastille) → « 1 Grenade · 2 Santé · 3 Arme »",
+       ordre_txt() == "Ordre de priorité : 1 Grenade · 2 Santé · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", ordre_txt())
+    # 12.3 : dépôt sur la carte d'une stat SANS minimum → l'ordre ne change pas
+    src = q.locator("[data-pastille-priorite=grenade]").bounding_box()
+    dst2 = q.locator("[data-objectif=melee]").bounding_box()
+    q.mouse.move(src["x"] + src["width"] / 2, src["y"] + src["height"] / 2); q.mouse.down()
+    q.mouse.move(dst2["x"] + dst2["width"] / 2, dst2["y"] + dst2["height"] / 2, steps=10); q.wait_for_timeout(200)
+    interdit = q.locator("[data-objectif=melee][data-cible-depot]").count()
+    q.mouse.up(); q.wait_for_timeout(250)
+    ok("12.3 C2-12 : dépôt sur la carte d'une stat SANS minimum (Mêlée) : aucun [data-cible-depot], et l'ordre ne change PAS", interdit == 0 and ordre_txt() == "Ordre de priorité : 1 Grenade · 2 Santé · 3 Arme — glissez une pastille ou utilisez ← → pour le changer.", [interdit, ordre_txt()])
+    q.context.close()
+
+    # 12.4 : tri des solutions en mode minimums — `?exotiquesFaibles` + minimum Arme 200 : dans l'ordre du moteur, torseF (Arme 50) vient AVANT marqueF (Arme 75) ; triées, marqueF « objectifs atteints » passe en Solution 1 et torseF « il manque 10 » en Solution 2
+    q = ouvrir("?minimums&exotiquesFaibles&prismatiqueBuild")
+    q.fill("[data-minimum=arme]", "200"); q.wait_for_timeout(100); calculer(q)
+    onglets = q.locator("[data-onglet]")
+    t0, t1 = onglets.nth(0).inner_text(), onglets.nth(1).inner_text()
+    noms = lambda: [texte(q.locator("[data-piece-ligne]").nth(i), "[data-nom-piece]") for i in range(q.locator("[data-piece-ligne]").count())]
+    noms0 = noms()
+    q.click("[data-onglet='1']"); q.wait_for_timeout(200)
+    noms1 = noms()
+    q.click("[data-ajouter-build]"); q.wait_for_timeout(200)
+    ajoutes1 = q.evaluate("window.__ajoutes.map(p => p.nom)")
+    q.click("[data-voir-plan]"); q.wait_for_timeout(200)
+    plan_txt = " ".join(q.locator("[data-plan-etape]").all_inner_texts())
+    q.click("[data-onglet='0']"); q.wait_for_timeout(200)
+    ok("12.4 C2-12 : tri minimums — « Solution 1 » = « objectifs atteints » (Objet de classe exotique faible), « Solution 2 » = « il manque 10 » (Torse exotique faible, AVANT dans l'ordre du moteur) ; le tableau, « Ajouter à Mon Build » et le plan suivent l'onglet affiché",
+       onglets.count() == 2 and "objectifs atteints" in t0 and "Objet de classe exotique faible" in t0 and "il manque 10" in t1 and "Torse exotique faible" in t1
+       and "Objet de classe exotique faible" in noms0 and "Torse exotique faible" in noms1 and "Torse exotique faible" in " ".join(ajoutes1) and "Torse exotique faible" in plan_txt,
+       [t0, t1, noms0, noms1, ajoutes1, plan_txt[:200]])
+    q.context.close()
+
+    # 12.5 : mode « valeurs » — l'ordre des onglets est IDENTIQUE à l'ordre du moteur (inchangé par le tri)
+    q = ouvrir("?exotiques"); fixer(q, {"arme": 200, "super": 140, "classe": 170}); calculer(q)
+    noms_v = lambda: [[texte(q.locator("[data-piece-ligne]").nth(i), "[data-nom-piece]") for i in range(q.locator("[data-piece-ligne]").count())] for _ in range(3) for _ in [q.click(f"[data-onglet='{_}']") or q.wait_for_timeout(150)]]
+    ordre_v = []
+    for i in range(3):
+        q.click(f"[data-onglet='{i}']"); q.wait_for_timeout(150)
+        ordre_v.append([texte(q.locator("[data-piece-ligne]").nth(j), "[data-nom-piece]") for j in range(q.locator("[data-piece-ligne]").count())])
+    ok("12.5 C2-12 : mode « valeurs » — l'ordre des onglets (noms des pièces des Solutions 1 à 3) est celui du moteur, inchangé", len(ordre_v) == 3 and all(len(o) == 5 for o in ordre_v) and ordre_v[0] != ordre_v[1], ordre_v)
+    # 12.6 : boutons −/+ de 28 × 28 px, signe cyan au focus clavier, ≥ 6 px entre le mot et le cadre (1 150 px et 380 px)
+    q.keyboard.press("Tab")
+    q.locator("[data-plus=arme]").focus(); q.wait_for_timeout(120)
+    coul_focus = q.locator("[data-plus=arme]").evaluate("e => { const s = getComputedStyle(e); return [s.color, e.matches(':focus-visible'), s.outlineStyle, s.outlineColor, s.outlineWidth] }")
+    tailles = q.evaluate("[...document.querySelectorAll('[data-plus]')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] })")
+    ok("12.6 C2-12 : boutons −/+ de 28 × 28 px (± 1) dans les 6 cartes, et au focus clavier le signe est cyan rgb(143, 243, 255)",
+       all(abs(w - 28) <= 1 and abs(h - 28) <= 1 for w, h in tailles) and coul_focus[0] == "rgb(143, 243, 255)" and coul_focus[1] == True, [tailles, coul_focus])
+    # ⚠️ AJOUT (28/12/2026, relecture PR #165, C2-12) : le focus clavier garde un contour cyan 2 px (charte : tout ce qui se pilote au clavier a un contour cyan ; `outline: none` retiré). / EN: keyboard focus keeps a 2 px cyan outline.
+    ok("12.6 …relecture #165 : au focus clavier du « + », contour conservé : outlineStyle solid, outlineColor rgb(143, 243, 255), outlineWidth 2px",
+       coul_focus[2] == "solid" and coul_focus[3] == "rgb(143, 243, 255)" and coul_focus[4] == "2px", coul_focus)
+    def mesure_mot(largeur):
+        q.set_viewport_size({"width": largeur, "height": 1500}); q.wait_for_timeout(300)
+        return q.evaluate("""[...document.querySelectorAll('[data-objectif]')].map(c => {
+            const mot = c.querySelector('[data-mot-carte]'); const cadre = c.querySelector('[data-cadre-boutons]');
+            if (!mot || !cadre) return null;
+            const m = mot.getBoundingClientRect(), f = cadre.getBoundingClientRect();
+            return { k: c.getAttribute('data-objectif'), espace: Math.round(f.left - m.right), auDessus: m.bottom <= f.top + 1 };
+        })""")
+    m1150 = mesure_mot(1150); m380 = mesure_mot(380)
+    ok("12.6 …à 1 150 px ET 380 px : pour les 6 cartes, ≥ 6 px entre le bord droit du mot et le bord gauche du cadre, ou le mot est au-dessus du cadre (jamais recouvert)",
+       all(e is not None and (e["espace"] >= 6 or e["auDessus"]) for e in m1150 + m380), [m1150, m380])
+    q.context.close()
+
+    # ---------- 17. ⚠️ AJOUT (29/12/2026, ergonomie lot C2, C2-14) : une seule ligne — « Équipement actuel : manque N points » et en-têtes des cartes ----------
+    q = ouvrir("?exotiques")
+    fixer(q, {"arme": 200})   # un objectif posé
+    q.wait_for_timeout(300)
+    def mesure_une_ligne(largeur):
+        q.set_viewport_size({"width": largeur, "height": 1500}); q.wait_for_timeout(300)
+        return q.evaluate("""() => {
+            const ligne = (el) => { const cs = getComputedStyle(el); return parseFloat(cs.lineHeight) || 16; };
+            const manque = document.querySelector('[data-manque-actuel]');
+            const resManque = manque ? { h: Math.round(manque.getBoundingClientRect().height), lh: ligne(manque), present: true } : { present: false };
+            const cartes = [...document.querySelectorAll('[data-objectif]')].map(c => {
+                const actuel = c.querySelector('[data-actuel]');
+                const nom = c.querySelector('div[style*="nowrap"] > span');   // le nom (1er span de l'en-tête nowrap)
+                const header = actuel ? actuel.parentElement : null;
+                const debord = c.scrollWidth - c.clientWidth;
+                if (!actuel || !nom || !header) return { k: c.getAttribute('data-objectif'), complet: false, debord };
+                const ra = actuel.getBoundingClientRect(), rn = nom.getBoundingClientRect(), rh = header.getBoundingClientRect();
+                return { k: c.getAttribute('data-objectif'), complet: true, alignTop: Math.abs(ra.top - rn.top), hHeader: Math.round(rh.height), lh: ligne(header), debord };
+            });
+            return { resManque, cartes };
+        }""")
+    m14 = {}
+    for L in (1150, 1000, 380):
+        m14[L] = mesure_une_ligne(L)
+        rm = m14[L]["resManque"]
+        ok(f"14.2 C2-14 à {L} px : « Équipement actuel : manque N points » tient sur UNE ligne (hauteur = line-height à ± 2 px)",
+           rm["present"] and abs(rm["h"] - rm["lh"]) <= 2, rm)
+        cs = m14[L]["cartes"]
+        ok(f"14.2 …à {L} px : les 6 en-têtes de cartes tiennent sur une ligne (haut du nom aligné avec « actuel N » à ± 2 px, hauteur = une ligne à ± 2 px) et aucun débordement (scrollWidth <= clientWidth)",
+           len(cs) == 6 and all(c["complet"] and c["alignTop"] <= 2 and abs(c["hHeader"] - c["lh"]) <= 2 and c["debord"] <= 0 for c in cs), cs)
+    q.context.close()
 
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()

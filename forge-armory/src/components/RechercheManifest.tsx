@@ -27,10 +27,9 @@ import { messageDeCode } from "../lib/codesDefaut";   // ⚠️ AJOUT (16/12/202
 // roughly doubles the first download (~200MB instead of ~100), but each is
 // cached separately.
 
-import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14 (TitreCategorie n’est plus utilisé PAR CE BLOC).
-import { useEffect, useMemo, useRef, useState } from "react";
-import { obtenirElementFiltre, ELEMENTS_FILTRE, ElementFiltre } from "../lib/manifest/doctrine";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : filtre d'élément
-import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";
+import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14 (TitreCategorie n’est plus utilisé PAR CE BLOC). ⚠️ CHANGÉ (27/12/2026, C2-6c2) : le bloc porte désormais l'id « trouver-objet ». / EN: the block now uses id "trouver-objet".
+import { useEffect, useRef, useState } from "react";
+// FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c2, spec §2.7) : TOUTE LA RECHERCHE part dans `ExplorateurCompact.tsx` — ce fichier garde SEULEMENT le chargement des données du jeu (étapes, barre « Prêt », mise à jour auto, anglais à la demande, téléchargement, DiagnosticMobile, FA-MAN-05) et rend le bloc compact quand les données sont prêtes. / EN: ⚠️ CHANGED - the WHOLE search moved to ExplorateurCompact; this file keeps ONLY the game-data loading.
 import { Database } from "sql.js";
 import { assurerManifestAJour, etatCachesManifests, simulerManifestPerime, telechargerManifestsEnFichiers, DUREES_DERNIER_CHARGEMENT, enregistrerDureeEtape, maintenantMs, estAnnulation, type EtatCacheManifest } from "../lib/manifest/download";   // ⚠️ AJOUT (15/12/2026, lot B, B2.4) : estAnnulation pour distinguer une annulation d'une vraie erreur. / EN: abort detection.
 // FR : ⚠️ AJOUT (05/11/2026, spec mobile-phase-0 §2.4) - sur un TÉLÉPHONE, le Manifest est chargé en FRANÇAIS SEUL (l'anglais n'y est jamais téléchargé ni proposé) ; la détection vit dans lib/appareil.ts (testable seule). / EN: on a phone the Manifest loads in French only.
@@ -38,48 +37,18 @@ import { estTelephone, largeurEcran } from "../lib/appareil";
 import type { EtatManifest } from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A3) : état du Manifest remonté vers la page
 import { demarrerManifests, LangueManifest } from "../lib/manifest/demarrage";   // ⚠️ AJOUT (13/10/2026, v0.4.3) : mise à jour automatique d'un Manifest PÉRIMÉ
 import { creerPreparationAnglaisALaDemande, type OptionsPreparationAnglais, type PreparationAnglaisALaDemande } from "../lib/manifest/anglaisALaDemande";   // FR : ⚠️ CHANGÉ (21/12/2026, lot C1, C1-7) - fabrique conservée pour le bouton manuel et la reprise après échec, pas pour le chemin normal de démarrage. / EN: ⚠️ CHANGED - factory kept for the manual button and retry after failure, not for the normal startup path.
-import { rechercherBilingue, indexerManifest, ModeRecherche, ResultatRechercheBilingue, CategorieResultat, diagnostiquerCorrespondances, DiagnosticCorrespondance, TABLES_RECHERCHE_PAR_DEFAUT } from "../lib/manifest/search";
-// FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - la catégorie de SOURCE d'un objet (d2-additional-info, MIT) affichée à côté de la chaîne brute, et le filtre `source:`.
-import { sourceObjetParHash, jointureSource } from "../data/sourceObjet";
-import { saisonParNumero, saisonDeLObjet } from "../data/saisons";   // ⚠️ AJOUT (19/10/2026) : saison de sortie en clair (secours du nom + dates)
-import { obtenirSaisonObjet } from "../lib/manifest/saison";   // ⚠️ AJOUT (19/10/2026) : seasonHash/filigrane → numéro
-import { SOURCE_FILTER_SUGGESTIONS, matchesSourceFilter } from "../data/sourceFilter";
-import { construireIndexInversePerks, obtenirIndexInversePerksEnCache, ObjetParent } from "../lib/manifest/perkSource";
-import { obtenirSource, obtenirAntiChampion, obtenirTypeMunition, obtenirCategoriesObjet, raccourcirNom } from "../lib/manifest/doctrine";
-import IconeAntiChampion, { TypeChampion } from "./icones/IconeAntiChampion";
-import IconeClasse from "./icones/IconeClasse";
-import IconeSlotArmure from "./icones/IconeSlotArmure";
-import IconeTypeArme from "./icones/IconeTypeArme";
-import { obtenirSecoursTypeArme } from "../lib/manifest/typeArmeSecours";
-import ListeResultatsMasques from "./ListeResultatsMasques";
+import { indexerManifest, diagnostiquerCorrespondances, DiagnosticCorrespondance, TABLES_RECHERCHE_PAR_DEFAUT } from "../lib/manifest/search";   // ⚠️ CHANGÉ (27/12/2026, C2-6c2) : seule la recherche restante est le DIAGNOSTIC (mode diagnostic). / EN: only the diagnostic search remains.
+import { construireIndexInversePerks } from "../lib/manifest/perkSource";
 import { useModeDiagnostic } from "../lib/modeDiagnostic";
-import { GearPiece, SlotArmure } from "../types/build";
+import type { DestinyMembership } from "../lib/bungie/api";   // ⚠️ AJOUT (27/12/2026, C2-6c2) : transmis au bloc compact (fenêtre Détails). / EN: forwarded to the compact block.
+import type { GearPiece } from "../types/build";
+import ExplorateurCompact, { type DemandeRechercheForge } from "./ExplorateurCompact";   // ⚠️ AJOUT (27/12/2026, C2-6c2) : le bloc compact « Trouver un objet ». / EN: the compact block.
 
-const LIBELLES_CATEGORIE: Record<CategorieResultat | "toutes", string> = {
-  toutes: "Toutes catégories (hors quêtes/ornements/packs/harmonisation/triomphes/objets factices)",
-  arme: "Armes uniquement",
-  armure: "Armure uniquement",
-  aspect: "Aspects uniquement",
-  fragment: "Fragments uniquement",
-  quete: "Quêtes/missions (masqué par défaut)",
-  ornement: "Ornements (masqué par défaut)",
-  pack: "Packs commerciaux (masqué par défaut)",
-  harmonisation: "Harmonisation (masqué par défaut)",
-  // FR : ⚠️ AJOUT (24/08/2026) - triomphes, recherche bilingue FR/EN.
-  triomphe: "Triomphes (masqué par défaut)",
-  // FR : ⚠️ AJOUT (06/10/2026) - objets factices (type « Dummy » : colis, copies d'armes, anciennes versions) ; voir `devinerCategorie` dans search.ts.
-  factice: "Objets factices : colis, copies d'armes (masqué par défaut)",
-  autre: "Autre (perks, mods...)",
-};
-
-// FR : ⚠️ RETIRÉ (04/08/2026) - remplacé par les vraies icônes SVG de
-// classe (IconeClasse), le Manifest ne fournissant aucune icône pour les
-// classes (confirmé par diagnostic).
-
-const DELAI_DEBOUNCE_MS = 350;
 
 interface Props {
   onManifestCharge?: (dbFr: Database) => void;
+  /** FR : ⚠️ AJOUT (25/12/2026, C2-4b, décision actée) - base ANGLAISE remontée à côté de `onManifestCharge`, pour la recherche en anglais de la Forge. / EN: ⚠️ ADDED - ENGLISH base reported alongside `onManifestCharge`, for the Forge's English search. */
+  onBaseAnglaisChargee?: (dbEn: Database | null) => void;
   /** FR : ⚠️ AJOUT (12/12/2026, A3) - état du chargement remonté à chaque changement (prérequis des vues). / EN: loading state reported upward. */
   onEtatChargement?: (e: EtatManifest) => void;
   /** FR : ⚠️ AJOUT (12/12/2026, A3) - demande de chargement à distance : > 0 déclenche chargerManifests() si rien n'est en cours ni chargé. / EN: remote load request. */
@@ -88,12 +57,19 @@ interface Props {
   demandeAnnulation?: number;
   /** FR : ⚠️ AJOUT (15/12/2026, lot B, B4.2) - étapes de chargement DÉJÀ PASSÉES (libellé normalisé, sans la progression), remontées pour le détail de la barre « Prêt » (suivies de « ✓ »). / EN: steps ALREADY DONE (normalized label, no progress), reported for the "Ready" bar's details (shown with "✓"). */
   onEtapesPassees?: (etapes: string[]) => void;
+  /** FR : ⚠️ CHANGÉ (27/12/2026, C2-6c2) - transmis au bloc compact « Trouver un objet » (« + Mon Build » des lignes). / EN: forwarded to the compact block. */
   onAjouterObjet?: (piece: GearPiece) => void;
-  /** FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - bouton « Aller à » : fait glisser la page sur « Mon Inventaire » et le filtre sur cet objet (demande de l'utilisateur). Facultatif : sans lui, le bouton n'est pas affiché. / EN: ⚠️ ADDED - "Go to" button. */
-  onAllerA?: (hash: number, nom: string) => void;
+  /** FR : ⚠️ AJOUT (27/12/2026, C2-6c2) - transmis au bloc compact (bouton « Forge » de la fenêtre Détails). / EN: forwarded to the compact block. */
+  onOuvrirForge?: (piece: GearPiece) => void;
+  /** FR : ⚠️ AJOUT (27/12/2026, C2-6c2) - transmis au bloc compact (« Lire le Lore » de la fenêtre Détails). / EN: forwarded. */
+  onLireLore?: (itemHash: number, nomObjet: string) => void;
+  /** FR : ⚠️ AJOUT (27/12/2026, C2-6c2) - compte connecté, transmis au bloc compact (fenêtre Détails : « Transférer vers »). / EN: signed-in account, forwarded. */
+  membership?: DestinyMembership | null;
+  /** FR : ⚠️ AJOUT (27/12/2026, C2-6c2) - « Voir les N résultats dans la Forge → » du bloc compact. / EN: the compact block's "See N results in the Forge" link. */
+  onVoirDansForge?: (d: DemandeRechercheForge) => void;
 }
 
-export default function RechercheManifest({ onManifestCharge, onAjouterObjet, onAllerA, onEtatChargement, demandeChargement, demandeAnnulation, onEtapesPassees }: Props) {
+export default function RechercheManifest({ onManifestCharge, onBaseAnglaisChargee, onAjouterObjet, onOuvrirForge, onLireLore, membership, onVoirDansForge, onEtatChargement, demandeChargement, demandeAnnulation, onEtapesPassees }: Props) {
   const [dbFr, setDbFr] = useState<Database | null>(null);
   const [dbEn, setDbEn] = useState<Database | null>(null);
   // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7) - la ref permet à une recherche relancée pendant le chargement initial d'utiliser le FR qui vient d'être posé, sans attendre un nouveau rendu. / EN: ⚠️ ADDED - the ref lets a search rerun during initial loading use the just-set FR DB before the next render.
@@ -145,13 +121,16 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
   // FR : ⚠️ AJOUT (13/10/2026, v0.4.3) - message de la mise à jour AUTOMATIQUE d'un Manifest périmé (annonce, réussite ou échec). / EN: ⚠️ ADDED - message of the automatic refresh of an outdated Manifest.
   const [messageMiseAJourAuto, setMessageMiseAJourAuto] = useState<string | null>(null);
 
-  const [motCle, setMotCle] = useState("");
-  const [mode, setMode] = useState<ModeRecherche>("plein_texte");
-  const [categorie, setCategorie] = useState<CategorieResultat | "toutes">("toutes");
-  const [resultats, setResultats] = useState<ResultatRechercheBilingue[]>([]);
-  // FR : ⚠️ AJOUT (06/10/2026) - résultats MASQUÉS par défaut, listés à part (voir ListeResultatsMasques). / EN: ⚠️ ADDED - results hidden by default, listed separately.
-  const [resultatsMasques, setResultatsMasques] = useState<ResultatRechercheBilingue[]>([]);
+  // FR : ⚠️ CHANGÉ (27/12/2026, C2-6c2) : la recherche (motCle, mode, catégorie, résultats, filtres) a été RETIRÉE — elle vit dans `ExplorateurCompact`. / EN: search removed, lives in ExplorateurCompact.
+  const [texteCompact, setTexteCompact] = useState("");   // ⚠️ C2-6c2 : texte courant du bloc compact, pour le diagnostic de recherche (mode diagnostic) et la préparation EN à la première recherche.
   const modeDiagnostic = useModeDiagnostic();
+  // FR : ⚠️ CHANGÉ (27/12/2026, C2-6c2) - la préparation EN « à la première recherche » suit désormais le texte du bloc compact (2 caractères minimum, comme avant). / EN: ⚠️ CHANGED - EN preparation "on first search" now follows the compact block's text. */
+  const texteCompactVu = useRef("");
+  texteCompactVu.current = texteCompact;
+  useEffect(() => {
+    if (texteCompact.trim().length >= 2) void preparerAnglaisPourRecherche();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [texteCompact]);
   // FR : ⚠️ AJOUT (05/11/2026, spec mobile-phase-0 §2.4) - détection « téléphone » : lue UNE fois au montage (elle ne change pas pendant une visite). / EN: phone detection, read once.
   const [telephone] = useState(() => estTelephone());
   const [telechargementEnCours, setTelechargementEnCours] = useState(false);
@@ -177,44 +156,11 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       setTelechargementEnCours(false);
     }
   }
-  const [filtreChampion, setFiltreChampion] = useState<"tous" | TypeChampion>("tous");
-  // FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - filtre sur l'ÉLÉMENT DE DÉGÂTS (Cinétique, Solaire, Cryo-électrique, Abyssal, Stase, Filobscur), demande de l'utilisateur. Comme l'anti-champion : côté client, après la recherche. Il porte sur les armes (et les sous-classes) : un objet sans élément n'apparaît sous aucun élément. / EN: ⚠️ ADDED - damage element filter, client-side like the champion filter.
-  const [filtreElement, setFiltreElement] = useState<"tous" | ElementFiltre>("tous");
-
-  // FR : ⚠️ AJOUT (04/08/2026) - filtrage côté client par anti-champion,
-  // recalculé seulement quand les résultats ou le filtre changent (pas à
-  // chaque rendu), le type de champion n'étant pas indexé.
-  // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - filtre de SOURCE par syntaxe dans le champ de recherche : « source:raid », « source:last-wish »… (13 catégories + activités, d2-additional-info, MIT). Le filtre est EXTRAIT du texte avant la recherche (les autres mots cherchent normalement), puis appliqué côté client sur les itemSourceHashes de chaque objet : un objet sans hash de source est simplement exclu, sans erreur. Combinable avec l'anti-champion et l'élément par ET logique. La négation (-source:raid) est exclue de la v1 pour rester simple. / EN: ⚠️ ADDED - `source:` search filter, combined with the existing filters by logical AND.
-  const [filtreSource, setFiltreSource] = useState<string | null>(null);
-  const resultatsAffiches = useMemo(() => {
-    if (!dbFr || (filtreChampion === "tous" && filtreElement === "tous" && !filtreSource)) return resultats;
-    return resultats.filter((r) => {
-      if (filtreChampion !== "tous") {
-        if (!r.slot || !["cinetique", "energie", "lourde"].includes(r.slot)) return false;
-        if (obtenirAntiChampion(dbFr, r.hash) !== filtreChampion) return false;
-      }
-      if (filtreElement !== "tous" && obtenirElementFiltre(dbFr, r.hash) !== filtreElement) return false;
-      // FR : ⚠️ (19/10/2026) - le filtre source: porte sur N'IMPORTE QUEL objet du Manifest (les perks et fragments ont aussi des sources).
-      if (filtreSource) {
-        // FR : ⚠️ CHANGÉ (19/10/2026, 3e retour de test) - jointure DIM : le sourceHash du COLLECTIBLE + le hash de l'objet, plus les itemSourceHashes du Manifest (que Bungie ne peuple pratiquement jamais). / EN: DIM's join: collectible sourceHash + item hash.
-        if (!matchesSourceFilter(jointureSource(dbFr, r.hash), filtreSource)) return false;
-      }
-      return true;
-    });
-  }, [resultats, filtreChampion, filtreElement, filtreSource, dbFr]);
-  const [rechercheEnCours, setRechercheEnCours] = useState(false);
-  const [erreurRecherche, setErreurRecherche] = useState<string | null>(null);
-  // FR : ⚠️ AJOUT (24/08/2026) - diagnostic (mode dev) pour localiser
-  // PRÉCISÉMENT où un mot-clé matche dans le JSON, avant d'écrire un filtre
-  // anti-dialogue. Signalé par l'utilisateur : chercher "one-two" remonte
-  // "vise le sac, petit", une réplique de PNJ.
   const [diagnosticRecherche, setDiagnosticRecherche] = useState<DiagnosticCorrespondance[] | null>(null);
   // FR : ⚠️ AJOUT (24/08/2026) - diagnostic ponctuel pour la future vitrine
   // Solo Flawless (PAS intégrée à l'appli, juste une aide au recensement).
 
-  const minuteurDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // FR : ⚠️ CORRIGÉ (21/12/2026, BUG-blocage-chargement) - une seule fabrique EN par session ; les refs conservent le DERNIER critère pour la relance et évitent les doubles appels pendant la préparation. / EN: ⚠️ FIXED - one EN factory per session; refs keep the LATEST search criteria for the rerun and prevent duplicate calls during preparation.
+  // FR : ⚠️ CHANGÉ (27/12/2026, C2-6c2) - le debounce et les refs de critère de la recherche sont retirés avec elle. / EN: removed with the search.
   const [anglaisEnPreparation, setAnglaisEnPreparation] = useState(false);
   // FR : ⚠️ CORRIGÉ (21/12/2026, revue PR #127, BUG-blocage-chargement) - l'état du cache EN pilote le bouton manuel indépendamment de dbEn ; « inconnu » couvre null/undefined et null signifie que la lecture n'a pas encore eu lieu. / EN: ⚠️ FIXED - EN cache state drives the manual button independently of dbEn; "inconnu" covers null/undefined and null means the read has not happened yet.
   const [etatCacheAnglais, setEtatCacheAnglais] = useState<EtatCacheManifest | "inconnu" | null>(null);
@@ -223,12 +169,6 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
   const demandeAnglaisRef = useRef(false);
   // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7) - pendant le chargement direct au démarrage, la première frappe ne doit pas créer une seconde préparation EN. / EN: ⚠️ ADDED - during direct startup loading, the first keystroke must not create a second EN preparation.
   const chargementLanguesRef = useRef(false);
-  const motCleRef = useRef(motCle);
-  const modeRef = useRef(mode);
-  const categorieRef = useRef(categorie);
-  motCleRef.current = motCle;
-  modeRef.current = mode;
-  categorieRef.current = categorie;
   const preparationAnglaisRef = useRef<PreparationAnglaisALaDemande | null>(null);
   if (!preparationAnglaisRef.current) {
     preparationAnglaisRef.current = creerPreparationAnglaisALaDemande({
@@ -300,8 +240,8 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     anglaisPretRef.current = true;
     setEchecPreparationAnglais(false);
     setDbEn(baseEn);
+    onBaseAnglaisChargee?.(baseEn);   // ⚠️ AJOUT (25/12/2026, C2-4b) : la base EN remonte à la Forge
     await relireEtatCacheAnglais().catch(() => {});
-    relancerRechercheAvecAnglais(baseEn);
   }
 
   async function chargerLangues(langues: LangueManifest[]): Promise<boolean> {
@@ -401,82 +341,6 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
     } catch { /* hors ligne : aucune vérification, aucune erreur */ }
   }
 
-  function executerRecherche(valeur: string, modeActuel: ModeRecherche, categorieActuelle: CategorieResultat | "toutes", baseAnglaise: Database | null = dbEn) {
-    // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - le filtre source: est EXTRAIT du texte : les autres mots cherchent normalement, le filtre s'applique ensuite côté client (voir resultatsAffiches). « source: » seul ne compte pas dans les 2 caractères minimum. / EN: the source: filter is extracted from the text; the remaining words search normally.
-    // FR : ⚠️ CHANGÉ (19/10/2026, second retour de test, demande de l'utilisateur) - le filtre de source vit maintenant dans un MENU DÉROULANT (comme la catégorie, les champions, les éléments) ; la syntaxe « source: » dans le champ de texte est RETIRÉE : plus d'extraction, plus d'alias, plus d'autocomplétion. Le menu filtre les RÉSULTATS de la recherche ; pour lister une source sans mot-clé, le menu suffit (la recherche garde son seuil de 2 caractères : taper un mot OU choisir une source d'abord puis effacer le mot — le filtre reste actif sur les résultats déjà trouvés). / EN: the source filter is now a dropdown menu; the source: text syntax is removed.
-    const baseFr = dbFrRef.current;
-    if (!baseFr || valeur.trim().length < 2) {
-      setResultats([]);
-      setResultatsMasques([]);
-      setRechercheEnCours(false);
-      return;
-    }
-    setErreurRecherche(null);
-    setRechercheEnCours(true);
-    // FR : setTimeout(0) laisse React afficher "recherche en cours..." AVANT
-    // de lancer le scan (bloquant, JS étant mono-thread).
-    // EN: setTimeout(0) lets React paint "searching..." BEFORE the
-    // (blocking) scan starts.
-    setTimeout(() => {
-      try {
-        // FR : ⚠️ CHANGÉ (06/10/2026) - `true` : les résultats des catégories masquées par défaut sont renvoyés AUSSI (marqués `masque`) pour être listés à part au lieu de disparaître en silence.
-        const tousResultats = rechercherBilingue(baseFr, baseAnglaise, valeur, modeActuel, undefined, categorieActuelle, true);
-        const brut = tousResultats.filter((r) => !r.masque);
-        const masques = tousResultats.filter((r) => r.masque);
-        // FR : ⚠️ AJOUT (03/08/2026) - dédoublonnage supplémentaire : le
-        // Manifest a parfois DEUX hash pour un même perk avec un texte
-        // légèrement différent (ex: "Luciole", "Boucherie" trouvés en
-        // double) - l'un est le vrai plug socketable (trouvé dans l'index
-        // inversé), l'autre une variante d'inspection/collection qui ne
-        // l'est pas. On garde celui qui a une correspondance dans l'index
-        // inversé plutôt que le premier rencontré.
-        // EN: ⚠️ ADDED (2026-08-03) - extra deduping: the Manifest
-        // sometimes has TWO hashes for the same perk with slightly
-        // different text (e.g. "Firefly", "Rampage" found duplicated) -
-        // one is the real socketable plug (found in the reverse index),
-        // the other an inspect/collections-only variant that isn't. We
-        // keep whichever has a reverse-index match rather than the first
-        // one encountered.
-        const indexInverse = obtenirIndexInversePerksEnCache(baseFr);
-        // FR : détermine quels hash exclure (doublons sans slot, moins bons
-        // que leur équivalent avec correspondance dans l'index inversé),
-        // puis filtre le tableau ORIGINAL pour garder l'ordre de pertinence.
-        // EN: determines which hashes to exclude (slot-less duplicates,
-        // worse than their reverse-index-matching equivalent), then
-        // filters the ORIGINAL array to preserve relevance order.
-        const meilleurParNom = new Map<string, (typeof brut)[number]>();
-        for (const r of brut) {
-          if (r.slot) continue; // jamais dédoublonné par nom
-          const cle = r.nom.trim().toLowerCase();
-          const existant = meilleurParNom.get(cle);
-          if (!existant || (!indexInverse.has(existant.hash) && indexInverse.has(r.hash))) {
-            meilleurParNom.set(cle, r);
-          }
-        }
-        const resultatsFinaux = brut.filter((r) => {
-          if (r.slot) return true;
-          const cle = r.nom.trim().toLowerCase();
-          return meilleurParNom.get(cle)?.hash === r.hash;
-        });
-        setResultats(resultatsFinaux);
-        setResultatsMasques(masques);
-      } catch (e) {
-        setErreurRecherche((e as Error).message);
-        setResultats([]);
-        setResultatsMasques([]);
-      } finally {
-        setRechercheEnCours(false);
-      }
-    }, 0);
-  }
-
-  // FR : ⚠️ AJOUT (21/12/2026, lot C1, C1-7) - une seule relance pour le démarrage direct, le filet et le bouton manuel, avec les derniers critères et sans recherche sous deux caractères. / EN: ⚠️ ADDED - one rerun helper for direct startup, fallback and manual button, using the latest criteria and no search below two characters.
-  function relancerRechercheAvecAnglais(baseEn: Database) {
-    if (motCleRef.current.trim().length < 2) return;
-    if (minuteurDebounce.current) clearTimeout(minuteurDebounce.current);
-    executerRecherche(motCleRef.current, modeRef.current, categorieRef.current, baseEn);
-  }
-
   // FR : ⚠️ CORRIGÉ (21/12/2026, BUG-blocage-chargement) - à la première recherche, préparer EN sans bloquer les résultats FR ; au succès, relancer avec le DERNIER texte/mode/catégorie et la base nouvellement prête. / EN: ⚠️ FIXED - on first search, prepare EN without blocking FR results; on success, rerun with the LATEST text/mode/category and the newly ready DB.
   async function preparerAnglaisPourRecherche() {
     if (telephone || anglaisPretRef.current || demandeAnglaisRef.current || chargementLanguesRef.current) return;
@@ -490,10 +354,10 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       anglaisPretRef.current = true;
       setEchecPreparationAnglais(false);
       setDbEn(baseEn);
-      relancerRechercheAvecAnglais(baseEn);
+      onBaseAnglaisChargee?.(baseEn);   // ⚠️ AJOUT (25/12/2026, C2-4b) : la base EN remonte à la Forge (et au bloc compact)
+      // ⚠️ CHANGÉ (27/12/2026, C2-6c2) : plus de relance de recherche ici — le bloc compact relit dbEn à son prochain rendu.
     } catch (e) {
       if (!estAnnulation(controleur.signal, e)) setEchecPreparationAnglais(true);
-      // FR : ⚠️ CORRIGÉ (21/12/2026, revue PR #127, BUG-blocage-chargement) - échec ou annulation silencieux : la recherche FR et la ligne « anglais non chargées » restent, aucun code FA-, le bouton est visible après un échec et la fabrique permettra un nouvel essai. / EN: ⚠️ FIXED - silent failure or cancellation: FR search and the "English not loaded" line remain, no FA code, the button is shown after failure and the factory allows a retry.
     } finally {
       setAnglaisEnPreparation(false);
       demandeAnglaisRef.current = false;
@@ -520,7 +384,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       anglaisPretRef.current = true;
       setEchecPreparationAnglais(false);
       setDbEn(baseEn);
-      relancerRechercheAvecAnglais(baseEn);
+      onBaseAnglaisChargee?.(baseEn);   // ⚠️ AJOUT (25/12/2026, C2-4b) : la base EN remonte à la Forge (et au bloc compact)
     } catch (e) {
       if (!estAnnulation(controleur.signal, e)) setEchecPreparationAnglais(true);
     } finally {
@@ -530,58 +394,6 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       if (controleurAnnulation.current === controleur) controleurAnnulation.current = null;
     }
   }
-
-  function surChangementTexte(valeur: string) {
-    setMotCle(valeur);
-    if (minuteurDebounce.current) clearTimeout(minuteurDebounce.current);
-
-    // FR : ⚠️ CORRIGÉ (02/08/2026) : en dessous de 2 caractères (ex: en
-    // train d'effacer le champ), on vide immédiatement sans attendre le
-    // délai ni lancer de scan - avant ce correctif, chaque pause pendant
-    // l'effacement (>350ms) relançait quand même un scan complet coûteux,
-    // ce qui donnait une impression de lag.
-    // EN: ⚠️ FIXED (2026-08-02): under 2 characters (e.g. while clearing
-    // the field), clear immediately without waiting for the delay or
-    // running a scan - before this fix, every pause while erasing
-    // (>350ms) still re-triggered a costly full scan, which felt laggy.
-    if (valeur.trim().length < 2) {
-      setResultats([]);
-      setRechercheEnCours(false);
-      return;
-    }
-
-    void preparerAnglaisPourRecherche();
-    minuteurDebounce.current = setTimeout(() => executerRecherche(valeur, mode, categorie), DELAI_DEBOUNCE_MS);
-  }
-
-  // FR : ⚠️ CORRIGÉ (23/10/2026, audit) - un changement de mode ou de
-  // catégorie annulait JAMAIS le debounce en attente : un debounce lancé par
-  // la frappe (qui capture l'ANCIEN mode/la catégorie) pouvait s'exécuter
-  // APRÈS la recherche immédiate, écrasant ses résultats par une recherche
-  // sur les anciens critères. Le minuteur est annulé avant chaque recherche
-  // immédiate.
-  // EN: ⚠️ FIXED - changing mode or category never cancelled the pending
-  // debounce: a debounce started by typing (which captures the OLD mode and
-  // category) could fire AFTER the immediate search, overwriting its results
-  // with a search on the old criteria. The timer is cleared before each
-  // immediate search.
-  function surChangementMode(nouveauMode: ModeRecherche) {
-    if (minuteurDebounce.current) clearTimeout(minuteurDebounce.current);
-    setMode(nouveauMode);
-    executerRecherche(motCle, nouveauMode, categorie); // changement immédiat, pas de debounce
-  }
-
-  function surChangementCategorie(nouvelleCategorie: CategorieResultat | "toutes") {
-    if (minuteurDebounce.current) clearTimeout(minuteurDebounce.current);
-    setCategorie(nouvelleCategorie);
-    executerRecherche(motCle, mode, nouvelleCategorie);
-  }
-
-  useEffect(() => {
-    return () => {
-      if (minuteurDebounce.current) clearTimeout(minuteurDebounce.current);
-    };
-  }, []);
 
   // FR : ⚠️ CHANGÉ (22/12/2026, lot C1, C1-7, clarification Ory) - `demarrerManifests` suit la décision FR/EN de `decider` : FR+EN en cache sur PC, FR depuis le cache puis EN si FR est à jour et EN absent, FR seul sur téléphone ; le verrou conserve la protection contre le double lancement en mode strict React. / EN: ⚠️ CHANGED - `demarrerManifests` follows `decider`: cached FR+EN on PC, cached FR then EN when FR is current and EN absent, FR only on phones; the ref still prevents double startup in React strict mode.
   const verificationDemarrageFaite = useRef(false);
@@ -604,7 +416,7 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
   return (
     // FR : ⚠️ CHANGÉ (07/10/2026, v0.3.17) - le bloc « Recherche dans le Manifest » n'est PAS repliable (retour de l'utilisateur sur la 0.3.16) : retour à un bloc fixe (<div> + <h3>) avec la version SANS losange + / − du titre. L'essai de la 0.3.16 (bloc repliable) est abandonné.
     // EN: ⚠️ CHANGED - this block is NOT collapsible (user feedback): back to a fixed block with the no-diamond title.
-    <BlocRepliable id="manifest" {...useBlocRepliable("manifest")}>
+    <BlocRepliable id="trouver-objet" {...useBlocRepliable("trouver-objet")}>   {/* ⚠️ CHANGÉ (27/12/2026, C2-6c2) : le bloc « Recherche dans le Manifest » devient « Trouver un objet » (id "trouver-objet" ; l'id "manifest" reste dans BLOCS_REPLIABLES, Article X). */}
       {/* FR : CHANGÉ (22/11/2026, chantier draft-encarts-equerres, TODO §30) - le bloc FIXE pilier-carte devient un BlocRepliable du pack v14 (encart à équerres, titre rendu PAR le composant — les SVG repliables du Manifest existent dans le pack ; l’historique « non repliable » de la v0.3.17 est supersédé par la décision utilisateur du 22/11 : TOUS les blocs). Ouvert par défaut, comme avant. Les boutons de diagnostic DEV et le statut de chargement passent DU titre au corps, EN PREMIÈRE LIGNE.
       EN: the fixed card becomes a v14 pack BlocRepliable (open by default as before); dev buttons and loading status move to the top of the body. */}
       <div data-actions-bloc="" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", margin: "0 0 0.6rem" }}>
@@ -642,7 +454,8 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
             🧪 Manifest périmé (test)
           </button>
         )}
-        {dbFr ? (dbEn ? "✅ FR + EN chargés" : "✅ FR chargé") : "◯ non chargé"}
+        {/* FR : ⚠️ CHANGÉ (29/12/2026, ergonomie lot C2, C2-14) - quand les DEUX langues sont prêtes, plus de « ✅ FR + EN chargés » : rien n'est rendu (pas de ligne vide). Les autres cas sont identiques (« ✅ FR chargé », « ◯ non chargé »). / EN: ⚠️ CHANGED - when BOTH languages are ready, no more "✅ FR + EN loaded": nothing rendered (no empty line). Other cases identical. */}
+        {dbFr ? (dbEn ? null : "✅ FR chargé") : "◯ non chargé"}
         </span>
       </div>
 
@@ -673,22 +486,11 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       {!dbFr && (
         <>
           <p>
+            {/* FR : ⚠️ CHANGÉ (27/12/2026, C2-6c2, spec §2.7) - texte d'explication remplacé, au caractère près (vouvoiement du 11/12). / EN: ⚠️ CHANGED - new explanation text, verbatim. */}
             {telephone ? (
-              <>
-                Charge la base d'objets Bungie en français (armes, armures, aspects,
-                fragments, perks d'artefact...) — environ 100 Mo la première fois. Ensuite, il est
-                rechargé automatiquement depuis le cache à chaque démarrage ; si Bungie publie une nouvelle
-                version, elle est téléchargée automatiquement. Sur téléphone, seule la recherche en
-                français est disponible (l'anglais n'y est pas chargé).
-              </>
+              <>Chargez les données du jeu de Bungie en français (armes, armures, perks…) : environ 100 Mo la première fois. Elles sont ensuite relues depuis le cache à chaque démarrage, et mises à jour automatiquement quand Bungie publie une nouvelle version. Sur téléphone, seule la recherche en français est disponible.</>
             ) : (
-              <>
-                Charge la base d'objets Bungie en français ET en anglais (armes, armures, aspects,
-                fragments, perks d'artefact...) — environ 200 Mo au total la première fois. Ensuite, il est
-                rechargé automatiquement depuis le cache à chaque démarrage ; si Bungie publie une nouvelle
-                version, elle est téléchargée automatiquement (environ 100 Mo par langue). Permet de rechercher
-                dans les deux langues ; l'appli reste toujours affichée en français.
-              </>
+              <>Chargez les données du jeu de Bungie en français et en anglais (armes, armures, perks…) : environ 200 Mo la première fois. Elles sont ensuite relues depuis le cache à chaque démarrage, et mises à jour automatiquement quand Bungie publie une nouvelle version (environ 100 Mo par langue). Vous pourrez chercher dans les deux langues ; l'appli reste affichée en français.</>
             )}
           </p>
           <BoutonEquerre onClick={chargerManifests} disabled={!!etapeChargement}>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-analyseur) - bouton texte → BoutonEquerre (règle 2). */}
@@ -710,13 +512,14 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
       {dbFr && (
         <>
           {/* FR : ⚠️ CORRIGÉ (21/12/2026, BUG-blocage-chargement) - texte de préparation pendant l'ouverture/indexation EN, puis ligne bilingue ; absent, inconnu ou échec → ligne FR seule. / EN: ⚠️ FIXED - preparation text during EN open/indexing, then bilingual line; absent, unknown or failure → French-only line. */}
+          {/* FR : ⚠️ CHANGÉ (29/12/2026, ergonomie lot C2, C2-14) - « Recherche bilingue active… » n'est plus affiché quand EN est prêt : le paragraphe entier n'est pas rendu (pas de ligne vide). FR seul : « Préparation de l'anglais… » / « Données du jeu en anglais non chargées… » inchangés. / EN: ⚠️ CHANGED - the "bilingual search active…" line is no longer shown when EN is ready: the whole paragraph is not rendered. French-only cases unchanged. */}
+          {!dbEn && (
           <p style={{ fontSize: "0.75rem", color: "#9a968a", margin: "0 0 0.5rem" }}>
-            {dbEn
-              ? "Recherche bilingue active — tapez en français ou en anglais, l'affichage reste en français."
-              : anglaisEnPreparation
-                ? "Préparation de l'anglais… la recherche en anglais s'ajoutera dans quelques secondes."
-                : "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant."}
+            {anglaisEnPreparation
+              ? "Préparation de l'anglais… la recherche en anglais s'ajoutera dans quelques secondes."
+              : "Données du jeu en anglais non chargées — recherche en français uniquement pour l'instant."}
           </p>
+          )}
           {!telephone && !dbEn && (etatCacheAnglais === "absent" || etatCacheAnglais === "inconnu" || echecPreparationAnglais) && (
             // FR : ⚠️ CORRIGÉ (21/12/2026, revue PR #127, BUG-blocage-chargement, décision Ory) - bouton EN seul visible seulement si EN absent/inconnu ou après échec ; masqué si EN est en cache, car la première recherche le prépare. / EN: ⚠️ FIXED (Ory decision) - EN-only button shown only when EN is absent/unknown or after failure; hidden when EN is cached because the first search prepares it.
             <BoutonEquerre onClick={ajouterAnglais} disabled={!!etapeChargement || anglaisEnPreparation} style={{ margin: "0 0 0.5rem" }}>
@@ -724,122 +527,25 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
               {etapeChargement ?? "Ajouter l'anglais à la recherche (environ 100 Mo)"}
             </BoutonEquerre>
           )}
-          <div style={{ display: "flex", gap: "0.75rem", margin: "0.5rem 0", flexWrap: "wrap" }}>
-            <input
-              type="text"
-              placeholder="En français OU en anglais : dévoration / devour… ou source:raid, source:last-wish…"
-              value={motCle}
-              onChange={(e) => surChangementTexte(e.target.value)}
-              style={{ flex: 1, minWidth: "220px", padding: "0.4rem 0.6rem" }}
-            />
-            {/* FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - AUTOCOMPLÉTION de « source: » : quand le dernier mot tapé commence le préfixe, les 13 catégories puis les activités (libellées en français) sont proposées ; un clic complète le filtre dans le champ. Aucun menu permanent : la liste disparaît dès que le préfixe n'est plus en frappe. / EN: autocompletion for "source:". */}
-            {(/\bsource:([a-z0-9-]*)$/i.test(motCle.split(/\s+/).pop() ?? "")) && (() => {
-              const saisi = (motCle.split(/\s+/).pop() ?? "").replace(/^source:/i, "");
-              const propositions = SOURCE_FILTER_SUGGESTIONS.filter((p) => p.valeur.startsWith(saisi.toLowerCase())).slice(0, 18);
-              return propositions.length > 0 ? (
-                <div data-autocompletion-source="" style={{ position: "absolute", zIndex: 30, background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 8, padding: "0.3rem", maxHeight: "240px", overflowY: "auto", minWidth: "220px" }}>
-                  {propositions.map((p) => (
-                    <BoutonEquerre key={p.valeur} type="button" onClick={() => surChangementTexte(motCle.replace(/\bsource:[a-z0-9-]*$/i, "source:" + p.valeur) + " ")} data-suggestion-source={p.valeur} style={{ display: "block", width: "100%", textAlign: "left" }}>
-                      <span style={{ color: p.genre === "categorie" ? "#9a8f6a" : "#7aa2f7" }}>{p.genre === "categorie" ? "catégorie" : "activité"}</span> · {p.libelle} <span style={{ color: "#9a968a" }}>source:{p.valeur}</span>
-                    </BoutonEquerre>
-                  ))}
-                </div>
-              ) : null;
-            })()}
-            {/* FR : ⚠️ AJOUT (24/08/2026) - bouton de diagnostic (mode dev),
-            pour localiser précisément où un mot-clé matche dans le JSON
-            avant d'écrire un filtre anti-dialogue à l'aveugle. */}
-            {import.meta.env.DEV && DIAGNOSTICS_ACTIFS.diagnosticCheminsJson && dbFr && (
-              <button
-                onClick={() => {
-                  if (!motCle.trim()) return;
-                  setDiagnosticRecherche(diagnostiquerCorrespondances(dbFr, motCle, dbEn));
-                }}
-                style={{ fontSize: "0.75rem" }}
-              >
-                🔍 Diagnostic (dev)
-              </button>
-            )}
-                        {/* FR : ⚠️ RETIRÉ (23/10/2026, audit) - diagnostic « Triomphes Flawless » archivé supprimé (les 11 hashes sont codés en dur dans `triomphesSoloFlawless.ts`). / EN: ⚠️ REMOVED - archived Flawless-triumphs diagnostic deleted (hashes hardcoded). */}
-            <label style={{ fontSize: "0.85rem" }}>
-              <input type="radio" checked={mode === "nom"} onChange={() => surChangementMode("nom")} />{" "}
-              Nom uniquement
-            </label>
-            <label style={{ fontSize: "0.85rem" }}>
-              <input
-                type="radio"
-                checked={mode === "plein_texte"}
-                onChange={() => surChangementMode("plein_texte")}
-              />{" "}
-              Partout (nom, description, perks...)
-            </label>
-            <select
-              value={categorie}
-              onChange={(e) => surChangementCategorie(e.target.value as CategorieResultat | "toutes")}
-              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
+          {/* FR : ⚠️ CHANGÉ (27/12/2026, ergonomie lot C2, C2-6c2, spec §2.7) - données prêtes : le bloc compact « Trouver un objet » (mêmes hooks que la Forge, C2-6c1). La recherche du Manifest (champ, catégories, filtres, liste, « + Ajouter », « Aller à ») est RETIRÉE. / EN: ⚠️ CHANGED - data ready: the compact block. The Manifest search is REMOVED. */}
+          <ExplorateurCompact db={dbFr} dbEn={dbEn} membership={membership} onAjouterObjet={onAjouterObjet} onOuvrirForge={onOuvrirForge} onLireLore={onLireLore} onVoirDansForge={onVoirDansForge} onTexteVu={setTexteCompact} />
+          {/* FR : ⚠️ CHANGÉ (27/12/2026, C2-6c2) - le diagnostic de recherche (`DiagnosticCorrespondance`) RESTE dans le bloc, visible seulement en MODE DIAGNOSTIC (spec §2.7) ; il diagnostique le texte courant du bloc compact. / EN: ⚠️ CHANGED - the search diagnostic stays in the block, diagnostic mode only; it diagnoses the compact block's current text. */}
+          {modeDiagnostic && DIAGNOSTICS_ACTIFS.diagnosticCheminsJson && (
+            <button
+              onClick={() => {
+                if (!texteCompact.trim()) return;
+                setDiagnosticRecherche(diagnostiquerCorrespondances(dbFr, texteCompact, dbEn));
+              }}
+              style={{ fontSize: "0.75rem", marginTop: "0.5rem" }}
             >
-              {(Object.keys(LIBELLES_CATEGORIE) as (CategorieResultat | "toutes")[]).map((c) => (
-                <option key={c} value={c}>{LIBELLES_CATEGORIE[c]}</option>
-              ))}
-            </select>
-            {/* FR : ⚠️ AJOUT (04/08/2026) - filtre anti-champion, demande
-            explicite de l'utilisateur. Filtrage côté client après
-            recherche (le type de champion n'est pas indexé). */}
-            <select
-              value={filtreChampion}
-              onChange={(e) => setFiltreChampion(e.target.value as "tous" | TypeChampion)}
-              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
-            >
-              <option value="tous">Tous anti-champions</option>
-              <option value="implacable">Anti-Implacable</option>
-              <option value="surcharge">Anti-Surchargé</option>
-              <option value="bloqueur">Anti-Bloqueur</option>
-            </select>
-            {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - filtre sur l'élément de dégâts, demande de l'utilisateur. / EN: damage element filter. */}
-            <select
-              value={filtreElement}
-              onChange={(e) => setFiltreElement(e.target.value as "tous" | ElementFiltre)}
-              aria-label="Élément de dégâts"
-              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
-            >
-              <option value="tous">Tous les éléments</option>
-              {ELEMENTS_FILTRE.map((el) => (
-                <option key={el} value={el}>{el === "cinetique" ? "Cinétique" : LIBELLES_ELEMENT_FR[el]}</option>
-              ))}
-            </select>
-            {/* FR : ⚠️ AJOUT (19/10/2026, DEMANDE EXPLICITE de l'utilisateur : « il faut rajouter un menu déroulant permettant de filtrer la source : prends exemple sur le filtre de catégorie, celui sur les champions, celui sur les éléments ») - le filtre de SOURCE devient un MENU DÉROULANT, même style que les trois autres. La syntaxe source: dans le champ de texte est RETIRÉE (elle prêtait à confusion : « source:raid seul : presque 13k résultats. En ajoutant le filtre Armes, plus aucun ») ; l'autocomplétion et l'alias de saisie libre sont retirés avec elle. Les catégories (13) puis les activités (raids et donjons), libellées en français. / EN: ⚠️ ADDED - a Source dropdown menu, same style as the other filters; the source: text syntax and its autocompletion are REMOVED. */}
-            <select
-              value={filtreSource ?? "toutes"}
-              onChange={(e) => setFiltreSource(e.target.value === "toutes" ? null : e.target.value)}
-              aria-label="Source de l'objet"
-              data-filtre-source=""
-              style={{ minHeight: "1.5rem",   fontSize: "0.85rem", background: "#0d0f14", color: "var(--fa-texte)", border: "1px solid #3a3f4b", borderRadius: 6, padding: "0.3rem 0.4rem" }}
-            >
-              <option value="toutes">Toutes les sources</option>
-              {SOURCE_FILTER_SUGGESTIONS.map((p) => (
-                <option key={p.valeur} value={p.valeur}>{p.prefixe}{p.libelle}</option>
-              ))}
-            </select>
-          </div>
-
-          {motCle.length > 0 && motCle.trim().length < 2 && (
-            <p style={{ fontSize: "0.8rem", color: "#9a968a" }}>Au moins 2 caractères pour lancer la recherche.</p>
+              🔍 Diagnostic (dev)
+            </button>
           )}
-
-          {rechercheEnCours && <p style={{ fontSize: "0.85rem" }}>🔎 Recherche en cours...</p>}
-          {erreurRecherche && <p style={{ color: "#e08080" }}>⚠️ Erreur de recherche : {erreurRecherche}</p>}
-
-                    {/* FR : ⚠️ RETIRÉ (23/10/2026, audit) - diagnostic « Triomphes Flawless » archivé supprimé (bouton + affichage + state). / EN: ⚠️ REMOVED - archived Flawless-triumphs diagnostic deleted (button + display + state). */}
-
-          {diagnosticRecherche && (
+          {modeDiagnostic && diagnosticRecherche && (
             <div style={{ margin: "0.5rem 0", border: "1px solid #2a2e38", borderRadius: 6, padding: "0.5rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.4rem" }}>
                 <strong style={{ fontSize: "0.8rem" }}>
                   🔍 {diagnosticRecherche.length} correspondance(s) — chemin JSON exact
-                  {/* FR : ⚠️ AJOUT (21/09/2026) - résumé : combien d'objets
-                  distincts la recherche normale affiche réellement.
-                  EN: ⚠️ ADDED - summary: how many distinct items the normal
-                  search actually shows. */}
                   {(() => {
                     const objets = new Map<string, boolean>();
                     for (const d of diagnosticRecherche) objets.set(`${d.langue}-${d.table}-${d.hash}`, d.affiche);
@@ -862,146 +568,6 @@ export default function RechercheManifest({ onManifestCharge, onAjouterObjet, on
                       .join("\n")}
               </pre>
             </div>
-          )}
-
-          {!rechercheEnCours && !erreurRecherche && (
-            <ul>
-              {resultatsAffiches.slice(0, 50).map((r) => (
-                <li key={`${r.table}-${r.hash}`} style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem", marginBottom: "0.35rem" }}>
-                  {/* FR : ⚠️ CHANGÉ (04/08/2026) - la Recherche garde
-                  l'icône de catégorie à DROITE DU NOM (et non sous la
-                  miniature comme dans l'Inventaire/Coffre) : demande
-                  explicite de l'utilisateur, la liste de résultats étant
-                  plus dense et sans perks en dessous. */}
-                  {r.icone && (
-                    <img src={r.icone} alt="" width={32} height={32} style={{ borderRadius: 4, flexShrink: 0 }} />
-                  )}
-                  <div>
-                    <strong style={{ display: "inline-flex", alignItems: "center", gap: "4px", flexWrap: "wrap" }}>
-                      <span>{raccourcirNom(r.nom)}</span>
-                      {r.slot && ["casque", "gants", "torse", "jambes", "marque"].includes(r.slot) && (
-                        <IconeSlotArmure slot={r.slot as SlotArmure} taille={20} />
-                      )}
-                      {r.slot && ["cinetique", "energie", "lourde"].includes(r.slot) && (
-                        <IconeTypeArme typeArme={r.typeArme} slot={r.slot} munition={dbFr ? obtenirTypeMunition(dbFr, r.hash) : undefined} categories={dbFr ? obtenirCategoriesObjet(dbFr, r.hash) : undefined} {...(dbFr ? obtenirSecoursTypeArme(dbFr, r.hash) : {})} taille={35} />
-                      )}
-                      {r.slot && ["cinetique", "energie", "lourde"].includes(r.slot) && dbFr && (() => {
-                        const champion = obtenirAntiChampion(dbFr, r.hash);
-                        return champion ? <IconeAntiChampion type={champion} taille={16} /> : null;
-                      })()}
-                      {r.classe && <IconeClasse classe={r.classe} taille={16} />}
-                    </strong>{" "}
-                    {r.slot && dbFr && (() => {
-                      const source = obtenirSource(dbFr, r.hash);
-                      // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - la catégorie de source (Raid, Donjon, activité précise) rejoint la chaîne brute : « — Raid — Source: "Last Wish" Raid ». Elle vient de d2-additional-info (MIT) ; absente si l'objet n'y figure pas (jamais estimée). / EN: the d2-additional-info source category joins the raw string; never estimated.
-                      const categorieSource = (() => { try { return sourceObjetParHash(dbFr, r.hash); } catch { return undefined; } })();
-                      return (
-                        <span style={{ fontSize: "0.8rem", color: "#9a968a" }}>
-                          {categorieSource && <>— <span data-source-categorie={categorieSource.cle} style={{ color: "#9a8f6a" }}>{categorieSource.libelle}</span>{" "}</>}
-                          {source ? <>— {source}</> : <>— Source inconnue</>}
-                        </span>
-                      );
-                    })()}{" "}
-                    <span style={{ fontSize: "0.75rem", color: "#9a968a" }}>
-                      (correspondance : {r.champCorrespondant}
-                      {r.trouveViaAnglais && " — trouvé via l'anglais"})
-                    </span>
-                    {/* FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - SAISON DE SORTIE de l'objet, en clair : le numéro vient du seasonHash/filigrane (mécanisme existant de lib/manifest/saison.ts), le NOM de la table data/seasons.json (d2-additional-info, MIT) qui sert aussi de SECOURS quand la table des saisons du Manifest est absente. Absente si l'objet n'a ni seasonHash ni filigrane connu — jamais estimée. / EN: release season in clear text; never estimated. */}
-                    {dbFr && (() => {
-                      const info = obtenirSaisonObjet(dbFr, r.hash);
-                      // FR : ⚠️ CORRIGÉ (19/10/2026, RETOUR DE TEST n°1 : « pas d'indication sur la saison » sur la Mesure corrective) - SECOURS PAR LA TABLE FILIGRANE : quand l'objet n'a ni seasonHash ni saison déduite par le balayage interne (le cas du Manifest de l'utilisateur : « 0 filigrane relié »), le numéro vient de la table filigrane→numéro de d2-additional-info, lu sur le CHEMIN de l'icône du filigrane de l'objet. Jamais estimé : pas de filigrane connu → pas de ligne. / EN: fallback to the d2-additional-info watermark table when the internal deduction finds nothing.
-                      let numero = info?.numero;
-                      let nom = info?.nom;
-                      // FR : ⚠️ CORRIGÉ (19/10/2026, second retour de test) - la jointure par le CHEMIN du filigrane ne matched jamais le Manifest de l'utilisateur (chemins hexa) ; la table OBJET→numéro de d2-additional-info (57 439 entrées) résout directement par le hash. / EN: the item-hash table resolves directly; the watermark-path join never matched (hex paths).
-                      if (numero == null) {
-                        const n = saisonDeLObjet(r.hash);
-                        if (n != null) { numero = n; nom = nom ?? saisonParNumero(n)?.nom; }
-                      }
-                      if (numero == null && !nom) return null;
-                      const table = numero != null ? saisonParNumero(numero) : undefined;
-                      nom = nom ?? table?.nom;
-                      if (!nom && numero == null) return null;
-                      return <span data-saison-sortie={numero ?? ""} style={{ fontSize: "0.75rem", color: "#9a968a" }}> · Saison de sortie : {nom ?? "?"}{numero != null ? ` (saison ${numero})` : ""}{table?.debut ? ` — ${table.debut}${table.fin ? ` → ${table.fin}` : " → en cours"}` : ""}</span>;
-                    })()}
-                    {r.nomEn && r.nomEn !== r.nom && (
-                      <span style={{ fontSize: "0.75rem", color: "#9a968a" }}> · EN: {r.nomEn}</span>
-                    )}
-                    {r.slot && onAjouterObjet && (
-                      <BoutonEquerre
-                        taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - ligne de résultat dense. / EN: dense search-result row. */
-                        style={{ marginLeft: "0.5rem" }}
-                        onClick={() =>
-                          onAjouterObjet({
-                            itemHash: r.hash,
-                            nom: r.nom,
-                            icone: r.icone,
-                            slot: r.slot!,
-                            stats: {}, // FR : objet non possédé -> pas de stats d'instance réelles, à 0 par défaut. / EN: not owned -> no real instance stats, defaults to 0.
-                            perkHashes: [],
-                            isExotic: !!r.isExotic,
-                          })
-                        }
-                      >
-                        + Ajouter au build
-                      </BoutonEquerre>
-                    )}
-                    {/* FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - « Aller à » : sur les armes et armures (celles qui ont aussi « + Ajouter au build »). / EN: ⚠️ ADDED - "Go to", on weapons and armor. */}
-                    {r.slot && onAllerA && (
-                      <BoutonEquerre
-                        taille="compacte"   /* ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - ligne de résultat dense. / EN: dense search-result row. */
-                        style={{ marginLeft: "0.4rem" }}
-                        title="Afficher cet objet dans Mon Inventaire (vos exemplaires)"
-                        onClick={() => onAllerA(r.hash, r.nom)}
-                      >
-                        Aller à
-                      </BoutonEquerre>
-                    )}
-                    {r.description && (
-                      <div style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>{r.description}</div>
-                    )}
-                    {/* FR : ⚠️ AJOUT (05/10/2026, mode développement seulement) - ce que l'appli VOIT pour cet objet : hash, type, sous-type, seau, rareté,
-                    catégories. Sert à comprendre pourquoi un résultat n'affiche pas l'icône attendue (voir « prioriteDoublon » dans search.ts) : copier cette
-                    ligne dans le chat. / EN: ⚠️ ADDED (dev mode only) - what the app SEES for this item. */}
-                    {modeDiagnostic && dbFr && r.table === "DestinyInventoryItemDefinition" && (
-                      <div style={{ fontSize: "0.75rem", color: "#9a968a", fontFamily: "monospace", wordBreak: "break-word" }}>
-                        [dev] {obtenirSecoursTypeArme(dbFr, r.hash).infoObjet}
-                        {r.factice ? " ; catégorie 3109687656" : ""} ; emplacement {r.slot ?? "—"}
-                      </div>
-                    )}
-                    {/* FR : pour un résultat qui n'est PAS lui-même une arme/armure (perk, aspect, fragment...),
-                        affiche où le trouver via l'index inversé. */}
-                    {!r.slot && dbFr && (() => {
-                      const parents: ObjetParent[] = obtenirIndexInversePerksEnCache(dbFr).get(r.hash) ?? [];
-                      if (parents.length === 0) return null;
-                      return (
-                        <div style={{ fontSize: "0.75rem", color: "#7aa2f7", marginTop: "0.15rem" }}>
-                          Trouvé sur : {parents.slice(0, 5).map((p) => p.nom).join(", ")}
-                          {parents.length > 5 && ` (+${parents.length - 5} autre(s))`}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-          {!rechercheEnCours && resultatsAffiches.length > 50 && (
-            <p style={{ fontSize: "0.8rem", color: "#9a968a" }}>
-              {resultatsAffiches.length} résultats — seuls les 50 premiers sont affichés, affinez votre recherche.
-            </p>
-          )}
-          {!rechercheEnCours && !erreurRecherche && motCle.trim().length >= 2 && resultatsAffiches.length === 0 && (
-            <p>
-              Aucun résultat pour « {motCle} »{resultatsMasques.length > 0 ? " parmi les objets affichés par défaut (voir ci-dessous les résultats masqués)" : ""}.
-            </p>
-          )}
-          {/* FR : ⚠️ AJOUT (06/10/2026) - ce que la recherche a MASQUÉ, avec la catégorie : rien ne disparaît en silence. En mode diagnostic, le numéro (hash) de chaque objet s'affiche aussi. */}
-          {!rechercheEnCours && !erreurRecherche && (
-            <ListeResultatsMasques
-              resultats={resultatsMasques}
-              libelleCategorie={(c) => (LIBELLES_CATEGORIE[c] ?? c).replace(/\s*\(masqué par défaut\)/, "")}
-              afficherHash={modeDiagnostic}
-            />
           )}
         </>
       )}

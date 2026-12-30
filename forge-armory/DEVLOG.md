@@ -1,5 +1,502 @@
 # DEVLOG — Forge Armory
 
+## 30/12/2026 — LIVRAISON 0.12.0 (tag `v0.12.0`) : PR finale fusionnée, `.exe` publié ; site public en attente (crédits Netlify épuisés)
+
+**PR finale #169** (`draft-ergonomie` → `main`) ouverte par Claude avec l'accord d'Ory (« Go », 30/12/2026), fusionnée par Ory : commit de fusion `c6c7548`. Vérifié après fusion : l'arbre de `main` est **identique** à celui de `draft-ergonomie` (`4f83507`, celui de la recette) ; CI de la PR verte (logique **102/102 suites, 2 366/2 366 contrôles** ; porte UI **57/57 séries, 1 674 contrôles** ; parcours **5/5 séries, 43 contrôles**) ; CI de `main` verte.
+
+**Release `v0.12.0`** créée par Ory sur GitHub (tag sur `c6c7548`, texte rédigé par Claude dans le style de la 0.11.0). Workflow « Release Windows » vert : `Forge-Armory-Setup-0.12.0.exe` (137 Mo) et son `.blockmap` joints à la release.
+
+**Site public** : le build hook a bien été appelé à la fin de la release (journal : « Build hook appelé : Netlify publie le site de la version v0.12.0 »), mais Netlify n'a pas publié : **crédits du mois épuisés** (plan Free, constaté par Ory le 30/12/2026 ; « on a déjà eu cette situation »). forge-armory.orynick.fr sert encore la 0.11.1. **À faire** après la remise à zéro mensuelle : relancer « Netlify — republier le site » (onglet Actions), **avec l'accord d'Ory**, puis vérifier le pied de page « v0.12.0 ».
+
+**Préversion** : gardée pour le lot C3 (décision d'Ory du 30/12/2026, entrée « RECETTE 0.12.0 : `.exe` validé »). Point noté par Claude : chaque push sur `draft-ergonomie` relance un build de la préversion (45 depuis le 24/12/2026) ; à garder en tête pour la cadence du C3.
+
+**Reste** : coup d'œil d'Ory au `.exe` officiel ; republication du site (ci-dessus).
+
+---
+
+## 29/12/2026 — CHANTIER : ergonomie lot C2 — C2-14 dernières finitions
+
+Branche `draft-ergo-c2-14-finitions` (depuis `origin/draft-ergonomie` `bab6b5f` ; ⚠️ le commit attendu « Recette 0.12.0 : .exe validé (fabrication locale), décisions de finition C2-14 (spec §2.12) » n'existait pas — branche créée depuis le tip, écart signalé dans la PR ; la spec §2.12 est absente, le prompt C2-14 fait foi), PR en brouillon. **Score inchangé (Article I)**, aucune clé de stockage nouvelle, instantanés R et O inchangés (`recherches-reference` 17/17, `optimisations-reference` 38/38), aucune écriture Bungie. Trois fichiers `src/` : `RechercheManifest.tsx`, `OptimiseurArmures.tsx`, `StatsArme.tsx` (réutilise `calculerStatsArme` sans la modifier).
+
+- **2.1 « Trouver un objet »** : quand `dbFr && dbEn`, plus de « ✅ FR + EN chargés » ni de « Recherche bilingue active… » (éléments non rendus, pas de ligne vide) ; FR seul identique (« ✅ FR chargé », « Données du jeu en anglais non chargées… », bouton « Ajouter l'anglais… », diagnostic mobile). Contrôles `manifest-demarrage.py` réécrits (A1, A2, B1, C2, D2, E2, F4, J2) + 14.1 ajouté.
+- **2.2 Optimiseur sur une ligne** : `white-space: nowrap` sur `[data-manque-actuel]` (le parent garde `flex-wrap: wrap`) ; en-tête des cartes en `flex-wrap: nowrap`, `gap: 0.25rem`, `min-width: 0` sur le nom, `nowrap` sur « actuel N ». Boutons −/+ de C2-12 intacts. Nouveau 14.2 dans `optimiseur-ecran.py` (1 150 / 1 000 / 380 px).
+- **2.3 Stats du modèle (Collection)** : `StatsArme.tsx` — arme sans exemplaire (`!itemInstanceId`, vérifié : `pieceDepuisDefinition` et la Collection n'en ont pas) : valeurs de base = `calculerStatsArme(db, itemHash, []).affichees` via `listerStatsArme`, titre « Statistiques du modèle », phrase `data-stats-modele` « Sans perks ni mods : celles de votre exemplaire peuvent différer. », « Statistiques non disponibles pour ce modèle. » si vide ; avec simulation : comportement `comparerStatsArme` inchangé + titre/phrase gardés ; arme possédée : inchangé (« Statistiques », « …pour cet exemplaire. » si pas de composant 304). 14.3/14.4 dans `trouver-objet.py` (entrée enrichie : investmentStats + groupe sur l'arme 5103), 14.5 logique nouveau (`stats-modele.test.ts`) ; contrôle « SANS DONNÉES » de `inventaire-stats-jeu.test.ts` réécrit (« …pour ce modèle. » pour un objet de Collection) + non-régression possédée ajoutée.
+- **Preuve rouge** (sur `origin/draft-ergonomie` `bab6b5f`, `src/` revertie) : `manifest-demarrage` **27/35** (8 rouges : A1, A2, B1, C2, D2, E2, F4, J2) ; `optimiseur-ecran` **93/96** (14.2 en-têtes ×3 rouges) ; `trouver-objet` **40/41** (14.3 rouge). Après : 35/35, 96/96, 41/41.
+- **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **102/102 suites, 2366/2366 contrôles** ; `npm run build` OK ; UI : `forge` 104/104, `forge-inventaire` 104/104, `page-optimiseur` 25/25, `blocs-score` 22/22, `panneau-resultat` 51/51.
+
+---
+
+## 29/12/2026 — RECETTE 0.12.0 : `.exe` validé (fabrication locale), décisions de finition C2-14
+
+**`.exe`** : Ory l'a fabriqué lui-même (`npm run electron:build`, `Forge-Armory-Setup-0.12.0.exe`) depuis un ZIP de `draft-ergonomie`. Le journal de fabrication est normal :
+- alertes du build déjà connues ;
+- « no code signing certificate », attendu ;
+- « duplicate dependency references react-dom », sans effet.
+
+**Les 13 cases `.exe` de `A-TESTER-0.12.0` sont validées** (Ory, 29/12/2026 : « Tout le reste semble bon », « Oui, toutes validées ») : 3 pour 0.12.0, et 10 restantes de 0.9.0 à 0.11.1. Le `.exe` officiel du tag `v0.12.0` aura un coup d'œil de contrôle.
+
+**Remarques d'Ory, sur le site et le `.exe`**, et ses décisions (29/12/2026) :
+1. « ✅ FR + EN chargés » dans « Trouver un objet » → « Masquer quand tout est prêt ».
+2. Dans l'optimiseur, « l'info apparaît tantôt sur 1 ligne tantôt sur 2. Fige sur 1 ligne ».
+3. Dans « Détails », « Statistiques non disponibles pour cet exemplaire. ». Claude a vérifié sur la préversion : ce message s'affiche pour tout objet de la Collection, et c'était déjà le cas en 0.11.1 → « Afficher les stats du modèle ».
+
+Ces points sont corrigés **avant la 0.12.0**, en une PR (« Avant la 0.12.0 ») : sous-lot **C2-14**, spec C2 §2.12, §3.0, §3.1 et §5 case 27 quinquies.
+
+**Préversion gardée pour le lot C3** (décision d'Ory du 30/12/2026 : « On garde la préversion pour C3 ») : le bloc `[context.draft-ergonomie]` de `netlify.toml` reste en place et part dans `main` avec la PR finale de 0.12.0 ; il ne vise que les déploiements de la branche `draft-ergonomie`, le site public construit depuis `main` n'est pas touché. La préversion (`draft-ergonomie--forge-armory.netlify.app`, branch deploy, variables « Branch », application Bungie de préversion) sert donc aussi au lot C3 ; on la ferme après la recette du C3 (GUIDE-MISE-EN-LIGNE §3.5, accord d'Ory à chaque étape).
+
+---
+
+## 29/12/2026 — RECETTE 0.12.0 : validation du site (lot C2)
+
+**Validation chiffrée** (Article IX) sur la préversion `v0.12.0.ergonomie` (`draft-ergonomie`, avec les correctifs C2-4 ter, C2-11, C2-12, C2-13 et C2-13 bis, PR #163 à #167), compte Orygamer#4497, avec la liste `A-TESTER-0.12.0` (section 0.12.0, site) :
+
+**41 cases validées sur 42**, réparties ainsi :
+- **29 cases faites par Claude** dans le Chrome d'Ory les 28 et 29/12, avec leur résultat écrit dans la liste :
+  - le relevé R1 à R20 ;
+  - les menus, la molette, la Forge, « Trouver un objet », le Legendarium, Accomplissements, l'optimiseur ;
+  - la vérification des quatre correctifs sur la préversion ;
+  - la police des blocs du score (13,6 px, tirets « – »).
+- **12 cases faites par Ory** le 29/12 :
+  - « Le ressenti est bon » : boutons de la Forge, boutons à 32 px du bloc « Trouver un objet », boutons − / + de l'optimiseur, page plus courte et fond sombre des notes, « tous les mots » du Legendarium ;
+  - « Le glisser pour la pastille aussi ! » (deux cases) ;
+  - messages du bloc compact (« Je crois que c'est bon ») ;
+  - « Celle de Mon Build » grisée sans exotique ;
+  - enregistrement réel d'un build simulé ;
+  - vrai transfert (« OK déjà fait »).
+- **1 case renvoyée** au chantier smartphone, sur décision d'Ory (« On s'occupera du téléphone dans le chantier dédié ») : l'optimiseur à 380 px. C'est noté dans la TODO.
+
+**Écarts acceptés** (Ory, 28/12) : R20 a et b, conséquences de la règle « un seul texte par page / par triomphe ».
+
+**Index des bugs** : BUG-POLICE-BLOCS-SCORE et BUG-PASTILLES-GLISSER passent à « vérifié sur le site ». Les cinq correctifs du lot C2 sont maintenant vérifiés sur le site, et le `.exe` reste à recetter.
+
+**Reste** (état au moment de cette entrée, voir l'entrée suivante pour le `.exe` et C2-14) :
+- retirer le bloc `[context.draft-ergonomie]` de `netlify.toml`, avec l'accord d'Ory ;
+- la PR finale `draft-ergonomie` → `main` ;
+- le tag `v0.12.0`, qui fabrique le `.exe` ;
+- les cases `.exe` : celles de 0.12.0 (3), plus celles de 0.9.0 à 0.11.1 restantes (10).
+
+---
+
+## 29/12/2026 — RECETTE 0.12.0 : contrôle ciblé avant la livraison ; décision « Nettoyage avant Performance »
+
+**Décisions d'Ory** (29/12/2026) :
+- un « contrôle ciblé maintenant, audit complet après 0.12.0 » ;
+- un « chantier Nettoyage avant Performance ». Il est inscrit dans la TODO, section 🧽, et il commence par l'audit complet (ergonomie et code).
+
+**Contrôle ciblé** fait par Claude, en relecture seule, sur l'écart `main` (`3171b6f`) → `draft-ergonomie` (`f65e1a4`) :
+- **Volume** : 69 fichiers de l'appli changent, avec 5 583 lignes ajoutées et 1 733 retirées. Il y a 33 fichiers ajoutés, 34 modifiés et aucun supprimé. Le seul changement de `package.json` est la version, 0.11.1 → 0.12.0 : aucune dépendance nouvelle (Article VIII).
+- **Restes de débogage dans les lignes ajoutées** : 0 `console.log`, `debugger`, `alert`, `window.confirm` ou `prompt` ; aucun TODO ou FIXME nouveau ; aucun tutoiement dans les textes affichés.
+- **Clés de stockage** : les 8 mêmes qu'en 0.11.1 (Article X).
+- **Fichiers du dossier `public/`** : tous les fichiers ajoutés sont cités dans le code. Le dossier passe de 3,92 à 4,17 Mo : ce sont surtout les titres dessinés de C2.
+- **Poids du build**, d'après la CI, 0.11.1 → 0.12.0 :
+  - `index.js` passe de 2 241 à 2 255 ko (+0,6 % ; compressé, de 730,6 à 737,5 ko) ;
+  - la feuille de style passe de 32,8 à 36,9 ko ;
+  - `grimoire.js` ne change pas.
+  - Les deux alertes du build étaient déjà là en 0.11.1 (morceau de plus de 500 ko, import dynamique inefficace) : elles sont renvoyées à Nettoyage et Performance.
+- **Code que plus rien n'importe** depuis `src/main.tsx` : 7 fichiers, dont un seul devenu inutile à cause de C2, `ListeResultatsMasques.tsx`. Les autres l'étaient déjà avant. Ils sont listés dans la TODO (chantier Nettoyage), et on ne les supprime pas avant la livraison.
+- **CI du commit de fusion de la #167** (`f65e1a4`) : la série `menu-choix` s'était arrêtée sur un `Page.goto` de plus de 30 s. Le code est identique, à l'octet près, à celui de la PR #167, où la série était verte. Après relance de la tâche, tout est vert : 57/57 séries, 1 665/1 665 contrôles.
+- **Index des bugs** : trois statuts passent à « vérifié sur le site », d'après les vérifications de Claude sur la préversion, sur le compte d'Ory :
+  - BUG-PERKS-FACONNEES-INVENTAIRE (29/12) ;
+  - BUG-MOLETTE-BULLE (28/12) ;
+  - BUG-INDEX-PERKS-PARTAGE (28/12).
+  - BUG-PASTILLES-GLISSER et BUG-POLICE-BLOCS-SCORE attendent la recette d'Ory.
+
+**Rien de bloquant pour la livraison.**
+
+---
+
+## 29/12/2026 — CORRECTIF (lot C2, C2-13 bis) : texte des blocs du score (BUG-POLICE-BLOCS-SCORE)
+
+Branche `draft-ergo-c2-13bis-police-score` (depuis `origin/draft-ergonomie` `ebcb8a3`, fusion PR #166), PR en brouillon. **Régression de C2-13** : retirer `pilier-carte` des cartes du score a fait perdre les règles `ul`/`ul ul` de `index.css` → listes en 16 px / couleur par défaut / retrait 40 px / puces rondes au lieu de 0,85 rem / `--fa-texte-2` / 1,1 rem / « – ». Correctif minimal : classe `pilier-contenu` sur le contenu (`PilierCarte.tsx`, `BlocContexte.tsx`) + les deux règles étendues à cette classe dans `index.css`, `.pilier-carte` inchangé (autres vues). **Score inchangé (Article I)**, aucune clé de stockage nouvelle. Fiche : `documentation/bugs/BUG-POLICE-BLOCS-SCORE-2026-12-29.md` + INDEX.md.
+
+- **Preuve rouge** (sur `ebcb8a3`, `src/` revertie) : `blocs-score` **21/22** — rouge : 13.11 (li à 16 px au lieu de 13,6 px). **Après : 22/22**. Le faux build n'a pas de sous-liste `ul ul` dans le pilier 4 déplié : le contrôle 13.11 ne porte que sur le 1er niveau (dit dans la PR).
+- **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **101/101 suites, 2364/2364 contrôles** ; `npm run build` OK ; UI : `blocs-score` 22/22, `panneau-resultat` 51/51, `repli` 25/25, `badge-verbe-simule` 9/9. Diff `src/` : seulement `PilierCarte.tsx`, `BlocContexte.tsx`, `index.css`.
+
+---
+
+## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-13 blocs du score repliables, « Tout replier »
+
+Branche `draft-ergo-c2-13-blocs-score` (depuis `origin/draft-ergonomie` `a90cd7b`), PR en brouillon. **Aucune clé de stockage nouvelle (Article X)** — l'état ouvert/replié reste en mémoire de session ; les ids existants de `BLOCS_REPLIABLES` ne sont ni renommés ni retirés (six ajoutés à la fin). **Score inchangé (Article I)** — aucun fichier de `src/lib/scoring/` touché.
+
+- **Les six cartes du score deviennent des blocs repliables à équerres** (`BlocRepliable`) : `contexte` + `pilier-1` à `pilier-5`, titres dessinés livrés par la charte (12 SVG copiés dans `public/assets/blocs-repliables/`, 12 entrées ajoutées à `forgeAssets.ts` après « trouver-objet »). **Repliés au départ** (décision d'Ory) ; les cinq autres blocs de la vue restent ouverts. Nouvelle prop `aDroite` (note « N/100 » + badge « simulé » du pilier 5 à droite du titre, hors du bouton, visible replié) — sans `aDroite`, le DOM des blocs existants est inchangé (contrôle 13.8). Ancres `data-pilier` / `data-bloc-contexte` gardées. `.pilier-carte` reste ailleurs (Forge, Legendarium…).
+- **« Tout replier / Tout déplier »** (`data-tout-replier`, BoutonEquerre compact à droite au-dessus de « Trouver un objet ») : agit sur les onze blocs de la vue seulement. Fournisseur : `ouvrir`, `replierTout`, `deplierTout` exposés.
+- **Panneau Score** : un clic sur un pilier / « Contexte » ouvre le bloc (`ouvrir`) puis défile jusqu'à l'ancre (double rAF).
+- **28/12/2026 — Titres de bloc repliable des six cartes du score (lot C2, C2-13) : « 0. Contexte du build », « 1. Doctrine élémentaire », « 2. Armes et Armures », « 3. Artefact », « 4. Effets du Build », « 5. Statistiques », en replié (losange argenté « + ») et déplié (« − » cyan lumineux). Dérivés des titres de catégorie existants (`public/assets/titres/titre-*.svg`, icônes et lettrage inchangés) par la même transformation que les blocs existants (cadre élargi de 300 unités, séparateur, losange) : script `deriver-titres-repliables.py` de ce dossier ; 12 fichiers 7805 × 1024 ; aperçu `apercu-titres-score-repliables.png` (référence « Doctrine et Élément » en première ligne).**
+- **Preuve rouge** (sur `origin/draft-ergonomie` `a90cd7b`, `src/` revertie) : `blocs-score` **3/15** — rouges : 13.1, 13.2, 13.3 ×3, 13.4 ×3, 13.5 ×2, 13.6 (1ʳᵉ partie), 13.7.
+- **Séries adaptées** : `repli.py` (contrôle tableau du bloc Contexte : parent = contenu du bloc repliable, équivalence ± 2 px) ; `badge-verbe-simule.py` + `entree-pilier-carte.tsx` (provider + carte « simule5 » : badge pilier 5 dans `aDroite`) ; `entree-panneau-resultat.tsx` (`?ajustement=1`, `__effacerSimulations`) ; `reproductibilite-visuels.test.ts` (19 fichiers hors archive) ; `visuels.test.ts` vert avec les 12 entrées. Nouvelle série **`blocs-score.py`** (entrée `panneau-resultat`, ajoutée à `PORTE-RELEASE.txt`).
+- **Correction après relecture (PR #166)** : titres des blocs piliers alignés à gauche comme les autres blocs (le bouton titre ne s'étire plus avec `aDroite`, `margin-left: auto` sur `aDroite`) ; le panneau Score amène le **titre** du bloc à l'écran (défilement vers la `section[data-bloc-repliable]`, repli sur l'ancre). Contrôles 13.5 renforcé et 13.9 ajoutés : rouges sur `906cbce` (14/17), verts après (17/17).
+- **Correction après relecture (PR #166, 2)** : la note d'un bloc pilier déplié n'est plus barrée par le trait du cadre (fond `--fond` et retrait du coin sur `.bloc__a-droite`). Contrôle 13.10 ajouté : rouge sur `7a6d8a6` (17/19), vert après (19/19).
+- **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **101/101 suites, 2364/2364 contrôles** ; `npm run build` OK ; UI une par une : `blocs-score` **15/15**, `panneau-resultat` **51/51**, `repli` **25/25**, `badge-verbe-simule` **9/9**, `selecteur` **25/25**, `inventaire` **17/17**, `infobulle-perk` **150/150**, `fenetre-au-dessus` **21/21**. Hauteur de la page de Build Analyzer (entrée `panneau-resultat`, 1 150 px) : 3 245 px avant = après sans le CSS des blocs (l'entrée n'embarque que charte.css) ; **avec `BlocRepliable.css` injecté comme dans l'appli : 3 114 px → 3 084 px**.
+
+---
+
+## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-12 optimiseur, finitions (dont BUG-PASTILLES-GLISSER)
+
+Branche `draft-ergo-c2-12-optimiseur-finitions` (depuis `origin/draft-ergonomie` `ab84ce3`), PR en brouillon. `src/` : `OptimiseurArmures.tsx` seul (+ une règle `charte.css` pour −/+). Moteurs, instantanés O1–O12, mode « valeurs » : inchangés.
+
+- **BUG-PASTILLES-GLISSER (corrigé)** : en mode « minimums », toute la carte d'une stat qui a un minimum devient zone de dépôt (`onDragEnter`/`onDragOver`/`onDragLeave`/`onDrop` ; `onDragEnter` ajouté car Chromium ne tire `dragover` qu'à intervalles) ; survol = bordure cyan `#8ff3ff` + `data-cible-depot` ; la pastille garde ses gestionnaires avec `stopPropagation`. Cartes sans minimum : aucun gestionnaire.
+- **Tri des solutions en mode « minimums »** : onglets affichés triés (`manque` croissant, « objectifs atteints » d'abord, stable) ; tableau, « Ajouter à Mon Build », « Enregistrer » et plan suivent l'onglet affiché. Mode « valeurs » : ordre du moteur inchangé.
+- **Boutons −/+ des cartes** : 28 × 28 px, fond `#232733`, signe `#e8ebef` 1 rem gras (couleur de base dans `charte.css`, PAS en ligne, pour laisser passer les pseudo-classes), filet 1 px `#3a3f4b` entre bouton et champ, cyan `#8ff3ff` au survol/focus clavier ; ≥ 6 px entre le mot « objectif »/« minimum » et le cadre (à 1 150 px et 380 px).
+- **Preuve rouge** (sur `origin/draft-ergonomie` `ab84ce3`, `src/` revertie) : `optimiseur-ecran` **83/89** — 12.1, 12.2, 12.3, 12.4, 12.6 ×2 rouges.
+- **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **101/101 suites, 2364/2364 contrôles** ; `npm run build` OK ; UI une par une : `optimiseur-ecran` **89/89**, `page-optimiseur` **25/25** ; `optimisations-reference` 38/38, `optimiseur-fusionne` 57/57, `optimiseur-chasse-plan` 19/19, `recherches-reference` 65/65 (instantanés non régénérés).
+- **Correction après relecture (PR #165)** : contour de focus clavier gardé sur − / + (2 px cyan, `outline-offset: -2px` pour rester visible dans le cadre en `overflow: hidden`), sélecteurs limités aux cartes de l'optimiseur (`[data-objectif] [data-moins]` / `[data-plus]`) ; `outline: none` retiré. `optimiseur-ecran` 89/90 rouge sur `500af87` (contrôle 12.6 contour) → **90/90** ; `page-optimiseur` **25/25**.
+
+---
+
+## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-11 recherche, finitions
+
+Branche `draft-ergo-c2-11-recherche-finitions` (depuis `origin/draft-ergonomie` `fca3443`), PR en brouillon. Affichage seul ; modules de filtrage et instantanés inchangés.
+
+- **Étiquettes accentuées** : dans les 4 endroits (`InventaireArmes.tsx`, `CollectionArmes.tsx`, `Souhaits.tsx`, `ExplorateurCompact.tsx`), la valeur d'une suggestion de perk devient le **nom** (`x.nom`) au lieu de la clé (`x.cle`) — « perk : Frénésie » au lieu de « perk : frenesie », emporté tel quel par le lien « Voir dans la Forge ». `grep valeur: x.cle / s.cle` : aucun 5ᵉ endroit. Résultat de recherche identique (correspondance sur le nom normalisé).
+- **Message pendant la frappe d'un critère** (`ExplorateurForge.tsx`) : 0 résultat + saisie `clé:début` (clé permise, accents admis) + au moins une suggestion → « Terminez le critère : choisissez une suggestion, ou tapez une espace. » (`data-critere-en-cours`) à la place de « Aucun objet ne correspond. » ; sinon le message d'avant reste. Calcul pur des suggestions extrait (`calculerSuggestions`) pour éviter tout effet de bord au rendu.
+- **Boutons compacts 32 px** (`SelecteurViews.tsx` `BoutonSousMenu`) : « compacte » 24 px → 32 px, libellé de repli 0,7 rem → 0,75 rem ; la Forge (2,75 rem) ne change pas.
+- **Contrôles réécrits** : `trouver-objet.py` §4 « boutons de 24 px » → « 32 px (± 1) + une ligne à 1 150 px ». Contrôles ajoutés : 11.1 (`forge-inventaire.py`, suggestion « Frénésie » au clic → étiquette accentuée + même nombre qu'en tapé main ; 11.4 message `perk:Fr` / `perk:zzz`), 11.2 (`forge.py` Collection « Frénésie », `forge-souhaits.py` Souhaits « Dévoration »), 11.3 + 11.5 (`trouver-objet.py`, lien « Voir dans la Forge » + 32 px à 1 150/380 px).
+- **Preuve rouge** (sur `fca3443`, `src/` revertie) : `forge-inventaire` 102/104 (11.1, 11.4 rouges), `forge` 103/104 (11.2 rouge), `forge-souhaits` 27/28 (11.2 rouge), `trouver-objet` 34/39 (5 rouges : §4 32 px, 11.3 ×2, 11.5 ×2). Note : à 380 px le `scrollWidth` de la page vaut 443 à cause du logo fixe de l'entrée de test (préexistant) — le contrôle 11.5 mesure le bloc, comme le §8 existant.
+- **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **101/101 suites, 2364/2364 contrôles** ; `npm run build` OK ; UI une par une : `forge-inventaire` **104/104**, `forge` **104/104**, `forge-souhaits` **28/28**, `trouver-objet` **39/39**, `recherches-reference` 17/17 (instantanés inchangés), `menu-choix` 71/71.
+
+---
+
+## 28/12/2026 — RECETTE 0.12.0 : décisions de finition (C2-11 à C2-13)
+
+**Cases faites par Claude dans le Chrome d'Ory** (préversion, compte Orygamer#4497, avant la fusion de C2-4 ter) : 25 cases de `A-TESTER-0.12.0` sont conformes, avec le résultat écrit dans la liste (source hors dépôt, copie dans les documents du projet). Ce qui a été vérifié :
+- **Menus** : les cinq menus à la charte (l'artefact n'en a pas) ;
+- **Molette** : au-dessus d'une bulle, c'est la fenêtre qui défile (300 px) et la page reste à 0 ;
+- **Index des perks** : en partant de l'Inventaire puis en allant à la Collection, on obtient 91 ;
+- **Forge** : la recherche, les étiquettes, les filtres dans les deux sens, « Tout effacer », l'anglais, `effet:`, la Collection grisée, les Souhaits ;
+- **« Transférer vers »** : liste ouverte, puis refermée sans rien choisir ;
+- **« Trouver un objet »**, **Legendarium**, **Accomplissements** : conformes ;
+- **Optimiseur** : les deux boutons, la mémoire de l'exotique, la fenêtre d'enregistrement (texte exact, puis « Annuler »), le mode minimums et son plan.
+
+**Relevé par Ory** (28/12/2026) :
+- les boutons de 24 px du bloc « Trouver un objet » sont « un peu petits » ;
+- le glisser-déposer des pastilles « ne fonctionne pas » ;
+- les boutons « + / − » des cartes de l'optimiseur « ne sont pas bien visibles » ;
+- les blocs du score n'ont pas les encarts à équerres, et la page de Build Analyzer est longue : « On pourrait masquer ces blocs ? Ou tout réduire ? ».
+
+**Relevé par Claude** :
+- une perk choisie dans les suggestions s'affiche sans accents dans son étiquette ;
+- « Aucun objet ne correspond. » s'affiche pendant la frappe d'un critère ;
+- le mot « objectif » touche le bouton « − » ;
+- en mode minimums, les solutions sont dans l'ordre des exotiques (55 onglets avec « Au choix de l'outil »), et 48 sur 55 annoncent « il manque N ».
+
+**Décisions d'Ory** (28/12/2026) :
+- « On corrige » ;
+- pour l'optimiseur, « solution de tri maintenant » ;
+- pour les blocs du score, « avant la 0.12.0 » ;
+- pour le découpage, « Deux voir 3 PR si besoin ».
+
+Ces décisions sont consignées dans la spec C2 : §2.11, §3.0, §3.1 et §5, cases 27 bis à 27 quater.
+- **C2-11 recherche** : la perk choisie en suggestion garde ses accents ; un message remplace « Aucun objet ne correspond. » pendant la frappe d'un critère ; les boutons du bloc compact passent à 32 px (choix de Claude).
+- **C2-12 optimiseur** :
+  - bug du glisser-déposer : fiche `BUG-PASTILLES-GLISSER-2026-12-28.md`, au statut diagnostiqué. Le dépôt n'est accepté que sur la pastille de 22 px. Le correctif est dans C2-12, avec son test rouge, pour tenir dans les trois PR demandées ;
+  - tri des solutions du mode minimums, à l'affichage seulement ;
+  - boutons − / + plus visibles.
+- **C2-13 blocs du score** : les six cartes deviennent des blocs repliables à équerres, la note reste visible quand le bloc est replié, avec « Tout replier / Tout déplier » et les boutons du panneau Score qui ouvrent le bloc. Les titres dessinés sont livrés par Claude dans `documentation/identite-visuelle/livraisons/titres-score-repliables/`.
+- **Renvoyé après la 0.12.0** : fiche `BUG-OPTIMISEUR-PALIERS-PAR-PIECE-2026-12-28.md`, au statut diagnostiqué. Le moteur des minimums arrondit chaque pièce au palier supérieur avant d'additionner. Sa correction change les instantanés O : il lui faut un chantier du moteur.
+
+**Réponses d'Ory du 28/12/2026, consignées dans la spec et dans la fiche** :
+- les blocs du score sont **repliés au départ** (« Replié ») ;
+- pour les pastilles, Ory les avait lâchées sur une autre carte, et l'échange entre deux pastilles fonctionne : la cause de la fiche BUG-PASTILLES-GLISSER est confirmée.
+
+---
+
+## 28/12/2026 — CORRECTIF (lot C2, C2-4 ter) : armes façonnées dans une recherche par perk (BUG-PERKS-FACONNEES-INVENTAIRE)
+
+Branche `draft-ergo-c2-4ter-perks-faconnees` (depuis `origin/draft-ergonomie` `e8e5fd3`), PR #163 (brouillon). Un seul fichier dans `src/` : `InventaireArmes.tsx` (+5 lignes) — l'index des perks possibles démarre dès que la recherche n'est pas vide (comme `CollectionArmes.tsx`), aussi quand l'inventaire arrive après le texte (lien « Voir dans la Forge ») ; l'appel depuis les suggestions est conservé. Hook, moteurs, règles de recherche, instantanés : intouchés.
+
+- **Preuve rouge** (sur `e8e5fd3`, `src/` revertie) : `forge-inventaire` **97/100**, contrôles **12.1, 12.2, 12.3 rouges** (mot libre `fill`, étiquette `perk:` remplie d'un coup, étiquette `?demande=` sans saisie — w8 absente), 12.4 vert. Commit du test rouge : `22cc845`.
+- **Après correctif** (`98e2086`) : `forge-inventaire` **100/100** ; `forge` 103/103, `parcours-perks` 7/7, `faconnee-listes` 19/19, `recherches-reference` 17/17 (instantanés inchangés), `trouver-objet` 35/35 ; `npx tsc -b` 0 erreur ; `npm run test:logique` **101/101 suites, 2364/2364 contrôles** ; `npm run build` OK ; CI verte.
+- Perk de test : « Rainurage polygonal » (7211, possible non tirée sur w8) — « Canon lisse » (7213) n'est que dans le pool 8211, que l'index (première source non vide) ne retient pas. `?demande=<texte>` ajouté à `tests/ui/entree-forge.tsx`.
+- Fiche `BUG-PERKS-FACONNEES-INVENTAIRE-2026-12-28.md` passée à **corrigé** (recette préversion et A-TESTER laissées à Claude) ; `bugs/INDEX.md` à jour. Captures avant/après : branche `captures`, `pr-163/`.
+
+---
+
+## 28/12/2026 — RECETTE 0.12.0 (relevé R1 à R20) et décision C2-4 ter
+
+**Relevé réel R1 à R20** (spec C2 §2.10, case §5-31), fait par Claude dans le Chrome d'Ory. Préversion `v0.12.0.ergonomie` (`draft-ergonomie` = `a189915`), compte Orygamer#4497, connecté par Ory lui-même, inventaire chargé à 20 h 32. Référence : relevé 0.11.1 du 25/12. Le détail est dans les documents du projet (`RELEVE-R1-R20-0.12.0-2026-12-28.md`).
+
+- **Identiques** (mêmes nombres, mêmes 10 premiers noms), 17 recherches :
+  - R1 942, R2 / R2 bis 150 / 150, R3 2, R4 381, R5 131 ;
+  - R6 **91** (le bug de l'index partagé est corrigé sur le compte réel) ;
+  - R7 9, R8 1 560, R9 / R9 bis 1 / 408, R10 348 ;
+  - R11 268, R12 99, R13 73 ;
+  - R15 15 / 15, R16 10 / 28 ;
+  - R20 c 1 (Dernier vœu).
+- **Différences expliquées** :
+  - R17 et R18 : 0 et 1, différences (c) et (d) acceptées ;
+  - R19 `source:raid` + « fusil » = 98 au lieu de 74 : la Collection compte chaque version d'une arme ; les 10 premiers noms de 0.11.1 sont tous présents.
+- **R20 a** `+"la Lumière" -Ténèbres` (Legendarium) : 711 au lieu de 806, mêmes 10 premiers. **R20 b** `+"de la" -raid` (Accomplissements) : 15 au lieu de 16, « Crypte de la pierre » en moins. Ce sont des conséquences de la règle « un seul texte par page / par triomphe » (décisions des 27 et 28/12). **Acceptées par Ory le 28/12/2026** (« On accepte. »).
+- **R14** `perk:Frénésie` (Inventaire) : 20 si l'étiquette est posée par les suggestions, mais **17** par le lien du bloc compact → **bug**, ci-dessous.
+- **Point de ressenti laissé à Ory** (case de la liste) : les boutons Où et Quoi du bloc « Trouver un objet » font 24 px de haut, avec des libellés très petits.
+
+**Bug trouvé** : `documentation/bugs/BUG-PERKS-FACONNEES-INVENTAIRE-2026-12-28.md`, statut **diagnostiqué**.
+- **Symptôme** : dans Forge › Inventaire › Armes, une recherche par perk oublie en silence les armes façonnées. Cela arrive avec un mot libre, ou avec une étiquette `perk:` arrivée toute faite par le lien du bloc compact.
+- **Cause** : l'index des perks possibles n'y démarre que par les suggestions de `perk:` (`ExplorateurForge.tsx`). La Collection, les Souhaits et le bloc compact, eux, le démarrent dès que le texte n'est pas vide.
+
+**Décision d'Ory** (28/12/2026, « OK on corrige ») : le correctif passe **avant** la PR finale vers `main`, en sous-lot dédié **C2-4 ter**.
+- Branche : `draft-ergo-c2-4ter-perks-faconnees`. Codeur : Vibe.
+- Périmètre : `src/components/InventaireArmes.tsx` seul dans `src/`, avec un test rouge d'abord.
+- Ajouts dans la spec C2 : §3.0, §3.1, et la case §5 « 15 bis ».
+- La préversion reste en place pour vérifier le correctif (choix « 1 » du 28/12).
+
+**Suite** : PR C2-4 ter, relue par Claude ; vérification du symptôme sur la préversion ; recette d'Ory (`A-TESTER-0.12.0.pdf`) et validation chiffrée ici ; puis retrait du bloc Netlify (avec l'accord d'Ory) et PR finale.
+
+---
+
+## 28/12/2026 — LIVRAISON 0.12.0 : ergonomie lot C2 (explorateur unique, « Trouver un objet », optimiseur fusionné)
+
+**Demande d'Ory** (28/12/2026, « On passe à C2-10 ? ») : préparer la PR de livraison du lot C2 vers `draft-ergonomie`, avant la recette sur la préversion, la PR finale vers `main` et le tag `v0.12.0`. Branche `draft-ergo-c2-10-livraison` depuis `draft-ergonomie` à `797f13b` (fusion de C2-9b2, PR #161). Préparée par Claude. Aucun code applicatif ni test modifié.
+
+**Livré dans `draft-ergonomie`** (20 sous-lots, une PR chacun, tous relus par Claude sur le code réel, les journaux de CI et les captures, fusionnés par Ory) :
+- **C2-0** (PR #142) : filet de 20 recherches (R1 à R20) et 12 optimisations (O1 à O12) de référence, pris sur le code d'avant ; relevé réel R1 à R20 sur le compte d'Ory (25/12, documents du projet).
+- **C2-1** (PR #143) : moteur de recherche commun `requete.ts` (critères `perk:`, `élément:`, `type:`, `source:`, `effet:`, `rubrique:`, étiquettes).
+- **C2-2** (PR #144) : `MenuChoix`, `ChampRecherche`, `PlusDeFiltres` ; six menus du navigateur passés à la charte.
+- **C2-2 bis** (PR #145) : bug de la molette au-dessus d'une bulle (BUG-MOLETTE-BULLE).
+- **C2-3** (PR #146) : Forge Où × Quoi, mémoire de session, ouverture sur l'inventaire.
+- **C2-4a, C2-4 bis, C2-4b** (PR #147, #149, #150) : explorateur des armes (Inventaire, puis Collection) ; bug de l'index des perks partagé (BUG-INDEX-PERKS-PARTAGE).
+- **C2-5a, C2-5b** (PR #151, #152) : armures, Souhaits.
+- **C2-6a, C2-6b, C2-6c1, C2-6c2** (PR #153 à #156) : « Transférer vers » dans Détails ; perks en anglais partout ; hooks partagés ; bloc « Trouver un objet » à la place de « Recherche dans le Manifest » et de « Mon Inventaire ».
+- **C2-7, C2-8** (PR #157, #158) : Legendarium et Accomplissements sur le même champ ; « tous les mots » ; un seul texte par page ou par triomphe (décision d'Ory du 27/12).
+- **C2-9a, C2-9b1, C2-9b2** (PR #159 à #161) : optimiseur fusionné (moteur, page et mode « Viser des valeurs », mode « Atteindre des minimums » avec pastilles de priorité) ; bouton « Optimisation » retiré de la Forge ; ancien formulaire retiré.
+
+**Décisions d'Ory pendant le lot** (consignées au DEVLOG du jour et dans la spec, §2 et §7) : découpages de C2-4, C2-5, C2-6, C2-6c et C2-9b ; « Anglais aussi sur les perks » ; différence (d) acceptée pour R17 à R19 ; règle « un seul texte par page » (Legendarium, 27/12), étendue par analogie à Accomplissements (28/12) ; bouton « Optimisation » gardé jusqu'à C2-9b.
+
+**Dans cette PR** :
+- **Version** : `0.12.0-provisoire` → **`0.12.0`** (`package.json`, `package-lock.json`). Mineure : chantier majeur (la Forge, la recherche et l'optimiseur changent d'écran, spec §0).
+- **`documentation/specs/INDEX.md`** : spec C2 **livrée** (0.12.0, 28/12/2026).
+- **`TODO.md`** : C2 livré, recette en cours ; ajouts de la recette du lot B et molette retirés (traités en C2) ; « Mon Inventaire monté au démarrage » : bloc retiré, mesure à refaire au chantier performance ; cases `.exe` regroupées dans `A-TESTER-0.12.0.pdf` ; fermeture de la préversion après la recette.
+- **Liste de tests** `A-TESTER-0.12.0.pdf` (source `documentation/sources/A-TESTER.md`, hors dépôt) : 0.12.0 en haut (relevé R1 à R20 et cases marquées *(Claude)* faites par Claude dans le Chrome d'Ory ; points notés en route : boutons de 24 px, boutons de la Forge réduits de 2 px, aide de `source:`, bug de l'index des perks, messages du bloc compact, « tous les mots », optimiseur à 380 px), puis les cases `.exe` restantes de 0.9.0 à 0.11.1.
+- **`netlify.toml`** : le bloc `[context.draft-ergonomie]` **reste en place** (choix d'Ory du 28/12/2026, réponse « 1 ») : la préversion continue de se reconstruire pendant la recette, pour qu'une correction y soit testable ; le bloc sera retiré après la recette, juste avant la PR finale vers `main`, avec l'accord d'Ory.
+
+**Accord d'Ory pour pousser et ouvrir cette PR** : 28/12/2026.
+
+**Vérifications** : aucun fichier de code ni de test modifié ; `npx tsc -b`, batterie logique, build et porte UI : CI GitHub de cette PR (chiffres relevés dans la PR). Dernier état connu (PR #161) : batterie **101/101 suites, 2 364/2 364 contrôles**, instantanés O et R identiques.
+
+**Suite** : recette d'Ory sur la préversion, validation chiffrée consignée ici (Article IX) ; PR finale `draft-ergonomie` → `main` ; tag `v0.12.0` par Ory (le `.exe` est fabriqué par la CI sur le tag) ; cases `.exe`.
+
+---
+
+## 28/12/2026 — Correction après relecture de la PR #161 (C2-9b2)
+
+Deux corrections, rien d'autre.
+1. **Pastilles de priorité en cyan, pas en doré** : la pastille `data-pastille-priorite` passe au cyan de la sélection `#8ff3ff` (texte + bordure, comme `.fa-eq[aria-pressed="true"]`), le doré `#e8c547` restant réservé au « simulé » ; règle `[data-pastille-priorite]:focus-visible { outline: 2px solid #8ff3ff; outline-offset: 2px; }` ajoutée dans `charte.css` (focus clavier visible, même contour que `.fa-carte:focus-visible`). Fond/taille/forme/curseur inchangés. Nouveau contrôle nommé dans `optimiseur-ecran.py` : couleur calculée = `rgb(143, 243, 255)` (texte et bordure), pas `rgb(232, 197, 71)`, et au focus clavier contour 2 px cyan — `optimiseur-ecran` **82/82**.
+2. **Capture 380 px refaite** : l'ancienne faisait 1 132 px (l'entrée de test `optimiseur.html` a un conteneur fixe de 1 100 px). Refateau avec l'entrée `page-optimiseur.html` à `innerWidth = 380` (`scrollWidth = 380`, aucun débordement) : `pr-161/optimiseur-380-minimums.png` = **380 × 3 021 px**, mode minimums, 3 pastilles, solution de 5 pièces. Le contrôle « DÉBORDEMENT mode minimums » de `page-optimiseur.py` mesurait déjà après le `set_viewport_size` (vérifié, inchangé) — **25/25**.
+
+Chiffres : `npx tsc -b` 0 erreur ; `npm run test:logique` 101/101 suites, 2364/2364 contrôles ; `npm run build` OK ; `optimiseur-ecran` 82/82, `page-optimiseur` 25/25.
+
+---
+
+## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-9b2 optimiseur, mode « minimums »
+
+Branche `draft-ergo-c2-9b2-optimiseur-minimums` (depuis `origin/draft-ergonomie` à jour, `49417ff`). PR en brouillon vers `draft-ergonomie`.
+
+- **Module pur nouveau** `src/lib/forge/prioritesOptimiseur.ts` (`ajouterPriorite`, `retirerPriorite`, `deplacerPriorite`, `placerPriorite`, `prioritesPourMoteur`) + suite `priorites-optimiseur.test.ts` **18/18**.
+- **`optimiseurPlan.ts`** : `construirePlan` accepte une pièce sans `option` (aucune étape « mod » ; transferts/équipement inchangés) ; plan du mode « valeurs » identique au bit près (contrôle ajouté dans `optimiseur-chasse-plan.test.ts`, **19/19**).
+- **`OptimiseurArmures.tsx`** : prop `mode` (défaut « valeurs », composant jamais démonté ; changer de mode efface le résultat mais garde réglages/objectifs/minimums) ; mode « minimums » : cartes « minimum » (`data-minimum`, 0–200, pas de 5), pastilles de priorité (`data-pastille-priorite`, ← → au clavier, glisser-déposer natif — testé avec `drag_to` de Playwright), ligne `data-ordre-priorite`, calcul par `optimiser(…, mode:"minimums", priorites: prioritesPourMoteur(ordre))`, onglets « Solution {i} · {exotique} », tableau « Les 5 pièces » + colonne « Masterwork supposé », pas de simulation ni de « à chasser », plan sans étape « mod », pied « Ce mode choisit des pièces sans régler leurs mods. ».
+- **`PageOptimiseur.tsx`** : l'ancien formulaire « minimums » supprimé ; UN seul `OptimiseurArmures` avec `mode={mode}` ; enregistrement factorisé pour les deux modes (phrase sur les mods en « valeurs » seulement, hypothèse masterwork dans la description dans les deux modes).
+- **Moteurs intouchés** (`optimiseurFusionne.ts`, `buildOptimizer.ts`, `optimiseurPieces.ts`, `optimiseur.ts`, `optimiseurSimulation.ts`, `optimiseurChasse.ts`) ; `forge-armory.optimiseur.v1` inchangé (minimums/ordre jamais écrits — contrôle UI) ; aucune écriture Bungie (contrôle réseau).
+- **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **101/101 suites, 2364/2364 contrôles** (suites modifiées : `optimiseur-ui` 29/29, `optimiseur-fusionne` 57/57 dont 3 nouveaux garde-fous F ; ajoutées : `priorites-optimiseur` 18/18 ; `optimiseur-chasse-plan` 19/19) ; `npm run build` OK ; UI une par une : `optimiseur-ecran` **81/81** (15 nouveaux contrôles C2-9b2), `page-optimiseur` **25/25**, `forge` 103/103, `resumebuild` 23/23 ; `optimisations-reference` 38/38, `optimiseur-fusionne` 57/57, `optimiseur-chasse-plan` 19/19, `recherches-reference` 65/65 — instantanés non régénérés.
+- **Preuve rouge** (nouveaux contrôles lancés sur `origin/draft-ergonomie` `49417ff`, `src/` revertie) : `optimiseur-ui.test.ts` **9/29 contrôles en rouge** ; `optimiseur-chasse-plan.test.ts` en échec (option non facultative) ; `priorites-optimiseur.test.ts` illisible (module absent) ; `optimiseur-ecran.py` / `page-optimiseur.py` : les contrôles C2-9b2 en rouge (séries interrompues au premier `[data-minimum]` absent).
+- **Diff src** : +231/−396 (sous les ≈450 lignes hors tests).
+
+---
+
+## 28/12/2026 — Spec : précisions de l'ergonomie lot C2 avant C2-9b2 (optimiseur, mode « minimums »)
+
+**Précisions de Claude** (relecture de `OptimiseurArmures.tsx`, `PageOptimiseur.tsx`, `optimiseurPlan.ts` et de `optimiserBuild`, avant de rédiger la tâche C2-9b2), écrites au §2.9 et au §3.1 de la spec C2 (choix à changer d'un mot) :
+- un seul écran monté pour les deux modes ; réglages communs ; minimums en mémoire seulement ;
+- minimums de 0 à 200 par pas de 5 (l'ancien champ s'arrêtait à 100, hérité d'avant Armor 3.0) ;
+- priorités = les stats qui ont un minimum, dans l'ordre choisi, puis les autres (le moteur exige les six) ; fonctions pures dans `prioritesOptimiseur.ts` (nouveau) ;
+- texte d'introduction et onglets du mode minimums ; « Pièces à chasser » en mode valeurs seulement ;
+- `construirePlan` accepte une pièce sans réglage de mod (plan du mode minimums : transferts et équipement) ; ajouté au périmètre ;
+- enregistrement en mode minimums : flux actuel ; attributs de test de l'ancien formulaire retirés avec lui.
+
+**Accord d'Ory pour pousser ces précisions** : 28/12/2026.
+
+---
+
+## 28/12/2026 — Correction après relecture de la PR #160 (C2-9b1)
+
+Trois corrections sur `draft-ergo-c2-9b1-optimiseur-page`, rien d'autre.
+1. **Bug** : « Au choix de l'outil » n'écrivait plus `prefs.exotique` (seul « Aucune » le faisait) → à la prochaine visite, « Aucune » revenait. Corrigé : le bouton `data-exotique="choix"` fait aussi `setPrefs((p) => ({ ...p, exotique: "choix" }))` ; « Celle de Mon Build »/« Un précis… » ne touchent toujours pas le stockage (format inchangé). **Preuve rouge sur `d9f1ef6`** : 3 contrôles rouges dans `optimiseur-ecran.py` (§7 bis, persistance de `forge-armory.optimiseur.v1`) — `exotique` restait `"aucune"` après retour à « Au choix de l'outil » et au rechargement. Après correction : `optimiseur-ecran` **64/64**.
+2. **Contrôle perdu** : le message `data-aucune-solution` (texte retouché) n'avait plus de contrôle. Remis en interface dans `optimiseur-ecran.py` (§11 bis) : variante `?queExotiques` de `entree-optimiseur.tsx` (toutes les pièces exotiques + exotique « Aucune » → aucun candidat → aucune solution) vérifie le texte exact au caractère près et l'absence d'onglets, plus un contraste (inventaire normal + « Aucune » → solutions, pas de message).
+3. **380 px** : `page-optimiseur.py` §9 vérifie désormais le débordement dans **les deux modes** à 1 150 px et 380 px, dont « Viser des valeurs » **avec une solution affichée** ; nouvelle capture `pr-160/optimiseur-380-valeurs.png` (mode valeurs à 380 px, solution calculée, quatre choix d'exotique visibles).
+
+Chiffres après correction : tsc 0 erreur ; logique **100/100 — 2345/2345** ; build OK ; UI une par une : `optimiseur-ecran` **64/64**, `page-optimiseur` **25/25** ; CI verte. Diff `d9f1ef6..HEAD` : `OptimiseurArmures.tsx` (1 bouton), `entree-optimiseur.tsx`, `optimiseur-ecran.py`, `page-optimiseur.py`, DEVLOG.
+
+---
+
+## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-9b1 optimiseur, page et mode « valeurs »
+
+Spec C2 §2.9 (précisions du 28/12/2026 avant C2-9b1). Branche `draft-ergo-c2-9b1-optimiseur-page`. **La Forge n'a plus de bouton « Optimisation »** : les deux boutons de Mon Build (« Optimiseur » sous les stats et « ⚙️ Optimiser le build ») ouvrent tous deux la vue `optimiseur` (`/optimiseur`) — `ouvrirOptimiseur()` navigue vers `cheminDeVue("optimiseur")`, l'état `demandeOptimiseur` et les props `demandeOptimiseur`/`onDemandeOptimiseurTraitee` de `PageForge` sont supprimés ; `prismatiqueDuBuild`/`classeDuBuild` quittent `PageForge` (elles ne servaient qu'à l'optimiseur) et `InventaireArmures` perd `vueOptimiseur`, le montage d'`OptimiseurArmures` et `data-optimiseur-charger` (l'inventaire des armures ne change pas ; `onAjouterAuBuild` reste, pour la fenêtre Détails). La barre Où × Quoi passe à CINQ boutons et un seul séparateur ; la hauteur commune divise par 5 (plus de vide à droite à 1 150 px). **Page `PageOptimiseur`** : titre « ⚙️ Optimiseur d'armures », « Retour à Build Analyzer », zone de chargement partagée, choix du mode en deux cartes à équerres (« Viser des valeurs » par défaut, mémoire seulement · « Atteindre des minimums » = l'ancien formulaire inchangé, texte d'intro affiché seulement dans ce mode) ; `prismatiqueDuBuild` et `onAjouterAuBuild` reçus de `DashboardPage`. **Mode « valeurs »** = `OptimiseurArmures` sur le moteur fusionné `optimiser()` (mode `"valeurs"`, `delaiMs: DELAI_CALCUL_MS`, jamais d'`energieLibre`) : réglages Classe / « Doctrine prismatique » / « Supposer masterwork » (MenuChoix, mémoire) / Exotique à quatre choix (« Un précis… » = MenuChoix des exotiques de la classe, « Celle de Mon Build » grisée sans exotique dans le build) ; « Énergie libre » retirée (`prefs.energieLibre` relu/réécrit tel quel, jamais utilisé) ; conversion `SolutionFusionnee` → `SolutionPieces` écrite dans l'écran pour `simulerSolution`/`annulerSolution`/`listeAChasser`/`construirePlan` (non modifiés) ; « {n} pièces étudiées » et emplacements manquants recalculés à l'écran en répliquant le filtre de `candidatsDepuisPieces` (le moteur n'est pas touché) ; `data-exotique-introuvable` ; textes retouchés (aucune-solution, Énergie, « ★ équipée »/origine). **« Enregistrer comme build simulé »** factorisé dans la page pour les deux modes : en mode valeurs, confirmation « Enregistrer comme build simulé » avec « Les réglages de mods ne sont pas enregistrés : suivez le plan en jeu. » (une seule fenêtre « Doctrine incomplète » avec la phrase ajoutée si la doctrine est incomplète), load-out = les 5 pièces + les armes du build, marqué simulé, aucune écriture chez Bungie. **Preuve rouge** : la nouvelle série `tests/ui/page-optimiseur.py` (23 contrôles) lancée sur `draft-ergonomie` avant le code : 0/23 (arrêt au premier sélecteur absent, `[data-mode-optimiseur]`). Après : tsc 0 erreur ; logique **100/100 — 2345/2345** (suites modifiées : `cablage-forge`, `charte`, `optimiseur-ui` ; `optimisations-reference`, `optimiseur-fusionne`, `recherches-reference` vertes, instantanés non régénérés) ; build OK ; UI (séries une par une, Chrome tués entre chaque) : `page-optimiseur` 23/23, `optimiseur-ecran` 57/57, `forge` 103/103, `forge-armures` 61/61, `forge-collection-armures` 38/38, `parcours-inventaire` 15/15, `resumebuild` 23/23, `simulation-mods-armure` 39/39, `simulation-mods-fenetres` 37/37, porte complète en cours. Diff hors tests ≈ 469 lignes (au-dessus des ≈450 : la page `PageOptimiseur` est réécrite autour du choix de mode + enregistrement factorisé, et `OptimiseurArmures` ajoute les quatre choix d'exotique, le menu masterwork et la conversion de solution). Périmètre : `DashboardPage.tsx`, `PageOptimiseur.tsx`, `OptimiseurArmures.tsx`, `PageForge.tsx`, `InventaireArmures.tsx`, tests du §4 + `page-optimiseur.py`/`entree-page-optimiseur.tsx` + `PORTE-RELEASE.txt`, DEVLOG. `optimiseurFusionne.ts` et les autres moteurs : INTouchÉS. Format de `forge-armory.optimiseur.v1` : inchangé (champ `exotique` = « choix »/« aucune » seulement ; `energieLibre` relu/réécrit, ignoré).
+
+---
+
+## 28/12/2026 — Décision : C2-9b découpé en C2-9b1 et C2-9b2 ; précisions avant C2-9b1
+
+**Décision d'Ory** (28/12/2026, « Oui on coupe ») : l'écran de l'optimiseur fusionné (C2-9b) dépasse nettement 400 lignes de diff (spec §9) ; il est scindé en **C2-9b1** (la vue `optimiseur` ouverte par les deux boutons de Mon Build, le choix du mode, les réglages, le mode « Viser des valeurs » sur `optimiser()`, l'enregistrement en mode valeurs, retrait de « Énergie libre » et du bouton « Optimisation » de la Forge ; le mode « minimums » montre encore l'ancien formulaire, pour ne rien perdre entre les deux PR) et **C2-9b2** (le mode « Atteindre des minimums » refait sur les mêmes cartes, pastilles de priorité, tableau « Masterwork supposé », retrait de l'ancien formulaire). Spec §3.0, §3.1, §7 mises à jour.
+
+**Précisions de Claude avant C2-9b1** (spec §2.9 ; choix à changer d'un mot) : format de `forge-armory.optimiseur.v1` inchangé (« Celle de Mon Build », « Un précis… », masterwork et mode gardés en mémoire seulement) ; titre « ⚙️ Optimiseur d'armures » ; texte de la confirmation d'enregistrement en mode valeurs ; libellés d'emplacement ; textes retouchés par le retrait de « Énergie libre » ; message « exotique introuvable ».
+
+**Accord d'Ory pour pousser** : 28/12/2026.
+
+---
+
+## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-9a optimiseur fusionné, moteur
+
+Spec C2 §2.9 (précisions du 28/12/2026). Branche `draft-ergo-c2-9a-optimiseur-moteur`. **Aucun écran ne change.** Nouveau module pur `src/lib/forge/optimiseurFusionne.ts` (`optimiser(db, pieces, reglages, exotiqueDuBuild)`) qui appelle les deux moteurs existants sans les réécrire : mode « valeurs » → `optimiserArmures` (jamais d'`energieLibre`, exotique traduit en `exclues`/`verrous` comme `OptimiseurArmures.tsx`, `delaiMs` transmis) ; mode « minimums » → `optimiserBuild` inchangé (sans doctrine prismatique, les objets de classe exotiques retirés d'abord et rendus dans `ecartees` avec la raison exacte ; `totaux` = stats lues + bonus masterwork supposé, `manque` = somme des max(0, min−total), `exact: true`, ordre groupes × ensembles, `libelleExotique` = `nomExotique`). Exotique « monBuild »/« precis » introuvable → `{ solutions: [], exact: true, ecartees: [], exotiqueIntrouvable: true }`. `bonusMasterworkHypothetique` exportée de `buildOptimizer.ts` (diff = l'export + commentaire) ; nouveau paramètre `masterwork` de `ParametresSelection` (`optimiseurPieces.ts`) : bonus ajouté à chaque option des pièces non masterworkées (nouvel objet), absent/« aucun » = identique au bit près. **Preuve rouge** : suite `optimiseur-fusionne` entière rouge (module absent, échec de résolution esbuild, 0 contrôle vert). Après : tsc 0, logique **100/100 — 2340/2340** (nouvelle suite `optimiseur-fusionne` 54/54 : garde-fou O1–O12 vs moteurs directs ET instantané, B masterwork, C exotique, D minimums, E pureté ; `optimisations-reference` 38/38 — **instantané non régénéré, non modifié**), build OK, UI `optimiseur-ecran` 59/59 et `forge` 106/106 (séries une par une, Chrome tués entre chaque). Périmètre : `optimiseurFusionne.ts` (nouveau), `optimiseurPieces.ts`, `buildOptimizer.ts` (export seul), `optimiseur-fusionne.test.ts` (nouveau ; découverte automatique par `scripts/test-logique.mjs`, non modifié), DEVLOG.
+
+---
+
+## 28/12/2026 — Spec : précisions de l'ergonomie lot C2 avant C2-9a (optimiseur, moteur)
+
+**Précisions de Claude** (relecture de `optimiseurPieces.ts`, `buildOptimizer.ts`, `OptimiseurArmures.tsx`, `PageOptimiseur.tsx` et des instantanés O1 à O12, avant de rédiger la tâche C2-9a), écrites au §2.9 de la spec C2 :
+- masterwork en mode valeurs : bonus `bonusMasterworkHypothetique` ajouté aux options des pièces non masterworkées ; « aucun » = identique ;
+- exotique introuvable (« Celle de Mon Build » sans exotique, « Un précis… » invalide) : aucun calcul, champ `exotiqueIntrouvable` (choix de Claude) ;
+- doctrine prismatique aussi en mode minimums : objets de classe exotiques retirés sans doctrine prismatique, avec leur raison (choix de Claude ; l'ancien outil l'ignorait) ;
+- totaux, manque, ordre des solutions et libellé de l'exotique en mode minimums ; `delaiMs` optionnel ; O5 vérifié sur `optimiserArmures` seul, « Un précis… » comparé à `verrous`.
+
+**Accord d'Ory pour pousser ces précisions** : 28/12/2026.
+
+---
+
+## 28/12/2026 — CHANTIER : ergonomie lot C2 — C2-8 Accomplissements
+
+Spec C2 §2.8 (précisions du 28/12/2026 avant C2-8) et §2.1 (règle « tous les mots »). Branche `draft-ergo-c2-8-accomplissements`. Le champ de la page Accomplissements devient le `ChampRecherche` commun (`VueAccomplissements.tsx` : `id="accomplissements"`, `clesPermises={[]}`, placeholder « Rechercher un triomphe… », aria-label « Rechercher un triomphe » gardés, aide exacte `« + » obligatoire, « - » exclu, « "phrase exacte" »`, conteneur `flex: "1 1 16rem", minWidth: "12rem"`) ; `filtrerSceaux` (`src/lib/bungie/sceaux.ts`) passe sur `analyserRequete(texte, [])` + `correspondTexte(…, "tous")` : chaque triomphe est comparé à UN SEUL texte (`${t.nom} ${t.description} ${sceau.nom} ${sceau.categorie ?? ""} ${sceau.titre ?? ""}`), la correspondance au niveau du sceau seul (`sceauMatch`) disparaît, `correspondRecherche` n'est plus importée (elle reste dans `requete.ts`, réexportée par `modele.ts` pour les instantanés et `surlignage.ts`) ; un sceau sans triomphe gardé disparaît. Case « Aa », menu « Trier par », compteur « {n} sceau(x) », « Aucun sceau ne correspond… », état en mémoire uniquement : inchangés. Contrôle C2-7 n°11 de `legendarium-modele.test.ts` réécrit sur la nouvelle règle. **Preuve rouge** (code non modifié de `draft-ergonomie`) : logique 8 contrôles rouges (`sceaux` 35/39 : 4 nouveaux ; `legendarium-modele` 121/123 : contrôle n°11 réécrit + ajout ; `charte` 36/38 : 2 nouveaux) ; UI `vue-accomplissements` : contrôle CODE C2-8 rouge, étiquette « +vétéran » absente (0 étiquette), puis interruption au clic « × » faute d'étiquette. Après : tsc 0, logique **99/99 — 2286/2286** (`sceaux` 39/39, `legendarium-modele` 123/123, `charte` 38/38, `recherches-reference` 65/65 — **R20 identique, instantané non régénéré**, `surlignage` 11/11, `legendarium-acceptation` 32/32, `legendarium-fixtures` 19/19, `legendarium-page` 82/82), build OK, UI `vue-accomplissements` **31/31** (24 existants + 7 nouveaux), `vue-carriere` 28/28, `legendarium-recherche` 24/24, `recherches-reference` 17/17 (séries lancées une par une, Chrome tués entre chaque). Périmètre : `VueAccomplissements.tsx`, `sceaux.ts`, `sceaux.test.ts`, `legendarium-modele.test.ts` (contrôle n°11), `charte.test.tsx`, `vue-accomplissements.py`, DEVLOG.
+
+---
+
+## 28/12/2026 — Spec : précisions de l'ergonomie lot C2 avant C2-8 (Accomplissements)
+
+**Précisions de Claude** (relecture de `VueAccomplissements.tsx` et de `filtrerSceaux`, avant de rédiger la tâche C2-8), écrites au §2.8 et au §3.1 de la spec C2 :
+- la règle « tous les mots » (décision d'Ory du 24/12, Clarify Q1) s'applique dans `filtrerSceaux` (`src/lib/bungie/sceaux.ts`), qui manquait au périmètre de C2-8 ;
+- par analogie avec la décision d'Ory du 27/12 pour le Legendarium (choix de Claude, à changer d'un mot) : chaque triomphe est comparé à un seul texte (nom et description du triomphe, nom, catégorie et titre de son sceau), au lieu de deux textes séparés (sceau entier, ou triomphe) ;
+- aucune clé permise ; texte d'attente « Rechercher un triomphe… » ; ligne d'aide sans « rubrique: » ;
+- tests ajoutés au périmètre : `sceaux.test.ts`, le contrôle C2-7 n° 11 de `legendarium-modele.test.ts` (il vérifiait l'ancienne règle d'Accomplissements).
+
+**Accord d'Ory pour pousser ces précisions** : 28/12/2026.
+
+---
+
+## 27/12/2026 — CHANTIER : ergonomie lot C2 — C2-7 Legendarium
+
+Spec C2 §2.8 (avec les précisions du 27/12/2026) et §2.1 (règle « tous les mots »). Branche `draft-ergo-c2-7-legendarium`. Le champ du Legendarium devient le `ChampRecherche` commun (`Bibliotheque.tsx` : `id="legendarium"`, seule clé `rubrique`, aide exacte, suggestions = rubriques commençant par la saisie, 8 max) ; `rechercherPages` (`src/lib/legendarium/modele.ts`) passe sur `analyserRequete(motCle, ["rubrique"])` + `correspondTexte(…, "tous")` + filtre `rubrique:` (section/catégorie/titre du livre, valeur entière, toujours insensible à la casse, OU entre plusieurs, `-rubrique:` écarte, requête `rubrique:`-seule non vide) ; `correspondRecherche` inchangée (Accomplissements, C2-8) ; nouveau `rubriquesLegendarium` (ordre colonne de gauche, sans doublon) ; surlignage sur le texte sans les critères `rubrique:` (nouvelle prop `motCleSurlignage` de `ZoneLecture`, barre « Résultat i / N » garde le texte complet). Case « Aa », compteur, liste, barre, « Retour aux résultats », « Effacer la recherche », export : inchangés. **Preuve rouge** : logique 109/118 (9 contrôles rouges : « raid A », « casque donjon », « casque raid » réécrits + rubrique), UI 11/11 puis échec au 1ᵉʳ nouveau contrôle (pas de `data-champ-recherche` avant correction). Après : tsc 0, logique **99/99 — 2270/2270** (`legendarium-modele` 118/118, `legendarium-page` 82/82, `legendarium-acceptation` 32/32 et `legendarium-fixtures` 19/19 inchangés, `recherches-reference` 65/65 — **R20 identique, instantané non régénéré**, `sceaux` 31/31, `surlignage` 11/11), build OK, UI `legendarium-recherche` **24/24** (13 existants + 11 nouveaux), `recherches-reference` 17/17, `fenetre-details` 28/28, `selecteur` 25/25, `vue-accomplissements` 23/23, `mesure-a11` OK (séries lancées une par une, Chrome tués entre chaque). Cas limite documenté : `rubrique:legendes d2` sans guillemets → 0 résultat (valeur « legendes » = aucune rubrique exacte, « d2 » mot libre). Périmètre : `Bibliotheque.tsx`, `modele.ts`, 3 fichiers de tests, DEVLOG.
+
+**Décision d'Ory (27/12/2026, relecture de la PR #157)** : une page du Legendarium est comparée à un seul texte (page + catégorie et titre de son livre + sa propre classe et son propre ensemble), au lieu de deux textes séparés (livre entier, ou page). Spec §2.8 mise à jour dans ce commit.
+
+**Correction après relecture (PR #157)** : `rechercherPages` (`modele.ts`) — plus de `livreMatch` au niveau du livre ; chaque page est comparée à un seul texte = titre/sous-titre/texte de la page + catégorie et titre de son livre + SEULEMENT son propre sous-groupe (Map `page.id → classe + ensemble` construite une fois par livre) ; le nom de la section n'entre pas dans le texte cherché ; le filtre `rubrique:` reste au niveau du livre. Contrôles réécrits : « raid A » et « +raid +a » → 8 pages du livre → **5 pièces de l'ensemble « Armure du raid A »** ; « -donjon » → assertion renforcée (7311/7312 absentes via leur propre ensemble) ; « alpha bêta » → 0 → **1 résultat (lore:8002)**. Contrôles ajoutés : « alpha gamma » → 0, « alpha -bêta » → [8001], « raid donjon » → 0, « titan donjon » → 0 / « titan casque » → [7301], nom de section « armes » → 0. **Preuve rouge sur `c775326` : 116/122 (6 contrôles rouges)**. Après : tsc 0, logique **99/99 — 2274/2274** (`legendarium-modele` 122/122), build OK, `legendarium-recherche` 24/24, `recherches-reference` 65/65 — **R20 identique, instantané non régénéré** — et 17/17 UI, `vue-accomplissements` 23/23. Spec §2.8 mise à jour dans le même commit.
+
+---
+
+## 27/12/2026 — Spec : précisions de l'ergonomie lot C2 avant C2-7 (Legendarium)
+
+**Précisions de Claude** (relecture du code de `Bibliotheque.tsx` et de `rechercherPages`, avant de rédiger la tâche C2-7 ; aucune décision d'Ory changée), écrites au §2.8 et au §3.1 de la spec C2 :
+- la règle « tous les mots » (décision d'Ory du 24/12, Clarify Q1) s'applique dans `rechercherPages` (`src/lib/legendarium/modele.ts`), qui manquait au périmètre de C2-7 ; `correspondRecherche` reste telle quelle jusqu'à C2-8 (Accomplissements) ;
+- une page passe toujours si le texte de son livre **ou** son propre texte correspond (choix de Claude : R20 reste identique) ;
+- rubriques d'une page : sa section, la catégorie de son livre, le titre de son livre ; valeur comparée en entier, sans majuscules ni accents ; plusieurs `rubrique:` = OU ; suggestions (8 au plus) ; jamais surlignées ;
+- tests ajoutés au périmètre : `legendarium-modele.test.ts` (3 contrôles de l'ancienne règle « au moins un mot » à réécrire), `legendarium-page.test.tsx`, `entree-legendarium-recherche.tsx`.
+
+**Accord d'Ory pour pousser ces précisions** : 27/12/2026.
+
+---
+
+## 27/12/2026 — CHANTIER : ergonomie lot C2 — C2-6c2 bloc compact « Trouver un objet »
+
+Spec C2 §2.7 (§5 cases 19–21, 23, 24), décision Ory 27/12/2026. Le bloc **« Trouver un objet »** remplace « Recherche dans le Manifest » et « Mon Inventaire » dans le Build Analyzer (`RechercheManifest.tsx` devient le bloc `trouver-objet` : chargement inchangé, recherche retirée ; nouveau `ExplorateurCompact.tsx` qui cherche **exactement comme la Forge** via les 4 hooks de C2-6c1, `actif` = Où/Quoi choisi ET filtre non vide). Titre de bloc livré par la charte : 24/12/2026 — Titre de bloc « Trouver un objet » (lot C2) : icône variante C (loupe dont la lentille contient un cristal cyan, glowSoft, avec cœur blanc), loupe agrandie à ×1,5 dans le cercle ; lettrage TROUVER UN OBJET (taille 247, espacement 45, deux « O » à losange argenté), filets et cristal du titre inchangés ; fichiers titre-trouver-objet-replie.svg / -deplie.svg (7805 × 1024). Les titres « manifest » et « inventaire » ne sont pas modifiés. Décisions : filtres compact (armes Type/Emplacement/Élément/Rareté + Plus anti-champion/source/+inventaire doublons/lieu/façonnée ; armures Classe/Emplacement/Rareté + ensemble/+doublons/lieu), reste aux défauts Forge ; Où au départ = Inventaire si chargé sinon Collection, figé au premier clic (état local) ; rien n'est chargé tant que le bloc ne sert pas ; clic ligne Collection → fenêtre Détails sur objet construit depuis la définition (`pieceDepuisDefinition`, sans `itemInstanceId` donc sans « Transférer vers »), Inventaire → fenêtre de l'exemplaire ; lien « Voir les N résultats dans la Forge → » emporte Où/Quoi + texte + réglages (`demandeRecherche` sur PageForge/les 4 écrans, prop facultative). `SelecteurInventaire.tsx` conservé (hors Build Analyzer seulement ; `ResumeBuild` importe `contenuResumePiece`) — ligne TODO. Branche `draft-ergo-c2-6c2-compact`. tsc 0, logique **99/99 — 2257/2257** (fonctions pures `explorateurCompact.ts` 10/10 ; garde-fou R17–R19 rejoué avec le moteur+contexte Collection › Armes du bloc : R17 « dévoration » → [5103] (entre par le nom de la perk 6503, C2-6b ; 5101/5102/5104/5106 sortent — description propre plus lue, différence (d) ; 5105 idem + hors Collections), R18 « devour » → [5103] (nom EN « Devour »), R19 « référence source:raid » → [5101, 5102] identique à l'instantané — instantanés inchangés). UI : nouvelle série `trouver-objet` **30/30** (structure, repos = 0 appel, Où au départ/figé, boutons 24 px, recherches Collection/Inventaire/armes/armures, « + Mon Build », fenêtre Détails avec/sans « Transférer vers », lien Forge avec texte+réglages, R17–R19, 380 px) ; séries existantes vertes (forge 106/106, forge-inventaire 96/96, forge-armures 61/61, forge-collection-armures 38/38, forge-souhaits 27/27, recherches-reference 17/17, transfert-details 22/22, manifest-demarrage 34/34 adapté au bloc compact — contrôles recherche remplacés par les équivalents `trouver-objet`, repli 22/22 adapté idem, porte PORTE-RELEASE complète). `REGENERER_INSTANTANES` non utilisé.
+
+**Correction après relecture (PR #156, 27/12/2026)** : le bloc compact affichait « Aucun objet ne correspond. » pendant que le hook actif chargeait encore — corrigé dans `ExplorateurCompact.tsx` : ligne `data-compact-chargement` (« Chargement des données… », ou « Chargement des armes… {lues} lues » avec la progression rendue par les hooks Collection), `data-compact-connexion` (« Connectez-vous à Bungie pour chercher dans votre inventaire. ») sur Où = Inventaire sans `membership`, `data-compact-erreur` en code FA-… par `<MessageDefaut>` (même affichage que l'écran Forge correspondant) ; « Aucun objet ne correspond. » seulement quand les données sont là et que le filtre ne garde rien. Page d'essai : `?catalogueLent` (doubles `faux/catalogueArmes.ts`/`catalogueArmures.ts` enregistrés dans `build.mjs`, 3 s) et `?sansCompte` ; `trouver-objet.py` 30 → **35/35** (contrôles 1 et 2 rouges constatés sur l'ancienne version, 32/35). tsc 0, logique **99/99 — 2257/2257**, build OK, séries vertes (forge 106/106, forge-inventaire 96/96, forge-armures 61/61, forge-collection-armures 38/38, forge-souhaits 27/27, recherches-reference 17/17, transfert-details 22/22, manifest-demarrage 34/34, repli 25/25, parcours-connexion 8/8), instantanés inchangés.
+
+---
+
+## 27/12/2026 — CHANTIER : ergonomie lot C2 — C2-6c1 données de recherche de la Forge dans des outils partagés
+
+Spec C2 §2.7, décision Ory 27/12/2026 (préparation du bloc compact « Trouver un objet », C2-6c2) : **aucun changement visible ni de comportement**. Quatre hooks dans `src/lib/forge/` — `useExplorationCollectionArmes`, `useExplorationInventaireArmes`, `useExplorationCollectionArmures`, `useExplorationInventaireArmures` (+ `useCollectionsCompte` partagé par les deux Collections) — reprennent tel quel ce que chaque écran calculait (catalogue, collections du compte, explorables, contexte, menus, total de la barre, index FR+EN via `useIndexPerksAnglais` y compris en retard, règles C2-4 bis/C2-5a/C2-5b) ; paramètre `actif` (défaut `true`) : tant qu'il est faux, aucun chargement et `null` rendu. Les 4 écrans sont recâblés dessus et gardent leur état d'interface ; `Souhaits.tsx` inchangé. Branche `draft-ergo-c2-6c1-outils-partages`. tsc 0, batterie logique **98/98 — 2242/2242** (chiffres identiques), build OK, instantanés inchangés. UI sans changer une seule attente : forge 105/105 (dont le nouveau contrôle `?inactif` : hook inactif = 0 appel réseau, null partout), forge-inventaire 96/96, forge-armures 61/61, forge-collection-armures 38/38, forge-souhaits 27/27, recherches-reference 17/17, transfert-details 22/22. Correctifs de passe verte : substitution du faux inventaire élargie aux imports des hooks (`build.mjs`, sans toucher au provider `inventairePartage` — compteur `__lecturesInventaire` inchangé) ; hooks : partie cachée (`actif` repassé à false) garde explorables/contexte calculés quand des données sont chargées ; `cablage-forge.test.ts` : assertions d'isolation re-pointées vers les hooks (même garantie : aucun `fetch` dans les écrans, lecture seule via `listerObjetsPossedes`/catalogue/collections dans les hooks). PR brouillon vers `draft-ergonomie`.
+
+**Correction après relecture (PR #155, 27/12/2026)** : (1) les hooks d'armes passent `dbEn` tel quel à `useIndexPerksAnglais` — l'index EN n'est plus effacé quand la partie est cachée (`actif` repasse à false en changeant de partie) ; contrôle UI vert (forge 106/106 : `perk:rampage` → w9, aller-retour par la Collection, résultat immédiat, aucune ligne « Indexation des perks… » ; non rouge sur l'ancienne version car le mode « tirées » lit `clesParPiece` hors index et la reconstruction sur le faux Manifest est trop rapide à observer) ; (2) `cablage-forge.test.ts` applique aux hooks les mêmes tests négatifs d'isolation que sur les écrans, plus une assertion pour les deux hooks d'armes. tsc 0, logique 98/98 — 2243/2243, build OK, séries UI inchangées sinon, instantanés inchangés.
+
+---
+
+## 27/12/2026 — Décision : C2-6c coupé en C2-6c1 et C2-6c2
+
+**Décision d'Ory (27/12/2026)** : le bloc compact « Trouver un objet » (§2.7) doit chercher exactement comme les quatre écrans de la Forge, dont les données de recherche vivent aujourd'hui dans les écrans. Il est donc fait en deux temps : **C2-6c1** sort ces données dans quatre hooks partagés, sans aucun changement visible (les séries de la Forge passent sans changer d'attendu) ; **C2-6c2** construit le bloc compact dessus et retire « Recherche dans le Manifest » et « Mon Inventaire ». Tableau §3.0 de la spec mis à jour dans ce commit.
+
+---
+
+## 26/12/2026 — CHANTIER : ergonomie lot C2 — C2-6b noms et effets anglais des perks dans la recherche
+
+Spec C2 §2.4/§2.7/§3.0, décision Ory 26/12/2026 : quand la base anglaise (`dbEn`) est chargée, les **noms et effets anglais des perks** sont cherchés (mots libres, `perk:`, `effet:`) dans les 3 écrans Forge (Collection › Armes, Inventaire › Armes, Souhaits). **Principe acté : index fusionné** — l'index EN est construit avec la MÊME fonction (`construireIndexPerksArmes`) sur `dbEn` (propre cache C2-4 bis), puis `fusionnerIndexBilingue(fr, en)` (`src/lib/manifest/indexPerksArmes.ts` : armes = union par colonne socket, perks = FR d'abord puis clés EN nouvelles, descriptions = union FR prioritaire, mémoïsée WeakMap double) ; `correspondPerks`/`suggestionsPerks`/`effetsArme` **inchangés**, appelés sur l'index fusionné. Sans `dbEn` : rien ne change. Câblage : `CollectionArmes.tsx`, `InventaireArmes.tsx`, `Souhaits.tsx` (index EN chaîné si `dbEn`, contexte/suggestions/noms affichés/progression sur l'index fusionné ; Inventaire : `clesParPiece` = FR ∪ EN en mode « tirées », `effetsDe` et `nomParClePerks` lus dans db **et** dbEn). Branche `draft-ergo-c2-6b-anglais-perks`, PR #154 (brouillon) vers `draft-ergonomie`. Rouge puis vert (index-perks-armes 35/35) ; garde-fou `recherches-reference.test.ts` : seconde passe sur index fusionné — `devour` → [5103] seul, `rampage` → {5101,5102,5103,5104,5106} (5105 hors Collections écartée par défaut), sans dbEn `rampage`/`devour` → rien — **instantanés inchangés, 62/62** ; batterie 98/98 — 2242/2242, tsc 0, build OK. UI : fixture `?reference` (armes 5101–5106, perks EN « Rampage »/« Master of Arms »/« Devour », pièce w9, 5e souhait s6) — forge 102/102 (mot libre `rampage` → 5 armes, `perk:rampage` idem, sans dbEn `rampage` → 0, Inventaire mode tirées `perk:rampage` → w9), forge-souhaits 26/26 (`devour` → seul s6, barre « 1 arme sur 5 dans vos Souhaits »), séries existantes vertes sans changement (forge-inventaire 96/96, recherches-reference 17/17, forge-armures 61/61, forge-collection-armures 38/38, menu-choix 71/71, parcours-perks 7/7, bouton-souhaits 17/17). `REGENERER_INSTANTANES` non utilisé. Captures : branche `captures`, `pr-154/`.
+
+**Correction après relecture (PR #154, 26/12/2026)** : (1) la base anglaise arrivant EN RETARD (chargée en arrière-plan après l'index FR) n'était jamais indexée — hook partagé `useIndexPerksAnglais(dbEn, indexPerks, hashes)` dans les 3 écrans, qui construit l'index EN dès que `dbEn` et l'index FR sont là (mêmes fonction/hashs ; reset si `dbEn` change ou passe à null) ; contrôle UI rouge (`?anglaisEnRetard` + `window.__chargerAnglais()` : `perk:rampage` → 0) puis vert (forge 104/104, forge-souhaits 27/27). (2) `nomParClePerks` (Inventaire) gardait seulement le nom FR : chaque base enregistre désormais son nom sous SA clé — ligne « perks trouvés » de w9 = « Rampage » (forge 104/104). tsc 0, batterie 98/98 — 2242/2242, build OK, instantanés inchangés, forge-inventaire 96/96 et recherches-reference 17/17 verts.
+
+## 26/12/2026 — CHANTIER : ergonomie lot C2 — C2-6a « Transférer vers » dans la fenêtre Détails
+
+Spec §2.6 (case 22), **Article II** : écriture existante (v0.4.2) déplacée — même `BoutonTransfert`, mêmes destinations, même `deplacerObjet`, même confirmation, aucune écriture nouvelle. Logique extraite telle quelle dans le hook partagé `useTransfert` (`src/lib/useTransfert.ts`, + fonctions pures de message) ; `SelecteurInventaire` branché sans changement visible (`transfert.py` 19/19). Fenêtre : bouton doré (`enJeu?` facultatif sur `BoutonTransfert`) après le séparateur, avant « Appliquer en jeu » (décision 1) ; `bloque` un seul transfert à la fois ; bandeau `data-message-transfert-details` ; `pieceAJour` garde l'origine à jour après transfert ; relecture par `marquerPerime` (partage) ou `onAppliqueEnJeu?.()`. Branche `draft-ergo-c2-6a-transfert-details`, PR #153 (brouillon) vers `draft-ergonomie`. Rouge puis vert (use-transfert 5/5, batterie 98/98 — 2229/2229, tsc 0, build OK) ; UI transfert-details 18/18, séries existantes vertes sans changement (transfert 19/19, detail-popup 9/9, inventaire 17/17, parcours-inventaire 14/14, parcours-equiper 14/14, fenetre-au-dessus 21/21). Instantanés inchangés, `REGENERER_INSTANTANES` non utilisé. Captures : branche `captures`, `pr-153/`.
+
+**Correction de relecture (PR #153, 26/12/2026)** : `useTransfert` gagne `onLieuFinal`, appelé à chaque `r.lieuFinal` **avec ou sans partage** — la fenêtre Détails met ainsi son origine locale à jour même quand l'inventaire est partagé (cas réel de l'appli) ; `onAppliqueEnJeu?.()` reste sans partage seulement (pas de double relecture), et `origineLocale` est remis à zéro quand la fenêtre change d'objet. Contrôle rouge `?fenetre=a2&partage=1` (21/22) puis vert (transfert-details 22/22) ; batterie 98/98 — 2229/2229, tsc 0, build OK, instantanés inchangés.
+
+## 26/12/2026 — Décision : C2-6 coupé en trois, anglais sur les perks, garde-fou R17 à R19 revu
+
+**Décisions d'Ory (26/12/2026, questions de Claude avant le prompt C2-6)** :
+- **découpage** : C2-6 devient **C2-6a** (« Transférer vers » dans la fenêtre Détails, §2.6), **C2-6b** (anglais sur les perks) et **C2-6c** (bloc compact « Trouver un objet », §2.7) ;
+- **anglais sur les perks** : quand l'anglais est chargé, les noms et les effets anglais des perks sont cherchés (mots libres, `perk:`, `effet:`), dans la Forge et dans le bloc compact. C2-4b s'était limité au nom de l'arme ;
+- **R17 à R19** : la recherche du Manifest disparaît (§2.7), donc ces références ne peuvent pas rester identiques telles quelles. Elles sont rejouées dans le bloc compact avec une différence acceptée d'avance (d) : la description propre d'une arme n'est plus lue. R19 (Source : Raid) doit rester identique.
+
+Spec C2 mise à jour dans ce commit : §2.4 (« En anglais »), §2.7 (garde-fou), §3.0 (trois lignes), §5 (case 24).
+
+---
+
+## 26/12/2026 — CHANTIER : ergonomie lot C2 — C2-5b recherche et filtres dans les Souhaits
+
+Forge › Souhaits reçoit l'explorateur commun des armes (spec §2.5, case 18) : champ à étiquettes, les 7 menus, « Plus de filtres » à une seule ligne (« colonnes »), « ✕ Tout effacer », barre « N armes sur T dans vos Souhaits ». Aide pure `src/lib/souhaits/explorateur.ts` (`souhaitsVersExplorables`, `filtrerSections`) ; `perk:` et mots libres sur perks portent sur les perks **possibles** du modèle (index sur les seuls hashes des souhaits, construit au premier besoin et dès que le texte n'est pas vide — complément C2-4 bis) ; sections conservées, au repos écran identique, avec un filtre actif section filtrée + compteur = nb affiché + section vide masquée, ordre de `classerSouhaits` gardé ; cartes inchangées (pas de `data-perks-trouves`), exports JSON/infographie = toute la liste quel que soit le filtre. Nom anglais (différence (c)) via `dbEn` transmis par `PageForge.tsx` (une ligne, extension de périmètre décidée). Branche `draft-ergo-c2-5b-souhaits`, PR #152 (brouillon) vers `draft-ergonomie`. Rouge puis vert (souhaits-explorateur 14/14, batterie 97/97 — 2224/2224, tsc 0, build OK) ; UI forge-souhaits 21/21, séries existantes vertes sans changement (forge 98/98, forge-inventaire 96/96, forge-armures 61/61, forge-collection-armures 38/38, recherches-reference 17/17, bouton-souhaits 17/17, menu-choix 71/71, parcours-perks 7/7). Instantanés inchangés, `REGENERER_INSTANTANES` non utilisé. Captures : branche `captures`, `pr-152/`.
+
+**Correction de relecture (PR #152, 26/12/2026)** : l'index des perks des Souhaits est maintenant complété quand la liste grandit (import JSON ou ajout via `EVENEMENT_SOUHAITS_MODIFIES`) — `construireIndexPerksArmes` rappelé avec les hashes du moment, le cache C2-4 bis ne relit que les manquants (même objet si rien ne manque, échec = index précédent conservé). Contrôle UI rouge (23/24) puis vert (forge-souhaits 24/24), batterie 97/97 — 2224/2224, tsc 0, build OK, instantanés inchangés.
+
+---
+
+## 26/12/2026 — Décision : sous-lot C2-5 coupé en C2-5a et C2-5b
+
+**Décision d'Ory (26/12/2026, « On coupe en deux »)** : C2-5 (spec C2 §2.5) est coupé en **C2-5a** (Armures, Inventaire et Collection : module `explorateurArmures.ts`, `ExplorateurForge` réglable ; PR #151, fusionnée) et **C2-5b** (Souhaits, branche `draft-ergo-c2-5b-souhaits`). Raison : les Souhaits n'avaient ni recherche ni filtre, c'est un ajout de zéro, très différent des armures. Tableau §3.0 de la spec mis à jour dans ce commit.
+
+---
+
+## 26/12/2026 — Correction de relecture (C2-5a, PR #151)
+
+Plusieurs étiquettes `effet:` passent en ET (`every`) dans les deux modules (`explorateurArmures.ts` et `explorateurArmes.ts` — le défaut existait depuis C2-4a), et les effets des armures ne sont lus que si une étiquette `effet:` est posée ; le bouton « ✕ Effacer TOUTES les simulations d'armures » (doublon de celui de la barre) est retiré. Tests rouges puis verts (armures 25/25, armes 40/40, batterie 96/96 — 2210/2210), UI vertes (forge-armures 61/61, forge-collection-armures 38/38, forge 98/98, forge-inventaire 96/96, recherches-reference 17/17), tsc 0, build OK, instantanés inchangés.
+
+## 26/12/2026 — CHANTIER : ergonomie lot C2 — C2-5a explorateur des armures
+
+Forge › Armures (Inventaire **et** Collection) passe sur l'explorateur commun `ExplorateurForge`, rendu réglable par props facultatives (décision 1 : `reglages`/`onReglages` facultatives, pas de générique, pas de duplication). Module pur `explorateurArmures.ts` (`CLES_ARMURES = ["effet"]`) ; `effet:` lit le texte de la fenêtre Détails via `texteEffetsArmure` (perk exotique + `obtenirBonusSet`, fonctions existantes). Branche `draft-ergo-c2-5a-forge-armures`, PR #151 (brouillon) vers `draft-ergonomie`. Tests rouges puis verts (module 24/24, batterie 96/96 — 2208/2208, tsc 0, build OK) ; R15 seconde passe identique à l'instantané, R16 inchangé ; UI forge-armures 61/61, forge-collection-armures 38/38, séries armes vertes sans changement (forge 98/98, forge-inventaire 96/96, menu-choix 71/71). Instantanés inchangés, `REGENERER_INSTANTANES` non utilisé. Captures : branche `captures`, `pr-151/`.
+
+## 25/12/2026 — Correction de relecture (C2-4b, PR #150, commit `5fc5fe6`)
+
+« Obtenue ou non » n'est plus proposée dans « Plus de filtres » tant que les collections du compte ne sont pas lues (retour à « toutes » à la déconnexion), et `perksTrouvees` utilise deux tables par clé au lieu d'une recherche linéaire par carte ; l'assertion affaiblie de `forge.py` est rétablie (panneau `[colonnes, definitions]`, liste intacte, aucune grisée). forge 98/98, logique 95/95 — 2183/2183, tsc 0, build OK, instantanés inchangés.
+
+## 25/12/2026 — CHANTIER : ergonomie lot C2 — C2-4b explorateur des armes (Collection)
+
+**Contenu** : Forge › Collection › Armes passe sur l'explorateur commun `ExplorateurForge` (C2-4a) — un seul champ à étiquettes, menus, « Plus de filtres » à trois lignes (colonnes différentes / obtention / définitions), « ✕ Tout effacer », barre « N armes sur T dans le jeu » ; les anciens champs, 7 `<select>`, case et compteur disparaissent (`filtrerArmes`/`FiltresArmes` restent pour l'instantané). Module pur `explorateurArmes.ts` étendu (`nomAnglais`, `obtention`, `definitions`) ; `indexPerksArmes.ts` gagne `descriptions` + `effetsArme()` pour `effet:` ; ligne cyan `data-perks-trouvees` sur les cartes de la Collection ; anglais (nom d'arme, Collection + Inventaire) quand la base EN est chargée. Branche `draft-ergo-c2-4b-collection-armes`, PR #150 (brouillon) vers `draft-ergonomie`.
+
+**Justification des trois fichiers hors §3.1 (décision 4)** : amener la base anglaise jusqu'à la Forge demande `onBaseAnglaisChargee?` dans `RechercheManifest.tsx`, `dbEn` dans l'état de `DashboardPage.tsx`, et le passage de `dbEn` à `CollectionArmes`/`InventaireArmes` dans `PageForge.tsx` — aucune autre ligne de ces fichiers ne change.
+
+**Rouge puis vert** : `74e72e9` (module pur rouge, 35/39) → `ae76f0a` (39/39, 95/95 — 2170/2170) ; `00da589` (descriptions/`effetsArme` rouges) → `f38f725` (index-perks-armes 25/25, 95/95 — 2173/2173) ; écran `0465f5f`, filet `52e7589`, tests UI `7276da5`. Final : `npx tsc -b` 0 erreur ; `npm run test:logique` **95/95 suites, 2183/2183 contrôles** ; `npm run build` OK ; UI `forge` 99/99, `forge-inventaire` 96/96, `recherches-reference` 17/17, `parcours-perks` 7/7, `faconnee-listes` 19/19, `menu-choix` 71/71, `saisons` 23/23.
+
+**Filet R1 à R10** (seconde passe `filtrerArmesExplorateur`, contexte Collection identique à l'écran) : 10/10 identiques à l'instantané — aucune différence (b) ni (c) sur la fixture. R11 à R14 identiques (17/17). **Instantanés inchangés, `REGENERER_INSTANTANES` non utilisé.** Captures avant/après : branche `captures`, `pr-150/`.
+
+---
+
+## 25/12/2026 — Décision : sous-lot C2-4 bis ajouté à la spec C2, et relevé réel R1 à R20
+
+**Décision d'Ory (25/12/2026, « 1 »)** : le bug BUG-INDEX-PERKS-PARTAGE, trouvé par Claude en préparant C2-4b, est traité à part, en méthode Bug fix, **avant** C2-4b : sous-lot **C2-4 bis** (PR #149, fusionnée), ajouté au tableau §3.0 de la spec C2 dans ce commit.
+
+**Relevé réel R1 à R20** (spec C2 §2.10) fait par Claude dans Chrome le 25/12/2026 sur le site public 0.11.1, compte d'Ory, avant le merge de C2-4a (PR #147) : nombre de résultats et 10 premiers noms de chaque recherche, plus quelques variantes quand une recherche rendait trop peu d'armes sur le vrai compte (R9 bis, R15 bis, R16 bis, R17 bis, R19 bis). Conservé dans les documents du projet (`RELEVE-R1-R20-0.11.1-2026-12-25.md`, décision d'Ory : pas dans le dépôt), à refaire en recette 0.12.0 sur la préversion (critère §5-31). Constat : la ligne d'aide de la recherche du Manifest promet `source:raid`, qui ne rend rien en 0.11.1 (la source est un menu depuis le 19/10) ; C2-6 remplace cette zone, à vérifier en recette.
+
+---
+
+## 25/12/2026 — CORRECTIF (lot C2, C2-4 bis) : index des perks partagé entre Inventaire et Collection (BUG-INDEX-PERKS-PARTAGE)
+
+**Fiche** : [`documentation/bugs/BUG-INDEX-PERKS-PARTAGE-2026-12-25.md`](documentation/bugs/BUG-INDEX-PERKS-PARTAGE-2026-12-25.md). **Cause** : `construireIndexPerksArmes` (`src/lib/manifest/indexPerksArmes.ts`) mettait l'index en cache par base seule — au deuxième appel, `hashes` ignorés : si l'Inventaire construisait l'index en premier (armes possédées), la recherche par perk de la Collection ne trouvait plus que des armes possédées, en silence. **Correctif** (`4b840e6`, `indexPerksArmes.ts` seul dans `src/`) : le cache garde par base la promesse de l'index **et l'ensemble des hashes lus** ; un appel avec des hashes non lus s'enchaîne, ne relit que les manquants et rend un nouvel objet ; un échec revient à l'index valide d'avant. Branche `draft-ergo-c2-4bis-index-perks`, PR en brouillon vers `draft-ergonomie`. **Rouge puis vert** : `032d55e` (logique 94/95 suites, 2157/2163, 6 contrôles rouges) et `0ce2f7b` (UI 95/96, contrôle 11.1 rouge) → `4b840e6` : logique **95/95 suites, 2163/2163 contrôles**, `forge-inventaire` **96/96**, `forge` 89/89, `recherches-reference` 17/17, `parcours-perks` 7/7, `tsc -b` 0 erreur, build OK. **Instantanés inchangés, `REGENERER_INSTANTANES` non utilisé** (la fixture ajoute l'arme 5009 uniquement sous `?inventaire`). Recette sur la préversion : case laissée à Claude/Ory dans la fiche.
+
+**Correction de relecture (Claude, PR #149)** : commit `9c4b2ba` — le chemin d'échec du cache pouvait conserver une promesse rejetée (dernier index valide désormais mémorisé, compléments bâtis sur `precedent.catch(dernierValide)`, échec remis sur le valide) ; tests `f7638e4` rouges puis verts, logique **95/95 — 2165/2165** (`index-perks-armes` 22/22), UI inchangé (forge-inventaire 96/96, instantanés inchangés).
+
 ## 24/12/2026 — Décision : répartition des tâches entre modèles (ROLES-MODELES.md)
 
 **Demande d'Ory** (24/12/2026) : consigner dans le dépôt la répartition des tâches entre Opus (Claude), Flash et Nano. PR de documentation seule vers `main`, branche `draft-roles-modeles`, préparée par Flash. Fusionnée par Ory depuis GitHub, après la relecture de Claude.
@@ -9,6 +506,216 @@
 **Modifié** : [`documentation/methode/README.md`](documentation/methode/README.md), avec une phrase de renvoi au §2 « Qui fait quoi » et une ligne pour `ROLES-MODELES.md` au §3 « Rôles des documents ». La Constitution est inchangée.
 
 **Statut** : « période d'essai ». **Critère de sortie de la période d'essai de Nano** : 3 consignations de suite relues par Opus sans écart ; en cas d'écart, la consignation repasse à Flash et le compteur repart à zéro.
+
+---
+
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-4a explorateur des armes (Inventaire)
+
+**Contenu** : module pur commun `src/lib/forge/explorateurArmes.ts` (texte analysé par `analyserRequete`, mots libres « tous les mots » dans nom + type + archétype + noms des perks, critères `perk:`/`élément:`/`type:`/`source:`/`effet:`, réglages, doublons sur la liste complète, tri par nom), aides pures `valeursCritere`/`remplacerCriteres` dans `src/lib/recherche/requete.ts`, composant `src/components/ExplorateurForge.tsx` (champ à étiquettes, 7 menus `MenuChoix`, « Plus de filtres », « ✕ Tout effacer », barre « N armes sur T dans l'inventaire » avec « ✕ Effacer toutes les simulations » déplacé, état « Aucun objet ne correspond. »), et `InventaireArmes.tsx` branché (2 champs, 5 `<select>` et cases retirés ; état `texte` + `reglages` ; ligne `data-perks-trouves` cyan sur les cartes quand une étiquette `perk:` est posée). PR #147 (brouillon) vers `draft-ergonomie`.
+
+**Corrections de faits de la spec C2 (relevées par Claude en préparant C2-4)** : (1) anti-champion = « Anti-Implacable » (`implacable`), « Anti-Surchargé » (`surcharge`), « Anti-Bloqueur » (`bloqueur`) via `obtenirAntiChampion(db, hash)` ; (2) emplacements = libellés de `LIBELLES_SLOT` (« Cinétique », « Énergétique », « Lourde ») ; (3) « Tri » et « Affichage : cartes / liste » n'existent pas et ne sont pas créés (liste toujours triée par nom, en cartes ; la barre n'a que le compteur et « Effacer toutes les simulations ») ; (4) l'emplacement sur la carte (`data-lieu-texte`) existait déjà et est gardé tel quel.
+
+**Différences R11 à R14 (filet, règle du §3)** : aucune. R11 à R14 rendent exactement les mêmes armes, dans le même ordre, que l'instantané C2-0 — aucune des différences acceptées d'avance (a), (b) ou (c) n'a été nécessaire, et aucun instantané n'a été régénéré (`REGENERER_INSTANTANES` non utilisé). Seul le pilotage du test a changé : R11 champ unique « fusil » ; R12 « Plus de filtres › Où se trouve l'objet : Coffre » + menu Élément « Solaire » ; R13 « Plus de filtres › Façonnée : Façonnées » ; R14 étiquette `perk:Frénésie` (perks tirées par défaut).
+
+**Rouge puis vert** : commit rouge `25b324c` (suites `explorateur-armes` et `recherche-requete` en échec — module et fonctions absents — 93/95 suites sinon vertes), commit vert `74f23b2` (95/95 suites, 2156/2156 contrôles). Correctif `92e32d7` : valeur neutre du menu Rareté (« toutes » et non « tous »), repéré sur les captures.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **95/95 suites, 2156/2156 contrôles** (`explorateur-armes` 34/34, `recherche-requete` 185/185) ; `npm run build` OK. Interface : `forge-inventaire` **90/90** (72 anciens adaptés + 12 nouveaux contrôles), `forge` 89/89 (section Collection scopée à son panneau, libellés communs avec l'explorateur), `recherches-reference` 17/17, `parcours-arme` 6/6, `faconnee-listes` 19/19, `parcours-perks` 7/7, `saisons` 23/23, et 40 autres séries de la porte vertes en local. `identite-visuels` et `titre-svg` échouent au sandbox à l'identique sur `draft-ergonomie` (environnement, hors chantier). Instantanés C2-0 : SHA-256 inchangés.
+
+**Diff** : `src/` +487/-110 lignes (ExplorateurForge 187, explorateurArmes 150, requete 31, InventaireArmes 119/-110) — au-delà des ≈ 400 lignes ajoutées, signalé dans la PR avec une proposition de coupe. Hors périmètre respecté : pas de Collection, armures, Souhaits, Build Analyzer, `FenetreDetailsPiece`, `AppliquerEnJeu`, simulations, aucune clé de stockage, aucune dépendance.
+
+**Captures** : 16 PNG avant/après (4 états × 1 150/380 px), branche `captures`, dossier `pr-147/`.
+
+**CI de la PR #147** : runs [`51631715922`](https://github.com/Orynick/Forge-Armory/actions/runs/51631715922) (push) et [`51631724235`](https://github.com/Orynick/Forge-Armory/actions/runs/51631724235) (PR), tous deux **success** — « tsc + build + batterie logique » et « Tests d'interface (porte PORTE-RELEASE.txt + 5 parcours) » verts.
+
+**Correction de relecture (Claude, PR #147)** : commit `1f1e1b5` — le panneau « Plus de filtres » s'ouvre désormais sous la rangée, pleine largeur, sans déplacer « ✕ Tout effacer » (CSS scopé `fa-explorateur-rangée` dans `charte.css`, la page d'essai `menu-choix` est inchangée), les lignes du panneau ont une colonne de libellé fixe (à 380 px le libellé passe au-dessus des puces pour toutes les lignes), et la ligne `data-perks-trouves` affiche le nom de l'exemplaire (« Canon X » même tapé `perk:"canon x"`), jamais la clé normalisée, avec une table par clé au lieu d'un `find` par carte. `forge-inventaire` passe à **94/94** (contrôles 10.13 et 10.14 ajoutés), `menu-choix` 71/71, `recherches-reference` 17/17 (instantanés inchangés), `forge` 89/89. Captures remplacées dans `captures/pr-147/`.
+
+**Correction de relecture v3 (Claude, PR #147)** : commit `25bc464` — le panneau « Plus de filtres » revient dans le flux (opaque, il pousse la barre de résultat et les cartes au lieu de flotter par-dessus), les libellés de ses lignes sont alignés en `baseline` sur la première puce, et `nomParClePerks` n'est calculée que quand une étiquette `perk:` est posée. `forge-inventaire` **95/95** (10.12/10.13 adaptés : barre poussée sous le panneau à 1 150 et 380 px, `elementFromPoint` = la barre), `menu-choix` 71/71, instantanés inchangés.
+
+**Reste à faire (C2-4b)** : la recherche en anglais (différence (c) de la spec §2.4) — la base anglaise n'est pas encore amenée jusqu'à la Forge ; à faire pour Inventaire et Collection ensemble en C2-4b.
+
+**CI après correction** : runs [`51647753471`](https://github.com/Orynick/Forge-Armory/actions/runs/51647753471) et [`51647760666`](https://github.com/Orynick/Forge-Armory/actions/runs/51647760666), tous deux **success** (4/4 jobs : logique + porte d'interface).
+
+---
+
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-3 Forge Où × Quoi
+
+**Barre et mémoire** : `PageForge` remplace les états par vue par un « Où » commun (Collection, Inventaire, Souhaits), un « Quoi » commun (Armes, Armures) et un état temporaire `optimiseurOuvert`. Les deux groupes ont leurs propres `tablist` et libellés gris ; les six boutons conservent les visuels, le ratio et la hauteur commune. Les panneaux `CollectionArmes`, `CollectionArmures`, `InventaireArmes`, `InventaireArmures`, `Souhaits` et `OptimiseurArmures` ne sont pas modifiés. `DashboardPage` porte `memoireForge` pour que le choix survive au démontage de la Forge pendant la session.
+
+**Décisions d'Ory appliquées** : Q4 — Souhaits affiche Armes et grise Armures avec la raison exacte, sans perdre le « Quoi » mémorisé ; Q6 — aucune écriture dans `localStorage` ou `sessionStorage`. Conformément au §1 du sous-lot et à la spec corrigée dans `ed50524`, « Optimisation » reste seul à droite jusqu'à C2-9b, après le second séparateur ; aucun bouton Où/Quoi n'est sélectionné pendant l'optimiseur et ce dernier n'est pas mémorisé. Les demandes `cible`, `demandeVoirSimulations` et `demandeOptimiseur` gardent leur effet et les deux premières mettent la mémoire à jour.
+
+**Rouge puis vert** : suivi initial `6eeeee6` ; tests rouges constatés dans `43e6bcb` avec `forge.py` **73/85 contrôles** (12 échecs attendus, aucune erreur JavaScript) et `cablage-forge.test.ts` **34/40 contrôles** (6 échecs attendus). Le correctif `484f9e1` puis la préservation des anciens scénarios `4a119f8` passent à **85/85** et **40/40**. Le bouton grisé reste focusable, sans attribut `disabled`, avec opacité 0,45, curseur `default` et aucune lueur même au survol ; à 1 150 px, la hauteur commune plafonnée à 2,05 rem permet aux six boutons et aux deux libellés de tenir sur une ligne, tandis que 380 px replie sans débordement.
+
+**Vérifications locales** : `npx tsc -b` **0 erreur** ; `npm run test:logique` **94/94 suites, 2111/2111 contrôles** ; `npm run build` **OK**. Interface demandée : **7/7 séries, 337/337 contrôles** — `forge` 85/85, `forge-inventaire` 72/72, `forge-armures` 53/53, `forge-collection-armures` 34/34, `bouton-souhaits` 17/17, `recherches-reference` 17/17 et `optimiseur-ecran` 59/59. Les trois instantanés C2-0 conservent leurs SHA-256 d'origine et `REGENERER_INSTANTANES=1` n'a pas été utilisé.
+
+**Captures** : 16 captures avant/après (quatre états × deux largeurs × deux moments) publiées dans `captures/pr-146/`, commit `2bff205` ; contrôle visuel sans coupure, chevauchement ou débordement à 1 150 px et 380 px.
+
+**Vérifications voisines** : les cinq parcours, `parcours-inventaire`, `infobulle-perk`, `infobulle-build-analyzer` et `selecteur` passent **9/9 séries, 270/270 contrôles** après adaptation du sélecteur historique.
+
+**CI du commit de code et de tests `8090dc6`** : runs [`51602630773`](https://github.com/Orynick/Forge-Armory/actions/runs/51602630773) (push) et [`51602641136`](https://github.com/Orynick/Forge-Armory/actions/runs/51602641136) (PR), tous deux **success** — logique **94/94 suites, 2111/2111 contrôles**, porte **54/54 séries, 1464/1464 contrôles** dont `forge` 85/85 et `selecteur` 25/25, et **5/5 parcours, 43/43 contrôles**.
+
+**Correction de relecture (Claude)** : la première ouverture est maintenant décidée une seule fois au montage, sans attendre l'inventaire, dont l'arrivée ne change plus ni l'écran ni la mémoire. L'optimiseur conserve le Où courant et ne fait que rendre temporairement le panneau Inventaire visible ; les contrôles passent de **85/89** et **38/40** en rouge à **89/89** et **40/40** en vert, avec typage **0 erreur**, logique **94/94 suites, 2111/2111 contrôles**, build **OK** et **16/16 séries voisines, 611/611 contrôles**.
+
+**Écart de taille validé par Ory sur les captures** : `HAUTEUR_BOUTONS_BARRE` passe de **2,2 rem à 2,05 rem** au maximum, soit environ **2 px de moins par bouton**, pour que les six boutons et les deux libellés tiennent sur une ligne à **1 150 px**.
+
+**Écart de périmètre de test, justifié** : `tests/ui/forge-collection-armures.py` et `tests/ui/selecteur.py` s'ajoutent aux fichiers listés par le prompt. Le premier exigeait un « Quoi » indépendant pour Inventaire après Collection › Armures, directement contraire à la règle C2-3 d'un « Quoi » commun ; le second cherchait l'ancien `tablist` unique « Vues de la Forge ». Ils sont réécrits avec les nouvelles exigences — Quoi commun conservé et deux groupes présents puis absents avec la page — sans retrait de contrôle. La page `entree-forge.tsx` active la mémoire et le provider seulement avec `?memoireForge`, afin de préserver tous les anciens scénarios `?inventaire`.
+
+---
+
+## 24/12/2026 — CORRECTIF (lot C2, C2-2 bis) : molette au-dessus d'une bulle de perk (BUG-MOLETTE-BULLE)
+
+**Cause prouvée** : la bulle est rendue par un portail dans `document.body`, hors de la chaîne de défilement de la fenêtre Détails ; la page n'était pas bloquée, donc la molette sur la bulle ou le fond sombre faisait défiler la page derrière. Une bulle longue n'avait ni hauteur maximale ni défilement et son bas était inaccessible. Fiche : [`BUG-MOLETTE-BULLE-2026-12-24.md`](documentation/bugs/BUG-MOLETTE-BULLE-2026-12-24.md).
+
+**Décisions d'Ory du 24/12/2026** : tant qu'une fenêtre est ouverte, la page derrière ne défile plus, y compris sur le fond sombre ; la bulle longue est corrigée dans le même sous-lot et ne dépasse jamais l'écran. Le portail et le `z-index` de la bulle ne changent pas, pas plus que le comportement des bulles hors fenêtre.
+
+**Correctif `90e8737`** : `useDialogueClavier.ts` bloque `html` dès la première fenêtre active, compense la barre de défilement par `padding-right` sur `body` et restaure exactement les styles au dépilement de la dernière ou lorsque `actif` devient faux. `index.css` limite la bulle à `calc(100vh - 16px)` avec défilement interne. `InfobulleGlobale.tsx` laisse la molette dans la bulle tant qu'elle peut défiler, puis la convertit (lignes × 16, pages × `clientHeight`) et la transmet au premier parent défilant du déclencheur. Hors fenêtre, `contain` est neutralisé pour préserver la chaîne native vers la page, sans `preventDefault()` ni défilement manuel.
+
+**Rouge puis vert** : le commit `59fe7c6` constate **138/150 contrôles**, avec les 122 historiques verts et K1/K2/K4 rouges (page **756 → 1056**, puis **1056 → 1356** ; bulle longue de **1160 px**, bas à **1168 px** dans un écran de **730 px**). Après le correctif, `infobulle-perk` passe à **150/150** : K1 garde la page à **756** et fait défiler la fenêtre de **0 à 300** ; la bulle longue fait **714 px** (limites **8–722 px**), défile de **0 à 446**, son lien Discord est atteignable et la molette suivante revient à la fenêtre.
+
+**Vérifications locales** : `npx tsc -b` **0 erreur** ; `npm run test:logique` **94/94 suites, 2109/2109 contrôles** ; `npm run build` **OK** ; séries demandées **7/7, 312/312 contrôles** ; cinq parcours **5/5, 43/43**. Porte locale : **1336/1336 contrôles exécutés verts**, **47/54 séries** — sept séries visuelles ne démarrent pas dans le sandbox sans `numpy`, `PIL` ou `cv2`, sans ajouter de dépendance. Les trois instantanés C2-0 conservent leurs SHA-256 d'origine.
+
+**CI du commit de code `90e8737`** : runs [`51587090004`](https://github.com/Orynick/Forge-Armory/actions/runs/51587090004) (push) et [`51587096540`](https://github.com/Orynick/Forge-Armory/actions/runs/51587096540) (PR), tous deux **success** — logique **94/94 suites, 2109/2109 contrôles**, porte **54/54 séries, 1442/1442 contrôles** dont `infobulle-perk` **150/150**, et **5/5 parcours, 43/43 contrôles**.
+
+**Captures et recette** : huit captures et les mesures avant/après sont publiées dans `captures/pr-145/`, commit `716bc9b` ; les équerres et le trait bas restent visibles. La ligne A-TESTER 0.12.0 est reportée à la recette/PR de livraison, hors du périmètre de fichiers autorisé ici ; l'INDEX reste à `corrigé` en attendant la vérification d'Ory.
+
+---
+
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-2 pièces de la charte
+
+**Composants** : `MenuChoix` (choix simple/multiple, valeur neutre, allumage cyan partagé, liste de puces dans la page, clavier et focus), `ChampRecherche` (étiquettes, retrait, retour arrière et suggestions) et `PlusDeFiltres` (panneau dans le flux et compteur). Le module pur `lib/recherche/requete.ts` gagne `decouperPourAffichage` et `recomposer`, avec 18 contrôles logiques nouveaux. Aucun portail, aucune couleur ni dépendance nouvelle.
+
+**Cinq endroits convertis** : les trois filtres de `BarreRechercheLoadouts.tsx`, la pondération de `BlocContexte.tsx`, le personnage de `ResumeBuild.tsx`, le tri de `VueAccomplissements.tsx` et les perks visées de `Souhaits.tsx`. Les valeurs, libellés d'options et callbacks sont conservés. `vue-accomplissements.py` et `mesure-a11.py` pilotent les puces sans assertion retirée ; `entree-resumebuild.tsx` embarque maintenant `charte.css`, comme l'application réelle. Sous 40 rem, la carte de Souhait dont l'éditeur est ouvert occupe toute la grille : sans cela, le menu était écrasé à 0 px à 380 px.
+
+**Vérifications locales chiffrées** :
+- `npx tsc -b` : **0 erreur** ; `npm run build` : **OK**.
+- `npm run test:logique` : **94/94 suites, 2104/2104 contrôles**, dont `recherche-requete` **169/169**, `recherches-reference` **48/48** et `optimisations-reference` **38/38**.
+- Interface ciblée : **6/6 séries, 257/257 contrôles** — `menu-choix` **70/70**, `vue-accomplissements` **23/23**, `loadouts` **110/110**, `resumebuild` **23/23**, `parcours-equiper` **14/14**, `bouton-souhaits` **17/17**. Les choix modifient réellement les filtres, la pondération persistée, le personnage et le hash des Souhaits.
+- `mesure-a11.py` : **0 cible de moins de 24 px** sur la fiche Mon Build et les Souhaits convertis ; les 9 cibles restantes sont préexistantes sur le Dashboard Analyseur.
+- Les trois instantanés C2-0 conservent leurs SHA-256 d'origine ; `REGENERER_INSTANTANES=1` n'a pas été utilisé. Les 14 listes ouvertes des cinq endroits sont dans le viewport à **1 150 px et 380 px**. Captures publiées : **30 avant et 37 après**, dans `captures/pr-144/`, liens dans la PR #144.
+
+**CI du commit de code `6fc6c34`** : runs [`51561538847`](https://github.com/Orynick/Forge-Armory/actions/runs/51561538847) (push) et [`51561592121`](https://github.com/Orynick/Forge-Armory/actions/runs/51561592121) (PR), tous deux **success** — logique **94/94 suites, 2094/2094 contrôles**, porte **54/54 séries, 1401/1401 contrôles** dont `menu-choix` **58/58**, et **5/5 parcours, 43/43 contrôles**.
+
+**Relecture interne de la PR #144** : le « × » de `ChampRecherche` retire maintenant l'étiquette par index, sans supprimer les autres étiquettes au libellé identique ; `recomposer` rogne chaque morceau pour garantir une seule espace. Tab est vérifié jusqu'au contrôle suivant. Les runs CI du commit final sont consignés dans la PR.
+
+**Correction de relecture (Claude)** : le rognage de `decouperPourAffichage` supprimait les espaces pendant la frappe ; la saisie conserve maintenant le morceau en cours à l'identique, y compris les guillemets non fermés, et `composerChamp` est exporté du module pur pour tester exactement le composant. La valeur neutre d'un `MenuChoix` multiple est exclusive et revient après le retrait de la dernière valeur active ; un `focusout` natif ferme les listes, suggestions et panneaux quand `relatedTarget` sort du conteneur. Après correction : **94/94 suites, 2104/2104 contrôles**, **6/6 séries UI, 257/257**, `menu-choix` **70/70**, build OK et instantanés inchangés ; la capture `champ-frappe-1150.png` montre `"Bannière de` dans le champ sans étiquette.
+
+**Seconde correction de relecture (Claude)** : lorsqu'un mot libre précédait une étiquette, la formation de celle-ci supprimait l'espace finale du champ et collait le mot suivant ; une saisie non vide conserve désormais une espace finale quand le texte source en finit par une. Les guillemets vides sont conservés tels que tapés (`"" x`) plutôt que rognés. Cinq simulations caractère par caractère et un contrôle UI clavier couvrent ces cas : après correction, `recherche-requete` passe à **174/174**, la logique à **94/94 suites, 2109/2109 contrôles**, `menu-choix` à **71/71** et l'interface ciblée à **6/6 séries, 258/258 contrôles** ; typage **0 erreur**, build **OK** et instantanés inchangés.
+
+**Correction de faits de la spec C2** (relevée par Claude en préparant C2-2) : `SelecteurArtefact.tsx` n'a aucun menu du navigateur ; la spec §2.2 en comptait six, il y en a cinq.
+
+---
+
+## 24/12/2026 — Spec C2 : précisions après la relecture de la PR #143
+
+**Accord d'Ory** (24/12/2026, « je t'autorise à pousser les deux précisions ») — aucune décision changée, spec [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](documentation/specs/SPEC-ERGONOMIE-LOT-C2-2026-12-24.md) :
+- **§2.1, signature** : `retirerEtiquette(texte, id, clesPermises)` reçoit les mêmes clés permises qu'`analyserRequete` ; sans elles, les numéros d'étiquette ne concordent pas (défaut relevé par Claude dans la PR #143, corrigé par Vibe dans la même PR).
+- **§2.1, calendrier** (incohérence relevée par Vibe) : en C2-1, la règle « au moins un mot » du Legendarium et d'Accomplissements ne change pas ; le passage à « tous les mots » et la réécriture des contrôles concernés se font en C2-7 et C2-8.
+
+---
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-1 moteur de recherche commun
+
+**Périmètre** : sous-lot purement logique, sans composant ni écran modifié. `RequeteRecherche`, `parserRecherche`, `requeteVide` et `correspondRecherche` ont été déplacés de `src/lib/legendarium/modele.ts` vers `src/lib/recherche/requete.ts` ; leur bloc est identique caractère pour caractère à la version de `origin/draft-ergonomie`. `modele.ts` les importe pour `rechercherPages` et les réexporte pour conserver tous les imports existants.
+
+**Ajouts du module commun** : `CleCritere`, `Critere`, `RequeteExplorateur`, `RegleMots`, `analyserRequete`, `correspondTexte`, `etiquettesDe` et `retirerEtiquette`. L'analyse accepte les six clés dans les formes collées, espacées et entre guillemets droits ou français, sans casse ni accent sur la clé ; une clé non permise reste du texte libre. `correspondTexte(…, "un")` délègue à l'ancienne fonction ; `correspondTexte(…, "tous")` exige chaque mot libre sans évaluer les critères. Les étiquettes conservent l'ordre de saisie et leur retrait conserve les autres morceaux.
+
+**Rouge puis vert** : le commit `8380b26` contient la suite avant le module et échoue avec `Could not resolve "../../src/lib/recherche/requete"` (journal `/tmp/c2-1-rouge-initial.log`). Le commit `c739103` déplace et implémente le module : `recherche-requete` passe à **107/107 contrôles**. Trois exécutions sans régénération produisent des journaux identiques (SHA-256 `28a95aee7a46d3330edd3087c0154548a5e5563602a3d25d0379faac397e6962`).
+
+**Vérifications locales** :
+- `npx tsc -b` : **0 erreur** ; `npm run build` : **OK**.
+- `npm run test:logique` : **94/94 suites, 2042/2042 contrôles**, dont `recherche-requete` **107/107**.
+- Sans modification : `legendarium-modele` **107/107**, `sceaux` **31/31**, `surlignage` **11/11**, `legendarium-acceptation` **32/32**, `recherches-reference` **48/48** et `optimisations-reference` **38/38**.
+- Interface ciblée : **2/2 séries, 30/30 contrôles** (`recherches-reference` **17/17**, `legendarium-recherche` **13/13**).
+- Les trois instantanés C2-0 sont inchangés ; `REGENERER_INSTANTANES=1` n'a jamais été utilisé. Le diff final est limité aux cinq fichiers autorisés.
+
+**CI du commit de code `c739103`** : run [`51547642044`](https://github.com/Orynick/Forge-Armory/actions/runs/51547642044), **success**. Job logique : **94/94 suites, 2042/2042 contrôles**. Porte : **53/53 séries, 1343/1343 contrôles**, dont `recherches-reference` **17/17** et `legendarium-recherche` **13/13**. Cinq parcours : **5/5 séries, 43/43 contrôles**. Journaux : `/tmp/c2-1-ci-push-logique.log` et `/tmp/c2-1-ci-push-interface.log`.
+
+**Correction de relecture PR #143** : `retirerEtiquette` utilisait `CLES_TOUTES` au lieu des clés ayant produit les identifiants ; sa signature est maintenant `retirerEtiquette(texte, id, clesPermises)`, avec le troisième paramètre obligatoire et la même liste transmise à `analyserRequete`.
+Après correction (`205a028`), `recherche-requete` passe à **141/141 contrôles**, `npm run test:logique` à **94/94 suites et 2076/2076 contrôles**, `npx tsc -b` à **0 erreur** et `npm run build` est **OK**.
+
+**Calendrier des règles de mots** : la consigne explicite de C2-1 impose de ne changer aucun écran. La règle « au moins un mot » de `correspondRecherche`, du Legendarium et d'Accomplissements est donc conservée ; seul le nouveau `correspondTexte(…, "tous")` est ajouté, sans aucun appel depuis un écran. Le passage des écrans à « tous les mots » reste prévu en C2-7/C2-8, et aucun test existant n'a été réécrit.
+
+**Corrections de faits de la spec C2** (Claude, 24/12/2026, commit `71b84c8`, accord d'Ory, aucune décision changée) : `source:` n'est plus une syntaxe tapée de la recherche du Manifest mais un menu depuis le 19/10/2026 ; ce sera un raccourci nouveau vers ce menu (§1.4 n° 11, §2.1). « Exotique : Aucune » de l'optimiseur passe par les pièces écartées (`exclues`), pas par un réglage du moteur (§2.9). Relevées pendant la relecture de la PR #142.
+
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — C2-0 filet (instantanés de référence)
+
+**Filet pris sur `e4ad2b7`, sans modifier aucun fichier de `src/`** : 20 recherches (15 en suite logique, 5 en interface) et 12 optimisations. Chaque recherche rend au moins deux objets et en écarte au moins un. Les instantanés sont dans `tests/logique/instantanes/recherches-reference.json`, `recherches-reference-ui.json` et `optimisations-reference.json`.
+
+**Recherches — nombre de résultats / nombre d'écartés et trois premiers noms** :
+
+| Réf. | Résultats | Écartés | Trois premiers noms |
+|---|---:|---:|---|
+| R1 | 6 | 3 | Fusil à pompe exotique référence ; Fusil à pompe solaire référence ; Fusil d'essai |
+| R2 | 4 | 5 | Fusil à pompe exotique référence ; Fusil à pompe solaire référence ; Fusil jumeau de référence |
+| R3 | 2 | 7 | Fusil jumeau de référence ; Fusil jumeau de référence |
+| R4 | 3 | 6 | Fusil à pompe solaire référence ; Fusil d'essai ; Fusil de trials référence |
+| R5 | 3 | 6 | Fusil à pompe solaire référence ; Fusil jumeau de référence ; Fusil jumeau de référence |
+| R6 | 5 | 4 | Fusil à pompe exotique référence ; Fusil à pompe solaire référence ; Fusil de trials référence |
+| R7 | 4 | 5 | Fusil à pompe exotique référence ; Fusil à pompe solaire référence ; Fusil de trials référence |
+| R8 | 4 | 5 | Fusil à pompe solaire référence ; Fusil d'essai ; Fusil de trials référence |
+| R9 | 6 | 3 | Fusil à pompe exotique référence ; Fusil à pompe solaire référence ; Fusil d'essai |
+| R10 | 2 | 7 | Arc d'essai ; Arc hors collection référence |
+| R11 | 7 | 2 | Arme A ; Arme A ; Arme B |
+| R12 | 2 | 7 | Fusil solaire référence ; Fusil trials référence |
+| R13 | 2 | 7 | Arme façonnée du Coffre ; Arme façonnée du Titan |
+| R14 | 2 | 7 | Fusil solaire référence ; Fusil trials référence |
+| R15 | 2 | 5 | Casque de bastion d'essai ; Gants de bastion d'essai |
+| R16 | 3 | 1 | Casque C ; Casque piégé ; Casque référence |
+| R17 | 5 | 4 | Fusil à pompe solaire référence ; Fusil jumeau de référence ; Fusil à pompe exotique référence |
+| R18 | 5 | 4 | Fusil à pompe solaire référence ; Fusil jumeau de référence ; Fusil à pompe exotique référence |
+| R19 | 2 | 4 | Fusil à pompe solaire référence ; Fusil jumeau de référence |
+| R20 | 7 (4 pages + 3 triomphes) | 9 (7 pages + 2 triomphes) | Casque du Siège brisé ; Gants du Siège brisé ; Torse du Siège brisé |
+
+**Optimisations — nombre de solutions et identifiants du premier ensemble ou des premiers groupes** :
+
+| Réf. | Cas | Solutions | Premiers identifiants |
+|---|---|---:|---|
+| O1 | objectifs atteignables | 1 | o1-casque ; o1-gants |
+| O2 | objectifs inatteignables | 1 | o2-casque ; o2-gants |
+| O3 | exotique « choix » | 2 | o3-casque ; o3-exo-torse |
+| O4 | exotique « aucune » | 1 | o4-casque ; o4-torse |
+| O5 | pièce imposée par `verrous` | 1 | o5-casque-b ; o5-torse |
+| O6 | doctrine non prismatique | 1 | o6-casque ; o6-marque |
+| O7 | minimums atteignables | 1 | o7-fort-casque ; o7-fort-gants ; o7-fort-torse |
+| O8 | minimums inatteignables | 0 | — |
+| O9 | `modeExotique: "tous"` | 2 | o9-exo-casque ; o9-exo-gants |
+| O10 | `modeExotique: "aucun"` | 1 | o10-leg-casque ; o10-leg-gants ; o10-leg-torse |
+| O11 | `modeExotique: "fixe"` | 1 | o11-exo-fixe ; o11-leg-gants ; o11-leg-torse |
+| O12 | `masterwork: "legendaire"` | 1 | o12-exo-casque ; o12-leg-gants ; o12-leg-torse |
+
+**Compléments de données de test, uniquement par ajouts** :
+- `ajouterArmesReference` ajoute six armes (5101–5106), trois perks (6501–6503) et cinq collectibles (9201–9205), dont deux sources de raid pour R19. `manifestArmesReferenceAnglais` fournit la base anglaise à tables et hashs strictement identiques pour R18.
+- `COMPLEMENTS_REFERENCE_C20` ajoute quatre exemplaires UI (r12a, r12b, r16a, r16b). Aucun objet ni aucune fonction existante n'est modifié.
+- `entree-recherches-reference.tsx` est indispensable : `entree-forge.tsx` remplace `window.__piecesForge` par ses propres exemplaires, ce qui empêchait d'ajouter R12/R14 sans modifier cette page existante. La nouvelle entrée monte le même vrai `PageForge` et les mêmes modules factices.
+- O1 à O6 réutilisent de vrais exemplaires dérivés de `casqueChatoyant` sur deux emplacements : les options de mods et d'ajustements sont donc bien figées, avec `exact: true` et `delaiMs: 60000`. O7 à O12 utilisent des pièces JSON déterministes dans le test. Aucune `dureeMs` ni valeur mesurée n'est enregistrée.
+
+**Précisions de reproduction** : R19 suit le code actuel — recherche « référence » puis menu Source `raid` avec `jointureSource` et `matchesSourceFilter` — et non l'ancienne syntaxe textuelle `source:raid`, retirée de l'écran. R20 utilise `+"mini-histoire titan" -quatrième` sur les fixtures du Legendarium et des sceaux de test portant la même phrase. O4 reproduit le chemin actuel d'`OptimiseurArmures.tsx` : les identifiants exotiques sont passés dans `exclues`.
+
+**Vérifications locales chiffrées** :
+- Génération explicite unique avec `REGENERER_INSTANTANES=1`, puis trois exécutions sans régénérer pour chaque nouvelle suite : journaux identiques byte pour byte — recherches **48/48**, optimisations **38/38**, interface **17/17**. Les trois instantanés sont restés inchangés.
+- Retrait temporaire de chaque JSON : les trois suites échouent explicitement avec « Instantané absent » au lieu de le recréer ; fichiers restaurés à l'identique.
+- `npx tsc -b` : **0 erreur**. `npm run test:logique` : **93/93 suites, 1935/1935 contrôles**, dont `recherches-reference.test.ts` **48/48** et `optimisations-reference.test.ts` **38/38**.
+- `npm run build` : **OK**. `node tests/lancer-interface.mjs recherches-reference` : **17/17**. Cinq parcours : **5/5 séries, 43/43 contrôles**.
+- `git diff --check` : OK ; diff relu sans aucun fichier de `src/`, sans dépendance, sans changement de version ou de `netlify.toml`.
+
+**CI GitHub verte sur `242df44`** : [push `51539437881`](https://github.com/Orynick/Forge-Armory/actions/runs/51539437881) — typage et build OK, logique **93/93 suites, 1935/1935 contrôles** ; porte **53/53 séries, 1343/1343 contrôles**, dont `recherches-reference` **17/17** ; cinq parcours **5/5 séries, 43/43 contrôles**. Journaux lus dans `/tmp/c2-0-ci-push-logique.log` et `/tmp/c2-0-ci-push-interface.log`. **Relevé sur les vraies données** : assigné à Claude par la spec §2.10, non effectué par Vibe. **Captures** : aucune, ce sous-lot ne change aucun écran.
+
+---
+
+## 24/12/2026 — CHANTIER : ergonomie lot C2 — spec validée, préparation (C2-0)
+
+**Décision d'Ory** (24/12/2026) : « Je valide la SPEC. On pousse :) » — spec détaillée [`SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`](documentation/specs/SPEC-ERGONOMIE-LOT-C2-2026-12-24.md), rédigée par Claude d'après les maquettes du canevas (page « Lot C2 — maquettes ») et les décisions de la nuit du 23 au 24/12 :
+- **Où / Quoi** : boutons dessinés actuels, option A (Collection, Inventaire, Souhaits × Armes, Armures) ; la Doctrine reste dans le Build Analyzer.
+- **Legendarium et Accomplissements** : même syntaxe de recherche dès C2.
+- **Découpage** approuvé (« 1 ») : C2-0 filet, C2-1 moteur de recherche, C2-2 pièces de la charte, C2-2 bis bug de la molette, C2-3 Forge Où × Quoi, C2-4 Forge Armes, C2-5 Armures/Collection/Souhaits, C2-6 Build Analyzer compact, C2-7 Legendarium, C2-8 Accomplissements, C2-9a/b optimiseur, C2-10 livraison.
+- **Recherche du Manifest** : les catégories autres qu'armes et armures sont retirées du Build Analyzer (« 1 »).
+- **Optimiseur** : base = celui de la Forge ; exotique « Au choix de l'outil / Celle de Mon Build / Un précis… / Aucune » ; « Énergie libre » retirée ; « Supposer masterwork » dans les deux modes ; « Enregistrer comme build simulé » gardé.
+
+**Clarify du 24/12 (7 réponses, toutes la recommandée)** : Q1 tous les mots doivent être présents, partout (le Legendarium et Accomplissements passent de « au moins un mot » à « tous ») ; Q2 les mots libres cherchent le nom, le type, l'archétype et les noms des perks, `effet:` pour les descriptions ; Q3 chaque mode de l'optimiseur garde son moteur (minimums sans réglage de mods) ; Q4 « Armures » grisé quand Où = Souhaits ; Q5 les deux boutons de Mon Build ouvrent l'optimiseur fusionné ; Q6 la Forge se souvient du dernier Où / Quoi pendant la session seulement (aucune clé de stockage nouvelle) ; Q7 en mode valeurs, « Enregistrer comme build simulé » ne garde que les pièces.
+
+**Converge** (spec §1.4, 12 écarts) — deux erreurs de Claude corrigées : le Legendarium acceptait déjà `+`, `-` et les guillemets (aperçu Q3 inexact) ; les Souhaits ne contiennent que des armes (maquette C2-1 bis inexacte).
+
+**Visuel** : titre de bloc « Trouver un objet » livré par la conversation de la charte (variante C, loupe à cristal cyan), relu par Claude (même structure, mêmes dégradés et même losange ⊕/⊖ que « Recherche dans le Manifest », aucun script ni lien externe) ; rangé dans `documentation/identite-visuelle/livraisons/titre-trouver-objet/`, intégré par C2-6. Ligne de la charte : « 24/12/2026 — Titre de bloc « Trouver un objet » (lot C2) : icône variante C (loupe dont la lentille contient un cristal cyan, glowSoft, avec cœur blanc), loupe agrandie à ×1,5 dans le cercle ; lettrage TROUVER UN OBJET (taille 247, espacement 45, deux « O » à losange argenté) ; fichiers titre-trouver-objet-replie.svg / -deplie.svg (7805 × 1024). »
+
+**Préparation C2-0 (Claude, accord d'Ory pour le push et la préversion)** : `draft-ergonomie` remise à jour sur `main` (`3171b6f`, avance rapide, 12 commits) ; version **0.12.0-provisoire** (`package.json`, `package-lock.json`) — version mineure visée 0.12.0, car la Forge, la recherche et l'optimiseur changent d'écran ; bloc `[context.draft-ergonomie]` remis dans `netlify.toml` avec `ignore = "exit 1"` (temporaire, retiré à la livraison) ; ligne INDEX (spec `validée`) ; TODO §0. Prochaine étape : filet C2-0 par Vibe (instantanés des 20 recherches et 12 optimisations sur le code actuel) et relevé réel de Claude sur le site 0.11.1.
 
 ---
 
@@ -57,7 +764,7 @@
 **Décision d'Ory** (22/12/2026) : aucune branche ne commence par `vibe/` ou `claude/`. Les captures d'écran de relecture vont toutes dans **une seule branche permanente, `captures`**, avec un dossier par PR. Les branches `vibe/...-captures` encombraient la liste des branches. Méthode mise à jour : `documentation/methode/README.md` (§ nommage).
 
 **Fait par Claude avec l'accord d'Ory** :
-- Branche orpheline `captures` créée (commits `2d9b12a` puis `a06020f`) : **265 fichiers**, dans 21 dossiers `pr-NNN/` (PR #98 à #132), récupérés d'une copie locale du dépôt. 6 dossiers C1-8 à C1-10, et 4 captures refaites à un autre tour gardées sous un nom suffixé (`--<sha7>`).
+- Branche orpheline `captures` créée (commits `2d9b12a` puis `a06020f`) : **265 fichiers**, dans 21 dossiers `pr-154/` (PR #98 à #132), récupérés d'une copie locale du dépôt. 6 dossiers C1-8 à C1-10, et 4 captures refaites à un autre tour gardées sous un nom suffixé (`--<sha7>`).
 - **40 textes réécrits** (descriptions et commentaires des PR #91 à #132) : **238 liens** pointent maintenant vers `captures`, et il ne reste aucun ancien lien. Avant, 194 images dépendaient de commits orphelins (rattachés à aucune branche), qui pouvaient disparaître de GitHub. Les textes d'origine sont sauvegardés hors dépôt.
 - **29 captures déjà perdues** (branches B1, B2, B4 à B7 et un commit de B9 supprimés avant cette décision, sans copie) : remplacées par la mention « (capture non conservée) ».
 - Le proxy de l'assistant ajoute une ligne « Generated by Claude Code » à chaque texte modifié, et entoure de guillemets obliques (backticks) tout lien de plus de 150 caractères, ce qui le casse. Pour l'éviter, le dossier `pr-105/b11-legendarium-compte-captures` a été raccourci en `pr-105/b11-legendarium-compte`.
@@ -105,6 +812,8 @@
 **Mesures (Claude, Chrome d'Ory, 22/12/2026, fiche §1.7 à §1.9)** : indexation FR 0,3 s et EN 0,2 à 0,6 s (au lieu de 2 à 3 s et 7 s) ; recherche bilingue prête 8 s plus tôt ; 31 513 éléments au lieu de 41 236 après C1-8 ; rendu après l'inventaire au niveau de 0.10.0. Le blocage cumulé au démarrage (12 à 14 s) est commun à 0.10.0 et 0.11.0 : chantier performance.
 
 **Recette** : Claude a vérifié dans le Chrome d'Ory, sur la préversion, 24 cases de `A-TESTER-0.11.0` (sur 48, ajouts de C1-9 et C1-10 compris) et chaque correctif C1-7 à C1-12 après fusion ; Ory a validé les équerres et le lien Discord. **Reste à Ory** : 12 cases site et les cases `.exe` (après le tag). La validation chiffrée d'Ory sera consignée ici à son retour (Article IX).
+
+**Accord d'Ory pour pousser et ouvrir cette PR** : 28/12/2026.
 
 **Vérifications** : aucun fichier de code ni de test modifié ; `npx tsc -b`, batterie logique, build et porte UI : CI GitHub de cette PR (chiffres relevés dans la PR).
 

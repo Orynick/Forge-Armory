@@ -95,6 +95,12 @@ ok("TEXTE À COPIER : une ligne numérotée par étape avec son genre ([Transfer
 const solReelle = optimiserArmures(db, pieces, { classe: "titan", prismatique: false, cibles: ciblesPlan, delaiMs: 60000 }).solutions[0];
 const planReel = construirePlan(solReelle, "titan");
 ok("DE BOUT EN BOUT : la meilleure solution de l'optimiseur (cinq pièces déjà portées, trois changements de mod) donne un plan de TROIS étapes « mod » seulement (pas de transfert, pas d'équipement), « Mod de classe → Mods d'arme »", planReel.length === 3 && planReel.every((e) => e.genre === "mod" && e.detail.includes("Mod de classe → Mods d'arme")) && planReel.map((e) => e.titre.split(" · ")[0]).join() === "Torse,Jambes,Objet de classe", planReel.map((e) => e.titre + " | " + e.detail));
+// ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-9b2) : la MÊME solution sans `option` (mode « minimums ») → mêmes étapes transfert + équipement, ZÉRO étape « mod » ; en mode valeurs le plan est identique au bit près (contrôles ci-dessus inchangés).
+{
+  const solSansOption = { pieces: solPlan([{ origine: "coffre", equipe: false }, { origine: "titan", equipe: true }, { origine: "chasseur", equipe: false }, { origine: "courrier", equipe: false }, { origine: "titan", equipe: false }], [false, true, false, false, true]).pieces.map(({ piece }) => ({ piece })) };
+  const planSans = construirePlan(solSansOption, "titan");
+  ok("C2-9b2 : solution SANS `option` (mode « minimums ») : mêmes étapes « transfert » et « équipement » que la solution avec options, et AUCUNE étape « mod »", planSans.filter((e) => e.genre === "mod").length === 0 && planSans.filter((e) => e.genre === "transfert").map((e) => e.titre + " | " + e.detail).join(" ; ") === plan.filter((e) => e.genre === "transfert").map((e) => e.titre + " | " + e.detail).join(" ; ") && planSans.find((e) => e.genre === "equipement")?.titre === plan.find((e) => e.genre === "equipement")?.titre && planSans.find((e) => e.genre === "equipement")?.detail === plan.find((e) => e.genre === "equipement")?.detail, planSans.map((e) => e.genre + ":" + e.titre));
+}
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`);
 process.exit(res.every(Boolean) ? 0 : 1);

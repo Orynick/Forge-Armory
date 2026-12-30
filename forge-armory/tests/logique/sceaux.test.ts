@@ -129,8 +129,39 @@ const r5 = filtrerSceaux(sceaux, "vétéran");
 ok("RECHERCHE DANS LA DESCRIPTION : « vétéran » (présent dans la description de 6005, pas dans son nom) retrouve le sceau Prophétie avec UNIQUEMENT ce triomphe",
   r5.length === 1 && r5[0].nom === "Prophétie" && r5[0].triomphes.length === 1 && r5[0].triomphes[0].hash === 6005, r5.map((s) => [s.nom, s.triomphes.map((t) => t.nom)]));
 const r6 = filtrerSceaux(sceaux, "donjons");
-ok("RECHERCHE DANS LE REGROUPEMENT : « donjons » (nom du nœud intermédiaire, présent dans le libellé de regroupement du sceau, pas dans un triomphe) remonte TOUS les triomphes du sceau concerné",
+// ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-8) : plus de correspondance au niveau du sceau seul — la catégorie du sceau fait partie du texte unique de CHAQUE triomphe, donc l'attendu est inchangé (tous les triomphes du sceau remontent quand même).
+ok("RECHERCHE DANS LE REGROUPEMENT : « donjons » (catégorie du sceau, dans le texte unique de chaque triomphe depuis C2-8) remonte TOUS les triomphes du sceau concerné",
   r6.length === 1 && r6[0].nom === "Prophétie" && r6[0].triomphes.length === 2, r6.map((s) => [s.nom, s.triomphes.length]));
+
+// ---------- 5b. ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-8) : UN SEUL TEXTE par triomphe (nom + description + nom/catégorie/titre du sceau), règle « TOUS les mots » ----------
+const rDeuxMots = filtrerSceaux(sceaux, "solo vétéran");
+ok("C2-8 : deux mots libres dans deux triomphes DIFFÉRENTS d'un même sceau (« solo » dans 6004, « vétéran » dans 6005, jamais dans le même texte unique) → AUCUN sceau (règle « tous les mots »)",
+  rDeuxMots.length === 0, rDeuxMots.map((s) => [s.nom, s.triomphes.map((t) => t.hash)]));
+ok("C2-8 : un seul des deux mots → des résultats (« solo » → 2 sceaux, « vétéran » → Prophétie seul, voir r1b/r5)",
+  filtrerSceaux(sceaux, "solo").length === 2 && filtrerSceaux(sceaux, "vétéran").length === 1,
+  { solo: filtrerSceaux(sceaux, "solo").map((s) => s.nom), veter: filtrerSceaux(sceaux, "vétéran").map((s) => s.nom) });
+const rSceauDesc = filtrerSceaux(sceaux, "brisé jamais");
+ok("C2-8 : un mot du NOM DU SCEAU (« brisé ») + un mot d'une description (« jamais », triomphe 6001 seul) → ce triomphe seul, pas l'autre du sceau (6002)",
+  rSceauDesc.length === 1 && rSceauDesc[0].nom === "Trône brisé" && rSceauDesc[0].triomphes.length === 1 && rSceauDesc[0].triomphes[0].hash === 6001,
+  rSceauDesc.map((s) => [s.nom, s.triomphes.map((t) => t.hash)]));
+const rSceauSeul = filtrerSceaux(sceaux, "brisé");
+ok("C2-8 : un mot du nom du sceau seul (« brisé ») → TOUS les triomphes du sceau (comme avant : le nom du sceau est dans le texte de chaque triomphe)",
+  rSceauSeul.length === 1 && rSceauSeul[0].nom === "Trône brisé" && rSceauSeul[0].triomphes.length === 2, rSceauSeul.map((s) => [s.nom, s.triomphes.map((t) => t.hash)]));
+const rSceauSauf = filtrerSceaux(sceaux, "brisé -jamais");
+ok("C2-8 : `motDuSceau -motDUnTriomphe` (« brisé -jamais ») → tous les triomphes du sceau SAUF celui-là (6001 écarté, 6002 gardé)",
+  rSceauSauf.length === 1 && rSceauSauf[0].nom === "Trône brisé" && rSceauSauf[0].triomphes.length === 1 && rSceauSauf[0].triomphes[0].hash === 6002,
+  rSceauSauf.map((s) => [s.nom, s.triomphes.map((t) => t.hash)]));
+const rSceauExclu = filtrerSceaux(sceaux, "-brisé");
+ok("C2-8 : `-motDuNomDuSceau` (« -brisé ») → le sceau ENTIER disparaît (chaque triomphe a le nom du sceau dans son texte) ; Prophétie reste",
+  rSceauExclu.length === 1 && rSceauExclu[0].nom === "Prophétie" && !rSceauExclu.some((s) => s.nom === "Trône brisé"), rSceauExclu.map((s) => s.nom));
+const rRubriqueLibre = filtrerSceaux(sceaux, "rubrique:x");
+ok("C2-8 : `rubrique:x` n'est PAS un critère ici (aucune clé permise) : cherché comme TEXTE LIBRE, aucune erreur, 0 sceau (aucun texte ne contient « rubrique:x »)",
+  Array.isArray(rRubriqueLibre) && rRubriqueLibre.length === 0, rRubriqueLibre.map((s) => s.nom));
+const rCasseSceau = filtrerSceaux(sceaux, "briseur", { respecterCasse: true });
+const rCasseSceauOk = filtrerSceaux(sceaux, "Briseur", { respecterCasse: true });
+ok("C2-8 : « Aa » cochée → la casse est respectée AUSSI sur le titre du sceau (dans le texte unique) : « briseur » → 0, « Briseur » → 1 sceau ; sans la casse « BRISEUR » → 1",
+  rCasseSceau.length === 0 && rCasseSceauOk.length === 1 && rCasseSceauOk[0].nom === "Trône brisé" && filtrerSceaux(sceaux, "BRISEUR").length === 1,
+  { sansCasse: filtrerSceaux(sceaux, "BRISEUR").map((s) => s.nom), casseMin: rCasseSceau.length, casseOk: rCasseSceauOk.map((s) => s.nom) });
 
 // ---------- 6. tri ----------
 const tProg = trierSceaux(sceaux, "progression");

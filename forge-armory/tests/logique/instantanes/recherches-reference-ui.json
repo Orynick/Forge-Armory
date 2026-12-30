@@ -1,0 +1,122 @@
+{
+  "references": [
+    {
+      "id": "R11",
+      "ou": "Inventaire › Armes",
+      "entree": {
+        "texte": "fusil"
+      },
+      "resultats": [
+        {
+          "instance": "a1",
+          "nom": "Arme A"
+        },
+        {
+          "instance": "a2",
+          "nom": "Arme A"
+        },
+        {
+          "instance": "b1",
+          "nom": "Arme B"
+        },
+        {
+          "instance": "f1",
+          "nom": "Arme façonnée du Titan"
+        },
+        {
+          "instance": "n1",
+          "nom": "Arme normale à image"
+        },
+        {
+          "instance": "r12a",
+          "nom": "Fusil solaire référence"
+        },
+        {
+          "instance": "r12b",
+          "nom": "Fusil trials référence"
+        }
+      ],
+      "ecartes": 2
+    },
+    {
+      "id": "R12",
+      "ou": "Inventaire › Armes",
+      "entree": {
+        "lieu": "coffre",
+        "element": "solaire"
+      },
+      "resultats": [
+        {
+          "instance": "r12a",
+          "nom": "Fusil solaire référence"
+        },
+        {
+          "instance": "r12b",
+          "nom": "Fusil trials référence"
+        }
+      ],
+      "ecartes": 7
+    },
+    {
+      "id": "R13",
+      "ou": "Inventaire › Armes",
+      "entree": {
+        "seulementFaconnees": true
+      },
+      "resultats": [
+        {
+          "instance": "f2",
+          "nom": "Arme façonnée du Coffre"
+        },
+        {
+          "instance": "f1",
+          "nom": "Arme façonnée du Titan"
+        }
+      ],
+      "ecartes": 7
+    },
+    {
+      "id": "R14",
+      "ou": "Inventaire › Armes",
+      "entree": {
+        "texte": "Frénésie",
+        "perk": "frenesie",
+        "perksTirees": true,
+        "perksColonnesDifferentes": true
+      },
+      "resultats": [
+        {
+          "instance": "r12a",
+          "nom": "Fusil solaire référence"
+        },
+        {
+          "instance": "r12b",
+          "nom": "Fusil trials référence"
+        }
+      ],
+      "ecartes": 7
+    },
+    {
+      "id": "R16",
+      "ou": "Inventaire › Armures",
+      "entree": {
+        "texte": "casque"
+      },
+      "resultats": [
+        {
+          "instance": "c1",
+          "nom": "Casque C"
+        },
+        {
+          "instance": "f3",
+          "nom": "Casque piégé"
+        },
+        {
+          "instance": "r16a",
+          "nom": "Casque référence"
+        }
+      ],
+      "ecartes": 1
+    }
+  ]
+}
