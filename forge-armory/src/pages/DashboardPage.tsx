@@ -17,6 +17,11 @@ import { effacerBrouillonMonBuild, lireBrouillonMonBuild, programmerEcritureAnti
 import Modale from "../components/Modale";
 import ContenuCredits from "../components/ContenuCredits";
 import { useAide } from "../components/AideContexte";
+import { estDejaUtilisateur, lireEtatPresentation, quoiAfficher, versionCourte } from "../lib/presentation";
+import { sectionChangelog } from "../lib/aide/nouveautes";
+import contenuChangelogDefaut from "../../CHANGELOG.md?raw";
+// FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-4) - décision de lancement unique, après le premier rendu et jamais pendant FA-CNX-01.
+// EN: ADDED - one launch decision, after the first render and never while FA-CNX-01 is visible.
 import { VueVisibleContext } from "../components/VueVisible";   // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - visibilité de la vue propriétaire des portails. / EN: owner-view visibility for portals.
 import { Database } from "sql.js";
 import { evaluerBuild } from "../lib/scoring/pillars";
@@ -100,7 +105,12 @@ import { EtatPonderations, lirePonderations, poidsActifsEnFractions } from "../l
 // EN: manual stat adjustments (the −/+ bar buttons).
 import { PAS_AJUSTEMENT_STAT, aDesAjustementsStats } from "../lib/scoring/stats";
 
-export default function DashboardPage() {
+interface PropsDashboard {
+  /** FR : ⚠️ AJOUT (30/12/2026, C3-4) - faux CHANGELOG injecté par le test de présentation ; défaut = fichier embarqué. / EN: fake CHANGELOG injected by the presentation test; default = bundled file. */
+  contenuChangelog?: string;
+}
+
+export default function DashboardPage({ contenuChangelog = contenuChangelogDefaut }: PropsDashboard = {}) {
   // FR : le build n'est plus une constante figée - on garde une copie
   // modifiable en state, pour que le sélecteur de classe (pilier 1) ait un
   // effet réel sur le scoring affiché. C'est un premier pas ; la vraie
@@ -123,7 +133,7 @@ export default function DashboardPage() {
   // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-2) - Crédits utilise Modale : refCredits et son hook clavier sont supprimés ; useAide alimente le bouton d'en-tête.
   // EN: CHANGED - Credits uses Modale: refCredits and its keyboard hook are removed; useAide feeds the header button.
   const [creditsOuverts, setCreditsOuverts] = useState(false);
-  const { ouvrir } = useAide();
+  const { ouvrir, ouvrirPresentation, ouvrirNouveautes } = useAide();
   // FR : AJOUT (04/12/2026, TODO §33, SPEC-CHANGELOG-2026-12-04) - fenêtre « Changelog » (bouton en bas de page à côté de « Crédits » ; contenu = CHANGELOG.md embarqué au build ; même composant site ET logique). / EN: changelog pop-up state.
   const [changelogOuvert, setChangelogOuvert] = useState(false);
   // FR : ⚠️ AJOUT (24/08/2026) - profil des triomphes pour la vitrine « Solo
@@ -441,7 +451,23 @@ export default function DashboardPage() {
   // EN: ⚠️ ADDED - expired session (public client: reconnecting is the
   // only way back).
   // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : la bannière d'expiration et l'outil dev sont RESTAURÉS à l'identique (edec349) et rendus juste sous <BarrePret> ; le lecteur `sessionExpiree` est rétabli. B7 remplacera le tout par le message FA-CNX-01. / EN: the expiry banner and dev tool are RESTORED verbatim and rendered just below <BarrePret>; the `sessionExpiree` reader is back. B7 will replace them with the FA-CNX-01 message.
-  const [sessionExpiree, setSessionExpiree] = useState(false);
+  // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-4) - l'état initial lit déjà la session pour ne jamais ouvrir la présentation sous une session expirée dès le premier rendu.
+  // EN: CHANGED - initial state already reads the session so the presentation never opens under an expired session on the first render.
+  const [sessionExpiree, setSessionExpiree] = useState(() => etatSession() === "expiree");
+  const decisionLancementPrise = useRef(false);
+  useEffect(() => {
+    if (sessionExpiree || decisionLancementPrise.current) return;
+    decisionLancementPrise.current = true;
+    const version = versionCourte(__VERSION_APP__);
+    const affichage = quoiAfficher(
+      lireEtatPresentation(),
+      __VERSION_APP__,
+      estDejaUtilisateur(),
+      sectionChangelog(contenuChangelog, version) !== null,
+    );
+    if (affichage === "presentation") ouvrirPresentation();
+    else if (affichage === "nouveautes") ouvrirNouveautes();
+  }, [sessionExpiree, contenuChangelog, ouvrirPresentation, ouvrirNouveautes]);
 
   useEffect(() => {
     // FR : ⚠️ CORRIGÉ (03/08/2026) - le bouton "Charger mon inventaire"

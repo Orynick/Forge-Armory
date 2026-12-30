@@ -14,6 +14,13 @@ import Modale from "./Modale";
 import { TEXTE_EXPLICATION_SCORE } from "./PanneauResultat";
 import BoutonEquerre from "./charte/BoutonEquerre";
 import PastilleEtat from "./charte/PastilleEtat";
+import { useAide } from "./AideContexte";
+import { ContenuSectionChangelog } from "./FenetreNouveautes";
+import { sectionChangelog } from "../lib/aide/nouveautes";
+import { versionCourte } from "../lib/presentation";
+import contenuChangelogDefaut from "../../CHANGELOG.md?raw";
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-4) - les rubriques présentation/nouveautés ouvrent les vraies fenêtres et le Changelog existant.
+// EN: CHANGED - presentation/what's new rubriques open the real windows and the existing Changelog.
 
 const LEXIQUE_TRIES = [...LEXIQUE].sort((a, b) => a.terme.localeCompare(b.terme, "fr"));
 const CONTEXTES_POIDS = [
@@ -194,7 +201,9 @@ function ContenuScore({ requete }: { requete: string }) {
   );
 }
 
-export default function FenetreAide({ cible, onFermer }: { cible: CibleAide; onFermer: () => void }) {
+export default function FenetreAide({ cible, onFermer, contenuChangelog = contenuChangelogDefaut }: { cible: CibleAide; onFermer: () => void; contenuChangelog?: string }) {
+  // FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-4) - actions du fournisseur unique, sans effet hors provider. / EN: single-provider actions, no-op outside the provider.
+  const { ouvrirPresentation, ouvrirChangelog } = useAide();
   const idRecherche = useId();
   const [rubrique, setRubrique] = useState<IdRubrique>(() => rubriqueDeCible(cible));
   const [lexiqueOuvert, setLexiqueOuvert] = useState<string | null>(() => "lexique" in cible ? cible.lexique : null);
@@ -215,7 +224,8 @@ export default function FenetreAide({ cible, onFermer }: { cible: CibleAide; onF
   const resultatCourant: ResultatAide | undefined = recherche.resultats[indexResultat] ?? recherche.resultats[0];
   const indexCourant = resultatCourant ? recherche.resultats.indexOf(resultatCourant) : -1;
   const entreeOuverte = lexiqueOuvert ? LEXIQUE.find((entree) => entree.id === lexiqueOuvert) : undefined;
-  const versionCourte = __VERSION_APP__.split("-")[0];
+  const versionActuelle = versionCourte(__VERSION_APP__);
+  const sectionNouveautes = sectionChangelog(contenuChangelog, versionActuelle);
   const estSite = typeof __WEB__ !== "undefined" && __WEB__;
 
   const revenirAuxRubriques = () => {
@@ -264,7 +274,13 @@ export default function FenetreAide({ cible, onFermer }: { cible: CibleAide; onF
       );
     }
   } else if (rubrique === "presentation") {
-    contenu = <p>Les six écrans du premier lancement, pour retrouver l'essentiel de l'appli.</p>;
+    contenu = (
+      <>
+        <p>Les six écrans du premier lancement, pour retrouver l'essentiel de l'appli.</p>
+        {/* FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-4) - remplace l'aide par la présentation à l'écran 1. / EN: replaces help with the presentation at screen 1. */}
+        <BoutonEquerre type="button" data-revoir-presentation="" onClick={() => ouvrirPresentation(1)}>Revoir la présentation</BoutonEquerre>
+      </>
+    );
   } else if (rubrique === "score") {
     contenu = <ContenuScore requete="" />;
   } else if (rubrique === "lexique") {
@@ -297,7 +313,15 @@ export default function FenetreAide({ cible, onFermer }: { cible: CibleAide; onF
       </div>
     );
   } else if (rubrique === "nouveautes") {
-    contenu = <p>Les nouveautés de cette version seront écrites à sa sortie.</p>;
+    contenu = (
+      <>
+        {sectionNouveautes !== null
+          ? <ContenuSectionChangelog section={sectionNouveautes} />
+          : <p>Les nouveautés de cette version seront écrites à sa sortie.</p>}
+        {/* FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-4) - remplace l'aide par la fenêtre Changelog existante, avec ou sans section. / EN: replaces help with the existing Changelog window, with or without a section. */}
+        <BoutonEquerre type="button" data-voir-changelog="" onClick={ouvrirChangelog} style={{ marginTop: "0.75rem" }}>Voir tout le Changelog</BoutonEquerre>
+      </>
+    );
   } else {
     contenu = (
       <div data-credits-aide="">
@@ -364,7 +388,7 @@ export default function FenetreAide({ cible, onFermer }: { cible: CibleAide; onF
                       style={{ display: "block", width: "100%", marginBottom: "0.375rem", padding: "0.5rem", textAlign: "left", background: "none", border: `1px solid ${actif ? "#52a9c0" : "transparent"}`, borderRadius: 4, color: "var(--fa-texte)", cursor: "pointer", font: "inherit" }}
                     >
                       <strong style={{ display: "block", fontSize: "0.875rem", color: actif ? "#8ff3ff" : "var(--fa-texte)" }}>{entree.titre}</strong>
-                      <span style={{ display: "block", marginTop: "0.25rem", color: "var(--fa-texte-2)", fontSize: "0.75rem" }}>{entree.id === "nouveautes" ? entree.resume.replace("{version}", versionCourte) : entree.resume}</span>
+                      <span style={{ display: "block", marginTop: "0.25rem", color: "var(--fa-texte-2)", fontSize: "0.75rem" }}>{entree.id === "nouveautes" ? entree.resume.replace("{version}", versionActuelle) : entree.resume}</span>
                     </button>
                   );
                 })}

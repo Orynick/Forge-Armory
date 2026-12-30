@@ -21,6 +21,10 @@ const MODULES_FACTICES = /^(sql\.js(\/.*)?|fflate|idb)$/;
 const modulesFactices = { name: "modules-factices", setup(b) {
   b.onResolve({ filter: MODULES_FACTICES }, (a) => ({ path: a.path, namespace: "factice" }));
   b.onLoad({ filter: /.*/, namespace: "factice" }, () => ({ loader: "js", contents: "const indisponible = () => { throw new Error('module indisponible dans les tests'); }; export default indisponible; export const unzipSync = indisponible, openDB = indisponible;" }));
+  // FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-4) - même loader `?raw` que le banc UI pour le CHANGELOG importé par AideProvider.
+  // EN: ADDED - same `?raw` loader as the UI harness for the CHANGELOG imported by AideProvider.
+  b.onResolve({ filter: /\?raw$/ }, (a) => ({ path: path.resolve(a.resolveDir, a.path.replace(/\?raw$/, "")), namespace: "raw" }));
+  b.onLoad({ filter: /.*/, namespace: "raw" }, (a) => ({ loader: "text", contents: fs.readFileSync(a.path, "utf8") }));
 } };
 await esbuild.build({
   plugins: [modulesFactices],
