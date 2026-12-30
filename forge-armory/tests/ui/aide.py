@@ -1,6 +1,8 @@
 # FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-2) - TEST D'INTERFACE de la fenêtre d'aide et du bouton « ? Aide » sur le vrai DashboardPage, connecté et non connecté, sans appel réseau réel.
 # EN: ADDED - UI test of the help window and "? Help" button on the real DashboardPage, signed in and out, without real network calls.
-import glob, os, subprocess, sys
+# FR : ⚠️ CHANGÉ (30/12/2026, ergonomie, C3 corrections chasse) - contrôles #1 (Changelog au-dessus des Détails) et #3 (longue requête sans espace).
+# EN: CHANGED - bug-hunt #1 (Changelog above Details) and #3 (long query without spaces) controls.
+import base64, glob, os, subprocess, sys
 from playwright.sync_api import sync_playwright
 
 racine = os.getcwd()
@@ -34,6 +36,14 @@ def capture(page, nom):
 def capture_element(localisateur, nom):
     if CAPTURES_DIR:
         localisateur.screenshot(path=os.path.join(CAPTURES_DIR, nom + ".png"), animations="disabled")
+def capture_ci(page, nom):
+    capture(page, nom)
+    if os.environ.get("CI"):
+        encode = base64.b64encode(page.screenshot(animations="disabled")).decode("ascii")
+        morceaux = [encode[i:i + 2000] for i in range(0, len(encode), 2000)]
+        for index, morceau in enumerate(morceaux):
+            print(f"%%CAPTURE {nom} {index} {morceau}%%")
+        print(f"%%CAPTURE_FIN {nom} {len(morceaux)}%%")
 def servir_faux_bungie(page):
     page.route("**/www.bungie.net/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG_BUNGIE))
 def geometrie_bouton(page):
@@ -110,6 +120,19 @@ with sync_playwright() as p:
 
     champ.fill("zzz"); page.wait_for_timeout(200)
     ok("AUCUN RÉSULTAT : message exact pour « zzz »", page.locator("[data-aucun-resultat-aide]").inner_text() == "Aucun résultat pour « zzz ». Essayez un autre mot, ou parcourez les rubriques.")
+    # FR : ⚠️ CHANGÉ (30/12/2026, ergonomie, C3 corrections chasse) - #3 : 200 caractères sans espace à 380 puis 1 150 px, sans défilement horizontal du dialogue.
+    # EN: CHANGED - bug-hunt #3: 200 characters without spaces at 380 then 1150 px, without horizontal dialog overflow.
+    geometries_longueur = {}
+    for largeur in (380, 1150):
+        page.set_viewport_size({"width": largeur, "height": 1000}); page.wait_for_timeout(200)
+        champ.fill("x" * 200); page.locator("[data-aucun-resultat-aide]").wait_for(); page.wait_for_timeout(100)
+        geometries_longueur[largeur] = page.evaluate("""() => {
+          const dialogue = document.querySelector('[role="dialog"][aria-label="Aide"]');
+          return { present: !!document.querySelector('[data-aucun-resultat-aide]'), scrollWidth: dialogue.scrollWidth, clientWidth: dialogue.clientWidth, sansDefilement: dialogue.scrollWidth <= dialogue.clientWidth };
+        }""")
+        if largeur == 380:
+            capture_ci(page, "c3-corrections-requete-longue-380")
+    ok("C3 corrections · #3 : 200 « x » sans espace affichent le message sans déborder du dialogue à 380 et 1 150 px", all(g["present"] and g["sansDefilement"] for g in geometries_longueur.values()), geometries_longueur)
     page.get_by_role("button", name="← Revenir aux rubriques", exact=True).click(); page.wait_for_timeout(150)
 
     page.locator('[data-rubrique="lexique"]').click(); page.wait_for_timeout(150)
@@ -300,6 +323,22 @@ with sync_playwright() as p:
     capture(details_page, "c3-3-details-aide-1150")
     details_page.keyboard.press("Escape"); details_page.wait_for_timeout(300)
     ok("C3-3 · DÉTAILS : Échap ferme SEULEMENT l'aide ; la fenêtre Détails et son message FA- restent ouverts", details_page.locator("[data-fenetre-aide]").count() == 0 and fenetre.is_visible() and message_details.is_visible(), {"aide": details_page.locator("[data-fenetre-aide]").count(), "details": fenetre.is_visible(), "message": message_details.is_visible()})
+    # FR : ⚠️ CHANGÉ (30/12/2026, ergonomie, C3 corrections chasse) - #1 : depuis les mêmes Détails, le Changelog doit être visible au centre et contenir le focus, puis Échap ne ferme que lui.
+    # EN: CHANGED - bug-hunt #1: from the same Details, Changelog must be visible at its center and focused, then Escape closes only it.
+    message_details.locator("[data-en-savoir-plus]").click(); details_page.locator("[data-fenetre-aide]").wait_for(); details_page.wait_for_timeout(200)
+    details_page.locator('[data-rubrique="nouveautes"]').click(); details_page.locator("[data-voir-changelog]").click()
+    details_page.locator("[data-changelog]").wait_for(); details_page.wait_for_timeout(250)
+    capture_ci(details_page, "c3-corrections-changelog-details-1150")
+    empilement_changelog = details_page.evaluate("""() => {
+      const boite = document.querySelector('[data-changelog]');
+      if (!boite) return { visible: false, auCentre: false, focus: false };
+      const r = boite.getBoundingClientRect();
+      const element = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { visible: boite.getClientRects().length > 0 && getComputedStyle(boite).visibility === 'visible', auCentre: !!element && boite.contains(element), focus: boite.contains(document.activeElement), zIndex: Number(getComputedStyle(boite.parentElement).zIndex) };
+    }""")
+    ok("C3 corrections · #1 : le Changelog ouvert depuis l'aide est visible au-dessus des Détails et contient le focus", empilement_changelog["visible"] and empilement_changelog["auCentre"] and empilement_changelog["focus"], empilement_changelog)
+    details_page.keyboard.press("Escape"); details_page.locator("[data-changelog]").wait_for(state="detached"); details_page.wait_for_timeout(200)
+    ok("C3 corrections · #1 : Échap ferme le Changelog sans fermer la fenêtre Détails ni son message FA-", details_page.locator("[data-changelog]").count() == 0 and fenetre.is_visible() and message_details.is_visible(), {"changelog": details_page.locator("[data-changelog]").count(), "details": fenetre.is_visible(), "message": message_details.is_visible()})
     details_page.context.close()
 
     ok("aucune erreur JavaScript ou console (pageerror/console)", len(erreurs) == 0, erreurs[:5])
