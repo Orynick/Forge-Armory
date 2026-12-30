@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 30/12/2026 — CORRECTIF : C3, suite de la chasse aux bugs (#1 Changelog sous la fenêtre d'origine, #2 aria-pressed de Commencer / C'est noté, #3 longue requête dans l'aide)
+
+**Livré** : `FenetreChangelog.tsx` est rendu par `createPortal(…, document.body)` avec la garde SSR de `Modale.tsx`, et son fond passe de `zIndex: 60` à `1100` : ouvert depuis l'aide au-dessus de la vraie fenêtre Détails, il est visible, contient le focus et Échap ne ferme que lui. Sur « Commencer » et « C'est noté » seulement, `aria-pressed="true"` est remplacé par `className="fa-eq--actif"`. La couleur `#8ff3ff` est aussi posée en ligne sur ces deux boutons : le premier run après correction a montré que la classe seule, moins spécifique que `.fa-eq:focus-visible` et `.fa-eq:hover:not(:disabled)`, laissait la couleur calculée à `rgb(230, 251, 255)` au lieu du cyan demandé. Aucun autre `aria-pressed` n'est touché. Dans `FenetreAide.tsx`, le message sans résultat reçoit `overflowWrap: "anywhere"` ; son texte ne change pas.
+
+**Tests avant/après** : cinq contrôles UI ajoutés, sans affaiblir les existants. Sur le code d'origine, le run ciblé [52859420362](https://github.com/Orynick/Forge-Armory/actions/runs/52859420362) donne **0/2 séries, 61/65 contrôles** (`aide` **44/46**, `presentation` **17/19**) : échouent la visibilité du Changelog, les deux contrôles `aria-pressed`/classe/couleur et le débordement des 200 `x` à 380 et 1 150 px. Le contrôle Échap du #1 était déjà vert avant, la pile clavier fonctionnant même quand le Changelog était visuellement caché. Après correction, le run ciblé [52859435388](https://github.com/Orynick/Forge-Armory/actions/runs/52859435388) donne **2/2 séries, 65/65 contrôles** (`aide` **46/46**, `presentation` **19/19**), puis **5/5 parcours, 43/43 contrôles**. Aucune fausse confirmation dorée n'a été inventée : la base de test ne fournit pas de fixture dorée contenant un message FA- pour ajouter ce scénario.
+
+**Vérifications** : `npx tsc -b` **0 erreur** ; `npm run test:logique` **107/107 suites, 2449/2449 contrôles** ; `npm run build` **OK en CI**. La porte complète après correction est verte sur le run [52856940646](https://github.com/Orynick/Forge-Armory/actions/runs/52856940646) : **59/59 séries, 1739/1739 contrôles** (avant : 58/58, 1734), et **5/5 parcours, 43/43 contrôles**. Les captures avant/après ont été produites par artefacts CI ciblés ; leur instrumentation temporaire est retirée du diff final. La comparaison d'images donne **0 pixel différent** pour toute la fenêtre « Nouveautés » ; sur l'écran 6, l'intérieur de la modale hors bouton est identique et seule la couleur active de « Commencer » change, la page sous-jacente ayant des rendus anticrénelés variables entre runs.
+
+**Report** : le constat **#4, tableau des poids à 380 px, reste reporté au chantier smartphone** et n'est pas touché ici. Aucune clé de stockage, aucun texte visible, aucune dépendance et aucun fichier hors périmètre.
+
+---
+
 ## 30/12/2026 — CHANTIER : ergonomie lot C3, C3-5 (1re partie) — les nouveautés de la 0.13.0, avant la recette
 
 **Demande d'Ory** (30/12/2026) : tester le C3 (préversion ou `.exe`) **avant** la livraison. Pour que la recette couvre aussi la fenêtre « Les nouveautés », la section `## v0.13.0` du `CHANGELOG.md` est écrite dès maintenant (brouillon de Claude, à relire par Ory : c'est aussi le texte de la release GitHub). Forme : intertitres en paragraphes gras et puces (précision P1 de la relecture de C3-4).
