@@ -1,5 +1,21 @@
 # DEVLOG — Forge Armory
 
+## 30/12/2026 — CHANTIER : ergonomie lot C3, C3-5 (1re partie) — les nouveautés de la 0.13.0, avant la recette
+
+**Demande d'Ory** (30/12/2026) : tester le C3 (préversion ou `.exe`) **avant** la livraison. Pour que la recette couvre aussi la fenêtre « Les nouveautés », la section `## v0.13.0` du `CHANGELOG.md` est écrite dès maintenant (brouillon de Claude, à relire par Ory : c'est aussi le texte de la release GitHub). Forme : intertitres en paragraphes gras et puces (précision P1 de la relecture de C3-4).
+
+**Tests adaptés** (le vrai `CHANGELOG.md` n'est plus « sans section ») :
+- `tests/logique/nouveautes.test.ts` : « le vrai CHANGELOG actuel, sans section 0.13.0 → null » devient « le vrai CHANGELOG a une section non vide pour la version de `package.json` (sans « -provisoire »), avec au moins une puce » ; le cas « absente → null » reste couvert par les contrôles sur contenu fabriqué.
+- `tests/ui/presentation.py` (contrôles 8 et 11) et `tests/ui/entree-presentation.tsx` : nouveau paramètre `changelog=vide`, qui injecte un CHANGELOG sans section ; les deux cas « sans section » ne dépendent plus du vrai fichier. Aucune assertion affaiblie.
+
+**Relecture d'ensemble du C3 assemblé** (Claude, `draft-ergonomie` = `1f4a406`) : textes de la présentation, des nouveautés et de l'aide conformes à la spec ; le clavier ne se perd pas au passage « Suivant » → « Commencer » (même bouton réutilisé) ; Échap enregistre bien l'état courant de la case (`useDialogueClavier` lit le dernier `onFermer`) ; liens GitHub et Clarity ouverts dans le navigateur dans le `.exe` (`setWindowOpenHandler`) ; une seule fenêtre à la fois. Rien de bloquant.
+
+**Liste de tests** : `A-TESTER-0.13.0.pdf` (20 cases), source `documentation/sources/A-TESTER.md` (hors dépôt).
+
+**Reste pour la livraison (C3-5, 2e partie, après la recette)** : version `0.13.0`, date de la section, spec (P1, P2, titres des résultats), TODO (tableau des poids à 380 px → chantier smartphone), INDEX, DEVLOG.
+
+---
+
 ## 30/12/2026 — CHANTIER : ergonomie lot C3, C3-4 — présentation au lancement et nouveautés
 
 **Livré** : `PresentationLancement.tsx` affiche les six écrans aux textes exacts, avec les visuels déjà présents dans l'appli, les points de progression, la case « Ne plus afficher au démarrage », Précédent/Suivant/Commencer, les flèches clavier et la fermeture par « Passer » ou Échap, jamais par clic sur le fond. `Modale.tsx` accepte `boutonFermer` sans changer le DOM lorsqu'elle est absente. `FenetreNouveautes.tsx` rend la section de la version avec `analyserChangelog`, ses deux actions de pied et le même rendu partagé dans l'aide. `AideContexte.tsx` porte désormais aide, présentation, nouveautés et Changelog dans un état à UNE fenêtre ; `DashboardPage.tsx` prend la décision une seule fois après le premier rendu, jamais pendant FA-CNX-01. `NOTICE.md` renvoie les joueurs vers « ? Aide ».

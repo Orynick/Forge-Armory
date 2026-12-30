@@ -45,7 +45,13 @@ const FAUX_CHANGELOG = `# Changelog
 - La présentation explique les six écrans au lancement.
 - Les nouveautés sont lues dans le CHANGELOG.
 `;
-const contenuChangelog = params.has("changelog") ? FAUX_CHANGELOG : undefined;
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-5) - `changelog=vide` injecte un CHANGELOG SANS section : les cas « sans section » ne dépendent plus du vrai fichier, qui reçoit sa section `## v0.13.0`.
+// EN: CHANGED - `changelog=vide` injects a CHANGELOG WITHOUT a section: the "no section" cases no longer depend on the real file, which now has its `## v0.13.0` section.
+const CHANGELOG_SANS_SECTION = `# Changelog
+
+> Ce qui change à chaque version de Forge Armory.
+`;
+const contenuChangelog = params.get("changelog") === "vide" ? CHANGELOG_SANS_SECTION : params.has("changelog") ? FAUX_CHANGELOG : undefined;
 
 createRoot(document.getElementById("racine")!).render(
   <MemoryRouter>

@@ -159,7 +159,7 @@ try:
         page.context.close()
 
         # 8. Ancienne version SANS section : rien ne s'ouvre et la clé ne change pas.
-        page = ouvrir("&ancienne=1")
+        page = ouvrir("&ancienne=1&changelog=vide")   # ⚠️ CHANGÉ (30/12/2026, C3-5) : CHANGELOG sans section injecté (le vrai fichier a maintenant sa section). / EN: section-less CHANGELOG injected.
         avant8 = stockage(page); page.wait_for_timeout(700); apres8 = stockage(page)
         ok("8. Ancienne version sans section → aucune fenêtre et clé strictement inchangée", dialogues(page) == 0 and avant8 == apres8 == {"nePlusAfficher": True, "versionVue": "0.12.0"}, {"avant": avant8, "apres": apres8, "dialogues": dialogues(page)})
         page.context.close()
@@ -181,7 +181,7 @@ try:
         page.context.close()
 
         # 11. Aide : Revoir la présentation, puis Nouveautés sans section et Voir tout le Changelog.
-        page = ouvrir("&vue=1")
+        page = ouvrir("&vue=1&changelog=vide")   # ⚠️ CHANGÉ (30/12/2026, C3-5) : CHANGELOG sans section injecté. / EN: section-less CHANGELOG injected.
         page.locator("[data-ouvrir-aide]").click(); page.wait_for_selector("[data-fenetre-aide]")
         page.locator('[data-rubrique="presentation"]').click(); page.wait_for_timeout(150)
         capture(page, "aide-revoir-presentation-1150")
