@@ -1,5 +1,7 @@
 // FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-2) - fenêtre d'aide responsive, recherche, lexique, fiches FA, score et crédits.
 // EN: ADDED - responsive help window with search, glossary, FA cards, score and credits.
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-2, relecture) - messages dans la liste des codes et retours vers les listes (décisions d'Ory).
+// EN: CHANGED - messages in the code list and back-to-list controls (Ory's decisions).
 import { Fragment, useEffect, useId, useState, type ReactNode } from "react";
 import { FICHES_FA, LEXIQUE, MESURES_PILIERS, PHRASE_PONDERATION, PHRASE_SCORE, RUBRIQUES, type EntreeLexique, type IdRubrique } from "../data/aide";
 import { LIBELLES_PILIER, ORDRE_PILIERS } from "../data/piliers";
@@ -113,10 +115,11 @@ function messageSansParametres(code: CodeDefaut): string {
   return entreeDeCode(code).message.replace(/\{(?:N|M|compte|raison)\}/g, "…");
 }
 
-function DefinitionLexique({ entree, requete, onChoisir }: { entree: EntreeLexique; requete: string; onChoisir: (id: string) => void }) {
+function DefinitionLexique({ entree, requete, onChoisir, onRetour }: { entree: EntreeLexique; requete: string; onChoisir: (id: string) => void; onRetour?: () => void }) {
   const lies = (entree.voirAussi ?? []).map((id) => LEXIQUE.find((candidate) => candidate.id === id)).filter((candidate): candidate is EntreeLexique => Boolean(candidate));
   return (
     <div data-definition-lexique={entree.id}>
+      {onRetour && <button type="button" data-retour-lexique="" onClick={onRetour} style={{ ...STYLE_LIEN, display: "block", marginBottom: "0.75rem" }}>← Tous les termes</button>}
       <h3 style={{ marginTop: 0, fontSize: "1rem" }}><TexteSurligne texte={entree.terme} requete={requete} /></h3>
       <p><TexteSurligne texte={entree.definition} requete={requete} /></p>
       {lies.length > 0 && (
@@ -134,7 +137,7 @@ function DefinitionLexique({ entree, requete, onChoisir }: { entree: EntreeLexiq
   );
 }
 
-function DetailFiche({ code, requete }: { code: CodeDefaut; requete: string }) {
+function DetailFiche({ code, requete, onRetour }: { code: CodeDefaut; requete: string; onRetour?: () => void }) {
   const catalogue = entreeDeCode(code);
   const fiche = FICHES_FA.find((candidate) => candidate.code === code);
   if (!fiche) return null;
@@ -145,6 +148,7 @@ function DetailFiche({ code, requete }: { code: CodeDefaut; requete: string }) {
       : { etat: "en-cours", mot: "Info" } as const;
   return (
     <div data-fiche-aide-ouverte={code}>
+      {onRetour && <button type="button" data-retour-fiches="" onClick={onRetour} style={{ ...STYLE_LIEN, display: "block", marginBottom: "0.75rem" }}>← Tous les codes</button>}
       <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
         <PastilleEtat etat={pastille.etat}>{pastille.mot}</PastilleEtat>
         <strong>{code}</strong>
@@ -265,7 +269,7 @@ export default function FenetreAide({ cible, onFermer }: { cible: CibleAide; onF
     contenu = <ContenuScore requete="" />;
   } else if (rubrique === "lexique") {
     contenu = entreeOuverte ? (
-      <DefinitionLexique entree={entreeOuverte} requete="" onChoisir={ouvrirLexique} />
+      <DefinitionLexique entree={entreeOuverte} requete="" onChoisir={ouvrirLexique} onRetour={() => setLexiqueOuvert(null)} />
     ) : (
       <div data-liste-lexique="">
         {LEXIQUE_TRIES.map((entree) => (
@@ -276,14 +280,16 @@ export default function FenetreAide({ cible, onFermer }: { cible: CibleAide; onF
       </div>
     );
   } else if (rubrique === "que-faire-si") {
-    contenu = ficheOuverte ? <DetailFiche code={ficheOuverte} requete="" /> : (
+    contenu = ficheOuverte ? <DetailFiche code={ficheOuverte} requete="" onRetour={() => setFicheOuverte(null)} /> : (
       <div data-liste-fiches="">
         {FAMILLES_FA.map((famille) => (
           <section key={famille.prefixe}>
             <h3 style={{ fontSize: "0.875rem", marginBottom: "0.5rem" }}>{famille.titre}</h3>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.375rem", marginBottom: "1rem" }}>
+            <div style={{ marginBottom: "1rem" }}>
               {FICHES_FA.filter((fiche) => fiche.code.startsWith(famille.prefixe)).map((fiche) => (
-                <button key={fiche.code} type="button" data-fiche-aide={fiche.code} onClick={() => ouvrirFiche(fiche.code)} style={{ ...STYLE_LIEN, minWidth: "92px", minHeight: "28px" }}>{fiche.code}</button>
+                <button key={fiche.code} type="button" data-fiche-aide={fiche.code} onClick={() => ouvrirFiche(fiche.code)} style={{ ...STYLE_LIEN, boxSizing: "border-box", display: "block", width: "100%", margin: "0 0 0.375rem", padding: "0.375rem", textAlign: "left", whiteSpace: "normal", overflowWrap: "anywhere", minHeight: "28px" }}>
+                  <strong>{fiche.code}</strong> · {messageSansParametres(fiche.code)}
+                </button>
               ))}
             </div>
           </section>

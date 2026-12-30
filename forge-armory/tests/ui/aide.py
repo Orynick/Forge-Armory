@@ -93,6 +93,7 @@ with sync_playwright() as p:
     pastille = fiche.locator(".fa-pastille").inner_text()
     ok("FICHE FA-CNX-02 : pastille Attention, message, ce qui n'a pas bougé, pourquoi et action", fiche.count() == 1 and pastille == "Attention" and all(texte in texte_fiche for texte in ["Ce qui n'a pas bougé : Rien n'a été modifié.", "Pourquoi : La page de connexion de Bungie a été fermée ou n'a pas répondu.", "Bouton proposé : « Réessayer »"]), texte_fiche)
     capture(page, "apres-fiche-fa-cnx-02")
+    ok("RECHERCHE : aucun lien de retour de liste pendant une recherche", page.locator("[data-retour-lexique], [data-retour-fiches]").count() == 0)
 
     champ.fill("zzz"); page.wait_for_timeout(200)
     ok("AUCUN RÉSULTAT : message exact pour « zzz »", page.locator("[data-aucun-resultat-aide]").inner_text() == "Aucun résultat pour « zzz ». Essayez un autre mot, ou parcourez les rubriques.")
@@ -106,6 +107,17 @@ with sync_playwright() as p:
     page.locator('[data-definition-lexique="aspect"] [data-terme-lexique="doctrine"]').click(); page.wait_for_timeout(150)
     ok("LEXIQUE : « Voir aussi » ouvre le terme lié", page.locator('[data-definition-lexique="doctrine"]').count() == 1 and "Voir aussi :" in page.locator('[data-definition-lexique="doctrine"]').inner_text())
     capture(page, "apres-lexique")
+    page.locator("[data-retour-lexique]").click(); page.wait_for_timeout(150)
+    ok("RETOUR LEXIQUE : « ← Tous les termes » ramène aux 18 termes", page.locator("[data-liste-lexique] [data-terme-lexique]").count() == 18)
+
+    page.locator('[data-rubrique="que-faire-si"]').click(); page.wait_for_timeout(150)
+    lignes_fiches = page.locator("[data-liste-fiches] [data-fiche-aide]")
+    ligne_cnx02 = page.locator('[data-liste-fiches] [data-fiche-aide="FA-CNX-02"]').inner_text()
+    ok("LISTE « Que faire si… » : 34 lignes et message du catalogue sur FA-CNX-02", lignes_fiches.count() == 34 and "FA-CNX-02" in ligne_cnx02 and "La connexion à Bungie n'a pas abouti." in ligne_cnx02, ligne_cnx02)
+    capture(page, "apres-liste-fiches")
+    page.locator('[data-liste-fiches] [data-fiche-aide="FA-CNX-02"]').click(); page.wait_for_timeout(150)
+    page.locator("[data-retour-fiches]").click(); page.wait_for_timeout(150)
+    ok("RETOUR FICHES : « ← Tous les codes » ramène aux 34 lignes", page.locator("[data-liste-fiches] [data-fiche-aide]").count() == 34)
 
     page.keyboard.press("Escape"); page.wait_for_timeout(200)
     focus_rendu = page.evaluate("document.activeElement?.hasAttribute('data-ouvrir-aide') === true")
@@ -129,8 +141,17 @@ with sync_playwright() as p:
     ok("CRÉDITS DANS L'AIDE : contenu partagé, lien du projet et version", credits_aide.count() == 1 and "Clarity (d2clarity.com)" in credits_aide.inner_text() and credits_aide.locator('a[href="https://github.com/Orynick/Forge-Armory/issues"]').count() == 1 and "Forge Armory 0.13.0-provisoire — site" in credits_aide.inner_text(), credits_aide.inner_text())
     capture(page, "apres-credits-aide")
 
-    page.locator('[data-rubrique="score"]').click(); page.wait_for_timeout(150)
+    page.locator('[data-rubrique="que-faire-si"]').click(); page.wait_for_timeout(150)
     page.set_viewport_size({"width": 380, "height": 1000}); page.wait_for_timeout(300)
+    geo_liste_380 = page.evaluate("""() => {
+      const dialogue = document.querySelector('[role="dialog"]');
+      const lignes = [...document.querySelectorAll('[data-liste-fiches] [data-fiche-aide]')];
+      return { nombre: lignes.length, sansDefilement: dialogue.scrollWidth <= dialogue.clientWidth + 1, lignesSansDebordement: lignes.every((ligne) => ligne.scrollWidth <= ligne.clientWidth + 1) };
+    }""")
+    ok("380 PX : les 34 lignes de fiches et leurs messages ne débordent pas", geo_liste_380["nombre"] == 34 and geo_liste_380["sansDefilement"] and geo_liste_380["lignesSansDebordement"], geo_liste_380)
+    capture(page, "apres-liste-fiches-380")
+
+    page.locator('[data-rubrique="score"]').click(); page.wait_for_timeout(150)
     geo380 = page.evaluate("""() => {
       const dialogue = document.querySelector('[role="dialog"]');
       const sommaire = document.querySelector('[data-colonne-sommaire]').getBoundingClientRect();
