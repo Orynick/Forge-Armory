@@ -6,6 +6,9 @@ import glob, os, subprocess, sys
 from playwright.sync_api import sync_playwright
 
 racine = os.getcwd()
+# FR : ⚠️ CHANGÉ (31/12/2026, ergonomie, livraison 0.13.0) - la version attendue dans les crédits est lue dans package.json (elle était écrite en dur « 0.13.0-provisoire » et aurait cassé à la livraison).
+# EN: CHANGED - the expected version in credits is read from package.json (it was hard-coded and would break at release).
+VERSION_PAQUET = __import__("json").load(open(os.path.join(racine, "package.json"), encoding="utf-8"))["version"]
 # FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - construits aussi l'inventaire pour tester l'aide au-dessus de la VRAIE fenêtre Détails.
 # EN: also builds inventory to test help above the REAL Details window.
 for entree in ("aide", "inventaire"):
@@ -174,7 +177,7 @@ with sync_playwright() as p:
     ouvrir_aide(page)
     page.locator('[data-rubrique="credits"]').click(); page.wait_for_timeout(150)
     credits_aide = page.locator("[data-credits-aide]")
-    ok("CRÉDITS DANS L'AIDE : contenu partagé, lien du projet et version", credits_aide.count() == 1 and "Clarity (d2clarity.com)" in credits_aide.inner_text() and credits_aide.locator('a[href="https://github.com/Orynick/Forge-Armory/issues"]').count() == 1 and "Forge Armory 0.13.0-provisoire — site" in credits_aide.inner_text(), credits_aide.inner_text())
+    ok("CRÉDITS DANS L'AIDE : contenu partagé, lien du projet et version", credits_aide.count() == 1 and "Clarity (d2clarity.com)" in credits_aide.inner_text() and credits_aide.locator('a[href="https://github.com/Orynick/Forge-Armory/issues"]').count() == 1 and f"Forge Armory {VERSION_PAQUET} — site" in credits_aide.inner_text(), credits_aide.inner_text())
     capture(page, "apres-credits-aide")
 
     page.locator('[data-rubrique="que-faire-si"]').click(); page.wait_for_timeout(150)

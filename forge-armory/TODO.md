@@ -13,7 +13,7 @@ passages retirés ou condensés lors du nettoyage du 06/10/2026 dans
 `documentation/todo/ARCHIVE-TODO-2026-10-06.md`. Conception du scoring :
 section « Le scoring » de `NOTES-CONCEPTION.md`. Tests en cours :
 `A-TESTER-<version>.pdf` (le numéro de version de l'appli est dans le nom ;
-version courante : 0.12.0, site validé le 29/12/2026, reste le `.exe` ; les cases `.exe` des versions 0.9.0 à 0.11.1 restantes y sont regroupées).
+version courante : 0.13.0, recette validée le 31/12/2026 ; plus aucune case en attente).
 
 ---
 
@@ -94,7 +94,7 @@ doctrine, scoring des 5 piliers, partage et exports).
 
 ## 🟡 Important
 
-### 0. Chantier ergonomie — lot C (C1 livré en 0.11.0 ; C2 livré en 0.12.0 le 30/12/2026 ; C3 à venir)
+### 0. Chantier ergonomie — lot C (C1 livré en 0.11.0 ; C2 livré en 0.12.0 le 30/12/2026 ; C3 livré en 0.13.0 le 31/12/2026)
 
 Lot A livré en 0.9.0 (15/12/2026), lot B livré en 0.10.0 (19/12/2026), lot C1 livré
 en 0.11.0 (22/12/2026), détail au DEVLOG. Le lot C est sur le canevas « Forge Armory — audit ergonomique » (planche 6,
@@ -112,8 +112,10 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      `SPEC-ERGONOMIE-LOT-C2-2026-12-24.md`, PR #142 à #168 ; recette : site 41/42, `.exe` 13/13 ;
      détail au DEVLOG). **Reste** : republier le site public après la remise à zéro des crédits
      Netlify (« Netlify — republier le site », accord d'Ory), puis vérifier « v0.12.0 » en pied de page.
-   - **C3 → 0.13.0** : présentation au lancement et menu d'aide (reprendre les PR #58
-     et #59, gardées en brouillon) — maquettes avant la spec détaillée.
+   - **C3 → 0.13.0** — **recette validée le 31/12/2026** (spec
+     `SPEC-ERGONOMIE-LOT-C3-2026-12-30.md`, PR #170 à #176 ; recette : toutes les cases, site
+     et `.exe` ; détail au DEVLOG). **Reste** : la PR finale vers `main`, le tag `v0.13.0`
+     (accord d'Ory à chaque étape) ; fermer les PR #58 et #59 (brouillons remplacés par le C3, Ory).
    - **Après le lot C** (décision d'Ory du 19/12/2026, fiche de bug) : données du jeu
      allégées (décision sur la mesure faite pendant C1), puis chantier « Nettoyage » (décision d'Ory du 29/12/2026, section 🧽), puis chantier « performance »
      (données du jeu en arrière-plan), avant ou avec le chantier smartphone. Pistes
@@ -128,6 +130,8 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
   d'armures et Legendarium à 380 px de large (rien ne doit déborder ni se couper).
   La case « optimiseur à 380 px » de la recette 0.12.0 y est renvoyée (décision d'Ory du 29/12/2026 :
   « On s'occupera du téléphone dans le chantier dédié »).
+  À reprendre aussi : le tableau des poids de l'aide (« Comprendre le score ») à 380 px, dont les
+  en-têtes des colonnes se coupent (relevé en C3, chasse aux bugs de Vibe et relecture de Claude, 30/12/2026).
   À regarder aussi : sur la capture de la PR #168 à 1 000 px de large, la 6ᵉ carte de l'optimiseur (« Arme »)
   dépasse le bord droit de la page de test (déjà le cas avant C2-14) ; vérifier dans la fenêtre du `.exe`.
 - 🔵 **Fermer la préversion Netlify** après la recette du lot C3 (décision d'Ory du 30/12/2026 :

@@ -1,7 +1,7 @@
 # SPEC — ergonomie-lot-c3
 
 **Date :** 2026-12-30
-**Statut :** **validée**. Analyze, Converge et Tasks faits par Claude le 30/12/2026 ; Clarify : 7 réponses d'Ory sur les maquettes et 4 sur la spec (« A » partout, 30/12/2026), lexique relu par Ory le même jour (Q10) ; Checklist (§8) passée. Plus aucun `[À CLARIFIER]`. **Validée** par Ory le 30/12/2026 (« go », en réponse à « Tu valides la spec du C3, et je pousse la préparation C3-0 sur `draft-ergonomie` ? »). Une fois validée par Ory, cette spec fait foi. C'est la spec détaillée de la partie **C3** du lot C. Elle suit la spec de cadrage `SPEC-ERGONOMIE-LOT-C-2026-12-19.md` (§2 C-D).
+**Statut :** **livrée** (0.13.0, recette d'Ory validée le 31/12/2026 ; précisions et corrections intégrées en §10). Avant : **validée**. Analyze, Converge et Tasks faits par Claude le 30/12/2026 ; Clarify : 7 réponses d'Ory sur les maquettes et 4 sur la spec (« A » partout, 30/12/2026), lexique relu par Ory le même jour (Q10) ; Checklist (§8) passée. Plus aucun `[À CLARIFIER]`. **Validée** par Ory le 30/12/2026 (« go », en réponse à « Tu valides la spec du C3, et je pousse la préparation C3-0 sur `draft-ergonomie` ? »). Une fois validée par Ory, cette spec fait foi. C'est la spec détaillée de la partie **C3** du lot C. Elle suit la spec de cadrage `SPEC-ERGONOMIE-LOT-C-2026-12-19.md` (§2 C-D).
 **Branches :** branche d'intégration `draft-ergonomie`, identique à `main` depuis le 30/12/2026 (`15da0f2`). Une branche et une PR par sous-lot vers `draft-ergonomie` (`draft-ergo-c3-<n>-<slug>`, tableau §3.0). Recette sur la préversion, gardée pour le C3 (décision d'Ory du 30/12/2026). Puis PR de livraison et PR finale vers `main`. Captures de relecture : branche `captures`, dossier `pr-NNN/`.
 **Version de l'appli à la rédaction :** 0.12.0 (`main` = `15da0f2`, tag `v0.12.0` sur `c6c7548`).
 **Version visée :** **0.13.0** (`0.13.0-provisoire` pendant la recette), décision d'Ory du 19/12/2026 (cadrage, Clarify tour 1, réponse 1). Justification à écrire au DEVLOG : version mineure, car l'appli gagne deux écrans (l'aide et la présentation) et un bouton dans l'en-tête.
@@ -265,7 +265,7 @@ La fenêtre Crédits du pied de page devient `<Modale titre="Crédits" largeur={
 ### 2.7 Le `CHANGELOG.md`, source des nouveautés (C3-0, C3-4, C3-5 ; Q8 = A)
 
 - **Rôle** (nouvelle décision d'Ory du 30/12/2026, qui remplace celle du 02/12/2026) : une section par version, à partir de la 0.13.0, écrite pour le joueur. Elle sert à la fois aux notes de la release GitHub (`release.yml`, inchangé), à la fenêtre « Les nouveautés », à la rubrique « Nouveautés de la version » et au bouton « Changelog ». Le détail technique reste au DEVLOG. L'en-tête du fichier est réécrit en C3-0 (Claude).
-- **Forme d'une section** : un titre `## v0.13.0 — JJ/MM/AAAA`, puis des intertitres `### …` par écran et des puces courtes, au vouvoiement (même style que les notes de la 0.12.0). Les versions les plus récentes en haut.
+- **Forme d'une section** : un titre `## v0.13.0 — JJ/MM/AAAA`, puis des intertitres **en gras** (`**…**`, paragraphe seul — précision P1, §10 : le moteur du Changelog ne lit pas `### `) par écran et des puces courtes, au vouvoiement (même style que les notes de la 0.12.0). Les versions les plus récentes en haut.
 - **Lecture** (C3-4) : nouveau fichier `src/lib/aide/nouveautes.ts`, fonction pure `sectionChangelog(contenu: string, version: string): string | null` — le texte entre le titre `## v{version}` (suivi d'un espace, d'un tiret ou de la fin de ligne : « v0.13.0 » ne doit pas trouver « v0.13.01 ») et le titre `## ` suivant, sans le titre ; `null` si absent ou vide. Suite `tests/logique/nouveautes.test.ts`.
 - **Écriture** : la section `## v0.13.0` est écrite par Claude en C3-5 (livraison), relue par Ory avant le tag.
 
@@ -401,6 +401,20 @@ Résultat de `templates/CHECKLIST-spec.md`, passé par Claude le 30/12/2026 apr�
 - **Le tableau des poids** : lu dans le code, il suit tout changement de pondération sans relecture.
 - **`MessageDefaut` est partout** : le lien « En savoir plus » apparaît dans tous les messages FA- d'un coup ; `codes-defaut.test.tsx` et les captures doivent le montrer pour les trois gravités. Les séries `parcours-connexion`, `transfert` et `transfert-details` affichent des messages FA- : elles doivent rester vertes sans changement.
 - **Le `.exe`** : les liens externes (GitHub, Clarity) doivent s'ouvrir dans le navigateur, pas dans la fenêtre de l'appli (même mécanisme que les liens actuels des Crédits).
+
+---
+
+## 10. Précisions et corrections intégrées à la livraison (31/12/2026)
+
+Écarts entre le texte des §2 à §9 et le code livré, tous relus et acceptés pendant les relectures de PR ; ce paragraphe fait foi en cas de doute.
+
+- **P1 — intertitres du CHANGELOG** (C3-4) : paragraphes en gras suivis de puces, pas `### ` (le moteur `analyserChangelog` ne lit pas ce niveau de titre ; `changelog.ts` et `FenetreChangelog.tsx` non modifiés pour cela). §2.7 corrigé.
+- **P2 — qui porte les fenêtres** (C3-4) : le fournisseur `AideProvider` porte l'aide, la présentation, les nouveautés et le Changelog ouvert depuis l'aide, une seule fenêtre à la fois, pour que leurs liens marchent partout ; seul `DashboardPage` décide, une fois, de ce qui s'ouvre au lancement (jamais pendant une session expirée).
+- **P3 — « déjà utilisateur »** (C3-4) : `estDejaUtilisateur` cherche une clé de stockage aux préfixes `forge-armory` ou `d2-build-analyzer`, en excluant exactement `forge-armory.presentation.v1` ; faux si le stockage refuse.
+- **Titres des résultats de la recherche** (C3-1) : un terme du lexique a pour titre le terme et pour origine « Lexique » ; une fiche a pour titre son message (avec `{N}`, `{M}`, `{compte}` et `{raison}` remplacés par « … ») et pour origine « Que faire si… » ; le score a pour titre et origine « Comprendre le score ».
+- **Banc de test** (C3-5) : `changelog=vide` dans l'URL de la série `presentation` injecte un CHANGELOG sans section pour la version, afin que les contrôles « sans nouveautés » ne dépendent pas du vrai fichier.
+- **Corrections après la chasse aux bugs de Vibe** (PR #175) : le Changelog ouvert depuis l'aide se rend dans `document.body` au niveau 1100, au-dessus de la fenêtre d'origine ; « Commencer » et « C'est noté » portent la classe `fa-eq--actif` au lieu de `aria-pressed` ; le message « Aucun résultat » coupe une requête très longue.
+- **Correction de la recette d'Ory** (PR #176) : tableau des poids, colonnes des contextes élargies (12 %) et en-têtes sans coupure en plein mot (« Roaming » était sur deux lignes). Le tableau à 380 px reste au chantier smartphone.
 
 ---
 
