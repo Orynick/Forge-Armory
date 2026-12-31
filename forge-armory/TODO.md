@@ -116,7 +116,7 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      et `.exe` ; détail au DEVLOG). **Reste** : vérifier que le site public affiche « v0.13.0 »
      en pied de page (build hook appelé à la release ; sinon « Netlify — republier le site » après
      la remise à zéro des crédits, accord d'Ory) ; fermer les PR #58 et #59 (brouillons remplacés
-     par le C3) et supprimer les branches du C3 (Ory, interface GitHub).
+     par le C3) et supprimer les branches du C3 et `draft-aide`, `draft-tutoriel-accueil` (Vibe, prompt de Claude du 31/12/2026).
    - **Après le lot C** (décision d'Ory du 19/12/2026, fiche de bug) : données du jeu
      allégées (décision sur la mesure faite pendant C1), puis chantier « Nettoyage » (décision d'Ory du 29/12/2026, section 🧽), puis chantier « performance »
      (données du jeu en arrière-plan), avant ou avec le chantier smartphone. Pistes

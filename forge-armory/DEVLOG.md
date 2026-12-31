@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — CHANTIER : Nettoyage — spec validée (N0)
+
+**Demande d'Ory** (31/12/2026 – 01/01/2027) : enchaîner sur le Nettoyage, avant le chantier « performance » (ordre revu le 31/12/2026 sur les mesures du 21/12 : l'ouverture de la base du jeu ne prend qu'environ 1 s, l'allègement des données sera décidé dans la Performance sur une mesure neuve) ; « On met ça sur une draft-nettoyage ». Branche `draft-nettoyage` créée sur `main` = `a0acc79` (accord d'Ory).
+
+**Analyze de Claude** (01/01/2027, graphe des imports depuis `src/main.tsx`, `electron/`, `vite.config.ts`, `tests/`, `scripts/` ; recherche de chaque `export` ; classes CSS) : 7 fichiers morts (ancienne recherche du Manifest, ancien bloc Connexion, ancien export DIM, « Solo sans mourir ») ; 13 exports jamais utilisés (dont 5 fonctions de diagnostic sans bouton) ; règles CSS mortes ; **`SelecteurInventaire.tsx` (1 386 lignes) n'est plus affiché depuis C2 mais 5 pages d'essai le montent, et jusqu'à 14 séries d'interface, dont le parcours « équiper », passent par lui** ; 2 séries vertes hors de la porte (`forge-souhaits`, `transfert-details`) ; `GITIGNORE-A-AJOUTER.txt` déjà appliqué ; `documentation/tests/` revenu avec la récupération du 07/11/2026. Déjà propres : `public/`, variables inutilisées (`noUnusedLocals`).
+
+**Décisions d'Ory** (01/01/2027, « A » aux 5 questions) : Q1 « Solo sans mourir » supprimé (le code reste dans l'historique Git) ; Q2 les séries passent sur les vrais composants dans ce chantier, puis `SelecteurInventaire.tsx` est supprimé ; Q3 découpages des gros fichiers et alertes du build au chantier « performance » ; Q4 `documentation/tests/` supprimé (décision du 14/10/2026 confirmée) ; Q5 version **0.13.1**, corrective : rien ne change pour le joueur. Spec validée (« go »).
+
+**Livré dans ce commit (N0)** : `documentation/specs/SPEC-NETTOYAGE-2027-01-01.md` (validée ; sous-lots N0 à N7, Article XIV : sans objet) ; ligne INDEX ; version `0.13.1-provisoire` (`package.json`, `package-lock.json`) ; TODO (ménage des PR #58, #59 et des branches du C3 confié à Vibe) ; section `## v0.13.1` du `CHANGELOG.md` écrite dès maintenant (choix de Claude : le contrôle `nouveautes.test.ts` exige une section pour la version du `package.json`, et c'est aussi le texte de « Les nouveautés » et de la release ; brouillon à relire par Ory à la recette, daté à la livraison).
+
+---
+
 ## 31/12/2026 — Décision : Article XIV « Ergonomie » de la Constitution, règles d'ergonomie, charte graphique à jour
 
 **Demande d'Ory** (31/12/2026, « Vas-y enchaîne ») : clore le chantier ergonomie par l'Article XIV prévu le 17/12/2026 (TODO §0 bis, option 1 : « à la fin du chantier ergonomie, après le lot C, quand les règles sont stables »).
