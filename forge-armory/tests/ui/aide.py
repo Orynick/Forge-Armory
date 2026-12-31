@@ -83,6 +83,14 @@ with sync_playwright() as p:
     attendu = page.evaluate("""() => window.__ordrePiliers.map((cle) => ['neutre', 'roaming', 'dps', 'pvp'].map((contexte) => `${Math.round(window.__poidsPiliers[contexte][cle] * 100)} %`))""")
     reel = page.locator("[data-poids-piliers] tbody tr").evaluate_all("rows => rows.map((row) => [...row.querySelectorAll('td[data-contexte]')].map((td) => td.textContent.trim()))")
     ok("TABLEAU : les poids sont lus dans POIDS_PILIERS ; Neutre affiche 10 / 20 / 15 / 30 / 25 %", reel == attendu and [ligne[0] for ligne in reel] == ["10 %", "20 %", "15 %", "30 %", "25 %"], {"reel": reel, "attendu": attendu})
+    # FR : ⚠️ CHANGÉ (31/12/2026, ergonomie, C3 recette d'Ory) - à 1 150 px, chaque en-tête de contexte (Neutre, Roaming, DPS, PvP) tient sur une seule ligne, sans coupure en plein mot.
+    # EN: CHANGED - at 1150px, each context header fits on one line, without a mid-word break.
+    entetes_contextes = page.locator("[data-poids-piliers] thead th").evaluate_all("""cellules => cellules.slice(2).map((th) => {
+      const plage = document.createRange(); plage.selectNodeContents(th);
+      const lignes = new Set([...plage.getClientRects()].map((r) => Math.round(r.top)));
+      return { texte: th.textContent.trim(), lignes: lignes.size };
+    })""")
+    ok("TABLEAU : à 1 150 px, les en-têtes Neutre / Roaming / DPS / PvP tiennent chacun sur une ligne (Roaming n'est plus coupé)", [e["texte"] for e in entetes_contextes] == ["Neutre", "Roaming", "DPS", "PvP"] and all(e["lignes"] == 1 for e in entetes_contextes), entetes_contextes)
 
     page.evaluate("window.__ouvrirAide({ lexique: 'aspect' })"); page.wait_for_timeout(150)
     ok("CIBLE LEXIQUE : une seconde ouverture change le contenu sans créer une seconde modale", page.get_by_role("dialog", name="Aide", exact=True).count() == 1 and page.locator('[data-definition-lexique="aspect"]').count() == 1)
