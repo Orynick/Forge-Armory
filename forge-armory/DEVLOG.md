@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 31/12/2026 — LIVRAISON 0.13.0 (tag `v0.13.0`) : PR finale fusionnée, `.exe` publié ; site public à vérifier
+
+**PR finale #177** (`draft-ergonomie` → `main`) ouverte par Claude avec l'accord d'Ory (« go », 31/12/2026), fusionnée par Ory : commit de fusion `538a996`. Vérifié après fusion : l'arbre de `main` est **identique** à celui de `draft-ergonomie` (`ed7b18b`, commit de livraison posé sur la recette) ; `package.json` en `0.13.0`, CHANGELOG en tête `## v0.13.0 — 31/12/2026`. CI de la PR verte : logique **107/107 suites, 2 449/2 449 contrôles** ; porte UI **59/59 séries, 1 740/1 740 contrôles** ; parcours **5/5 séries, 43/43 contrôles** ; aucun fichier de `src/lib/scoring/`, `src/lib/forge/`, `src/lib/loadouts/` touché (Article I).
+
+**Tag et release** : la création du tag par Claude a été refusée par la politique de l'environnement (API et `git push` du tag : HTTP 403, non réessayé). **Release `v0.13.0` créée par Ory** sur GitHub (tag sur `538a996`), avec le texte fabriqué depuis le CHANGELOG (Q8 = A : en-tête de téléchargement de `release.yml`, puis la section `v0.13.0`). Workflows « Release Windows » et « CI » sur le tag verts : `Forge-Armory-Setup-0.13.0.exe` (130 Mo) et son `.blockmap` joints à la release.
+
+**Site public** : le build hook a été appelé à la fin de la release (journal : « Build hook appelé : Netlify publie le site de la version v0.13.0 »). La préversion s'est reconstruite le 31/12 : les crédits Netlify sont peut-être revenus. **À vérifier** : « v0.13.0 » en pied de page de forge-armory.orynick.fr ; sinon, « Netlify — republier le site » après la remise à zéro des crédits (accord d'Ory).
+
+**Reste** : coup d'œil d'Ory au `.exe` officiel ; fermer les PR #58 et #59 et supprimer les branches du C3 (interface GitHub, Ory) ; fermer la préversion (TODO, accord d'Ory à chaque étape) ; ensuite, Article XIV « Ergonomie », chantiers Nettoyage, Performance et smartphone.
+
+---
+
 ## 31/12/2026 — LIVRAISON 0.13.0 — recette validée (lot C3 : aide et présentation)
 
 **Recette d'Ory (31/12/2026)** : `A-TESTER-0.13.0` — **toutes les cases validées**, site (préversion, qui s'est bien reconstruite et affichait `v0.13.0-provisoire`) et `.exe` (« Écoute tu peux tout cocher »). Une seule remarque, corrigée avant la livraison : « Roaming » coupé sur deux lignes dans le tableau des poids (PR #176, entrée ci-dessous). Avant cela, Claude a passé dans Chrome les cases du site qu'il pouvait vérifier, toutes conformes : nouveautés une seule fois, présentation (6 écrans, flèches, visuels 3 et 4 complets, clic à côté sans effet, Échap, case décochée qui la fait revenir, « Revoir la présentation »), « ? Aide » sur les 5 vues, recherche (« fabriquée », « FA-CNX-02 », « zzz »), lexique 18 termes, 34 fiches en 7 familles, crédits et liens externes, 6 « ? » des blocs, bulle ⓘ, Changelog depuis l'aide au-dessus, aucune erreur de console. Le navigateur d'Ory a été laissé à l'état normal (`nePlusAfficher: true`, `versionVue: "0.13.0"`).
