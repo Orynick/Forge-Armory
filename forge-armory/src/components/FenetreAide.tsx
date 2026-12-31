@@ -21,6 +21,8 @@ import { versionCourte } from "../lib/presentation";
 import contenuChangelogDefaut from "../../CHANGELOG.md?raw";
 // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-4) - les rubriques présentation/nouveautés ouvrent les vraies fenêtres et le Changelog existant.
 // EN: CHANGED - presentation/what's new rubriques open the real windows and the existing Changelog.
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie, C3 corrections chasse) - #3 : les requêtes longues sans espace passent à la ligne dans le message sans résultat.
+// EN: CHANGED - bug-hunt #3: long queries without spaces wrap in the no-result message.
 
 const LEXIQUE_TRIES = [...LEXIQUE].sort((a, b) => a.terme.localeCompare(b.terme, "fr"));
 const CONTEXTES_POIDS = [
@@ -254,7 +256,7 @@ export default function FenetreAide({ cible, onFermer, contenuChangelog = conten
   let contenu: ReactNode;
   if (rechercheActive) {
     if (!resultatCourant) {
-      contenu = <p role="status" data-aucun-resultat-aide="">Aucun résultat pour « {requete.trim()} ». Essayez un autre mot, ou parcourez les rubriques.</p>;
+      contenu = <p role="status" data-aucun-resultat-aide="" style={{ overflowWrap: "anywhere" }}>Aucun résultat pour « {requete.trim()} ». Essayez un autre mot, ou parcourez les rubriques.</p>;
     } else {
       const synonymeVisible = recherche.synonyme && resultatCourant.type === "lexique" && resultatCourant.titre === recherche.synonyme.terme;
       contenu = (

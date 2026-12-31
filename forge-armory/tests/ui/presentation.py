@@ -2,6 +2,8 @@
 # EN: ADDED - UI test of launch presentation, what's new, help links and responsive layout.
 # FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-4, relecture) - contrôle des rectangles des visuels et du focus initial.
 # EN: CHANGED - check visual element rectangles and initial focus.
+# FR : ⚠️ CHANGÉ (30/12/2026, ergonomie, C3 corrections chasse) - contrôle #2 de la classe active sans aria-pressed sur Commencer et C'est noté.
+# EN: CHANGED - bug-hunt #2 control for the active class without aria-pressed on Start and Got it.
 # Toutes les URL contiennent `presentation=` : le banc de test ne neutralise donc pas cette série. Le faux CHANGELOG est injecté par `changelog=1` dans entree-presentation.tsx.
 # EN: every URL contains `presentation=`, so the harness does not neutralize this series. The fake CHANGELOG is injected with `changelog=1` in entree-presentation.tsx.
 import glob, os, subprocess, sys, traceback
@@ -103,6 +105,11 @@ try:
                 geometries_1150[numero] = geometrie_visuels(page, une_ligne=True)
             capture(page, f"presentation-ecran-{numero}-1150")
         commencer = page.locator("[data-commencer-presentation]").inner_text()
+        # FR : ⚠️ CHANGÉ (30/12/2026, ergonomie, C3 corrections chasse) - #2 : Commencer garde l'aspect actif par sa classe, sans état aria-pressed.
+        # EN: CHANGED - bug-hunt #2: Start keeps its active appearance through its class, without aria-pressed.
+        style_commencer = page.locator("[data-commencer-presentation]").evaluate("""b => ({ ariaPressed: b.getAttribute('aria-pressed'), actif: b.classList.contains('fa-eq--actif'), couleur: getComputedStyle(b).color })""")
+        ok("C3 corrections · #2 : Commencer n'a pas d'aria-pressed, porte fa-eq--actif et reste cyan rgb(143, 243, 255)", style_commencer["ariaPressed"] is None and style_commencer["actif"] and style_commencer["couleur"] == "rgb(143, 243, 255)", style_commencer)
+        capture(page, "c3-corrections-presentation-ecran-6-1150")
         page.keyboard.press("ArrowLeft"); attendre_presentation(page, 5)
         page.keyboard.press("ArrowRight"); attendre_presentation(page, 6)
         page.locator("[data-ne-plus-afficher]").focus(); page.keyboard.press("ArrowLeft"); page.wait_for_timeout(150)
@@ -145,7 +152,12 @@ try:
         texte6 = page.locator("[data-nouveautes]").inner_text()
         focus6 = page.evaluate("() => document.activeElement === document.querySelector('[data-c-est-note]')")
         ok("6 bis. Ouverture des nouveautés : le focus est sur le bouton C'est noté, pas sur le cadre", focus6, {"focusCEstNote": focus6})
+        # FR : ⚠️ CHANGÉ (30/12/2026, ergonomie, C3 corrections chasse) - #2 : même contrôle de classe active sans aria-pressed pour C'est noté.
+        # EN: CHANGED - bug-hunt #2: same active-class control without aria-pressed for Got it.
+        style_note = page.locator("[data-c-est-note]").evaluate("""b => ({ ariaPressed: b.getAttribute('aria-pressed'), actif: b.classList.contains('fa-eq--actif'), couleur: getComputedStyle(b).color })""")
+        ok("C3 corrections · #2 : C'est noté n'a pas d'aria-pressed, porte fa-eq--actif et reste cyan rgb(143, 243, 255)", style_note["ariaPressed"] is None and style_note["actif"] and style_note["couleur"] == "rgb(143, 243, 255)", style_note)
         capture(page, "nouveautes-1150")
+        capture(page, "c3-corrections-nouveautes-1150")
         page.locator("[data-c-est-note]").click(); page.wait_for_selector("[data-nouveautes]", state="detached")
         etat6 = stockage(page)
         page.reload(); page.wait_for_function("window.__pret===true"); page.wait_for_timeout(500)
