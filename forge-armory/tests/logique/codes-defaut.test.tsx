@@ -70,11 +70,21 @@ ok("detail = texte brut de l'erreur (jamais affiché hors du <details>)", interp
 ok("RIEN ne mène à FA-JEU-02 (provisoire, décision du 11/12)", cas.every(([,, ctx]) => interpreterErreur(new Error("Bungie refuse ce changement en pleine activité : passez en orbite"), ctx).code !== "FA-JEU-02") && interpreterErreur(new Error(""), "autre").code !== "FA-JEU-02");
 
 // ---------- 3. MessageDefaut (rendu statique) ----------
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - les contrôles comptent les boutons hors <details> et reconnaissent uniquement le nouveau lien d'aide.
+// EN: controls count buttons outside <details> and recognize only the new help link.
+const boutonsHorsDetails = (html: string): string[] => Array.from(html.replace(/<details[\s\S]*<\/details>/, "").matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g), (m) => m[0]);
+const estEnSavoirPlus = (bouton: string): boolean => bouton.includes('data-en-savoir-plus=""') && />\s*En savoir plus\s*<\/button>/.test(bouton);
+const ligneAction = (html: string): string => html.match(/<div style="[^"]*gap:12px[^"]*">([\s\S]*?)<\/div>/)?.[1] ?? "";
 const bloquant = renderToStaticMarkup(<MessageDefaut code="FA-CNX-01" detail="SessionExpiree brut" actions={{ "Se reconnecter": () => {} }} />);
 ok("MessageDefaut bloquant : role=\"alert\", fa-encart, pastille « Bloquant », message exact, « ce qui n'a pas bougé », bouton d'action, <details> « Détail technique »", bloquant.includes('role="alert"') && bloquant.includes("fa-encart") && bloquant.includes("Bloquant") && bloquant.includes("Votre session Bungie a expiré.") && bloquant.includes("Votre build en cours est conservé.") && bloquant.includes("Se reconnecter") && bloquant.includes("Détail technique") && bloquant.includes('data-code-defaut="FA-CNX-01"'), bloquant.slice(0, 400));
 ok("MessageDefaut : le detail brut n'est QUE dans le <details> (pas en clair hors repli)", !bloquant.replace(/<details[\s\S]*<\/details>/, "").includes("SessionExpiree brut"));
+const attentionAide = renderToStaticMarkup(<MessageDefaut code="FA-CNX-02" detail="x" actions={{ "Réessayer": () => {} }} />);
 const info = renderToStaticMarkup(<MessageDefaut code="FA-MAN-05" detail="x" />);
-ok("MessageDefaut info (FA-MAN-05, sans action) : role=\"status\", pastille « Info », AUCUN bouton d'action (hors « Copier pour le signaler » du <details>)", info.includes('role="status"') && info.includes("Info") && !info.replace(/<details[\s\S]*<\/details>/, "").includes("<button"));
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - ancienne assertion : aucun bouton hors <details> ; nouvelle : exactement « En savoir plus », seul sans action, et aucun autre bouton.
+// EN: old assertion: no button outside <details>; new: exactly "Learn more", alone without an action, and no other button.
+ok("MessageDefaut info (FA-MAN-05, sans action) : role=\"status\", pastille « Info », exactement le bouton « En savoir plus » hors <details>, aucun bouton d'action ni autre bouton", info.includes('role="status"') && info.includes("Info") && boutonsHorsDetails(info).length === 1 && estEnSavoirPlus(boutonsHorsDetails(info)[0]) && boutonsHorsDetails(ligneAction(info)).length === 1, boutonsHorsDetails(info));
+ok("MessageDefaut C3-3 : « En savoir plus » est présent une fois pour les trois gravités (FA-CNX-01, FA-CNX-02, FA-MAN-05)", [bloquant, attentionAide, info].every((html) => boutonsHorsDetails(html).filter(estEnSavoirPlus).length === 1), [bloquant, attentionAide, info].map(boutonsHorsDetails));
+ok("MessageDefaut C3-3 : avec une action, « En savoir plus » est sur la même ligne et À SA DROITE (FA-CNX-01 et FA-CNX-02)", [bloquant, attentionAide].every((html) => { const boutons = boutonsHorsDetails(ligneAction(html)); return boutons.length === 2 && !estEnSavoirPlus(boutons[0]) && estEnSavoirPlus(boutons[1]); }), [bloquant, attentionAide].map((html) => boutonsHorsDetails(ligneAction(html))));
 const att = renderToStaticMarkup(<MessageDefaut code="FA-INV-02" detail="[1642/DestinyNoRoomInDestination] plein" />);
 // ⚠️ l'apostrophe est échappée (&#x27;) en rendu statique : on teste « Rien n » + « déplacé. ».
 ok("MessageDefaut attention : role=\"alert\", pastille « Attention », message + « Rien n'a été déplacé. »", att.includes('role="alert"') && att.includes("Attention") && att.includes("Plus de place à destination.") && att.includes("Rien n") && att.includes("déplacé."));

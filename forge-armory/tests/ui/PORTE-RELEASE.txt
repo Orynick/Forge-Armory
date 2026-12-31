@@ -16,6 +16,10 @@ connexion-boutons
 compte
 # ⚠️ AJOUT (15/12/2026, lot B, B6.4) : adresses (une adresse par vue, brouillon Mon Build, retour après connexion). / EN: addresses (one per view, My Build draft, post-login return).
 adresses
+# ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-2) : fenêtre d'aide et bouton « ? Aide ». / EN: help window and "? Help" button.
+aide
+# ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-4) : présentation au lancement et nouveautés. / EN: launch presentation and what's new.
+presentation
 # ⚠️ AJOUT (15/12/2026, lot B, B0.6) : confirmation maison (fenêtre à équerres) rejoint la porte de release
 confirmation
 detail-popup

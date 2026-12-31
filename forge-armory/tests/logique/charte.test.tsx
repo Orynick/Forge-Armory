@@ -277,11 +277,16 @@ ok("B11-legendarium-compte : aucun #b7b3a8 / #7d7a70 en couleur de texte dans le
   ok("B11-reste (FIN DU LOT B11) : aucune ligne `color` + #b7b3a8/#7d7a70 dans tous les .ts/.tsx/.css de src/ (commentaires retirés ; exceptions : src/lib/souhaits/export.ts code d'export critère 21, charte.css .fa-eq:disabled)", fautifsGlobal.length === 0, fautifsGlobal.join(" | "));
 }
 
-// --- B11-reste : « Fermer » de la fenêtre Crédits (DashboardPage) et « ⬇ Exporter en JSON » (AvertissementCacheWeb) en BoutonEquerre ---
+// --- B11-reste : fenêtre Crédits dans Modale et « ⬇ Exporter en JSON » (AvertissementCacheWeb) en BoutonEquerre ---
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-2) - assertion équivalente : Crédits passe par Modale, dont « Fermer » est le BoutonAction de la charte ; le découpage sur data-ouvrir-credits est inchangé.
+// EN: CHANGED - equivalent assertion: Credits goes through Modale, whose Close button is the charter BoutonAction; the data-ouvrir-credits split is unchanged.
 // ⚠️ AJOUT (16/12/2026, lot B, B11-reste) - contrôles source. / EN: source checks.
 const dashboard = readFileSync("src/pages/DashboardPage.tsx", "utf-8");
-ok("B11-reste : le bouton « Fermer » de la fenêtre Crédits (DashboardPage, data-credits) est un BoutonEquerre",
-  /<BoutonEquerre[^>]*onClick=\{\(\) => setCreditsOuverts\(false\)\}[^>]*>Fermer<\/BoutonEquerre>/.test(dashboard));
+const sourceModale = readFileSync("src/components/Modale.tsx", "utf-8");
+ok("B11-reste : la fenêtre Crédits passe par Modale (dont le bouton Fermer est le BoutonAction de la charte)",
+  dashboard.includes('<Modale titre="Crédits" largeur={480} onFermer={() => setCreditsOuverts(false)} fermerSurFond>')
+  && dashboard.includes('<div data-credits=""><ContenuCredits /></div>')
+  && /<BoutonAction id="actions\.fermer" libelle="Fermer"/.test(sourceModale));
 const avertCache = readFileSync("src/components/AvertissementCacheWeb.tsx", "utf-8");
 ok("B11-reste : « ⬇ Exporter en JSON » (data-bouton-exporter-json, AvertissementCacheWeb) est un BoutonEquerre taille compacte",
   /<BoutonEquerre taille="compacte"[^>]*data-bouton-exporter-json=""[^>]*>/.test(avertCache));

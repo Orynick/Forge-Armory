@@ -12,7 +12,16 @@ import BoutonEquerre from "../components/charte/BoutonEquerre";   // ⚠️ AJOU
 import { useLocation, useNavigate } from "react-router-dom";   // ⚠️ AJOUT (15/12/2026, ergonomie lot B, B6.1) : la vue et la rubrique sont DÉRIVÉES du chemin (useLocation) ; tout changement de vue passe par useNavigate(). / EN: view and rubric are DERIVED from the path (useLocation); every view change goes through useNavigate().
 import { cheminDeVue, estCheminConnu, memoriserCheminRetour, vueDeChemin } from "../lib/adresses";   // ⚠️ AJOUT (15/12/2026, lot B, B6.1/B6.3) : table vue ↔ chemin + retour après connexion. / EN: view ↔ path table + post-login return.
 import { effacerBrouillonMonBuild, lireBrouillonMonBuild, programmerEcritureAntiRebond } from "../lib/brouillonMonBuild";   // ⚠️ AJOUT (15/12/2026, lot B, B6.2) : brouillon de « Mon Build » (anti-rebond 500 ms). / EN: "My Build" draft (500 ms debounce).
-import { useDialogueClavier } from "../lib/useDialogueClavier";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) : fenêtres au clavier. / EN: keyboard dialogs.
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-2) - Crédits passe par Modale et le contenu partagé ; le bouton Aide utilise le contexte. L'ancien hook clavier des Crédits est retiré.
+// EN: CHANGED - Credits now uses Modale and shared content; the Help button uses the context. The old Credits keyboard hook is removed.
+import Modale from "../components/Modale";
+import ContenuCredits from "../components/ContenuCredits";
+import { useAide } from "../components/AideContexte";
+import { estDejaUtilisateur, lireEtatPresentation, quoiAfficher, versionCourte } from "../lib/presentation";
+import { sectionChangelog } from "../lib/aide/nouveautes";
+import contenuChangelogDefaut from "../../CHANGELOG.md?raw";
+// FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-4) - décision de lancement unique, après le premier rendu et jamais pendant FA-CNX-01.
+// EN: ADDED - one launch decision, after the first render and never while FA-CNX-01 is visible.
 import { VueVisibleContext } from "../components/VueVisible";   // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - visibilité de la vue propriétaire des portails. / EN: owner-view visibility for portals.
 import { Database } from "sql.js";
 import { evaluerBuild } from "../lib/scoring/pillars";
@@ -96,7 +105,12 @@ import { EtatPonderations, lirePonderations, poidsActifsEnFractions } from "../l
 // EN: manual stat adjustments (the −/+ bar buttons).
 import { PAS_AJUSTEMENT_STAT, aDesAjustementsStats } from "../lib/scoring/stats";
 
-export default function DashboardPage() {
+interface PropsDashboard {
+  /** FR : ⚠️ AJOUT (30/12/2026, C3-4) - faux CHANGELOG injecté par le test de présentation ; défaut = fichier embarqué. / EN: fake CHANGELOG injected by the presentation test; default = bundled file. */
+  contenuChangelog?: string;
+}
+
+export default function DashboardPage({ contenuChangelog = contenuChangelogDefaut }: PropsDashboard = {}) {
   // FR : le build n'est plus une constante figée - on garde une copie
   // modifiable en state, pour que le sélecteur de classe (pilier 1) ait un
   // effet réel sur le scoring affiché. C'est un premier pas ; la vraie
@@ -116,11 +130,10 @@ export default function DashboardPage() {
     }
     return programmerEcritureAntiRebond(monBuild);
   }, [monBuild]);
-  // FR : ⚠️ AJOUT (19/10/2026, chantier « saisons et sources ») - ouverture du pop-up « Crédits » du pied de page. / EN: credits pop-up state.
+  // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-2) - Crédits utilise Modale : refCredits et son hook clavier sont supprimés ; useAide alimente le bouton d'en-tête.
+  // EN: CHANGED - Credits uses Modale: refCredits and its keyboard hook are removed; useAide feeds the header button.
   const [creditsOuverts, setCreditsOuverts] = useState(false);
-  // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A8) - fenêtre Crédits au clavier (Échap ferme, boucle Tab, focus rendu) : hook appelé sans condition, piloté par `actif = creditsOuverts`. / EN: keyboard handling of the Credits window (hook unconditional, driven by `actif`).
-  const refCredits = useRef<HTMLDivElement>(null);
-  useDialogueClavier(refCredits, () => setCreditsOuverts(false), creditsOuverts);
+  const { ouvrir, ouvrirPresentation, ouvrirNouveautes } = useAide();
   // FR : AJOUT (04/12/2026, TODO §33, SPEC-CHANGELOG-2026-12-04) - fenêtre « Changelog » (bouton en bas de page à côté de « Crédits » ; contenu = CHANGELOG.md embarqué au build ; même composant site ET logique). / EN: changelog pop-up state.
   const [changelogOuvert, setChangelogOuvert] = useState(false);
   // FR : ⚠️ AJOUT (24/08/2026) - profil des triomphes pour la vitrine « Solo
@@ -438,7 +451,23 @@ export default function DashboardPage() {
   // EN: ⚠️ ADDED - expired session (public client: reconnecting is the
   // only way back).
   // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : la bannière d'expiration et l'outil dev sont RESTAURÉS à l'identique (edec349) et rendus juste sous <BarrePret> ; le lecteur `sessionExpiree` est rétabli. B7 remplacera le tout par le message FA-CNX-01. / EN: the expiry banner and dev tool are RESTORED verbatim and rendered just below <BarrePret>; the `sessionExpiree` reader is back. B7 will replace them with the FA-CNX-01 message.
-  const [sessionExpiree, setSessionExpiree] = useState(false);
+  // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-4) - l'état initial lit déjà la session pour ne jamais ouvrir la présentation sous une session expirée dès le premier rendu.
+  // EN: CHANGED - initial state already reads the session so the presentation never opens under an expired session on the first render.
+  const [sessionExpiree, setSessionExpiree] = useState(() => etatSession() === "expiree");
+  const decisionLancementPrise = useRef(false);
+  useEffect(() => {
+    if (sessionExpiree || decisionLancementPrise.current) return;
+    decisionLancementPrise.current = true;
+    const version = versionCourte(__VERSION_APP__);
+    const affichage = quoiAfficher(
+      lireEtatPresentation(),
+      __VERSION_APP__,
+      estDejaUtilisateur(),
+      sectionChangelog(contenuChangelog, version) !== null,
+    );
+    if (affichage === "presentation") ouvrirPresentation();
+    else if (affichage === "nouveautes") ouvrirNouveautes();
+  }, [sessionExpiree, contenuChangelog, ouvrirPresentation, ouvrirNouveautes]);
 
   useEffect(() => {
     // FR : ⚠️ CORRIGÉ (03/08/2026) - le bouton "Charger mon inventaire"
@@ -765,7 +794,12 @@ export default function DashboardPage() {
       EN: ⚠️ CHANGED - the title and, far right, the Destiny 2 version taken into account with the patch date. */}
       <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: "1rem" }}>
         <EnTeteApp />
-        <BadgeVersionJeu />
+        {/* FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-2) - le badge et le bouton « ? Aide » forment une colonne calée à droite, sur toutes les vues.
+        EN: CHANGED - the badge and "? Help" button form a right-aligned column on every view. */}
+        <div style={{ marginLeft: "auto", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.375rem" }}>
+          <BadgeVersionJeu />
+          <BoutonEquerre type="button" aria-label="Aide" aria-haspopup="dialog" data-ouvrir-aide="" onClick={() => ouvrir()}>? Aide</BoutonEquerre>
+        </div>
       </div>
 
       {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B4.3) : le bloc Connexion ENTIER (BlocRepliable id="connexion" : pastille, compte, « Déconnexion », « Tester la connexion », BoutonsVuesCompte, RappelAppliPC) est RETIRÉ — remplacé par la barre « Prêt » juste au-dessus du sélecteur de vues. Revue #94 : la bannière de session expirée et l'outil dev « ⏳ Simuler l'expiration (dev) », retirés avec le bloc, sont RESTAURÉS à l'identique juste sous <BarrePret> (la spec B4.3 ne les citait pas dans les retraits ; B7 les remplacera par FA-CNX-01). Les fonctions lancerConnexion / testerConnexion / gererDeconnexion RESTENT (barre + espace Compte B5) ; `lireCompte` du PrerequisContext reste branché sur testerConnexion. BoutonsVuesCompte.tsx n'est plus monté ici (le fichier RESTE pour B5) ; les clés de stockage du bloc « connexion » ne sont pas touchées (Article X). / EN: the whole Connection block is REMOVED — replaced by the "Ready" bar. Review #94: the expiry banner and dev tool are RESTORED just below <BarrePret>. */}
@@ -1126,24 +1160,12 @@ export default function DashboardPage() {
         <button type="button" data-ouvrir-changelog="" onClick={() => setChangelogOuvert(true)} style={{ fontSize: "0.75rem", background: "none", border: "none", color: "#9a8f6a", cursor: "pointer", padding: 0, textDecoration: "underline", minHeight: "1.5rem" }}>Changelog</button>   {/* ⚠️ CHANGÉ (12/12/2026, lot A, A11.3) : cible 24 px (règles A11 appliquées au nouveau bouton). */}
       </p>
       {changelogOuvert && <FenetreChangelog onFermer={() => setChangelogOuvert(false)} />}
+      {/* FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-2) - la fenêtre Crédits du pied de page passe par Modale et réutilise ContenuCredits, sans changer son bouton d'ouverture.
+      EN: CHANGED - the footer Credits window now uses Modale and shared ContenuCredits, without changing its opening button. */}
       {creditsOuverts && (
-        <div onClick={() => setCreditsOuverts(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 60 }}>
-          <div ref={refCredits} role="dialog" aria-modal="true" aria-label="Crédits" data-credits="" onClick={(e) => e.stopPropagation()} style={{ background: "#12151c", border: "1px solid #3a3f4b", borderRadius: 10, padding: "1rem 1.2rem", width: "min(34rem, 92vw)", maxHeight: "80vh", overflowY: "auto", color: "var(--fa-texte)" }}>
-            <h2 style={{ fontSize: "1rem", marginTop: 0 }}>Crédits</h2>
-            <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
-              Forge Armory est un projet de fan, non affilié à Bungie. Destiny 2 est une marque de Bungie, Inc. Les noms de saisons, descriptions de sources et autres données du jeu appartiennent à Bungie.
-            </p>
-            <p style={{ fontSize: "0.8rem", color: "var(--fa-texte-2)" }}>
-              <strong>Données de saisons et de sources</strong> :{" "}
-              <a href="https://github.com/DestinyItemManager/d2-additional-info" target="_blank" rel="noreferrer" style={{ color: "#7aa2f7" }}>d2-additional-info</a>{" "}
-              — Destiny Item Manager, <a href="https://github.com/DestinyItemManager/d2-additional-info/blob/master/LICENSE" target="_blank" rel="noreferrer" style={{ color: "#7aa2f7" }}>licence MIT</a>.
-              Les tables de correspondance (saisons, sources de loot) en sont dérivées et régénérées par <code>data/rebuild-source-filters.ts</code>.
-            </p>
-            <p style={{ textAlign: "right", margin: 0 }}>
-              <BoutonEquerre type="button" onClick={() => setCreditsOuverts(false)}>Fermer</BoutonEquerre>   {/* ⚠️ CHANGÉ (16/12/2026, lot B, B11-reste, règle 2) : bouton texte → BoutonEquerre standard (attributs conservés, style géré par la charte). / EN: text button → standard BoutonEquerre. */}
-            </p>
-          </div>
-        </div>
+        <Modale titre="Crédits" largeur={480} onFermer={() => setCreditsOuverts(false)} fermerSurFond>
+          <div data-credits=""><ContenuCredits /></div>
+        </Modale>
       )}
       {/* FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2) : l'interrupteur du MODE DIAGNOSTIC quitte le pied de page — il est rendu dans la rubrique Connexion de l'espace Compte (PageCompte), avec sa propre condition inchangée (propriétaire ou mode dev). / EN: the diagnostic switch leaves the footer — rendered in PageCompte's Connection rubric. */}
     </div>

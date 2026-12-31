@@ -11,7 +11,10 @@ import { creerCasqueChatoyant } from "../logique/fixtures/casqueChatoyant";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeFaconnee, ajouterSaisons, T_OBJET } from "../logique/fixtures/fauxManifest";
 import { InventairePartageProvider } from "../../src/lib/inventairePartage";   // ⚠️ AJOUT (26/12/2026, C2-6a) : `?partage` monte le VRAI fournisseur (relecture `marquerPerime` testable via __lecturesInventaire). / EN: `?partage` mounts the REAL provider.
 import FenetreDetailsPiece from "../../src/components/FenetreDetailsPiece";   // ⚠️ AJOUT (26/12/2026, C2-6a) : `?modele` ouvre la fenêtre sur un MODÈLE (sans itemInstanceId), comme un objet de Collection. / EN: `?modele` opens the window on a MODEL (no itemInstanceId), like a Collection item.
+import { AideProvider } from "../../src/components/AideContexte";
 import type { GearPiece } from "../../src/types/build";
+// FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - `?aide=1` entoure la vraie fenêtre Détails du fournisseur d'aide ; sans ce paramètre, l'entrée est strictement inchangée.
+// EN: `?aide=1` wraps the real Details window in the help provider; without this parameter, the entry is strictly unchanged.
 
 // Bungie : defaultDamageType Kinetic=1, Thermal(Solaire)=3 ; itemType Armor=2, Weapon=3
 // ⚠️ v0.4.3 : fausse base COMMUNE (`fixtures/fauxManifest.ts`) ; l'arme 111 reçoit les colonnes (armature, canons, chargeurs, traits, souvenir, mods connus, compte-frags) de l'arme d'essai 5001 pour vérifier la popup « Détails » (non-régression du tri des colonnes).
@@ -68,5 +71,6 @@ const PIECES_FENETRE: Record<string, GearPiece> = {
 const mFenetre = /fenetre=([a-z0-9]+)/i.exec(location.search);
 const contenu = <BlocsRepliablesProvider><Hote /><InfobulleGlobale />{/modele/.test(location.search) && <FenetreDetailsPiece db={fausseDb} piece={pieceModele} membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} onFermer={() => {}} />}{mFenetre && PIECES_FENETRE[mFenetre[1].toLowerCase()] && <FenetreDetailsPiece db={fausseDb} piece={PIECES_FENETRE[mFenetre[1].toLowerCase()]} membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} onFermer={() => {}} />}</BlocsRepliablesProvider>;
 // FR : ⚠️ AJOUT (26/12/2026, C2-6a) - `?partage` : le VRAI fournisseur d'inventaire partagé (la relecture après écriture est alors réelle et comptée par la fausse API). / EN: `?partage`: the REAL shared-inventory provider (the post-write re-read is real and counted by the fake API).
-createRoot(document.getElementById("racine")!).render(/partage/.test(location.search) ? <InventairePartageProvider membership={MEMBERSHIP_TEST} db={fausseDb}>{contenu}</InventairePartageProvider> : contenu);
+const contenuAvecAide = /[?&]aide=1/.test(location.search) ? <AideProvider>{contenu}</AideProvider> : contenu;
+createRoot(document.getElementById("racine")!).render(/partage/.test(location.search) ? <InventairePartageProvider membership={MEMBERSHIP_TEST} db={fausseDb}>{contenuAvecAide}</InventairePartageProvider> : contenuAvecAide);
 (window as unknown as { __pret: boolean }).__pret = true;

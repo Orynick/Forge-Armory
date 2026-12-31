@@ -23,11 +23,13 @@ interface Props {
   variante?: "standard" | "enjeu";
   /** FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B0.4) - actions du pied de la fenêtre. / EN: footer actions. */
   pied?: ReactNode;
+  /** FR : ⚠️ AJOUT (30/12/2026, ergonomie lot C3, C3-4) - remplace le bouton « Fermer » quand il est fourni ; absent, le DOM historique est inchangé. / EN: replaces the "Close" button when provided; when absent, the historical DOM is unchanged. */
+  boutonFermer?: ReactNode;
 }
 
 // FR : ⚠️ RETIRÉ (22/10/2026, TODO §25) - la prop `apresTitre` (bouton « Accomplissements » à droite du titre de la modale Carrière, 21/10/2026) n'est plus utilisée : la modale Carrière est supprimée, remplacée par la page « Carrière » (onglet). L'en-tête redevient un simple titre + croix, comme avant le 21/10. / EN: `apresTitre` removed (the Career modal is gone).
 
-export default function Modale({ titre, onFermer, children, largeur = 420, fermerSurFond = false, variante = "standard", pied }: Props) {
+export default function Modale({ titre, onFermer, children, largeur = 420, fermerSurFond = false, variante = "standard", pied, boutonFermer }: Props) {
   // FR : ⚠️ CHANGÉ (12/12/2026, ergonomie lot A, A8) - l'ancien écouteur window « Escape » est RETIRÉ : c'est `useDialogueClavier` qui gère Échap (pile de fenêtres) + Tab/Shift+Tab + focus. / EN: the old window "Escape" listener is REMOVED: `useDialogueClavier` handles Escape (window stack) + Tab cycling + focus.
   const refBoite = useRef<HTMLDivElement>(null);
   // FR : ⚠️ CORRIGÉ (23/12/2026, BUG-FENETRE-VUE-CACHEE) - le clavier suit la visibilité de la vue, sans fermer ni réinitialiser la modale. / EN: keyboard handling follows view visibility without closing or resetting the modal.
@@ -68,7 +70,8 @@ export default function Modale({ titre, onFermer, children, largeur = 420, ferme
             <h2 className="fa-encart__titre">{titre}</h2>
             <div className="fa-encart__ligne" />
           </div>
-          <BoutonAction id="actions.fermer" libelle="Fermer" title="Fermer (Échap)" onClick={onFermer} hauteur="2.25rem" />
+          {/* FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-4) - `boutonFermer` remplace uniquement le bouton, jamais les comportements Échap/fond. / EN: `boutonFermer` replaces only the button, never the Escape/backdrop behaviors. */}
+          {boutonFermer !== undefined ? boutonFermer : <BoutonAction id="actions.fermer" libelle="Fermer" title="Fermer (Échap)" onClick={onFermer} hauteur="2.25rem" />}
         </div>
         <div style={{ marginTop: "1rem" }}>{children}</div>
         {pied && <div className="fa-encart__pied">{pied}</div>}

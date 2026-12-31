@@ -104,7 +104,9 @@ export default function BlocContexte({ contexte, onChanger, ponderations, onPond
   // FR : ⚠️ CHANGÉ (28/12/2026, ergonomie lot C2, C2-13) - le bloc est un BlocRepliable « contexte » (titre dessiné, replié au départ) ; pas de `aDroite` (pas de note) ; l'ancre `data-bloc-contexte` est gardée sur le contenu. Le cadre `.pilier-carte` et le <h3> disparaissent ici. / EN: the block is a "contexte" BlocRepliable (drawn title, folded by default); no `aDroite`; the `data-bloc-contexte` anchor stays on the content.
   const { ouvert, actif, onBasculer, onActiver } = useBlocRepliable("contexte");
   return (
-    <BlocRepliable id="contexte" ouvert={ouvert} actif={actif} onBasculer={onBasculer} onActiver={onActiver}>
+    // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - le « ? » du bloc ouvre la rubrique « Comprendre le score ».
+    // EN: the block's "?" opens the "Comprendre le score" section, with no other block change.
+    <BlocRepliable id="contexte" ouvert={ouvert} actif={actif} onBasculer={onBasculer} onActiver={onActiver} aide={{ rubrique: "score" }}>
     {/* FR : ⚠️ CORRIGÉ (29/12/2026, BUG-POLICE-BLOCS-SCORE, C2-13 bis) - classe `pilier-contenu` sur le contenu : même raison que PilierCarte (les listes du bloc Contexte perdent leur police sans la classe). / EN: FIXED - `pilier-contenu` class on the content, same reason as PilierCarte. */}
     <div className="pilier-contenu" data-bloc-contexte="" style={{ scrollMarginTop: "0.5rem" }}>
 

@@ -132,11 +132,16 @@ try:
            debord["maxDroite"] <= debord["iw"] + 1 and debord["nbSections"] == 11 and all(not c["chevauche"] for c in chev), [debord, chev])
         q.set_viewport_size({"width": 1150, "height": 900}); q.wait_for_timeout(400)
 
-        # ---------- 13.8 : bloc existant SANS aDroite (doctrine, ouvert après le rechargement) : aucun élément d'en-tête ajouté ----------
-        # ⚠️ l'entrée de test n'embarque pas BlocRepliable.css (seule charte.css) : le contrôle est STRUCTUREL (pas de pixels) — la géométrie ± 1 px est couverte par les captures avant/après. / EN: the test entry does not bundle BlocRepliable.css: the control is STRUCTURAL; the ± 1 px geometry is covered by the before/after captures.
-        d = q.evaluate("""() => { const s = document.querySelector('section[data-bloc-repliable="doctrine"]'); const t = s.querySelector('.bloc__titre'); return { entete: !!s.querySelector('.bloc__entete'), aDroite: s.querySelectorAll('[data-a-droite]').length, filsDirect: t.parentElement === s, ouvert: s.classList.contains('bloc--ouvert'), imgAlt: t.querySelector('img').getAttribute('alt') }; }""")
-        ok("13.8 C2-13 : sans aDroite, le bloc « doctrine » (ouvert) n'a NI .bloc__entete NI [data-a-droite] : le bouton titre reste enfant direct de la section, alt inchangé — le DOM est identique à avant",
-           d["entete"] == False and d["aDroite"] == 0 and d["filsDirect"] == True and d["ouvert"] == True and d["imgAlt"] == "Doctrine et Élément", d)
+        # ---------- 13.8 : bloc témoin SANS aide et SANS aDroite : aucun élément d'en-tête ajouté ----------
+        # FR : ⚠️ CHANGÉ (30/12/2026, ergonomie lot C3, C3-3) - doctrine a désormais son « ? » : l'ancienne assertion sur doctrine est déplacée SANS être affaiblie sur le bloc témoin `?sans-aide=1` (connexion, ouvert, sans aide ni aDroite). L'instantané logique couvre aussi les quatre rendus sans aide.
+        # EN: doctrine now has its "?": the former assertion moves, without weakening, to the `?sans-aide=1` witness block (connexion, open, no help or aDroite). The logic snapshot also covers all four no-help renderings.
+        q4 = b.new_context(viewport={"width": 1150, "height": 900}, reduced_motion="reduce").new_page()
+        q4.on("pageerror", lambda e: err.append(str(e)))
+        q4.goto(PAGE + "?sans-aide=1"); q4.wait_for_function("window.__pret===true"); q4.add_style_tag(content=TAILLE_TITRE); q4.add_style_tag(content=CSS_BLOCS); q4.wait_for_timeout(400)
+        d = q4.evaluate("""() => { const s = document.querySelector('section[data-bloc-repliable="connexion"]'); const t = s.querySelector('.bloc__titre'); return { entete: !!s.querySelector('.bloc__entete'), aDroite: s.querySelectorAll('[data-a-droite]').length, aide: s.querySelectorAll('[data-aide-bloc]').length, filsDirect: t.parentElement === s, ouvert: s.classList.contains('bloc--ouvert'), imgAlt: t.querySelector('img').getAttribute('alt') }; }""")
+        ok("13.8 C2-13/C3-3 : sans aide NI aDroite, le bloc témoin « connexion » (ouvert) n'a NI .bloc__entete NI [data-a-droite] NI [data-aide-bloc] : le bouton titre reste enfant direct de la section, alt inchangé — le DOM est identique à avant",
+           d["entete"] == False and d["aDroite"] == 0 and d["aide"] == 0 and d["filsDirect"] == True and d["ouvert"] == True and d["imgAlt"] == "Connexion à Bungie", d)
+        q4.context.close()
 
         # ---------- 13.9 : titres des piliers alignés à gauche comme les autres blocs (relecture PR #166) ----------
         # ⚠️ AJOUT (28/12/2026, relecture PR #166, C2-13) : à 1 150 px, bord gauche ET hauteur de l'image du titre de pilier-1 = ceux du titre de contexte (± 1 px) ; à 380 px, bord gauche identique (± 1 px) et pas de chevauchement image/aDroite. / EN: title images left-aligned like other blocks.
