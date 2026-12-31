@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 31/12/2026 — CORRECTIF : C3, recette d'Ory — « Roaming » coupé sur deux lignes dans le tableau des poids
+
+**Relevé par Ory** (recette 0.13.0, 31/12) : dans l'aide, rubrique « Comprendre le score », l'en-tête « Roaming » du tableau des poids s'affiche sur deux lignes.
+
+**Cause** : les quatre colonnes des contextes faisaient 9 % de la largeur du tableau, et toutes les cellules acceptent une coupure n'importe où (`overflow-wrap: anywhere`) : « Roaming », le mot le plus long, était coupé en plein mot.
+
+**Livré** (`FenetreAide.tsx`, CSS de l'aide seulement) : colonnes des contextes 9 % → 12 %, « Ce qu'il mesure » 40 % → 30 %, « Pilier » 24 % → 22 % ; les en-têtes des contextes ne se coupent plus en plein mot. Sous 700 px, comportement inchangé : le tableau à 380 px reste au chantier smartphone (déjà noté). Aucun texte, aucune donnée, aucune clé de stockage.
+
+**Test** : nouveau contrôle dans `tests/ui/aide.py` — à 1 150 px, les en-têtes Neutre / Roaming / DPS / PvP tiennent chacun sur une ligne. Chiffres de la CI dans la PR.
+
+---
+
 ## 30/12/2026 — CORRECTIF : C3, suite de la chasse aux bugs (#1 Changelog sous la fenêtre d'origine, #2 aria-pressed de Commencer / C'est noté, #3 longue requête dans l'aide)
 
 **Livré** : `FenetreChangelog.tsx` est rendu par `createPortal(…, document.body)` avec la garde SSR de `Modale.tsx`, et son fond passe de `zIndex: 60` à `1100` : ouvert depuis l'aide au-dessus de la vraie fenêtre Détails, il est visible, contient le focus et Échap ne ferme que lui. Sur « Commencer » et « C'est noté » seulement, `aria-pressed="true"` est remplacé par `className="fa-eq--actif"`. La couleur `#8ff3ff` est aussi posée en ligne sur ces deux boutons : le premier run après correction a montré que la classe seule, moins spécifique que `.fa-eq:focus-visible` et `.fa-eq:hover:not(:disabled)`, laissait la couleur calculée à `rgb(230, 251, 255)` au lieu du cyan demandé. Aucun autre `aria-pressed` n'est touché. Dans `FenetreAide.tsx`, le message sans résultat reçoit `overflowWrap: "anywhere"` ; son texte ne change pas.

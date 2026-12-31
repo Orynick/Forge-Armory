@@ -23,6 +23,8 @@ import contenuChangelogDefaut from "../../CHANGELOG.md?raw";
 // EN: CHANGED - presentation/what's new rubriques open the real windows and the existing Changelog.
 // FR : ⚠️ CHANGÉ (30/12/2026, ergonomie, C3 corrections chasse) - #3 : les requêtes longues sans espace passent à la ligne dans le message sans résultat.
 // EN: CHANGED - bug-hunt #3: long queries without spaces wrap in the no-result message.
+// FR : ⚠️ CHANGÉ (31/12/2026, ergonomie, C3 recette d'Ory) - tableau des poids : colonnes des contextes élargies (9 % → 12 %, « Ce qu'il mesure » 40 % → 30 %, « Pilier » 24 % → 22 %) et en-têtes des contextes sans coupure en plein mot (« Roaming » coupé sur deux lignes, relevé par Ory). Sous 700 px, comportement inchangé (chantier smartphone).
+// EN: CHANGED - weights table: wider context columns and no mid-word break in their headers ("Roaming" was split over two lines). Below 700px unchanged (smartphone work).
 
 const LEXIQUE_TRIES = [...LEXIQUE].sort((a, b) => a.terme.localeCompare(b.terme, "fr"));
 const CONTEXTES_POIDS = [
@@ -47,13 +49,15 @@ const CSS_AIDE = `
 .fa-aide__table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.75rem; }
 .fa-aide__table th, .fa-aide__table td { padding: 0.375rem 0.25rem; border-bottom: 1px solid #3a3f4b; vertical-align: top; overflow-wrap: anywhere; }
 .fa-aide__table thead th { color: var(--fa-texte-2); font-weight: 600; }
-.fa-aide__table th:nth-child(1) { width: 24%; }
-.fa-aide__table th:nth-child(2) { width: 40%; }
-.fa-aide__table th:nth-child(n+3) { width: 9%; }
+.fa-aide__table th:nth-child(1) { width: 22%; }
+.fa-aide__table th:nth-child(2) { width: 30%; }
+.fa-aide__table th:nth-child(n+3) { width: 12%; }
+.fa-aide__table thead th:nth-child(n+3) { overflow-wrap: normal; }
 @media (max-width: 700px) {
   .fa-aide__colonnes { grid-template-columns: minmax(0, 1fr); }
   .fa-aide__table { font-size: 0.6875rem; }
   .fa-aide__table th, .fa-aide__table td { padding: 0.25rem 0.125rem; }
+  .fa-aide__table thead th:nth-child(n+3) { overflow-wrap: anywhere; }
 }
 `;
 
