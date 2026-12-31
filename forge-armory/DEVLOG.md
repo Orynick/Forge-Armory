@@ -1,5 +1,21 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — CHANTIER : Nettoyage, N1 — fichiers et règles CSS morts
+
+**Livré dans ce commit (N1, branche `draft-nett-1-fichiers-morts`)** — suppressions (chaque nom recherché dans tout le dépôt avant suppression, résultats dans la PR) :
+- `src/components/ListeResultatsMasques.tsx` (ancienne recherche du Manifest, morte depuis C2) ;
+- `src/components/PastilleConnexion.tsx` et `src/components/BlocConnexion.css` (ancien bloc Connexion, retiré au lot B) ;
+- `src/lib/dim/apiKey.ts` et `src/lib/dim/export.ts` (ancien export DIM ; le dossier `src/lib/dim/` disparaît) ;
+- `src/index.css` : les 9 règles `.pilier-carte--connexion …` (ancien bloc Connexion) et la ligne `.app-shell .barre-pret-ligne` dans le `@media (max-width: 1100px)` (commentaires bilingues « ⚠️ RETIRÉ (01/01/2027, nettoyage, N1) » posés).
+
+**Tests** : `tests/logique/cablage-durcissement-sec.test.ts` — 2 contrôles retirés car ils ne portaient que sur `dim/apiKey.ts` (« CÂBLAGE : dim/apiKey.ts passe la clé DIM par le stockage chiffré » et « CÂBLAGE : l'id d'app DIM (non secret) reste le seul à vivre en localStorage direct ») ; le contrôle « clés des consommateurs = CLES_SECRETS » garde la vérification de `"d2ba.dim.apiKey"` côté `stockageSecurise.ts` (Article X : aucune clé renommée ni effacée). Suite : 27 → 25 contrôles. `tests/ui/faux/oauth.ts` : commentaire seul (mention de `dim/apiKey.ts` retirée). `tests/logique/charte.test.tsx` (hors périmètre §3.1, justification écrite dans la PR, spec §0.7) : le contrôle « au moins 4 .css lus » est remplacé par la vérification par nom des 3 .css restants (plus précis, pas plus faible) — même nombre de contrôles.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2449 → 2447 contrôles (−2, nommés ci-dessus) ; `npm run build` OK, `dist/assets/index-*.js` = 2 293 817 octets avant = après (ne grossit pas). Rien ne change à l'écran (captures avant/après identiques, branche `captures`).
+
+**Note pour plus tard** : l'hôte `api.destinyitemmanager.com` reste dans la CSP (`vite.config.ts`) et la liste blanche réseau (`electron/`) — hors périmètre N1 (§3.2), à traiter dans un prochain lot.
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage — spec validée (N0)
 
 **Demande d'Ory** (31/12/2026 – 01/01/2027) : enchaîner sur le Nettoyage, avant le chantier « performance » (ordre revu le 31/12/2026 sur les mesures du 21/12 : l'ouverture de la base du jeu ne prend qu'environ 1 s, l'allègement des données sera décidé dans la Performance sur une mesure neuve) ; « On met ça sur une draft-nettoyage ». Branche `draft-nettoyage` créée sur `main` = `a0acc79` (accord d'Ory).

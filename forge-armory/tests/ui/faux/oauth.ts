@@ -8,7 +8,7 @@ export async function obtenirAccessTokenValide(): Promise<string> {
   if ((window as unknown as { __bungie?: { sessionExpiree?: boolean } }).__bungie?.sessionExpiree) throw new SessionExpiree();
   return "jeton-de-test";
 }
-// FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0bis) - `lireTokens` manquait : importé par `src/lib/proprietaire.ts` (et `dim/apiKey.ts`), le build des pages de test échouait. Jeton fixe de test, null si session expirée simulée. EN: lireTokens was missing (imported by src/lib/proprietaire.ts); fixed test token.
+// FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A0bis) - `lireTokens` manquait : importé par `src/lib/proprietaire.ts`, le build des pages de test échouait. Jeton fixe de test, null si session expirée simulée. EN: lireTokens was missing (imported by src/lib/proprietaire.ts); fixed test token.
 export interface TokenSet {
   access_token: string;
   refresh_token?: string;

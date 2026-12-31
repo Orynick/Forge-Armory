@@ -271,10 +271,6 @@ summary > span {
   aspect-ratio: 4897 / 1024;
 }
 
-/* ⚠️ AJOUT (21/10/2026, demande de l'utilisateur, capture d'écran annotée) - bloc Connexion, une fois CONNECTÉ : les boutons « Carrière » (au-dessus) et « Accomplissements » forment une colonne CENTRÉE dans la place libre entre le titre et le statut « connecté », à la hauteur du titre et du compte (deux lignes de la grille). Le titre et le statut restent sur la même ligne, le compte sous le titre. Hors connexion, la classe n'est pas posée : mise en page inchangée (et les boutons n'existent pas). Sur une fenêtre étroite, retour à la mise en page empilée (la colonne passe sous le compte). / EN: once connected, the two buttons sit in a column centred in the free space between the title and the status. */
-.pilier-carte--connexion { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: 0.75rem; row-gap: 0.5rem; align-items: start; }
-.pilier-carte--connexion > h3 { display: contents; }
-
 /* FR : ⚠️f AJOUT (14/11/2026, chantier draft-avertissement-cache-web) - bandeau « Builds conservés dans le cache du navigateur » (web uniquement) : mêmes couleurs que le bandeau « session expirée » (fond #2a2418, bordure or sombre #6b5a2a), titre or clair #e0c080, texte gris chaud. / EN: web-only "browser cache" banner, same palette as the session-expiry banner. */
 .avertissement-cache-web { background: #2a2418; border: 1px solid #6b5a2a; border-radius: 6px; padding: 0.6rem 0.7rem; margin: 0 0 0.6rem; }
 .avertissement-cache-web__titre { margin: 0 0 0.3rem; font-size: 0.9rem; color: #e0c080; font-weight: 600; }
@@ -290,16 +286,6 @@ summary > span {
 .lien-telecharger-appli:hover .lien-telecharger-appli__survol,
 .lien-telecharger-appli:focus-visible .lien-telecharger-appli__survol { opacity: 1; }
 .lien-telecharger-appli:focus-visible { outline: 2px solid #7aa2f7; outline-offset: 3px; border-radius: 4px; }
-.pilier-carte--connexion > h3 > .titre-categorie { grid-column: 1; grid-row: 1; }
-.pilier-carte--connexion > h3 > span { grid-column: 3; grid-row: 1; align-self: center; justify-self: end; }
-.pilier-carte--connexion > .connexion-compte { grid-column: 1; grid-row: 2; }
-.pilier-carte--connexion > .connexion-vues-compte { grid-column: 2; grid-row: 1 / span 2; justify-self: center; align-self: start; }
-.pilier-carte--connexion > :not(h3):not(.connexion-compte):not(.connexion-vues-compte) { grid-column: 1 / -1; }
-@media (max-width: 1100px) {
-  .pilier-carte--connexion { display: block; }
-  .pilier-carte--connexion > h3 { display: flex; }
-  .pilier-carte--connexion > .connexion-vues-compte { margin-top: 0.5rem; justify-self: auto; align-self: auto; }   /* le navigateur applique `justify-self` même hors grille : on le neutralise, sinon la colonne se centrait au lieu de rester à gauche */
-}
 
 /* ============================================================================================================================
    ⚠️ AJOUT (07/10/2026, v0.3.13) - TITRES DE CATÉGORIES illustrés (visuels fournis, components/TitreCategorie.tsx) : les six ont le même cadre
@@ -374,11 +360,10 @@ summary > span {
    passent en retour à la ligne UNIQUEMENT sous 1 100 px (avec min-width: 0 pour que les enfants flex
    rétrécissent) : au-dessus, la mise en page validée ne change pas. Plus de sélecteurs génériques
    [class*="barre"] / [class*="rangée"] (ils visaient des composants non mesurés, ex. la barre du bas
-   de B8) : liste EXPLICITE (.barre-pret-ligne). Le sélecteur de vues garde SON comportement de B5.
+   de B8) : liste EXPLICITE. FR : ⚠️ RETIRÉ (01/01/2027, nettoyage, N1) - .barre-pret-ligne n'existe plus dans l'appli. Le sélecteur de vues garde SON comportement de B5.
    EN: ⚠️ CHANGED - filter rows of collapsible blocks wrap ONLY below 1100px; no more generic attribute
-   selectors, explicit list only (.barre-pret-ligne). The view selector keeps its B5 behavior. */
+   selectors, explicit list. EN: ⚠️ REMOVED (01/01/2027, cleanup, N1) - .barre-pret-ligne no longer exists in the app. The view selector keeps its B5 behavior. */
 @media (max-width: 1100px) {
-  .app-shell .barre-pret-ligne,
   .app-shell .bloc__contenu-int > div,
   .app-shell .bloc__contenu > div {
     flex-wrap: wrap;
