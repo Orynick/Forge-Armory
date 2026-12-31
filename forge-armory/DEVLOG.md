@@ -1,5 +1,21 @@
 # DEVLOG — Forge Armory
 
+## 31/12/2026 — Décision : Article XIV « Ergonomie » de la Constitution, règles d'ergonomie, charte graphique à jour
+
+**Demande d'Ory** (31/12/2026, « Vas-y enchaîne ») : clore le chantier ergonomie par l'Article XIV prévu le 17/12/2026 (TODO §0 bis, option 1 : « à la fin du chantier ergonomie, après le lot C, quand les règles sont stables »).
+
+**Proposition de Claude** : `documentation/ergonomie/REGLES-ERGONOMIE.md`, **31 règles** (R1 à R31) tirées des specs des lots A, B, C1, C2 et C3, chacune avec sa source, en 10 familles (textes, messages, actions et sécurité, simulé et réel, charte, lisibilité et accessibilité, mise en page, recherche, aide, tests), plus l'annexe des contrôles automatiques déjà en place ; texte de l'article ; section « Conformité ergonomique » pour le gabarit des specs.
+
+**Décisions d'Ory** (31/12/2026, « 1. A 2. A 3. B 4. A ») :
+1. **Article XIV adopté** tel que proposé.
+2. **Cibles cliquables : 24 px** (lots A et B), avec l'exception WCAG 2.5.8 des petites icônes isolées ; les « ? » des blocs (22 px, lot C3) en relèvent. Écart de la spec C3 (« 22 px ») levé.
+3. **Les écrans déjà livrés passent un audit de conformité complet** (et non une mise en conformité au fil des chantiers) : Article XIV.5 rédigé en conséquence ; l'audit entre à la TODO (§0 bis), par Claude, rapport puis chantier de mise en conformité sur décision d'Ory.
+4. **Charte graphique mise à jour dans le même commit**.
+
+**Livré dans ce commit** : `CONSTITUTION.md` (Article XIV, date d'en-tête, ligne d'annexe du 31/12/2026) ; `documentation/ergonomie/REGLES-ERGONOMIE.md` (nouveau, statut « en vigueur », R21 précisée) ; `templates/SPEC-chantier.md` (section « 4 bis. Conformité ergonomique ») ; `templates/CHECKLIST-spec.md` (deux cases Article XIV) ; `methode/README.md` (Converge vérifie les règles d'ergonomie) ; `CHARTE-GRAPHIQUE.md` (§3 couleurs de l'interface : texte secondaire unique `#9a968a`, doré des actions en jeu, cyan actif ; §11 barre de la Forge « Où × Quoi » du lot C2 ; nouveau §14 « L'interface : composants de la charte » ; décisions de style) ; `TODO.md` (ligne Article XIV remplacée par l'audit de conformité). Aucun fichier de code ni de test.
+
+---
+
 ## 31/12/2026 — LIVRAISON 0.13.0 (tag `v0.13.0`) : PR finale fusionnée, `.exe` publié ; site public à vérifier
 
 **PR finale #177** (`draft-ergonomie` → `main`) ouverte par Claude avec l'accord d'Ory (« go », 31/12/2026), fusionnée par Ory : commit de fusion `538a996`. Vérifié après fusion : l'arbre de `main` est **identique** à celui de `draft-ergonomie` (`ed7b18b`, commit de livraison posé sur la recette) ; `package.json` en `0.13.0`, CHANGELOG en tête `## v0.13.0 — 31/12/2026`. CI de la PR verte : logique **107/107 suites, 2 449/2 449 contrôles** ; porte UI **59/59 séries, 1 740/1 740 contrôles** ; parcours **5/5 séries, 43/43 contrôles** ; aucun fichier de `src/lib/scoring/`, `src/lib/forge/`, `src/lib/loadouts/` touché (Article I).

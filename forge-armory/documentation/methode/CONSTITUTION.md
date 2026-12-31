@@ -1,6 +1,6 @@
 # Constitution — Forge Armory
 
-**Date :** 31 octobre 2026 (mises à jour : 1er novembre 2026, 6 novembre 2026, 12 décembre 2026 : Articles V, IX et XIII ; 19 décembre 2026 : Article XIII en vigueur)
+**Date :** 31 octobre 2026 (mises à jour : 1er novembre 2026, 6 novembre 2026, 12 décembre 2026 : Articles V, IX et XIII ; 19 décembre 2026 : Article XIII en vigueur ; 31 décembre 2026 : Article XIV)
 **Statut :** actif. Seul l'utilisateur peut la modifier (voir Article XI) : toute modification nécessite sa décision explicite, consignée dans le DEVLOG avec sa justification.
 
 Ces règles sont les principes non négociables du projet. Toute spec de chantier doit s'y conformer ; toute exception doit être justifiée par écrit dans la spec.
@@ -94,6 +94,16 @@ La méthode générale du projet reprend sept étapes de [spec-kit](https://gith
 
 L'étape **Assess** (évaluer une idée avant d'en faire un chantier) est facultative ; la décision Go / À clarifier / Abandon revient à l'utilisateur seul. Autant que possible, l'assistant qui fait Analyze ou Converge n'est pas celui qui a écrit ce qu'il contrôle ; sinon, on l'écrit dans le fichier de l'étape.
 
+## Article XIV — Ergonomie (décision d'Ory du 31/12/2026)
+
+Toute nouvelle fonctionnalité et toute modification d'écran respectent les [règles d'ergonomie](../ergonomie/REGLES-ERGONOMIE.md) et la [charte graphique](../identite-visuelle/CHARTE-GRAPHIQUE.md). Les valeurs exactes de l'interface sont dans `src/styles/charte.css`.
+
+1. **Dans la spec.** Chaque spec qui touche l'interface contient une section **« Conformité ergonomique »** : elle cite les règles concernées par leur numéro et dit comment chacune est tenue. Si le chantier change un écran décrit dans l'aide, la spec prévoit la mise à jour de l'aide (règle R29).
+2. **Exceptions.** Une règle ne peut être écartée qu'avec l'accord d'Ory, écrit dans la spec : la règle, la raison et ce qui est concerné.
+3. **Contrôle.** L'étape Converge (Article XIII.4) vérifie la conformité ergonomique sur le code réel avant le test de l'utilisateur.
+4. **Évolution des règles.** Les règles d'ergonomie évoluent avec les chantiers : une règle nouvelle ou modifiée est proposée par l'assistant, décidée par Ory et consignée au DEVLOG dans le même commit. Changer une règle ne change pas cet article ; changer cet article suit l'Article XI.
+5. **L'existant.** Les écrans livrés avant cet article passent un **audit de conformité complet** (décision d'Ory du 31/12/2026). Les écarts trouvés sont classés et corrigés par un chantier dédié, avec sa spec ; jusque-là, ils sont listés dans le rapport d'audit et ne bloquent pas les autres chantiers.
+
 ---
 
 ## Annexe — Leçons du DEVLOG (références)
@@ -111,3 +121,4 @@ L'étape **Assess** (évaluer une idée avant d'en faire un chantier) est facult
 | 01/11/2026 | Échec local connu (`icones.test.tsx`) : l'exigence « N/N » n'était pas tenable telle quelle | Article III (exception documentée) |
 | 05/11/2026 | Merge de propagation committé sur `main` par erreur (branche courante non vérifiée) : PR non validée fusionnée, corrigée par revert | Article XII.2 |
 | 05/11/2026 | Revert de merge non suivi : le merge ultérieur de la PR #31 n'a pas ramené son contenu (fichiers « supprimés » pour git) | Article XII.3 et XII.5 |
+| 31/12/2026 | Règles d'interface dispersées dans cinq specs (lots A, B, C1, C2, C3) : un document unique, et une section « Conformité ergonomique » dans chaque spec | Article XIV |

@@ -143,20 +143,15 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
 
 ### 0 bis. Après le chantier ergonomie — priorité haute (décisions d'Ory du 17/12/2026)
 
-- 🟡 **Constitution, Article XIV « Ergonomie »** (option 1 retenue par Ory le
-  17/12/2026 : à faire à la fin du chantier ergonomie, après le lot C, quand les
-  règles sont stables). Étapes : (1) rassembler les règles aujourd'hui dispersées
-  (specs des lots A, B, C ; `documentation/identite-visuelle/CHARTE-GRAPHIQUE.md`)
-  dans un document unique `documentation/ergonomie/REGLES-ERGONOMIE.md`
-  (vouvoiement, codes de défaut en français, message accompagné du bouton qui règle
-  le problème, raison écrite à côté d'un bouton grisé, Échap et clavier, tailles
-  minimales du texte et des cibles, boutons à équerres, confirmation avant
-  suppression, simulé bien distingué du réel…) ; (2) proposer à Ory l'article :
-  toute nouvelle fonctionnalité et toute modification d'écran respectent ce
-  document et la charte ; chaque spec contient une section « Conformité
-  ergonomique » ; une exception n'est possible qu'avec l'accord d'Ory écrit dans la
-  spec. Modification de la constitution décidée par Ory, dans le même commit que
-  son entrée DEVLOG (Article XI).
+- 🟡 **Audit de conformité ergonomique** (Constitution, Article XIV.5 ; décision d'Ory du
+  31/12/2026 : audit complet, pas au fil de l'eau). Passer **tous les écrans livrés** (Build
+  Analyzer, Load-outs et tiroir, Forge, Optimiseur, Legendarium, Compte, fenêtres, aide et
+  présentation ; site et `.exe` ; 1 150 et 380 px) au crible des 31 règles de
+  `documentation/ergonomie/REGLES-ERGONOMIE.md`, par Claude (code réel + Chrome). Rapport
+  `documentation/ergonomie/AUDIT-CONFORMITE-<date>.md` : écarts classés (bloquant, gênant,
+  mineur), règle par règle ; puis, sur décision d'Ory, un chantier de mise en conformité avec
+  sa spec. Les écarts déjà connus (tableau des poids à 380 px, barre du score sous Firefox
+  Android) restent au chantier smartphone.
 - 🟡 **Nouvelles fonctionnalités retenues** (17/12/2026), à mener **après** le
   chantier ergonomie, en respectant ses règles ; une spec chacune avant tout code :
   - **« Un de vos souhaits est en vente »** : signaler quand une arme de la liste

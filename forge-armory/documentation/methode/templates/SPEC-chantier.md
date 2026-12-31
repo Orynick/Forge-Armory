@@ -37,6 +37,17 @@ Décrire précisément ce que verra/fait l'utilisateur. Toute incertitude est no
 - Règles de scoring impactées : ...
 - Persistance / migration de données : ...
 
+## 4 bis. Conformité ergonomique (Article XIV)
+
+*Seulement si la spec touche l'interface ; sinon, écrire « Sans objet : aucun écran touché ». Règles : [`../../ergonomie/REGLES-ERGONOMIE.md`](../../ergonomie/REGLES-ERGONOMIE.md).*
+
+| Règle | Comment elle est tenue |
+|---|---|
+| R… | … |
+
+- **Aide** : écrans décrits dans l'aide touchés par ce chantier → mise à jour prévue (R29), ou « aucun ».
+- **Exceptions accordées par Ory** : règle, raison, portée (ou « aucune »).
+
 ## 5. Critères d'acceptation (testables)
 
 1. ...

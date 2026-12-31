@@ -37,6 +37,8 @@
 - [ ] Article III : la spec prévoit les tests de logique si la logique change
 - [ ] Article X : rien d'interne ne fuit dans les builds enregistrés, exportés ou partagés ; aucun identifiant protecteur renommé
 - [ ] Aucune UI déjà validée par Ory déplacée ou modifiée sans son accord (Article VI)
+- [ ] Article XIV : la section « Conformité ergonomique » cite les règles concernées, ou dit « Sans objet »
+- [ ] Article XIV : toute exception porte l'accord d'Ory, écrit dans la spec
 
 ## Testabilité
 

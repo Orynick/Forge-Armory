@@ -3,11 +3,11 @@
 Charte des visuels du **Destiny 2 Build Analyzer** — par Orynick/Orygamer.
 
 > **Provenance.** Les §1 à 12 reprennent la charte du kit de visuels (`ressources-installateur/forge-armory/app-assets/docs/charte-graphique.html`, archive v5), dessinée par l'utilisateur. Les parties marquées **« Dans l'appli »** décrivent ce qui est *réellement appliqué* par le code et vérifié par les tests. Les outils qui fabriquent ces visuels sont décrits dans [SCRIPTS-VISUELS.md](SCRIPTS-VISUELS.md).
-> Dernière mise à jour : 19/10/2026 (v0.4.13).
+> Dernière mise à jour : 31/12/2026 (v0.13.0) — §3, §11 et nouveau §14 « L'interface » mis à jour à la fin du chantier ergonomie (Article XIV). Les **règles de comportement** de l'interface sont dans [`../ergonomie/REGLES-ERGONOMIE.md`](../ergonomie/REGLES-ERGONOMIE.md) ; les **valeurs exactes** dans `src/styles/charte.css`.
 
 ## Sommaire
 
-1. [Principes](#1-principes) · 2. [Identité : emblème et titre](#2-identité--emblème-et-titre) · 3. [Couleurs](#3-couleurs) · 4. [Typographie](#4-typographie) · 5. [Géométrie des logos](#5-géométrie-des-logos-cadre-1024--1024) · 6. [Plaque et mise en page](#6-plaque-et-mise-en-page-logo--titre) · 7. [États](#7-états) · 8. [Familles et dimensions](#8-familles-et-dimensions) · 9. [Intégration](#9-intégration-dans-lappli) · 10. [Marques d'objets](#10-marques-dobjets-dans-lappli) · 11. [La barre de la Forge](#11-la-barre-de-la-forge-dans-lappli) · 12. [Catalogue](#12-catalogue) · 13. [Créer un nouveau logo](#13-créer-un-nouveau-logo--liste-de-contrôle)
+1. [Principes](#1-principes) · 2. [Identité : emblème et titre](#2-identité--emblème-et-titre) · 3. [Couleurs](#3-couleurs) · 4. [Typographie](#4-typographie) · 5. [Géométrie des logos](#5-géométrie-des-logos-cadre-1024--1024) · 6. [Plaque et mise en page](#6-plaque-et-mise-en-page-logo--titre) · 7. [États](#7-états) · 8. [Familles et dimensions](#8-familles-et-dimensions) · 9. [Intégration](#9-intégration-dans-lappli) · 10. [Marques d'objets](#10-marques-dobjets-dans-lappli) · 11. [La barre de la Forge](#11-la-barre-de-la-forge-dans-lappli) · 12. [Catalogue](#12-catalogue) · 13. [Créer un nouveau logo](#13-créer-un-nouveau-logo--liste-de-contrôle) · 14. [L'interface : composants de la charte](#14-linterface--composants-de-la-charte)
 
 ## 1. Principes
 
@@ -72,9 +72,11 @@ Fichiers : `public/logo-forge-armory-embleme.png` (304 × 342) et `public/logo-f
 | Fond du bouton actif de la barre de la Forge | `#1b2233` |
 | Bordures et traits | `#3a3f4b`, `#2a2e38` |
 | Texte | `#e8e6df` |
-| Texte secondaire | `#b7b3a8`, `#9a968a`, `#7d7a70` (le plus discret) |
+| Texte secondaire | **`#9a968a` seulement** (`--fa-texte-2`, le plus clair permis : contraste ≥ 4,5:1) ; `#b7b3a8` et `#7d7a70` retirés du texte aux lots A et B — `#7d7a70` reste pour le texte d'un bouton désactivé |
 | **Accent bleu** : coche ✓ « roll réel (équipé en jeu) », informations, bordure du bouton actif de la barre de la Forge | `#7aa2f7` |
-| **« Simulé » et « amélioré »** : badges « Simulation (N …) » et « simulé », légende ▲ « perk amélioré » | `#e8c547` (doré) |
+| **« Simulé » et « amélioré »** : badges « Simulation (N …) » et « simulé », légende ▲ « perk amélioré », pastille « Simulé » | `#e8c547` (doré) |
+| **Actions qui écrivent dans le jeu** (boutons et fenêtres « enjeu ») | doré `#e8b53a` (losange), texte `#fff3c4` |
+| **Choix actif, information active** (bouton actif, survol, focus) | cyan `#8ff3ff` (actif), `#e6fbff` (survol et focus) |
 | Réussite | `#7fd88f` |
 | Avertissement | `#e0c080` |
 | Erreur | `#e08080` |
@@ -162,12 +164,14 @@ Petits signes posés sur les armes et armures ; ils suivent la même logique que
 
 ## 11. La barre de la Forge (dans l'appli)
 
-Une seule ligne, de gauche à droite : bouton **Collection**, bouton **Inventaire** (boutons stylisés du sélecteur, inchangés), **séparateur**, puis les boutons **Armes** et **Armures**, qui choisissent à la fois la vue et la partie.
+*Refaite au lot C2 (C2-3, 24/12/2026) ; l'ancienne barre « Collection, Inventaire │ Armes, Armures » du 19/10/2026 n'existe plus.*
 
-- **Séparateur** : vertical, **1 px**, `#3a3f4b`, étiré sur la hauteur de la barre.
-- **Boutons Armes / Armures** : logos `icones.armes` (épée) et `icones.armures` (bouclier) de l'archive v5 (**24 × 24 px**) suivis du **libellé** ; hauteur **2,75 rem**, marge intérieure 0 / 0,9 rem, coins arrondis de 10 px, espacement 0,35 rem entre le logo et le libellé.
-- **États** (couleurs et bordure, **sans lueur**) : *actif* = texte `#e8e6df`, fond `#1b2233`, bordure 1 px `#7aa2f7` ; *inactif* = texte `#9a968a`, fond `#12151c`, bordure 1 px `#3a3f4b`. La taille ne change pas d'un état à l'autre.
-- **Accessibilité** : la barre est un groupe d'onglets nommé « Vues de la Forge » ; chaque bouton porte son nom en texte (`aria-label`, infobulle) ; le logo est décoratif. Chaque vue (Collection, Inventaire) **garde son propre choix**.
+Une seule ligne à 1 150 px, en deux groupes, chacun précédé d'un petit libellé gris : **« Où »** — Collection, Inventaire, Souhaits ; **« Quoi »** — Armes, Armures. Un **séparateur** vertical (1 px, `#3a3f4b`) entre les deux groupes.
+
+- **Boutons** : les visuels dessinés du sélecteur (`BoutonSousMenu`), tous à la même hauteur (`HAUTEUR_BOUTONS_BARRE`, `PageForge.tsx`) ; état sélectionné = fichier « sélectionné » (§7), la taille ne change pas.
+- **Un seul « Quoi » pour les trois « Où »** : changer l'un garde l'autre. Où = Souhaits : « Armures » est grisé, avec sa raison (« Les Souhaits ne contiennent que des armes. »).
+- **Mémoire** : pendant la session seulement (aucune clé de stockage) ; première ouverture sur Inventaire › Armes si l'inventaire est chargé, sinon Collection › Armes.
+- **L'optimiseur d'armures** n'est plus dans cette barre : c'est une vue à part (lot C2, C2-9).
 
 ## 12. Catalogue
 
@@ -194,6 +198,21 @@ Détail, états et dimensions de chaque fichier : `manifest.json` du kit (`id`, 
 7. **Renommer les identifiants internes** (préfixe unique) avant livraison.
 8. Déclarer le fichier, relancer les outils concernés ([SCRIPTS-VISUELS.md](SCRIPTS-VISUELS.md), §10) et les tests.
 
+## 14. L'interface : composants de la charte
+
+*Ajouté le 31/12/2026. Composants posés au lot B (15/12/2026), ajustés aux finitions du lot B (18/12) et au lot C1 (21/12) ; valeurs exactes dans `src/styles/charte.css`, contrôlées par `tests/logique/charte.test.tsx`.*
+
+| Composant | Aspect |
+|---|---|
+| **Bouton à équerres** (`BoutonEquerre`, classe `fa-eq`) | quatre équerres de 1 px de la couleur du trait, pleines sur le premier tiers du bras puis en fondu (décision du 21/12) ; filet horizontal en haut et en bas ; plaque `#131923` → `#080b11` ; hauteur minimale **24 px**, texte **12 px** (taille compacte pour tous, décision du 18/12). États : repos argent `#d4d9df` ; survol et focus cyan adouci (texte `#e6fbff`, lueur légère) ; **actif** cyan `#8ff3ff` (classe `fa-eq--actif`) ; **désactivé** `#7d7a70`, avec sa raison écrite à côté (`fa-raison`) |
+| **Bouton « en jeu »** (variante `enjeu`) | mêmes équerres en doré, texte `#fff3c4`, **losange doré** devant le libellé ; toujours en fin de rangée, après un séparateur |
+| **Pastille d'état** (`PastilleEtat`, `fa-pastille`) | petites équerres, pas de survol (ce n'est pas un bouton) : prêt `#7fd88f`, en cours `#93b4f9`, périmé et simulé `#e8c547`, erreur `#f08a8a`, en attente `#9a968a` |
+| **Fenêtre** (`Modale`, `fa-encart`) | grandes équerres (bras 44 px), titre en capitales espacées (1,125 rem, `#e8ecf0`) avec sa ligne, bouton dessiné « Fermer » en haut à droite ; variante **dorée** (`fa-encart--enjeu`, titre `#fff3c4`) pour les actions en jeu |
+| **Carte de choix** (`fa-carte`) | encart à petites équerres ; sélectionnée en cyan |
+| **Menu de choix** (`MenuChoix`), **champ de recherche** (`ChampRecherche`), **« Plus de filtres »** (`PlusDeFiltres`) | bouton à équerres « Libellé ▾ », cyan quand un choix est fait ; liste de puces à équerres ; étiquettes retirables (`×`) |
+| **Séparateur** (`fa-separateur`) | trait vertical de 1 px `#3a3f4b`, avant une action en jeu |
+| **Mot cherché** (`fa-surlignage`) | fond `#1f3a44`, texte `#e8fbff` |
+
 ## Décisions de style notables
 
 | Date | Décision |
@@ -202,3 +221,6 @@ Détail, états et dimensions de chaque fichier : `manifest.json` du kit (`id`, 
 | 08/10/2026 | Soulignage des titres à 20 unités (« c'est bon comme ça ») ; icônes de la carte 1 et du bloc « Classe et Doctrine » identiques ; renumérotation des cartes du Scoring |
 | 15/10/2026 | Marques de saison sur les vignettes : filigrane à la taille d'origine ; pastille agrandie ou alignée **rejetée** |
 | 19/10/2026 | Logo à jour fourni par l'utilisateur (**cristaux cyan dans les deux « O »**) et planche de déclinaisons : « reprendre simplement ces visuels » ; **icône Windows et favicons = l'icône d'application** (plus le papillon seul) ; barre de la Forge (Armes / Armures à droite d'Inventaire, séparateur, logos v5) ; SVG du titre |
+| 15–21/12/2026 | Composants de l'interface (lot B) : boutons, pastilles et fenêtres à équerres ; taille compacte pour tous les boutons (18/12) ; équerres à la forme du trait (21/12, lot C1) |
+| 24/12/2026 | Barre de la Forge en « Où × Quoi » (lot C2) |
+| 31/12/2026 | Charte mise à jour à la fin du chantier ergonomie ; règles de comportement de l'interface rassemblées dans `REGLES-ERGONOMIE.md` (Article XIV) |
