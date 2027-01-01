@@ -1,5 +1,16 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-6 — parcours `equiper` sur le vrai « Trouver un objet »
+
+**Livré dans ce commit (N4b-6, branche `draft-nett-4b-6-parcours-equiper`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-parcours.tsx` (branche `?parcours=equiper`) : `SelecteurInventaire` retiré (import + commentaire) ; monté à la place, sous `ConfirmationProvider` + `BlocsRepliablesProvider`, le **vrai `InventairePartageProvider`** (même membership, même db) avec dedans le vrai **`ExplorateurCompact`** — même construction que la page par défaut d'`entree-inventaire.tsx` (N4b-4b). Le faux compte (`installerFauxBungie`) sert l'inventaire (w1 « Fusil à paliers », Titan, équipé). `<SondeSims />` et les autres parcours inchangés.
+- `tests/ui/parcours-equiper.py` : **14/14, nombre inchangé, 0 S**. Partie 1 transposée (T) : Où=Inventaire, Quoi=Armes, « Fusil à paliers » tapé → la ligne `[data-compact-ligne]` apparaît avec `data-compact-lieu="titan"` (vérification réelle, plus de `ok(..., True)`) ; fenêtre ouverte par clic sur le bouton de la ligne. Le reste (perk 6903, « Appliquer en jeu », vouvoiement, SÉCURITÉ 0 écriture, confirmation dorée non cliquée, Annuler, load-out) inchangé (I). `window.__ecrituresBungie` reste à 0.
+- `grep -rn "import SelecteurInventaire\|<SelecteurInventaire" tests/ui/ src/` : **aucun** — plus aucune page de test ne monte SelecteurInventaire (les commentaires qui le citent seront traités en N4c).
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK (aucun `src/`). Local : `parcours-equiper.py` **14/14**. Porte CI : **57 séries, 1 699/1 699 contrôles (inchangé)**, **5 parcours 43/43**. Captures `captures`/`pr-NNN/` : « Trouver un objet » avec la ligne « Fusil à paliers » (lieu Titan) ; fenêtre Détails depuis cette ligne avec « Appliquer en jeu » ; fenêtre dorée de confirmation ouverte, non cliquée.
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage, N4b-5 — `infobulle-build-analyzer` sur le vrai « Trouver un objet »
 
 **Livré dans ce commit (N4b-5, branche `draft-nett-4b-5-build-analyzer`)** — aucun fichier de `src/` ne change :
