@@ -161,7 +161,9 @@ function Hote() {
   const memoireActive = params.has("memoireForge");
   // FR : ⚠️ AJOUT (24/12/2026, ergonomie lot C2, C2-3, relecture) - `?inventaireDiffere` laisse la lecture en cours au montage puis la termine après 1 s. / EN: ⚠️ ADDED - `?inventaireDiffere` keeps the read pending at mount, then completes it after 1 s.
   const inventaireDiffere = params.has("inventaireDiffere");
-  const [inventairePret, setInventairePret] = useState(!inventaireDiffere);
+  // FR : ⚠️ AJOUT (01/01/2027, nettoyage, N4b-4a, correction de relecture PR #185) - `?inventaireErreur` : état « erreur » de l'inventaire partagé (lecture échouée) : objets null, enCours faux → le bouton TEXTE « Charger mon inventaire » est affiché et aucun visuel `[data-actualiser-inventaire]`. / EN: `?inventaireErreur`: shared-inventory "error" state (failed read): null items, not loading → text button shown, no refresh artwork.
+  const inventaireErreur = params.has("inventaireErreur");
+  const [inventairePret, setInventairePret] = useState(!inventaireDiffere && !inventaireErreur);
   useEffect(() => {
     if (!inventaireDiffere) return;
     const minuteur = window.setTimeout(() => setInventairePret(true), 1000);
@@ -184,10 +186,10 @@ function Hote() {
   const w = window as unknown as { __ajoutsBuild: string[]; __retours: number; __demandeTraitee?: number };
   w.__ajoutsBuild = w.__ajoutsBuild ?? []; w.__retours = w.__retours ?? 0;
   const partage: InventairePartage = {
-    etat: inventairePret ? "pret" : "en-cours",
-    objets: inventairePret ? ((window as unknown as { __piecesForge?: GearPiece[] }).__piecesForge ?? []) : null,
-    chargeA: inventairePret ? new Date(0) : null,
-    erreur: null,
+    etat: inventaireErreur ? "erreur" : inventairePret ? "pret" : "en-cours",   // ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4a) : `?inventaireErreur` → état « erreur »
+    objets: !inventaireErreur && inventairePret ? ((window as unknown as { __piecesForge?: GearPiece[] }).__piecesForge ?? []) : null,
+    chargeA: !inventaireErreur && inventairePret ? new Date(0) : null,
+    erreur: inventaireErreur ? new Error("Échec simulé de la lecture de l'inventaire.") : null,   // ⚠️ AJOUT (01/01/2027, nettoyage, N4b-4a)
     charger: async () => {},
     marquerPerime: () => {},
   };

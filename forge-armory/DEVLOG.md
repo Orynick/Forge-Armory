@@ -1,5 +1,18 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-4a — le casque chatoyant sur le vrai « Trouver un objet »
+
+**Livré dans ce commit (N4b-4a, branche `draft-nett-4b-4a-casque`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-inventaire.tsx` : avec `?casquechatoyant` (et sans `?modele`/`?fenetre=`, déjà traités en N4b-2), la page monte le vrai `ExplorateurCompact` dans un `BlocRepliable id="trouver-objet"` à la place de `Hote`/`SelecteurInventaire`. Props : `db={fausseDb}`, `membership` (null avec `?sansCompte`), `onAjouterObjet`/`onOuvrirForge` sur les espions `window.__ajouts`/`window.__forge`, `onLireLore` avec `?lore`, et un `InventairePartageContext.Provider` dont `objets` reprend exactement `window.__piecesForge` (casque `c1`, origine coffre/chasseur avec `&porte`, équipée, classeRequise), état « pret ». Sans `?casquechatoyant`, rien ne change (N4b-4b).
+- Ouverture de la fenêtre comme un joueur, en une seule fonction par script : Où = Inventaire, Quoi = Armures, « Casque chatoyant » dans le champ, clic sur le bouton de la ligne `[data-compact-ligne]`.
+- Séries adaptées : `fenetre-details` **28 → 25** (−3 S nommés : les 3 contrôles d'actualisation `[data-actualiser-inventaire]`/« Charger mon inventaire », rendus seulement par SelecteurInventaire.tsx:740 et les écrans Forge — pas par ExplorateurCompact ; la clause « pas de bouton Mettre dans Mon Build dans la fenêtre » du contrôle AJOUT AU BUILD est aussi S, la fenêtre du compact reçoit `onAjouterAuBuild` — ExplorateurCompact.tsx:301 ; le contrôle gardé vérifie toujours `__ajouts == ["c1"]` via le bouton « + Mon Build » de la ligne) ; `infobulle-perk` **152/152 inchangé** (endroit 8, tous T) ; `simulation-mods-fenetres` **37 → 34** (−3 S nommés : les 2 contrôles de la ligne de l'ancienne liste — 6 stats + ⇅ vert, `data-stat-ligne`/`data-stat-plus-ligne` absents d'ExplorateurCompact — et le contrôle « armure portée » de la section 1 bis ; bouton Forge et toute la fenêtre : T) ; `infobulle-captures` (outil) : la capture `details-armure` montre la fenêtre ouverte depuis ExplorateurCompact.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK, bundle ~2 293 261 o (aucun `src/`). Local : `fenetre-details.py` 25/25, `infobulle-perk.py` 152/152, `simulation-mods-fenetres.py` 34/34. Porte CI : 58 séries, 1 730 → 1 724 contrôles (−6 S nommés). `grep -n "casquechatoyant" tests/ui/*.py` : chaque ouverture de `inventaire.html?casquechatoyant…` passe par ExplorateurCompact. Captures `captures`/`pr-NNN/` : « Trouver un objet » avec le résultat Casque chatoyant, fenêtre Détails avec la simulation des mods, fenêtre avec une bulle de puce fixe.
+
+**Correction de relecture (PR #185) : actualisation de l'inventaire transposée sur la Forge** — les contrôles n° 2 (« AVANT le chargement : bouton texte « Charger mon inventaire », pas de visuel ») et n° 3 (« un clic sur le visuel relance le chargement sans erreur ») étaient T, pas S : rétablis sur `forge.html` (n° 3 sur la partie chargée ; n° 2 via le nouveau paramètre `?inventaireErreur` de `entree-forge.tsx` — avec `?memoireForge`, état « erreur » du partage : objets null, bouton texte, aucun visuel). Seul le n° 1 reste S (redondant avec les contrôles FORGE armures/armes ; le Build Analyzer n'a plus de bouton d'actualisation). `fenetre-details.py` 25 → **27/27**, porte **1 724 → 1 726** contrôles.
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage, N4b-3 — `saisons` et `faconnee-listes` sur la vraie Forge
 
 **Livré dans ce commit (N4b-3, branche `draft-nett-4b-3-vignettes-forge`)** — aucun fichier de `src/` ne change :
