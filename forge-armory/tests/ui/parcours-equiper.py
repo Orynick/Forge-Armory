@@ -1,4 +1,4 @@
-# FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) - PARCOURS « équiper » : avec une perk simulée sur « Fusil à paliers » (w1, vrai clic sur `button[data-perk="6903"]` dans la fenêtre Détails), ouvrir « Appliquer en jeu » sur le faux compte : le texte dit « s'appliquent à votre compte Destiny 2 » (vouvoiement A1) et RIEN n'est envoyé tant que le bouton de confirmation n'est PAS cliqué : 0 appel d'écriture (`window.__ecrituresBungie`, compteur ajouté au faux Bungie en A12). Le bouton de confirmation n'est PAS cliqué. Page montée : Mon Inventaire (`?parcours=equiper` → SelecteurInventaire avec faux Manifest + faux compte) car c'est lui qui passe db + membership à la fenêtre Détails — la Forge ne forward pas membership (gap src documenté dans la PR, non corrigé en A12). Aucun appel réseau réel. Depuis la racine : python3 tests/ui/parcours-equiper.py   (le test construit lui-même la page)
+# FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) - PARCOURS « équiper » : avec une perk simulée sur « Fusil à paliers » (w1, vrai clic sur `button[data-perk="6903"]` dans la fenêtre Détails), ouvrir « Appliquer en jeu » sur le faux compte : le texte dit « s'appliquent à votre compte Destiny 2 » (vouvoiement A1) et RIEN n'est envoyé tant que le bouton de confirmation n'est PAS cliqué : 0 appel d'écriture (`window.__ecrituresBungie`, compteur ajouté au faux Bungie en A12). Le bouton de confirmation n'est PAS cliqué. Page montée : le vrai « Trouver un objet » (`?parcours=equiper` → ExplorateurCompact au-dessus du VRAI InventairePartageProvider, faux Manifest + faux compte) — ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-6) : SelecteurInventaire n'est plus monté ; c'est l'explorateur qui passe db + membership à la fenêtre Détails, donc « Appliquer en jeu » fonctionne. Aucun appel réseau réel. Depuis la racine : python3 tests/ui/parcours-equiper.py   (le test construit lui-même la page)
 # EN: "équiper" parcours: open « Appliquer en jeu » on the fake account: text « s'appliquent à votre compte Destiny 2 » (A1) and 0 write calls until the confirm button is clicked (which is NOT clicked).
 import glob, os, subprocess, sys, traceback
 from playwright.sync_api import sync_playwright
@@ -16,15 +16,16 @@ try:
         q.on("pageerror", lambda e: (erreurs.append(str(e)), print("PAGEERROR:", str(e)[:300])))
         q.goto("file://" + racine + "/tests/ui/_sortie/parcours.html?parcours=equiper")
         q.wait_for_function("window.__pret===true"); q.wait_for_timeout(400)
-        q.get_by_role("button", name="Charger mon inventaire").click(); q.wait_for_timeout(600)
-        # ⚠️ A12 : la liste est groupée en <details> par emplacement — on ouvre le groupe du Titan (w1)
-        q.evaluate("() => { const d=[...document.querySelectorAll('details')].find(x=>x.querySelector(':scope > summary')?.textContent.includes('Titan')); if (d) d.open = true; }")
-        q.wait_for_selector("text=Fusil à paliers", timeout=8000)
-        ok("INVENTAIRE : les objets possédés sont chargés (faux inventaire)", True)
-        ligne = q.locator("div").filter(has_text="Fusil à paliers").last
-        ligne.locator("button", has_text="Détails").click()
+        # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-6) : la page monte le vrai « Trouver un objet » (ExplorateurCompact, VRAI fournisseur partagé lit sur la fausse API) : Où = Inventaire, Quoi = Armes, « Fusil à paliers » tapé → la ligne apparaît avec son lieu.
+        q.locator('[data-groupe-compact=ou] [data-sous-menu=inventaire]').click(); q.wait_for_timeout(200)
+        q.locator('[data-groupe-compact=quoi] [data-sous-menu=armes]').click()
+        q.locator("[data-explorateur-compact] input[type=text]").fill("Fusil à paliers")
+        ligne = q.locator("[data-compact-ligne]").filter(has_text="Fusil à paliers").first
+        q.wait_for_selector("[data-compact-ligne]", timeout=8000); q.wait_for_timeout(400)
+        ok("TROUVER UN OBJET : les objets possédés sont chargés (faux inventaire via le VRAI fournisseur) : la ligne « Fusil à paliers » (w1) apparaît, et son lieu affiché est le Titan", ligne.count() == 1 and ligne.get_attribute("data-compact-lieu") == "titan", [ligne.count(), ligne.get_attribute("data-compact-lieu")])
+        ligne.locator("button").first.click()
         q.wait_for_selector('div[role="dialog"]', timeout=8000)
-        ok("DÉTAILS : la fenêtre de « Fusil à paliers » s'ouvre", "Fusil à paliers" in q.locator('div[role="dialog"]').inner_text())
+        ok("DÉTAILS : la fenêtre de « Fusil à paliers » s'ouvre (depuis la ligne du résultat)", "Fusil à paliers" in q.locator('div[role="dialog"]').inner_text())
         q.locator('div[role="dialog"] button[data-perk="6903"]').click()   # ⚠️ A12 : « Canon Y », ni équipée ni simulée — cliquer la perk réelle RETIRE la simulation
         q.wait_for_timeout(500)
         bouton_appliquer = q.locator('div[role="dialog"] [data-appliquer-en-jeu]')
