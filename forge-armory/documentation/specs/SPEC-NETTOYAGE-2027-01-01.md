@@ -15,7 +15,7 @@
 
 ## 0. Mode d'emploi pour le codeur
 
-1. **Ordre imposé** : N1, N2, N3, N4a, N4b (5 PR), N4c, N5, dans l'ordre du tableau §3.0, **une PR à la fois**, chacune partie de `draft-nettoyage` à jour. N0 (préparation), N6 (documentation) et N7 (livraison) sont faits par Claude.
+1. **Ordre imposé** : N1, N2, N3, N4a, N4b (6 PR), N4c, N5, dans l'ordre du tableau §3.0, **une PR à la fois**, chacune partie de `draft-nettoyage` à jour. N0 (préparation), N6 (documentation) et N7 (livraison) sont faits par Claude.
 2. **Rien ne change pour le joueur.** Aucun texte visible, aucun écran, aucun score, aucune donnée enregistrée ne change. Si une suppression change quoi que ce soit à l'écran, **arrêtez-vous** et signalez-le dans la PR.
 3. **Avant chaque suppression, prouvez que le code est mort** :
    - recherchez son nom dans tout le dépôt (`src/`, `tests/`, `scripts/`, `electron/`, `data/`), y compris les tests qui **lisent le texte** d'un fichier (`readFileSync`, `lire(...)` dans les `.py`) ;
@@ -112,26 +112,41 @@ Tests à adapter (la partie vivante est gardée) :
 - `SelecteurInventaire.tsx` réexporte les deux fonctions depuis `./resumePiece`, pour que les pages d'essai compilent encore jusqu'à N4c.
 - Rendu identique, aucun test changé.
 
-**N4b — les pages d'essai passent sur les vrais composants.** Une PR par page d'essai, dans cet ordre (le plus utilisé en dernier) :
+**N4b — les pages d'essai passent sur les vrais composants.** *Réécrit le 01/01/2027 d'après le relevé de Vibe (lecture seule, base `draft-nett-4a-resume-piece`), vérifié par Claude sur le code. Le premier tableau, une PR par page d'essai vers `ExplorateurCompact`, supposait que chaque contrôle avait un équivalent dans l'appli : ce n'est pas le cas.*
 
-| Page d'essai | Séries concernées | Vrai composant visé |
+**Ce que dit le relevé :**
+- **14 séries** passent par `SelecteurInventaire` :
+  - `aide`, `detail-popup`, `faconnee-listes`, `infobulle-captures` (outil), `infobulle-perk`, `inventaire`, `saisons`, `simulation-mods-fenetres`, `transfert-details`, `transfert`, `fenetre-au-dessus`, `infobulle-build-analyzer`, `infobulle-poids`, `parcours-equiper` ;
+  - `trouver-objet` n'en fait pas partie : elle monte déjà le vrai `ExplorateurCompact`.
+- **Chaque contrôle est classé en trois catégories** :
+  - **I** (indépendant) : il ne touche pas `SelecteurInventaire` ; on retire simplement celui-ci de la page d'essai ;
+  - **T** (transposable) : le même comportement existe dans un vrai composant ;
+  - **S** (sans équivalent) : le comportement n'existe que dans `SelecteurInventaire`, donc plus dans l'appli.
+- **Fait structurant** : la fenêtre Détails (`FenetreDetailsPiece`) est la même partout : `ExplorateurCompact`, `InventaireArmes`, `InventaireArmures` et `ResumeBuild` la montent. Tout contrôle de la fenêtre est donc I ou T.
+
+**Règles de N4b, qui remplacent les précédentes :**
+- **Chaque contrôle I ou T est gardé**, à l'identique ou transposé vers le composant indiqué par le relevé. La PR contient le **tableau de correspondance** : ancien libellé, nouveau libellé, classe, composant.
+- **Un contrôle S est retiré**, nommé un par un dans la PR, avec la preuve du relevé (le code de `SelecteurInventaire` qui le produisait, et l'absence dans les vrais composants). **Une série entière qui n'a plus d'objet est retirée seulement sur décision d'Ory** (§7, Q6 et Q7). Le nombre de contrôles baisse donc **uniquement** des contrôles S listés.
+- **Le parcours `parcours-equiper`** teste « Appliquer en jeu » depuis la fenêtre Détails, et non le bouton « Équiper » de Mon Build. Il passe donc par la **fenêtre Détails ouverte depuis `ExplorateurCompact`** (vrai chemin, `membership` transmis), avec les mêmes contrôles, dont **0 écriture avant la confirmation dorée**. Sa partie load-out est déjà sur l'appli complète, et ne change pas.
+- **Données de test** : le casque chatoyant (`creerCasqueChatoyant`, aujourd'hui local à `entree-inventaire.tsx`) et les exemplaires possédés du transfert (`a1`, `a2`, `d1`) sont ajoutés là où les contrôles T en ont besoin (`entree-trouver-objet.tsx`). Chaque ajout est signalé dans la PR.
+- **Captures** : chacune montre le vrai écran visé ; elle est vérifiée avant d'être poussée et nommée d'après ce qu'elle montre.
+
+**Découpage (proposé par Vibe, retenu par Claude), une PR par ligne, dans cet ordre :**
+
+| PR | Pages d'essai / séries | Contenu |
 |---|---|---|
-| `entree-infobulle-poids.tsx` | `infobulle-poids` | `ExplorateurCompact` (« Trouver un objet ») |
-| `entree-fenetre-au-dessus.tsx` | `fenetre-au-dessus` | `ExplorateurCompact` |
-| `entree-infobulle-build-analyzer.tsx` | `infobulle-build-analyzer`, `infobulle-captures` | `ExplorateurCompact` à la place de `SelecteurInventaire` ; `ResumeBuild` et `Souhaits` inchangés |
-| `entree-parcours.tsx`, parcours `equiper` | `parcours-equiper` | `ResumeBuild` (Mon Build), là où « Équiper » existe dans l'appli, avec la vraie confirmation dorée |
-| `entree-inventaire.tsx` | `aide`, `detail-popup`, `faconnee-listes`, `infobulle-captures`, `infobulle-perk`, `saisons`, `simulation-mods-fenetres`, `transfert-details`, `transfert`, `trouver-objet` | `ExplorateurCompact`. Les boutons « Aller à A / B / inconnu » imitaient l'ancien passage de la recherche du Manifest vers l'inventaire ; ils deviennent une saisie dans le vrai champ de recherche. |
+| **N4b-1** | `entree-fenetre-au-dessus.tsx` (`fenetre-au-dessus`) ; `entree-infobulle-poids.tsx` (`infobulle-poids`, Q7 = A) | `fenetre-au-dessus` : 29 contrôles T ou I ; la fenêtre Détails s'ouvre depuis le bouton Détails d'`ExplorateurCompact` · `infobulle-poids` : retirée (Q7 = A), ses 2 contrôles T passent dans `infobulle-perk` ; page d'essai `entree-infobulle-poids.tsx` supprimée, ligne retirée de `PORTE-RELEASE.txt` si elle y est |
+| **N4b-2** | `entree-inventaire.tsx`, variantes directes (`?modele`, `?fenetre=`, `?sansCompte`, `?partage`) | page d'essai allégée qui ne monte plus que la fenêtre Détails ; y passent `detail-popup`, `transfert-details`, la partie DÉTAILS de `aide` et la partie « casque chatoyant » de `infobulle-perk` |
+| **N4b-3** | séries qui passaient par la liste | `transfert` et `detail-popup` par `ExplorateurCompact` (page `trouver-objet`, données étendues) ; vignettes de `saisons`, `faconnee-listes` et `simulation-mods-fenetres` par `InventaireArmes` / `InventaireArmures` (Forge › Inventaire) ; contrôles S retirés et nommés (mises à jour de la liste et verrou de `transfert`, lignes à 6 stats de `simulation-mods-fenetres`) |
+| **N4b-4** | `entree-infobulle-build-analyzer.tsx` (`infobulle-build-analyzer`, `infobulle-captures`) | `SelecteurInventaire` remplacé par `ExplorateurCompact` ; « + Ajouter » → `data-compact-ajouter` (T) ; l'« endroit 7 » (bulles sur les lignes de la liste, S, déjà couvert par l'endroit 6 de Mon Build) retiré ; la capture « mon-inventaire » recadrée sur `ExplorateurCompact` |
+| **N4b-5** | `entree-parcours.tsx`, parcours `equiper` (`parcours-equiper`) | fenêtre Détails ouverte depuis `ExplorateurCompact` ; mêmes contrôles |
+| **N4b-6** | `inventaire` (Q6 = A) | série retirée, ses 17 contrôles nommés ; `entree-inventaire.tsx` ne monte plus `SelecteurInventaire` |
 
-Règles de N4b :
-- **Chaque contrôle existant retrouve son équivalent** sur le vrai composant. La PR contient un **tableau de correspondance** contrôle par contrôle : ancien libellé, nouveau libellé, ce qui est vérifié. Le nombre de contrôles de chaque série ne baisse pas.
-- **Un contrôle qui ne peut pas être transposé** (comportement propre à l'ancien composant, qui n'existe plus dans l'appli) est listé à part, avec sa raison. Claude tranche à la relecture.
-- **Les fausses données** (`fixtures/fauxManifest`, `faux/bungie`) ne changent pas. Une donnée ajoutée pour le vrai composant est signalée.
-- **Les paramètres d'URL des pages d'essai** (`?partage`, `?modele`, `?fenetre=a2`, `?aide=1`, `?casquechatoyant`, `?saisons`…) gardent leur rôle.
-- `[À CLARIFIER : si une série ne peut pas atteindre la fenêtre Détails par `ExplorateurCompact` avec les fausses données, Vibe propose `InventaireArmes` ou `InventaireArmures` (Forge › Inventaire) dans la PR, avant de coder.]`
+**N4c — supprimer `SelecteurInventaire.tsx`**, une fois qu'aucune page d'essai ne l'importe. D'après le relevé, seules deux suites de logique lisent son texte :
+- `cablage-forge.test.ts` (lignes 49 et 52) : **garder** la partie vivante (fenêtre Détails, `ResumeBuild`, Forge) et retirer seulement la clause sur `SelecteurInventaire` ;
+- `charte.test.tsx` (ligne 163 : les 3 `<details>` de `SelecteurInventaire` en `fa-encart--compact`) : contrôle S, retiré et nommé.
 
-**N4c — supprimer `SelecteurInventaire.tsx`**, une fois qu'aucune page d'essai ne l'importe. Dans `tests/logique/` :
-- `cablage-forge.test.ts`, `charte.test.tsx`, `use-transfert.test.ts` et `legendarium-acceptation.test.ts` lisent son texte. Chaque contrôle qui ne portait que sur lui est retiré et nommé ; s'il portait sur un comportement encore vivant ailleurs, il est reporté sur le vrai composant.
-- `TODO §30` (le commentaire de `entree-inventaire.tsx`) disparaît avec lui.
+`use-transfert.test.ts` et `legendarium-acceptation.test.ts` ne le citent qu'en commentaire, et ne changent pas. Le commentaire `TODO §30` de `entree-inventaire.tsx` disparaît avec le fichier.
 
 ### 2.5 N5 — la porte de release
 
@@ -160,7 +175,7 @@ Règles de N4b :
 | **N2** exports morts | `draft-nett-2-exports-morts` | §2.2 | Vibe |
 | **N3** « Solo sans mourir » | `draft-nett-3-solo` | §2.3 | Vibe |
 | **N4a** `resumePiece.tsx` | `draft-nett-4a-resume-piece` | §2.4 N4a | Vibe |
-| **N4b** pages d'essai | `draft-nett-4b-<page>` (5 PR) | §2.4 N4b | Vibe |
+| **N4b** pages d'essai | `draft-nett-4b-<n>-<slug>` (6 PR, N4b-1 à N4b-6) | §2.4 N4b | Vibe |
 | **N4c** suppression | `draft-nett-4c-selecteur` | §2.4 N4c | Vibe |
 | **N5** porte | `draft-nett-5-porte` | §2.5 | Vibe |
 | **N6** documentation | commit sur `draft-nettoyage` | §2.6 | Claude |
@@ -178,7 +193,7 @@ Règles de N4b :
 - **N4a** :
   - nouveau : `src/components/resumePiece.tsx` ;
   - modifiés : `src/components/ResumeBuild.tsx`, `SelecteurInventaire.tsx`.
-- **N4b** : les 5 pages d'essai du tableau §2.4 et les scripts `.py` des séries concernées ; si besoin, une donnée dans `tests/logique/fixtures/`, signalée.
+- **N4b** : les 5 pages d'essai du §2.4, `tests/ui/entree-trouver-objet.tsx` (données étendues), les scripts `.py` des 14 séries concernées, `tests/ui/PORTE-RELEASE.txt` (si une série est retirée, Q6 et Q7) ; si besoin, une donnée dans `tests/logique/fixtures/`, signalée.
 - **N4c** :
   - supprimé : `src/components/SelecteurInventaire.tsx` ;
   - modifiés : `tests/logique/cablage-forge.test.ts`, `charte.test.tsx`, `use-transfert.test.ts`, `legendarium-acceptation.test.ts`.
@@ -221,8 +236,8 @@ Règles de N4b :
 4. Captures avant / après identiques pour N1 et N3, sur Build Analyzer, Compte › Connexion et Compte › Accomplissements, à 1 150 px.
 
 **N4b**
-5. Le tableau de correspondance est complet, et le nombre de contrôles de chaque série ne baisse pas.
-6. `parcours-equiper` : « Équiper » est cliqué dans Mon Build, la fenêtre dorée s'ouvre, et il n'y a **aucune écriture** tant que la confirmation n'est pas cliquée.
+5. Le tableau de correspondance est complet ; le nombre de contrôles ne baisse que des contrôles S nommés (et des séries retirées sur décision d'Ory, Q6 et Q7).
+6. `parcours-equiper` : la fenêtre Détails s'ouvre depuis `ExplorateurCompact`, « Appliquer en jeu » ouvre la fenêtre dorée, et il n'y a **aucune écriture** tant que la confirmation n'est pas cliquée.
 
 **Fin du chantier**
 7. Plus aucun fichier de `src/` n'est importé par rien. La recherche est refaite par Claude.
@@ -257,6 +272,15 @@ Règles de N4b :
 | Q3 | Les découpages des gros fichiers et les alertes du build | **A** : au chantier « performance », sur sa mesure | §1.3, §3.2 |
 | Q4 | `documentation/tests/` (archive du 27/09/2026, revenue le 07/11/2026) | **A** : supprimé (décision du 14/10/2026 confirmée) | §2.6, N6 |
 | Q5 | La version | **A** : 0.13.1, avec son tag, son `.exe` et une recette rapide | en-tête, N7 |
+
+---
+
+### Tour du 2027-01-01 (2) — après le relevé de N4b : réponses d'Ory le 01/01/2027, « A » aux 2 questions
+
+| # | Question | Réponse | Touche |
+|---|---|---|---|
+| Q6 | La série `inventaire` (17 contrôles, dont 16 S : « Aller à », filtre d'élément, sections de l'ancien « Mon Inventaire ») | **A** : retirée, ses contrôles nommés ; la vraie recherche est couverte par `trouver-objet` (42 contrôles) | N4b-6 |
+| Q7 | La série `infobulle-poids` (10 contrôles, dont 8 S) | **A** : retirée ; ses 2 contrôles T (`matchMedia (hover: none)` appelé au plus 2 fois, et faux sur PC) passent dans `infobulle-perk`, sur de vrais composants | N4b-1 |
 
 ---
 

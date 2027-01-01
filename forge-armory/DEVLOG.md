@@ -1,5 +1,15 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — Décision : Nettoyage, N4b réécrit après le relevé de Vibe (Q6, Q7)
+
+**Relevé de Vibe** (lecture seule, base `draft-nett-4a-resume-piece`), vérifié par Claude sur le code : 14 séries passent par `SelecteurInventaire` (`trouver-objet` n'en fait pas partie ; la série `inventaire` oui) ; chaque contrôle est classé I (indépendant), T (transposable vers un vrai composant) ou S (sans équivalent dans l'appli). La fenêtre Détails est la même partout, donc tous ses contrôles sont I ou T. Environ quarante contrôles sont S (« Aller à », filtre d'élément et sections de l'ancienne liste, bulles par ligne, mises à jour de la liste pendant un transfert, lignes à 6 stats). Le parcours `parcours-equiper` teste « Appliquer en jeu » dans la fenêtre Détails : il passera par `ExplorateurCompact`, et non par le bouton « Équiper » de Mon Build comme la spec l'écrivait.
+
+**Spec §2.4 N4b réécrite** : I et T gardés, avec tableau de correspondance ; S retirés et nommés avec leur preuve ; 6 PR (N4b-1 à N4b-6), découpage proposé par Vibe ; critères 5 et 6 ajustés ; §3.1 complété (`entree-trouver-objet.tsx`, `PORTE-RELEASE.txt`).
+
+**Décisions d'Ory** (01/01/2027, « 6. A 7. A ») : **Q6** la série `inventaire` est retirée (la vraie recherche est couverte par `trouver-objet`) ; **Q7** la série `infobulle-poids` est retirée, et ses 2 contrôles encore utiles (`matchMedia (hover: none)`) passent dans `infobulle-perk`.
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage, N4a — `resumePiece.tsx`
 
 **Livré dans ce commit (N4a, branche `draft-nett-4a-resume-piece`)** — déplacement à l'identique (preuve : bloc de 140 lignes extrait de `SelecteurInventaire.tsx` = lignes 12-151 de `resumePiece.tsx`, diff vide) :
