@@ -13,7 +13,11 @@
 **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2449 → 2447 contrôles (−2, nommés ci-dessus) ; `npm run build` OK, `dist/assets/index-*.js` = 2 293 817 octets avant = après (ne grossit pas). Rien ne change à l'écran (captures avant/après identiques, branche `captures`).
 
 **Note pour plus tard** : l'hôte `api.destinyitemmanager.com` reste dans la CSP (`vite.config.ts`) et la liste blanche réseau (`electron/`) — hors périmètre N1 (§3.2), à traiter dans un prochain lot.
+## 01/01/2027 — CORRECTIF : Nettoyage, N0 bis — la série `presentation` suit la version de l'appli
 
+**Constat** (relecture de la PR #178 par Claude) : depuis le commit N0 (`1853028`, version `0.13.1-provisoire`), la série d'interface `presentation` échoue (5/9 puis arrêt) : `tests/ui/presentation.py` attendait `versionVue` « 0.13.0 » écrit en dur, et la fausse section du CHANGELOG de `tests/ui/entree-presentation.tsx` s'appelait `## v0.13.0`, donc « Les nouveautés » ne s'ouvraient plus. **Erreur de Claude en N0** : le passage de version n'a pas été vérifié contre les séries d'interface (leçon : avant tout changement de version, chercher « 0.13.0 » écrit en dur dans `tests/`). La PR #178 de Vibe n'y est pour rien (ses 58 autres séries sont vertes).
+
+**Correctif** : `presentation.py` lit la version courte dans `package.json` (variable `V`) pour toutes ses attentes ; `entree-presentation.tsx` titre la fausse section et l'état « déjà vue » (`vue=1`) avec `versionCourte(__VERSION_APP__)`. Même nombre de contrôles, mêmes vérifications, indépendantes de la version. Spec §3.1 N1 : `charte.test.tsx` ajouté (justifié dans la PR #178).
 ---
 
 ## 01/01/2027 — CHANTIER : Nettoyage — spec validée (N0)

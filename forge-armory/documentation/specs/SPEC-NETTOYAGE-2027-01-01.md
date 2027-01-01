@@ -170,7 +170,7 @@ Règles de N4b :
 
 - **N1** :
   - supprimés : `src/components/ListeResultatsMasques.tsx`, `PastilleConnexion.tsx`, `BlocConnexion.css`, `src/lib/dim/apiKey.ts`, `src/lib/dim/export.ts` ;
-  - modifiés : `src/index.css`, `tests/logique/cablage-durcissement-sec.test.ts`, `tests/ui/faux/oauth.ts` (commentaire).
+  - modifiés : `src/index.css`, `tests/logique/cablage-durcissement-sec.test.ts`, `tests/ui/faux/oauth.ts` (commentaire) ; `tests/logique/charte.test.tsx` (ajout du 01/01/2027, relecture de la PR #178 : le contrôle « au moins 4 fichiers .css lus » devient la vérification, par leur nom, des 3 fichiers de style restants).
 - **N2** : `src/data/emblemeForgeArmory.ts`, `src/data/sourceObjet.ts`, `src/lib/bungie/equiper.ts`, `src/lib/forge/stylesListes.ts`, `src/lib/manifest/perkSource.ts`, `src/lib/manifest/doctrine.ts`.
 - **N3** :
   - supprimés : `src/components/PanneauTriomphes.tsx`, `VitrineSoloFlawless.tsx` ;

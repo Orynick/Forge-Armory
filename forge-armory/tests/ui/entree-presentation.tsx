@@ -9,7 +9,7 @@ import DashboardPage from "../../src/pages/DashboardPage";
 import { AideProvider } from "../../src/components/AideContexte";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";
-import { CLE_PRESENTATION } from "../../src/lib/presentation";
+import { CLE_PRESENTATION, versionCourte } from "../../src/lib/presentation";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeRevisionAPaliers } from "../logique/fixtures/fauxManifest";
 import { installerFauxBungie } from "./faux/bungie";
 
@@ -24,7 +24,7 @@ const GARDE_TEST = "__presentationTestInitialise";
 if (!sessionStorage.getItem(GARDE_TEST)) {
   localStorage.clear();
   if (params.has("ancienne")) localStorage.setItem(CLE_PRESENTATION, JSON.stringify({ nePlusAfficher: true, versionVue: "0.12.0" }));
-  if (params.has("vue")) localStorage.setItem(CLE_PRESENTATION, JSON.stringify({ nePlusAfficher: true, versionVue: "0.13.0" }));
+  if (params.has("vue")) localStorage.setItem(CLE_PRESENTATION, JSON.stringify({ nePlusAfficher: true, versionVue: versionCourte(__VERSION_APP__) }));   // ⚠️ CHANGÉ (01/01/2027, nettoyage, N0 bis) : version courante, plus « 0.13.0 » en dur. / EN: current version, no longer hard-coded.
   if (params.has("utilisateur")) localStorage.setItem("forge-armory.souhaits.v1", "[]");
   sessionStorage.setItem(GARDE_TEST, "1");
 }
@@ -36,9 +36,11 @@ const definitions = manifestArmesDeTest();
 ajouterArmeRevisionAPaliers(definitions);
 w.__manifest = { etat: { fr: "a-jour", en: "a-jour" }, appels: [], simulations: [], db: creerFausseDb(definitions).db };
 
+// FR : ⚠️ CHANGÉ (01/01/2027, nettoyage, N0 bis) - le titre de la fausse section suit la version de l'appli (package.json, via __VERSION_APP__) : écrit en dur « v0.13.0 », il cassait la série dès le passage en 0.13.1-provisoire.
+// EN: CHANGED - the fake section title follows the app version (it was hard-coded to v0.13.0 and broke when the version moved to 0.13.1-provisoire).
 const FAUX_CHANGELOG = `# Changelog
 
-## v0.13.0 — 31/12/2026
+## v${versionCourte(__VERSION_APP__)} — 31/12/2026
 
 **Forge : un seul explorateur**
 

@@ -10,6 +10,9 @@ import glob, os, subprocess, sys, traceback
 from playwright.sync_api import sync_playwright
 
 racine = os.getcwd()
+# FR : ⚠️ CHANGÉ (01/01/2027, nettoyage, N0 bis) - la version attendue est lue dans package.json (version courte, sans « -provisoire ») : écrite en dur « 0.13.0 », elle cassait la série au passage en 0.13.1-provisoire.
+# EN: CHANGED - the expected version is read from package.json (short form); hard-coded 0.13.0 broke the series at 0.13.1-provisoire.
+V = __import__("json").load(open(os.path.join(racine, "package.json"), encoding="utf-8"))["version"].split("-")[0]
 construction = subprocess.run(["node", "tests/ui/build.mjs", "presentation"], capture_output=True, text=True, cwd=racine)
 if construction.returncode != 0:
     print(construction.stdout, construction.stderr)
@@ -123,7 +126,7 @@ try:
         page.wait_for_selector("[data-presentation]", state="detached")
         etat3 = stockage(page)
         page.reload(); page.wait_for_function("window.__pret===true"); page.wait_for_timeout(500)
-        ok("3. Commencer ferme et écrit {nePlusAfficher:true, versionVue:0.13.0} ; rechargement sans fenêtre", etat3 == {"nePlusAfficher": True, "versionVue": "0.13.0"} and dialogues(page) == 0, {"etat": etat3, "dialogues": dialogues(page)})
+        ok(f"3. Commencer ferme et écrit {{nePlusAfficher:true, versionVue:{V}}} ; rechargement sans fenêtre", etat3 == {"nePlusAfficher": True, "versionVue": V} and dialogues(page) == 0, {"etat": etat3, "dialogues": dialogues(page)})
         page.context.close()
 
         # 4. Case décochée + Passer : l'état false est écrit et la présentation revient au rechargement.
@@ -133,7 +136,7 @@ try:
         etat4 = stockage(page)
         page.reload(); page.wait_for_function("window.__pret===true"); page.wait_for_timeout(500)
         revient4 = page.locator("[data-presentation][data-ecran='1']").count() == 1
-        ok("4. Case décochée + Passer → nePlusAfficher:false ; rechargement → présentation de retour", etat4 == {"nePlusAfficher": False, "versionVue": "0.13.0"} and revient4, {"etat": etat4, "revient": revient4})
+        ok("4. Case décochée + Passer → nePlusAfficher:false ; rechargement → présentation de retour", etat4 == {"nePlusAfficher": False, "versionVue": V} and revient4, {"etat": etat4, "revient": revient4})
         page.context.close()
 
         # 5. Le fond ne ferme pas ; Échap ferme comme Passer et enregistre la case.
@@ -142,13 +145,13 @@ try:
         ouvert_apres_fond = page.locator("[data-presentation]").count() == 1
         page.keyboard.press("Escape"); page.wait_for_selector("[data-presentation]", state="detached")
         etat5 = stockage(page)
-        ok("5. Clic sur le fond sans effet ; Échap ferme comme Passer et enregistre l'état", ouvert_apres_fond and dialogues(page) == 0 and etat5 == {"nePlusAfficher": True, "versionVue": "0.13.0"}, {"fond": ouvert_apres_fond, "etat": etat5, "dialogues": dialogues(page)})
+        ok("5. Clic sur le fond sans effet ; Échap ferme comme Passer et enregistre l'état", ouvert_apres_fond and dialogues(page) == 0 and etat5 == {"nePlusAfficher": True, "versionVue": V}, {"fond": ouvert_apres_fond, "etat": etat5, "dialogues": dialogues(page)})
         page.context.close()
 
         # 6. Ancienne version + section : nouveautés, C'est noté enregistre puis rechargement silencieux.
         page = ouvrir("&ancienne=1&changelog=1")
         page.wait_for_selector("[data-nouveautes]")
-        titre6 = page.get_by_role("dialog", name="Les nouveautés de la 0.13.0", exact=True).count()
+        titre6 = page.get_by_role("dialog", name=f"Les nouveautés de la {V}", exact=True).count()
         texte6 = page.locator("[data-nouveautes]").inner_text()
         focus6 = page.evaluate("() => document.activeElement === document.querySelector('[data-c-est-note]')")
         ok("6 bis. Ouverture des nouveautés : le focus est sur le bouton C'est noté, pas sur le cadre", focus6, {"focusCEstNote": focus6})
@@ -161,13 +164,13 @@ try:
         page.locator("[data-c-est-note]").click(); page.wait_for_selector("[data-nouveautes]", state="detached")
         etat6 = stockage(page)
         page.reload(); page.wait_for_function("window.__pret===true"); page.wait_for_timeout(500)
-        ok("6. Ancienne version + section → Les nouveautés de la 0.13.0 avec le texte ; C'est noté écrit la version et recharge sans fenêtre", titre6 == 1 and "Forge : un seul explorateur" in texte6 and "La présentation explique les six écrans" in texte6 and etat6 == {"nePlusAfficher": True, "versionVue": "0.13.0"} and dialogues(page) == 0, {"titre": titre6, "etat": etat6, "dialogues": dialogues(page), "texte": texte6})
+        ok(f"6. Ancienne version + section → Les nouveautés de la {V} avec le texte ; C'est noté écrit la version et recharge sans fenêtre", titre6 == 1 and "Forge : un seul explorateur" in texte6 and "La présentation explique les six écrans" in texte6 and etat6 == {"nePlusAfficher": True, "versionVue": V} and dialogues(page) == 0, {"titre": titre6, "etat": etat6, "dialogues": dialogues(page), "texte": texte6})
         page.context.close()
 
         # 7. Voir toute la présentation remplace les nouveautés par l'écran 1, une seule fenêtre.
         page = ouvrir("&ancienne=1&changelog=1"); page.wait_for_selector("[data-nouveautes]")
         page.locator("[data-voir-presentation]").click(); attendre_presentation(page, 1)
-        ok("7. Voir toute la présentation → écran 1, nouveautés fermées et UN seul dialog", page.locator("[data-nouveautes]").count() == 0 and dialogues(page) == 1 and stockage(page)["versionVue"] == "0.13.0", {"dialogues": dialogues(page), "etat": stockage(page)})
+        ok("7. Voir toute la présentation → écran 1, nouveautés fermées et UN seul dialog", page.locator("[data-nouveautes]").count() == 0 and dialogues(page) == 1 and stockage(page)["versionVue"] == V, {"dialogues": dialogues(page), "etat": stockage(page)})
         page.context.close()
 
         # 8. Ancienne version SANS section : rien ne s'ouvre et la clé ne change pas.
