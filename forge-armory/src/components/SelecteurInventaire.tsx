@@ -28,7 +28,7 @@ import MessagePrerequis from "./MessagePrerequis";   // ⚠️ AJOUT (12/12/2026
 import { BlocRepliable, useBlocRepliable } from "./BlocRepliable";   // FR : AJOUT (22/11/2026, TODO §30) - encart à équerres du pack v14.
 import FenetreDetailsPiece from "./FenetreDetailsPiece";   // ⚠️ AJOUT (30/10/2026) : la fenêtre de détails UNIQUE (Build Analyzer et Forge)
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT : bouton charte « Actualisation de l'inventaire » (même visuel que la Forge) quand l'inventaire est déjà chargé
-import { useState, useMemo, useEffect, useRef, type ReactNode } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import InfobullePerk from "./InfobullePerk";   // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-2) - l'infobulle de perk remplace les `title` des icônes de perks, de l'origine et de la ligne (spec §2.2 endroits 4, 5, 6 → 7 pour Mon Inventaire). / EN: the perk tooltip replaces the `title`s of perk icons, origin and row (spec §2.2 places 4, 5, 6 → 7 for the Inventory).
 import { defilerVers } from "../lib/defilerVers";   // ⚠️ AJOUT (12/10/2026, v0.4.0) : « Aller à »
 import { IconeMunitionArme } from "./RenduTextePerk";   // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - `surlignerVerbesConnus` retiré de l'import : son seul usage était le `title` de la particularité d'origine, remplacé par l'infobulle de perk (endroit 5/7). / EN: `surlignerVerbesConnus` removed from the import: its only use was the origin trait's `title`, replaced by the perk tooltip.
@@ -39,8 +39,8 @@ import { creerResolverEnsemble, ensemblesDistincts, passeFiltreEnsemble } from "
 import { listerSouhaits, EVENEMENT_SOUHAITS_MODIFIES } from "../lib/souhaits/stockage";   // FR : ⚠️f AJOUT (02/12/2026, TODO §29, spec §3.7) - filtre « Souhaits » de l'Inventaire/Coffre.   // FR : ⚠️f AJOUT (02/12/2026, TODO §32) - filtre « Ensemble d'armure » (Inventaire + Coffre).
 import { obtenirDefinition } from "../lib/manifest/download";
 import { normaliser } from "../lib/manifest/search";
-import { GearPiece, SlotArme, SlotArmure, StatKey } from "../types/build";
-import { LIBELLES_SLOT, LIBELLES_STAT, ORDRE_STATS, ORDRE_EMPLACEMENTS } from "../data/libellesUI";
+import { GearPiece, SlotArme, SlotArmure } from "../types/build";
+import { LIBELLES_SLOT, ORDRE_EMPLACEMENTS } from "../data/libellesUI";
 
 // FR : ⚠️ AJOUT (04/08/2026) - ordre d'affichage FIXE des statistiques
 // d'armure, demandé par l'utilisateur (ligne 1 : Santé/Mêlée/Grenade,
@@ -55,7 +55,7 @@ import { LIBELLES_SLOT, LIBELLES_STAT, ORDRE_STATS, ORDRE_EMPLACEMENTS } from ".
 // EN: ⚠️ CHANGED - local `ORDRE_STATS` and `LIBELLES_STAT` replaced by the centralised constants from `libellesUI` (identical values).
 
 
-import { obtenirCategorieSocketsParIndex, obtenirDescriptionComplete, obtenirSource, obtenirDiagnosticIconeCategorieObjet, obtenirAntiChampion, obtenirIconesPerksArme, raccourcirNom, obtenirBonusSet, obtenirNomArmatureArme, obtenirAntiChampionArmure, obtenirTypeMunition, obtenirCategoriesObjet } from "../lib/manifest/doctrine";
+import { obtenirDiagnosticIconeCategorieObjet, obtenirAntiChampion, obtenirIconesPerksArme, raccourcirNom, obtenirBonusSet, obtenirNomArmatureArme, obtenirAntiChampionArmure, obtenirTypeMunition, obtenirCategoriesObjet } from "../lib/manifest/doctrine";
 import IconeAntiChampion, { LIBELLES_CHAMPION, TypeChampion } from "./icones/IconeAntiChampion";
 import IconeClasse from "./icones/IconeClasse";
 import IconeCoffre from "./icones/IconeCoffre";
@@ -74,9 +74,10 @@ import { LIBELLES_ELEMENT_FR } from "../data/libellesElements";
 import IconeTypeArme from "./icones/IconeTypeArme";
 import { obtenirSecoursTypeArme } from "../lib/manifest/typeArmeSecours";
 // ⚠️ AJOUT (branche draft-mod-armures) : édition des MODS d'armure dans la pop-up Détails (même magasin partagé que la Forge).
-import { statPlusDePiece } from "../lib/forge/armure";
 import StatsArmure from "./StatsArmure";   // ⚠️ AJOUT (27/10/2026)
 import { useSimulations } from "../lib/forge/storeSimulations";
+import { contenuResumePiece } from "./resumePiece";   // ⚠️ CHANGÉ (01/01/2027, nettoyage, N4a) : utilisé ici (ligne 335) — importé depuis resumePiece.
+export { texteSurvol, contenuResumePiece } from "./resumePiece";   // ⚠️ CHANGÉ (01/01/2027, nettoyage, N4a) : réexport provisoire, pour les pages d'essai, jusqu'à N4c.
 
 const LIBELLES_PERSONNAGE: Record<"chasseur" | "titan" | "arcaniste", string> = {
   chasseur: "Chasseur",
@@ -113,147 +114,6 @@ interface Props {
   /** FR : ⚠️ AJOUT (12/10/2026, v0.4.0) - voir `CibleInventaire`. `onEffacerCible` retire le filtre (bouton du bandeau, ou « Réinitialiser les filtres »). / EN: see CibleInventaire. */
   cible?: CibleInventaire | null;
   onEffacerCible?: () => void;
-}
-
-/** FR : construit le texte affiché au survol (perks + stats) - tooltip natif, simple et fiable. / EN: builds the hover text (perks + stats) - native tooltip, simple and reliable. */
-export function texteSurvol(piece: GearPiece, db: Database): string {
-  const source = obtenirSource(db, piece.itemHash);
-  const estArmure = ["casque", "gants", "torse", "jambes", "marque"].includes(piece.slot);
-  // FR : ⚠️ CORRIGÉ (04/08/2026, v2) - "Anti-[Type]" déplacé à droite du
-  // NOM (demande explicite de l'utilisateur), la source reste seule sur
-  // sa propre ligne juste en dessous.
-  const champion = !estArmure ? obtenirAntiChampion(db, piece.itemHash) : undefined;
-  const suffixeChampion = champion ? ` — Anti-${LIBELLES_CHAMPION[champion]}` : "";
-  const ligneNom = `${piece.nom ?? ""}${suffixeChampion}`;
-  const ligneSource = source ?? "Source inconnue";
-  const lignes: string[] = [ligneNom, ligneSource];
-  if (estArmure) {
-    const statsOrdonnees = ORDRE_STATS.map((cle) => [cle, piece.stats[cle]] as [StatKey, number]);
-    const plusInfobulle = statPlusDePiece(db, piece);   // ⚠️ AJOUT (26/10/2026) : le symbole ⇅ de la statistique « + » de l'ajustement (armure légendaire)
-    const ligne1 = statsOrdonnees.slice(0, 3).map(([cle, val]) => `${plusInfobulle === cle ? "⇅ " : ""}${LIBELLES_STAT[cle]}: ${val}`).join(" · ");
-    const ligne2 = statsOrdonnees.slice(3, 6).map(([cle, val]) => `${plusInfobulle === cle ? "⇅ " : ""}${LIBELLES_STAT[cle]}: ${val}`).join(" · ");
-    if (ligne1 || ligne2) lignes.push(`${ligne1}\n${ligne2}`);
-
-    // FR : ⚠️ AJOUT (04/08/2026) - bonus de Set, sur structure confirmée
-    // par diagnostic réel (obtenirBonusSet). On liste TOUS les paliers
-    // possibles (pas seulement ceux actifs) : l'infobulle porte sur UNE
-    // pièce isolée, elle ne sait pas combien de pièces du set sont
-    // équipées ailleurs dans le build - c'est "Mon Build" qui affiche les
-    // paliers réellement actifs.
-    // EN: ⚠️ ADDED (2026-08-04) - Set bonus, on structure confirmed by
-    // real diagnostic. ALL possible tiers are listed (not just active
-    // ones): the tooltip is about ONE isolated piece, it doesn't know how
-    // many set pieces are equipped elsewhere in the build - "Mon Build"
-    // is what shows the tiers actually active.
-    const set = obtenirBonusSet(db, piece.itemHash);
-    if (set) {
-      const detailPaliers = set.perks.map((p) => `${p.requiredSetCount}p: ${p.nom}`).join(" · ");
-      lignes.push(`\nSet "${set.nomSet}" — ${detailPaliers}`);
-    }
-  }
-
-  // FR : ⚠️ AJOUT (03/08/2026) - pour les objets EXOTIQUES, on ajoute la
-  // description complète des perks (pas juste leur nom) pour visualiser
-  // rapidement l'effet exotique sans quitter l'infobulle. Pour le reste
-  // (armes/armure non exotiques), on garde juste les noms des perks pour
-  // rester concis.
-  // EN: ⚠️ ADDED (2026-08-03) - for EXOTIC items, we add the perks' full
-  // description (not just their name) to quickly see the exotic effect
-  // without leaving the tooltip. For everything else (non-exotic weapons/
-  // armor), we keep just the perk names to stay concise.
-  const defsPerks = piece.perkHashes
-    .map((h) => obtenirDefinition<{ displayProperties?: { name?: string; description?: string } }>(db, "DestinyInventoryItemDefinition", h))
-    .filter(Boolean) as Array<{ displayProperties?: { name?: string; description?: string } }>;
-
-  // FR : ⚠️ CHANGÉ (03/08/2026) - pour les EXOTIQUES, on ne montre plus
-  // TOUS les perks (mods, cosmétiques compris) mais seulement le(s) perk(s)
-  // intrinsèque(s)/exotique(s) + la pièce maîtresse ("PM"), identifiés via
-  // la catégorie de leur socket sur l'objet. Réduit le bruit, comme
-  // demandé ("seule cette perk devrait s'afficher").
-  // EN: ⚠️ CHANGED (2026-08-03) - for EXOTICS, we no longer show ALL perks
-  // (mods, cosmetics included) but only the intrinsic/exotic perk(s) +
-  // the masterwork ("PM"), identified via their socket's category on the
-  // item. Reduces noise, as requested ("only that perk should show").
-  if (piece.isExotic) {
-    const categorieParSocket = obtenirCategorieSocketsParIndex(db, piece.itemHash);
-    const colonnes = piece.perksParColonne?.length
-      ? piece.perksParColonne
-      : piece.perkHashes.map((hash, i) => ({ socketIndex: i, hash }));
-
-    for (const { socketIndex, hash } of colonnes) {
-      const categorieSocket = categorieParSocket.get(socketIndex) ?? "autre";
-      if (categorieSocket === "autre") continue; // perk normal/mod/cosmétique - masqué
-
-      // FR : ⚠️ CORRIGÉ (04/08/2026) - utilise maintenant la fonction
-      // centrale (concaténation + retrait des conditions de déblocage +
-      // détection ornement), au lieu de lire `displayProperties.description`
-      // brut directement - c'était le VRAI bug empêchant l'effet du
-      // Catalyseur de s'afficher correctement ici.
-      // EN: ⚠️ FIXED (2026-08-04) - now uses the central function
-      // (concatenation + unlock-condition removal + ornament detection),
-      // instead of reading raw `displayProperties.description` directly -
-      // this was the REAL bug preventing the Catalyst's effect from
-      // showing correctly here.
-      const { description, estOrnement } = obtenirDescriptionComplete(db, hash);
-      if (estOrnement) continue;
-
-      const def = obtenirDefinition<{ displayProperties?: { name?: string } }>(db, "DestinyInventoryItemDefinition", hash);
-      if (def?.displayProperties?.name && description) {
-        lignes.push(`\n${def.displayProperties.name} : ${description}`);
-      }
-    }
-  } else if (!estArmure) {
-    // FR : ⚠️ CHANGÉ (04/08/2026) - reformaté dans le même style que les
-    // exotiques (nom : description, une ligne par perk) au lieu d'une
-    // liste plate de noms séparés par virgules - demande de cohérence/
-    // lisibilité. Pas de filtrage par catégorie ici (contrairement aux
-    // exotiques) pour ne pas risquer la même régression déjà vécue.
-    // EN: ⚠️ CHANGED (2026-08-04) - reformatted in the same style as
-    // exotics (name: description, one line per perk) instead of a flat
-    // comma-separated name list - consistency/readability request. No
-    // category filtering here (unlike exotics) to avoid risking the same
-    // regression already experienced.
-    // FR : ⚠️ AJOUT (04/08/2026) - filtrage avec des mots-clés PRÉCIS
-    // confirmés par l'utilisateur (pas une catégorie large devinée, donc
-    // sans le risque de régression déjà vécu) : revêtement d'origine,
-    // palier/pièce maîtresse, compte-frags, ornement d'origine, effet
-    // visuel festif.
-    // EN: ⚠️ ADDED (2026-08-04) - filtering with PRECISE keywords
-    // confirmed by the user (not a broad guessed category, so without the
-    // regression risk already experienced): origin coating, tier/
-    // masterwork, kill tracker, origin ornament, festive visual effect.
-    // FR : ⚠️ CORRIGÉ (04/08/2026) - élargi de "revetement d'origine" à
-    // simplement "revetement", car les revêtements ont probablement des
-    // noms variés (pas tous "d'origine" - même piège déjà rencontré avec
-    // "palier"/"souvenir"), signalé par l'utilisateur comme toujours
-    // visible malgré le filtre précédent.
-    const MOTS_A_MASQUER_LEGENDAIRE = ["revetement", "palier", "compte-frags", "ornement d'origine", "effet visuel festif"];
-    for (const def of defsPerks) {
-      if (!def.displayProperties?.name || !def.displayProperties?.description) continue;
-      const nomNorm = normaliser(def.displayProperties.name);
-      const descNorm = normaliser(def.displayProperties.description);
-      if (MOTS_A_MASQUER_LEGENDAIRE.some((m) => nomNorm.includes(m) || descNorm.includes(m))) continue;
-      if (descNorm.includes("ornement d'arme")) continue; // même signal que pour les exotiques
-      lignes.push(`\n${def.displayProperties.name} : ${def.displayProperties.description}`);
-    }
-  }
-
-  return lignes.join("\n");
-}
-
-// FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-2) - contenu TEXTE de la bulle « résumé de pièce » (spec §2.2 endroit 6, reprise en endroit 7) : option B décidée par Ory le 19/12/2026 (Analyze C1-2 constat 1) — le TITRE reprend la 1ʳᵉ ligne du texte actuel de `texteSurvol` (nom de la pièce, suffixe « — Anti-Champion » compris), puis le RESTE du texte est rendu inchangé, retours à la ligne gardés (`white-space: pre-line`). Aucun doublon du nom, texte total strictement identique à l'ancien `title`. Pas de bloc Clarity. Partagé avec Mon Build (`ResumeBuild` l'importe, comme `texteSurvol`).
-// EN: ⚠️ ADDED - TEXT content of the "piece summary" tooltip (spec §2.2 place 6, reused in place 7): option B decided by Ory on 2026-12-19 — the TITLE takes the first line of the current `texteSurvol` text (piece name, " — Anti-Champion" suffix included), then the REST of the text is rendered unchanged, line breaks kept (`white-space: pre-line`). No duplicated name, total text strictly identical to the old `title`. No Clarity block. Shared with Mon Build (`ResumeBuild` imports it, like `texteSurvol`).
-export function contenuResumePiece(piece: GearPiece, db: Database): ReactNode {
-  const texte = texteSurvol(piece, db);
-  const saut = texte.indexOf("\n");
-  const titre = saut >= 0 ? texte.slice(0, saut) : texte;
-  const reste = saut >= 0 ? texte.slice(saut + 1) : "";
-  return (
-    <>
-      <p data-infobulle-titre-piece="" className="fa-infobulle__titre"><strong>{titre}</strong></p>
-      {reste && <p data-infobulle-texte-piece="" className="fa-infobulle__texte" style={{ whiteSpace: "pre-line" }}>{reste}</p>}
-    </>
-  );
 }
 
 function LigneObjet({

@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — CHANTIER : Nettoyage, N4a — `resumePiece.tsx`
+
+**Livré dans ce commit (N4a, branche `draft-nett-4a-resume-piece`)** — déplacement à l'identique (preuve : bloc de 140 lignes extrait de `SelecteurInventaire.tsx` = lignes 12-151 de `resumePiece.tsx`, diff vide) :
+- nouveau fichier `src/components/resumePiece.tsx` : `texteSurvol` et `contenuResumePiece` (avec leurs commentaires), plus leurs seules dépendances (imports `doctrine`, `download`, `search`, `libellesUI`, `armure`, `IconeAntiChampion`, types) ;
+- `ResumeBuild.tsx` importe `contenuResumePiece` depuis `./resumePiece` (ligne `⚠️ CHANGÉ (01/01/2027, nettoyage, N4a)`) ;
+- `SelecteurInventaire.tsx` : les deux fonctions retirées, réexport provisoire `export { texteSurvol, contenuResumePiece } from "./resumePiece"` (pages d'essai jusqu'à N4c) + import interne de `contenuResumePiece` (utilisé ligne 335) ; imports devenus inutiles retirés (signalés par `tsc`) : `ReactNode`, `StatKey`, `LIBELLES_STAT`, `ORDRE_STATS`, `obtenirCategorieSocketsParIndex`, `obtenirDescriptionComplete`, `obtenirSource`, `statPlusDePiece` ;
+- reste de N3 : `src/data/triomphesSoloFlawless.ts` supprimé (`TRIOMPHES_SOLO_FLAWLESS`/`TriompheSoloFlawless` sans aucun utilisateur — recherche §0.3 dans la PR).
+
+Aucun test ne change. **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 contrôles avant = après ; `npm run build` OK, `dist/assets/index-*.js` = 2 293 027 → 2 293 300 octets (+273, réexport provisoire + nouveau module). Rien ne change à l'écran (série `infobulle-build-analyzer` au vert en CI).
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage, N3 — « Solo sans mourir » supprimé
 
 **Livré dans ce commit (N3, branche `draft-nett-3-solo`, décision d'Ory Q1 = A)** — chaque nom recherché dans tout le dépôt avant suppression (résultats dans la PR) :
