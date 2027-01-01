@@ -13,7 +13,12 @@ def ok(nom, cond, detail=""):
     print(("✅" if cond else "❌"), nom, ("— " + str(detail)[:700]) if (detail and not cond) else "")
 
 def ouvrir_details(q):
-    q.locator("li").filter(has_text="Casque chatoyant").first.get_by_role("button", name="Détails").click()
+    # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-1) : la fenêtre s'ouvre depuis le vrai « Trouver un objet » (ExplorateurCompact) : Où = Inventaire, Quoi = Armures, texte tapé dans le champ, clic sur le résultat.
+    q.locator('[data-groupe-compact=ou] [data-sous-menu=inventaire]').click()
+    q.locator('[data-groupe-compact=quoi] [data-sous-menu=armures]').click()
+    q.locator("[data-explorateur-compact] input[type=text]").fill("Casque chatoyant")
+    q.wait_for_selector("[data-compact-ligne]")
+    q.locator("[data-compact-ligne]").filter(has_text="Casque chatoyant").first.locator("button").first.click()
     q.wait_for_selector("[data-fenetre-details]")
     q.wait_for_timeout(150)
 
@@ -56,14 +61,13 @@ with sync_playwright() as p:
     q.add_style_tag(path=os.path.join(racine, "src/components/BlocRepliable.css"))
     q.wait_for_function("window.__pret===true")
     q.wait_for_function("Array.from(document.images).every(i => i.complete)")
-    q.get_by_role("button", name="Charger mon inventaire").click()
-    q.wait_for_selector("text=Casque chatoyant d'essai", state="attached")
+    q.wait_for_selector("[data-explorateur-compact]")
     q.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
     q.wait_for_timeout(250)
 
     ok("AU MOINS DEUX BLOCS montés comme dans l'appli", q.locator(".bloc").count() >= 2, q.locator(".bloc").count())
     ouvrir_details(q)
-    ok("DÉTAILS ouvert depuis Mon Inventaire", q.locator("[data-fenetre-details] [role=dialog]").count() == 1)
+    ok("DÉTAILS ouvert depuis « Trouver un objet » (ExplorateurCompact)", q.locator("[data-fenetre-details] [role=dialog]").count() == 1)
     q.locator('[data-bloc-repliable="manifest"] .bloc__titre').evaluate("e => e.scrollIntoView({ block: 'center' })")
     q.wait_for_timeout(150)
     h = mesure_hit(q, "[data-fenetre-details] [role=dialog]", '[data-bloc-repliable="manifest"] .bloc__titre')
@@ -101,9 +105,9 @@ with sync_playwright() as p:
     q.locator("[data-ouvrir-modale]").click()
     q.wait_for_selector('[role="dialog"][aria-label="Modale depuis un bloc"]')
     ok("MODALE ouverte depuis un bloc", q.locator('[role="dialog"][aria-label="Modale depuis un bloc"]').count() == 1)
-    q.locator('[data-bloc-repliable="inventaire"] .bloc__titre').evaluate("e => e.scrollIntoView({ block: 'center' })")
+    q.locator('[data-bloc-repliable="trouver-objet"] .bloc__titre').evaluate("e => e.scrollIntoView({ block: 'center' })")
     q.wait_for_timeout(150)
-    hm = mesure_hit(q, '[role="dialog"][aria-label="Modale depuis un bloc"]', '[data-bloc-repliable="inventaire"] .bloc__titre')
+    hm = mesure_hit(q, '[role="dialog"][aria-label="Modale depuis un bloc"]', '[data-bloc-repliable="trouver-objet"] .bloc__titre')
     ok("MODALE : elementFromPoint au centre du titre touche la fenêtre ou son fond, jamais le titre", not hm.get("absent") and (hm["dansDialogue"] or hm["dansFond"]) and not hm["dansTitre"], hm)
     q.locator("[data-dans-modale]").click()
     q.wait_for_timeout(100)

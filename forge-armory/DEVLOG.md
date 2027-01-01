@@ -1,5 +1,18 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-1 — `fenetre-au-dessus` sur ExplorateurCompact, `infobulle-poids` retirée
+
+**Livré dans ce commit (N4b-1, branche `draft-nett-4b-1-fenetre-poids`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-fenetre-au-dessus.tsx` : `SelecteurInventaire` remplacé par le vrai `ExplorateurCompact` dans un `BlocRepliable id="trouver-objet"` (comme DashboardPage), avec `InventairePartageContext.Provider` (casque chatoyant `c1`, état « pret ») et un membership de test ;
+- `tests/ui/fenetre-au-dessus.py` : `ouvrir_details` passe par l'interface d'`ExplorateurCompact` (Où = Inventaire, Quoi = Armures, texte « Casque chatoyant », clic sur le résultat) ; contrôle renommé « DÉTAILS ouvert depuis « Trouver un objet » (ExplorateurCompact) » ; cible de la modale `[data-bloc-repliable="trouver-objet"]` ; **21/21 contrôles, nombre inchangé**, aucune vérification affaiblie ;
+- série `infobulle-poids` retirée (décision d'Ory Q7 = A) : `infobulle-poids.py` + `entree-infobulle-poids.tsx` supprimés, ligne retirée de `PORTE-RELEASE.txt` ; ses 2 contrôles T passent dans `infobulle-perk.py` (nouveau contexte PC, init script matchMedia, fenêtre Détails ouverte : 14 déclencheurs réels, seuil ≤ 2 inchangé) — `infobulle-perk` passe à 152/152 (+2) ; les 8 contrôles S sont nommés dans la PR avec la preuve ;
+- `tests/ui/faux/inventaireVolumineux.ts` devient sans utilisateur — **signalé, non supprimé** (décision de Claude).
+- Correction de relecture (PR #182, décision de Claude) : au moins 3 déclencheurs exigés dans le contrôle matchMedia repris dans `infobulle-perk` (11/14 mesurés fenêtre ouverte ; « au plus 2 appels » prouve alors que matchMedia n'est pas appelé par déclencheur).
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK, bundle 2 293 027 → 2 293 339 o (aucun fichier `src/` modifié). Captures du vrai écran dans `captures` (`pr-NNN/`).
+
+---
+
 ## 01/01/2027 — Décision : Nettoyage, N4b réécrit après le relevé de Vibe (Q6, Q7)
 
 **Relevé de Vibe** (lecture seule, base `draft-nett-4a-resume-piece`), vérifié par Claude sur le code : 14 séries passent par `SelecteurInventaire` (`trouver-objet` n'en fait pas partie ; la série `inventaire` oui) ; chaque contrôle est classé I (indépendant), T (transposable vers un vrai composant) ou S (sans équivalent dans l'appli). La fenêtre Détails est la même partout, donc tous ses contrôles sont I ou T. Environ quarante contrôles sont S (« Aller à », filtre d'élément et sections de l'ancienne liste, bulles par ligne, mises à jour de la liste pendant un transfert, lignes à 6 stats). Le parcours `parcours-equiper` teste « Appliquer en jeu » dans la fenêtre Détails : il passera par `ExplorateurCompact`, et non par le bouton « Équiper » de Mon Build comme la spec l'écrivait.
