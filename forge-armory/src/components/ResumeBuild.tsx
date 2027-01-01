@@ -39,7 +39,7 @@ import { obtenirBonusSetsActifs } from "../lib/scoring/armorSets";
 import RappelDoctrine from "./RappelDoctrine";
 import BadgeSimule from "./BadgeSimule";   // ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) : badge extrait pour réutilisation dans PilierCarte
 import { recommanderArchetype } from "../data/recommandationArchetype";   // ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) : bouton « Recommandation » sous les stats (simulation active)
-import { surlignerVerbesConnus, IconeMunitionArme } from "./RenduTextePerk";   // ⚠️ 01/11/2026 : IconeElementArme retiré de l'import (inutilisé ici après union merge — le rendu élémentaire reste dans SelecteurInventaire)
+import { surlignerVerbesConnus, IconeMunitionArme } from "./RenduTextePerk";   // ⚠️ 01/11/2026 : IconeElementArme retiré de l'import (inutilisé ici après union merge — le rendu élémentaire restait dans SelecteurInventaire, supprimé en N4c le 02/01/2027)
 
 // FR : ⚠️ AJOUT (24/08/2026) - isole les mentions d'impact sur les stats
 // (ex: "Grenade +10", "Santé -10 ▼") sur leur PROPRE LIGNE dans la

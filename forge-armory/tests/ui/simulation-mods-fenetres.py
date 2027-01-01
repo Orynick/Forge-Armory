@@ -106,7 +106,7 @@ with sync_playwright() as p:
 
     # ---------- 4. le branchement dans le code ----------
     # ⚠️ CHANGÉ (12/12/2026, A0bis, de6a6a4 30/10/2026) : composant centralisé dans FenetreDetailsPiece (fenêtre unique partagée par les trois vues).
-    ok("BRANCHEMENT : les TROIS fenêtres affichent `SimulationModsArmure` et AUCUNE ne contient encore l'ancien bloc (`regrouperColonnesArmure` n'est utilisé que par la Forge pour la lecture seule)", "<SimulationModsArmure" in lire("src/components/FenetreDetailsPiece.tsx") and "data-mods-armure-simulation" not in lire("src/components/SelecteurInventaire.tsx") and "data-mods-armure-simulation" not in lire("src/components/ResumeBuild.tsx") and "data-mods-armure-simulation" not in lire("src/components/InventaireArmures.tsx") and "data-stat-total" not in lire("src/components/InventaireArmures.tsx"))
+    ok("BRANCHEMENT : les TROIS fenêtres affichent `SimulationModsArmure` et AUCUNE ne contient encore l'ancien bloc (`regrouperColonnesArmure` n'est utilisé que par la Forge pour la lecture seule)", "<SimulationModsArmure" in lire("src/components/FenetreDetailsPiece.tsx") and "data-mods-armure-simulation" not in lire("src/components/ResumeBuild.tsx") and "data-mods-armure-simulation" not in lire("src/components/InventaireArmures.tsx") and "data-stat-total" not in lire("src/components/InventaireArmures.tsx"))   # ⚠️ CHANGÉ (02/01/2027, nettoyage, N4c) : clause `SelecteurInventaire.tsx` S retirée (fichier supprimé)
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)
