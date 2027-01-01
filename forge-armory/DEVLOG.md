@@ -9,6 +9,8 @@
 
 **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK, bundle ~2 293 261 o (aucun `src/`). Local : `fenetre-details.py` 25/25, `infobulle-perk.py` 152/152, `simulation-mods-fenetres.py` 34/34. Porte CI : 58 séries, 1 730 → 1 724 contrôles (−6 S nommés). `grep -n "casquechatoyant" tests/ui/*.py` : chaque ouverture de `inventaire.html?casquechatoyant…` passe par ExplorateurCompact. Captures `captures`/`pr-NNN/` : « Trouver un objet » avec le résultat Casque chatoyant, fenêtre Détails avec la simulation des mods, fenêtre avec une bulle de puce fixe.
 
+**Correction de relecture (PR #185) : actualisation de l'inventaire transposée sur la Forge** — les contrôles n° 2 (« AVANT le chargement : bouton texte « Charger mon inventaire », pas de visuel ») et n° 3 (« un clic sur le visuel relance le chargement sans erreur ») étaient T, pas S : rétablis sur `forge.html` (n° 3 sur la partie chargée ; n° 2 via le nouveau paramètre `?inventaireErreur` de `entree-forge.tsx` — avec `?memoireForge`, état « erreur » du partage : objets null, bouton texte, aucun visuel). Seul le n° 1 reste S (redondant avec les contrôles FORGE armures/armes ; le Build Analyzer n'a plus de bouton d'actualisation). `fenetre-details.py` 25 → **27/27**, porte **1 724 → 1 726** contrôles.
+
 ---
 
 ## 01/01/2027 — CHANTIER : Nettoyage, N4b-3 — `saisons` et `faconnee-listes` sur la vraie Forge
