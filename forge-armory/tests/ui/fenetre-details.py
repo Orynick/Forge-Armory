@@ -18,10 +18,10 @@ with sync_playwright() as p:
     erreurs = []
     def ctx():
         c = b.new_context(viewport={"width": 1280, "height": 1500}); c.route("**/www.bungie.net/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG)); return c
-    def inventaire(params):
+    def inventaire(params=""):
+        # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4b) : plus de SelecteurInventaire dans la page — plus de clic « Charger mon inventaire » ni de <details>.
         q = ctx().new_page(); q.on("pageerror", lambda e: erreurs.append(str(e)))
         q.goto(PAGES + "inventaire.html" + params); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(300)
-        q.get_by_role("button", name="Charger mon inventaire").click(); q.wait_for_timeout(500); q.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); q.wait_for_timeout(200)
         return q
     def inventaire_compact(params):
         # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4a) : avec ?casquechatoyant, la page monte le vrai « Trouver un objet » (ExplorateurCompact) à la place de SelecteurInventaire — plus de bouton « Charger mon inventaire » ni de <details>.
@@ -39,13 +39,14 @@ with sync_playwright() as p:
         q.wait_for_selector("[data-armure-possedee]" if partie == "armures" else "[data-arme-possedee]", timeout=8000); q.wait_for_timeout(250)  # ⚠️ CHANGÉ (12/12/2026, A4) : chargement AUTO de l'inventaire (plus de clic sur « Charger mon inventaire »), attente courte de la liste
         return q
     ouvrir_ligne = lambda q, nom: (q.locator("li").filter(has_text=nom).first.get_by_role("button", name="Détails").click(), q.wait_for_selector("[data-fenetre-details]"), q.wait_for_timeout(300))
-    def ouvrir_details_compact(q):
-        # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4a) : la fenêtre s'ouvre depuis le vrai « Trouver un objet » (ExplorateurCompact) : Où = Inventaire, Quoi = Armures, texte tapé dans le champ, clic sur le bouton de la ligne « Casque chatoyant ».
+    def ouvrir_details_compact(q, nom="Casque chatoyant", quoi="armures", id=None):
+        # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4a/4b) : la fenêtre s'ouvre depuis le vrai « Trouver un objet » (ExplorateurCompact) : Où = Inventaire, Quoi = Armures/Armes, texte tapé dans le champ, clic sur le bouton de la ligne du résultat.
         q.locator('[data-groupe-compact=ou] [data-sous-menu=inventaire]').click()
-        q.locator('[data-groupe-compact=quoi] [data-sous-menu=armures]').click()
-        q.locator("[data-explorateur-compact] input[type=text]").fill("Casque chatoyant")
+        q.locator(f'[data-groupe-compact=quoi] [data-sous-menu={quoi}]').click()
+        q.locator("[data-explorateur-compact] input[type=text]").fill(nom)
         q.wait_for_selector("[data-compact-ligne]")
-        q.locator("[data-compact-ligne]").filter(has_text="Casque chatoyant").first.locator("button").first.click()
+        lig = q.locator(f'[data-compact-ligne="{id}"]') if id else q.locator("[data-compact-ligne]").filter(has_text=nom).first
+        lig.locator("button").first.click()
         q.wait_for_selector("[data-fenetre-details]"); q.wait_for_timeout(300)
 
     # ---------- 1. « Lire le Lore » ----------
@@ -70,7 +71,7 @@ with sync_playwright() as p:
     ok("SET : « Cette armure ne fait partie d'aucun set » dans l'Inventaire et dans Mon Build (même texte) ; la Forge (armure d'un ensemble) affiche le set et ses bonus à la MÊME place", "aucun set" in qs.inner_text("[data-set-fenetre]") and "aucun set" in qn.inner_text("[data-set-fenetre]") and "Ensemble de bastion" in qf.inner_text("[data-set-fenetre]"))
 
     # ---------- 3. même ordre des sections : ARME ----------
-    qai = inventaire(""); ouvrir_ligne(qai, "Arme A")
+    qai = inventaire(""); ouvrir_details_compact(qai, "Arme A", "armes", "a2")   # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4b) : fenêtre d'arme ouverte depuis ExplorateurCompact (exemplaire a2)
     qam = monbuild(""); ouvrir_ligne(qam, "Arme cinétique")
     qaf = forge("?inventaire=1", "armes"); qaf.locator("[data-arme-possedee]").first.click(); qaf.wait_for_selector("[data-fenetre-details]"); qaf.wait_for_timeout(300)
     ai, am, af = qai.evaluate(REPERES), qam.evaluate(REPERES), qaf.evaluate(REPERES)
@@ -121,7 +122,7 @@ with sync_playwright() as p:
     bm.click(); qs.wait_for_timeout(200)
     bm2 = qs.locator("[data-fenetre-details] [data-basculer-modifier]")
     ok("« MODIFIER » est une BASCULE entre les DEUX VISUELS de la charte (⚠️ 31/10/2026 : 7e bouton « Fermer » ajouté par l'utilisateur) : ouvert → `bouton-fermer.svg`, nom accessible « Fermer », `aria-expanded` vrai, MÊME hauteur que « Modifier » (aucun décalage) ; un second clic referme et le VISUEL « Modifier » revient", bm2.count() == 1 and "bouton-fermer" in (bm2.locator("img").get_attribute("src") or "") and bm2.get_attribute("aria-label") == "Fermer" and bm2.get_attribute("aria-expanded") == "true" and abs(round(bm2.locator("img").bounding_box()["height"]) - round(bm.locator("img").bounding_box()["height"])) <= 1 and (bm2.click(), qs.wait_for_timeout(200), "bouton-modifier" in (qs.locator("[data-fenetre-details] [data-basculer-modifier] img").get_attribute("src") or "") and qs.locator("[data-fenetre-details] [data-basculer-modifier]").get_attribute("aria-expanded") == "false")[2])
-    ok("ARME : le bouton « Forge : choisir les perks de cette arme » est LUI AUSSI le VISUEL de la charte (`bouton-forge-perks-arme.svg`, pack v11 02/11, renommé v12 ca8be9b), même nom accessible", qai.evaluate("1") == 1 and (ouvrir_ligne(qai, "Arme A"), qai.locator("[data-fenetre-details] [data-ouvrir-forge]").count())[1] == 1 and qai.locator("[data-fenetre-details] [data-ouvrir-forge]").get_attribute("aria-label") == "Forge : choisir les perks de cette arme" and "bouton-forge-perks-arme" in (qai.locator("[data-fenetre-details] [data-ouvrir-forge] img").get_attribute("src") or ""))  # ⚠️ CHANGÉ (12/12/2026, A0bis) : visuel arme depuis le pack v11 (02/11/2026), fichier bouton-forge-perks-arme.svg (pack v12, ca8be9b)
+    ok("ARME : le bouton « Forge : choisir les perks de cette arme » est LUI AUSSI le VISUEL de la charte (`bouton-forge-perks-arme.svg`, pack v11 02/11, renommé v12 ca8be9b), même nom accessible", qai.evaluate("1") == 1 and (ouvrir_details_compact(qai, "Arme A", "armes", "a2"), qai.locator("[data-fenetre-details] [data-ouvrir-forge]").count())[1] == 1 and qai.locator("[data-fenetre-details] [data-ouvrir-forge]").get_attribute("aria-label") == "Forge : choisir les perks de cette arme" and "bouton-forge-perks-arme" in (qai.locator("[data-fenetre-details] [data-ouvrir-forge] img").get_attribute("src") or ""))  # ⚠️ CHANGÉ (01/01/2027, N4b-4b) : réouverture via ExplorateurCompact
 
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()
