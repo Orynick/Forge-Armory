@@ -3,13 +3,14 @@ import { useState } from "react";
 import "../../src/styles/charte.css";   // ⚠️ AJOUT (16/12/2026, lot B, B7, revue #97) : charte embarquée (captures). / EN: charter inlined (captures).
 import { createRoot } from "react-dom/client";
 import SelecteurInventaire, { CibleInventaire } from "../../src/components/SelecteurInventaire";
+import ExplorateurCompact from "../../src/components/ExplorateurCompact";   // ⚠️ AJOUT (01/01/2027, nettoyage, N4b-4a) : avec `?casquechatoyant`, le vrai « Trouver un objet » remplace SelecteurInventaire.
 import InfobulleGlobale from "../../src/components/InfobulleGlobale";
-import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";   // ⚠️ TODO §30 : SelecteurInventaire consomme `useBlocRepliable` — sans provider au-dessus, la page de test plante au rendu.
+import { BlocRepliable, BlocsRepliablesProvider, useBlocRepliable } from "../../src/components/BlocRepliable";   // ⚠️ TODO §30 : SelecteurInventaire consomme `useBlocRepliable` — sans provider au-dessus, la page de test plante au rendu. ⚠️ CHANGÉ (01/01/2027, N4b-4a) : BlocRepliable/useBlocRepliable aussi pour le bloc « trouver-objet ».
 import { hashVersIdSqlite } from "../../src/lib/manifest/download";
 import { installerFauxBungie } from "./faux/bungie";
 import { creerCasqueChatoyant } from "../logique/fixtures/casqueChatoyant";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeModPrecoce, ajouterArmeFaconnee, ajouterSaisons, T_OBJET } from "../logique/fixtures/fauxManifest";
-import { InventairePartageProvider } from "../../src/lib/inventairePartage";   // ⚠️ AJOUT (26/12/2026, C2-6a) : `?partage` monte le VRAI fournisseur (relecture `marquerPerime` testable via __lecturesInventaire). / EN: `?partage` mounts the REAL provider.
+import { InventairePartageContext, InventairePartageProvider, type InventairePartage } from "../../src/lib/inventairePartage";   // ⚠️ AJOUT (26/12/2026, C2-6a) : `?partage` monte le VRAI fournisseur (relecture `marquerPerime` testable via __lecturesInventaire). / EN: `?partage` mounts the REAL provider. ⚠️ CHANGÉ (01/01/2027, N4b-4a) : InventairePartageContext aussi, pour le « Trouver un objet » de `?casquechatoyant`.
 import FenetreDetailsPiece from "../../src/components/FenetreDetailsPiece";   // ⚠️ AJOUT (26/12/2026, C2-6a) : `?modele` ouvre la fenêtre sur un MODÈLE (sans itemInstanceId), comme un objet de Collection. / EN: `?modele` opens the window on a MODEL (no itemInstanceId), like a Collection item.
 import { AideProvider } from "../../src/components/AideContexte";
 import type { GearPiece } from "../../src/types/build";
@@ -61,6 +62,26 @@ function Hote() {
     </div>
   );
 }
+// FR : ⚠️ AJOUT (01/01/2027, nettoyage, N4b-4a) - avec `?casquechatoyant` (et sans `?modele`/`?fenetre=`, déjà traités en N4b-2), le vrai « Trouver un objet » (ExplorateurCompact, dans un BlocRepliable id="trouver-objet" comme dans DashboardPage) remplace `Hote`/`SelecteurInventaire` (plus affiché par l'appli depuis C2). L'inventaire partagé reprend exactement la pièce de `window.__piecesForge` (casque c1, origine « coffre » ou « chasseur » avec `&porte`, équipée, classeRequise), état « pret ». Les espions `window.__ajouts` / `window.__forge` / `window.__lore` restent branchés. / EN: ⚠️ ADDED (01/01/2027, cleanup, N4b-4a) - with `?casquechatoyant`, the real "Find an item" replaces the old inventory list.
+function HoteCasqueChatoyant() {
+  const partage: InventairePartage = {
+    etat: "pret",
+    objets: ((window as unknown as { __piecesForge: GearPiece[] }).__piecesForge ?? []) as GearPiece[],
+    chargeA: new Date(0),
+    erreur: null,
+    charger: async () => {},
+    marquerPerime: () => {},
+  };
+  return (
+    <InventairePartageContext.Provider value={partage}>
+      <div className="app-shell">
+        <BlocRepliable id="trouver-objet" {...useBlocRepliable("trouver-objet")}>
+          <ExplorateurCompact db={fausseDb} membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} onAjouterObjet={(p: GearPiece) => ((window as unknown as { __ajouts: string[] }).__ajouts ??= []).push(p.itemInstanceId ?? "?")} onOuvrirForge={(p: GearPiece) => ((window as unknown as { __forge: string[] }).__forge ??= []).push(p.itemInstanceId ?? "?")} onLireLore={/lore/.test(location.search) ? (h: number, n: string) => ((window as unknown as { __lore: unknown[] }).__lore ??= []).push([h, n]) : undefined} />
+        </BlocRepliable>
+      </div>
+    </InventairePartageContext.Provider>
+  );
+}
 installerFauxBungie();   // ⚠️ v0.4.2 : fausse API Bungie à état (profil et transferts)
 // FR : ⚠️ AJOUT (26/12/2026, C2-6a) - `?modele` : la fenêtre Détails ouverte sur un MODÈLE (hash 111, SANS itemInstanceId ni origine), comme un objet de la Collection. / EN: `?modele`: the Details window open on a MODEL (hash 111, NO itemInstanceId/origin), like a Collection item.
 const pieceModele: GearPiece = { itemHash: 111, nom: "Arme A (modèle Collection)", slot: "energie", stats: {}, perkHashes: [], isExotic: false, rarete: "Légendaire" } as GearPiece;
@@ -71,7 +92,9 @@ const PIECES_FENETRE: Record<string, GearPiece> = {
 const mFenetre = /fenetre=([a-z0-9]+)/i.exec(location.search);
 // FR : ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-2) - avec ?modele ou ?fenetre=, la fenêtre Détails est montée SEULE : SelecteurInventaire (plus affiché par l'appli depuis C2) n'y servait que de décor (relevé N4b). / EN: ⚠️ CHANGED (01/01/2027, cleanup, N4b-2) - with ?modele or ?fenetre=, the Details window is mounted ALONE: SelecteurInventaire (no longer displayed by the app since C2) was only decoration there (N4b survey).
 const fenetreSeule = /modele/.test(location.search) || !!mFenetre;
-const contenu = <BlocsRepliablesProvider>{!fenetreSeule && <Hote />}<InfobulleGlobale />{/modele/.test(location.search) && <FenetreDetailsPiece db={fausseDb} piece={pieceModele} membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} onFermer={() => {}} />}{mFenetre && PIECES_FENETRE[mFenetre[1].toLowerCase()] && <FenetreDetailsPiece db={fausseDb} piece={PIECES_FENETRE[mFenetre[1].toLowerCase()]} membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} onFermer={() => {}} />}</BlocsRepliablesProvider>;
+// ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4a) : avec `?casquechatoyant` (hors `?modele`/`?fenetre=`), c'est le vrai « Trouver un objet » qui est monté à la place de `Hote`.
+const casqueSeul = /casquechatoyant/.test(location.search) && !fenetreSeule;
+const contenu = <BlocsRepliablesProvider>{!fenetreSeule && (casqueSeul ? <HoteCasqueChatoyant /> : <Hote />)}<InfobulleGlobale />{/modele/.test(location.search) && <FenetreDetailsPiece db={fausseDb} piece={pieceModele} membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} onFermer={() => {}} />}{mFenetre && PIECES_FENETRE[mFenetre[1].toLowerCase()] && <FenetreDetailsPiece db={fausseDb} piece={PIECES_FENETRE[mFenetre[1].toLowerCase()]} membership={/sansCompte/.test(location.search) ? null : MEMBERSHIP_TEST} onFermer={() => {}} />}</BlocsRepliablesProvider>;
 // FR : ⚠️ AJOUT (26/12/2026, C2-6a) - `?partage` : le VRAI fournisseur d'inventaire partagé (la relecture après écriture est alors réelle et comptée par la fausse API). / EN: `?partage`: the REAL shared-inventory provider (the post-write re-read is real and counted by the fake API).
 const contenuAvecAide = /[?&]aide=1/.test(location.search) ? <AideProvider>{contenu}</AideProvider> : contenu;
 createRoot(document.getElementById("racine")!).render(/partage/.test(location.search) ? <InventairePartageProvider membership={MEMBERSHIP_TEST} db={fausseDb}>{contenuAvecAide}</InventairePartageProvider> : contenuAvecAide);

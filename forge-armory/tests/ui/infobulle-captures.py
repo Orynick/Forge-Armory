@@ -127,10 +127,12 @@ def capturer_serie(navigateur, racine, sortie):
     capturer(pg, "doctrine", ".carte-classe:has-text('Aspect solaire A')")
 
     pg = page("inventaire", "?casquechatoyant&plugliste")
-    pg.get_by_role("button", name="Charger mon inventaire").click()
-    pg.wait_for_timeout(600)
-    pg.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
-    pg.locator("li").filter(has_text="Casque chatoyant").first.get_by_role("button", name="Détails").click()
+    # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4a) : la fenêtre s'ouvre depuis le vrai « Trouver un objet » (ExplorateurCompact).
+    pg.locator('[data-groupe-compact=ou] [data-sous-menu=inventaire]').click()
+    pg.locator('[data-groupe-compact=quoi] [data-sous-menu=armures]').click()
+    pg.locator("[data-explorateur-compact] input[type=text]").fill("Casque chatoyant")
+    pg.wait_for_selector("[data-compact-ligne]")
+    pg.locator("[data-compact-ligne]").filter(has_text="Casque chatoyant").first.locator("button").first.click()
     pg.wait_for_selector("[data-fenetre-details]")
     pg.wait_for_timeout(400)
     capturer(pg, "details-armure", "[data-fenetre-details] [data-plug='9501']")

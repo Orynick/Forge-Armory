@@ -41,6 +41,15 @@ with sync_playwright() as p:
         # ⚠️ AJOUT (19/12/2026, relecture PR #121) : éloigner la souris garée — sinon, selon la mise en page (polices CI), elle repose sur une puce de la fenêtre ouverte et le re-ciblage du survol (ouverture, défilement) ouvre une bulle involontaire.
         pg.mouse.move(5, 5); pg.wait_for_timeout(300)
 
+    def ouvrir_details_compact(pg):
+        # ⚠️ AJOUT (01/01/2027, nettoyage, N4b-4a) : la fenêtre s'ouvre depuis le vrai « Trouver un objet » (ExplorateurCompact) : Où = Inventaire, Quoi = Armures, texte tapé dans le champ, clic sur le bouton de la ligne « Casque chatoyant ».
+        pg.locator('[data-groupe-compact=ou] [data-sous-menu=inventaire]').click()
+        pg.locator('[data-groupe-compact=quoi] [data-sous-menu=armures]').click()
+        pg.locator("[data-explorateur-compact] input[type=text]").fill("Casque chatoyant")
+        pg.wait_for_selector("[data-compact-ligne]")
+        pg.locator("[data-compact-ligne]").filter(has_text="Casque chatoyant").first.locator("button").first.click()
+        pg.wait_for_selector("[data-fenetre-details]"); pg.wait_for_timeout(400)
+
     def aucune_bulle(pg, contexte):
         # FR : ⚠️ AJOUT (19/12/2026, relecture PR #121) - contrôle EXPLICITE avant chaque hover() : si une bulle est encore ouverte, le `ok` échoue en nommant l'étape (le journal CI dira où), au lieu de planter sur un hover intercepté par la bulle. / EN: explicit control before every hover(): if a bubble is still open, the ok() fails naming the step (CI log says where) instead of crashing on an intercepted hover.
         n = pg.locator("[data-infobulle-perk]").count()
@@ -261,10 +270,7 @@ with sync_playwright() as p:
     pg.set_viewport_size({"width": 1280, "height": 1400})
     pg.goto("file://" + racine + "/tests/ui/_sortie/inventaire.html?casquechatoyant&plugliste")
     pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(300)
-    pg.get_by_role("button", name="Charger mon inventaire").click(); pg.wait_for_timeout(500)
-    pg.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); pg.wait_for_timeout(200)
-    pg.locator("li").filter(has_text="Casque chatoyant").first.get_by_role("button", name="Détails").click()
-    pg.wait_for_selector("[data-fenetre-details]"); pg.wait_for_timeout(400)
+    ouvrir_details_compact(pg)   # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4a) : fenêtre ouverte depuis ExplorateurCompact
     pg.mouse.move(5, 5); pg.wait_for_timeout(300)   # souris garée éloignée (même raison que dans ouvrir_details)
     ok("ENDROIT 8 (mise en place) : la fenêtre Détails de l'armure liste des puces MODIFIABLES (9501/9502, boutons) et des puces FIXES (9001/9002, span data-fixe=\"1\" — décision d'Ory du 20/12/2026, Converge tour n° 1)", pg.locator("[data-fenetre-details] button[data-plug='9501']").count() == 1 and pg.locator("[data-fenetre-details] button[data-plug='9502']").count() == 1 and pg.locator("[data-fenetre-details] span[data-plug='9001'][data-fixe='1']").count() == 1 and pg.locator("[data-fenetre-details] span[data-plug='9002'][data-fixe='1']").count() == 1)
     ok("CRITÈRE 6 (endroit 8) : AUCUNE puce — modifiable OU fixe — n'a d'attribut `title`", pg.locator("[data-fenetre-details] [data-plug]").count() >= 4 and pg.evaluate("[...document.querySelectorAll('[data-fenetre-details] [data-plug]')].every(e => !e.hasAttribute('title'))"))
