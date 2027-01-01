@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-3 — `saisons` et `faconnee-listes` sur la vraie Forge
+
+**Livré dans ce commit (N4b-3, branche `draft-nett-4b-3-vignettes-forge`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-forge.tsx` : ajout des paramètres de données repris à l'identique depuis `entree-inventaire.tsx` — `?saisons`/`?saisonsvoisin` (`ajouterSaisons(defs, [5001, 5010, 5020, 5301], …)`), `?lent` (`ralentirBalayage: 15`), et avec `?armures&faconnees` le perk « Arme façonnée » `4029346515` sur l'armure `a3`.
+- `tests/ui/saisons.py` : plus aucune ouverture de `inventaire.html` — la partie « Mon Inventaire / Coffre » passe sur `forge.html?inventaire=1&saisons=1&faconnees=1&armures=1&sansimage=1` (onglets Inventaire › Armes / Armures, `InventaireArmes` / `InventaireArmures`, même `VignetteArme`, fenêtre Détails ouverte par clic sur la carte). **23/23 contrôles, nombre inchangé.** Tailles mesurées : vignette 44 px (31 px dans l'ancienne liste), filigrane dx=dy=0, 44 px ; badge façonné 14 px dans pastille 18 px, à 2 px du bord (10/12 px avant) ; 4 filigranes sur l'onglet armes (w1, w2, w4, w5), 1 sur l'onglet armures (a1). Parties Mon Build, Forge et Collection inchangées.
+- `tests/ui/faconnee-listes.py` : idem — `forge.html?inventaire=1&faconnees=1…` pour les vignettes, la fenêtre Détails (w4/w2) et le pool (w8). **19 → 18 contrôles** : 1 contrôle S retiré et nommé — « la fenêtre Détails s'ouvre normalement (le bouton « Forge » y est toujours) » : la fenêtre ouverte depuis la Forge ne reçoit pas `onOuvrirForge` (on y est déjà), preuve `cablage-forge.test.ts:49`. La clause « arme sans image sans icône » (propre à `SelecteurInventaire`, classe S) est remplacée par le comportement réel de la Forge : w7 façonnée sans image a AUSSI l'icône (place réservée, `forge-inventaire.py:219`) ; décompte exact : 3 icônes sur l'onglet armes (w4, w5, w7). Vignette 44 px (31 px avant).
+- `?saisons`, `?faconnees`, `?pool` restent dans `entree-inventaire.tsx` : ils n'y servent plus à aucune série après cette PR mais y partiront en N4b-4 avec le `Hote`.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK, bundle 2 293 339 o (inchangé, aucun `src/`). Porte CI : 58 séries, 1 731 → 1 730 contrôles (−1 S nommé). `grep -n "inventaire" tests/ui/saisons.py tests/ui/faconnee-listes.py` : plus aucune ouverture de `inventaire.html`. Captures du vrai écran dans `captures`/`pr-NNN/` : filigranes de saison sur les vignettes de la Forge, fenêtre Détails avec l'icône de saison, badges « Arme façonnée » sur les vignettes de la Forge.
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage, N4b-2 — la fenêtre Détails montée seule
 
 **Livré dans ce commit (N4b-2, branche `draft-nett-4b-2-fenetre-seule`)** — aucun fichier de `src/` ne change :
