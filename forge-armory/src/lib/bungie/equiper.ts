@@ -214,12 +214,6 @@ export function localiserDansProfil(profil: ProfilEquipement, itemInstanceId: st
   return { etat: "introuvable" };
 }
 
-export async function localiserObjet(membership: DestinyMembership, itemInstanceId: string): Promise<PositionObjet> {
-  const lecture = await lireProfilEquipement(membership);
-  if (!lecture.ok) return { etat: "inconnue", raison: lecture.raison };
-  return localiserDansProfil(lecture.profil, itemInstanceId);
-}
-
 /**
  * FR : ⚠️ AJOUT (01/10/2026, v0.3.0) - choix d'une arme de REMPLAÇANT, pour
  * libérer une arme ÉQUIPÉE sur un autre personnage (l'API Bungie refuse de

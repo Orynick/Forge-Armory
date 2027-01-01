@@ -1,5 +1,19 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — CHANTIER : Nettoyage, N2 — exports jamais utilisés
+
+**Livré dans ce commit (N2, branche `draft-nett-2-exports-morts`)** — 11 exports supprimés (chacun recherché dans tout le dépôt avant suppression, résultats dans la PR) :
+- `EMBLEME_VIEWBOX` (`data/emblemeForgeArmory.ts`) : seul le `export` est retiré — la constante est lue dans le fichier (`emblemeSvg`) ;
+- `sourceObjetParHash` (`data/sourceObjet.ts`) + ce qui ne servait qu'à elle : `INDEX_COLLECTIBLE`, `INDEX_ITEM`, les deux boucles d'index et l'import `FILTRES_SOURCES` ; **`SourceObjet` (interface exportée) devient morte : laissée en place, signalée dans la PR pour Claude** ;
+- `localiserObjet` (`lib/bungie/equiper.ts`) ;
+- `styleChamp` et `couleurRaretePiece` (`lib/forge/stylesListes.ts`) + imports `CSSProperties` et `GearPiece` devenus inutiles ;
+- `obtenirIndexInversePerksEnCache` (`lib/manifest/perkSource.ts`) ;
+- les 5 diagnostics de `lib/manifest/doctrine.ts` : `obtenirDiagnosticAntiChampion`, `obtenirDiagnosticCapaciteFragments`, `trouverIndexSocketPourPlug`, `obtenirDiagnosticArtefactManifest`, `obtenirDiagnosticStatsArmure` (aucun appel interne vérifié ; commentaires de doc supprimés avec).
+
+Aucun test modifié. **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 contrôles avant = après ; `npm run build` OK, `dist/assets/index-*.js` = 2 293 804 → 2 293 300 octets (−504). Rien ne change à l'écran ni au score.
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage, N1 — fichiers et règles CSS morts
 
 **Livré dans ce commit (N1, branche `draft-nett-1-fichiers-morts`)** — suppressions (chaque nom recherché dans tout le dépôt avant suppression, résultats dans la PR) :
