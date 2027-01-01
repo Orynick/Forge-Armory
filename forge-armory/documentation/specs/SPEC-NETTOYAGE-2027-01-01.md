@@ -142,11 +142,24 @@ Tests à adapter (la partie vivante est gardée) :
 | **N4b-5** | `entree-parcours.tsx`, parcours `equiper` (`parcours-equiper`) | fenêtre Détails ouverte depuis `ExplorateurCompact` ; mêmes contrôles |
 | **N4b-6** | `inventaire` (Q6 = A) | série retirée, ses 17 contrôles nommés ; `entree-inventaire.tsx` ne monte plus `SelecteurInventaire` |
 
-**N4c — supprimer `SelecteurInventaire.tsx`**, une fois qu'aucune page d'essai ne l'importe. D'après le relevé, seules deux suites de logique lisent son texte :
-- `cablage-forge.test.ts` (lignes 49 et 52) : **garder** la partie vivante (fenêtre Détails, `ResumeBuild`, Forge) et retirer seulement la clause sur `SelecteurInventaire` ;
-- `charte.test.tsx` (ligne 163 : les 3 `<details>` de `SelecteurInventaire` en `fa-encart--compact`) : contrôle S, retiré et nommé.
+**N4c — supprimer `SelecteurInventaire.tsx`**, une fois qu'aucune page d'essai ne l'importe (vrai depuis N4b-6). ⚠️ Relevé refait par Claude le 02/01/2027 sur le code réel : le premier relevé avait manqué trois lecteurs du fichier et le code que sa disparition rend mort.
 
-`use-transfert.test.ts` et `legendarium-acceptation.test.ts` ne le citent qu'en commentaire, et ne changent pas. Le commentaire `TODO §30` de `entree-inventaire.tsx` disparaît avec le fichier.
+*Ce qui lit encore le texte du fichier :*
+- `cablage-forge.test.ts` : lecture ligne 9, clauses lignes 49, 52, 93 et 94. Lignes 49, 52 et 94 : la clause `SelecteurInventaire` est **T** et passe sur `ExplorateurCompact`, qui transmet à la fenêtre Détails `piece`, `onOuvrirForge` et `onLireLore`. Ligne 93 : la clause des « 5 lignes `LigneObjet` » est **S** et retirée, la clause `RechercheManifest` reste. Le nombre de contrôles ne change pas ;
+- `charte.test.tsx` : le fichier sort de la liste `FICHIERS_ZONE_ANALYSEUR` (le contrôle groupé reste) ; le contrôle ligne 163 (les 3 `<details>` en `fa-encart--compact`) est **S**, retiré et nommé ;
+- `legendarium-acceptation.test.ts` (~152-155) : la branche `chemin.includes("SelecteurInventaire")` et `CROIX_POPUP` sont du code mort du test (aucune fiche de la liste n'est ce fichier) : retirés, même nombre de contrôles ;
+- `tests/ui/simulation-mods-fenetres.py` (~109, « BRANCHEMENT ») : la clause sur `SelecteurInventaire.tsx` est **S** et retirée, le contrôle reste.
+
+*Code que sa disparition rend mort (règle N1/N2/N3 : retiré avec ses tests, et nommé) :*
+- `src/components/MenuDerouantIcone.tsx` (seul utilisateur : `SelecteurInventaire`), avec sa ligne de `FICHIERS_ZONE_ANALYSEUR` et le contrôle « règle 3 » de `charte.test.tsx` (~155-158, **S**) ;
+- `src/components/icones/IconeCoffre.tsx` ;
+- `src/lib/manifest/ensembles.ts`, qui ne sert plus qu'à sa suite de test, et `tests/logique/ensembles.test.ts` (11 contrôles). La Forge calcule ses ensembles dans `useExplorationInventaireArmures` ;
+- dans `src/lib/manifest/doctrine.ts` : `obtenirDiagnosticIconeCategorieObjet` et `obtenirNomArmatureArme` (`obtenirNomArmature` reste, il sert ailleurs) ;
+- Vibe refait la recherche après suppression : tout autre export ou fichier devenu sans utilisateur est signalé dans la PR, pas retiré sans le dire.
+
+*Commentaires* : ceux qui décrivent l'état **actuel** de façon fausse sont corrigés (liste des consommateurs dans `inventairePartage.tsx`, « 4 endroits » de `RenduTextePerk.tsx`, copies citées dans `libellesUI.ts`, en-tête de `useTransfert.ts`, `use-transfert.test.ts`). Les notes datées qui racontent l'historique (« ⚠️ CHANGÉ … ») restent.
+
+*Correctif de texte ajouté à N4c* (décision d'Ory du 02/01/2027, réponse « 2 ») : le bouton de la fenêtre dorée « Appliquer en jeu » affiche « Écrire ces 1 prise en jeu » pour une seule prise. Il devient **« Écrire cette prise en jeu »** pour 1 prise et **« Écrire ces N prises en jeu »** au-delà (`src/components/AppliquerEnJeu.tsx`, ~141). Le texte est produit par une fonction pure `libelleEcrirePrises(n)` dans `src/data/libellesUI.ts`, testée pour 1 et 2 dans `tests/logique/appliquer-simulation.test.ts` (2 contrôles, qui échouent avant). `parcours-equiper` vérifie le texte exact sur le vrai écran (1 contrôle). Aucun autre texte ne change.
 
 ### 2.5 N5 — la porte de release
 
@@ -195,14 +208,14 @@ Tests à adapter (la partie vivante est gardée) :
   - modifiés : `src/components/ResumeBuild.tsx`, `SelecteurInventaire.tsx`.
 - **N4b** : les 5 pages d'essai du §2.4, `tests/ui/entree-trouver-objet.tsx` (données étendues), les scripts `.py` des 14 séries concernées, `tests/ui/PORTE-RELEASE.txt` (si une série est retirée, Q6 et Q7) ; si besoin, une donnée dans `tests/logique/fixtures/`, signalée.
 - **N4c** :
-  - supprimé : `src/components/SelecteurInventaire.tsx` ;
-  - modifiés : `tests/logique/cablage-forge.test.ts`, `charte.test.tsx`, `use-transfert.test.ts`, `legendarium-acceptation.test.ts`.
+  - supprimés : `src/components/SelecteurInventaire.tsx`, `src/components/MenuDerouantIcone.tsx`, `src/components/icones/IconeCoffre.tsx`, `src/lib/manifest/ensembles.ts`, `tests/logique/ensembles.test.ts` ;
+  - modifiés : `src/lib/manifest/doctrine.ts` (2 exports), `src/components/AppliquerEnJeu.tsx` et `src/data/libellesUI.ts` (correctif de texte), les commentaires cités en §2.4 N4c, `tests/logique/cablage-forge.test.ts`, `charte.test.tsx`, `use-transfert.test.ts`, `legendarium-acceptation.test.ts`, `appliquer-simulation.test.ts`, `tests/ui/simulation-mods-fenetres.py`, `tests/ui/parcours-equiper.py`.
 - **N5** : `tests/ui/PORTE-RELEASE.txt`, `tests/README.md`.
 - **N0, N6, N7** : `documentation/specs/`, `documentation/GITIGNORE-A-AJOUTER.txt`, `documentation/tests/`, `TODO.md`, `DEVLOG.md`, `CHANGELOG.md`, `package.json`, `package-lock.json`.
 
 ### 3.2 Hors périmètre (explicite — Article V)
 
-- **Tout comportement visible** : textes, écrans, styles, score (Article I), exports, données enregistrées (Article X).
+- **Tout comportement visible** : textes, écrans, styles, score (Article I), exports, données enregistrées (Article X). **Seule exception** : le texte du bouton « Écrire cette prise en jeu » (N4c, décision d'Ory du 02/01/2027).
 - Les **découpages** de gros fichiers et les **alertes du build** (chantier « performance »).
 - Les 215 `export` en trop (constat 8).
 - `electron/`, la CSP, `netlify.toml`, `.github/`.
@@ -239,12 +252,15 @@ Tests à adapter (la partie vivante est gardée) :
 5. Le tableau de correspondance est complet ; le nombre de contrôles ne baisse que des contrôles S nommés (et des séries retirées sur décision d'Ory, Q6 et Q7).
 6. `parcours-equiper` : la fenêtre Détails s'ouvre depuis `ExplorateurCompact`, « Appliquer en jeu » ouvre la fenêtre dorée, et il n'y a **aucune écriture** tant que la confirmation n'est pas cliquée.
 
+**N4c**
+6 bis. `SelecteurInventaire.tsx` et le code qu'il était seul à utiliser sont supprimés ; chaque contrôle retiré est nommé ; le bouton affiche « Écrire cette prise en jeu » pour 1 prise et « Écrire ces 2 prises en jeu » pour 2.
+
 **Fin du chantier**
 7. Plus aucun fichier de `src/` n'est importé par rien. La recherche est refaite par Claude.
 8. Plus aucune page d'essai n'importe un composant que l'appli n'affiche pas.
 
 **Recette d'Ory** (A-TESTER-0.13.1, sur le `.exe`)
-9. Un tour rapide de l'appli : Build Analyzer (« Trouver un objet », Mon Build, Équiper jusqu'à la fenêtre dorée, puis Annuler), Forge, Load-outs, Legendarium, Compte, aide. Tout est comme en 0.13.0.
+9. Un tour rapide de l'appli : Build Analyzer (« Trouver un objet », Mon Build, Équiper jusqu'à la fenêtre dorée, puis Annuler), Forge, Load-outs, Legendarium, Compte, aide. Tout est comme en 0.13.0, sauf le bouton de la fenêtre dorée : « Écrire cette prise en jeu » pour une seule prise.
 
 ---
 
@@ -281,6 +297,13 @@ Tests à adapter (la partie vivante est gardée) :
 |---|---|---|---|
 | Q6 | La série `inventaire` (17 contrôles, dont 16 S : « Aller à », filtre d'élément, sections de l'ancien « Mon Inventaire ») | **A** : retirée, ses contrôles nommés ; la vraie recherche est couverte par `trouver-objet` (42 contrôles) | N4b-6 |
 | Q7 | La série `infobulle-poids` (10 contrôles, dont 8 S) | **A** : retirée ; ses 2 contrôles T (`matchMedia (hover: none)` appelé au plus 2 fois, et faux sur PC) passent dans `infobulle-perk`, sur de vrais composants | N4b-1 |
+
+
+### Tour du 2027-01-02 — après la relecture de N4b-6 : réponse d'Ory le 02/01/2027, « 2 »
+
+| # | Question | Réponse | Touche |
+|---|---|---|---|
+| Q8 | La faute « Écrire ces 1 prise en jeu » (bouton de la fenêtre dorée, déjà là avant le Nettoyage), vue sur une capture de la PR #188 | **2** : Vibe la corrige dans N4c, qui touche déjà `src/` (« Écrire cette prise en jeu » / « Écrire ces N prises en jeu »), avec ses tests | N4c |
 
 ---
 

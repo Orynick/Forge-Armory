@@ -1,5 +1,19 @@
 # DEVLOG — Forge Armory
 
+## 02/01/2027 — Décision : Nettoyage, N4c relevé refait et correctif « Écrire cette prise en jeu »
+
+**Demande / décision d'Ory (02/01/2027)** : en relisant la PR #188, Claude a vu sur la capture de la fenêtre dorée le bouton « Écrire ces 1 prise en jeu » (faute présente avant le Nettoyage, dans `src/components/AppliquerEnJeu.tsx`). Ory a choisi « 2 » : Vibe la corrige dans N4c, qui touche déjà `src/`. C'est la seule exception au « rien de visible ne change » du chantier (spec §3.2).
+
+**Spec mise à jour (Claude)** : `SPEC-NETTOYAGE-2027-01-01.md` §2.4 N4c réécrit après un relevé sur le code réel (`draft-nettoyage` = `4b76a2b`) :
+- lecteurs du fichier manqués par le premier relevé : `cablage-forge.test.ts` lignes 93-94 (en plus de 49 et 52), `legendarium-acceptation.test.ts` (branche morte, pas seulement un commentaire), `tests/ui/simulation-mods-fenetres.py` ~109 ;
+- code que la suppression rend mort, retiré avec ses tests : `MenuDerouantIcone.tsx`, `icones/IconeCoffre.tsx`, `lib/manifest/ensembles.ts` + `ensembles.test.ts` (11 contrôles), deux exports de `doctrine.ts` ;
+- correctif : `libelleEcrirePrises(n)` dans `src/data/libellesUI.ts` (« Écrire cette prise en jeu » / « Écrire ces N prises en jeu »), 2 contrôles de logique et 1 dans `parcours-equiper`.
+- §3.1, §3.2, §5 (critère 6 bis, recette 9) et §7 (Q8) suivent. Chiffres attendus après N4c : 106 suites / 2 436 contrôles de logique ; porte 57 séries / 1 700 ; 5 parcours 44.
+
+**Version** : inchangée (0.13.1 visée, correctif) ; la section `## v0.13.1` du CHANGELOG recevra la ligne du correctif à la livraison (N7).
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage, N4b-6 — parcours `equiper` sur le vrai « Trouver un objet »
 
 **Livré dans ce commit (N4b-6, branche `draft-nett-4b-6-parcours-equiper`)** — aucun fichier de `src/` ne change :
