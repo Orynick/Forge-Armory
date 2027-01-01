@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-4b — `entree-inventaire.tsx` sur le vrai « Trouver un objet », série `inventaire` retirée
+
+**Livré dans ce commit (N4b-4b, branche `draft-nett-4b-4b-inventaire`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-inventaire.tsx` : sans `?modele`/`?fenetre=`/`?casquechatoyant`, la page monte le vrai `ExplorateurCompact` dans un `BlocRepliable id="trouver-objet"`, au-dessus du **VRAI `InventairePartageProvider`** (objets de la fausse API Bungie, relecture réelle après transfert). `?sansCompte` → membership null ; espions `__ajouts`/`__forge`/`__lore` branchés. Supprimés : `Hote`, les boutons « Aller à », `SelecteurInventaire` + import, `CibleInventaire`, le commentaire TODO §30, `useState`, et les paramètres inutilisés `?saisons`/`?saisonsvoisin`/`?faconnees`/`?pool`/`?lent` (grep : plus aucun script ne les utilise sur inventaire.html). Les defs 111/222/333/444 du faux Manifest sont renommées « Arme A »/« Arme B »/« Casque C »/« Arme D » (avec bucket/classType) car le VRAI listerObjetsPossedes résout les noms via le Manifest.
+- Séries adaptées (ouverture de la fenêtre en une fonction `ouvrir_details_compact` par script : Où=Inventaire, Quoi, nom, clic sur la ligne `[data-compact-ligne="…"]`) : `transfert` **19 → 18** (T : destinations/confirmation/appels/échecs/session via la fenêtre, mise à jour de l'écran lue sur `data-compact-lieu` de la ligne — le provider relit réellement ; −1 S nommé : « ✕ Fermer retire le bandeau », `[data-bandeau-transfert]` n'existe que dans SelecteurInventaire.tsx:756-761, la fenêtre n'a que `[data-message-transfert-details]` sans ✕ ; la clause « autres lignes grisées » est aussi S, les lignes du compact n'ont pas de bouton de transfert) ; `transfert-details` **22/22** inchangé (tous T) ; `detail-popup` **9/9** inchangé (8 T + erreur console, espion `__forge`) ; `fenetre-details` **27/27** inchangé (section ARME ouverte depuis le compact, exemplaire a2).
+- Série `inventaire` retirée (Q6 = A) : `tests/ui/inventaire.py` supprimé, ligne retirée de `PORTE-RELEASE.txt` — 17 contrôles nommés dans la PR (16 S : « Aller à », filtres d'élément, sections, carte 1 ligne à 1 150 px + 1 I « aucune erreur console »). `trouver-objet` couvre la vraie recherche.
+- `grep -rn "SelecteurInventaire" tests/ui/` : plus que `entree-infobulle-build-analyzer.tsx` (N4b-5) et `entree-parcours.tsx` (N4b-6).
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK (~2 293 313 o, aucun `src/`). Local : transfert 18/18, transfert-details 22/22, detail-popup 9/9, fenetre-details 27/27, simulation-mods-fenetres 34/34, infobulle-perk 152/152, aide 47/47. Porte CI : **57 séries** (58 − 1), **1 726 → 1 708 contrôles** (−17 série inventaire, −1 S transfert). Captures `captures`/`pr-NNN/` : « Trouver un objet » avec résultats chargés, fenêtre Détails d'une arme avec « Transférer vers » ouvert, fenêtre dorée de confirmation.
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage, N4b-4a — le casque chatoyant sur le vrai « Trouver un objet »
 
 **Livré dans ce commit (N4b-4a, branche `draft-nett-4b-4a-casque`)** — aucun fichier de `src/` ne change :
