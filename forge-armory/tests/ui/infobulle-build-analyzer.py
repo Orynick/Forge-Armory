@@ -37,8 +37,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: erreurs.append(str(e)))
     pg.goto(URL)
     pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(500)
-    pg.locator("[data-test-inventaire]").get_by_role("button", name="Charger mon inventaire").click()
-    pg.wait_for_timeout(700)
+    # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-5) : plus de SelecteurInventaire dans la page — plus de clic « Charger mon inventaire ».
     pg.mouse.move(5, 5); pg.wait_for_timeout(300)
 
     def aucune_bulle(contexte):
@@ -103,38 +102,18 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
     ok("Échap ferme la bulle ouverte au clavier (Mon Build)", pg.locator("[data-infobulle-perk]").count() == 0)
 
-    # ---------- B. MON INVENTAIRE (endroit 7) ----------
+    # ---------- B. « TROUVER UN OBJET » (l'ancien endroit 7 est retiré : S) ----------
     INV = "[data-test-inventaire]"
-    # FR : les sections de l'inventaire sont des <details> IMBRIQUÉS repliés par défaut (Coffre › Armes › Arme énergie…, sans filtre « Aller à ») : on clique tous les résumés encore fermés pour atteindre les icônes de la pièce. / EN: the inventory sections are NESTED <details> closed by default: click every closed summary to reach the piece's icons.
-    pg.evaluate("() => { document.querySelectorAll('[data-test-inventaire] details:not([open]) > summary').forEach(s => s.click()); }")
+    # FR : ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-5) - la section monte le vrai ExplorateurCompact. ⚠️ RETIRÉS — 6 contrôles S nommés (endroit 7) : « survol d'une icône de perk », « particularité d'origine », « bulle résumé de pièce sur la vignette », « accessibilité role=img de la vignette », « aucun title sur la ligne/les icônes », « Tab atteint une icône de perk » : `InfobullePerk` par ligne n'existe que dans SelecteurInventaire (~ligne 335) ; grep `InfobullePerk|data-infobulle` dans ExplorateurCompact.tsx : aucune ligne n'a de bulle ; le résumé de pièce reste couvert par l'endroit 6 (Mon Build). / EN: place 7 removed (S): the real search results have no per-line tooltips.
+    # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-5) — contrôle T conservé : « + Ajouter » devient le bouton « + Mon Build » (`data-compact-ajouter`) de la ligne de résultat : Où = Inventaire, Quoi = Armes, nom tapé, clic. Même vérification : __ajouts reçoit l'itemInstanceId de CETTE pièce.
+    pg.locator('[data-groupe-compact=ou] [data-sous-menu=inventaire]').click()
+    pg.locator('[data-groupe-compact=quoi] [data-sous-menu=armes]').click()
+    pg.locator("[data-explorateur-compact] input[type=text]").fill("Fusil à paliers")
+    pg.wait_for_selector('[data-compact-ligne="i1"]', timeout=8000); pg.wait_for_timeout(400)
+    pg.locator(f'{INV} [data-compact-ligne="i1"] [data-compact-ajouter]').click()
     pg.wait_for_timeout(300)
-    bulle = survoler(f"{INV} img[alt='Canon X']", "le survol de l'icône Canon X (Mon Inventaire, endroit 7)")
-    texte = bulle.inner_text().lower() if bulle.count() else ""
-    ok("ENDROIT 7 (Mon Inventaire) : le survol d'une icône de perk ouvre la même bulle qu dans Mon Build (nom + description)", bulle.count() == 1 and "canon x" in texte and "un canon x." in texte, texte[:200])
-    pg.screenshot(path=f"{SORTIE}/capture-inventaire.png")
-
-    bulle = survoler(f"{INV} img[alt='Particularité X']", "le survol de la particularité d'origine (Mon Inventaire, endroit 7)")
-    ok("ENDROIT 7 (Mon Inventaire) : la particularité d'origine porte la mention « particularité d'origine »", bulle.count() == 1 and "particularité d'origine" in bulle.inner_text().lower(), bulle.inner_text()[:200] if bulle.count() else "aucune")
-
-    bulle = survoler(f"{INV} span[aria-label='Fusil à paliers']", "le survol de la VIGNETTE (Mon Inventaire, endroit 7 — résumé de pièce)")
-    resume_ok, detail_resume = verifier_resume(bulle, attendu)
-    ok("ENDROIT 7 (Mon Inventaire) : la bulle « résumé de pièce » sur la vignette a le MÊME texte qu'avant (titre = 1ʳᵉ ligne, reste au caractère près)", bulle.count() == 1 and resume_ok, detail_resume)
-    # ⚠️ AJOUT (19/12/2026, Converge tour n° 1 de C1-2) : même contrôle role="img" + aria-label pour Mon Inventaire.
-    ok("ACCESSIBILITÉ (Mon Inventaire) : le déclencheur de la vignette a role=\"img\" et un aria-label égal au nom de la pièce", pg.evaluate("(() => { const e = [...document.querySelectorAll('[data-test-inventaire] span[role=\"img\"]')].find(x => x.getAttribute('aria-label') === 'Fusil à paliers'); return !!e && !!e.querySelector('img'); })()"))
-
-    ok("CRITÈRE 6 (Mon Inventaire) : AUCUN `title` sur la ligne de la pièce ni sur les icônes de perks/origine", pg.evaluate("""(() => {
-        const inv = document.querySelector('[data-test-inventaire]');
-        const lignes = [...inv.querySelectorAll('li > div')];
-        const icones = [...inv.querySelectorAll('img')].filter(i => ['Canon X','Chargeur X','Trait P','Crosse de contrepoids','Particularité X'].includes(i.alt));
-        return lignes.length > 0 && lignes.every(d => !d.hasAttribute('title')) && icones.length > 0 && icones.every(i => !i.hasAttribute('title'));
-    })()"""))
-
-    pg.locator(f"{INV} li").filter(has_text="Fusil à paliers").get_by_role("button", name="+ Ajouter").click()
-    pg.wait_for_timeout(300)
-    ok("CRITÈRE 7 (Mon Inventaire) : le clic sur « + Ajouter » garde son rôle (choisir la pièce : transmise à onAjouterObjet)", pg.evaluate("window.__ajouts") == ["i1"], pg.evaluate("window.__ajouts"))
+    ok("CRITÈRE 7 (« Trouver un objet ») : le clic sur « + Mon Build » de la ligne de résultat garde son rôle (choisir la pièce : transmise à onAjouterObjet)", pg.evaluate("window.__ajouts") == ["i1"], pg.evaluate("window.__ajouts"))
     pg.mouse.move(5, 5); pg.wait_for_timeout(350)
-    ok("TAB (Mon Inventaire) : Tab atteint une icône de perk et ouvre la bulle", tab_jusqua("!!document.activeElement?.closest('[data-test-inventaire]') && document.activeElement?.alt === 'Canon X'", 400) and (pg.wait_for_timeout(250), pg.locator("[data-infobulle-perk]").count() == 1)[1])
-    pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
 
     # ---------- C. SOUHAITS (endroit 3) ----------
     SOU = "[data-test-souhaits]"
