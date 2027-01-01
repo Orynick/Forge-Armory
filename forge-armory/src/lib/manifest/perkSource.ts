@@ -144,7 +144,3 @@ export async function construireIndexInversePerks(db: Database, langue: string, 
   return index;
 }
 
-/** FR : accès synchrone au cache déjà construit (pour l'affichage au survol des résultats) - vide tant que construireIndexInversePerks n'a pas fini. / EN: synchronous access to the already-built cache (for hover display on results) - empty until construireIndexInversePerks has finished. */
-export function obtenirIndexInversePerksEnCache(db: Database): Map<number, ObjetParent[]> {
-  return CACHE_INDEX_INVERSE.get(db) ?? new Map();
-}

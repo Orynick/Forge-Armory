@@ -17,7 +17,8 @@
 // crystal was cut flat at the frame edge: its tip was completed by mirroring the top
 // crystal's tip, and the frame extended to 1024 x 1100.
 
-export const EMBLEME_VIEWBOX = "0 0 1024 1100";
+// FR : ⚠️ CHANGÉ (01/01/2027, nettoyage, N2) - `export` retiré : aucun import nulle part, la constante n'est lue que dans ce fichier (emblemeSvg). / EN: export removed — no importer anywhere; only read in this file.
+const EMBLEME_VIEWBOX = "0 0 1024 1100";
 
 /** FR : opacité du filigrane (identique partout) : 7 % choisie sur aperçu, texte resté net. / EN: watermark opacity, same everywhere. */
 export const OPACITE_FILIGRANE = 0.07;
