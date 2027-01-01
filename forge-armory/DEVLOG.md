@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-5 — `infobulle-build-analyzer` sur le vrai « Trouver un objet »
+
+**Livré dans ce commit (N4b-5, branche `draft-nett-4b-5-build-analyzer`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-infobulle-build-analyzer.tsx` : la section `data-test-inventaire` monte le vrai `ExplorateurCompact` à la place de `SelecteurInventaire` (titre « Trouver un objet (test C1-2) »), avec `membership`, `db`, `onAjouterObjet` sur le même espion `__ajouts`, et un fournisseur **statique « pret »** (`InventairePartageContext.Provider`, mêmes pièces que `window.__piecesForge` — solution choisie : plus simple que le vrai provider sur la fausse API, données identiques). `texteSurvol` importé depuis `resumePiece.tsx` (N4a). `ResumeBuild` et `Souhaits` inchangés.
+- `tests/ui/infobulle-build-analyzer.py` : endroits 3 à 6 (Mon Build, Souhaits) inchangés (I). **38 → 29 contrôles** : −6 S nommés (endroit 7 : survol icône de perk, particularité d'origine, bulle résumé sur la vignette, accessibilité role=img de la vignette, aucun `title` sur la ligne, Tab sur icône de perk — `InfobullePerk` par ligne ~SelecteurInventaire.tsx:335, aucun `InfobullePerk`/`data-infobulle` dans les lignes d'ExplorateurCompact ; le résumé de pièce reste couvert par l'endroit 6) et −3 garde-fous « aucune bulle ouverte avant » de ces étapes. **T gardé** : « + Ajouter » → bouton « + Mon Build » `[data-compact-ajouter]` de la ligne de résultat (`__ajouts == ["i1"]`, même vérification).
+- `tests/ui/infobulle-captures.py` : capture « mon-inventaire » renommée **« trouver-un-objet »**, capturée SANS bulle (résultat de recherche « Fusil à paliers » ; l'ancien endroit 7 n'existe plus).
+- `grep -rn "SelecteurInventaire" tests/ui/*.tsx` : plus que `entree-parcours.tsx` (N4b-6). Note pour N4c : `simulation-mods-fenetres.py` (~109, « BRANCHEMENT ») lit encore le texte de `SelecteurInventaire.tsx` — volontairement inchangé ici.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK (aucun `src/`). Local : `infobulle-build-analyzer.py` **29/29**. Porte CI : 57 séries, **1 708 → 1 699 contrôles** (−9 : 6 S endroit 7 + 3 garde-fous). Captures `captures`/`pr-NNN/` : page avec Mon Build + « Trouver un objet » (résultat) + Souhaits ; bulle de perk de l'endroit 6 (Mon Build).
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage, N4b-4b — `entree-inventaire.tsx` sur le vrai « Trouver un objet », série `inventaire` retirée
 
 **Livré dans ce commit (N4b-4b, branche `draft-nett-4b-4b-inventaire`)** — aucun fichier de `src/` ne change :
