@@ -8,7 +8,7 @@
 // entries like everything else).
 
 import { Database } from "sql.js";
-import { idSqliteVersHash, obtenirDefinition, hashVersIdSqlite } from "./download";
+import { idSqliteVersHash, obtenirDefinition } from "./download";
 import { ouvrirDB } from "./db";
 import { BUCKET_HASH_VERS_SLOT, TIER_TYPE_HASH_EXOTIQUE, CLASS_TYPE_VERS_CLASSE } from "../../data/constantesManifest";
 import { SlotArme, SlotArmure } from "../../types/build";
@@ -920,122 +920,6 @@ export function diagnostiquerCorrespondances(
     }
   }
   return diagnostics;
-}
-
-// FR : ⚠️ AJOUT (24/08/2026) - diagnostic pour la future "vitrine Solo
-// Flawless" (panneau glissant à gauche, demande de l'utilisateur - PAS
-// encore intégré). Cherche dans DestinyRecordDefinition (jamais interrogée
-// par la recherche normale, absente de TABLES_RECHERCHE_PAR_DEFAUT).
-//
-// Pourquoi ne PAS se fier à une liste de hashes trouvée en ligne : une
-// recherche a confirmé que les noms de triomphe ne suivent PAS un motif
-// uniforme - celui de Shattered Throne s'appelle "Seriously, Never Again",
-// pas "Shattered Throne Solo Flawless". Une correspondance par nom aurait
-// manqué celui-là (et peut-être d'autres). Seul le VRAI Manifest de
-// l'utilisateur, à jour de sa version du jeu, fait foi.
-//
-// Recherche large sur "flawless" (pas "solo flawless") pour ne rien
-// manquer, puis on trie à l'œil sur la description affichée.
-//
-// EN: ⚠️ ADDED - diagnostic for the future "Solo Flawless showcase" (left
-// sliding panel, user request - NOT integrated yet). Searches
-// DestinyRecordDefinition (never queried by normal search). Confirmed via
-// research that triumph names do NOT follow a uniform pattern - Shattered
-// Throne's is called "Seriously, Never Again", not "Shattered Throne Solo
-// Flawless" - a name-match would have missed it. Broad search on "flawless"
-// to avoid missing any, sorted visually by description.
-export interface TriompheTrouve {
-  hash: number;
-  nom: string;
-  description: string;
-}
-
-export function chercherTriomphesFlawless(db: Database): TriompheTrouve[] {
-  const resultats: TriompheTrouve[] = [];
-  try {
-    const stmt = db.prepare("SELECT json FROM DestinyRecordDefinition");
-    while (stmt.step()) {
-      const def = JSON.parse(String(stmt.getAsObject().json));
-      const nom: string = def.displayProperties?.name ?? "";
-      const description: string = def.displayProperties?.description ?? "";
-      const texte = normaliser(description);
-      // FR : ⚠️ AFFINÉ (24/08/2026) - le seul mot "flawless" remontait trop
-      // de bruit (confirmé par l'utilisateur : "beaucoup de triomphes qui
-      // sortent"). Il a identifié la vraie signature commune aux 11
-      // triomphes recherchés : la description contient TOUJOURS "en solo
-      // sans mourir" ET "sans quitter l'activité" - on exige les DEUX,
-      // pas l'un ou l'autre, pour éliminer les faux positifs (triomphes
-      // "flawless" d'autres activités, PvP, etc. qui ne partagent qu'un
-      // des deux critères).
-      // EN: ⚠️ REFINED - "flawless" alone matched too much noise. The user
-      // identified the real common signature: descriptions always contain
-      // BOTH "solo without dying" AND "without leaving the activity" -
-      // requiring both eliminates false positives from other Flawless-style
-      // triumphs (PvP, other activities) sharing only one criterion.
-      // FR : ⚠️ CORRIGÉ (24/08/2026) - la sous-chaîne littérale "en solo sans
-      // mourir" ratait 3 donjons sur 11 : l'utilisateur a trouvé qu'une
-      // VIRGULE est parfois insérée ("en solo, sans mourir et sans quitter
-      // l'activité"), sur les triomphes des donjons les plus récents
-      // (Vesper's Host, Warlord's Ruin, Ghosts of the Deep). Formulation
-      // confirmée manquante par une recherche manuelle dans le Manifest
-      // (résultat vide), pas un problème de Manifest périmé.
-      // On découple donc les deux morceaux ("en solo" et "sans mourir") et
-      // on tolère jusqu'à quelques caractères de ponctuation entre eux,
-      // plutôt qu'une sous-chaîne figée.
-      // EN: ⚠️ FIXED - the literal substring "en solo sans mourir" missed 3
-      // of 11 dungeons: the user found a COMMA sometimes inserted on the
-      // newest dungeons' triumphs. Decoupled the two fragments and tolerate
-      // a few punctuation characters between them, instead of a fixed
-      // substring.
-      const aSoloSansMourir =
-        /en solo,?\s*sans mourir/.test(texte) || texte.includes("solo without dying");
-      // FR : ⚠️ CORRIGÉ (24/08/2026) - "sans quitter l'activité" ratait
-      // Ghosts of the Deep (Fantômes des Profondeurs, confirmé par recherche
-      // manuelle de l'utilisateur via le nouveau filtre "Triomphes") : sa
-      // formulation utilise "ni quitter l'activité" au lieu de "sans
-      // quitter". Troisième variation de formulation trouvée sur ces
-      // triomphes (après la virgule optionnelle sur le premier fragment) -
-      // les descriptions ne sont visiblement PAS toutes rédigées sur un
-      // template strictement identique.
-      // EN: ⚠️ FIXED - "sans quitter l'activité" missed Ghosts of the Deep,
-      // whose wording uses "ni quitter" instead. Third wording variation
-      // found on these triumphs - descriptions aren't all written from a
-      // strictly identical template.
-      const aSansQuitter =
-        /(sans|ni) quitter l'activite/.test(texte) || texte.includes("without leaving the activity");
-      if (aSoloSansMourir && aSansQuitter) {
-        resultats.push({ hash: def.hash ?? 0, nom, description });
-      }
-    }
-    stmt.free();
-  } catch {
-    // FR : table absente de ce Manifest (ancienne version ?) - liste vide, pas de blocage.
-  }
-  return resultats;
-}
-
-// FR : ⚠️ AJOUT (24/08/2026) - diagnostic ponctuel pour la future vitrine
-// des emblèmes Solo Flawless (idée de l'utilisateur, "tableau de chasse").
-// Affiche la DÉFINITION COMPLÈTE d'un triomphe, pour voir exactement dans
-// quel champ la récompense (l'emblème) est déclarée, plutôt que deviner un
-// nom de champ ("rewardItems" n'est qu'une hypothèse à ce stade).
-// EN: ⚠️ ADDED - one-off diagnostic for the future Solo Flawless emblem
-// showcase. Shows a triumph's FULL definition, to see exactly which field
-// declares the reward (the emblem), rather than guessing a field name.
-export function obtenirDefinitionTriompheBrute(db: Database, hash: number): string | null {
-  try {
-    const stmt = db.prepare("SELECT json FROM DestinyRecordDefinition WHERE id = ?");
-    stmt.bind([hashVersIdSqlite(hash)]);
-    if (stmt.step()) {
-      const json = stmt.getAsObject().json as string;
-      stmt.free();
-      return JSON.stringify(JSON.parse(json), null, 1);
-    }
-    stmt.free();
-    return null;
-  } catch {
-    return null;
-  }
 }
 
 /**

@@ -1,5 +1,21 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — CHANTIER : Nettoyage, N3 — « Solo sans mourir » supprimé
+
+**Livré dans ce commit (N3, branche `draft-nett-3-solo`, décision d'Ory Q1 = A)** — chaque nom recherché dans tout le dépôt avant suppression (résultats dans la PR) :
+- fichiers supprimés : `src/components/PanneauTriomphes.tsx`, `src/components/VitrineSoloFlawless.tsx` ;
+- `src/lib/bungie/triomphes.ts` : `lireTriomphesSoloFlawless`, `EtatTriomphe`, `ProfilAvecRecords` (privé), l'import `TRIOMPHES_SOLO_FLAWLESS` et les commentaires d'en-tête dédiés. Restent : `BIT_OBJECTIF_NON_COMPLETE` (sceaux) et `recupererProfilTriomphes` (DashboardPage) ;
+- `src/lib/manifest/search.ts` : `chercherTriomphesFlawless`, `obtenirDefinitionTriompheBrute`, le type `TriompheTrouve`, leurs commentaires et l'import `hashVersIdSqlite` ;
+- reste de N2 : `SourceObjet` (`src/data/sourceObjet.ts`) supprimé (décision de Claude) ;
+- `IconeCrane.tsx` et `DashboardPage.tsx` : lignes de commentaire `⚠️ CHANGÉ (01/01/2027, nettoyage, N3)` seules.
+- tests : `vue-accomplissements.py` et `vue-carriere.py` — la clause lisant `PanneauTriomphes.tsx` devient un contrôle d'absence des deux fichiers (partie vivante gardée, libellés adaptés) ; `cablage-forge.test.ts:113` — seule la clause `readFileSync("PanneauTriomphes.tsx")` part (fichier supprimé), contrôle conservé. Nombre de contrôles inchangé.
+
+**Signalé, non supprimé (hors périmètre)** : `TRIOMPHES_SOLO_FLAWLESS` et `TriompheSoloFlawless` (`src/data/triomphesSoloFlawless.ts`) n'ont plus d'utilisateur — à trancher par Claude.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 contrôles avant = après ; `npm run build` OK, `dist/assets/index-*.js` = 2 293 300 → 2 293 183 octets (−117). Captures avant/après identiques à 1 150 px (Compte › Accomplissements, Compte › Carrière, Build Analyzer), branche `captures`.
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage, N2 — exports jamais utilisés
 
 **Livré dans ce commit (N2, branche `draft-nett-2-exports-morts`)** — 11 exports supprimés (chacun recherché dans tout le dépôt avant suppression, résultats dans la PR) :

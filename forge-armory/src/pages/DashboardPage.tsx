@@ -45,6 +45,7 @@ import PilierCarte, { BLOC_PAR_PILIER } from "../components/PilierCarte";
 import { useEtatBlocsRepliables, type BlocId } from "../components/BlocRepliable";
 import BlocContexte from "../components/BlocContexte";
 // FR : ⚠️ RETIRÉ (12/12/2026, ergonomie lot A, A9) - import `PanneauTriomphes` supprimé : le tiroir « Solo sans mourir » n'est plus affiché (décision du 11/12/2026). Le composant et ses fichiers restent (vitrine reprise par l'espace « Compte »). / EN: import removed: the "Solo Flawless" drawer is no longer displayed.
+// ⚠️ CHANGÉ (01/01/2027, nettoyage, N3) - composant supprimé (décision d'Ory du 01/01/2027) ; il reste dans l'historique Git.
 // FR : ⚠️ CHANGÉ (15/12/2026, lot B, B5.2, revue #95) : VueCarriere/VueAccomplissements ne sont PLUS importés ici — ils sont rendus PAR PageCompte (espace « Compte »), inchangés. / EN: no longer imported here; rendered BY PageCompte, unchanged.
 import { recupererProfilTriomphes } from "../lib/bungie/triomphes";
 import { EVENEMENT_SESSION_EXPIREE, redirigerVersAutorisation, deconnecter, etatSession, SessionExpiree, expirerSessionPourTest, estBureau, connecterViaBureau } from "../lib/bungie/oauth";   // ⚠️ CHANGÉ (15/12/2026, lot B, B4.3, revue #94) : `expirerSessionPourTest` est RESTAURÉ dans l'import avec son bouton dev (revue #94 : la spec B4.3 ne le citait pas dans les retraits). / EN: dev-only expiry tool restored with its import (review #94).
@@ -1074,6 +1075,7 @@ export default function DashboardPage({ contenuChangelog = contenuChangelogDefau
       affect where it appears. */}
       {/* FR : ⚠️ CHANGÉ (22/10/2026, TODO §25) - le tiroir « Solo sans mourir » RETROUVE son état interne (plus de navigation croisée Carrière ↔ Accomplissements : les deux vues du compte sont des ONGLETS). / EN: the drawer is self-contained again. */}
       {/* FR : ⚠️ RETIRÉ (12/12/2026, ergonomie lot A, A9) - le rendu du tiroir « Solo sans mourir » (PanneauTriomphes) est supprimé : il n'est plus affiché (décision du 11/12/2026). `profilTriomphes` reste utilisé par la page Accomplissements. / EN: the "Solo Flawless" drawer (PanneauTriomphes) is no longer rendered. */}
+      {/* ⚠️ CHANGÉ (01/01/2027, nettoyage, N3) - composant supprimé (décision d'Ory du 01/01/2027) ; il reste dans l'historique Git. */}
 
       <PanneauLoadouts
         objetsPossedes={objetsPossedes}

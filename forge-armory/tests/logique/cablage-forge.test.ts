@@ -109,8 +109,9 @@ ok("⚠️ AJOUT (15/12/2026, lot B, B5.2) : l'interrupteur de diagnostic QUITTE
 {
   const acc = fs.readFileSync("src/components/VueAccomplissements.tsx", "utf-8");
   const codeAcc = acc.replace(/\/\*.*?\*\//gs, "").replace(/\/\/[^\n]*/g, "");
-  ok("⚠️ 22/10 (retour utilisateur : « Accomplissement ne doit pas afficher la Vitrine Solo sans mourir ») : la page Accomplissements n'affiche PLUS la vitrine `VitrineSoloFlawless` (elle reste UNIQUEMENT dans le tiroir `PanneauTriomphes`) ; ⚠️ CHANGÉ (23/10, TODO n°23) : la page affiche désormais les TRIOMPHES DU COMPTE PAR SCEAU (`regrouperParSceau`, compteur global, recherche avancée `filtrerSceaux`, tri `trierSceaux`)",
-    !/VitrineSoloFlawless/.test(codeAcc) && !/Bientôt/.test(codeAcc) && /regrouperParSceau/.test(codeAcc) && /compteursGlobaux/.test(codeAcc) && /filtrerSceaux/.test(codeAcc) && /trierSceaux/.test(codeAcc) && /import VitrineSoloFlawless/.test(fs.readFileSync("src/components/PanneauTriomphes.tsx", "utf-8")));
+  // ⚠️ CHANGÉ (01/01/2027, nettoyage, N3) : la clause `readFileSync("src/components/PanneauTriomphes.tsx")` partait avec le fichier supprimé ; le reste du contrôle est inchangé.
+  ok("⚠️ 22/10 (retour utilisateur : « Accomplissement ne doit pas afficher la Vitrine Solo sans mourir ») : la page Accomplissements n'affiche PLUS la vitrine `VitrineSoloFlawless` ; ⚠️ CHANGÉ (23/10, TODO n°23) : la page affiche désormais les TRIOMPHES DU COMPTE PAR SCEAU (`regrouperParSceau`, compteur global, recherche avancée `filtrerSceaux`, tri `trierSceaux`)",
+    !/VitrineSoloFlawless/.test(codeAcc) && !/Bientôt/.test(codeAcc) && /regrouperParSceau/.test(codeAcc) && /compteursGlobaux/.test(codeAcc) && /filtrerSceaux/.test(codeAcc) && /trierSceaux/.test(codeAcc));
 }
 {
   const sel = fs.readFileSync("src/components/SelecteurVues.tsx", "utf-8");

@@ -3,14 +3,7 @@
 import type { Database } from "sql.js";
 import { obtenirDefinition } from "../lib/manifest/download";
 
-export interface SourceObjet {
-  /** FR : clé du filtre (« raid », « last-wish »). / EN: filter key. */
-  cle: string;
-  /** FR : libellé affiché (« Raid », « Dernier Vœu »). / EN: displayed label. */
-  libelle: string;
-  /** FR : « categorie » (13 génériques) ou « activite » (un raid/donjon précis). / EN: "categorie" or "activite". */
-  genre: "categorie" | "activite";
-}
+// FR : ⚠️ RETIRÉ (01/01/2027, nettoyage, N3) - interface `SourceObjet` supprimée : plus aucun utilisateur depuis N2 (décision de Claude). / EN: SourceObjet interface removed — no user left since N2.
 
 /** FR : le `sourceHash` du COLLECTIBLE de l'objet (la même lecture que `obtenirSource` du projet, qui en tire la chaîne brute). / EN: the item's collectible sourceHash. */
 function collectibleSourceHash(db: Database, itemHash: number): number | undefined {
