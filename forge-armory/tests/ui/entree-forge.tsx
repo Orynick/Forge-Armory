@@ -55,7 +55,7 @@ if (params.has("armures") && params.has("energie")) {   // ⚠️ AJOUT (24/10/2
   }
 } else
 if (params.has("armures")) ajouterCatalogueArmures(defs);   // ⚠️ v0.4.12 : armures d'essai (casque, plastron exotique, marque de classe) pour la Forge des armures
-if (params.has("saisons")) ajouterSaisons(defs, [5001, 5010, 5020, 5301]);   // ⚠️ v0.4.11 : filigrane et saison pour ces armes (Collection et Forge)
+if (params.has("saisons") || params.has("saisonsvoisin")) ajouterSaisons(defs, [5001, 5010, 5020, 5301], { sansHash: params.has("saisonsvoisin"), remplissage: params.has("lent") ? 100 : 0 });   // ⚠️ v0.4.11 : filigrane et saison pour ces armes (Collection et Forge). ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-3) : `?saisonsvoisin` (objets sans seasonHash, nom déduit d'un voisin de même filigrane) et `?lent` (balayage ralenti) repris à l'identique de entree-inventaire.tsx.
 // FR : ⚠️ AJOUT (26/10/2026, règle de l'ajustement donnée par l'utilisateur : le « + » est PROPRE à la pièce) - deux ajustements de plus pour le casque a1 (dont le « + » est Mêlée, lu sur son ajustement équipé 7421) : 7423 « mêlée vers classe » et 7424 « Ajustement équilibré » (SANS aucune valeur dans le Manifest : son effet vient de la règle du jeu). Ajoutés ICI et non dans les données partagées, pour ne pas changer les autres tests. / EN: ⚠️ ADDED - two more tuning plugs for helmet a1, local to this page.
 if (params.has("armures")) {
   const o = (defs as Record<string, Record<number, unknown>>)[T_OBJET];
@@ -63,7 +63,7 @@ if (params.has("armures")) {
   o[7423] = plugAjust("Ajustement : mêlée vers classe", [[8802, 5], [8805, -5]]);
   o[7424] = plugAjust("Ajustement équilibré", []);
 }
-const { db } = creerFausseDb(defs);
+const { db } = creerFausseDb(defs, { ralentirBalayage: params.has("lent") ? 15 : 0 });   // ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-3) : `?lent` ralenti le balayage des saisons, comme dans entree-inventaire.tsx.
 // FR : ⚠️ AJOUT (25/12/2026, C2-4b) - `?anglais` : fausse base ANGLAISE (mêmes hashs, noms traduits) passée à PageForge, pour tester la recherche en anglais (différence (c)). ⚠️ CHANGÉ (26/12/2026, C2-6b, relecture PR #154) : `?anglaisEnRetard` construit la MÊME base mais ne la fournit qu'au moment où le test appelle `window.__chargerAnglais()` (après la construction de l'index FR). / EN: ⚠️ ADDED - `?anglais`: fake ENGLISH base (same hashes, translated names) passed to PageForge. ⚠️ CHANGED - `?anglaisEnRetard` builds the SAME base but only provides it when the test calls `window.__chargerAnglais()`.
 const dbEnBase = (params.has("anglais") || params.has("anglaisEnRetard")) ? creerFausseDb((() => {
   const defsEn = structuredClone(defs);
@@ -129,6 +129,11 @@ if (params.has("energie") && params.has("inventaire")) {
   const energieParId: Record<string, { capacite: number; utilisee: number }> = { a1: { capacite: 10, utilisee: 3 }, a2: { capacite: 11, utilisee: 4 } };
   const w = window as unknown as { __piecesForge: Array<{ itemInstanceId?: string }> };
   w.__piecesForge = w.__piecesForge.map((p) => (p.itemInstanceId && energieParId[p.itemInstanceId] ? { ...p, energie: energieParId[p.itemInstanceId] } : p));
+}
+// ⚠️ AJOUT (01/01/2027, nettoyage, N4b-3) : avec `?armures&faconnees`, la marque a3 porte aussi le perk « Arme façonnée » (4029346515) : une ARMURE ne doit PAS recevoir l'icône (transposé de entree-inventaire.tsx, où f3 jouait ce rôle).
+if (params.has("armures") && params.has("faconnees")) {
+  const a3 = ((window as unknown as { __piecesForge?: Array<{ itemInstanceId?: string; perkHashes?: number[] }> }).__piecesForge ?? []).find((p) => p.itemInstanceId === "a3");
+  if (a3) a3.perkHashes = [...(a3.perkHashes ?? []), 4029346515];
 }
 const membership = params.has("sansCompte") ? null : { membershipId: "1", membershipType: 3, displayName: "Test#1234" };
 // FR : ⚠️ AJOUT (14/10/2026, v0.4.9) - avec `?inventaire` : (1) un ESPION joue le rôle de la page principale : il lit le MÊME magasin de simulations (`useSimulations`) et applique la simulation à un build qui contient « Fusil à paliers » ; il montre combien d'armes sont simulées et les perks qui seraient comptés dans le score : si l'espion réagit au clic dans la Forge, le score réagit aussi ; (2) `onAjouterAuBuild` / `idsDansBuild` / `onRetour` sont fournis et notés (`window.__ajoutsBuild`, `window.__retours`) ; (3) `?cible=1` : la page arrive comme depuis un bouton « Forge » (arme w1 à ouvrir). / EN: ⚠️ ADDED - spy component reading the same simulation store, and callbacks for the Build/return buttons.

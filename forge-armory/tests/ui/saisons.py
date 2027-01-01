@@ -5,7 +5,7 @@ import glob, io, os, struct, subprocess, sys, zlib
 from PIL import Image
 from playwright.sync_api import sync_playwright
 racine = os.getcwd()
-for page in ("inventaire", "resumebuild", "forge"):
+for page in ("resumebuild", "forge"):   # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-3) : plus aucune ouverture de inventaire.html — la partie « Mon Inventaire » passe sur la vraie Forge.
     if subprocess.run(["node", "tests/ui/build.mjs", page], capture_output=True).returncode != 0: print("❌ construction impossible :", page); sys.exit(1)
 chrome = os.environ.get("CHROME_PATH") or next(iter(sorted(glob.glob(os.path.expanduser("~/.cache/puppeteer/chrome/*/chrome-linux64/chrome")))), None)
 res = []
@@ -35,41 +35,47 @@ with sync_playwright() as p:
     def ouvrir(page, params, contexte=None):
         q = (contexte or ctx).new_page(); q.on("pageerror", lambda e: erreurs.append(str(e))); q.on("dialog", lambda d: d.dismiss())
         q.goto("file://" + racine + f"/tests/ui/_sortie/{page}.html{params}"); q.wait_for_function("window.__pret===true"); q.wait_for_timeout(350); return q
-    # ---------- 1. Mon Inventaire, Coffre : vignettes ----------
-    pg = ouvrir("inventaire", "?saisons=1&faconnees=1")
-    pg.get_by_role("button", name="Charger mon inventaire").click(); pg.wait_for_timeout(500); pg.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); pg.wait_for_timeout(250)
-    ligne = lambda q, i: q.locator(f'[data-transfert-bouton="{i}"]').locator("xpath=ancestor::li[1]")
-    g = {i: ligne(pg, i).evaluate(FILI) for i in ("n1", "f1", "f3", "f2", "a1")}
-    ok("VIGNETTES (Mon Inventaire, Coffre) : le filigrane de saison est posé sur l'ARME (n1) et sur l'ARMURE (f3) dont le Manifest en a un ; absent d'une arme sans filigrane (f2, au Coffre) et d'une arme sans vignette (a1)", not g["n1"]["absent"] and not g["f3"]["absent"] and g["f2"]["absent"] and g["a1"]["absent"], g)
-    ok("TAILLE D'ORIGINE (demande de l'utilisateur) : le filigrane recouvre EXACTEMENT la vignette de 31 px (même position, même taille : c'est l'image de Bungie telle quelle, symbole en haut à gauche, comme en jeu), avec la bonne image, et il est décoratif (aria-hidden)", all(abs(g[i]["dx"]) <= 0.6 and abs(g[i]["dy"]) <= 0.6 and abs(g[i]["w"] - 31) <= 0.6 and g[i]["tw"] == 31 and g[i]["src"] == URL and g[i]["aria"] == "true" for i in ("n1", "f1", "f3")), g)
-    ok("l'icône FAÇONNÉE est revenue à sa taille d'origine : un dessin de 10 px (un tiers de la vignette) dans sa pastille de 12 px, en bas à gauche, à 2 px du bord ; l'arme façonnée porte les deux marques (filigrane de saison, icône façonnée)", g["f1"]["faconnee"] and g["f1"]["glypheFaconnee"] == 10 and g["f1"]["carreFaconnee"] == 12 and g["f1"]["fx"] == 2 and g["f1"]["retraitBas"] == 2 and not g["f1"]["absent"], g["f1"])
-    ok("en tout, EXACTEMENT trois filigranes de saison sur les vignettes de la page (n1, f1, f3)", pg.locator("[data-filigrane-saison]").count() == 3, pg.locator("[data-filigrane-saison]").count())
-    ligne(pg, "n1").get_by_role("button", name="Détails").click(); pg.wait_for_timeout(300)
+    # ---------- 1. Forge › Inventaire (armes puis armures) : vignettes ----------
+    # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-3) : l'ancien « Mon Inventaire / Coffre » (SelecteurInventaire) est remplacé par la vraie Forge (`forge.html?inventaire=1…` : InventaireArmes / InventaireArmures, même VignetteArme). Vignette de 44 px sur la Forge (31 px dans l'ancienne liste — mesuré, voir PR).
+    pg = ouvrir("forge", "?inventaire=1&saisons=1&faconnees=1&armures=1&sansimage=1")
+    pg.get_by_role("tab", name="Inventaire").click(); pg.wait_for_selector("[data-arme-possedee]", timeout=8000); pg.wait_for_timeout(400)
+    carte = lambda i: pg.locator(f'[data-arme-possedee="{i}"]')
+    g = {i: carte(i).evaluate(FILI) for i in ("w1", "w4", "w3", "w7")}
+    nb_fili_armes = pg.evaluate("[...document.querySelectorAll('[data-arme-possedee]')].filter(e => e.querySelector('[data-filigrane-saison]')).length")
+    pg.get_by_role("tab", name="Armures").click(); pg.wait_for_selector("[data-armure-possedee]", timeout=8000); pg.wait_for_timeout(400)
+    g["a1"] = pg.locator('[data-armure-possedee="a1"]').evaluate(FILI)
+    nb_fili_armures = pg.evaluate("[...document.querySelectorAll('[data-armure-possedee]')].filter(e => e.querySelector('[data-filigrane-saison]')).length")
+    ok("VIGNETTES (Forge › Inventaire, onglet armes puis armures) : le filigrane de saison est posé sur l'ARME (w1) et sur l'ARMURE (a1) dont le Manifest en a un ; absent d'une arme sans filigrane (w3) et d'une arme sans vignette (w7)", not g["w1"]["absent"] and not g["a1"]["absent"] and g["w3"]["absent"] and g["w7"]["absent"], g)
+    ok("TAILLE D'ORIGINE (demande de l'utilisateur) : le filigrane recouvre EXACTEMENT la vignette de 44 px (même position, même taille : c'est l'image de Bungie telle quelle, symbole en haut à gauche, comme en jeu), avec la bonne image, et il est décoratif (aria-hidden) — 44 px sur la Forge, 31 px dans l'ancienne liste (mesuré)", all(abs(g[i]["dx"]) <= 0.6 and abs(g[i]["dy"]) <= 0.6 and abs(g[i]["w"] - 44) <= 0.6 and g[i]["tw"] == 44 and g[i]["src"] == URL and g[i]["aria"] == "true" for i in ("w1", "w4", "a1")), g)
+    ok("l'icône FAÇONNÉE est à sa taille d'origine : un dessin de 14 px (un tiers de la vignette) dans sa pastille de 18 px, en bas à gauche, à 2 px du bord ; l'arme façonnée porte les deux marques (filigrane de saison, icône façonnée) — 14/18 px sur la Forge, 10/12 px dans l'ancienne liste (mesuré)", g["w4"]["faconnee"] and g["w4"]["glypheFaconnee"] == 14 and g["w4"]["carreFaconnee"] == 18 and g["w4"]["fx"] == 2 and g["w4"]["retraitBas"] == 2 and not g["w4"]["absent"], g["w4"])
+    ok("en tout, EXACTEMENT quatre filigranes de saison sur les vignettes de l'onglet armes (w1, w2, w4, w5) et un seul sur l'onglet armures (a1)", nb_fili_armes == 4 and nb_fili_armures == 1, (nb_fili_armes, nb_fili_armures))
+    pg.get_by_role("tab", name="Armes").click(); pg.wait_for_selector("[data-arme-possedee]", timeout=8000); pg.wait_for_timeout(300)
+    carte("w1").click(); pg.wait_for_selector("[role=dialog]"); pg.wait_for_timeout(300)
     d = pg.evaluate(ICONE)
-    ok("DÉTAILS d'une arme (Mon Inventaire / Coffre) : l'icône de saison est DIRECTEMENT à DROITE DU NOM (à moins de 12 px), sur la même ligne, AVANT les icônes de type d'arme, d'élément et de munitions ; une seule fois", d and d["droiteDuNom"] and 0 <= d["ecart"] <= 12 and d["memeLigne"] and d["avantSuivant"] and d["nb"] == 1, d)
+    ok("DÉTAILS d'une arme (Forge › Inventaire) : l'icône de saison est DIRECTEMENT à DROITE DU NOM (à moins de 12 px), sur la même ligne, AVANT les icônes de type d'arme, d'élément et de munitions ; une seule fois", d and d["droiteDuNom"] and 0 <= d["ecart"] <= 12 and d["memeLigne"] and d["avantSuivant"] and d["nb"] == 1, d)
     ok("l'icône est CADRÉE SERRÉ sur le symbole (l'image est 5,26 fois plus grande que l'icône, décalée de 4 % et 2,5 % : on ne voit que le coin du symbole, AVANT le bord de la bande sombre), de 18 px, mélangée en mode « écran », avec le nom ET le numéro de la saison en infobulle", d and d["cote"] == 18 and abs(d["imgCote"] - 94.74) <= 0.1 and abs(d["decalX"] + 3.79) <= 0.1 and abs(d["decalY"] + 2.37) <= 0.1 and d["melange"] == "screen" and d["titre"] == "Saison de la Sorcière (saison 22)" and d["aria"] == d["titre"] and d["role"] == "img" and d["src"] == URL, d)
     pg.keyboard.press("Escape"); pg.mouse.click(5, 5); pg.wait_for_timeout(150)
-    ligne(pg, "f3").get_by_role("button", name="Détails").click(); pg.wait_for_timeout(300)
+    pg.get_by_role("tab", name="Armures").click(); pg.wait_for_selector("[data-armure-possedee]", timeout=8000); pg.wait_for_timeout(300)
+    pg.locator('[data-armure-possedee="a1"]').click(); pg.wait_for_selector("[role=dialog]"); pg.wait_for_timeout(300)
     da = pg.evaluate(ICONE)
     ok("DÉTAILS d'une ARMURE (casque) : l'icône de saison est aussi à droite du nom", da and da["droiteDuNom"] and da["memeLigne"] and da["nb"] == 1, da)
     pg.keyboard.press("Escape"); pg.mouse.click(5, 5); pg.wait_for_timeout(150)
-    ligne(pg, "f2").get_by_role("button", name="Détails").click(); pg.wait_for_timeout(300)
-    ok("DÉTAILS d'un objet sans filigrane (f2) : pas d'icône de saison", pg.evaluate(ICONE) is None)
+    pg.get_by_role("tab", name="Armes").click(); pg.wait_for_selector("[data-arme-possedee]", timeout=8000); pg.wait_for_timeout(300)
+    carte("w3").click(); pg.wait_for_selector("[role=dialog]"); pg.wait_for_timeout(300)
+    ok("DÉTAILS d'un objet sans filigrane (w3) : pas d'icône de saison", pg.evaluate(ICONE) is None)
     pg.close()
     # ---------- 1 bis. NOM DÉDUIT : les objets n'ont PAS de seasonHash (cas des armes de l'utilisateur), un autre objet de même filigrane connaît la saison ----------
-    nv = ouvrir("inventaire", "?saisonsvoisin=1&faconnees=1")
-    nv.get_by_role("button", name="Charger mon inventaire").click(); nv.wait_for_timeout(500)
-    nv.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); nv.wait_for_timeout(300)
-    ligne(nv, "n1").get_by_role("button", name="Détails").click(); nv.wait_for_timeout(300)
+    nv = ouvrir("forge", "?inventaire=1&saisonsvoisin=1&faconnees=1")
+    nv.get_by_role("tab", name="Inventaire").click(); nv.wait_for_selector("[data-arme-possedee]", timeout=8000); nv.wait_for_timeout(300)
+    nv.locator('[data-arme-possedee="w1"]').click(); nv.wait_for_selector("[role=dialog]"); nv.wait_for_timeout(300)
     nv.wait_for_function("() => { const i = document.querySelector('[data-icone-saison]'); return i && i.getAttribute('title') === 'Saison de la Sorcière (saison 22)'; }", timeout=8000)
     dn = nv.evaluate(ICONE)
     ok("NOM DÉDUIT : un objet SANS seasonHash (comme tes armes) mais dont l'image de saison est partagée avec un autre objet qui connaît la sienne reçoit son vrai nom « Saison de la Sorcière (saison 22) » en infobulle et en nom accessible, tout seul, après le balayage en arrière-plan, toujours directement à droite du nom de l'arme", dn and dn["titre"] == "Saison de la Sorcière (saison 22)" and dn["aria"] == dn["titre"] and dn["droiteDuNom"] and 0 <= dn["ecart"] <= 12, dn)
     nv.close()
     # ---------- 1 ter. RÉAFFICHAGE : une fenêtre Détails ouverte PENDANT le balayage se met à jour toute seule ----------
-    lent = ouvrir("inventaire", "?saisonsvoisin=1&lent=1&faconnees=1")
-    lent.get_by_role("button", name="Charger mon inventaire").click(); lent.wait_for_timeout(150)
-    lent.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); lent.wait_for_timeout(100)
-    ligne(lent, "n1").get_by_role("button", name="Détails").click(); lent.wait_for_timeout(120)
+    lent = ouvrir("forge", "?inventaire=1&saisonsvoisin=1&lent=1&faconnees=1")
+    lent.get_by_role("tab", name="Inventaire").click(); lent.wait_for_selector("[data-arme-possedee]", timeout=8000); lent.wait_for_timeout(200)
+    lent.locator('[data-arme-possedee="w1"]').click(); lent.wait_for_selector("[role=dialog]"); lent.wait_for_timeout(120)
     avant_nom = lent.evaluate(ICONE)
     ok("BALAYAGE EN COURS (rendu volontairement lent : 100 objets de référence à 15 ms) : la fenêtre s'ouvre tout de suite, l'icône est déjà là mais SANS nom (« Saison de l'objet ») : l'affichage n'attend pas le balayage", avant_nom and avant_nom["titre"] == "Saison de l'objet", avant_nom)
     lent.wait_for_function("() => { const i = document.querySelector('[data-icone-saison]'); return i && i.getAttribute('title') === 'Saison de la Sorcière (saison 22)'; }", timeout=12000)
@@ -88,9 +94,9 @@ with sync_playwright() as p:
         coins = [im.getpixel((ox + 2, oy + 2)), im.getpixel((ox + s - 3, oy + 2)), im.getpixel((ox + 2, oy + s - 3)), im.getpixel((ox + s - 3, oy + s - 3))]
         centre = im.getpixel((ox + s // 2, oy + s // 2))
         return ref, coins, centre
-    pf = ouvrir("inventaire", "?saisons=1&faconnees=1", ctx2)
-    pf.get_by_role("button", name="Charger mon inventaire").click(); pf.wait_for_timeout(500); pf.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); pf.wait_for_timeout(250)
-    ligne(pf, "n1").get_by_role("button", name="Détails").click(); pf.wait_for_timeout(350)
+    pf = ouvrir("forge", "?inventaire=1&saisons=1&faconnees=1", ctx2)   # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-3) : vraie Forge au lieu de l'ancienne liste
+    pf.get_by_role("tab", name="Inventaire").click(); pf.wait_for_selector("[data-arme-possedee]", timeout=8000); pf.wait_for_timeout(400)
+    pf.locator('[data-arme-possedee="w1"]').click(); pf.wait_for_selector("[role=dialog]"); pf.wait_for_timeout(350)
     di = pf.evaluate(ICONE); ref, coins, centre = pixels(pf, di)
     ecart = max(max(abs(c[j] - ref[j]) for j in range(3)) for c in coins)
     ok("PAS DE CADRE NOIR (mesuré sur les PIXELS, avec un filigrane d'essai qui reproduit la bande sombre translucide du vrai) : autour du symbole, l'icône a EXACTEMENT la couleur du fond de la fenêtre (écart maximal sur les quatre coins : %d sur 255) ; le symbole, lui, reste blanc au centre %s" % (ecart, centre), ecart <= 3 and min(centre) >= 200, [ref, coins, centre])
