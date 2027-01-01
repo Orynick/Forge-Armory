@@ -715,6 +715,30 @@ with sync_playwright() as p:
         traceback.print_exc()
         res.append(False)
 
+    # ---------- N4b-1 : repris de la série infobulle-poids (retirée, décision d'Ory Q7 = A) ----------
+    # FR : ⚠️ AJOUT (01/01/2027, nettoyage, N4b-1) - repris de la série infobulle-poids (retirée) : vérifié désormais sur la vraie PageForge, fenêtre Détails ouverte. / EN: taken over from the removed infobulle-poids series; now checked on the real PageForge with the Details window open.
+    # ⚠️ Question pour Claude (mesures faites) : la consigne demandait ≥ 50 déclencheurs ; la vraie PageForge en montre 0 au repos et 11 avec la fenêtre Détails ouverte (Forge › Inventaire : 0 au repos, 11 en fenêtre ; Mon Build : 8 au repos). Le contrôle attend donc la fenêtre ouverte et affiche le N réel. Le seuil ≤ 2 tient : matchMedia("(hover: none)") n'est appelé que dans InfobulleGlobale.tsx (mémoisé).
+    ctx_pc = b.new_context(viewport={"width": 1280, "height": 1400})
+    pg_pc = ctx_pc.new_page()
+    pg_pc.on("pageerror", lambda e: erreurs.append(str(e)))
+    pg_pc.add_init_script("""
+window.__appelsMatchMediaHoverNone = 0;
+const matchMediaOriginal = window.matchMedia.bind(window);
+window.matchMedia = (requete) => {
+  if (requete === "(hover: none)") window.__appelsMatchMediaHoverNone += 1;
+  return matchMediaOriginal(requete);
+};
+""")
+    pg_pc.goto(URL + "?clarity")
+    pg_pc.wait_for_function("window.__pret===true")
+    ouvrir_details(pg_pc)
+    pg_pc.wait_for_function("document.querySelectorAll('[data-infobulle-declencheur]').length >= 1")
+    n_declencheurs = pg_pc.evaluate("document.querySelectorAll('[data-infobulle-declencheur]').length")
+    appels_match_media = pg_pc.evaluate("window.__appelsMatchMediaHoverNone")
+    ok(f"PC : matchMedia « (hover: none) » est appelé au plus 2 fois pendant le montage ({n_declencheurs} déclencheurs sur la page)", appels_match_media <= 2, appels_match_media)
+    ok("PC : la requête (hover: none) est fausse", pg_pc.evaluate("matchMedia('(hover: none)').matches") is False)
+    ctx_pc.close()
+
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()
 
