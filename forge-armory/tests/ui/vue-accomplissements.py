@@ -25,8 +25,9 @@ ok("CODE : CARTES CARRÉES IDENTIQUES (retour utilisateur 24/10 soir : « carré
 # ⚠️ CHANGÉ (15/12/2026, lot B, B5.1) : CINQ onglets, « Compte » EN DERNIER.
 ok("CODE : PAS DE DOUBLON — le sélecteur a CINQ onglets (… Legendarium, Compte EN DERNIER) ; « Carrière » et « Accomplissements » n'y figurent PAS (rubriques de PageCompte)",
    'valeur: "carriere"' not in sel and 'valeur: "accomplissements"' not in sel and len(re.findall(r'\{ valeur: "', sel)) == 5 and 'valeur: "compte"' in sel)
-ok("CODE : la page n'affiche PAS la vitrine « Solo sans mourir » (elle reste UNIQUEMENT dans le tiroir `PanneauTriomphes`)",
-   "VitrineSoloFlawless" not in code_page and "VitrineSoloFlawless" in lire("src/components/PanneauTriomphes.tsx"), code_page[:200])
+# ⚠️ CHANGÉ (01/01/2027, nettoyage, N3) : PanneauTriomphes.tsx et VitrineSoloFlawless.tsx sont supprimés ; le contrôle vérifie désormais leur ABSENCE du disque (la partie vivante — la page n'affiche pas la vitrine — est gardée telle quelle).
+ok("CODE : la page n'affiche PAS la vitrine « Solo sans mourir », et ses composants sont supprimés (nettoyage, 01/01/2027)",
+   "VitrineSoloFlawless" not in code_page and not os.path.exists(os.path.join(racine, "src/components/PanneauTriomphes.tsx")) and not os.path.exists(os.path.join(racine, "src/components/VitrineSoloFlawless.tsx")), code_page[:200])
 # ⚠️ AJOUT (28/12/2026, ergonomie lot C2, C2-8) : le champ devient le ChampRecherche commun.
 ok("CODE : ⚠️ C2-8 — le champ de recherche est le `ChampRecherche` commun (`id=\"accomplissements\"`, `clesPermises={[]}`, placeholder « Rechercher un triomphe… », aria-label « Rechercher un triomphe », aide exacte « + »/« - »/« \"phrase exacte\" »), dans un conteneur `flex: \"1 1 16rem\", minWidth: \"12rem\"`",
    'from "./charte/ChampRecherche"' in code_page and 'id="accomplissements"' in code_page and "clesPermises={[]}" in code_page and 'placeholder="Rechercher un triomphe…"' in code_page and 'ariaLabel="Rechercher un triomphe"' in code_page and '« + » obligatoire, « - » exclu, « "phrase exacte" »' in code_page and 'flex: "1 1 16rem", minWidth: "12rem"' in code_page, code_page[:300])
