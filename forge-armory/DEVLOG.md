@@ -1,5 +1,16 @@
 # DEVLOG — Forge Armory
 
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-2 — la fenêtre Détails montée seule
+
+**Livré dans ce commit (N4b-2, branche `draft-nett-4b-2-fenetre-seule`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-inventaire.tsx` : avec `?modele` ou `?fenetre=`, la page ne monte plus `Hote` (boutons « Aller à », espaces, `SelecteurInventaire`) — seulement la fenêtre Détails directe, dans les mêmes fournisseurs (`BlocsRepliablesProvider`, `InfobulleGlobale`, `AideProvider`/`InventairePartageProvider` selon l'URL). Sans ces paramètres, rien ne change (jusqu'à N4b-3/N4b-6). Commentaire `⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-2)` posé.
+- Séries concernées (variantes directes) : `aide` (`?fenetre=a2&aide=1`) **47/47**, `transfert-details` (`?sansCompte=1&modele=1`, `?modele=1`, `?fenetre=a2&partage=1`) **22/22** — tous les contrôles passent sans adaptation, même nombre. `transfert` (page sans paramètre) **19/19** inchangé.
+- `tests/ui/faux/inventaireVolumineux.ts` supprimé (reste de N4b-1, décision de Claude) : grep `tests src scripts electron data` → seule sa propre déclaration.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK, bundle 2 293 339 o (inchangé, aucun `src/`). Porte CI : 58 séries, 1 731 contrôles (inchangé). Captures `captures`/`pr-NNN/` : fenêtre seule `?fenetre=a2`, et `?fenetre=a2&aide=1` avec FA-INV-02 au-dessus.
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage, N4b-1 — `fenetre-au-dessus` sur ExplorateurCompact, `infobulle-poids` retirée
 
 **Livré dans ce commit (N4b-1, branche `draft-nett-4b-1-fenetre-poids`)** — aucun fichier de `src/` ne change :
