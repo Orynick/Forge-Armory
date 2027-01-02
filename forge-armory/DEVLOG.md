@@ -1,5 +1,20 @@
 # DEVLOG — Forge Armory
 
+## 02/01/2027 — LIVRAISON (préparation) : Nettoyage → 0.13.1
+
+**Livré dans ce commit (N7, Claude, sur `draft-nettoyage`)** :
+- version **0.13.1** (`package.json`, `package-lock.json`) : version corrective (décision d'Ory du 01/01/2027, Q5 = A) — le code mort est retiré, les tests visent les vrais composants, et un seul texte visible change (Q8) ;
+- `CHANGELOG.md` : section `## v0.13.1 — 02/01/2027` (« Ménage », et « Correction » pour « Écrire cette prise en jeu ») ; c'est le texte de « Les nouveautés » au premier lancement ;
+- `documentation/specs/INDEX.md` : ligne du Nettoyage « en recette », PR #178 à #190 ;
+- `TODO.md` : en-tête (0.13.1 en recette) et ce qui reste du chantier ;
+- `A-TESTER-0.13.1.pdf` (8 cases, hors dépôt, source dans `documentation/sources/A-TESTER.md` ; copie dans les documents du projet) : installation par-dessus la 0.13.0, « Trouver un objet », le bouton corrigé (1 et 2 prises), score inchangé, Forge, Load-outs, Legendarium, Compte, aide, et le pied de page du site.
+
+**Bilan du chantier** (CI de `draft-nettoyage`) : dans `src/`, 12 fichiers supprimés, 1 ajouté (`resumePiece.tsx`), 2 951 lignes retirées et 176 ajoutées (`git diff --shortstat origin/main...`), plus les exports morts et les règles CSS ; porte **59 séries, 1 750 contrôles** (avant : 59, 1 740 ; `inventaire` et `infobulle-poids` retirées, `forge-souhaits` et `transfert-details` entrées) ; 5 parcours **44/44** ; logique **106 suites, 2 436 contrôles** ; chaque contrôle retiré est nommé dans sa PR.
+
+**Suite** : PR finale `draft-nettoyage` → `main` (fusion par Ory), tag `v0.13.1` par Ory (le `.exe` est fabriqué par la CI sur le tag), recette d'Ory sur ce `.exe`, validation chiffrée consignée ici (Article IX), ligne d'INDEX passée à « livrée ».
+
+---
+
 ## 02/01/2027 — CHANTIER : Nettoyage, N6 — documentation (Claude)
 
 **Livré dans ce commit (N6, sur `draft-nettoyage` après la PR #190)** — aucun fichier de `src/` ni de `tests/` :

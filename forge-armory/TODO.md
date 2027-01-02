@@ -13,13 +13,13 @@ passages retirés ou condensés lors du nettoyage du 06/10/2026 dans
 `documentation/todo/ARCHIVE-TODO-2026-10-06.md`. Conception du scoring :
 section « Le scoring » de `NOTES-CONCEPTION.md`. Tests en cours :
 `A-TESTER-<version>.pdf` (le numéro de version de l'appli est dans le nom ;
-version courante : 0.13.0, livrée le 31/12/2026 (tag `v0.13.0`) ; plus aucune case en attente).
+version courante : 0.13.0, livrée le 31/12/2026 (tag `v0.13.0`) ; 0.13.1 en recette : `A-TESTER-0.13.1.pdf`, 8 cases).
 
 ---
 
 ## 🧽 Nettoyage — code terminé, livraison 0.13.1 en cours
 
-- 🟡 **Chantier « Nettoyage »** (spec `SPEC-NETTOYAGE-2027-01-01.md`, branche `draft-nettoyage`, PR #178 à #190) : code mort retiré, « Solo sans mourir » et l'ancien « Mon Inventaire » (`SelecteurInventaire.tsx`) supprimés, tests passés sur les vrais composants, porte de release à 59 séries, libellé « Écrire cette prise en jeu » corrigé (décision d'Ory du 02/01/2027). **Reste** : la livraison (N7, Claude) — version `0.13.1`, date de la section `## v0.13.1` du CHANGELOG, `A-TESTER-0.13.1`, recette d'Ory sur le `.exe`, PR finale vers `main`, tag.
+- 🟡 **Chantier « Nettoyage »** (spec `SPEC-NETTOYAGE-2027-01-01.md`, branche `draft-nettoyage`, PR #178 à #190) : code mort retiré, « Solo sans mourir » et l'ancien « Mon Inventaire » (`SelecteurInventaire.tsx`) supprimés, tests passés sur les vrais composants, porte de release à 59 séries, libellé « Écrire cette prise en jeu » corrigé (décision d'Ory du 02/01/2027). **Reste** (N7) : la PR finale `draft-nettoyage` → `main`, le tag `v0.13.1` (Ory), la recette d'Ory sur le `.exe` de la release (`A-TESTER-0.13.1`, 8 cases) puis la republication du site (accord d'Ory, après la remise à zéro des crédits Netlify), et la ligne d'INDEX passée à « livrée ».
 
 ## 🧭 Prochaines étapes — mises à jour le 12/10/2026
 
