@@ -17,17 +17,9 @@ version courante : 0.13.0, livrée le 31/12/2026 (tag `v0.13.0`) ; plus aucune c
 
 ---
 
-## 🧽 Nettoyage (audit du 16/10/2026) — reste
+## 🧽 Nettoyage — code terminé, livraison 0.13.1 en cours
 
-- 🟡 **Chantier « Nettoyage » (décision d'Ory du 29/12/2026) : après la livraison de la 0.12.0, juste AVANT le chantier « performance »**, pour mesurer la vitesse sur un code propre. Il commence par l'**audit complet** (ergonomie et code) décidé le même jour. Contenu déjà connu :
-  - fichiers que plus rien n'importe (relevé de Claude du 29/12, contrôle avant livraison, depuis `src/main.tsx`) : `components/ListeResultatsMasques.tsx` (mort depuis C2, ancienne recherche du Manifest), `PastilleConnexion.tsx` + `BlocConnexion.css`, `PanneauTriomphes.tsx` + `VitrineSoloFlawless.tsx` (« Solo sans mourir » retiré en lot A, remis à plus tard : garder ou supprimer, à décider par Ory), `lib/dim/apiKey.ts` + `lib/dim/export.ts` ;
-  - `SelecteurInventaire.tsx` (ligne ci-dessous) ;
-  - doublons et code mort à chercher avec un outil (exports jamais importés, variables inutilisées : `tsc --noUnusedLocals`) ;
-  - les découpages à l'étude (ligne ci-dessous) ;
-  - les deux alertes du build : un morceau de plus de 500 ko (`index` 2,26 Mo, `grimoire` 0,99 Mo) et `legendarium/modele.ts` importé à la fois en dynamique et en statique (le découpage ne se fait pas) — à traiter avec le chantier « performance ».
-
-- 🔵 **Découpages à l'étude** (doctrine.ts 3 052 lignes, SelecteurInventaire.tsx, ResumeBuild.tsx, search.ts, pillars.ts, PanneauLoadouts.tsx, verbes.ts ; données SVG : IconeLoadout.tsx, IconeTypeArme.tsx) — pas du code à réécrire.
-- 🔵 **Nettoyage (27/12/2026, lot C2, C2-6c2)** : déplacer `contenuResumePiece` hors de `SelecteurInventaire.tsx` (le bloc compact « Trouver un objet » a remplacé « Mon Inventaire » dans le Build Analyzer ; `ResumeBuild` importe encore `contenuResumePiece` depuis ce fichier), puis supprimer ce fichier et ses pages d'essai devenues inutiles.
+- 🟡 **Chantier « Nettoyage »** (spec `SPEC-NETTOYAGE-2027-01-01.md`, branche `draft-nettoyage`, PR #178 à #190) : code mort retiré, « Solo sans mourir » et l'ancien « Mon Inventaire » (`SelecteurInventaire.tsx`) supprimés, tests passés sur les vrais composants, porte de release à 59 séries, libellé « Écrire cette prise en jeu » corrigé (décision d'Ory du 02/01/2027). **Reste** : la livraison (N7, Claude) — version `0.13.1`, date de la section `## v0.13.1` du CHANGELOG, `A-TESTER-0.13.1`, recette d'Ory sur le `.exe`, PR finale vers `main`, tag.
 
 ## 🧭 Prochaines étapes — mises à jour le 12/10/2026
 
@@ -115,11 +107,14 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      `SPEC-ERGONOMIE-LOT-C3-2026-12-30.md`, PR #170 à #176 ; recette : toutes les cases, site
      et `.exe` ; détail au DEVLOG). **Reste** : vérifier que le site public affiche « v0.13.0 »
      en pied de page (build hook appelé à la release ; sinon « Netlify — republier le site » après
-     la remise à zéro des crédits, accord d'Ory) ; fermer les PR #58 et #59 (brouillons remplacés
-     par le C3) et supprimer les branches du C3 et `draft-aide`, `draft-tutoriel-accueil` (Vibe, prompt de Claude du 31/12/2026).
+     la remise à zéro des crédits, accord d'Ory) .
    - **Après le lot C** (décision d'Ory du 19/12/2026, fiche de bug) : données du jeu
      allégées (décision sur la mesure faite pendant C1), puis chantier « Nettoyage » (décision d'Ory du 29/12/2026, section 🧽), puis chantier « performance »
-     (données du jeu en arrière-plan), avant ou avec le chantier smartphone. Pistes
+     (données du jeu en arrière-plan ; y sont renvoyés par le Nettoyage, décision d'Ory du 01/01/2027, Q3 = A :
+     les **découpages à l'étude** — `doctrine.ts`, `ResumeBuild.tsx`, `search.ts`, `pillars.ts`, `PanneauLoadouts.tsx`,
+     `verbes.ts`, et les données SVG d'`IconeLoadout.tsx` et `IconeTypeArme.tsx`, pas du code à réécrire — et les **deux
+     alertes du build** : un morceau de plus de 500 ko, `index` ≈ 2,29 Mo et `grimoire` 0,99 Mo, et `legendarium/modele.ts`
+     importé à la fois en dynamique et en statique, ce qui empêche le découpage), avant ou avec le chantier smartphone. Pistes
      mesurées par Claude le 22/12 (fiche `BUG-BLOCAGE-CHARGEMENT-2026-12-19.md` §1.8,
      §1.9) : 12 à 14 s de page figée au démarrage, **communs à 0.10.0 et 0.11.0** —
      3 à 5 lectures IndexedDB de 0,8 à 2,2 s chacune (contenu exact à identifier) ;
@@ -437,28 +432,6 @@ les stats visées — module `src/data/recommandationArchetype.ts`, 24 tests. Ex
 « pour ce build grenade, cherchez plutôt du bon archétype ».
 
 
-### 9. Vitrine « Solo sans mourir » — ajouter les exotiques de raid obtenues
-
-Demande de l'utilisateur (24/09/2026) : afficher dans l'onglet vitrine les
-**icônes des armes exotiques de raid déjà obtenues**.
-
-⚠️ À cadrer avant de coder — ce n'est pas la même mécanique que l'existant :
-- La vitrine actuelle repose sur `src/data/triomphesSoloFlawless.ts`, une
-  table de **donjons** (hash de triomphe + hash d'emblème), alimentée par
-  les triomphes du profil. Les exotiques de **raid** sont une autre
-  famille : il faudra une seconde table, et vérifier par quelle donnée on
-  sait qu'une arme est obtenue (triomphe d'obtention ? présence dans le
-  coffre/collection ? — la **Collection** semble la piste la plus fiable,
-  car une arme peut être supprimée de l'inventaire sans être « perdue »).
-- Décider du périmètre : toutes les exotiques de raid, ou seulement celles
-  des raids encore disponibles ?
-- Décider de l'affichage : à côté des emblèmes de donjon, ou dans une
-  section distincte ? (Les deux listes n'ont pas le même sens : l'une
-  atteste d'un exploit solo, l'autre d'une obtention.)
-- Les hashes devront être relevés via les outils de diagnostic existants,
-  comme pour les emblèmes — pas recopiés de mémoire.
-
-
 ### 10. Patch notes de Bungie dans la knowledge-base
 
 🔵 **Plus tard.** Demande de l'utilisateur du 28/09/2026 : ajouter à
@@ -648,6 +621,8 @@ l'utilisateur peut équiper un build sans jamais passer par DIM.
 d'inventaire « maison » (transferts coffre ↔ personnages), à étudier
 seulement si un besoin précis que l'équipement direct ne couvre pas
 apparaît.
+
+⚠️ **Nettoyage (01/01/2027, N1)** : le code de l'export (`src/lib/dim/apiKey.ts`, `export.ts`) n'était plus appelé par aucun écran ; il est **supprimé** (il reste dans l'historique de Git). L'hôte `https://api.destinyitemmanager.com` est **encore** déclaré aux 4 endroits habituels (CSP de `vite.config.ts`, liste blanche de `electron/main.cjs`, serveur de dev, tests de câblage `cablage-csp-wasm` et `cablage-durcissement-sec`) : hors du périmètre du Nettoyage (`electron/` et la CSP), **Décision d'Ory du 02/01/2027 : on le retire**, dans un petit chantier à part, après la livraison 0.13.1 (spec courte : les 4 endroits, les deux tests de câblage adaptés, vérification sur le site et sur le `.exe`). L'export vers DIM est donc abandonné ; le reste de cette section ne vaut plus qu'en historique.
 
 ⚠️ **État à reporter** : ce chantier a été repris le 28/09/2026 dans une
 autre conversation (approche progressive : armes et armure d'abord, puis la

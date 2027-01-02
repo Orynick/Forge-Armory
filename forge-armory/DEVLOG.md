@@ -1,16 +1,14 @@
 # DEVLOG — Forge Armory
 
-## 02/01/2027 — Décision : Nettoyage, N4c relevé refait et correctif « Écrire cette prise en jeu »
+## 02/01/2027 — CHANTIER : Nettoyage, N6 — documentation (Claude)
 
-**Demande / décision d'Ory (02/01/2027)** : en relisant la PR #188, Claude a vu sur la capture de la fenêtre dorée le bouton « Écrire ces 1 prise en jeu » (faute présente avant le Nettoyage, dans `src/components/AppliquerEnJeu.tsx`). Ory a choisi « 2 » : Vibe la corrige dans N4c, qui touche déjà `src/`. C'est la seule exception au « rien de visible ne change » du chantier (spec §3.2).
+**Livré dans ce commit (N6, sur `draft-nettoyage` après la PR #190)** — aucun fichier de `src/` ni de `tests/` :
+- **supprimés** : `documentation/GITIGNORE-A-AJOUTER.txt` (ses 3 lignes sont dans `.gitignore` depuis longtemps, vérifié) et `documentation/tests/` (3 fichiers : archive du 27/09/2026 et deux anciennes listes ; Q4 = A, décision du 14/10/2026 confirmée). L'historique des validations reste dans le CHANGELOG et ce DEVLOG ;
+- **TODO** : la section « 🧽 Nettoyage » ne garde que la livraison 0.13.1 qui reste ; les découpages à l'étude et les deux alertes du build passent dans la ligne du chantier « performance » (Q3 = A) ; la ligne « déplacer `contenuResumePiece` » disparaît (fait en N4a, fichier supprimé en N4c) ; la section 9 « Vitrine Solo sans mourir — exotiques de raid » est retirée (la vitrine est supprimée, Q1 = A) ; le ménage des PR #58/#59 et des branches du C3, fait par Vibe, est retiré ; la section 17 « Export DIM » note que le code est supprimé (N1) mais que l'hôte `api.destinyitemmanager.com` est encore déclaré dans la CSP, la liste blanche Electron et deux tests de câblage — **décision d'Ory du 02/01/2027 : on le retire**, dans un petit chantier à part après la 0.13.1 (hors du périmètre du Nettoyage : `electron/` et la CSP) ; l'export vers DIM est abandonné ;
+- **spec** : le « Déroulé réel » de N4b est ajouté au §2.4 (7 PR, #182 à #188, avec la porte après chacune), et il fait foi sur le découpage proposé au départ ; §0, §3.0, §4 (Articles II et IX), §7 (Q6 → N4b-4b) et §8 sont corrigés (le parcours « équiper » passe par la fenêtre Détails du vrai « Trouver un objet », pas par le bouton « Équiper » de Mon Build) ; le statut dit « code terminé ».
+- **DEVLOG** : l'entrée « Décision : Nettoyage, N4c relevé refait… » est remise à sa place chronologique, juste avant l'entrée N4c (elle était restée en tête, au-dessus de N4c et N5).
 
-**Spec mise à jour (Claude)** : `SPEC-NETTOYAGE-2027-01-01.md` §2.4 N4c réécrit après un relevé sur le code réel (`draft-nettoyage` = `4b76a2b`) :
-- lecteurs du fichier manqués par le premier relevé : `cablage-forge.test.ts` lignes 93-94 (en plus de 49 et 52), `legendarium-acceptation.test.ts` (branche morte, pas seulement un commentaire), `tests/ui/simulation-mods-fenetres.py` ~109 ;
-- code que la suppression rend mort, retiré avec ses tests : `MenuDerouantIcone.tsx`, `icones/IconeCoffre.tsx`, `lib/manifest/ensembles.ts` + `ensembles.test.ts` (11 contrôles), deux exports de `doctrine.ts` ;
-- correctif : `libelleEcrirePrises(n)` dans `src/data/libellesUI.ts` (« Écrire cette prise en jeu » / « Écrire ces N prises en jeu »), 2 contrôles de logique et 1 dans `parcours-equiper`.
-- §3.1, §3.2, §5 (critère 6 bis, recette 9) et §7 (Q8) suivent. Chiffres attendus après N4c : 106 suites / 2 436 contrôles de logique ; porte 57 séries / 1 700 ; 5 parcours 44.
-
-**Version** : inchangée (0.13.1 visée, correctif) ; la section `## v0.13.1` du CHANGELOG recevra la ligne du correctif à la livraison (N7).
+**Chiffres (CI de la PR #190, base de ce commit)** : porte 59 séries, 1 750 contrôles ; 5 parcours 44/44 ; logique 106 suites, 2 436 contrôles.
 
 ---
 
@@ -23,6 +21,20 @@
 - `comm` entre `ls tests/ui/*.py` et la porte : il ne reste hors porte que `mesure-a11` et `infobulle-captures`.
 
 **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 106/106 suites, 2 436/2 436 inchangé ; `npm run build` OK. CI : porte **59 séries, 1 700 + 28 + 22 = 1 750/1 750 contrôles**, **5 parcours 44/44**. Aucun écran ne change : pas de capture.
+
+---
+
+## 02/01/2027 — Décision : Nettoyage, N4c relevé refait et correctif « Écrire cette prise en jeu »
+
+**Demande / décision d'Ory (02/01/2027)** : en relisant la PR #188, Claude a vu sur la capture de la fenêtre dorée le bouton « Écrire ces 1 prise en jeu » (faute présente avant le Nettoyage, dans `src/components/AppliquerEnJeu.tsx`). Ory a choisi « 2 » : Vibe la corrige dans N4c, qui touche déjà `src/`. C'est la seule exception au « rien de visible ne change » du chantier (spec §3.2).
+
+**Spec mise à jour (Claude)** : `SPEC-NETTOYAGE-2027-01-01.md` §2.4 N4c réécrit après un relevé sur le code réel (`draft-nettoyage` = `4b76a2b`) :
+- lecteurs du fichier manqués par le premier relevé : `cablage-forge.test.ts` lignes 93-94 (en plus de 49 et 52), `legendarium-acceptation.test.ts` (branche morte, pas seulement un commentaire), `tests/ui/simulation-mods-fenetres.py` ~109 ;
+- code que la suppression rend mort, retiré avec ses tests : `MenuDerouantIcone.tsx`, `icones/IconeCoffre.tsx`, `lib/manifest/ensembles.ts` + `ensembles.test.ts` (11 contrôles), deux exports de `doctrine.ts` ;
+- correctif : `libelleEcrirePrises(n)` dans `src/data/libellesUI.ts` (« Écrire cette prise en jeu » / « Écrire ces N prises en jeu »), 2 contrôles de logique et 1 dans `parcours-equiper`.
+- §3.1, §3.2, §5 (critère 6 bis, recette 9) et §7 (Q8) suivent. Chiffres attendus après N4c : 106 suites / 2 436 contrôles de logique ; porte 57 séries / 1 700 ; 5 parcours 44.
+
+**Version** : inchangée (0.13.1 visée, correctif) ; la section `## v0.13.1` du CHANGELOG recevra la ligne du correctif à la livraison (N7).
 
 ---
 

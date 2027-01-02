@@ -1,7 +1,7 @@
 # SPEC — nettoyage
 
 **Date :** 2027-01-01
-**Statut :** **validée** par Ory le 01/01/2027 (« go »). Analyze, Converge et Tasks faits par Claude le 01/01/2027 ; Clarify : « A » aux 5 questions (§7) ; Checklist passée (§8). Il reste un `[À CLARIFIER]` en N4b, qui laisse à Vibe le choix du composant visé, à justifier dans la PR avant de coder. Une fois validée, cette spec fait foi.
+**Statut :** **validée** par Ory le 01/01/2027 (« go ») ; **code terminé** le 02/01/2027 (N1 à N5, PR #178 à #190 ; N6 fait par Claude), livraison N7 à venir. Analyze, Converge et Tasks faits par Claude le 01/01/2027 ; Clarify : « A » aux 5 questions (§7) ; Checklist passée (§8). Il reste un `[À CLARIFIER]` en N4b, qui laisse à Vibe le choix du composant visé, à justifier dans la PR avant de coder. Une fois validée, cette spec fait foi.
 **Branches :** branche d'intégration **`draft-nettoyage`**, créée sur `main` = `a0acc79` le 01/01/2027 (demande d'Ory). Une branche et une PR par sous-lot vers `draft-nettoyage` (`draft-nett-<n>-<slug>`, tableau §3.0). Une seule PR finale vers `main` après la recette d'Ory. Captures de relecture : branche `captures`, dossier `pr-NNN/`.
 **Version de l'appli à la rédaction :** 0.13.0 (`main` = `a0acc79`, tag `v0.13.0` sur `538a996`).
 **Version visée :** **0.13.1** (`0.13.1-provisoire` pendant la recette), décision d'Ory du 01/01/2027 (Q5 = A). Justification à écrire au DEVLOG : version corrective, car rien ne change pour le joueur ; le code mort est retiré et les tests visent les vrais composants.
@@ -15,7 +15,7 @@
 
 ## 0. Mode d'emploi pour le codeur
 
-1. **Ordre imposé** : N1, N2, N3, N4a, N4b (6 PR), N4c, N5, dans l'ordre du tableau §3.0, **une PR à la fois**, chacune partie de `draft-nettoyage` à jour. N0 (préparation), N6 (documentation) et N7 (livraison) sont faits par Claude.
+1. **Ordre imposé** : N1, N2, N3, N4a, N4b (7 PR, tableau « Déroulé réel » du §2.4), N4c, N5, dans l'ordre du tableau §3.0, **une PR à la fois**, chacune partie de `draft-nettoyage` à jour. N0 (préparation), N6 (documentation) et N7 (livraison) sont faits par Claude.
 2. **Rien ne change pour le joueur.** Aucun texte visible, aucun écran, aucun score, aucune donnée enregistrée ne change. Si une suppression change quoi que ce soit à l'écran, **arrêtez-vous** et signalez-le dans la PR.
 3. **Avant chaque suppression, prouvez que le code est mort** :
    - recherchez son nom dans tout le dépôt (`src/`, `tests/`, `scripts/`, `electron/`, `data/`), y compris les tests qui **lisent le texte** d'un fichier (`readFileSync`, `lire(...)` dans les `.py`) ;
@@ -131,7 +131,7 @@ Tests à adapter (la partie vivante est gardée) :
 - **Données de test** : le casque chatoyant (`creerCasqueChatoyant`, aujourd'hui local à `entree-inventaire.tsx`) et les exemplaires possédés du transfert (`a1`, `a2`, `d1`) sont ajoutés là où les contrôles T en ont besoin (`entree-trouver-objet.tsx`). Chaque ajout est signalé dans la PR.
 - **Captures** : chacune montre le vrai écran visé ; elle est vérifiée avant d'être poussée et nommée d'après ce qu'elle montre.
 
-**Découpage (proposé par Vibe, retenu par Claude), une PR par ligne, dans cet ordre :**
+**Découpage proposé au départ** (par Vibe, retenu par Claude ; remplacé par le « Déroulé réel » ci-dessous, qui fait foi) :
 
 | PR | Pages d'essai / séries | Contenu |
 |---|---|---|
@@ -141,6 +141,20 @@ Tests à adapter (la partie vivante est gardée) :
 | **N4b-4** | `entree-infobulle-build-analyzer.tsx` (`infobulle-build-analyzer`, `infobulle-captures`) | `SelecteurInventaire` remplacé par `ExplorateurCompact` ; « + Ajouter » → `data-compact-ajouter` (T) ; l'« endroit 7 » (bulles sur les lignes de la liste, S, déjà couvert par l'endroit 6 de Mon Build) retiré ; la capture « mon-inventaire » recadrée sur `ExplorateurCompact` |
 | **N4b-5** | `entree-parcours.tsx`, parcours `equiper` (`parcours-equiper`) | fenêtre Détails ouverte depuis `ExplorateurCompact` ; mêmes contrôles |
 | **N4b-6** | `inventaire` (Q6 = A) | série retirée, ses 17 contrôles nommés ; `entree-inventaire.tsx` ne monte plus `SelecteurInventaire` |
+
+**Déroulé réel** (ajouté par Claude le 02/01/2027, N6). L'ordre proposé a été réarrangé en cours de route, pour que chaque PR parte d'une page d'essai qui compile. La série `fenetre-details`, oubliée par le relevé, a été traitée avec `?casquechatoyant` (N4b-4a). Chiffres de la porte tirés des journaux de la CI ; base : 59 séries, 1 740 contrôles.
+
+| PR | Sous-lot | Contenu | Porte après |
+|---|---|---|---|
+| #182 | N4b-1 | `fenetre-au-dessus` sur `ExplorateurCompact` ; `infobulle-poids` retirée (Q7 = A), ses 2 contrôles `matchMedia` passés dans `infobulle-perk` | 58 séries, 1 731 |
+| #183 | N4b-2 | `entree-inventaire.tsx` : avec `?modele` ou `?fenetre=`, la fenêtre Détails est montée seule ; `faux/inventaireVolumineux.ts` supprimé | 58, 1 731 |
+| #184 | N4b-3 | vignettes de `saisons` et `faconnee-listes` sur la vraie Forge (`forge.html`, `InventaireArmes` / `InventaireArmures`) ; 1 contrôle S | 58, 1 730 |
+| #185 | N4b-4a | `?casquechatoyant` sur `ExplorateurCompact` (`fenetre-details`, `simulation-mods-fenetres`, `infobulle-perk`) ; actualisation de l'inventaire transposée sur la Forge (`?inventaireErreur`) | 58, 1 726 |
+| #186 | N4b-4b | page par défaut d'`entree-inventaire.tsx` sur `ExplorateurCompact` + vrai `InventairePartageProvider` ; série `inventaire` retirée (Q6 = A, 17 contrôles) ; `transfert` : 1 S | 57, 1 708 |
+| #187 | N4b-5 | `infobulle-build-analyzer` sur `ExplorateurCompact` : « + Mon Build » (T), endroit 7 retiré (6 S + 3 garde-fous) ; capture « trouver-un-objet » | 57, 1 699 |
+| #188 | N4b-6 | `parcours-equiper` : la fenêtre Détails est ouverte depuis `ExplorateurCompact`, 14 contrôles, 0 S, 0 écriture | 57, 1 699 |
+
+Ensuite : N4c (#189) → 57 séries, 1 700 ; logique 106 suites, 2 436 contrôles. N5 (#190) → **59 séries, 1 750**.
 
 **N4c — supprimer `SelecteurInventaire.tsx`**, une fois qu'aucune page d'essai ne l'importe (vrai depuis N4b-6). ⚠️ Relevé refait par Claude le 02/01/2027 sur le code réel : le premier relevé avait manqué trois lecteurs du fichier et le code que sa disparition rend mort.
 
@@ -188,7 +202,7 @@ Tests à adapter (la partie vivante est gardée) :
 | **N2** exports morts | `draft-nett-2-exports-morts` | §2.2 | Vibe |
 | **N3** « Solo sans mourir » | `draft-nett-3-solo` | §2.3 | Vibe |
 | **N4a** `resumePiece.tsx` | `draft-nett-4a-resume-piece` | §2.4 N4a | Vibe |
-| **N4b** pages d'essai | `draft-nett-4b-<n>-<slug>` (6 PR, N4b-1 à N4b-6) | §2.4 N4b | Vibe |
+| **N4b** pages d'essai | `draft-nett-4b-<n>-<slug>` (7 PR : N4b-1, -2, -3, -4a, -4b, -5, -6 ; déroulé réel au §2.4) | §2.4 N4b | Vibe |
 | **N4c** suppression | `draft-nett-4c-selecteur` | §2.4 N4c | Vibe |
 | **N5** porte | `draft-nett-5-porte` | §2.5 | Vibe |
 | **N6** documentation | commit sur `draft-nettoyage` | §2.6 | Claude |
@@ -227,11 +241,11 @@ Tests à adapter (la partie vivante est gardée) :
 ## 4. Règles métier et contraintes
 
 - **Article I** : aucun changement de score.
-- **Article II** : aucune écriture chez Bungie. N4b fait passer `parcours-equiper` par le vrai bouton « Équiper » de Mon Build : on y vérifie toujours **0 écriture avant la confirmation dorée**.
+- **Article II** : aucune écriture chez Bungie. N4b-6 fait passer `parcours-equiper` par la fenêtre Détails ouverte depuis le vrai « Trouver un objet » (`ExplorateurCompact`) : on y vérifie toujours **0 écriture avant la confirmation dorée**.
 - **Article III** : pas de logique nouvelle. Les suites existantes restent vertes, sans contrôle affaibli (§0.5).
 - **Article V** : un sous-lot = son périmètre §3.1. Les fichiers communs (DEVLOG, TODO, INDEX) sont fusionnés, jamais écrasés.
 - **Article VIII** : aucune dépendance nouvelle.
-- **Article IX** : la porte gagne 2 séries (N5) ; les 5 parcours restent verts, et le parcours « équiper » passe par le vrai bouton de Mon Build après N4b.
+- **Article IX** : la porte gagne 2 séries (N5) ; les 5 parcours restent verts, et le parcours « équiper » passe par le vrai « Trouver un objet » après N4b-6.
 - **Article X** : aucune clé de stockage nouvelle, renommée ni effacée (la clé DIM devient inerte, §2.1).
 
 ## 4 bis. Conformité ergonomique (Article XIV)
@@ -295,7 +309,7 @@ Tests à adapter (la partie vivante est gardée) :
 
 | # | Question | Réponse | Touche |
 |---|---|---|---|
-| Q6 | La série `inventaire` (17 contrôles, dont 16 S : « Aller à », filtre d'élément, sections de l'ancien « Mon Inventaire ») | **A** : retirée, ses contrôles nommés ; la vraie recherche est couverte par `trouver-objet` (42 contrôles) | N4b-6 |
+| Q6 | La série `inventaire` (17 contrôles, dont 16 S : « Aller à », filtre d'élément, sections de l'ancien « Mon Inventaire ») | **A** : retirée, ses contrôles nommés ; la vraie recherche est couverte par `trouver-objet` (42 contrôles) | N4b-4b |
 | Q7 | La série `infobulle-poids` (10 contrôles, dont 8 S) | **A** : retirée ; ses 2 contrôles T (`matchMedia (hover: none)` appelé au plus 2 fois, et faux sur PC) passent dans `infobulle-perk`, sur de vrais composants | N4b-1 |
 
 
@@ -314,7 +328,7 @@ Résultat de `templates/CHECKLIST-spec.md`, passé par Claude le 01/01/2027 apr�
 **Complétude** — [x] objectif côté joueur (§1 : rien de visible, gain indirect dit) · [x] chaque sous-lot a ses critères (§5 : 1 à 4 pour tous, 5 et 6 pour N4b, 7 et 8 en fin de chantier, 9 en recette) · [x] cas limites : code lu par un test (§0.3), contrôle non transposable (§2.4), règle CSS encore utilisée (§2.1) · [x] site et `.exe` : même code, recette sur le `.exe` · [x] hors périmètre explicite (§3.2).
 **Clarté** — [x] chaque fichier supprimé ou modifié est nommé · [x] aucun texte affiché nouveau · [x] noms des composants, séries et pages d'essai repris du dépôt.
 **Cohérence** — [x] chaque fichier de §2 est dans §3.1 · [x] numéros de sous-lots et branches identiques en §0, §3.0, §3.1 · [x] les réponses du §7 sont reportées dans le texte (§1.2, §2.3, §2.4, §2.6, en-tête).
-**Constitution** — [x] Article I (aucun score touché) · [x] Article II (0 écriture avant confirmation, vérifié dans `parcours-equiper` sur le vrai bouton) · [x] Article III (aucun contrôle affaibli, retraits nommés) · [x] Article V (périmètre par sous-lot) · [x] Article VIII (aucune dépendance) · [x] Article X (aucune clé touchée ; clé DIM inerte) · [x] Article XIV (section « Conformité ergonomique » : sans objet, justifié).
+**Constitution** — [x] Article I (aucun score touché) · [x] Article II (0 écriture avant confirmation, vérifié dans `parcours-equiper` sur le vrai « Trouver un objet ») · [x] Article III (aucun contrôle affaibli, retraits nommés) · [x] Article V (périmètre par sous-lot) · [x] Article VIII (aucune dépendance) · [x] Article X (aucune clé touchée ; clé DIM inerte) · [x] Article XIV (section « Conformité ergonomique » : sans objet, justifié).
 **Testabilité** — [x] taille du bundle notée à chaque PR · [x] tableau de correspondance des contrôles en N4b · [x] recherche de chaque nom supprimé collée dans la PR · [x] recherche finale du code mort refaite par Claude (critère 7).
 
 ---
