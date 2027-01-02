@@ -14,6 +14,18 @@
 
 ---
 
+## 02/01/2027 — CHANTIER : Nettoyage, N5 — la porte de release
+
+**Livré dans ce commit (N5, branche `draft-nett-5-porte`)** — aucun fichier de `src/` ne change, aucun contrôle affaibli :
+- `tests/ui/PORTE-RELEASE.txt` : **+2 séries** à leur place alphabétique, chacune précédée de son commentaire : `forge-souhaits` (la Forge liste les souhaits du compte : perks visées, mention « ✔ obtenue », ajout au build) et `transfert-details` (« Transférer vers » dans la fenêtre Détails ouverte depuis le vrai « Trouver un objet »). La porte passe de **57 à 59 séries**.
+- Point d'attention traité : ces deux séries n'avaient jamais tourné sur la CI — lancées **d'abord en local** (`node tests/lancer-interface.mjs forge-souhaits,transfert-details`) : **forge-souhaits 28/28, transfert-details 22/22** (50/50, aucun rouge).
+- `tests/README.md` : la porte de release (`PORTE-RELEASE.txt`) bloque la fabrication du `.exe` et tourne sur la CI ; `mesure-a11` et `infobulle-captures` sont des outils de mesure/captures, pas des tests, ils ne bloquent rien.
+- `comm` entre `ls tests/ui/*.py` et la porte : il ne reste hors porte que `mesure-a11` et `infobulle-captures`.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 106/106 suites, 2 436/2 436 inchangé ; `npm run build` OK. CI : porte **59 séries, 1 700 + 28 + 22 = 1 750/1 750 contrôles**, **5 parcours 44/44**. Aucun écran ne change : pas de capture.
+
+---
+
 ## 02/01/2027 — CHANTIER : Nettoyage, N4c — `SelecteurInventaire` supprimé, libellé « Écrire cette prise en jeu »
 
 **Livré dans ce commit (N4c, branche `draft-nett-4c-selecteur`)** :
