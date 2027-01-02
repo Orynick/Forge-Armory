@@ -17,6 +17,8 @@ Le programme affiche une ligne par série (✅ ou ❌) et le total des contrôle
 | `logique/instantanes/` | Rendus de référence (icônes) pris sur le code d'avant un changement, pour prouver qu'un remaniement n'a rien changé à l'affichage. |
 | `ui/faux/` | Faux modules (faux inventaire) utilisés à la place de ce qui interroge Bungie. |
 
+La porte de release est `tests/ui/PORTE-RELEASE.txt` : les séries qu'elle liste tournent sur la CI à chaque pull request et bloquent la fabrication du `.exe`. Deux scripts de `ui/` n'y figurent pas parce que ce sont des **outils de mesure et de captures**, pas des tests : `mesure-a11` et `infobulle-captures` ne bloquent donc rien.
+
 ## Ce qu'il faut pour les lancer
 
 Node (déjà requis par le projet) ; `esbuild` et `react` (installés par `npm install`) ; pour les tests d'interface, Python 3 avec Playwright et un navigateur Chromium (variable `CHROME_PATH` si besoin). Les dossiers `_sortie/` sont des fichiers temporaires : on peut les supprimer.
