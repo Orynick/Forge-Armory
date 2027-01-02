@@ -1,5 +1,17 @@
 # DEVLOG — Forge Armory
 
+## 02/01/2027 — Décision : les chantiers massifs centralisent sur une branche d'intégration avant `main` (prochaine application : « performance »)
+
+**Décision d'Ory du 02/01/2027** : pour rationnaliser ce qui arrive sur `main` — pensé d'abord pour les crédits Netlify —, les modifications d'un chantier massif (type Ergonomie) sont **centralisées sur une branche d'intégration dédiée** avant l'envoi sur `main`.
+
+**État des lieux** : la variante « chantier en sous-lots » du README de la méthode (§2, décrite le 19/12 après les lots A et B) décrit déjà exactement cette pratique — branche d'intégration, une PR par sous-lot vers elle, recette sur la préversion, puis UNE SEULE PR finale vers `main`. La décision du jour **en fait la consigne par défaut pour les chantiers massifs**, à commencer par le chantier « performance » (TODO §0, noté sur place).
+
+**Précision honnête sur les crédits** : depuis la SPEC-NETLIFY-TAGS (livrée le 19/12), les crédits Netlify ne dépendent plus du nombre de pushes sur `main` — la garde `ignore = "exit 0"` annule tout build de commit, seul le build hook d'une release construit. Le bénéfice réel de la centralisation est ailleurs : un historique de `main` lisible (une PR finale par chantier au lieu de dizaines de merges), la recette sur la préversion avant tout contact avec `main`, et moins de bruit pour la revue anti-régression (Article XII.4).
+
+**Fait** : TODO §0 annoté pour « performance ». Documentation seule.
+
+---
+
 ## 02/01/2027 — LIVRAISON (préparation) : Nettoyage → 0.13.1
 
 **Livré dans ce commit (N7, Claude, sur `draft-nettoyage`)** :

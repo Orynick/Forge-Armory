@@ -109,7 +109,7 @@ Feuille de route) ; il aura sa spec avant tout code (Article VI). Ordre de march
      en pied de page (build hook appelé à la release ; sinon « Netlify — republier le site » après
      la remise à zéro des crédits, accord d'Ory) .
    - **Après le lot C** (décision d'Ory du 19/12/2026, fiche de bug) : données du jeu
-     allégées (décision sur la mesure faite pendant C1), puis chantier « Nettoyage » (décision d'Ory du 29/12/2026, section 🧽), puis chantier « performance »
+     allégées (décision sur la mesure faite pendant C1), puis chantier « Nettoyage » (décision d'Ory du 29/12/2026, section 🧽), puis chantier « performance » — **mené selon la variante « chantier en sous-lots » de la méthode** (README de la méthode §2 : branche d'intégration dédiée, une PR par sous-lot vers elle, recette sur la préversion, UNE SEULE PR finale vers `main` ; décision d'Ory du 02/01/2027 : centraliser les modifications d'un chantier massif avant `main`, comme l'ergonomie — les crédits Netlify ne dépendent plus des pushes depuis la SPEC-NETLIFY-TAGS, il s'agit d'hygiène de `main` et de recette)
      (données du jeu en arrière-plan ; y sont renvoyés par le Nettoyage, décision d'Ory du 01/01/2027, Q3 = A :
      les **découpages à l'étude** — `doctrine.ts`, `ResumeBuild.tsx`, `search.ts`, `pillars.ts`, `PanneauLoadouts.tsx`,
      `verbes.ts`, et les données SVG d'`IconeLoadout.tsx` et `IconeTypeArme.tsx`, pas du code à réécrire — et les **deux
