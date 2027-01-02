@@ -94,7 +94,6 @@ const FICHIERS_ZONE_ANALYSEUR = [
   "src/components/BlocContexte.tsx",
   "src/components/PastilleContexte.tsx",
   "src/components/RechercheManifest.tsx",
-  "src/components/SelecteurInventaire.tsx",
   "src/components/PanneauResultat.tsx",
   "src/components/PilierCarte.tsx",
   "src/components/StatsBarChart.tsx",
@@ -106,7 +105,6 @@ const FICHIERS_ZONE_ANALYSEUR = [
   "src/components/ComparaisonScore.tsx",
   "src/components/FenetreDetailsPiece.tsx",
   "src/components/BoutonTransfert.tsx",
-  "src/components/MenuDerouantIcone.tsx",
 ];
 const RE_COULEUR_GRISE = /color:\s*"#(?:b7b3a8|7d7a70)"/i;
 const fautifsGris: string[] = [];
@@ -153,14 +151,11 @@ for (const f of FICHIERS_ZONE_ANALYSEUR) {
 ok("B11-analyseur (revue #101) : aucun style inline de BoutonEquerre avec padding/minHeight/height/fontSize/border/borderRadius/background dans la zone", fautifsTaille.length === 0, fautifsTaille.join(" | "));
 
 // --- B11-analyseur, revue #101 2ᵉ vague : MenuDerouantIcone retombe en règle 3 (plus de BoutonEquerre) ---
-// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 2ᵉ vague) - le menu déroulant d'icônes est un menu maison : déclencheur et options restent des <button> natifs (règle 3), aucun BoutonEquerre. / EN: the icon dropdown is a custom menu: trigger and options stay native <button> (rule 3), no BoutonEquerre.
-const menuIcone = readFileSync("src/components/MenuDerouantIcone.tsx", "utf-8");
-ok("B11-analyseur (revue #101 2ᵉ vague, règle 3) : MenuDerouantIcone sans aucun BoutonEquerre (boutons natifs)", !menuIcone.includes("<BoutonEquerre") && !/import\s+BoutonEquerre/.test(menuIcone));
+// ⚠️ RETIRÉ (02/01/2027, nettoyage, N4c) — contrôle S nommé : « B11-analyseur (revue #101 2ᵉ vague, règle 3) : MenuDerouantIcone sans aucun BoutonEquerre » — MenuDerouantIcone.tsx supprimé (seul utilisateur : SelecteurInventaire, supprimé aussi).
 
 // --- B11-analyseur, revue #101 3ᵉ vague : sections d'inventaire en encart compact + cartes de classe Doctrine en équerres ---
-// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague, décision d'Ory) - contrôles source : (1) les 3 <details> sections (classes ×1 boucle, Courrier, Coffre) de SelecteurInventaire ont la classe fa-encart fa-encart--compact et plus de borderRadius inline ; (2) les 3 rangées de .carte-classe de GrilleDoctrine portent fa-encart fa-carte. / EN: source checks: inventory <details> sections carry fa-encart fa-encart--compact without inline borderRadius; GrilleDoctrine .carte-classe rows carry fa-encart fa-carte.
-const inventaire = readFileSync("src/components/SelecteurInventaire.tsx", "utf-8");
-ok("B11-analyseur (revue #101 3ᵉ vague) : les 3 <details> sections de SelecteurInventaire ont « fa-encart fa-encart--compact » et plus de borderRadius inline", (inventaire.match(/className="fa-encart fa-encart--compact"/g) || []).length === 3 && !/<details[^>]*fa-encart--compact[^>]*borderRadius/.test(inventaire));
+// ⚠️ AJOUT (16/12/2026, lot B, B11-analyseur, revue #101 3ᵉ vague, décision d'Ory) - contrôle source : les 3 rangées de .carte-classe de GrilleDoctrine portent fa-encart fa-carte. ⚠️ CHANGÉ (02/01/2027, nettoyage, N4c) : la partie (1) sur les <details> de SelecteurInventaire est S et retirée (fichier supprimé). / EN: GrilleDoctrine .carte-classe rows carry fa-encart fa-carte.
+// ⚠️ RETIRÉ (02/01/2027, nettoyage, N4c) — contrôle S nommé : « les 3 <details> sections de SelecteurInventaire ont fa-encart fa-encart--compact ».
 const grilleDoctrine = readFileSync("src/components/GrilleDoctrine.tsx", "utf-8");
 ok("B11-analyseur (revue #101 3ᵉ vague) : les 3 rangées de .carte-classe de GrilleDoctrine portent « fa-encart fa-carte »", (grilleDoctrine.match(/carte-classe fa-encart fa-carte/g) || []).length === 3);
 
@@ -261,8 +256,10 @@ ok("B11-legendarium-compte : aucun #b7b3a8 / #7d7a70 en couleur de texte dans le
   const EXCEPTIONS = new Set(["src/lib/souhaits/export.ts"]);   // code d'export, critère 21 : couleurs du HTML exporté, pas de l'interface
   // ⚠️ CHANGÉ (17/12/2026, revue PR #106) : le contrôle global lit AUSSI les .css de src/ (filtre élargi), pas seulement .ts/.tsx. / EN: global check now reads .css too.
   const tousFichiers = [...fichiersSrc(path.join(process.cwd(), "src"), (n) => (/\.tsx?$/.test(n) && !n.endsWith(".d.ts")) || /\.css$/.test(n))];
-  const fichiersCss = tousFichiers.filter((f) => f.endsWith(".css")).map((f) => path.relative(process.cwd(), f));
-  ok("B11-reste : le contrôle global a lu au moins 4 fichiers .css de src/ (nombre réel de .css dans src/)", fichiersCss.length >= 4, fichiersCss.join(", "));
+  const fichiersCss = tousFichiers.filter((f) => f.endsWith(".css")).map((f) => path.relative(process.cwd(), f).replace(/\\/g, "/"));
+  // ⚠️ CHANGÉ (01/01/2027, nettoyage, N1) - BlocConnexion.css supprimé (mort) : le contrôle vérifie désormais par leur nom que les 3 .css restants sont lus, au lieu d'un nombre (plus précis, pas plus faible). / EN: checks the 3 remaining CSS files by name instead of a count.
+  const CSS_ATTENDUS = ["src/index.css", "src/styles/charte.css", "src/components/BlocRepliable.css"];
+  ok("B11-reste : le contrôle global lit les .css de src/ — les 3 fichiers de style de l'appli sont lus (index.css, charte.css, BlocRepliable.css)", CSS_ATTENDUS.every((f) => fichiersCss.includes(f)), fichiersCss.join(", "));
   for (const f of tousFichiers) {
     const rel = path.relative(process.cwd(), f);
     if (EXCEPTIONS.has(rel)) continue;

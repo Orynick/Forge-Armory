@@ -39,7 +39,7 @@ import { obtenirBonusSetsActifs } from "../lib/scoring/armorSets";
 import RappelDoctrine from "./RappelDoctrine";
 import BadgeSimule from "./BadgeSimule";   // ⚠️ AJOUT (20/10/2026, branche draft-optimiseur) : badge extrait pour réutilisation dans PilierCarte
 import { recommanderArchetype } from "../data/recommandationArchetype";   // ⚠️ AJOUT (23/10/2026, branche draft-optimiseur) : bouton « Recommandation » sous les stats (simulation active)
-import { surlignerVerbesConnus, IconeMunitionArme } from "./RenduTextePerk";   // ⚠️ 01/11/2026 : IconeElementArme retiré de l'import (inutilisé ici après union merge — le rendu élémentaire reste dans SelecteurInventaire)
+import { surlignerVerbesConnus, IconeMunitionArme } from "./RenduTextePerk";   // ⚠️ 01/11/2026 : IconeElementArme retiré de l'import (inutilisé ici après union merge — le rendu élémentaire restait dans SelecteurInventaire, supprimé en N4c le 02/01/2027)
 
 // FR : ⚠️ AJOUT (24/08/2026) - isole les mentions d'impact sur les stats
 // (ex: "Grenade +10", "Santé -10 ▼") sur leur PROPRE LIGNE dans la
@@ -68,7 +68,7 @@ import IconeAntiChampion, { TypeChampion, LIBELLES_CHAMPION } from "./icones/Ico
 import { DestinyMembership, Personnage } from "../lib/bungie/api";
 import { equiperObjet, equiperPlusieursObjets, diagnostiquerExistenceObjet } from "../lib/bungie/equiper";
 import { obtenirOptionsSousClasse, CategorieSocket, GroupeSocket, obtenirAntiChampion, obtenirAntiChampionArmure, obtenirIconesPerksArme, raccourcirNom, obtenirBonusSet, obtenirBonusStatsDoctrine, obtenirTypeMunition, obtenirCategoriesObjet } from "../lib/manifest/doctrine";
-import { contenuResumePiece } from "./SelecteurInventaire";   // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - `texteSurvol` retiré de l'import (son seul usage était le `title` de ligne, supprimé), `contenuResumePiece` ajouté : contenu texte de la bulle « résumé de pièce » sur la vignette (endroit 6, option B décidée par Ory). / EN: `texteSurvol` removed from the import (its only use was the row `title`, deleted), `contenuResumePiece` added: text content of the "piece summary" tooltip on the thumbnail (place 6, option B decided by Ory).
+import { contenuResumePiece } from "./resumePiece";   // FR : ⚠️ CHANGÉ (19/12/2026, lot C1, C1-2) - `texteSurvol` retiré de l'import (son seul usage était le `title` de ligne, supprimé), `contenuResumePiece` ajouté : contenu texte de la bulle « résumé de pièce » sur la vignette (endroit 6, option B décidée par Ory). ⚠️ CHANGÉ (01/01/2027, nettoyage, N4a) : importé depuis `./resumePiece` (déplacé à l'identique hors de SelecteurInventaire). / EN: `texteSurvol` removed from the import (its only use was the row `title`, deleted), `contenuResumePiece` added: text content of the "piece summary" tooltip on the thumbnail (place 6, option B decided by Ory). CHANGED (cleanup N4a): imported from `./resumePiece`.
 import InfobullePerk from "./InfobullePerk";   // FR : ⚠️ AJOUT (19/12/2026, lot C1, C1-2) - l'infobulle de perk remplace les `title` de Mon Build (spec §2.2 endroits 4, 5, 6). / EN: the perk tooltip replaces Mon Build's `title`s (spec §2.2 places 4, 5, 6).
 import { urlVisuel } from "../lib/visuelsForge";   // ⚠️ AJOUT (29/10/2026) : icône du bouton « Optimiseur »
 // ⚠️ AJOUT (branche draft-mod-armures) : édition des MODS d'armure dans la pop-up Détails de Mon Build (même magasin partagé que la Forge).

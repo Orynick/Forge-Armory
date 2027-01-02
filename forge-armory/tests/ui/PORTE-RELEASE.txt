@@ -38,6 +38,8 @@ forge
 forge-armures
 forge-collection-armures
 forge-inventaire
+# ⚠️ AJOUT (02/01/2027, nettoyage, N5) : la Forge liste les SOUHAITS du compte (perks visées, mention « ✔ obtenue », ajout au build). / EN: the Forge lists the account's wishes (targeted perks, "obtained" mention, add to build).
+forge-souhaits
 icone-faconnee
 identite-visuels
 # ⚠️ AJOUT (19/12/2026, lot C1, C1-1) : infobulle de perk (composant InfobullePerk) dans les fenêtres Détails et Collection — survol/clavier/tactile, Échap, une seule bulle, retrait des title et de la section Clarity. / EN: perk tooltip in Details and Collection windows.
@@ -45,8 +47,6 @@ infobulle-perk
 # ⚠️ AJOUT (19/12/2026, lot C1, C1-2) : infobulle de perk dans Build Analyzer — endroits 3 à 7 (Souhaits, Mon Build icônes/origine/vignette, Mon Inventaire), mentions, retrait des title, résumé de pièce au même texte. / EN: perk tooltip in Build Analyzer — places 3 to 7.
 infobulle-build-analyzer
 # ⚠️ AJOUT (22/12/2026, lot C1, C1-8) : infobulle unique — sur PC, aucun « i » ni enveloppe dans le DOM, compte d'éléments ≤ référence et médiane de cinq montages affichée ; enveloppe, « i » et ouverture conservés sur tactile. / EN: single tooltip — on PC, no "i" or wrapper in the DOM, element count within reference and median of five mounts reported; wrapper, "i" and opening kept on touch.
-infobulle-poids
-inventaire
 lien-score-affichage
 # ⚠️ AJOUT (16/12/2026, lot B, B11-loadouts) : onglet Load-outs — boutons charte (compacte) alignés, ◀ ▶ natifs (règle 3). / EN: Load-outs tab — charter buttons, native arrows.
 loadouts
@@ -83,6 +83,8 @@ simulation-mods-fenetres
 teinte
 titre-svg
 transfert
+# ⚠️ AJOUT (02/01/2027, nettoyage, N5) : « Transférer vers » DANS la fenêtre DÉTAILS ouverte depuis le vrai « Trouver un objet » (destinations, confirmation, un seul appel, bandeaux, relecture partagée). / EN: "Transfer to" inside the Details window opened from the real "Find an item".
+transfert-details
 # ⚠️ AJOUT (27/12/2026, ergonomie lot C2, C2-6c2) : bloc compact « Trouver un objet » du Build Analyzer. / EN: compact "Find an item" block.
 trouver-objet
 vue-accomplissements

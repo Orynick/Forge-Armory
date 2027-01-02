@@ -107,17 +107,28 @@ def capturer_serie(navigateur, racine, sortie):
             pg.wait_for_timeout(200)
         pg.close()
 
+    def capturer_sans_bulle(pg, nom, selecteur):
+        # ⚠️ AJOUT (01/01/2027, nettoyage, N4b-5) : capture SANS bulle (l'ancien endroit 7 n'existe plus dans ExplorateurCompact) : une seule image « -ferme.png ».
+        cible = pg.locator(selecteur).first
+        cible.wait_for(state="attached")
+        cible.evaluate("e => e.scrollIntoView({ block: 'center' })")
+        pg.mouse.move(5, 5)
+        pg.wait_for_timeout(400)
+        stabiliser(pg)
+        pg.screenshot(path=os.path.join(sortie, nom + "-ferme.png"), animations="disabled")
+        print("CAPTURE", os.path.basename(racine), nom)
+        pg.close()
+
     pg = page("infobulle-build-analyzer")
-    pg.locator("[data-test-inventaire]").get_by_role("button", name="Charger mon inventaire").click()
-    pg.wait_for_timeout(700)
     capturer(pg, "mon-build", "[data-test-monbuild] img[alt='Canon X']")
 
     pg = page("infobulle-build-analyzer")
-    pg.locator("[data-test-inventaire]").get_by_role("button", name="Charger mon inventaire").click()
-    pg.wait_for_timeout(700)
-    pg.evaluate("document.querySelectorAll('[data-test-inventaire] details:not([open]) > summary').forEach(s => s.click())")
-    pg.wait_for_timeout(300)
-    capturer(pg, "mon-inventaire", "[data-test-inventaire] img[alt='Canon X']")
+    # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-5) : « mon-inventaire » renommé « trouver-un-objet » — la section `[data-test-inventaire]` monte désormais le vrai ExplorateurCompact. L'ancien endroit 7 (bulle de perk sur une ligne) est S et retiré : on capture le RÉSULTAT DE RECHERCHE SANS bulle (pas de bulle à ouvrir sur les lignes du compact).
+    pg.locator('[data-groupe-compact=ou] [data-sous-menu=inventaire]').click()
+    pg.locator('[data-groupe-compact=quoi] [data-sous-menu=armes]').click()
+    pg.locator("[data-explorateur-compact] input[type=text]").fill("Fusil à paliers")
+    pg.wait_for_selector('[data-compact-ligne="i1"]', timeout=8000); pg.wait_for_timeout(400)
+    capturer_sans_bulle(pg, "trouver-un-objet", "[data-test-inventaire]")
 
     pg = page("infobulle-build-analyzer")
     capturer(pg, "souhaits", "[data-test-souhaits] [data-perk-visee='6901']")
@@ -127,10 +138,12 @@ def capturer_serie(navigateur, racine, sortie):
     capturer(pg, "doctrine", ".carte-classe:has-text('Aspect solaire A')")
 
     pg = page("inventaire", "?casquechatoyant&plugliste")
-    pg.get_by_role("button", name="Charger mon inventaire").click()
-    pg.wait_for_timeout(600)
-    pg.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
-    pg.locator("li").filter(has_text="Casque chatoyant").first.get_by_role("button", name="Détails").click()
+    # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4a) : la fenêtre s'ouvre depuis le vrai « Trouver un objet » (ExplorateurCompact).
+    pg.locator('[data-groupe-compact=ou] [data-sous-menu=inventaire]').click()
+    pg.locator('[data-groupe-compact=quoi] [data-sous-menu=armures]').click()
+    pg.locator("[data-explorateur-compact] input[type=text]").fill("Casque chatoyant")
+    pg.wait_for_selector("[data-compact-ligne]")
+    pg.locator("[data-compact-ligne]").filter(has_text="Casque chatoyant").first.locator("button").first.click()
     pg.wait_for_selector("[data-fenetre-details]")
     pg.wait_for_timeout(400)
     capturer(pg, "details-armure", "[data-fenetre-details] [data-plug='9501']")
@@ -157,8 +170,8 @@ with sync_playwright() as p:
     navigateur.close()
 
 echecs = 0
-for nom in ("mon-build", "mon-inventaire", "souhaits", "doctrine", "details-armure", "simulation", "artefact"):
-    for etat in ("ferme", "ouvert"):
+for nom in ("mon-build", "trouver-un-objet", "souhaits", "doctrine", "details-armure", "simulation", "artefact"):   # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-5) : « mon-inventaire » renommé « trouver-un-objet » (capture sans bulle : un seul état « ferme »)
+    for etat in (("ferme",) if nom == "trouver-un-objet" else ("ferme", "ouvert")):
         fichier = nom + "-" + etat + ".png"
         a = lire_png(os.path.join(sortie_avant, fichier))
         b = lire_png(os.path.join(sortie_apres, fichier))

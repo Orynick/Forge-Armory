@@ -13,9 +13,10 @@
 //   3. permissions : refus TOTAL sur la session principale ET sur la session
 //      de connexion ;
 //   4. `electron/preload.cjs` : le pont expose les quatre fonctions ;
-//   5. consommateurs : `oauth.ts` et `dim/apiKey.ts` passent par le stockage
+//   5. consommateurs : `oauth.ts` passe par le stockage
 //      chiffré (jamais d'écriture directe des jetons dans localStorage) et
 //      `main.tsx` lance l'init avant le premier rendu.
+//      ⚠️ CHANGÉ (01/01/2027, nettoyage, N1) - `dim/apiKey.ts` supprimé (fichier mort).
 // EN: wiring test (reads the code text) of the never-covered hardening:
 // safeStorage token encryption, network whitelist, denied permissions. Each
 // rule is protected here on the text of the relevant files.
@@ -28,7 +29,6 @@ const sansCommentaires = (t: string) => t.split("\n").filter((l) => !/^\s*(\/\/|
 const main = sansCommentaires(fs.readFileSync("electron/main.cjs", "utf-8"));
 const preload = sansCommentaires(fs.readFileSync("electron/preload.cjs", "utf-8"));
 const oauth = fs.readFileSync("src/lib/bungie/oauth.ts", "utf-8");
-const apiKey = fs.readFileSync("src/lib/dim/apiKey.ts", "utf-8");
 const mainTsx = fs.readFileSync("src/main.tsx", "utf-8");
 const stockage = fs.readFileSync("src/lib/stockageSecurise.ts", "utf-8");
 
@@ -67,9 +67,7 @@ ok("CÂBLAGE : le pont expose stockageSecurise avec ses quatre fonctions", /stoc
 // ---------- 5. consommateurs ----------
 ok("CÂBLAGE : oauth.ts lit/écrit/efface les jetons via le stockage chiffré (lireEnCache/ecrireSecret/effacerSecret)", oauth.includes("ecrireSecret(STORAGE_KEY") && oauth.includes("lireEnCache(STORAGE_KEY") && oauth.includes("effacerSecret(STORAGE_KEY"));
 ok("CÂBLAGE : oauth.ts n'écrit JAMAIS les jetons directement dans localStorage", !/localStorage\.setItem\(STORAGE_KEY/.test(sansCommentaires(oauth)));
-ok("CÂBLAGE : dim/apiKey.ts passe la clé DIM par le stockage chiffré", apiKey.includes("ecrireSecret(CLE_STOCKAGE,"));
-ok("CÂBLAGE : l'id d'app DIM (non secret) reste le seul à vivre en localStorage direct", /localStorage\.setItem\(CLE_STOCKAGE_ID/.test(apiKey) && !/localStorage\.setItem\(CLE_STOCKAGE,/.test(apiKey));
 ok("CÂBLAGE : main.tsx lance initialiserStockageSecurise() avant le premier rendu", mainTsx.includes("initialiserStockageSecurise"));
-ok("CÂBLAGE : les clés des consommateurs correspondent à CLES_SECRETS du module", stockage.includes('"d2ba.bungie.tokens"') && oauth.includes('const STORAGE_KEY = "d2ba.bungie.tokens"') && apiKey.includes('const CLE_STOCKAGE = "d2ba.dim.apiKey"'));
+ok("CÂBLAGE : les clés des consommateurs correspondent à CLES_SECRETS du module", stockage.includes('"d2ba.bungie.tokens"') && stockage.includes('"d2ba.dim.apiKey"') && oauth.includes('const STORAGE_KEY = "d2ba.bungie.tokens"'));
 
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`); process.exit(res.every(Boolean) ? 0 : 1);

@@ -7,6 +7,7 @@ import { extraireTextesEffetsBuild } from "../../src/lib/scoring/verbes";
 import { evaluerBuild } from "../../src/lib/scoring/pillars";
 import { demoBuild, demoExigences } from "../../src/data/demoBuild";
 import { creerFausseDb, T_OBJET } from "./fixtures/fauxManifest";
+import { libelleEcrirePrises } from "../../src/data/libellesUI";   // ⚠️ AJOUT (02/01/2027, nettoyage, N4c)
 import type { BuildDraft, GearPiece } from "../../src/types/build";
 
 const res: boolean[] = [];
@@ -93,4 +94,7 @@ ok("BADGE SIMULÉ : les autres lignes du pilier ne sont PAS marquées", !!dmSim 
 const scoreMixte = evaluerBuild(appliquerSimulations(construire([arme("w1", [[1, 100], [2, 200]]), arme("w2", [[1, 300]])]), sim("w1", { 2: [201, 201] })), demoExigences, db);
 const pMixte = pilierVerbes(scoreMixte);
 ok("BADGE MIXTE : un verbe déclenché par un perk RÉEL (autre arme) et un perk simulé n'est PAS marqué ; le verbe est bien détecté", pMixte.details.some((l) => l.includes("Blessure solaire")) && pMixte.detailsMarques === undefined && !pMixte.details.some((l) => l.includes(suffixeSimule)), pMixte.details);
+// FR : ⚠️ AJOUT (02/01/2027, nettoyage, N4c, décision d'Ory Q8 = 2) - libellé du bouton de confirmation « Appliquer en jeu » (1 prise → « Écrire cette prise en jeu », N → « Écrire ces N prises en jeu »). / EN: confirm button label.
+ok("LIBELLÉ CONFIRMATION (N4c) : libelleEcrirePrises(1) === « Écrire cette prise en jeu »", libelleEcrirePrises(1) === "Écrire cette prise en jeu", libelleEcrirePrises(1));
+ok("LIBELLÉ CONFIRMATION (N4c) : libelleEcrirePrises(2) === « Écrire ces 2 prises en jeu »", libelleEcrirePrises(2) === "Écrire ces 2 prises en jeu", libelleEcrirePrises(2));
 console.log(`\n${res.filter(Boolean).length}/${res.length} contrôles réussis`); process.exit(res.every(Boolean) ? 0 : 1);

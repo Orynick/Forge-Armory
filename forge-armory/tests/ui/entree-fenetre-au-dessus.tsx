@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../src/styles/charte.css";
-import SelecteurInventaire from "../../src/components/SelecteurInventaire";
+import ExplorateurCompact from "../../src/components/ExplorateurCompact";   // ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-1) : SelecteurInventaire remplacé par le vrai « Trouver un objet ».
 import { BlocRepliable, BlocsRepliablesProvider, useBlocRepliable } from "../../src/components/BlocRepliable";
 import Modale from "../../src/components/Modale";
 import RappelDoctrine from "../../src/components/RappelDoctrine";
-import type { SubclassConfig } from "../../src/types/build";
+import type { GearPiece, SubclassConfig } from "../../src/types/build";
 import InfobulleGlobale from "../../src/components/InfobulleGlobale";
+import { InventairePartageContext, type InventairePartage } from "../../src/lib/inventairePartage";
 import { installerFauxBungie } from "./faux/bungie";
 import { creerCasqueChatoyant } from "../logique/fixtures/casqueChatoyant";
 import { creerFausseDb } from "../logique/fixtures/fauxManifest";
@@ -17,9 +18,18 @@ objets[9501] = { displayProperties: { name: "Perk listé A", icon: "/icons/x.png
 objets[9502] = { displayProperties: { name: "Perk listé B", icon: "/icons/x.png", description: "Effet du perk listé B." }, plug: { plugCategoryIdentifier: "plugs.armor_perk" } };
 casque.c1.perksParColonne = [...(casque.c1.perksParColonne ?? []), { socketIndex: 7, hash: 9501 }];
 casque.c1.plugsDisponiblesParColonne = { ...(casque.c1.plugsDisponiblesParColonne ?? {}), 7: [9502] };
-(window as unknown as { __piecesForge: unknown[] }).__piecesForge = [{ ...casque.c1, origine: "coffre", classeRequise: "chasseur" }];
 const fausseDb = creerFausseDb(casque.defs).db as never;
 installerFauxBungie();
+// ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-1) : l'inventaire partagé contient le casque chatoyant (comme entree-infobulle-poids), état « pret ».
+const membership = { membershipId: "1", membershipType: 3, displayName: "Test#1234" };
+const partage: InventairePartage = {
+  etat: "pret",
+  objets: [casque.c1 as GearPiece],
+  chargeA: new Date(0),
+  erreur: null,
+  charger: async () => {},
+  marquerPerime: () => {},
+};
 
 function BlocManifest() {
   return (
@@ -56,14 +66,25 @@ function BlocRappel() {
   );
 }
 
+function BlocTrouverObjet() {
+  // ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-1) : le bloc « Trouver un objet », comme dans DashboardPage.
+  return (
+    <BlocRepliable id="trouver-objet" {...useBlocRepliable("trouver-objet")}>
+      <ExplorateurCompact db={fausseDb} membership={membership} />
+    </BlocRepliable>
+  );
+}
+
 function Hote() {
   return (
-    <div className="app-shell">
-      <BlocManifest />
-      <SelecteurInventaire membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} db={fausseDb} onAjouterObjet={() => undefined} />
-      <BlocModale />
-      <BlocRappel />
-    </div>
+    <InventairePartageContext.Provider value={partage}>
+      <div className="app-shell">
+        <BlocManifest />
+        <BlocTrouverObjet />
+        <BlocModale />
+        <BlocRappel />
+      </div>
+    </InventairePartageContext.Provider>
   );
 }
 

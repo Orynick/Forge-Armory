@@ -1,5 +1,238 @@
 # DEVLOG — Forge Armory
 
+## 02/01/2027 — LIVRAISON (préparation) : Nettoyage → 0.13.1
+
+**Livré dans ce commit (N7, Claude, sur `draft-nettoyage`)** :
+- version **0.13.1** (`package.json`, `package-lock.json`) : version corrective (décision d'Ory du 01/01/2027, Q5 = A) — le code mort est retiré, les tests visent les vrais composants, et un seul texte visible change (Q8) ;
+- `CHANGELOG.md` : section `## v0.13.1 — 02/01/2027` (« Ménage », et « Correction » pour « Écrire cette prise en jeu ») ; c'est le texte de « Les nouveautés » au premier lancement ;
+- `documentation/specs/INDEX.md` : ligne du Nettoyage « en recette », PR #178 à #190 ;
+- `TODO.md` : en-tête (0.13.1 en recette) et ce qui reste du chantier ;
+- `A-TESTER-0.13.1.pdf` (8 cases, hors dépôt, source dans `documentation/sources/A-TESTER.md` ; copie dans les documents du projet) : installation par-dessus la 0.13.0, « Trouver un objet », le bouton corrigé (1 et 2 prises), score inchangé, Forge, Load-outs, Legendarium, Compte, aide, et le pied de page du site.
+
+**Bilan du chantier** (CI de `draft-nettoyage`) : dans `src/`, 12 fichiers supprimés, 1 ajouté (`resumePiece.tsx`), 2 951 lignes retirées et 176 ajoutées (`git diff --shortstat origin/main...`), plus les exports morts et les règles CSS ; porte **59 séries, 1 750 contrôles** (avant : 59, 1 740 ; `inventaire` et `infobulle-poids` retirées, `forge-souhaits` et `transfert-details` entrées) ; 5 parcours **44/44** ; logique **106 suites, 2 436 contrôles** ; chaque contrôle retiré est nommé dans sa PR.
+
+**Suite** : PR finale `draft-nettoyage` → `main` (fusion par Ory), tag `v0.13.1` par Ory (le `.exe` est fabriqué par la CI sur le tag), recette d'Ory sur ce `.exe`, validation chiffrée consignée ici (Article IX), ligne d'INDEX passée à « livrée ».
+
+---
+
+## 02/01/2027 — CHANTIER : Nettoyage, N6 — documentation (Claude)
+
+**Livré dans ce commit (N6, sur `draft-nettoyage` après la PR #190)** — aucun fichier de `src/` ni de `tests/` :
+- **supprimés** : `documentation/GITIGNORE-A-AJOUTER.txt` (ses 3 lignes sont dans `.gitignore` depuis longtemps, vérifié) et `documentation/tests/` (3 fichiers : archive du 27/09/2026 et deux anciennes listes ; Q4 = A, décision du 14/10/2026 confirmée). L'historique des validations reste dans le CHANGELOG et ce DEVLOG ;
+- **TODO** : la section « 🧽 Nettoyage » ne garde que la livraison 0.13.1 qui reste ; les découpages à l'étude et les deux alertes du build passent dans la ligne du chantier « performance » (Q3 = A) ; la ligne « déplacer `contenuResumePiece` » disparaît (fait en N4a, fichier supprimé en N4c) ; la section 9 « Vitrine Solo sans mourir — exotiques de raid » est retirée (la vitrine est supprimée, Q1 = A) ; le ménage des PR #58/#59 et des branches du C3, fait par Vibe, est retiré ; la section 17 « Export DIM » note que le code est supprimé (N1) mais que l'hôte `api.destinyitemmanager.com` est encore déclaré dans la CSP, la liste blanche Electron et deux tests de câblage — **décision d'Ory du 02/01/2027 : on le retire**, dans un petit chantier à part après la 0.13.1 (hors du périmètre du Nettoyage : `electron/` et la CSP) ; l'export vers DIM est abandonné ;
+- **spec** : le « Déroulé réel » de N4b est ajouté au §2.4 (7 PR, #182 à #188, avec la porte après chacune), et il fait foi sur le découpage proposé au départ ; §0, §3.0, §4 (Articles II et IX), §7 (Q6 → N4b-4b) et §8 sont corrigés (le parcours « équiper » passe par la fenêtre Détails du vrai « Trouver un objet », pas par le bouton « Équiper » de Mon Build) ; le statut dit « code terminé ».
+- **DEVLOG** : l'entrée « Décision : Nettoyage, N4c relevé refait… » est remise à sa place chronologique, juste avant l'entrée N4c (elle était restée en tête, au-dessus de N4c et N5).
+
+**Chiffres (CI de la PR #190, base de ce commit)** : porte 59 séries, 1 750 contrôles ; 5 parcours 44/44 ; logique 106 suites, 2 436 contrôles.
+
+---
+
+## 02/01/2027 — CHANTIER : Nettoyage, N5 — la porte de release
+
+**Livré dans ce commit (N5, branche `draft-nett-5-porte`)** — aucun fichier de `src/` ne change, aucun contrôle affaibli :
+- `tests/ui/PORTE-RELEASE.txt` : **+2 séries** à leur place alphabétique, chacune précédée de son commentaire : `forge-souhaits` (la Forge liste les souhaits du compte : perks visées, mention « ✔ obtenue », ajout au build) et `transfert-details` (« Transférer vers » dans la fenêtre Détails ouverte depuis le vrai « Trouver un objet »). La porte passe de **57 à 59 séries**.
+- Point d'attention traité : ces deux séries n'avaient jamais tourné sur la CI — lancées **d'abord en local** (`node tests/lancer-interface.mjs forge-souhaits,transfert-details`) : **forge-souhaits 28/28, transfert-details 22/22** (50/50, aucun rouge).
+- `tests/README.md` : la porte de release (`PORTE-RELEASE.txt`) bloque la fabrication du `.exe` et tourne sur la CI ; `mesure-a11` et `infobulle-captures` sont des outils de mesure/captures, pas des tests, ils ne bloquent rien.
+- `comm` entre `ls tests/ui/*.py` et la porte : il ne reste hors porte que `mesure-a11` et `infobulle-captures`.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 106/106 suites, 2 436/2 436 inchangé ; `npm run build` OK. CI : porte **59 séries, 1 700 + 28 + 22 = 1 750/1 750 contrôles**, **5 parcours 44/44**. Aucun écran ne change : pas de capture.
+
+---
+
+## 02/01/2027 — Décision : Nettoyage, N4c relevé refait et correctif « Écrire cette prise en jeu »
+
+**Demande / décision d'Ory (02/01/2027)** : en relisant la PR #188, Claude a vu sur la capture de la fenêtre dorée le bouton « Écrire ces 1 prise en jeu » (faute présente avant le Nettoyage, dans `src/components/AppliquerEnJeu.tsx`). Ory a choisi « 2 » : Vibe la corrige dans N4c, qui touche déjà `src/`. C'est la seule exception au « rien de visible ne change » du chantier (spec §3.2).
+
+**Spec mise à jour (Claude)** : `SPEC-NETTOYAGE-2027-01-01.md` §2.4 N4c réécrit après un relevé sur le code réel (`draft-nettoyage` = `4b76a2b`) :
+- lecteurs du fichier manqués par le premier relevé : `cablage-forge.test.ts` lignes 93-94 (en plus de 49 et 52), `legendarium-acceptation.test.ts` (branche morte, pas seulement un commentaire), `tests/ui/simulation-mods-fenetres.py` ~109 ;
+- code que la suppression rend mort, retiré avec ses tests : `MenuDerouantIcone.tsx`, `icones/IconeCoffre.tsx`, `lib/manifest/ensembles.ts` + `ensembles.test.ts` (11 contrôles), deux exports de `doctrine.ts` ;
+- correctif : `libelleEcrirePrises(n)` dans `src/data/libellesUI.ts` (« Écrire cette prise en jeu » / « Écrire ces N prises en jeu »), 2 contrôles de logique et 1 dans `parcours-equiper`.
+- §3.1, §3.2, §5 (critère 6 bis, recette 9) et §7 (Q8) suivent. Chiffres attendus après N4c : 106 suites / 2 436 contrôles de logique ; porte 57 séries / 1 700 ; 5 parcours 44.
+
+**Version** : inchangée (0.13.1 visée, correctif) ; la section `## v0.13.1` du CHANGELOG recevra la ligne du correctif à la livraison (N7).
+
+---
+
+## 02/01/2027 — CHANTIER : Nettoyage, N4c — `SelecteurInventaire` supprimé, libellé « Écrire cette prise en jeu »
+
+**Livré dans ce commit (N4c, branche `draft-nett-4c-selecteur`)** :
+- **Supprimés** (vérifié par grep : `SelecteurInventaire` était le seul utilisateur) : `src/components/SelecteurInventaire.tsx` (réexports `texteSurvol`/`contenuResumePiece` partis avec ; tout le monde importe depuis `./resumePiece`), `src/components/MenuDerouantIcone.tsx`, `src/components/icones/IconeCoffre.tsx`, `src/lib/manifest/ensembles.ts` + `tests/logique/ensembles.test.ts` (11 contrôles ; la Forge calcule ses ensembles dans `useExplorationInventaireArmures`), et dans `src/lib/manifest/doctrine.ts` les exports `obtenirDiagnosticIconeCategorieObjet` et `obtenirNomArmatureArme` (`obtenirNomArmature` gardé). Re-grep après suppression : aucun autre export/fichier orphelin (`texteSurvol`/`contenuResumePiece` vivent dans `resumePiece.tsx` et sont utilisés ; `diagnosticsArchives.ts` n'avait rien de propre à SelecteurInventaire) — signalé dans la PR.
+- **Tests adaptés** : `cablage-forge.test.ts` (lecture sur `ExplorateurCompact.tsx` ; clauses 49/52/94 T, clause 93 des « 5 lignes LigneObjet » S retirée ; nombre inchangé) ; `charte.test.tsx` (−2 S nommés : MenuDerouantIcone règle 3, 3 `<details>` SelecteurInventaire ; les 2 fichiers sortent de `FICHIERS_ZONE_ANALYSEUR`) ; `legendarium-acceptation.test.ts` (branche morte `CROIX_POPUP`/`SelecteurInventaire` retirée, I, nombre inchangé) ; `use-transfert.test.ts` (en-tête) ; `simulation-mods-fenetres.py` (clause S retirée du « BRANCHEMENT », 34/34).
+- **Correctif de texte (Ory, Q8 = 2)** : `libelleEcrirePrises(n)` dans `src/data/libellesUI.ts` (fonction pure, FR/EN) ; `AppliquerEnJeu.tsx` l'utilise pour `data-confirmer-en-jeu` : 1 prise → « Écrire cette prise en jeu », N → « Écrire ces N prises en jeu ». +2 contrôles dans `appliquer-simulation.test.ts` ; +1 dans `parcours-equiper.py` (texte exact sur le vrai écran, confirmation toujours non cliquée, `__ecrituresBungie` = 0).
+- **Commentaires d'état actuel corrigés** : `inventairePartage.tsx` (liste des consommateurs), `RenduTextePerk.tsx` (« 4 endroits »), `libellesUI.ts` (copies), `useTransfert.ts` + `use-transfert.test.ts` (en-têtes), `ResumeBuild.tsx:42`. Les notes datées historiques restent.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **106/106 suites, 2 436/2 436** (2 447 − 11 ensembles − 2 charte S + 2 libellé) ; `npm run build` OK. Bundle `dist/assets/index-*.js` : **2 293 027 → 2 293 297 o** (+270 o = `libelleEcrirePrises` + son import ; le fichier supprimé était déjà tree-shaken, donc neutre). Local : `parcours-equiper.py` **15/15**, `simulation-mods-fenetres.py` 34/34. Porte CI : **57 séries, 1 700/1 700** (1 699 + 1), **5 parcours 44/44** (43 + 1). `grep -rn "SelecteurInventaire\|MenuDerouantIcone\|IconeCoffre\|manifest/ensembles\|obtenirNomArmatureArme\|obtenirDiagnosticIconeCategorieObjet" src tests` : plus aucune ligne de code, seulement des commentaires historiques listés dans la PR. Captures `captures`/`pr-NNN/` : fenêtre dorée avant/après (« Écrire ces 1 prise en jeu » → « Écrire cette prise en jeu ») ; Build Analyzer + « Trouver un objet » + Mon Build identiques à 1 150 px.
+
+---
+
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-6 — parcours `equiper` sur le vrai « Trouver un objet »
+
+**Livré dans ce commit (N4b-6, branche `draft-nett-4b-6-parcours-equiper`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-parcours.tsx` (branche `?parcours=equiper`) : `SelecteurInventaire` retiré (import + commentaire) ; monté à la place, sous `ConfirmationProvider` + `BlocsRepliablesProvider`, le **vrai `InventairePartageProvider`** (même membership, même db) avec dedans le vrai **`ExplorateurCompact`** — même construction que la page par défaut d'`entree-inventaire.tsx` (N4b-4b). Le faux compte (`installerFauxBungie`) sert l'inventaire (w1 « Fusil à paliers », Titan, équipé). `<SondeSims />` et les autres parcours inchangés.
+- `tests/ui/parcours-equiper.py` : **14/14, nombre inchangé, 0 S**. Partie 1 transposée (T) : Où=Inventaire, Quoi=Armes, « Fusil à paliers » tapé → la ligne `[data-compact-ligne]` apparaît avec `data-compact-lieu="titan"` (vérification réelle, plus de `ok(..., True)`) ; fenêtre ouverte par clic sur le bouton de la ligne. Le reste (perk 6903, « Appliquer en jeu », vouvoiement, SÉCURITÉ 0 écriture, confirmation dorée non cliquée, Annuler, load-out) inchangé (I). `window.__ecrituresBungie` reste à 0.
+- `grep -rn "import SelecteurInventaire\|<SelecteurInventaire" tests/ui/ src/` : **aucun** — plus aucune page de test ne monte SelecteurInventaire (les commentaires qui le citent seront traités en N4c).
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK (aucun `src/`). Local : `parcours-equiper.py` **14/14**. Porte CI : **57 séries, 1 699/1 699 contrôles (inchangé)**, **5 parcours 43/43**. Captures `captures`/`pr-NNN/` : « Trouver un objet » avec la ligne « Fusil à paliers » (lieu Titan) ; fenêtre Détails depuis cette ligne avec « Appliquer en jeu » ; fenêtre dorée de confirmation ouverte, non cliquée.
+
+---
+
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-5 — `infobulle-build-analyzer` sur le vrai « Trouver un objet »
+
+**Livré dans ce commit (N4b-5, branche `draft-nett-4b-5-build-analyzer`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-infobulle-build-analyzer.tsx` : la section `data-test-inventaire` monte le vrai `ExplorateurCompact` à la place de `SelecteurInventaire` (titre « Trouver un objet (test C1-2) »), avec `membership`, `db`, `onAjouterObjet` sur le même espion `__ajouts`, et un fournisseur **statique « pret »** (`InventairePartageContext.Provider`, mêmes pièces que `window.__piecesForge` — solution choisie : plus simple que le vrai provider sur la fausse API, données identiques). `texteSurvol` importé depuis `resumePiece.tsx` (N4a). `ResumeBuild` et `Souhaits` inchangés.
+- `tests/ui/infobulle-build-analyzer.py` : endroits 3 à 6 (Mon Build, Souhaits) inchangés (I). **38 → 29 contrôles** : −6 S nommés (endroit 7 : survol icône de perk, particularité d'origine, bulle résumé sur la vignette, accessibilité role=img de la vignette, aucun `title` sur la ligne, Tab sur icône de perk — `InfobullePerk` par ligne ~SelecteurInventaire.tsx:335, aucun `InfobullePerk`/`data-infobulle` dans les lignes d'ExplorateurCompact ; le résumé de pièce reste couvert par l'endroit 6) et −3 garde-fous « aucune bulle ouverte avant » de ces étapes. **T gardé** : « + Ajouter » → bouton « + Mon Build » `[data-compact-ajouter]` de la ligne de résultat (`__ajouts == ["i1"]`, même vérification).
+- `tests/ui/infobulle-captures.py` : capture « mon-inventaire » renommée **« trouver-un-objet »**, capturée SANS bulle (résultat de recherche « Fusil à paliers » ; l'ancien endroit 7 n'existe plus).
+- `grep -rn "SelecteurInventaire" tests/ui/*.tsx` : plus que `entree-parcours.tsx` (N4b-6). Note pour N4c : `simulation-mods-fenetres.py` (~109, « BRANCHEMENT ») lit encore le texte de `SelecteurInventaire.tsx` — volontairement inchangé ici.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK (aucun `src/`). Local : `infobulle-build-analyzer.py` **29/29**. Porte CI : 57 séries, **1 708 → 1 699 contrôles** (−9 : 6 S endroit 7 + 3 garde-fous). Captures `captures`/`pr-NNN/` : page avec Mon Build + « Trouver un objet » (résultat) + Souhaits ; bulle de perk de l'endroit 6 (Mon Build).
+
+---
+
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-4b — `entree-inventaire.tsx` sur le vrai « Trouver un objet », série `inventaire` retirée
+
+**Livré dans ce commit (N4b-4b, branche `draft-nett-4b-4b-inventaire`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-inventaire.tsx` : sans `?modele`/`?fenetre=`/`?casquechatoyant`, la page monte le vrai `ExplorateurCompact` dans un `BlocRepliable id="trouver-objet"`, au-dessus du **VRAI `InventairePartageProvider`** (objets de la fausse API Bungie, relecture réelle après transfert). `?sansCompte` → membership null ; espions `__ajouts`/`__forge`/`__lore` branchés. Supprimés : `Hote`, les boutons « Aller à », `SelecteurInventaire` + import, `CibleInventaire`, le commentaire TODO §30, `useState`, et les paramètres inutilisés `?saisons`/`?saisonsvoisin`/`?faconnees`/`?pool`/`?lent` (grep : plus aucun script ne les utilise sur inventaire.html). Les defs 111/222/333/444 du faux Manifest sont renommées « Arme A »/« Arme B »/« Casque C »/« Arme D » (avec bucket/classType) car le VRAI listerObjetsPossedes résout les noms via le Manifest.
+- Séries adaptées (ouverture de la fenêtre en une fonction `ouvrir_details_compact` par script : Où=Inventaire, Quoi, nom, clic sur la ligne `[data-compact-ligne="…"]`) : `transfert` **19 → 18** (T : destinations/confirmation/appels/échecs/session via la fenêtre, mise à jour de l'écran lue sur `data-compact-lieu` de la ligne — le provider relit réellement ; −1 S nommé : « ✕ Fermer retire le bandeau », `[data-bandeau-transfert]` n'existe que dans SelecteurInventaire.tsx:756-761, la fenêtre n'a que `[data-message-transfert-details]` sans ✕ ; la clause « autres lignes grisées » est aussi S, les lignes du compact n'ont pas de bouton de transfert) ; `transfert-details` **22/22** inchangé (tous T) ; `detail-popup` **9/9** inchangé (8 T + erreur console, espion `__forge`) ; `fenetre-details` **27/27** inchangé (section ARME ouverte depuis le compact, exemplaire a2).
+- Série `inventaire` retirée (Q6 = A) : `tests/ui/inventaire.py` supprimé, ligne retirée de `PORTE-RELEASE.txt` — 17 contrôles nommés dans la PR (16 S : « Aller à », filtres d'élément, sections, carte 1 ligne à 1 150 px + 1 I « aucune erreur console »). `trouver-objet` couvre la vraie recherche.
+- `grep -rn "SelecteurInventaire" tests/ui/` : plus que `entree-infobulle-build-analyzer.tsx` (N4b-5) et `entree-parcours.tsx` (N4b-6).
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK (~2 293 313 o, aucun `src/`). Local : transfert 18/18, transfert-details 22/22, detail-popup 9/9, fenetre-details 27/27, simulation-mods-fenetres 34/34, infobulle-perk 152/152, aide 47/47. Porte CI : **57 séries** (58 − 1), **1 726 → 1 708 contrôles** (−17 série inventaire, −1 S transfert). Captures `captures`/`pr-NNN/` : « Trouver un objet » avec résultats chargés, fenêtre Détails d'une arme avec « Transférer vers » ouvert, fenêtre dorée de confirmation.
+
+---
+
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-4a — le casque chatoyant sur le vrai « Trouver un objet »
+
+**Livré dans ce commit (N4b-4a, branche `draft-nett-4b-4a-casque`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-inventaire.tsx` : avec `?casquechatoyant` (et sans `?modele`/`?fenetre=`, déjà traités en N4b-2), la page monte le vrai `ExplorateurCompact` dans un `BlocRepliable id="trouver-objet"` à la place de `Hote`/`SelecteurInventaire`. Props : `db={fausseDb}`, `membership` (null avec `?sansCompte`), `onAjouterObjet`/`onOuvrirForge` sur les espions `window.__ajouts`/`window.__forge`, `onLireLore` avec `?lore`, et un `InventairePartageContext.Provider` dont `objets` reprend exactement `window.__piecesForge` (casque `c1`, origine coffre/chasseur avec `&porte`, équipée, classeRequise), état « pret ». Sans `?casquechatoyant`, rien ne change (N4b-4b).
+- Ouverture de la fenêtre comme un joueur, en une seule fonction par script : Où = Inventaire, Quoi = Armures, « Casque chatoyant » dans le champ, clic sur le bouton de la ligne `[data-compact-ligne]`.
+- Séries adaptées : `fenetre-details` **28 → 25** (−3 S nommés : les 3 contrôles d'actualisation `[data-actualiser-inventaire]`/« Charger mon inventaire », rendus seulement par SelecteurInventaire.tsx:740 et les écrans Forge — pas par ExplorateurCompact ; la clause « pas de bouton Mettre dans Mon Build dans la fenêtre » du contrôle AJOUT AU BUILD est aussi S, la fenêtre du compact reçoit `onAjouterAuBuild` — ExplorateurCompact.tsx:301 ; le contrôle gardé vérifie toujours `__ajouts == ["c1"]` via le bouton « + Mon Build » de la ligne) ; `infobulle-perk` **152/152 inchangé** (endroit 8, tous T) ; `simulation-mods-fenetres` **37 → 34** (−3 S nommés : les 2 contrôles de la ligne de l'ancienne liste — 6 stats + ⇅ vert, `data-stat-ligne`/`data-stat-plus-ligne` absents d'ExplorateurCompact — et le contrôle « armure portée » de la section 1 bis ; bouton Forge et toute la fenêtre : T) ; `infobulle-captures` (outil) : la capture `details-armure` montre la fenêtre ouverte depuis ExplorateurCompact.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK, bundle ~2 293 261 o (aucun `src/`). Local : `fenetre-details.py` 25/25, `infobulle-perk.py` 152/152, `simulation-mods-fenetres.py` 34/34. Porte CI : 58 séries, 1 730 → 1 724 contrôles (−6 S nommés). `grep -n "casquechatoyant" tests/ui/*.py` : chaque ouverture de `inventaire.html?casquechatoyant…` passe par ExplorateurCompact. Captures `captures`/`pr-NNN/` : « Trouver un objet » avec le résultat Casque chatoyant, fenêtre Détails avec la simulation des mods, fenêtre avec une bulle de puce fixe.
+
+**Correction de relecture (PR #185) : actualisation de l'inventaire transposée sur la Forge** — les contrôles n° 2 (« AVANT le chargement : bouton texte « Charger mon inventaire », pas de visuel ») et n° 3 (« un clic sur le visuel relance le chargement sans erreur ») étaient T, pas S : rétablis sur `forge.html` (n° 3 sur la partie chargée ; n° 2 via le nouveau paramètre `?inventaireErreur` de `entree-forge.tsx` — avec `?memoireForge`, état « erreur » du partage : objets null, bouton texte, aucun visuel). Seul le n° 1 reste S (redondant avec les contrôles FORGE armures/armes ; le Build Analyzer n'a plus de bouton d'actualisation). `fenetre-details.py` 25 → **27/27**, porte **1 724 → 1 726** contrôles.
+
+---
+
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-3 — `saisons` et `faconnee-listes` sur la vraie Forge
+
+**Livré dans ce commit (N4b-3, branche `draft-nett-4b-3-vignettes-forge`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-forge.tsx` : ajout des paramètres de données repris à l'identique depuis `entree-inventaire.tsx` — `?saisons`/`?saisonsvoisin` (`ajouterSaisons(defs, [5001, 5010, 5020, 5301], …)`), `?lent` (`ralentirBalayage: 15`), et avec `?armures&faconnees` le perk « Arme façonnée » `4029346515` sur l'armure `a3`.
+- `tests/ui/saisons.py` : plus aucune ouverture de `inventaire.html` — la partie « Mon Inventaire / Coffre » passe sur `forge.html?inventaire=1&saisons=1&faconnees=1&armures=1&sansimage=1` (onglets Inventaire › Armes / Armures, `InventaireArmes` / `InventaireArmures`, même `VignetteArme`, fenêtre Détails ouverte par clic sur la carte). **23/23 contrôles, nombre inchangé.** Tailles mesurées : vignette 44 px (31 px dans l'ancienne liste), filigrane dx=dy=0, 44 px ; badge façonné 14 px dans pastille 18 px, à 2 px du bord (10/12 px avant) ; 4 filigranes sur l'onglet armes (w1, w2, w4, w5), 1 sur l'onglet armures (a1). Parties Mon Build, Forge et Collection inchangées.
+- `tests/ui/faconnee-listes.py` : idem — `forge.html?inventaire=1&faconnees=1…` pour les vignettes, la fenêtre Détails (w4/w2) et le pool (w8). **19 → 18 contrôles** : 1 contrôle S retiré et nommé — « la fenêtre Détails s'ouvre normalement (le bouton « Forge » y est toujours) » : la fenêtre ouverte depuis la Forge ne reçoit pas `onOuvrirForge` (on y est déjà), preuve `cablage-forge.test.ts:49`. La clause « arme sans image sans icône » (propre à `SelecteurInventaire`, classe S) est remplacée par le comportement réel de la Forge : w7 façonnée sans image a AUSSI l'icône (place réservée, `forge-inventaire.py:219`) ; décompte exact : 3 icônes sur l'onglet armes (w4, w5, w7). Vignette 44 px (31 px avant).
+- `?saisons`, `?faconnees`, `?pool` restent dans `entree-inventaire.tsx` : ils n'y servent plus à aucune série après cette PR mais y partiront en N4b-4 avec le `Hote`.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK, bundle 2 293 339 o (inchangé, aucun `src/`). Porte CI : 58 séries, 1 731 → 1 730 contrôles (−1 S nommé). `grep -n "inventaire" tests/ui/saisons.py tests/ui/faconnee-listes.py` : plus aucune ouverture de `inventaire.html`. Captures du vrai écran dans `captures`/`pr-NNN/` : filigranes de saison sur les vignettes de la Forge, fenêtre Détails avec l'icône de saison, badges « Arme façonnée » sur les vignettes de la Forge.
+
+---
+
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-2 — la fenêtre Détails montée seule
+
+**Livré dans ce commit (N4b-2, branche `draft-nett-4b-2-fenetre-seule`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-inventaire.tsx` : avec `?modele` ou `?fenetre=`, la page ne monte plus `Hote` (boutons « Aller à », espaces, `SelecteurInventaire`) — seulement la fenêtre Détails directe, dans les mêmes fournisseurs (`BlocsRepliablesProvider`, `InfobulleGlobale`, `AideProvider`/`InventairePartageProvider` selon l'URL). Sans ces paramètres, rien ne change (jusqu'à N4b-3/N4b-6). Commentaire `⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-2)` posé.
+- Séries concernées (variantes directes) : `aide` (`?fenetre=a2&aide=1`) **47/47**, `transfert-details` (`?sansCompte=1&modele=1`, `?modele=1`, `?fenetre=a2&partage=1`) **22/22** — tous les contrôles passent sans adaptation, même nombre. `transfert` (page sans paramètre) **19/19** inchangé.
+- `tests/ui/faux/inventaireVolumineux.ts` supprimé (reste de N4b-1, décision de Claude) : grep `tests src scripts electron data` → seule sa propre déclaration.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK, bundle 2 293 339 o (inchangé, aucun `src/`). Porte CI : 58 séries, 1 731 contrôles (inchangé). Captures `captures`/`pr-NNN/` : fenêtre seule `?fenetre=a2`, et `?fenetre=a2&aide=1` avec FA-INV-02 au-dessus.
+
+---
+
+## 01/01/2027 — CHANTIER : Nettoyage, N4b-1 — `fenetre-au-dessus` sur ExplorateurCompact, `infobulle-poids` retirée
+
+**Livré dans ce commit (N4b-1, branche `draft-nett-4b-1-fenetre-poids`)** — aucun fichier de `src/` ne change :
+- `tests/ui/entree-fenetre-au-dessus.tsx` : `SelecteurInventaire` remplacé par le vrai `ExplorateurCompact` dans un `BlocRepliable id="trouver-objet"` (comme DashboardPage), avec `InventairePartageContext.Provider` (casque chatoyant `c1`, état « pret ») et un membership de test ;
+- `tests/ui/fenetre-au-dessus.py` : `ouvrir_details` passe par l'interface d'`ExplorateurCompact` (Où = Inventaire, Quoi = Armures, texte « Casque chatoyant », clic sur le résultat) ; contrôle renommé « DÉTAILS ouvert depuis « Trouver un objet » (ExplorateurCompact) » ; cible de la modale `[data-bloc-repliable="trouver-objet"]` ; **21/21 contrôles, nombre inchangé**, aucune vérification affaiblie ;
+- série `infobulle-poids` retirée (décision d'Ory Q7 = A) : `infobulle-poids.py` + `entree-infobulle-poids.tsx` supprimés, ligne retirée de `PORTE-RELEASE.txt` ; ses 2 contrôles T passent dans `infobulle-perk.py` (nouveau contexte PC, init script matchMedia, fenêtre Détails ouverte : 14 déclencheurs réels, seuil ≤ 2 inchangé) — `infobulle-perk` passe à 152/152 (+2) ; les 8 contrôles S sont nommés dans la PR avec la preuve ;
+- `tests/ui/faux/inventaireVolumineux.ts` devient sans utilisateur — **signalé, non supprimé** (décision de Claude).
+- Correction de relecture (PR #182, décision de Claude) : au moins 3 déclencheurs exigés dans le contrôle matchMedia repris dans `infobulle-perk` (11/14 mesurés fenêtre ouverte ; « au plus 2 appels » prouve alors que matchMedia n'est pas appelé par déclencheur).
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 inchangé ; `npm run build` OK, bundle 2 293 027 → 2 293 339 o (aucun fichier `src/` modifié). Captures du vrai écran dans `captures` (`pr-NNN/`).
+
+---
+
+## 01/01/2027 — Décision : Nettoyage, N4b réécrit après le relevé de Vibe (Q6, Q7)
+
+**Relevé de Vibe** (lecture seule, base `draft-nett-4a-resume-piece`), vérifié par Claude sur le code : 14 séries passent par `SelecteurInventaire` (`trouver-objet` n'en fait pas partie ; la série `inventaire` oui) ; chaque contrôle est classé I (indépendant), T (transposable vers un vrai composant) ou S (sans équivalent dans l'appli). La fenêtre Détails est la même partout, donc tous ses contrôles sont I ou T. Environ quarante contrôles sont S (« Aller à », filtre d'élément et sections de l'ancienne liste, bulles par ligne, mises à jour de la liste pendant un transfert, lignes à 6 stats). Le parcours `parcours-equiper` teste « Appliquer en jeu » dans la fenêtre Détails : il passera par `ExplorateurCompact`, et non par le bouton « Équiper » de Mon Build comme la spec l'écrivait.
+
+**Spec §2.4 N4b réécrite** : I et T gardés, avec tableau de correspondance ; S retirés et nommés avec leur preuve ; 6 PR (N4b-1 à N4b-6), découpage proposé par Vibe ; critères 5 et 6 ajustés ; §3.1 complété (`entree-trouver-objet.tsx`, `PORTE-RELEASE.txt`).
+
+**Décisions d'Ory** (01/01/2027, « 6. A 7. A ») : **Q6** la série `inventaire` est retirée (la vraie recherche est couverte par `trouver-objet`) ; **Q7** la série `infobulle-poids` est retirée, et ses 2 contrôles encore utiles (`matchMedia (hover: none)`) passent dans `infobulle-perk`.
+
+---
+
+## 01/01/2027 — CHANTIER : Nettoyage, N4a — `resumePiece.tsx`
+
+**Livré dans ce commit (N4a, branche `draft-nett-4a-resume-piece`)** — déplacement à l'identique (preuve : bloc de 140 lignes extrait de `SelecteurInventaire.tsx` = lignes 12-151 de `resumePiece.tsx`, diff vide) :
+- nouveau fichier `src/components/resumePiece.tsx` : `texteSurvol` et `contenuResumePiece` (avec leurs commentaires), plus leurs seules dépendances (imports `doctrine`, `download`, `search`, `libellesUI`, `armure`, `IconeAntiChampion`, types) ;
+- `ResumeBuild.tsx` importe `contenuResumePiece` depuis `./resumePiece` (ligne `⚠️ CHANGÉ (01/01/2027, nettoyage, N4a)`) ;
+- `SelecteurInventaire.tsx` : les deux fonctions retirées, réexport provisoire `export { texteSurvol, contenuResumePiece } from "./resumePiece"` (pages d'essai jusqu'à N4c) + import interne de `contenuResumePiece` (utilisé ligne 335) ; imports devenus inutiles retirés (signalés par `tsc`) : `ReactNode`, `StatKey`, `LIBELLES_STAT`, `ORDRE_STATS`, `obtenirCategorieSocketsParIndex`, `obtenirDescriptionComplete`, `obtenirSource`, `statPlusDePiece` ;
+- reste de N3 : `src/data/triomphesSoloFlawless.ts` supprimé (`TRIOMPHES_SOLO_FLAWLESS`/`TriompheSoloFlawless` sans aucun utilisateur — recherche §0.3 dans la PR).
+
+Aucun test ne change. **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 contrôles avant = après ; `npm run build` OK, `dist/assets/index-*.js` = 2 293 027 → 2 293 300 octets (+273, réexport provisoire + nouveau module). Rien ne change à l'écran (série `infobulle-build-analyzer` au vert en CI).
+
+---
+
+## 01/01/2027 — CHANTIER : Nettoyage, N3 — « Solo sans mourir » supprimé
+
+**Livré dans ce commit (N3, branche `draft-nett-3-solo`, décision d'Ory Q1 = A)** — chaque nom recherché dans tout le dépôt avant suppression (résultats dans la PR) :
+- fichiers supprimés : `src/components/PanneauTriomphes.tsx`, `src/components/VitrineSoloFlawless.tsx` ;
+- `src/lib/bungie/triomphes.ts` : `lireTriomphesSoloFlawless`, `EtatTriomphe`, `ProfilAvecRecords` (privé), l'import `TRIOMPHES_SOLO_FLAWLESS` et les commentaires d'en-tête dédiés. Restent : `BIT_OBJECTIF_NON_COMPLETE` (sceaux) et `recupererProfilTriomphes` (DashboardPage) ;
+- `src/lib/manifest/search.ts` : `chercherTriomphesFlawless`, `obtenirDefinitionTriompheBrute`, le type `TriompheTrouve`, leurs commentaires et l'import `hashVersIdSqlite` ;
+- reste de N2 : `SourceObjet` (`src/data/sourceObjet.ts`) supprimé (décision de Claude) ;
+- `IconeCrane.tsx` et `DashboardPage.tsx` : lignes de commentaire `⚠️ CHANGÉ (01/01/2027, nettoyage, N3)` seules.
+- tests : `vue-accomplissements.py` et `vue-carriere.py` — la clause lisant `PanneauTriomphes.tsx` devient un contrôle d'absence des deux fichiers (partie vivante gardée, libellés adaptés) ; `cablage-forge.test.ts:113` — seule la clause `readFileSync("PanneauTriomphes.tsx")` part (fichier supprimé), contrôle conservé. Nombre de contrôles inchangé.
+
+**Signalé, non supprimé (hors périmètre)** : `TRIOMPHES_SOLO_FLAWLESS` et `TriompheSoloFlawless` (`src/data/triomphesSoloFlawless.ts`) n'ont plus d'utilisateur — à trancher par Claude.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 contrôles avant = après ; `npm run build` OK, `dist/assets/index-*.js` = 2 293 300 → 2 293 183 octets (−117). Captures avant/après identiques à 1 150 px (Compte › Accomplissements, Compte › Carrière, Build Analyzer), branche `captures`.
+
+---
+
+## 01/01/2027 — CHANTIER : Nettoyage, N2 — exports jamais utilisés
+
+**Livré dans ce commit (N2, branche `draft-nett-2-exports-morts`)** — 11 exports supprimés (chacun recherché dans tout le dépôt avant suppression, résultats dans la PR) :
+- `EMBLEME_VIEWBOX` (`data/emblemeForgeArmory.ts`) : seul le `export` est retiré — la constante est lue dans le fichier (`emblemeSvg`) ;
+- `sourceObjetParHash` (`data/sourceObjet.ts`) + ce qui ne servait qu'à elle : `INDEX_COLLECTIBLE`, `INDEX_ITEM`, les deux boucles d'index et l'import `FILTRES_SOURCES` ; **`SourceObjet` (interface exportée) devient morte : laissée en place, signalée dans la PR pour Claude** ;
+- `localiserObjet` (`lib/bungie/equiper.ts`) ;
+- `styleChamp` et `couleurRaretePiece` (`lib/forge/stylesListes.ts`) + imports `CSSProperties` et `GearPiece` devenus inutiles ;
+- `obtenirIndexInversePerksEnCache` (`lib/manifest/perkSource.ts`) ;
+- les 5 diagnostics de `lib/manifest/doctrine.ts` : `obtenirDiagnosticAntiChampion`, `obtenirDiagnosticCapaciteFragments`, `trouverIndexSocketPourPlug`, `obtenirDiagnosticArtefactManifest`, `obtenirDiagnosticStatsArmure` (aucun appel interne vérifié ; commentaires de doc supprimés avec).
+
+Aucun test modifié. **Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2447/2447 contrôles avant = après ; `npm run build` OK, `dist/assets/index-*.js` = 2 293 804 → 2 293 300 octets (−504). Rien ne change à l'écran ni au score.
+
+---
+
+## 01/01/2027 — CHANTIER : Nettoyage, N1 — fichiers et règles CSS morts
+
+**Livré dans ce commit (N1, branche `draft-nett-1-fichiers-morts`)** — suppressions (chaque nom recherché dans tout le dépôt avant suppression, résultats dans la PR) :
+- `src/components/ListeResultatsMasques.tsx` (ancienne recherche du Manifest, morte depuis C2) ;
+- `src/components/PastilleConnexion.tsx` et `src/components/BlocConnexion.css` (ancien bloc Connexion, retiré au lot B) ;
+- `src/lib/dim/apiKey.ts` et `src/lib/dim/export.ts` (ancien export DIM ; le dossier `src/lib/dim/` disparaît) ;
+- `src/index.css` : les 9 règles `.pilier-carte--connexion …` (ancien bloc Connexion) et la ligne `.app-shell .barre-pret-ligne` dans le `@media (max-width: 1100px)` (commentaires bilingues « ⚠️ RETIRÉ (01/01/2027, nettoyage, N1) » posés).
+
+**Tests** : `tests/logique/cablage-durcissement-sec.test.ts` — 2 contrôles retirés car ils ne portaient que sur `dim/apiKey.ts` (« CÂBLAGE : dim/apiKey.ts passe la clé DIM par le stockage chiffré » et « CÂBLAGE : l'id d'app DIM (non secret) reste le seul à vivre en localStorage direct ») ; le contrôle « clés des consommateurs = CLES_SECRETS » garde la vérification de `"d2ba.dim.apiKey"` côté `stockageSecurise.ts` (Article X : aucune clé renommée ni effacée). Suite : 27 → 25 contrôles. `tests/ui/faux/oauth.ts` : commentaire seul (mention de `dim/apiKey.ts` retirée). `tests/logique/charte.test.tsx` (hors périmètre §3.1, justification écrite dans la PR, spec §0.7) : le contrôle « au moins 4 .css lus » est remplacé par la vérification par nom des 3 .css restants (plus précis, pas plus faible) — même nombre de contrôles.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` 107/107 suites, 2449 → 2447 contrôles (−2, nommés ci-dessus) ; `npm run build` OK, `dist/assets/index-*.js` = 2 293 817 octets avant = après (ne grossit pas). Rien ne change à l'écran (captures avant/après identiques, branche `captures`).
+
+**Note pour plus tard** : l'hôte `api.destinyitemmanager.com` reste dans la CSP (`vite.config.ts`) et la liste blanche réseau (`electron/`) — hors périmètre N1 (§3.2), à traiter dans un prochain lot.
+## 01/01/2027 — CORRECTIF : Nettoyage, N0 bis — la série `presentation` suit la version de l'appli
+
+**Constat** (relecture de la PR #178 par Claude) : depuis le commit N0 (`1853028`, version `0.13.1-provisoire`), la série d'interface `presentation` échoue (5/9 puis arrêt) : `tests/ui/presentation.py` attendait `versionVue` « 0.13.0 » écrit en dur, et la fausse section du CHANGELOG de `tests/ui/entree-presentation.tsx` s'appelait `## v0.13.0`, donc « Les nouveautés » ne s'ouvraient plus. **Erreur de Claude en N0** : le passage de version n'a pas été vérifié contre les séries d'interface (leçon : avant tout changement de version, chercher « 0.13.0 » écrit en dur dans `tests/`). La PR #178 de Vibe n'y est pour rien (ses 58 autres séries sont vertes).
+
+**Correctif** : `presentation.py` lit la version courte dans `package.json` (variable `V`) pour toutes ses attentes ; `entree-presentation.tsx` titre la fausse section et l'état « déjà vue » (`vue=1`) avec `versionCourte(__VERSION_APP__)`. Même nombre de contrôles, mêmes vérifications, indépendantes de la version. Spec §3.1 N1 : `charte.test.tsx` ajouté (justifié dans la PR #178).
+---
+
+## 01/01/2027 — CHANTIER : Nettoyage — spec validée (N0)
+
+**Demande d'Ory** (31/12/2026 – 01/01/2027) : enchaîner sur le Nettoyage, avant le chantier « performance » (ordre revu le 31/12/2026 sur les mesures du 21/12 : l'ouverture de la base du jeu ne prend qu'environ 1 s, l'allègement des données sera décidé dans la Performance sur une mesure neuve) ; « On met ça sur une draft-nettoyage ». Branche `draft-nettoyage` créée sur `main` = `a0acc79` (accord d'Ory).
+
+**Analyze de Claude** (01/01/2027, graphe des imports depuis `src/main.tsx`, `electron/`, `vite.config.ts`, `tests/`, `scripts/` ; recherche de chaque `export` ; classes CSS) : 7 fichiers morts (ancienne recherche du Manifest, ancien bloc Connexion, ancien export DIM, « Solo sans mourir ») ; 13 exports jamais utilisés (dont 5 fonctions de diagnostic sans bouton) ; règles CSS mortes ; **`SelecteurInventaire.tsx` (1 386 lignes) n'est plus affiché depuis C2 mais 5 pages d'essai le montent, et jusqu'à 14 séries d'interface, dont le parcours « équiper », passent par lui** ; 2 séries vertes hors de la porte (`forge-souhaits`, `transfert-details`) ; `GITIGNORE-A-AJOUTER.txt` déjà appliqué ; `documentation/tests/` revenu avec la récupération du 07/11/2026. Déjà propres : `public/`, variables inutilisées (`noUnusedLocals`).
+
+**Décisions d'Ory** (01/01/2027, « A » aux 5 questions) : Q1 « Solo sans mourir » supprimé (le code reste dans l'historique Git) ; Q2 les séries passent sur les vrais composants dans ce chantier, puis `SelecteurInventaire.tsx` est supprimé ; Q3 découpages des gros fichiers et alertes du build au chantier « performance » ; Q4 `documentation/tests/` supprimé (décision du 14/10/2026 confirmée) ; Q5 version **0.13.1**, corrective : rien ne change pour le joueur. Spec validée (« go »).
+
+**Livré dans ce commit (N0)** : `documentation/specs/SPEC-NETTOYAGE-2027-01-01.md` (validée ; sous-lots N0 à N7, Article XIV : sans objet) ; ligne INDEX ; version `0.13.1-provisoire` (`package.json`, `package-lock.json`) ; TODO (ménage des PR #58, #59 et des branches du C3 confié à Vibe) ; section `## v0.13.1` du `CHANGELOG.md` écrite dès maintenant (choix de Claude : le contrôle `nouveautes.test.ts` exige une section pour la version du `package.json`, et c'est aussi le texte de « Les nouveautés » et de la release ; brouillon à relire par Ory à la recette, daté à la livraison).
+
+---
+
 ## 31/12/2026 — Décision : Article XIV « Ergonomie » de la Constitution, règles d'ergonomie, charte graphique à jour
 
 **Demande d'Ory** (31/12/2026, « Vas-y enchaîne ») : clore le chantier ergonomie par l'Article XIV prévu le 17/12/2026 (TODO §0 bis, option 1 : « à la fin du chantier ergonomie, après le lot C, quand les règles sont stables »).

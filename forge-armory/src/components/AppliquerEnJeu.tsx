@@ -15,6 +15,7 @@ import Modale from "./Modale";
 import BoutonEquerre from "./charte/BoutonEquerre";   // ⚠️ AJOUT (15/12/2026, lot B, B1.2) : boutons du pied de la fenêtre « Appliquer en jeu » en boutons à équerres. / EN: footer buttons as corner buttons.
 import BoutonAction from "./BoutonAction";   // ⚠️ AJOUT (04/11/2026) : bouton charte « Appliquer en jeu » (archive forge-armory-app-assets)
 import { urlVisuel } from "../lib/visuelsForge";   // ⚠️ AJOUT (04/11/2026) : icône seule des cartes
+import { libelleEcrirePrises } from "../data/libellesUI";   // ⚠️ AJOUT (02/01/2027, nettoyage, N4c)
 
 const SLOTS_ARME = ["cinetique", "energie", "lourde"];
 const LIEUX: Record<string, string> = { titan: "Titan", chasseur: "Chasseur", arcaniste: "Arcaniste", coffre: "Coffre", courrier: "Courrier" };
@@ -138,7 +139,7 @@ export default function AppliquerEnJeu({ db, membership, piece, compact = false,
       {appli && (
         <Modale titre="Appliquer en jeu" variante="enjeu" onFermer={() => setAppli(null)} largeur={560} pied={
           <>
-            {!appli.termine && <BoutonEquerre variante="enjeu" onClick={() => ecrire(0)} {...{ "data-confirmer-en-jeu": "" }}>Écrire ces {appli.ecarts.length} prise{appli.ecarts.length > 1 ? "s" : ""} en jeu</BoutonEquerre>}
+            {!appli.termine && <BoutonEquerre variante="enjeu" onClick={() => ecrire(0)} {...{ "data-confirmer-en-jeu": "" }}>{libelleEcrirePrises(appli.ecarts.length)}</BoutonEquerre>}
             {appli.termine && appli.etats.some((e) => e === "enAttente") && <BoutonEquerre variante="enjeu" onClick={() => ecrire(appli.etats.findIndex((e) => e === "enAttente"))} {...{ "data-relancer-en-jeu": "" }}>Relancer les prises restantes ({appli.etats.filter((e) => e === "enAttente").length})</BoutonEquerre>}
             <BoutonEquerre data-focus-initial="" onClick={() => setAppli(null)}>{appli.termine ? "Fermer" : "Annuler"}</BoutonEquerre>
           </>

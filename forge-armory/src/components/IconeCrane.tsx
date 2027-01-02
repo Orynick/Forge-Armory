@@ -1,5 +1,6 @@
 // FR : ⚠️ AJOUT (22/10/2026, TODO §25) - icône « crâne » du tiroir « Solo sans mourir », extraite de `PanneauTriomphes.tsx` pour être partagée avec la page « Accomplissements » (`VitrineSoloFlawless.tsx`). Dessin fourni par l'utilisateur ("raid-complex (justrealmilk/destiny-icons)") : 39 sous-chemins concaténés en un seul `d` (chacun commence par son propre ordre M/moveto, donc autonome - vérifié avant intégration), icône monochrome sans couleur par chemin, `fill="currentColor"` pour s'adapter à la couleur définie par l'appelant.
 // EN: ⚠️ ADDED - the "skull" icon of the "Solo Flawless" drawer, extracted to be shared with the Accomplishments page.
+// FR : ⚠️ CHANGÉ (01/01/2027, nettoyage, N3) - PanneauTriomphes.tsx et VitrineSoloFlawless.tsx sont supprimés ; l'icône sert à la page Accomplissements. / EN: PanneauTriomphes.tsx and VitrineSoloFlawless.tsx are deleted; the icon is used by the Accomplishments page.
 
 /** FR : crâne stylisé, dessiné pour l'appli (aucune image tierce copiée). / EN: stylised skull, drawn for the app (no third-party image copied). */
 // FR : ⚠️ CHANGÉ (24/08/2026) - crâne dessiné à la main remplacé par le

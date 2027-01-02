@@ -1,11 +1,13 @@
 // FR : ⚠️ AJOUT (19/12/2026, ergonomie lot C1, sous-lot C1-2) - page de test des VRAIS composants `ResumeBuild` (Mon Build), `SelecteurInventaire` (Mon Inventaire) et `Souhaits` sur faux Manifest (`ajouterArmeRevisionAPaliers` : perks 6901-6933 AVEC descriptions + colonne d'ORIGINE 6951/6952) et faux inventaire (`window.__piecesForge`). But : tester l'infobulle de perk aux endroits 3 à 7 de la spec C1 §2.2 (script `infobulle-build-analyzer.py`). La pièce d'essai « Fusil à paliers » (5010) porte les perks 6901/6911/6921/6931 + la particularité d'origine 6951 ; le souhait vise 6901 en colonne 1, que l'exemplaire possédé porte (mention « ✔ obtenue »). `window.__texteSurvolAttendu` expose le `texteSurvol` actuel de la pièce pour comparer le contenu de la bulle « résumé de pièce » (option B décidée par Ory le 19/12/2026).
-// EN: ⚠️ ADDED - test page of the REAL ResumeBuild, SelecteurInventaire and Souhaits components on a fake Manifest and fake inventory, to test the perk tooltip at spec C1 §2.2 places 3 to 7 (script `infobulle-build-analyzer.py`). `window.__texteSurvolAttendu` exposes the current `texteSurvol` of the test piece to compare the "piece summary" bubble content (option B decided by Ory).
+// FR : ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-5) - la section « Mon Inventaire » monte le vrai « Trouver un objet » (`ExplorateurCompact`) à la place de `SelecteurInventaire` (plus affiché depuis C2) ; `texteSurvol` vient de `resumePiece.tsx` (N4a). La page teste désormais les vrais `ResumeBuild`, `ExplorateurCompact` et `Souhaits`. / EN: the inventory section now mounts the real "Find an item".
 import { createRoot } from "react-dom/client";
 import ResumeBuild from "../../src/components/ResumeBuild";
-import SelecteurInventaire, { texteSurvol } from "../../src/components/SelecteurInventaire";
+import { texteSurvol } from "../../src/components/resumePiece";   // ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-5) : texteSurvol déplacé de SelecteurInventaire vers resumePiece (N4a)
+import ExplorateurCompact from "../../src/components/ExplorateurCompact";   // ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-5)
 import Souhaits from "../../src/components/Souhaits";
 import InfobulleGlobale from "../../src/components/InfobulleGlobale";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
+import { InventairePartageContext, type InventairePartage } from "../../src/lib/inventairePartage";   // ⚠️ AJOUT (01/01/2027, nettoyage, N4b-5) : fournisseur statique « pret » pour l'explorateur (mêmes pièces que window.__piecesForge)
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";
 import { demoBuild } from "../../src/data/demoBuild";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeRevisionAPaliers } from "../logique/fixtures/fauxManifest";
@@ -46,8 +48,11 @@ createRoot(document.getElementById("racine")!).render(
         <ResumeBuild build={build as never} membership={membership} personnages={personnages as never} db={db as never} />
       </section>
       <section data-test-inventaire="">
-        <h2>Mon Inventaire (test C1-2)</h2>
-        <SelecteurInventaire membership={membership} db={db as never} onAjouterObjet={(p: GearPiece) => (window as unknown as { __ajouts: string[] }).__ajouts.push(p.itemInstanceId ?? "?")} />
+        <h2>Trouver un objet (test C1-2)</h2>
+        {/* ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-5) : le vrai « Trouver un objet » remplace SelecteurInventaire. Solution choisie : fournisseur statique « pret » (InventairePartageContext.Provider) avec les MÊMES pièces que `window.__piecesForge` — plus simple que le vrai provider sur la fausse API, et données identiques. */}
+        <InventairePartageContext.Provider value={{ etat: "pret", objets: [piece], chargeA: new Date(0), erreur: null, charger: async () => {}, marquerPerime: () => {} } as InventairePartage}>
+          <ExplorateurCompact db={db as never} membership={membership} onAjouterObjet={(p: GearPiece) => (window as unknown as { __ajouts: string[] }).__ajouts.push(p.itemInstanceId ?? "?")} />
+        </InventairePartageContext.Provider>
       </section>
       <section data-test-souhaits="">
         <h2>Souhaits (test C1-2)</h2>

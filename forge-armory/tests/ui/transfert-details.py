@@ -16,14 +16,17 @@ with sync_playwright() as p:
         pg.on("pageerror", lambda e: erreurs.append(str(e))); pg.on("console", lambda m: erreurs.append(m.text) if m.type == "error" else None)
         pg.route("**/www.bungie.net/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
         pg.goto(URL + params); pg.wait_for_function("window.__pret===true"); pg.wait_for_timeout(300)
-        if not any(x in params for x in ("partage", "sansCompte", "modele")):
-            pg.get_by_role("button", name="Charger mon inventaire").click(); pg.wait_for_timeout(400)
-        pg.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); pg.wait_for_timeout(200)
         pg._erreurs = erreurs
         return pg
+    NOMS = {"a1": "Arme A", "a2": "Arme A", "b1": "Arme B", "d1": "Arme D"}
     def ouvrir_details(pg, id):
-        ligne = pg.locator(f'[data-transfert-bouton="{id}"]').locator("xpath=ancestor::li[1]")
-        ligne.get_by_role("button", name="Détails").click(); pg.wait_for_timeout(300)
+        # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4b) : la fenêtre s'ouvre depuis le vrai « Trouver un objet » (ExplorateurCompact, au-dessus du VRAI fournisseur partagé) : Où = Inventaire, Quoi = Armes, nom tapé dans le champ, clic sur la ligne de l'exemplaire.
+        pg.locator('[data-groupe-compact=ou] [data-sous-menu=inventaire]').click()
+        pg.locator('[data-groupe-compact=quoi] [data-sous-menu=armes]').click()
+        pg.locator("[data-explorateur-compact] input[type=text]").fill(NOMS[id])
+        pg.wait_for_selector(f'[data-compact-ligne="{id}"]', timeout=8000)
+        pg.locator(f'[data-compact-ligne="{id}"]').locator("button").first.click()
+        pg.wait_for_selector("[data-fenetre-details]"); pg.wait_for_timeout(300)
         return pg.locator("[data-fenetre-details]")
     appels = lambda pg: pg.evaluate("window.__bungie.appels.map(a => a.op + ':' + a.characterId + ':' + a.itemId)")
     modele = lambda pg: pg.evaluate("Object.fromEntries(Object.entries(window.__bungie.modele).map(([k,v]) => [k, v.endroit + (v.equipe ? '*' : '')]))")
@@ -106,10 +109,8 @@ with sync_playwright() as p:
     pg4.close()
 
     # ---------- 9. inventaire partagé : relecture après le transfert (marquerPerime) ----------
+    # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4b) : `?partage` est implicite désormais (le VRAI fournisseur est toujours monté hors ?modele/?fenetre=) ; la fenêtre s'ouvre depuis ExplorateurCompact, chargement auto.
     pg5 = ouvrir("?partage=1")
-    pg5.wait_for_selector('[data-transfert-bouton="a2"]', state="attached", timeout=8000)   # chargement auto via le fournisseur partagé
-    pg5.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); pg5.wait_for_timeout(300)
-    pg5.wait_for_selector('[data-transfert-bouton="a2"]', timeout=8000)
     lectures_avant = pg5.evaluate("window.__lecturesInventaire ?? 0")
     fen5 = ouvrir_details(pg5, "a2")
     fen5.locator('[data-transfert-bouton="a2"]').click(); pg5.wait_for_timeout(120)

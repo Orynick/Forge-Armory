@@ -27,6 +27,14 @@ with sync_playwright() as p:
         try: q.locator(sel).first.click(timeout=3000)
         except Exception as e: ok(f"CLIC IMPOSSIBLE sur {sel}", False, str(e).splitlines()[0])
         q.wait_for_timeout(150)
+    def ouvrir_details_compact(q):
+        # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4a) : la fenêtre s'ouvre depuis le vrai « Trouver un objet » (ExplorateurCompact) : Où = Inventaire, Quoi = Armures, texte tapé dans le champ, clic sur le bouton de la ligne « Casque chatoyant ».
+        q.locator('[data-groupe-compact=ou] [data-sous-menu=inventaire]').click()
+        q.locator('[data-groupe-compact=quoi] [data-sous-menu=armures]').click()
+        q.locator("[data-explorateur-compact] input[type=text]").fill("Casque chatoyant")
+        q.wait_for_selector("[data-compact-ligne]")
+        q.locator("[data-compact-ligne]").filter(has_text="Casque chatoyant").first.locator("button").first.click()
+        q.wait_for_selector("[data-fenetre-details]"); q.wait_for_timeout(300)
     stat = lambda q, k, a: (lambda v: int(v) if v is not None else None)(attr(q, f"[data-stat={k}]", a))
 
     def controler(q, nom, capacite, utilisee, stats_reelles=None):
@@ -45,17 +53,12 @@ with sync_playwright() as p:
         clic(q, "[data-basculer-modifier]")
         ok(f"{nom} : « Modifier » ouvre les blocs (statistique, ajustement)", attr(q, "[data-mods-armure-simulation]", "data-vue") == "ouverte" and q.locator("[data-bloc=statistique]").count() == 1 and q.locator("[data-bloc=ajustement]").count() == 1)
 
-    # ---------- 1. la fenêtre Détails de l'INVENTAIRE ----------
+    # ---------- 1. la fenêtre Détails du vrai « Trouver un objet » (ExplorateurCompact) ----------
+    # ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-4a) : `?casquechatoyant` monte ExplorateurCompact à la place de SelecteurInventaire.
+    # ⚠️ RETIRÉ (01/01/2027, nettoyage, N4b-4a) — 2 contrôles S nommés : « la ligne « Casque chatoyant d'essai » est listée avec un bouton « Détails » » et « LIGNE DE LA LISTE : six statistiques en deux lignes de trois ; UN seul ⇅ vert… » : les 6 stats par ligne et le ⇅ sur la ligne n'existent que dans SelecteurInventaire (src/components/SelecteurInventaire.tsx, data-stat-ligne / data-stat-plus-ligne — grep dans ExplorateurCompact.tsx : aucun) ; ExplorateurCompact ne montre qu'un nom, un type et des boutons par ligne.
     q = ouvrir("inventaire", "?casquechatoyant")
-    clic(q, 'button:has-text("Charger mon inventaire")'); q.wait_for_timeout(400)
-    q.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); q.wait_for_timeout(200)   # les sections (Chasseur, Titan…) sont repliées au départ
-    ligne = q.locator("li").filter(has_text="Casque chatoyant").first
-    ok("INVENTAIRE : la ligne « Casque chatoyant d'essai » est listée avec un bouton « Détails »", ligne.count() == 1 and ligne.get_by_role("button", name="Détails").count() == 1)
-    ligne_stats = q.locator("li").filter(has=q.locator("[data-stat-ligne]")).filter(has_text="Casque chatoyant").first   # la ligne de la section « armures » : seule celle-là affiche les statistiques
-    marque = ligne_stats.locator("[data-stat-plus-ligne]")
-    ok("INVENTAIRE, LIGNE DE LA LISTE (« ajoute le ⇅ aussi dans les deux lignes montrant les 6 stats de l'armure. Garde le en vert ») : six statistiques en deux lignes de trois ; UN seul ⇅, sur le « + » de la pièce (Super, 2ᵉ ligne), en VERT ; le texte est « Santé 0 · Mêlée 5 · Grenade 5 » puis « ⇅ Super 25 · Classe 40 · Arme 25 » (⇅ DEVANT le nom)", ligne_stats.locator("[data-stat-ligne]").count() == 6 and marque.count() == 1 and marque.get_attribute("data-stat-plus-ligne") == "super" and marque.evaluate("e => getComputedStyle(e).color") == "rgb(127, 216, 143)" and "Santé 0 · Mêlée 5 · Grenade 5" in ligne_stats.inner_text() and "⇅ Super 25 · Classe 40 · Arme 25" in ligne_stats.inner_text(), ligne_stats.inner_text()[:300])
-    ligne.get_by_role("button", name="Détails").click(); q.wait_for_timeout(300)
-    ok("INVENTAIRE : le bouton « 🔨 Forge : choisir les mods de cette armure » est toujours là", q.get_by_role("button", name="Forge : choisir les mods de cette armure").count() == 1)
+    ouvrir_details_compact(q)
+    ok("TROUVER UN OBJET : le bouton « 🔨 Forge : choisir les mods de cette armure » est toujours là dans la fenêtre", q.get_by_role("button", name="Forge : choisir les mods de cette armure").count() == 1)
     controler(q, "INVENTAIRE", 11, 10, [0, 5, 5, 25, 40, 25])
     ok("INVENTAIRE, FENÊTRE DÉTAILS : le ⇅ de la liste des statistiques est VERT et un seul", q.locator("[data-stat-plus]").count() == 1 and q.locator("[data-stat-plus]").first.evaluate("e => getComputedStyle(e).color") == "rgb(127, 216, 143)")
     ok("INVENTAIRE : l'ANCIENNE liste interactive de pastilles n'est plus là (les groupes `data-groupe-prises` restants sont en LECTURE SEULE, data-modifiable vide)", all((g.get_attribute("data-modifiable") or "") == "" for g in q.locator("[data-groupe-prises]").all()))  # ⚠️ CHANGÉ (12/12/2026, A0bis, de6a6a4 30/10/2026) : les groupes non gérés par la simulation restent listés, en lecture seule
@@ -64,13 +67,8 @@ with sync_playwright() as p:
     q.screenshot(path="/tmp/fenetre_inventaire.png")
     q.close()
 
-    # ---------- 1 bis. l'armure PORTÉE (équipée par le Chasseur) dans l'inventaire ----------
-    q = ouvrir("inventaire", "?casquechatoyant&porte")
-    clic(q, 'button:has-text("Charger mon inventaire")'); q.wait_for_timeout(400)
-    q.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); q.wait_for_timeout(200)
-    portee = q.locator("li").filter(has_text="Casque chatoyant").first
-    ok("ARMURE PORTÉE (« Je veux aussi le ⇅ sur les armures portées ») : la ligne de l'armure ÉQUIPÉE par le Chasseur affiche ses deux lignes de trois statistiques avec le ⇅ vert devant Super ; avant, seules les armures du Coffre les affichaient", portee.locator("[data-stat-ligne]").count() == 6 and portee.locator("[data-stat-plus-ligne]").count() == 1 and portee.locator("[data-stat-plus-ligne]").get_attribute("data-stat-plus-ligne") == "super" and portee.locator("[data-stat-plus-ligne]").evaluate("e => getComputedStyle(e).color") == "rgb(127, 216, 143)" and "⇅ Super 25 · Classe 40 · Arme 25" in portee.inner_text(), portee.inner_text()[:260])
-    q.close()
+    # ---------- 1 bis. l'armure PORTÉE (équipée par le Chasseur) ----------
+    # ⚠️ RETIRÉ (01/01/2027, nettoyage, N4b-4a) — contrôle S nommé : « ARMURE PORTÉE : la ligne de l'armure ÉQUIPÉE affiche ses deux lignes de trois statistiques avec le ⇅ vert » — n'existe que dans SelecteurInventaire (les 6 stats + ⇅ par ligne, grep data-stat-ligne dans ExplorateurCompact.tsx : aucun). La variante `&porte` reste câblée dans entree-inventaire.tsx (origine « chasseur », équipée, dans __piecesForge).
 
     # ---------- 2. la fenêtre Détails de MON BUILD ----------
     q = ouvrir("resumebuild", "?casquechatoyant")
@@ -108,7 +106,7 @@ with sync_playwright() as p:
 
     # ---------- 4. le branchement dans le code ----------
     # ⚠️ CHANGÉ (12/12/2026, A0bis, de6a6a4 30/10/2026) : composant centralisé dans FenetreDetailsPiece (fenêtre unique partagée par les trois vues).
-    ok("BRANCHEMENT : les TROIS fenêtres affichent `SimulationModsArmure` et AUCUNE ne contient encore l'ancien bloc (`regrouperColonnesArmure` n'est utilisé que par la Forge pour la lecture seule)", "<SimulationModsArmure" in lire("src/components/FenetreDetailsPiece.tsx") and "data-mods-armure-simulation" not in lire("src/components/SelecteurInventaire.tsx") and "data-mods-armure-simulation" not in lire("src/components/ResumeBuild.tsx") and "data-mods-armure-simulation" not in lire("src/components/InventaireArmures.tsx") and "data-stat-total" not in lire("src/components/InventaireArmures.tsx"))
+    ok("BRANCHEMENT : les TROIS fenêtres affichent `SimulationModsArmure` et AUCUNE ne contient encore l'ancien bloc (`regrouperColonnesArmure` n'est utilisé que par la Forge pour la lecture seule)", "<SimulationModsArmure" in lire("src/components/FenetreDetailsPiece.tsx") and "data-mods-armure-simulation" not in lire("src/components/ResumeBuild.tsx") and "data-mods-armure-simulation" not in lire("src/components/InventaireArmures.tsx") and "data-stat-total" not in lire("src/components/InventaireArmures.tsx"))   # ⚠️ CHANGÉ (02/01/2027, nettoyage, N4c) : clause `SelecteurInventaire.tsx` S retirée (fichier supprimé)
     ok("aucune erreur JavaScript", len(erreurs) == 0, erreurs[:3])
     b.close()
 print(f"\n{sum(res)}/{len(res)} contrôles réussis"); sys.exit(0 if all(res) else 1)

@@ -1,6 +1,7 @@
 // FR : ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) - page COMMUNE des 5 parcours d'interface (spec §A12), paramétrée par l'adresse :
 //   ?parcours=connexion|enregistrer|perks → l'appli complète (`DashboardPage` dans `BlocsRepliablesProvider`, comme App.tsx) avec les faux modules ; `?deconnecte=1` → session expirée simulée ;
-//   ?parcours=arme|equiper → la Forge seule (`PageForge`) avec le faux Manifest sql.js (`creerFausseDb`) : filtres perks, colonnes de perks de la fenêtre Détails et bouton « Appliquer en jeu » y ont besoin.
+//   ?parcours=arme → la Forge seule (`PageForge`) avec le faux Manifest sql.js (`creerFausseDb`) : filtres perks, colonnes de perks de la fenêtre Détails et bouton « Appliquer en jeu » y ont besoin.
+//   ?parcours=equiper → le vrai « Trouver un objet » (`ExplorateurCompact` au-dessus du VRAI `InventairePartageProvider`) : il passe db + membership à la fenêtre Détails, donc « Appliquer en jeu » fonctionne (⚠️ CHANGÉ 01/01/2027, nettoyage N4b-6 : SelecteurInventaire n'est plus monté).
 //   ⚠️ CHANGÉ (17/12/2026, lot B, B12b) : `perks` rejoint l'appli complète (la pastille de simulation vit dans le panneau Résultat de Mon Build) ; un brouillon « Mon Build » portant l'arme w1 est semé pour ce parcours, sinon la simulation de la Forge n'activerait pas la pastille (perks simulés indexés par itemInstanceId). / EN: perks joins the full app; a draft carrying w1 is seeded so the Forge simulation really activates the pill.
 //   `window.__simulerPerk` : écrit la simulation d'une perk de « w1 » par le MÊME magasin que le clic dans Détails (`mettreAJourSimulations`) ; `window.__sims` : sonde du magasin (composant `SondeSims`).
 // EN: common page of the 5 interface parcours, parameterized by URL.
@@ -11,7 +12,8 @@ import DashboardPage from "../../src/pages/DashboardPage";
 import { BlocsRepliablesProvider } from "../../src/components/BlocRepliable";
 import { ConfirmationProvider } from "../../src/components/charte/Confirmation";   // ⚠️ AJOUT (15/12/2026, lot B, B1) : les parcours passent par la confirmation maison (plus de window.confirm). / EN: parcours go through the in-app confirmation.   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : comme dans App.tsx — DashboardPage consomme lui-même useBlocRepliable, le provider doit l'englober.
 import PageForge from "../../src/components/PageForge";
-import SelecteurInventaire from "../../src/components/SelecteurInventaire";   // ⚠️ AJOUT (12/12/2026, ergonomie lot A, A12) : pour le parcours equiper — SelecteurInventaire passe db + membership à la fenêtre Détails (bouton « Appliquer en jeu » a besoin des deux) ; la Forge (InventaireArmes) ne forward pas membership.
+import ExplorateurCompact from "../../src/components/ExplorateurCompact";   // ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-6) : remplace SelecteurInventaire pour le parcours equiper — l'explorateur passe db + membership à la fenêtre Détails (bouton « Appliquer en jeu » a besoin des deux).
+import { InventairePartageProvider } from "../../src/lib/inventairePartage";   // ⚠️ AJOUT (01/01/2027, nettoyage, N4b-6) : le VRAI fournisseur partagé (faux compte via installerFauxBungie).
 import { installerFauxBungie } from "./faux/bungie";
 import { mettreAJourSimulations, useSimulations } from "../../src/lib/forge/storeSimulations";
 import { creerFausseDb, manifestArmesDeTest, ajouterArmeRevisionAPaliers } from "../logique/fixtures/fauxManifest";
@@ -41,10 +43,14 @@ if (parcours === "equiper") {
   const defs = manifestArmesDeTest();
   ajouterArmeRevisionAPaliers(defs);
   const { db } = creerFausseDb(defs);
+  const membership = { membershipId: "1", membershipType: 3, displayName: "Test#1234" };
+  // ⚠️ CHANGÉ (01/01/2027, nettoyage, N4b-6) : même construction que la page par défaut d'entree-inventaire.tsx (N4b-4b) — le VRAI InventairePartageProvider lit l'inventaire sur la fausse API (w1 « Fusil à paliers » au Titan), et ExplorateurCompact passe db + membership à la fenêtre Détails.
   createRoot(document.getElementById("racine")!).render(
     <ConfirmationProvider><BlocsRepliablesProvider>
       <div className="app-shell">
-        <SelecteurInventaire membership={{ membershipId: "1", membershipType: 3, displayName: "Test#1234" }} db={db} />
+        <InventairePartageProvider membership={membership} db={db as never}>
+          <ExplorateurCompact db={db as never} membership={membership} />
+        </InventairePartageProvider>
         <SondeSims />
       </div>
     </BlocsRepliablesProvider></ConfirmationProvider>
