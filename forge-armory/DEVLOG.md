@@ -14,6 +14,18 @@
 
 ---
 
+## 02/01/2027 — CHANTIER : Nettoyage, N4c — `SelecteurInventaire` supprimé, libellé « Écrire cette prise en jeu »
+
+**Livré dans ce commit (N4c, branche `draft-nett-4c-selecteur`)** :
+- **Supprimés** (vérifié par grep : `SelecteurInventaire` était le seul utilisateur) : `src/components/SelecteurInventaire.tsx` (réexports `texteSurvol`/`contenuResumePiece` partis avec ; tout le monde importe depuis `./resumePiece`), `src/components/MenuDerouantIcone.tsx`, `src/components/icones/IconeCoffre.tsx`, `src/lib/manifest/ensembles.ts` + `tests/logique/ensembles.test.ts` (11 contrôles ; la Forge calcule ses ensembles dans `useExplorationInventaireArmures`), et dans `src/lib/manifest/doctrine.ts` les exports `obtenirDiagnosticIconeCategorieObjet` et `obtenirNomArmatureArme` (`obtenirNomArmature` gardé). Re-grep après suppression : aucun autre export/fichier orphelin (`texteSurvol`/`contenuResumePiece` vivent dans `resumePiece.tsx` et sont utilisés ; `diagnosticsArchives.ts` n'avait rien de propre à SelecteurInventaire) — signalé dans la PR.
+- **Tests adaptés** : `cablage-forge.test.ts` (lecture sur `ExplorateurCompact.tsx` ; clauses 49/52/94 T, clause 93 des « 5 lignes LigneObjet » S retirée ; nombre inchangé) ; `charte.test.tsx` (−2 S nommés : MenuDerouantIcone règle 3, 3 `<details>` SelecteurInventaire ; les 2 fichiers sortent de `FICHIERS_ZONE_ANALYSEUR`) ; `legendarium-acceptation.test.ts` (branche morte `CROIX_POPUP`/`SelecteurInventaire` retirée, I, nombre inchangé) ; `use-transfert.test.ts` (en-tête) ; `simulation-mods-fenetres.py` (clause S retirée du « BRANCHEMENT », 34/34).
+- **Correctif de texte (Ory, Q8 = 2)** : `libelleEcrirePrises(n)` dans `src/data/libellesUI.ts` (fonction pure, FR/EN) ; `AppliquerEnJeu.tsx` l'utilise pour `data-confirmer-en-jeu` : 1 prise → « Écrire cette prise en jeu », N → « Écrire ces N prises en jeu ». +2 contrôles dans `appliquer-simulation.test.ts` ; +1 dans `parcours-equiper.py` (texte exact sur le vrai écran, confirmation toujours non cliquée, `__ecrituresBungie` = 0).
+- **Commentaires d'état actuel corrigés** : `inventairePartage.tsx` (liste des consommateurs), `RenduTextePerk.tsx` (« 4 endroits »), `libellesUI.ts` (copies), `useTransfert.ts` + `use-transfert.test.ts` (en-têtes), `ResumeBuild.tsx:42`. Les notes datées historiques restent.
+
+**Chiffres** : `npx tsc -b` 0 erreur ; `npm run test:logique` **106/106 suites, 2 436/2 436** (2 447 − 11 ensembles − 2 charte S + 2 libellé) ; `npm run build` OK. Bundle `dist/assets/index-*.js` : **2 293 027 → 2 293 297 o** (+270 o = `libelleEcrirePrises` + son import ; le fichier supprimé était déjà tree-shaken, donc neutre). Local : `parcours-equiper.py` **15/15**, `simulation-mods-fenetres.py` 34/34. Porte CI : **57 séries, 1 700/1 700** (1 699 + 1), **5 parcours 44/44** (43 + 1). `grep -rn "SelecteurInventaire\|MenuDerouantIcone\|IconeCoffre\|manifest/ensembles\|obtenirNomArmatureArme\|obtenirDiagnosticIconeCategorieObjet" src tests` : plus aucune ligne de code, seulement des commentaires historiques listés dans la PR. Captures `captures`/`pr-NNN/` : fenêtre dorée avant/après (« Écrire ces 1 prise en jeu » → « Écrire cette prise en jeu ») ; Build Analyzer + « Trouver un objet » + Mon Build identiques à 1 150 px.
+
+---
+
 ## 01/01/2027 — CHANTIER : Nettoyage, N4b-6 — parcours `equiper` sur le vrai « Trouver un objet »
 
 **Livré dans ce commit (N4b-6, branche `draft-nett-4b-6-parcours-equiper`)** — aucun fichier de `src/` ne change :

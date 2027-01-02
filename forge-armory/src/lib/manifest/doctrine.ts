@@ -1475,33 +1475,6 @@ export function obtenirSource(db: Database, itemHash: number): string | undefine
   return nettoyerTexteSource(collectible.sourceString);
 }
 
-// FR : ⚠️ AJOUT (04/08/2026) - diagnostic similaire pour vérifier si les
-// catégories d'objets (DestinyItemCategoryDefinition - "Fusil à pompe",
-// "Revolver", etc.) ont une icône renseignée, AVANT de construire un menu
-// déroulant personnalisé pour les afficher (un <select> natif ne peut de
-// toute façon afficher que du texte, pas une image - contrainte HTML,
-// indépendante de cette question).
-// EN: ⚠️ ADDED (2026-08-04) - similar diagnostic to check whether item
-// categories (DestinyItemCategoryDefinition - "Shotgun", "Hand Cannon",
-// etc.) have an icon set, BEFORE building a custom dropdown to show them
-// (a native <select> can only show text anyway - an HTML constraint,
-// independent of this question).
-export function obtenirDiagnosticIconeCategorieObjet(db: Database): string | null {
-  try {
-    const stmt = db.prepare(
-      "SELECT json FROM DestinyItemCategoryDefinition WHERE json LIKE '%\"visible\":true%' LIMIT 3"
-    );
-    const lignes: string[] = [];
-    while (stmt.step()) {
-      lignes.push(stmt.getAsObject().json as string);
-    }
-    stmt.free();
-    if (lignes.length === 0) return "Table DestinyItemCategoryDefinition introuvable ou vide.";
-    return lignes.join("\n\n---\n\n");
-  } catch (e) {
-    return `Erreur en lisant DestinyItemCategoryDefinition : ${(e as Error).message}`;
-  }
-}
 
 // FR : ⚠️ AJOUT (04/08/2026) - détection du type de champion contré par
 // une arme (Implacable/Surchargé/Bloqueur), demande de l'utilisateur.
@@ -2305,23 +2278,6 @@ export function obtenirNbSlotsFragments(db: Database, aspectHashes: number[]): n
     .reduce((total, h) => total + obtenirCapaciteFragmentsAspect(db, h), 0);
 }
 
-/**
- * FR : ⚠️ AJOUT (04/08/2026) - nom de l'armature d'une ARME, exposé
- * publiquement pour l'affichage. `obtenirNomArmature` existe déjà mais
- * prend une définition déjà résolue et sert au calcul interne ; celle-ci
- * part d'un itemHash, pour les composants qui veulent juste afficher le
- * nom brut d'une armature non reconnue.
- * EN: ⚠️ ADDED (2026-08-04) - a WEAPON's frame name, exposed publicly for
- * display. `obtenirNomArmature` already exists but takes a resolved
- * definition and serves internal computation; this one starts from an
- * itemHash, for components that just want to show an unrecognised frame's
- * raw name.
- */
-export function obtenirNomArmatureArme(db: Database, itemHash: number): string | undefined {
-  const def = obtenirDefinition<DestinyItemDefinition>(db, "DestinyInventoryItemDefinition", itemHash);
-  if (!def) return undefined;
-  return obtenirNomArmature(db, def);
-}
 
 // FR : ⚠️ AJOUT (04/08/2026) - anti-champion des ARMURES EXOTIQUES.
 //

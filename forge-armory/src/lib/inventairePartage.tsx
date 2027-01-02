@@ -1,6 +1,6 @@
 // FR : ⚠️ AJOUT (15/12/2026, ergonomie lot B, B3.1) - INVENTAIRE PARTAGÉ : l'inventaire du compte est lu UNE SEULE FOIS
 // (l'appel actuel `listerObjetsPossedes`, inchangé — Article II, lecture seule), partagé par les 5 vues
-// (SelecteurInventaire, InventaireArmes, InventaireArmures, PageOptimiseur, Souhaits), et RELU automatiquement
+// (ExplorateurCompact « Trouver un objet », InventaireArmes, InventaireArmures, PageOptimiseur, Souhaits — ⚠️ CHANGÉ 02/01/2027, N4c : SelecteurInventaire supprimé), et RELU automatiquement
 // après chaque écriture réussie en jeu (`marquerPerime`). La logique (file de lecture, coalescence de
 // `marquerPerime`, transitions d'état) est dans des fonctions PURES exportées, testées sans React
 // (tests/logique/inventaire-partage.test.ts). / EN: SHARED INVENTORY: the account inventory is read ONCE

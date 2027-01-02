@@ -26,12 +26,17 @@ export const LIBELLES_CATEGORIE: Record<CategorieSocket, string> = {
 
 /**
  * FR : ⚠️ AJOUT (27/09/2026, v0.2.3) - noms des 6 stats d'armure, pour la
- * fiche d'un build. Quatre copies identiques existent déjà ailleurs
- * (SelecteurInventaire, ResumeBuild, StatsBarChart, doctrine.ts) : non
- * touchées dans cette passe, à regrouper ici lors d'un prochain nettoyage.
+ * fiche d'un build. Quatre copies identiques existaient ailleurs
+ * (SelecteurInventaire — supprimé en N4c —, ResumeBuild, StatsBarChart, doctrine.ts) : non
+ * touchées dans cette passe, à regrouper ici lors d'un prochain nettoyage. ⚠️ CHANGÉ (02/01/2027, N4c).
  * EN: ⚠️ ADDED - the 6 armor stat names. Four identical copies exist
  * elsewhere, left untouched for now, to merge here in a later cleanup.
  */
+// FR : ⚠️ AJOUT (02/01/2027, nettoyage, N4c, décision d'Ory Q8 = 2) - libellé du bouton de confirmation de la fenêtre dorée « Appliquer en jeu » : « Écrire cette prise en jeu » pour 1 prise, « Écrire ces N prises en jeu » au-delà (avant : « Écrire ces 1 prise en jeu »). / EN: ⚠️ ADDED - confirm button label of the golden "Apply in game" window.
+export function libelleEcrirePrises(n: number): string {
+  return n > 1 ? `Écrire ces ${n} prises en jeu` : "Écrire cette prise en jeu";
+}
+
 export const LIBELLES_STAT: Record<StatKey, string> = {
   sante: "Santé",
   melee: "Mêlée",

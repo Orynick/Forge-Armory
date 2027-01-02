@@ -27,8 +27,8 @@ import { obtenirElementArme, obtenirIconeElementDoctrine, obtenirTypeMunition } 
  * FR : ⚠️ AJOUT (24/08/2026) - icône d'ÉLÉMENT D'ARME (y compris cinétique),
  * demande de l'utilisateur : « rajoute l'icône de dégâts cinétiques sur
  * toutes les armes cinétiques ». Fonction PARTAGÉE plutôt que dupliquée aux
- * 4 endroits où le nom d'une arme est affiché (SelecteurInventaire,
- * ResumeBuild - carte compacte ET popup Détails chacun) : c'est exactement
+ * endroits où le nom d'une arme est affiché (ExplorateurCompact, ResumeBuild
+ * - carte compacte ET popup Détails chacun — ⚠️ CHANGÉ 02/01/2027, N4c : SelecteurInventaire supprimé) : c'est exactement
  * la duplication qui avait fait diverger les libellés d'élément la veille,
  * à éviter de reproduire.
  * Taille par défaut alignée sur la convention déjà en place pour
